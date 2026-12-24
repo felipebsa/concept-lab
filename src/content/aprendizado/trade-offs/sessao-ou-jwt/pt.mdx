@@ -1,0 +1,58 @@
+## Ficha da chapelaria ou crachá
+
+Uma sessão é como a ficha da chapelaria. O número 47 não diz nada sozinho. Quem trabalha ali olha o cabide 47 e sabe o que é seu. Se tirarem o casaco do cabide, a ficha não vale mais nada.
+
+Um JWT é um crachá assinado: "conta 7, administração, vale até as 18h". Qualquer segurança do prédio confere a assinatura e deixa passar, sem ligar para ninguém. Se a pessoa for demitida às 10h, o crachá continua dizendo 18h.
+
+Quase tudo o que separa os dois sai dessa diferença: **quem sabe do login, o servidor ou o token?**
+
+## O que medimos
+
+| | Sessão no banco | JWT |
+| --- | --- | --- |
+| Conferir | 0,065 ms | 0,03 ms |
+| Tamanho enviado em cada requisição | 43 caracteres | 151 caracteres |
+| Depois de sair | Recusado | **Ainda aceito** |
+
+O teste rodou com o PostgreSQL na mesma máquina. Em uma rede, a consulta sobe para perto do tempo de ida e volta até o banco. Mesmo assim, "JWT é mais rápido" raramente decide algo em um site que já faz várias consultas por página.
+
+A última linha decide. Apagamos a sessão e a requisição seguinte foi recusada. Com o JWT não há o que apagar: ele continuou aceito, dizendo `admin`.
+
+## Assinado não é secreto
+
+Pegamos o token e lemos o conteúdo sem chave nenhuma:
+
+```text
+{"sub":"7","papel":"admin","exp":...
+```
+
+O conteúdo é só um texto codificado em base64. A assinatura impede **alterar**: trocamos quatro letras do final e a conferência falhou. Ela não impede **ler**. CPF, endereço ou anotação interna não entram em um JWT.
+
+## O meio-termo do Nidaris
+
+O Nidaris usa JWT, com um detalhe dentro:
+
+```python
+payload = {"sub": str(landlord.id), "use": use, "pwd": password_mark(landlord), "exp": expire}
+```
+
+`password_mark` é um resumo curto da senha já embaralhada. Em toda requisição, o servidor busca a conta e compara a marca. Quem troca a senha muda a marca, e todos os logins antigos caem.
+
+O mesmo truque faz o link de recuperação valer uma vez só. Usou o link, a senha mudou, a marca do link não bate mais. E o campo `use` impede que o token de um e-mail sirva como login.
+
+**Nossa leitura:** é uma solução esperta que evita uma tabela. Ela também mostra o limite da ideia original: ao buscar a conta em toda requisição, o sistema já paga o custo de uma sessão. O que a sessão ainda daria a mais é desconectar um aparelho só.
+
+A OWASP, referência em segurança na web, vai na mesma direção: se você vai precisar de uma lista de tokens cancelados, considere uma sessão comum no servidor.
+
+## O arranjo mais usado com JWT
+
+Quando o JWT é mesmo necessário, o caminho costuma ser usar dois códigos:
+
+1. Um **token de acesso**, JWT, que vale poucos minutos e é conferido só pela assinatura.
+2. Um **token de renovação**, guardado no servidor, que pede um novo token de acesso e pode ser cancelado.
+
+Cancelar demora no máximo a vida do token de acesso. Você escolhe esse atraso, em vez de descobri-lo no dia da demissão.
+
+## Onde guardar no navegador
+
+A escolha entre sessão e JWT é uma. Onde o código mora é outra, e vale para os dois. Em um cookie `HttpOnly`, `Secure` e com `SameSite`, os scripts da página não conseguem ler o código. No `localStorage`, qualquer script que rode na página consegue. Com cookie, lembre de se proteger de pedidos forjados por outros sites. É o assunto do CSRF.
