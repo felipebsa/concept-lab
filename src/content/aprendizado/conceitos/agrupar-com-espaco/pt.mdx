@@ -16,15 +16,15 @@ Mexer só na distância: apertar o que responde à mesma pergunta e afastar o re
 `} html={`
   <p>Agendamento confirmado</p>
   <p class="quando">Sábado, 26 de dezembro</p>
-  <p class="quando fim">09:30</p>
+  <p class="quando ultimo">09:30</p>
   <p class="oque">Lavagem detalhada</p>
   <p class="oque">Civic prata</p>
-  <p class="oque fim">R$ 180,00</p>
+  <p class="oque ultimo">R$ 180,00</p>
   <p class="onde">Rua das Palmeiras, 40</p>
   <a class="onde" href="#mapa">Ver no mapa</a>
 `} passos={[
   { nome: "Apertar tudo", motivo: "Primeiro o intervalo cai para 4px. Sozinho isso piora: agora é um bloco maciço. É só o ponto de partida para os grupos.", css: "& p, & a { margin-bottom: 4px; }" },
-  { nome: "Afastar os grupos", motivo: "24px depois de cada grupo, contra 4px dentro dele. Aparecem quatro blocos: o aviso, quando, o quê e onde.", css: "& p:first-child, & .fim { margin-bottom: 24px; }" },
+  { nome: "Afastar os grupos", motivo: "24px depois de cada grupo, contra 4px dentro dele. Aparecem quatro blocos: o aviso, quando, o quê e onde.", css: "& p:first-child, & .ultimo { margin-bottom: 24px; }" },
 ]} legenda="Exemplo didático. O link não leva a lugar nenhum." />
 
 A diferença entre as duas distâncias faz o trabalho. 4px dentro e 24px entre grupos se lê de longe. 14px dentro e 18px entre grupos não se lê, mesmo que a régua mostre que são diferentes.

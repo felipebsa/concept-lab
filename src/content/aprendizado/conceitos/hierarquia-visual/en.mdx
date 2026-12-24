@@ -12,21 +12,21 @@ The time and the day. The confirmation notice becomes a detail, and price, car a
 
 <Camadas lang="en" base={`
   & p, & a { display: block; margin-bottom: 4px; }
-  & p:first-child, & .fim { margin-bottom: 24px; }
+  & p:first-child, & .ultimo { margin-bottom: 24px; }
   & a { color: var(--primary); }
 `} html={`
-  <p class="aviso">Booking confirmed</p>
+  <p class="selo">Booking confirmed</p>
   <p class="dia">Saturday, December 26</p>
-  <p class="hora fim">09:30</p>
+  <p class="hora ultimo">09:30</p>
   <p class="servico">Full detail wash</p>
   <p class="resto">Silver Civic</p>
-  <p class="resto fim">R$ 180.00</p>
+  <p class="resto ultimo">R$ 180.00</p>
   <p class="resto">40 Palmeiras Street</p>
   <a href="#map">See on map</a>
 `} passos={[
   { nome: "A first place", motivo: "The time gets big and heavy. It is the strongest size difference on screen, and only it has it.", css: "& .hora { font-size: 3.5rem; font-weight: 700; line-height: 1; }" },
   { nome: "A second level", motivo: "Day and service gain weight without growing. Whoever wants to check finds them on a second look.", css: "& .dia, & .servico { font-weight: 700; }" },
-  { nome: "Turn the rest down", motivo: "Notice and details move to a softer tone and a slightly smaller size. Emphasizing also means de-emphasizing.", css: "& .aviso, & .resto { color: var(--ink-muted); font-size: .9rem; }" },
+  { nome: "Turn the rest down", motivo: "Notice and details move to a softer tone and a slightly smaller size. Emphasizing also means de-emphasizing.", css: "& .selo, & .resto { color: var(--ink-muted); font-size: .9rem; }" },
 ]} legenda="Teaching example. The soft tone is the one this site uses for secondary text." />
 
 Look at the last step. The time was already the biggest, and it still gets clearer when its neighbours step back.

@@ -12,21 +12,21 @@ O horário e o dia. O aviso de confirmação vira um detalhe, e o preço, o carr
 
 <Camadas lang="pt" base={`
   & p, & a { display: block; margin-bottom: 4px; }
-  & p:first-child, & .fim { margin-bottom: 24px; }
+  & p:first-child, & .ultimo { margin-bottom: 24px; }
   & a { color: var(--primary); }
 `} html={`
-  <p class="aviso">Agendamento confirmado</p>
+  <p class="selo">Agendamento confirmado</p>
   <p class="dia">Sábado, 26 de dezembro</p>
-  <p class="hora fim">09:30</p>
+  <p class="hora ultimo">09:30</p>
   <p class="servico">Lavagem detalhada</p>
   <p class="resto">Civic prata</p>
-  <p class="resto fim">R$ 180,00</p>
+  <p class="resto ultimo">R$ 180,00</p>
   <p class="resto">Rua das Palmeiras, 40</p>
   <a href="#mapa">Ver no mapa</a>
 `} passos={[
   { nome: "Um primeiro lugar", motivo: "A hora fica grande e pesada. É a diferença de tamanho mais forte da tela, e só ela tem.", css: "& .hora { font-size: 3.5rem; font-weight: 700; line-height: 1; }" },
   { nome: "Um segundo nível", motivo: "Dia e serviço ganham peso, sem crescer. Quem quer conferir acha na segunda olhada.", css: "& .dia, & .servico { font-weight: 700; }" },
-  { nome: "Apagar o resto", motivo: "O aviso e os detalhes vão para um tom mais fraco e um pouco menor. Destacar é também tirar destaque.", css: "& .aviso, & .resto { color: var(--ink-muted); font-size: .9rem; }" },
+  { nome: "Apagar o resto", motivo: "O aviso e os detalhes vão para um tom mais fraco e um pouco menor. Destacar é também tirar destaque.", css: "& .selo, & .resto { color: var(--ink-muted); font-size: .9rem; }" },
 ]} legenda="Exemplo didático. O tom fraco é o mesmo que este site usa em texto secundário." />
 
 Repare no último passo. A hora já era a maior, e mesmo assim fica ainda mais evidente quando os vizinhos recuam.

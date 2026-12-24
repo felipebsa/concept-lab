@@ -141,4 +141,4 @@ Gráfico de mercado: um arquivo em `mercado/<id>.yaml`. `fonte`, `url`, `licenca
 
 ## Tela que muda por camadas
 
-`<Camadas lang="pt" html={...} base={...} passos={[{ nome, motivo, css }]} />` mostra uma tela de exemplo e liga uma mudança por vez. O CSS de cada passo se soma aos anteriores e vale só dentro da tela (use classes e `&`). Cores pelos tokens, para os dois temas. Sem JavaScript aparece o resultado final com a lista dos motivos. `html` é texto fixo da aula: não ponha nada digitado por alguém.
+`<Camadas lang="pt" html={...} base={...} passos={[{ nome, motivo, css }]} />` mostra uma tela de exemplo e liga uma mudança por vez. O CSS de cada passo se soma aos anteriores e vale só dentro da tela (use classes e `&`). Confira se o nome da classe não existe no CSS do site (`.fim` e `.aviso` já existem). Cores pelos tokens, para os dois temas. Sem JavaScript aparece o resultado final com a lista dos motivos. `html` é texto fixo da aula: não ponha nada digitado por alguém.
