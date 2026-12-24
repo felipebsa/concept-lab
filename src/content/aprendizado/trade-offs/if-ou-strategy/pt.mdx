@@ -1,0 +1,97 @@
+## O `if` não é o vilão
+
+Existe uma ideia espalhada de que código bom não tem `if`. Ela nasceu de um problema verdadeiro: a mesma escada de condições copiada em vários lugares. Tirar o `if` de um lugar só, onde ele está claro, não resolve problema nenhum.
+
+A pergunta útil é outra: **quando surgir um caso novo, o que eu vou precisar mudar, e quem me avisa se eu esquecer?**
+
+## O caso esquecido, rodado
+
+Uma multa por atraso pode ser fixa, percentual ou nenhuma. Escrevemos a regra de três formas. Depois acrescentamos um tipo novo, `DIARIA`, e fingimos esquecer de tratar.
+
+```python
+def com_if(t, valor):
+    if t is Multa.FIXA: return 5000
+    elif t is Multa.PERCENTUAL: return valor * 2 // 100
+    else: return 0            # "sem multa"... e tudo o que vier depois
+
+def com_match(t, valor):
+    match t:
+        case Multa.FIXA: return 5000
+        case Multa.PERCENTUAL: return valor * 2 // 100
+        case Multa.SEM: return 0
+        case _: assert_never(t)
+
+TABELA = {
+    Multa.FIXA: lambda valor: 5000,
+    Multa.PERCENTUAL: lambda valor: valor * 2 // 100,
+    Multa.SEM: lambda valor: 0,
+}
+```
+
+| Forma | O que fez com `DIARIA` | Quando você descobre |
+| --- | --- | --- |
+| `if` com `else` | Devolveu 0 | Quando alguém reparar que não cobrou |
+| Tabela | `KeyError` | Na primeira vez que alguém usar |
+| `match` com `assert_never` | `AssertionError` | **Antes de rodar**, no verificador de tipos |
+
+O `mypy` apontou a linha exata:
+
+```text
+regra.py:14: error: Argument 1 to "assert_never" has incompatible type
+"Literal[Multa.DIARIA]"; expected "Never"
+```
+
+O perigo nunca foi o `if`. Foi o `else` que responde por casos que ele não conhece.
+
+## Um arquivo, duas escolhas
+
+A conta de imposto do Nidaris usa as duas formas simples, cada uma onde cabe. As faixas de alíquota são uma tabela por ano:
+
+```python
+TABLES = {
+    2026: [
+        (D("2428.80"), D("0"), D("0")),
+        (D("2826.65"), D("0.075"), D("182.16")),
+        # ...
+    ],
+}
+```
+
+Quando a tabela mudar, o ano novo entra como dado, e os anos passados continuam calculando certo. Já a redução, com três situações, é um `if` comum:
+
+```python
+if income <= 5000:
+    reduction = D("312.89")
+elif income <= 7350:
+    reduction = cents(D("978.62") - D("0.133145") * income)
+else:
+    reduction = D(0)
+```
+
+Aqui o `else` está certo, porque ele descreve algo definido: acima de 7.350, a redução é zero. Números cobrem todos os casos. Uma lista de tipos que cresce, não.
+
+## Quando os objetos entram
+
+Imagine que cada forma de pagamento precise cobrar, consultar e estornar. Com `if`, seriam três escadas iguais. Com objetos, cada provedor junta as próprias três operações:
+
+```python
+class Pagamento(Protocol):
+    def cobrar(self, pedido: Pedido) -> Cobranca: ...
+    def consultar(self, id: str) -> Situacao: ...
+    def estornar(self, id: str) -> None: ...
+
+FORMAS: dict[str, Pagamento] = {"pix": Pix(chave), "cartao": Cartao(token)}
+FORMAS[pedido.forma].cobrar(pedido)
+```
+
+Repare que a tabela continua ali, fazendo a escolha. Strategy não apaga a decisão. Ela garante que a decisão aconteça uma vez.
+
+Em Python, uma função já é um objeto que dá para guardar e passar adiante. Se cada caso tem uma operação só, um dicionário de funções é a mesma ideia do Strategy, sem as classes.
+
+## O sinal para mudar de forma
+
+Você não precisa acertar de primeira. Comece pelo `if` e troque quando notar um destes:
+
+- A mesma escada apareceu em um segundo lugar.
+- Os casos cresceram tanto que não cabem na tela.
+- O teste de um caso precisa montar coisas que só outro caso usa.

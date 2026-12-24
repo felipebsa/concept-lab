@@ -1,0 +1,76 @@
+## Being or using
+
+Inheritance says "I **am** a kind of this". Composition says "I **use** this". A car uses an engine. If the `Car` class inherited from `Engine`, you could ask the car for an oil change as if it were the engine, and someone would.
+
+The confusion starts because inheriting is the shortest way to get ready-made methods. The price comes later, and it's easier to see by running it.
+
+## Five lines that look right
+
+We want a dictionary whose keys are always lowercase. Inheriting seems obvious:
+
+```python
+class Lowercase(dict):
+    def __setitem__(self, key, value):
+        super().__setitem__(key.lower(), value)
+
+d = Lowercase()
+d["ABC"] = 1
+d.update({"XYZ": 2})
+print(d)
+```
+
+```text
+{'abc': 1, 'XYZ': 2}
+```
+
+`XYZ` got through in uppercase. `dict.update()` writes through its own path and never calls your `__setitem__`. Neither does the constructor: `Lowercase({"QWE": 3})` stores `QWE`.
+
+None of this is a bug in Python. `dict` never promised that `update` uses `__setitem__`. **When you inherit, you depend on details nobody promised.**
+
+With the object inside, only the doors you opened remain:
+
+```python
+class Prices:
+    def __init__(self): self._data = {}
+    def put(self, code, amount): self._data[code.lower()] = amount
+    def get(self, code): return self._data[code.lower()]
+```
+
+There's no `update` to forget. If you ever need one, you write it and decide how it behaves.
+
+There's also a class made to be inherited from. With `collections.UserDict` instead of `dict`, the same code gave `{'abc': 1, 'xyz': 2}`.
+
+## When traits multiply
+
+A notification can go out through three channels, in two formats, with two priorities. With inheritance, each combination is a class: 3 × 2 × 2 = **12**. With composition, each option is a piece: 3 + 2 + 2 = **7**.
+
+```python
+Notification(channel=Email(), format=Short(), priority=Urgent())
+```
+
+A fourth channel adds four classes on one side and one piece on the other. If you catch yourself creating `ShortUrgentEmail`, the name is already telling you it's three subjects in one.
+
+## A good use of a mixin
+
+In Nidaris, five models can go to the archive or the trash. The fields live in a small class (docstring translated):
+
+```python
+class Shelvable:
+    """Anything that can be archived or sent to the trash."""
+    shelf: Mapped[Optional[Shelf]] = mapped_column(SQLEnum(Shelf))
+    shelved_at: Mapped[Optional[datetime]] = mapped_column()
+    # ...
+
+class Property(Shelvable, OnFreeBoard, Base): ...
+class Note(Shelvable, Base): ...
+```
+
+Read the first line of `Property` out loud: it can be shelved, it has a place on a free board, it's a table. The list describes the class. A note isn't on any board, so it doesn't take `OnFreeBoard`. A single parent class couldn't say that.
+
+It works well for three reasons: the library was built to accept mixins, each one adds fields without changing how the others behave, and the hierarchy is shallow.
+
+## So is inheritance bad?
+
+No. It's the right choice when the parent was designed to have children. SQLAlchemy models, exceptions and test classes are everyday examples. In those cases the contract is written down: the documentation says what you may change.
+
+For everything else, the test is substitution. Put the child in every place that accepts the parent. If somewhere it surprises someone, like a key that doesn't become lowercase, the relationship wasn't "being". It was "using".
