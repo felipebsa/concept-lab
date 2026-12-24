@@ -1,0 +1,45 @@
+id: cor-de-marca-e-temas
+trilha: design
+nivel: 2
+apelidos: { pt: ["tokens de cor", "tema escuro", "variáveis CSS"], en: ["color tokens", "dark mode", "CSS variables"] }
+pergunta: { pt: "Como manter a marca igual no tema claro e no escuro?", en: "How do you keep the brand the same in light and dark themes?" }
+resposta:
+  pt: "Nomeie as cores pelo trabalho (fundo, texto, destaque) e não pelo tom. Cada tema dá outro valor ao mesmo nome. O tom da marca pode precisar ficar mais claro no escuro para continuar legível."
+  en: "Name colors by job (background, text, accent) rather than by shade. Each theme gives the same name another value. The brand shade may need to be lighter in the dark to stay readable."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "Tema escuro virou expectativa, e é onde cor fixa no código aparece.", en: "Dark mode is expected now, and it is where hard-coded colors show up." }
+prerequisitos: [contraste-de-texto]
+relacionados: [cor-com-funcao]
+codigo:
+  - { repo: felipebsa-site, caminho: src/styles/tokens.css, commit: 876fe3d6d4528f19415e563acf4def3e3b7c9fff, linhas: "1-41" }
+fontes:
+  - { titulo: "MDN: Using CSS custom properties (variables)", url: "https://developer.mozilla.org/docs/Web/CSS/Using_CSS_custom_properties", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Qual nome de variável sobrevive melhor a um tema escuro?", en: "Which variable name survives a dark theme best?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "--surface", en: "--surface" }
+        explica: { pt: "Diz o trabalho; o valor muda por tema.", en: "It states the job; the value changes by theme." }
+      - texto: { pt: "--white", en: "--white" }
+        explica: { pt: "No escuro 'white' valeria um tom escuro, e o nome mente.", en: "In the dark 'white' would hold a dark shade, and the name lies." }
+      - texto: { pt: "--cor-3", en: "--color-3" }
+        explica: { pt: "Não diz para que serve.", en: "It does not say what it is for." }
+  - pergunta: { pt: "Um componente usa background: #fff. O que acontece no tema escuro?", en: "A component uses background: #fff. What happens in the dark theme?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Fica um retângulo branco no meio", en: "It stays a white rectangle in the middle" }
+        explica: { pt: "Valor fixo não reage ao tema.", en: "A fixed value does not react to the theme." }
+      - texto: { pt: "O navegador converte para escuro", en: "The browser turns it dark" }
+        explica: { pt: "Só faz isso em modos especiais, e não dá para contar com isso.", en: "Only in special modes, which you cannot count on." }
+      - texto: { pt: "Dá erro de CSS", en: "CSS errors out" }
+        explica: { pt: "O CSS é válido.", en: "The CSS is valid." }
+  - pergunta: { pt: "O verde da marca reprova no contraste sobre o fundo escuro. O que fazer?", en: "The brand green fails contrast on the dark background. What to do?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Usar no escuro um verde mais claro, da mesma família", en: "Use a lighter green of the same family in the dark" }
+        explica: { pt: "A marca é a família do tom, e não um único código.", en: "The brand is the hue family, not a single code." }
+      - texto: { pt: "Manter o mesmo código por fidelidade à marca", en: "Keep the same code for brand fidelity" }
+        explica: { pt: "Marca que não se lê não ajuda a marca.", en: "A brand nobody can read helps no brand." }
+      - texto: { pt: "Tirar o tema escuro", en: "Drop the dark theme" }
+        explica: { pt: "Ajustar o token custa bem menos.", en: "Adjusting the token costs far less." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

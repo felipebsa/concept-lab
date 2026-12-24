@@ -1,0 +1,87 @@
+A tela de planos está organizada. Alguém acha o botão âmbar com letra branca "mais elegante". No sol, no celular, ninguém lê "Agendar".
+
+## O problema
+
+Legibilidade depende da diferença de claridade entre a letra e o fundo. O olho engana: num monitor bom, num quarto escuro, quase tudo parece ler. O número não engana.
+
+<Palpite pergunta="Branco sobre âmbar, ou quase preto sobre âmbar: quanto mede cada um?">
+
+A conta abaixo mostra: o branco mal passa de 1,8 e o escuro passa de 8.
+
+</Palpite>
+
+## A conta
+
+As WCAG definem a luminância relativa de uma cor (quanto de luz ela devolve, com cada canal corrigido) e a razão entre as duas. A fórmula é a da [página do critério 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html):
+
+```python roda
+def luminancia(hexa):
+    canais = [int(hexa[i:i+2], 16) / 255 for i in (1, 3, 5)]
+    r, g, b = [c / 12.92 if c <= 0.04045
+               else ((c + 0.055) / 1.055) ** 2.4
+               for c in canais]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+def contraste(a, b):
+    claro, escuro = sorted(
+        [luminancia(a), luminancia(b)], reverse=True)
+    return (claro + 0.05) / (escuro + 0.05)
+
+for nome, texto, fundo in [
+    ("branco no ambar", "#ffffff", "#dfb764"),
+    ("escuro no ambar", "#22241a", "#dfb764"),
+    ("#777 no branco", "#777777", "#ffffff"),
+    ("#767676 no branco", "#767676", "#ffffff"),
+]:
+    print(nome, round(contraste(texto, fundo), 3))
+```
+
+```text saida
+branco no ambar 1.893
+escuro no ambar 8.309
+#777 no branco 4.478
+#767676 no branco 4.542
+```
+
+`#777` e `#767676` parecem a mesma cor. Um reprova e o outro passa, porque o limite é 4,5 **sem arredondar**.
+
+<Camadas lang="pt" base={`
+  & .p { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  & .nota { color: #b4b4b4; font-size: 13px; margin-top: 12px; }
+  & .b { border: 0; border-radius: 99px; padding: 8px 16px; font-weight: 600; background: #dfb764; color: #ffffff; }
+  & b, & .p span { color: #22241a; }
+  background: #ffffff;
+`} html={`
+  <div class="p"><b>Detalhado</b><button class="b" type="button" tabindex="-1">Agendar</button></div>
+  <p class="nota">Cancelamento grátis até 24 horas antes.</p>
+`} passos={[
+  { nome: "Texto do botão", motivo: "Quase preto sobre o âmbar: de 1,9 para 8,3. A cor da marca continua lá.", css: "& .b { color: #22241a; }" },
+  { nome: "Texto de apoio", motivo: "O cinza #b4b4b4 vira #5d6050, que mede 6,5 no branco. Continua mais fraco que o título, e agora se lê.", css: "& .nota { color: #5d6050; }" },
+]} legenda="Exemplo didático com cores fixas, para o resultado ser o mesmo nos dois temas." />
+
+## Os limites
+
+- **4,5:1** para texto normal, nível AA.
+- **3:1** para texto grande (a partir de cerca de 24px, ou 18,5px em negrito).
+- **3:1** também para partes não textuais necessárias, como a borda de um campo ou o anel de foco ([critério 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)).
+- Logotipos, componentes desativados e enfeite puro ficam fora.
+
+É como uma receita de dose: "quase a quantidade" não serve. A comparação falha porque passar no número não garante leitura confortável. Letra fina e pequena a 4,6:1 ainda cansa.
+
+## No código real
+
+No [site do Felipe](https://github.com/felipebsa/felipebsa-site/blob/876fe3d6d4528f19415e563acf4def3e3b7c9fff/src/styles/base.css#L13-L19), a cor dos títulos pequenos muda com o tema, e há o motivo num comentário: marrom não serve como texto no escuro.
+
+```css
+:root { --titulo-pequeno: var(--brown); }
+:root[data-theme="dark"] {
+  --titulo-pequeno: var(--ink-muted); }
+```
+
+Calculando: o marrom claro `#5e4731` no fundo claro mede 7,48:1. O marrom do tema escuro, `#7a5d41`, no fundo escuro `#232a14`, mede 2,46:1 e reprovaria.
+
+## Quando a conta não basta
+
+Texto sobre foto ou degradê muda de fundo a cada letra. Meça no ponto mais claro, ou ponha uma camada escura por trás. O erro comum é medir só no tema claro.
+
+<ExpliqueVoce conceito="contraste-de-texto" lang="pt" pergunta="Por que #777 reprova e #767676 passa, se parecem iguais?" />

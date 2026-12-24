@@ -1,0 +1,87 @@
+The plans screen is organized. Someone finds the amber button with white text "more elegant". In sunlight, on a phone, nobody can read "Book".
+
+## The problem
+
+Legibility depends on the difference in lightness between letter and background. The eye deceives: on a good monitor in a dim room almost anything seems readable. The number does not.
+
+<Palpite pergunta="White on amber, or near black on amber: what does each measure?">
+
+The sum below shows: white barely passes 1.8 and dark passes 8.
+
+</Palpite>
+
+## The sum
+
+WCAG defines a color's relative luminance (how much light it sends back, with each channel corrected) and the ratio between two colors. The formula is on the [page for criterion 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html):
+
+```python roda
+def luminance(hexa):
+    channels = [int(hexa[i:i+2], 16) / 255 for i in (1, 3, 5)]
+    r, g, b = [c / 12.92 if c <= 0.04045
+               else ((c + 0.055) / 1.055) ** 2.4
+               for c in channels]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+def contrast(a, b):
+    light, dark = sorted(
+        [luminance(a), luminance(b)], reverse=True)
+    return (light + 0.05) / (dark + 0.05)
+
+for name, text, background in [
+    ("white on amber", "#ffffff", "#dfb764"),
+    ("dark on amber", "#22241a", "#dfb764"),
+    ("#777 on white", "#777777", "#ffffff"),
+    ("#767676 on white", "#767676", "#ffffff"),
+]:
+    print(name, round(contrast(text, background), 3))
+```
+
+```text saida
+white on amber 1.893
+dark on amber 8.309
+#777 on white 4.478
+#767676 on white 4.542
+```
+
+`#777` and `#767676` look like the same color. One fails and the other passes, because the limit is 4.5 **without rounding**.
+
+<Camadas lang="en" base={`
+  & .p { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  & .nota { color: #b4b4b4; font-size: 13px; margin-top: 12px; }
+  & .b { border: 0; border-radius: 99px; padding: 8px 16px; font-weight: 600; background: #dfb764; color: #ffffff; }
+  & b, & .p span { color: #22241a; }
+  background: #ffffff;
+`} html={`
+  <div class="p"><b>Detail wash</b><button class="b" type="button" tabindex="-1">Book</button></div>
+  <p class="nota">Free cancellation up to 24 hours before.</p>
+`} passos={[
+  { nome: "Button text", motivo: "Near black on amber: from 1.9 to 8.3. The brand color stays.", css: "& .b { color: #22241a; }" },
+  { nome: "Supporting text", motivo: "The gray #b4b4b4 becomes #5d6050, which measures 6.5 on white. Still softer than the title, and now readable.", css: "& .nota { color: #5d6050; }" },
+]} legenda="Teaching example with fixed colors, so the result is the same in both themes." />
+
+## The limits
+
+- **4.5:1** for normal text, level AA.
+- **3:1** for large text (from about 24px, or 18.5px bold).
+- **3:1** also for necessary non-text parts, such as a field border or the focus ring ([criterion 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)).
+- Logos, disabled components and pure decoration are out.
+
+It is like a medicine dose: "almost the amount" does not count. The comparison breaks because passing the number does not guarantee comfortable reading. Thin small type at 4.6:1 still tires.
+
+## In real code
+
+On [Felipe's site](https://github.com/felipebsa/felipebsa-site/blob/876fe3d6d4528f19415e563acf4def3e3b7c9fff/src/styles/base.css#L13-L19), small headings change color with the theme, and a comment says why: brown does not work as text in the dark.
+
+```css
+:root { --titulo-pequeno: var(--brown); }
+:root[data-theme="dark"] {
+  --titulo-pequeno: var(--ink-muted); }
+```
+
+Running the numbers: light brown `#5e4731` on the light background measures 7.48:1. The dark theme's brown, `#7a5d41`, on the dark background `#232a14`, measures 2.46:1 and would fail.
+
+## When the sum is not enough
+
+Text over a photo or gradient changes background letter by letter. Measure at the lightest spot, or put a dark layer behind it. The common mistake is measuring only in the light theme.
+
+<ExpliqueVoce conceito="contraste-de-texto" lang="en" pergunta="Why does #777 fail and #767676 pass if they look the same?" />

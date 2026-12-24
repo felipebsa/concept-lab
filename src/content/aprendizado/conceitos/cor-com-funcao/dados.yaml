@@ -1,0 +1,42 @@
+id: cor-com-funcao
+trilha: design
+nivel: 1
+apelidos: { pt: ["cor de destaque", "paleta", "uso de cor"], en: ["accent color", "palette", "use of color"] }
+pergunta: { pt: "Para que serve cada cor de uma tela?", en: "What is each color on a screen for?" }
+resposta:
+  pt: "Dê a cada cor um trabalho. Neutros para fundo e texto, uma cor de destaque para a ação principal e cores de estado só para estado. Nunca deixe a cor ser o único sinal: some texto ou símbolo."
+  en: "Give each color a job. Neutrals for background and text, one accent for the main action, and state colors only for states. Never let color be the only signal: add text or a symbol."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "'Não usar só cor' é critério de nível A das WCAG, o mais básico, e aparece em revisões de acessibilidade.", en: "'Do not rely on color alone' is a level A WCAG criterion, the most basic one, and shows up in accessibility reviews." }
+relacionados: [contraste-de-texto, cor-de-marca-e-temas]
+fontes:
+  - { titulo: "W3C: Understanding SC 1.4.1 Use of Color", url: "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Um campo com erro fica com a borda vermelha e nada mais. Qual o problema?", en: "A field with an error gets a red border and nothing else. Problem?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Quem não distingue a cor não sabe que há erro", en: "People who cannot tell the color apart do not know there is an error" }
+        explica: { pt: "Some uma mensagem de texto ou um símbolo.", en: "Add a text message or a symbol." }
+      - texto: { pt: "Vermelho não pode ser usado em erro", en: "Red cannot be used for errors" }
+        explica: { pt: "Pode; só não sozinho.", en: "It can; just not alone." }
+      - texto: { pt: "A borda devia ser mais grossa", en: "The border should be thicker" }
+        explica: { pt: "Ajuda um pouco, mas não diz o que está errado.", en: "Helps a bit, but does not say what is wrong." }
+  - pergunta: { pt: "A tela tem três botões, todos na cor de destaque. O que fazer?", en: "A screen has three buttons, all in the accent color. What to do?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Deixar o destaque só na ação principal", en: "Keep the accent for the main action only" }
+        explica: { pt: "Os outros viram contorno ou link.", en: "The others become outline or link." }
+      - texto: { pt: "Usar três cores de destaque diferentes", en: "Use three different accents" }
+        explica: { pt: "Três disputam e nenhuma vence.", en: "Three compete and none wins." }
+      - texto: { pt: "Aumentar o principal e manter a cor nos três", en: "Enlarge the main one and keep color on all" }
+        explica: { pt: "Melhora pouco: a cor continua dizendo que são iguais.", en: "Little gain: color still says they are equal." }
+  - pergunta: { pt: "Como conferir se a tela depende de cor?", en: "How do you check whether a screen depends on color?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Ver em escala de cinza e ler se ainda se entende", en: "View it in grayscale and see if it still makes sense" }
+        explica: { pt: "O que só a cor dizia some.", en: "What only color said disappears." }
+      - texto: { pt: "Trocar o tema para escuro", en: "Switch to the dark theme" }
+        explica: { pt: "Continua usando cor.", en: "It still uses color." }
+      - texto: { pt: "Aumentar o zoom para 200%", en: "Zoom to 200%" }
+        explica: { pt: "Testa o tamanho, e não a cor.", en: "That tests size, not color." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
