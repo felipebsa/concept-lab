@@ -1,0 +1,73 @@
+---
+import { getCollection } from "astro:content";
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import "../../styles/aprendizado/carreira.css";
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { uiCarreira } from "../../i18n/aprendizado-carreira";
+import { rotasCarreira } from "../../lib/aprendizado/rotas-carreira";
+import { rotas, par } from "../../lib/aprendizado/rotas";
+import { conteudo } from "../../lib/aprendizado/conteudo";
+import { traduz } from "../../lib/aprendizado/traduz";
+
+const { lang, id } = Astro.props as { lang: Lang; id: string };
+const t = uiCarreira[lang];
+const data = new Intl.DateTimeFormat(ui[lang].htmlLang, { timeZone: "UTC" });
+const numero = new Intl.NumberFormat(ui[lang].htmlLang, { maximumFractionDigits: 1 });
+const todas = (await getCollection("carreiras")).sort((a, b) => a.data.ordem - b.data.ordem);
+const c = todas.find((x) => x.id === id)!.data;
+// Só aparece trilha que existe: nada de link para página vazia.
+const { trilhas } = await conteudo();
+const daqui = c.trilhas.flatMap((x) => trilhas.filter((y) => y.id === x && y.data.aulas.length > 0));
+---
+<Aprendizado titulo={c.nome[lang]} descricao={c.dia[lang]} lang={lang} enderecos={par((l) => rotasCarreira.carreira(l, id))}>
+  <div class="pagina">
+    <p class="migalhas"><a href={rotasCarreira.carreiras(lang)}>{t.carreiras}</a> <span>{c.gosto[lang]}</span></p>
+    <h1 class="titulo-pagina">{c.nome[lang]}</h1>
+
+    <h3>{t.dia}</h3>
+    <p>{c.dia[lang]}</p>
+    <div class="tarefa">
+      <h2>{t.experimente}</h2>
+      <p>{c.experimente[lang]}</p>
+    </div>
+    <h3>{t.base}</h3>
+    <p>{c.base[lang]}</p>
+    <h3>{t.stack}</h3>
+    <p>{c.stack[lang]}</p>
+    <h3>{t.comecar}</h3>
+    <p>{c.comecar[lang]}</p>
+    <h3>{t.prova}</h3>
+    <p>{c.prova[lang]}</p>
+
+    <h2 class="secao">{t.trilhas}</h2>
+    {daqui.length > 0 ? (
+      <ul class="pontos">{daqui.map((x) => <li><a href={rotas.trilha(lang, x.id)}>{traduz(x.data, lang).nome}</a></li>)}</ul>
+    ) : <p>{t.semTrilha}</p>}
+    {c.falta && <p class="nota">{c.falta[lang]}</p>}
+
+    <h2 class="secao">{t.vagas}</h2>
+    {c.vagas ? (
+      <>
+        {c.vagas.aproximada && <p>{c.vagas.aproximada[lang]}</p>}
+        <ul class="barras">
+          {c.vagas.itens.map((i) => <li><span translate="no">{i.nome}</span><span>{i.parte}%</span><i aria-hidden="true" style={`--parte:${i.parte}%`}></i></li>)}
+        </ul>
+        <p class="nota">{t.vagasNota(c.vagas.ocupacao, c.vagas.periodo[lang])} <a href={c.vagas.url}>O*NET</a>, {t.consultado} {data.format(c.vagas.acessado)}.</p>
+      </>
+    ) : <p>{c.semVagas![lang]}</p>}
+
+    <h2 class="secao">{t.pessoas}</h2>
+    {c.pessoas.map((p) => <p><strong>{numero.format(p.parte)}%</strong> <span translate="no">{p.funcao}</span></p>)}
+    <p class="nota">{t.pessoasNota} <a href="https://survey.stackoverflow.co/2026/work/data/role">Stack Overflow</a>, {t.consultado} {data.format(new Date("2026-12-24"))}.</p>
+
+    {c.fontes.length > 0 && (
+      <>
+        <h2 class="secao">{t.fontes}</h2>
+        <ul class="pontos">{c.fontes.map((f) => <li><a href={f.url}>{f.titulo}</a> ({t.consultado} {data.format(f.acessado)})</li>)}</ul>
+      </>
+    )}
+
+    <h2 class="secao">{t.outrasCarreiras}</h2>
+    <ul class="pontos">{todas.filter((x) => x.id !== id).map((x) => <li><a href={rotasCarreira.carreira(lang, x.id)}>{x.data.nome[lang]}</a></li>)}</ul>
+  </div>
+</Aprendizado>

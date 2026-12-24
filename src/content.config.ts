@@ -4,12 +4,20 @@
  */
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
+import type { z } from "astro/zod";
 import { conceito, aula, trilha } from "./lib/aprendizado/schema";
+import { etapa, dica, empresa, carreira } from "./lib/aprendizado/schema-carreira";
 
 const base = "src/content/aprendizado";
 const semExtensao = (arquivo: string) => arquivo.replace(/\.(yaml|mdx)$/, "");
+const lista = <S extends z.ZodType>(pasta: string, schema: S) =>
+  defineCollection({ loader: glob({ pattern: "*.yaml", base: `${base}/${pasta}`, generateId: ({ entry }) => semExtensao(entry) }), schema });
 
 export const collections = {
+  etapas: lista("entrevistas/etapas", etapa),
+  dicas: lista("entrevistas/dicas", dica),
+  empresas: lista("entrevistas/empresas", empresa),
+  carreiras: lista("carreiras", carreira),
   trilhas: defineCollection({
     loader: glob({ pattern: "*.yaml", base: `${base}/trilhas`, generateId: ({ entry }) => semExtensao(entry) }),
     schema: trilha,
