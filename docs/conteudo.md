@@ -23,7 +23,7 @@ O formato exato está em `src/lib/aprendizado/schema.ts`. Copie o conceito `inje
 
 ## Exemplos que rodam
 
-`npm test` executa os exemplos Python das aulas. Em cada `.mdx`, os blocos ` ```python roda ` são somados na ordem e executados, e o que eles imprimem precisa ser igual aos blocos ` ```text saida `, também somados. Use só a biblioteca padrão, sem rede. Um bloco ` ```python ` comum não é executado: deixe assim o trecho de repositório e o código errado de propósito.
+`npm test` executa os exemplos Python das aulas. Em cada `.mdx`, os blocos ` ```python roda ` são somados na ordem e executados, e o que eles imprimem precisa ser igual aos blocos ` ```text saida `, também somados. Um bloco ` ```text ` logo depois de um ` ```python ` aparece colado nele, com o título "Saída". Use só a biblioteca padrão, sem rede. Um bloco ` ```python ` comum não é executado: deixe assim o trecho de repositório e o código errado de propósito.
 
 ## Peças para os textos
 

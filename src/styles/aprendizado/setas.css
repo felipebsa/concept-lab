@@ -1,5 +1,11 @@
 /* Setas (dependência), Ordem e Explique você. Regras de cor em docs/direcao-visual.md. */
 @layer components {
+  /* Um bloco de texto colado num bloco de código é o que ele imprimiu. */
+  .prosa pre[data-language="python"] + pre[data-language="text"] { margin-top: 0; border-top: 1px solid var(--border-strong); }
+  .prosa pre[data-language="python"] + pre[data-language="text"]::before { content: "Saída"; display: block; margin-bottom: .35rem; font: 600 .85rem/1.4 "Inter Variable", system-ui, sans-serif; color: var(--ink-muted); }
+  html:lang(en) .prosa pre[data-language="python"] + pre[data-language="text"]::before { content: "Output"; }
+  .prosa pre[data-language="python"]:has(+ pre[data-language="text"]) { margin-bottom: 0; }
+
   .setas { margin: 2.25rem 0; padding: 1.25rem; background: var(--surface); }
   .setas-arranjos { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; }
   .setas fieldset { display: grid; gap: .1rem; }
