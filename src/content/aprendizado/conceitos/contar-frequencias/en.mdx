@@ -1,0 +1,66 @@
+"What was the best-selling product?" "Is this word an anagram of that one?" Underneath they are the same question: how many times does each thing appear.
+
+## The problem
+
+The first idea calls `count` for each item:
+
+```python
+for product in set(sales):
+    print(product, sales.count(product))
+```
+
+Each `count` reads the whole list. With many different products that is n².
+
+## One pass
+
+```python roda
+sales = ["coffee", "bread", "coffee", "milk",
+         "coffee", "bread"]
+
+counts = {}
+for product in sales:
+    n = counts.get(product, 0)
+    counts[product] = n + 1
+print(counts)
+```
+
+```text saida
+{'coffee': 3, 'bread': 2, 'milk': 1}
+```
+
+`get(product, 0)` avoids the `KeyError` the first time. The library already has this:
+
+```python roda
+from collections import Counter
+
+c = Counter(sales)
+print(c.most_common(2))
+print(c["juice"])
+print(Counter("listen") == Counter("silent"))
+```
+
+<Palpite pergunta="What comes out for a product never sold, and for listen and silent?">
+
+```text saida
+[('coffee', 3), ('bread', 2)]
+0
+True
+```
+
+</Palpite>
+
+## An analogy
+
+Counting votes: each ballot adds a tally mark next to a name. Nobody re-reads the box for every candidate. The comparison fails because a `dict` finds the name at once, without scanning the board.
+
+## When not to use it
+
+If the values are small integers, such as grades from 0 to 10, an 11-slot list is simpler and cheaper. If the data is in a database, count there with `group by` instead of pulling it all into Python. The most common mistake is using `set` to compare anagrams and losing the repeats.
+
+## How it gets asked
+
+**Common question:** "Find the first non-repeating character in a string."
+
+A good answer counts in one pass and walks the string again, in order, to the first one with count 1. O(n) in total.
+
+<ExpliqueVoce conceito="contar-frequencias" lang="en" pergunta="Why are two passes needed for the first unique character, and why is it still O(n)?" />

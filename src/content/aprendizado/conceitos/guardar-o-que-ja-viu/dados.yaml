@@ -1,0 +1,53 @@
+id: guardar-o-que-ja-viu
+trilha: logica
+nivel: 2
+apelidos: {pt: [two sum], en: [two sum]}
+pergunta: {pt: 'Como um dict transforma dois laços em um?', en: 'How does a dict turn two loops into one?'}
+resposta: {pt: 'Em vez de procurar o par de cada item com um segundo laço, guarde num dict o que já passou. Para cada item novo, pergunte se o complemento dele está guardado. O tempo cai de O(n²) para O(n) na média, e a memória sobe para O(n).', en: 'Instead of searching for each item''s partner with a second loop, keep what you have seen in a dict. For each new item, ask whether its complement is stored. Time drops from O(n²) to O(n) on average, and memory rises to O(n).'}
+cobrado:
+- entrevista
+- prova
+cobrado_porque: {pt: 'Two Sum, o primeiro problema do LeetCode, é resolvido assim, e a ideia volta em muitas variações.', en: 'Two Sum, problem number one on LeetCode, is solved this way, and the idea returns in many variations.'}
+portas: []
+prerequisitos:
+- dict-e-set-por-dentro
+relacionados: []
+fontes:
+- titulo: 'Python: Design FAQ, como dicionários são implementados'
+  url: https://docs.python.org/3/faq/design.html
+  acessado: &id001 2026-12-24
+- titulo: 'LeetCode 1: Two Sum'
+  url: https://leetcode.com/problems/two-sum/
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'Por que consultar ANTES de guardar o item atual?', en: 'Why check BEFORE storing the current item?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Para não formar par de um item com ele mesmo, en: So an item is not paired with itself}
+    explica: {pt: 'Com alvo 10 e um único 5, guardar primeiro acharia o próprio 5.', en: 'With target 10 and a single 5, storing first would find that same 5.'}
+  - texto: {pt: Porque o dict não aceita consultar depois, en: Because a dict cannot be queried after}
+    explica: {pt: Aceita. A ordem é uma escolha nossa., en: It can. The order is our choice.}
+  - texto: {pt: Para economizar memória, en: To save memory}
+    explica: {pt: A memória é quase a mesma., en: Memory is about the same.}
+- pergunta: {pt: 'No dict, a chave e o valor guardados no Two Sum são:', en: 'In Two Sum, the dict stores as key and value:'}
+  alternativas:
+  - correta: true
+    texto: {pt: o número como chave e a posição como valor, en: the number as key and its position as value}
+    explica: {pt: Buscamos pelo número e devolvemos a posição., en: We search by number and return the position.}
+  - texto: {pt: a posição como chave e o número como valor, en: the position as key and the number as value}
+    explica: {pt: Aí achar o número exigiria percorrer o dict., en: Then finding the number would need a walk over the dict.}
+  - texto: {pt: o alvo como chave, en: the target as key}
+    explica: {pt: O alvo é um só para a busca inteira., en: There is a single target for the whole search.}
+- pergunta: {pt: 'Quando a solução com dois laços ainda é melhor?', en: 'When is the two-loop solution still better?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Quando a lista é minúscula ou a memória é muito apertada, en: When the list is tiny or memory is very tight}
+    explica: {pt: Ela usa O(1) de memória extra e é simples., en: It uses O(1) extra memory and is simple.}
+  - texto: {pt: Sempre que houver números negativos, en: Whenever there are negative numbers}
+    explica: {pt: O dict lida com negativos sem problema., en: The dict handles negatives fine.}
+  - texto: {pt: Nunca, en: Never}
+    explica: {pt: Trocar memória por tempo nem sempre compensa., en: Trading memory for time does not always pay.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false
