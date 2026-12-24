@@ -44,6 +44,18 @@ A restaurant: dining room, kitchen, pantry. The comparison breaks because in cod
 
 In a tiny CRUD, three layers just pass data along. The most common mistake is classes that only call the next one.
 
+## Going deeper
+
+What gives layers value is direction. The upper one calls the lower one, and the lower one does not know who called. If the rule function returns an HTTP status, it now knows about presentation, and no longer serves an import script.
+
+This applies to errors too. The rule should say "period taken" with a value or an exception of its own, and the route decides that means 409. Translation happens at the boundary.
+
+A sign the middle layer is decoration: each of its functions calls exactly one function below with the same arguments. Then the route may talk to data directly until there is a real rule. The opposite happens too: an eighty-line route with three business decisions is asking for the layer that does not exist.
+
+Layers also do not protect the database by themselves. If two requests pass the same check at once, both may proceed. Where to enforce each rule is another decision, covered in [where to enforce a rule](/en/aprendizado/trade-offs/onde-garantir-uma-regra).
+
+**Common mistake:** calling "service" everything that did not fit elsewhere. The folder grows and nobody knows what to look for in it.
+
 ## How it gets asked
 
 **Common question:** "What goes in the service and what in the route?"

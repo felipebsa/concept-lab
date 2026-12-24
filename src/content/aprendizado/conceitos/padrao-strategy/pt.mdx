@@ -42,6 +42,18 @@ Ir ao trabalho de ônibus, bicicleta ou a pé: o destino é o mesmo. A comparaç
 
 Com uma regra só, chame a função. O erro mais comum é criar uma classe abstrata para duas linhas.
 
+## Indo mais fundo
+
+No strategy há três papéis: quem **usa** a regra, a **forma** comum que todas seguem, e cada **implementação**. A forma é o que mais importa. Aqui é "recebe um valor, devolve um valor".
+
+Quando uma estratégia precisa de configuração, uma função que devolve função resolve: `percentual(5)` entrega a regra de cinco por cento já pronta. Quando precisa de várias operações que andam juntas, como calcular e descrever, aí uma classe passa a fazer sentido.
+
+A escolha continua existindo em algum lugar. Se o contrato grava o nome da regra no banco, há um dicionário que traduz nome em função, e é ele que cresce. Isso é bom: fica num ponto só, e um teste pode conferir que todo nome gravado tem função.
+
+Cuidado com valores em dinheiro. Os exemplos usam inteiros e divisão inteira, que corta a fração. Num sistema real, o arredondamento é uma regra de negócio, e todas as estratégias precisam usar a mesma.
+
+**Erro comum:** passar para a estratégia o objeto inteiro que a usa. Ela começa a ler e alterar campos, e trocar uma por outra deixa de ser seguro.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Como evitar um if que cresce?"

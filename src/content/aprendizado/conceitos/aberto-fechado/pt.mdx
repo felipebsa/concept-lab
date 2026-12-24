@@ -44,6 +44,18 @@ Uma tomada: ligar um aparelho novo não pede abrir a parede. A comparação falh
 
 Com dois casos estáveis, um `if` é mais claro. O erro mais comum é criar ganchos para mudanças imaginárias.
 
+## Indo mais fundo
+
+"Fechado" não quer dizer que o arquivo nunca mais muda. Correção de erro se faz onde o erro está. O que se protege é o código que **usa** as regras, quando a novidade é mais uma regra do mesmo tipo.
+
+Isso só funciona se as regras têm o mesmo contrato. Se a próxima precisar de um argumento que as outras não têm, por exemplo os dias de atraso, a assinatura muda e todas mudam juntas. O desenho fechou contra um tipo de mudança e continuou aberto a outro. Não existe código fechado contra tudo, e escolher contra o que fechar pede olhar o histórico: o que de fato mudou nos últimos meses?
+
+A tabela também traz um risco próprio. Uma situação sem regra cadastrada gera `KeyError` só na hora do uso. Vale conferir na entrada quais valores são aceitos, ou testar que cada situação possível tem regra.
+
+Um bom momento para aplicar é o **terceiro** caso parecido. Com um, não há padrão; com dois, pode ser coincidência; no terceiro você já sabe o que varia e o que fica.
+
+**Erro comum:** trocar um `if` claro por registro automático de classes, e ninguém mais descobrir quais regras existem sem rodar o programa.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Dê um exemplo de aberto-fechado."

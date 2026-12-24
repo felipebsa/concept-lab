@@ -46,6 +46,22 @@ A notice board: whoever wants reads it. The comparison breaks because here the a
 
 With one interested party, call it directly: it stays visible. The most common mistake is a web of events nobody can follow.
 
+## Going deeper
+
+The gain and the price come from the same place: the announcer does not know who listens. To add a reaction, great. To answer "what happens when a payment is recorded?", you have to find every subscription.
+
+Three decisions get made, even by default:
+
+- **Failure.** Wrapping each listener in a `try` lets the others run, but then the error must be logged somewhere.
+- **Time.** A slow listener delays the whole payment, because everything runs in sequence.
+- **Transaction.** Announcing before committing may send a receipt for a payment that was rolled back. Announcing after may lose the receipt if the process dies in between.
+
+If losing the notice is unacceptable, save the intent together with the payment, in the same transaction, and let another process send it.
+
+Subscription order should not matter. If one listener depends on another having run, that is a sequence, and a function calling both in order is more honest.
+
+**Common mistake:** subscribing the same function twice, by running the setup again, and sending two receipts.
+
 ## How it gets asked
 
 **Common question:** "Observer or queue?"

@@ -41,6 +41,20 @@ O adaptador de tomada em viagem. A comparação falha porque o de viagem só mud
 
 Se a biblioteca já fala a sua língua, o embrulho é ruído. O erro mais comum é um adapter que expõe os tipos do provedor.
 
+## Indo mais fundo
+
+Traduzir o pedido é metade. A outra é traduzir a **resposta** e a **falha**. Se o provedor devolve um objeto dele, ou lança uma exceção da biblioteca dele, o resto do código passa a conhecê-lo, e o isolamento acabou. O adapter devolve seus tipos e converte erros nos seus.
+
+No Nidaris, `send_reset_link` captura o erro da biblioteca HTTP e registra o tipo dele no log, sem deixá-lo subir. A função é chamada em segundo plano, então não há quem trate a exceção na requisição.
+
+Vale decidir o que é erro seu. "Endereço recusado" pede uma ação diferente de "provedor fora do ar". Se o adapter transforma os dois em "falhou", quem chama não consegue escolher entre corrigir o dado e tentar mais tarde.
+
+Também é no adapter que ficam detalhes como tempo máximo de espera e chave de acesso, porque são assuntos daquele provedor.
+
+Quando há um segundo provedor, a forma que você definiu é posta à prova. Se ela imitava o primeiro, o segundo não encaixa. Desenhe a partir do que o seu sistema precisa dizer.
+
+**Erro comum:** colocar regra de negócio no tradutor, como decidir quem deve receber o aviso.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Como você isolaria um serviço externo?"

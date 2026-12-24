@@ -57,6 +57,20 @@ A power socket: the appliance depends on the shape of the pins, not on the power
 
 Two lines used in one place need no module. The most common mistake is creating `utils`, which gathers unrelated things: coupled to everything and cohesive in nothing.
 
+## Going deeper
+
+Cohesion and coupling are measured with questions, not a ruler.
+
+For cohesion: can you describe the module in one sentence without "and also"? When one part of a file changes, does the rest usually change with it?
+
+For coupling: what must the other side know in order to call? Plain arguments are the light case. Worse is depending on the order functions are called, on a global variable, or on an object's internal shape. There the signature looks small and the dependency is large.
+
+In the example, swapping the list for a database query keeps the idea: the caller still asks for page and limit. That is how you recognise a good boundary, by what can change inside without telling anyone.
+
+There is a limit. Separating concerns does not remove their conversation, and someone must join the pieces, usually the route or the point that wires the program. That place knows many others, which is fine as long as it has no rules of its own.
+
+**Common mistake:** merging two pieces just because they look alike today. If they change for different reasons, the shared function keeps gaining parameters to serve both. See the [repeat or abstract trade-off](/en/aprendizado/trade-offs/repetir-ou-abstrair).
+
 ## How it gets asked
 
 **Common question:** "What are high cohesion and low coupling?"

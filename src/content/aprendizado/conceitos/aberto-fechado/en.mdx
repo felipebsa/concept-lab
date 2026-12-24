@@ -44,6 +44,18 @@ A power socket: plugging in a new appliance does not require opening the wall. T
 
 With two stable cases, an `if` is clearer. The most common mistake is building hooks for imaginary changes.
 
+## Going deeper
+
+"Closed" does not mean the file never changes again. A bug is fixed where the bug is. What is protected is the code that **uses** the rules, when the news is one more rule of the same kind.
+
+This only works if the rules share a contract. If the next one needs an argument the others lack, say days overdue, the signature changes and all change together. The design was closed against one kind of change and stayed open to another. No code is closed against everything, and choosing what to close against means looking at history: what actually changed in recent months?
+
+The table brings a risk of its own. A status with no registered rule raises `KeyError` only when used. Check accepted values at the entrance, or test that every possible status has a rule.
+
+A good moment to apply it is the **third** similar case. With one there is no pattern; with two it may be coincidence; at the third you know what varies and what stays.
+
+**Common mistake:** replacing a clear `if` with automatic class registration, so nobody can find which rules exist without running the program.
+
 ## How it gets asked
 
 **Common question:** "Give an example of open-closed."

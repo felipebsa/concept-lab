@@ -55,6 +55,18 @@ Uma gaveta para as contas e outra para as receitas: quem cuida de um não bagun�
 
 Se duas coisas sempre mudam juntas, separar só cria saltos na leitura. O erro mais comum é fazer uma classe por método e chamar de SRP.
 
+## Indo mais fundo
+
+"Motivo para mudar" fica concreto quando você pergunta **quem pediria**. No sistema de aluguel: quem cobra pede outra multa; quem atende o inquilino pede outra frase; quem cuida da infraestrutura pede outro provedor de e-mail. São três motivos, e uma função que reúne os três muda por qualquer um deles.
+
+O teste denuncia a mistura. Se para conferir uma conta você precisa montar um e-mail, ou interceptar uma chamada de rede, há responsabilidades juntas. Depois de separar, o teste da regra compara números e o do texto compara frases.
+
+Um sinal fraco, mas útil, é o nome. `calcular_e_enviar` avisa que há duas coisas. `processar` não avisa nada, e costuma esconder mais.
+
+O princípio vale em vários tamanhos: função, classe, módulo. Ele não diz que cada um deve ser pequeno. Um módulo de regras do aluguel com dez funções tem uma responsabilidade, porque todas mudam quando a regra do aluguel muda.
+
+**Erro comum:** dividir por antecipação, imaginando pedidos que ninguém fez. Separe quando os motivos já existem, ou quando um teste começa a pedir coisas que não são dele. Separar tarde custa uma refatoração; separar errado custa a refatoração e ainda o caminho de volta.
+
 ## Como cobram isso
 
 **Pergunta comum:** "O que é o princípio da responsabilidade única?"

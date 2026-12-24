@@ -56,6 +56,23 @@ Quando há um motivo medido: uma parte com carga muito maior, times que se bloqu
 
 O erro mais comum é dividir e continuar publicando tudo junto: paga-se o preço sem o ganho.
 
+## Indo mais fundo
+
+Repare no que o exemplo não resolve. Quando a resposta é "não sei", alguém precisa decidir o que fazer: recusar o pagamento, aceitar e conferir depois, ou tentar de novo. Tentar de novo abre outra questão, porque o primeiro pedido pode ter chegado e só a resposta se perdeu. A operação precisa ser segura de repetir.
+
+Com um banco só, uma transação garante que contrato e pagamento mudam juntos ou não mudam. Com um banco por serviço essa garantia some, e o sistema passa a ter momentos em que um lado já sabe e o outro ainda não.
+
+Antes de dividir, vale responder:
+
+- Que problema medido isto resolve?
+- Quem vai cuidar de publicar, observar e acordar de madrugada por cada serviço?
+- Como depurar um pedido que passa por três deles?
+- O limite escolhido muda pouco? Se toda funcionalidade mexe nos dois lados, o corte está no lugar errado.
+
+Há um meio-termo frequente e honesto: manter o programa principal inteiro e tirar só a parte que tem um motivo claro, como um trabalho pesado que roda em segundo plano num processo próprio.
+
+**Erro comum:** escolher pela fama. Uma empresa grande divide porque tem centenas de pessoas esbarrando umas nas outras.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Monólito ou microsserviços?"

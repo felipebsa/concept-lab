@@ -55,6 +55,18 @@ One drawer for bills and one for recipes: whoever handles one does not mess the 
 
 If two things always change together, splitting only adds jumps in reading. The most common mistake is one class per method and calling it SRP.
 
+## Going deeper
+
+"Reason to change" gets concrete when you ask **who would request it**. In the rental system: whoever collects asks for another fine; whoever serves tenants asks for another sentence; whoever runs infrastructure asks for another email provider. Three reasons, and a function holding all three changes for any of them.
+
+Tests expose the mix. If checking a sum requires building an email, or intercepting a network call, responsibilities are tangled. After splitting, the rule's test compares numbers and the text's test compares sentences.
+
+A weak but useful signal is the name. `calculate_and_send` warns there are two things. `process` warns of nothing, and usually hides more.
+
+The principle holds at several sizes: function, class, module. It does not say each must be small. A rent-rules module with ten functions has one responsibility, because all change when the rent rule changes.
+
+**Common mistake:** splitting in advance, imagining requests nobody made. Split when the reasons already exist, or when a test starts needing things that are not its own. Splitting late costs a refactor; splitting wrong costs the refactor plus the way back.
+
 ## How it gets asked
 
 **Common question:** "What is the single responsibility principle?"

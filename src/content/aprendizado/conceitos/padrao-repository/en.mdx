@@ -46,6 +46,18 @@ A library desk: you ask for the book instead of searching shelves. The compariso
 
 If the ORM session is enough, do not wrap it. Nidaris has no repository, and account isolation is done by a filter function. See the [trade-off](/en/aprendizado/trade-offs/repository-ou-orm-direto).
 
+## Going deeper
+
+A good interface speaks the business: `active()`, `overdue_in(month)`. A bad one returns the query builder so the caller assembles the rest, and then the filter is scattered again.
+
+The in-memory version is useful for testing rules, but it does not behave like the database. It does not refuse duplicates, enforce foreign keys or suffer two writes at once. Tests depending on those need the real database.
+
+There is also the question of who commits the transaction. If each repository method calls `commit`, two operations that should be one are split, and a failure in between leaves half saved. The habit is that the repository only reads and prepares, and whoever knows the whole operation commits.
+
+Performance is another point. An interface returning one object at a time invites fetching related ones inside a loop, one query per item. If the screen needs contracts with tenants, offer a method that brings both.
+
+**Common mistake:** a generic repository with `get`, `list`, `create`, `update` and `delete` for every table. It repeats the ORM with fewer features.
+
 ## How it gets asked
 
 **Common question:** "Repository or ORM directly?"

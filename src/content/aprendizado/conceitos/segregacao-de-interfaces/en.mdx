@@ -42,6 +42,18 @@ A remote with only the buttons the room uses. The comparison breaks because here
 
 An interface with a single use need not exist. The most common mistake is one interface per class.
 
+## Going deeper
+
+A big interface hurts at three moments. In **testing**, the fake must pretend methods nobody calls. In **swapping**, a second provider has to implement everything, including what it cannot do, and ends up raising, which leads straight to the Liskov problem. In **reading**, the signature does not say what the function really does: receiving the whole client allows deleting accounts.
+
+Asking for little is also protection. Whoever receives only `send` deletes nothing by accident.
+
+In languages with declared interfaces, you split by role: one to send, another to query, and one class may fulfil both. In Python you often do not even need that: passing the function itself, `mail.send`, is the smallest possible interface.
+
+How to choose the cut? Look at the callers. If one group of functions always uses methods A and B and another only C, there are two roles. If everyone uses everything, the interface is the right size, however big it looks.
+
+**Common mistake:** creating an interface per method before a second use exists, and spending more lines declaring than doing.
+
 ## How it gets asked
 
 **Common question:** "What is interface segregation?"

@@ -37,6 +37,20 @@ A planta de uma casa: mudar a cor da parede é barato, mudar o encanamento de lu
 
 Num protótipo para testar uma ideia, decidir devagar custa mais que errar. O erro mais comum é copiar a estrutura de uma empresa grande para um problema pequeno.
 
+## Indo mais fundo
+
+Toda decisão de arquitetura troca uma qualidade por outra. Calcular a cobrança evita dado repetido e desatualizado, mas obriga cada tela e relatório a passar pela mesma regra, e torna mais difícil responder "quanto foi cobrado em março, com o valor da época?". Gravar resolve essa pergunta e cria outra: quem atualiza as cobranças quando o contrato muda.
+
+Por isso vale perguntar primeiro **o que o sistema precisa responder**, e só depois escolher a forma. Algumas perguntas que puxam decisões:
+
+- Alguém vai auditar o passado? Então o valor da época precisa ficar guardado.
+- Há mais de um jeito de entrar o mesmo dado (tela, planilha, outra API)? Então a regra não pode morar na tela.
+- O que acontece se esta parte ficar fora do ar por uma hora?
+
+O registro também é parte do trabalho. Três frases bastam: o que foi decidido, por quê, e o que se aceitou perder. Sem isso, a próxima pessoa não sabe se uma escolha foi pensada ou foi acaso, e tende a não mexer nem no que deveria.
+
+**Erro comum:** achar que arquitetura é uma fase no começo. Ela é decidida o tempo todo, inclusive quando alguém importa um módulo que não devia.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Fale de uma decisão de arquitetura que você tomou."

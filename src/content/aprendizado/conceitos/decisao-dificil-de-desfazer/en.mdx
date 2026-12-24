@@ -57,6 +57,20 @@ Reversible: decide fast and measure. Expensive to reverse: write the options dow
 
 Adding a layer "to be able to swap" something that will never be swapped is paying in advance. The most common mistake is abstracting the whole database and ignoring the data format, which is what actually binds you.
 
+## Going deeper
+
+The cost of going back grows along three paths:
+
+1. **Accumulated data.** Changing a field's shape in an empty database is editing one line. With years of records, it is migrating, checking and having a plan if something goes wrong.
+2. **Dependents.** A response format that an outside app already consumes cannot change without telling whoever uses it.
+3. **Habit.** The more code copies the choice, the more places must change.
+
+A practical way to lower the risk of an expensive change is doing it in steps that coexist: add the new column without removing the old, write to both, copy what is missing, start reading from the new one, and only then remove the old. Each step can be undone. The big decision becomes a queue of small ones.
+
+It also helps to tell what is expensive from what only **looks** expensive. Changing web framework sounds scary, but if the rules do not depend on it, the work stays at the edge. An identifier that appears in addresses, spreadsheets and sent emails looks like a detail and is hard to recall.
+
+**Common mistake:** postponing forever. Not deciding is deciding, because code keeps growing on top of what is there.
+
 ## How it gets asked
 
 **Common question:** "Which decision here would you worry most about getting wrong?"

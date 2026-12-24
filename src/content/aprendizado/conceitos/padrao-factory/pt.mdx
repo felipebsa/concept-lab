@@ -42,6 +42,18 @@ Um balcão de montagem: você pede uma bicicleta e não escolhe cada parafuso. A
 
 Se o objeto é sempre o mesmo, crie direto. O erro mais comum é `FabricaDeFabricas`.
 
+## Indo mais fundo
+
+No exemplo, a factory devolve uma função. Poderia devolver um objeto já montado com chave, endereço e tempo máximo. É aí que ela mais ajuda: quando construir exige vários passos que ninguém deveria repetir.
+
+Onde chamá-la faz diferença. Se cada função chama `criar_envio` por dentro, todas continuam presas à decisão, e o teste não consegue entregar outra coisa. Chame uma vez, na montagem do programa, e passe o resultado adiante.
+
+Repare no caso não previsto. Qualquer valor diferente de `"producao"` usa o log, inclusive um erro de digitação em produção, e os e-mails somem sem aviso. Uma versão mais segura aceita uma lista de nomes e falha alto para o resto.
+
+O Factory Method do catálogo é outra coisa: a classe base define o processo e deixa um método de criação para a subclasse trocar. Aparece em bibliotecas e frameworks, quando quem escreveu o processo não sabe qual objeto você vai querer. No código de aplicação, a função simples costuma bastar.
+
+**Erro comum:** uma factory que lê variáveis de ambiente, abre conexão e ainda envia. Ela deixa de montar e passa a fazer.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Onde você decide qual implementação usar?"

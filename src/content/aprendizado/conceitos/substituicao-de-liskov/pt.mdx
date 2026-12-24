@@ -18,7 +18,8 @@ class Encerrado(Contrato):
         raise ValueError("encerrado")
 
 def total(contratos):
-    return sum(c.cobrar() for c in contratos)
+    return sum(c.cobrar()
+               for c in contratos)
 
 try:
     total([Contrato(), Encerrado()])
@@ -45,6 +46,22 @@ Um motorista substituto que não sabe dar ré: serve até alguém precisar. A co
 ## Quando não usar
 
 Sem herança, não há o que violar. O erro mais comum é herdar para reaproveitar código e não porque é um do outro. Veja [herança ou composição](/aprendizado/trade-offs/heranca-ou-composicao).
+
+## Indo mais fundo
+
+A promessa de um tipo vai além dos nomes dos métodos. Três coisas fazem parte dela:
+
+- **O que ele exige.** Um filho não pode pedir mais que o pai, como recusar valor zero quando o pai aceita.
+- **O que ele entrega.** Não pode devolver menos, como retornar `None` onde o pai sempre devolve número.
+- **O que se mantém verdadeiro.** Se o pai garante que o saldo nunca é negativo, o filho também garante.
+
+Python não confere nada disso ao rodar. O erro aparece em quem usa, longe da classe culpada, como no exemplo, em que quem quebra é `total`. Um verificador de tipos pega parte, como assinatura incompatível, mas não pega uma exceção nova.
+
+Um teste ajuda: escreva os casos para o tipo base e rode os mesmos para cada subtipo. Se algum falhar, a herança promete o que não cumpre.
+
+O sinal mais comum no código é `isinstance` espalhado para tratar um filho de forma especial. Cada um desses é um lugar dizendo que o subtipo não substitui a base.
+
+**Erro comum:** esvaziar o método no filho, com `pass`, para "não dar erro". O programa segue, e a cobrança simplesmente não acontece, que é pior que a exceção.
 
 ## Como cobram isso
 

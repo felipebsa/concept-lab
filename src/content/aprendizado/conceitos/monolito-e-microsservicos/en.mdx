@@ -56,6 +56,23 @@ When there is a measured reason: one part with far more load, teams blocking eac
 
 The most common mistake is splitting and still releasing everything together: you pay the price without the gain.
 
+## Going deeper
+
+Notice what the example does not solve. When the answer is "I do not know", someone must decide what to do: refuse the payment, accept and check later, or retry. Retrying raises another question, because the first request may have arrived and only the answer was lost. The operation has to be safe to repeat.
+
+With one database, a transaction guarantees that contract and payment change together or not at all. With one database per service that guarantee is gone, and the system has moments where one side knows and the other does not yet.
+
+Before splitting, answer:
+
+- Which measured problem does this solve?
+- Who will deploy, watch and get woken up for each service?
+- How do you debug a request that crosses three of them?
+- Does the chosen boundary rarely change? If every feature touches both sides, the cut is in the wrong place.
+
+There is a common, honest middle ground: keep the main program whole and take out only the part with a clear reason, such as heavy background work running in its own process.
+
+**Common mistake:** choosing by reputation. A large company splits because hundreds of people are bumping into each other.
+
 ## How it gets asked
 
 **Common question:** "Monolith or microservices?"

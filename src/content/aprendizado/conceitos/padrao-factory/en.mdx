@@ -42,6 +42,18 @@ An assembly counter: you ask for a bike and do not pick each screw. The comparis
 
 If the object is always the same, create it directly. The most common mistake is the `FactoryFactory`.
 
+## Going deeper
+
+In the example the factory returns a function. It could return an object already built with key, address and timeout. That is where it helps most: when building takes several steps nobody should repeat.
+
+Where you call it matters. If every function calls `make_sender` inside, all remain tied to the decision, and a test cannot hand in something else. Call it once, where the program is wired, and pass the result along.
+
+Look at the unforeseen case. Any value other than `"production"` uses the log, including a typo in production, and emails vanish silently. A safer version accepts a list of names and fails loudly for the rest.
+
+The catalogue's Factory Method is something else: the base class defines the process and leaves a creation method for the subclass to replace. It appears in libraries and frameworks, when the author of the process does not know which object you will want. In application code, the plain function is usually enough.
+
+**Common mistake:** a factory that reads environment variables, opens a connection and also sends. It stops building and starts doing.
+
 ## How it gets asked
 
 **Common question:** "Where do you decide which implementation to use?"

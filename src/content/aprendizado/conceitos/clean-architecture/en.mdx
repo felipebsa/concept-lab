@@ -44,6 +44,18 @@ An onion: the core never touches the skin. The comparison breaks because an onio
 
 In a small project, conversions between layers become most of the code. The most common mistake is copying the folders and keeping crossed imports.
 
+## Going deeper
+
+The dependency rule is about **source code**: who writes `import` of whom. At run time the use case may well call the database. What it does not do is import the database module. It declares what it needs, and whoever wires the program hands it over. That is dependency inversion from the [dependency flow lesson](/en/aprendizado/aulas/arquitetura/fluxo-de-dependencia) applied to the whole project.
+
+The price shows in conversions. Data arrives as a request body, becomes a centre type, becomes a database model. Three similar shapes and code that only copies fields. In return, renaming a column does not change the rule, and changing the API response does not change the table.
+
+You can use the idea without the folders. Start with one rule you want to test without a database: remove its framework imports and pass values. If the rest of the project stays as is, fine. You protected what was worth it.
+
+To check, open the centre files and read the imports. If the web framework, ORM or provider name shows up, the rule is broken there, whatever the folder is called.
+
+**Common mistake:** decorating centre classes with ORM features "just this once".
+
 ## How it gets asked
 
 **Common question:** "Are clean and hexagonal the same?"

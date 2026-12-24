@@ -45,6 +45,18 @@ Um notebook com portas USB: o aparelho muda, a porta não. A comparação falha 
 
 Se há um só provedor e testes simples bastam, a indireção pesa. O erro mais comum é uma porta para cada classe.
 
+## Indo mais fundo
+
+Há dois lados. De um ficam os adaptadores que **chamam** o núcleo: a rota HTTP, um comando de terminal, um teste. Do outro, os que o núcleo **chama**: banco, e-mail, relógio. Nos dois casos o núcleo não sabe quem está do lado de lá.
+
+O relógio é um bom exemplo de porta esquecida. Uma regra que pergunta a data de hoje por conta própria dá um resultado diferente a cada dia, e o teste que passa em março falha em abril. Receber a data como argumento é a mesma ideia do `enviar`, em tamanho mínimo.
+
+A porta deve falar a língua do núcleo. `avisar(inquilino, divida)` é uma porta; `post(url, json)` é o provedor vazando para dentro, e trocar de provedor voltaria a mexer na regra.
+
+O adaptador falso não substitui o teste do real. Ele prova que a regra chama o que deve. Se o formato enviado ao provedor está certo, só um teste do adaptador verdadeiro, contra um servidor de teste ou uma resposta gravada, pode dizer.
+
+**Erro comum:** desenhar portas para tudo no primeiro dia. Comece por onde dói: o que é lento, custa dinheiro, depende da hora ou sai da sua máquina.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Qual a diferença para camadas?"

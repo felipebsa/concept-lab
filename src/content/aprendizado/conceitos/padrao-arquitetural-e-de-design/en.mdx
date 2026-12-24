@@ -49,6 +49,22 @@ Town planning and joinery: the layout of a district and the joint of a drawer. T
 
 If there is one shipping rule and no second in sight, a direct calculation wins. The most common mistake is picking the pattern before having the problem, just to use the name.
 
+## Going deeper
+
+The two kinds fit together. A layered architecture says the rule does not know the database. A design pattern such as repository is one way to honour that at a specific spot. You can have the architecture without the pattern (the route reads data and passes plain values to the rule) and the pattern without the architecture (a repository the rule ignores).
+
+Three questions help classify:
+
+1. If I remove this, how many files change? A few suggests design; the whole project suggests architecture.
+2. Would the decision appear in the system sketch you draw on a whiteboard? If so, it is architectural.
+3. Does the name describe objects collaborating, or parts of the system and the path between them?
+
+Some names sit in the middle. MVC is called both, because it can organise one screen or the whole project. It is not worth fighting over the label: say which scope you mean.
+
+Knowing the name is for talking. "Put an adapter here" saves a paragraph, as long as both understand the same thing. When in doubt, describing what the code does is clearer than citing the pattern.
+
+**Common mistake:** answering "we use MVC" when asked about the architecture, without saying where the rules are or where data lives.
+
 ## How it gets asked
 
 **Common question:** "What is the difference between architecture and design patterns?"
