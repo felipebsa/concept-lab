@@ -1,0 +1,107 @@
+id: if-ou-strategy
+ordem: 70
+tema: padroes
+nivel: 1
+pergunta: { pt: "Um `if` a mais ou o padrão Strategy?", en: "One more `if` or the Strategy pattern?" }
+resposta:
+  pt: "Poucos casos que mudam juntos: use `if` ou `match` e deixe tudo à vista. Muitos casos parecidos: use uma tabela. Strategy com classes vale quando cada caso tem vários passos, dependências próprias ou é escolhido por alguém de fora."
+  en: "A few cases that change together: use `if` or `match` and keep it all in view. Many similar cases: use a table. Class-based Strategy pays off when each case has several steps, its own dependencies, or is chosen from outside."
+opcoes:
+  - id: condicional
+    nome: { pt: "`if` ou `match`", en: "`if` or `match`" }
+    resumo: { pt: "Todos os casos na mesma função, um embaixo do outro.", en: "Every case in the same function, one below the other." }
+    ganha:
+      - { pt: "Quem lê vê todas as possibilidades de uma vez, sem abrir outro arquivo.", en: "The reader sees every possibility at once, without opening another file." }
+      - { pt: "Aceita condições de qualquer tipo, como \"acima de 5 mil e só em janeiro\".", en: "Takes any kind of condition, such as \"above 5,000 and only in January\"." }
+    paga:
+      - { pt: "Um `else` final engole o caso novo que alguém esqueceu de tratar.", en: "A final `else` swallows the new case someone forgot to handle." }
+      - { pt: "Se a mesma escada aparece em cinco funções, um caso novo pede cinco mudanças.", en: "If the same ladder appears in five functions, a new case needs five changes." }
+    escolha: { pt: "são poucos casos, curtos, e a decisão acontece em um lugar só.", en: "there are few, short cases, and the decision happens in one place." }
+  - id: tabela
+    nome: { pt: "Tabela", en: "Lookup table" }
+    resumo: { pt: "Um dicionário que liga cada caso a um valor ou a uma função.", en: "A dictionary that maps each case to a value or a function." }
+    ganha:
+      - { pt: "Caso novo é uma linha nova. O código que usa a tabela não muda.", en: "A new case is a new line. The code using the table doesn't change." }
+      - { pt: "Um caso que falta quebra com `KeyError`, em vez de seguir com um valor inventado.", en: "A missing case fails with `KeyError` instead of carrying on with a made-up value." }
+    paga:
+      - { pt: "Só funciona bem quando todos os casos têm a mesma forma.", en: "Works well only when every case has the same shape." }
+      - { pt: "O erro aparece quando alguém usa o caso, e não quando você escreve.", en: "The error shows up when someone uses the case, not when you write it." }
+    escolha: { pt: "os casos diferem no valor ou em uma conta curta, e a lista cresce.", en: "the cases differ in a value or a short calculation, and the list grows." }
+  - id: strategy
+    nome: { pt: "Strategy com classes", en: "Class-based Strategy" }
+    resumo: { pt: "Cada caso é um objeto com os mesmos métodos. Quem usa não sabe qual recebeu.", en: "Each case is an object with the same methods. The caller doesn't know which one it got." }
+    ganha:
+      - { pt: "Cada caso guarda a própria configuração e tem o próprio teste.", en: "Each case holds its own settings and has its own test." }
+      - { pt: "Dá para trocar por fora, inclusive por uma versão falsa no teste.", en: "You can swap it from outside, including for a fake one in tests." }
+    paga:
+      - { pt: "Para entender uma conta, você abre a interface, a escolha e a classe.", en: "To understand one calculation, you open the interface, the selection and the class." }
+      - { pt: "O `if` não some. Ele muda para o lugar que escolhe a estratégia.", en: "The `if` doesn't disappear. It moves to wherever the strategy is chosen." }
+    escolha: { pt: "cada caso tem vários passos ou fala com um serviço diferente.", en: "each case has several steps or talks to a different service." }
+situacoes:
+  - caso:
+      pt: "O imposto reduz de um jeito até R$ 5.000, de outro até R$ 7.350, e nada acima disso."
+      en: "A tax reduction works one way up to R$ 5,000, another way up to R$ 7,350, and not at all above that."
+    vereditos:
+      condicional: { nota: melhor, porque: { pt: "São três casos definidos por uma lei só, e ler os três juntos é a melhor forma de conferir com o texto dela. O Nidaris faz assim.", en: "Three cases defined by a single law, and reading them together is the best way to check them against its text. Nidaris does this." } }
+      tabela: { nota: serve, porque: { pt: "Um dos casos é um valor fixo e o outro é uma conta. Dá para encaixar, com um pouco de esforço para ler.", en: "One case is a fixed value and another is a calculation. You can make it fit, at some cost to the reader." } }
+      strategy: { nota: evite, porque: { pt: "Três classes para três linhas. Quem for conferir a lei vai pular entre arquivos.", en: "Three classes for three lines. Whoever checks the law will be jumping between files." } }
+    muda:
+      se: { pt: "As faixas passam a mudar todo ano, e o sistema precisa calcular anos passados.", en: "The brackets now change every year, and the system must calculate past years." }
+      entao: { pt: "Vire tabela, com o ano como chave. O Nidaris já faz isso com as faixas de alíquota.", en: "Turn it into a table keyed by year. Nidaris already does this for the tax rate brackets." }
+  - caso:
+      pt: "Cada tipo de imóvel tem um nome curto: \"Apto\", \"Casa\", \"Sala\", \"Galpão\"."
+      en: "Each kind of property has a short label: \"Apt\", \"House\", \"Office\", \"Warehouse\"."
+    vereditos:
+      tabela: { nota: melhor, porque: { pt: "É dado puro: uma chave, um valor. Um tipo novo é uma linha.", en: "It's pure data: a key, a value. A new kind is one line." } }
+      condicional: { nota: evite, porque: { pt: "Quatro `elif` para escolher um texto escondem uma lista simples dentro de lógica.", en: "Four `elif`s to pick a piece of text hide a simple list inside logic." } }
+      strategy: { nota: evite, porque: { pt: "Uma classe cujo único trabalho é devolver \"Apto\" é um dicionário com muita roupa.", en: "A class whose only job is to return \"Apt\" is an overdressed dictionary." } }
+    muda:
+      se: { pt: "Cada tipo passa a ter regras próprias de vistoria, de contrato e de cobrança.", en: "Each kind gets its own inspection, contract and billing rules." }
+      entao: { pt: "Aí cada tipo virou um conjunto de comportamentos, e um objeto por tipo começa a fazer sentido.", en: "Now each kind is a set of behaviours, and one object per kind starts to make sense." }
+  - caso:
+      pt: "A loja cobra por Pix, cartão e boleto. Cada um usa uma API diferente, com cobrança, consulta e estorno."
+      en: "A store charges by Pix, card and bank slip. Each uses a different API, with charge, lookup and refund."
+    vereditos:
+      strategy: { nota: melhor, porque: { pt: "Três operações por forma de pagamento, cada uma com chave e erros próprios. O resto da loja chama `cobrar()` e não precisa saber qual é.", en: "Three operations per payment method, each with its own keys and errors. The rest of the store calls `charge()` and doesn't need to know which one it is." } }
+      tabela: { nota: serve, porque: { pt: "Use junto: uma tabela que liga \"pix\" ao objeto certo. É ela que faz a escolha.", en: "Use it alongside: a table that maps \"pix\" to the right object. That's what makes the choice." } }
+      condicional: { nota: evite, porque: { pt: "A mesma escada apareceria em cobrar, consultar e estornar. Esquecer uma no estorno só aparece quando alguém pede o dinheiro de volta.", en: "The same ladder would appear in charge, lookup and refund. Missing one in refund only shows up when someone asks for their money back." } }
+    muda:
+      se: { pt: "A loja aceita só Pix e não há plano de mudar.", en: "The store only takes Pix, with no plan to change." }
+      entao: { pt: "Uma função basta. A interface com um caso só é um palpite sobre o futuro.", en: "One function is enough. An interface with a single case is a guess about the future." }
+fala:
+  pergunta: { pt: "Quando você usa o padrão Strategy?", en: "When do you use the Strategy pattern?" }
+  resposta:
+    pt: "Quando a mesma escolha se repete em vários lugares e cada caso tem mais de um passo. Formas de pagamento são um bom exemplo: cobrar, consultar e estornar mudam juntos, por provedor. Se for só um valor por caso, um dicionário resolve. Se forem três condições em um lugar, eu deixo o if, porque ler tudo junto ajuda. Strategy não elimina a decisão, ela concentra a decisão em um ponto. E em qualquer dos três eu cuido do caso esquecido: evito um else que devolve um valor padrão calado e uso match com assert_never, para o verificador de tipos avisar."
+    en: "When the same choice repeats in several places and each case has more than one step. Payment methods are a good example: charge, lookup and refund change together, per provider. If it's just one value per case, a dictionary does it. If it's three conditions in one place, I leave the if, because reading them together helps. Strategy doesn't remove the decision, it gathers it in one spot. And with any of the three I take care of the forgotten case: I avoid an else that quietly returns a default, and use match with assert_never so the type checker warns me."
+pedido:
+  pt: |
+    Tenho uma regra com estes casos: [liste cada caso e o que ele faz].
+
+    Onde a escolha acontece hoje: [uma função, ou quantos lugares].
+    O que muda de um caso para outro: [um valor, uma conta, vários passos, um serviço externo].
+    Casos novos por ano: [estimativa honesta]. Quem escolhe o caso: [o código, a pessoa, uma configuração].
+
+    Antes de escrever código:
+    1. Diga qual destas formas é a mais simples que resolve: if ou match, tabela, objetos com a mesma interface. Justifique com os dados acima.
+    2. Não crie interface para caso único nem prepare para casos que não listei.
+    3. Mostre o que acontece quando chega um caso que ninguém tratou. Ele precisa falhar de forma visível, de preferência no verificador de tipos.
+    4. Mostre a mudança completa para acrescentar um caso, contando os arquivos tocados.
+  en: |
+    I have a rule with these cases: [list each case and what it does].
+
+    Where the choice happens today: [one function, or how many places].
+    What changes from case to case: [a value, a calculation, several steps, an external service].
+    New cases per year: [honest estimate]. Who picks the case: [the code, the user, a setting].
+
+    Before writing any code:
+    1. Say which of these is the simplest that works: if or match, a table, objects with the same interface. Justify it with the data above.
+    2. Don't create an interface for a single case or prepare for cases I didn't list.
+    3. Show what happens when a case nobody handled arrives. It must fail visibly, ideally in the type checker.
+    4. Show the complete change needed to add a case, counting the files touched.
+codigo:
+  - { repo: Nidaris, caminho: backend/app/core/tax.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "11-20" }
+  - { repo: Nidaris, caminho: backend/app/core/tax.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "36-49" }
+  - { repo: Nidaris, caminho: backend/app/models/property.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "11-16" }
+fontes:
+  - { titulo: "Python typing: Unreachable Code and Exhaustiveness Checking", url: "https://typing.python.org/en/latest/guides/unreachable.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

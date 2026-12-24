@@ -1,0 +1,108 @@
+id: repository-ou-orm-direto
+ordem: 80
+tema: padroes
+nivel: 2
+pergunta: { pt: "Repository ou ORM direto na rota?", en: "Repository or the ORM straight in the route?" }
+resposta:
+  pt: "Em um sistema que quase só cadastra e lista, use o ORM direto e tire para funções as consultas e filtros que se repetem. Repository compensa quando a regra de negócio é complicada e precisa ser testada sem banco."
+  en: "In a system that mostly creates and lists records, use the ORM directly and move repeated queries and filters into functions. A repository pays off when the business rules are complex and need testing without a database."
+opcoes:
+  - id: direto
+    nome: { pt: "ORM direto na rota", en: "ORM straight in the route" }
+    resumo: { pt: "A rota monta a consulta, grava e responde.", en: "The route builds the query, saves and responds." }
+    ganha:
+      - { pt: "Você lê a rota de cima a baixo e sabe tudo o que ela faz no banco.", en: "You read the route top to bottom and know everything it does to the database." }
+      - { pt: "Cada tela pede exatamente as colunas e os `JOIN` de que precisa.", en: "Each screen asks for exactly the columns and `JOIN`s it needs." }
+    paga:
+      - { pt: "Um filtro obrigatório, como \"só os dados deste dono\", precisa ser lembrado em cada rota.", en: "A mandatory filter, such as \"only this owner's data\", must be remembered in every route." }
+      - { pt: "Testar a regra pede um banco.", en: "Testing the rule requires a database." }
+    escolha: { pt: "as consultas são simples e quase não se repetem.", en: "queries are simple and rarely repeat." }
+  - id: funcoes
+    nome: { pt: "Funções de consulta", en: "Query functions" }
+    resumo: { pt: "O ORM continua à vista. O que se repete vira função com nome.", en: "The ORM stays visible. What repeats becomes a named function." }
+    ganha:
+      - { pt: "A regra que se repete tem um nome e um lugar só.", en: "A repeated rule has one name and one home." }
+      - { pt: "As funções se combinam com qualquer consulta, sem esconder o banco.", en: "The functions combine with any query, without hiding the database." }
+    paga:
+      - { pt: "Ninguém obriga a usar. Uma rota nova pode esquecer a função.", en: "Nothing forces you to use them. A new route can forget the function." }
+      - { pt: "A regra de negócio ainda conhece o ORM.", en: "Business rules still know about the ORM." }
+    escolha: { pt: "o sistema cresceu, os filtros se repetem, e o ORM não está atrapalhando.", en: "the system has grown, filters repeat, and the ORM isn't in the way." }
+  - id: repository
+    nome: { pt: "Repository", en: "Repository" }
+    resumo: { pt: "Um objeto com cara de coleção: `adicionar`, `buscar`. O resto do código não vê o ORM.", en: "An object that looks like a collection: `add`, `get`. The rest of the code never sees the ORM." }
+    ganha:
+      - { pt: "A regra de negócio roda em teste com um repositório falso, em microssegundos.", en: "Business rules run in tests with a fake repository, in microseconds." }
+      - { pt: "Você pode desenhar o domínio antes de decidir as tabelas.", en: "You can design the domain before deciding on tables." }
+    paga:
+      - { pt: "O falso não tem `UNIQUE`, trava nem transação. Ele aceita o que o banco recusa.", en: "The fake has no `UNIQUE`, no locks, no transactions. It accepts what the database refuses." }
+      - { pt: "Métodos genéricos convidam a buscar um por um, e cada tela nova pede mais um método.", en: "Generic methods invite one-by-one fetching, and every new screen needs another method." }
+      - { pt: "Uma camada a mais para manter e explicar.", en: "One more layer to maintain and explain." }
+    escolha: { pt: "há regra de verdade para testar sozinha, ou os dados vêm de lugares diferentes.", en: "there are real rules to test on their own, or the data comes from different places." }
+situacoes:
+  - caso:
+      pt: "Um sistema de aluguéis com oito cadastros. Todo registro pertence a um dono, e ninguém pode ver os dados de outro."
+      en: "A rental system with eight kinds of record. Every record belongs to an owner, and nobody may see another's data."
+    vereditos:
+      funcoes: { nota: melhor, porque: { pt: "O filtro do dono é o que se repete, então ele ganha nome. No Nidaris, três funções cuidam disso e aparecem 57 vezes em 13 arquivos.", en: "The owner filter is what repeats, so it gets a name. In Nidaris, three functions handle it and appear 57 times across 13 files." } }
+      direto: { nota: evite, porque: { pt: "Escrever o filtro à mão 57 vezes é torcer para ninguém esquecer uma.", en: "Writing the filter by hand 57 times means hoping nobody forgets one." } }
+      repository: { nota: serve, porque: { pt: "Um repositório já criado para um dono protege bem, porque o filtro vem de fábrica. Custa uma classe por cadastro e um método por tela.", en: "A repository created for one owner protects well, because the filter is built in. It costs a class per kind of record and a method per screen." } }
+    muda:
+      se: { pt: "O filtro foi esquecido em produção, mesmo com as funções.", en: "The filter was forgotten in production, even with the functions." }
+      entao: { pt: "Passe a garantia para quem não esquece: um repositório por dono, ou a segurança por linha do PostgreSQL.", en: "Move the guarantee to something that doesn't forget: a repository per owner, or PostgreSQL row-level security." }
+  - caso:
+      pt: "Um cálculo de frete combina 20 regras de peso, região, contrato e feriado. Os testes precisam cobrir centenas de combinações."
+      en: "A shipping calculation combines 20 rules about weight, region, contract and holidays. Tests must cover hundreds of combinations."
+    vereditos:
+      repository: { nota: melhor, porque: { pt: "A regra é o coração do sistema e merece rodar sem banco. O repositório entrega os dados, e o cálculo nem sabe de onde vieram.", en: "The rule is the heart of the system and deserves to run without a database. The repository hands over the data, and the calculation doesn't know where it came from." } }
+      funcoes: { nota: melhor, porque: { pt: "Se o cálculo é uma função que recebe os dados prontos, ele já se testa sozinho. Leia do banco antes, calcule depois.", en: "If the calculation is a function that receives ready data, it can already be tested alone. Read from the database first, calculate after." } }
+      direto: { nota: evite, porque: { pt: "Consulta e regra misturadas obrigam cada uma das centenas de testes a preparar tabelas.", en: "Mixing queries and rules forces each of the hundreds of tests to prepare tables." } }
+    muda:
+      se: { pt: "A regra decide, no meio da conta, quais dados precisa buscar em seguida.", en: "The rule decides, halfway through, which data to fetch next." }
+      entao: { pt: "Não dá mais para ler tudo antes. O repositório volta a valer, porque a regra precisa pedir dados sem conhecer o banco.", en: "You can't read everything up front any more. The repository earns its place, because the rule must ask for data without knowing the database." }
+  - caso:
+      pt: "Um relatório junta cinco tabelas, soma por mês e usa um recurso próprio do PostgreSQL."
+      en: "A report joins five tables, sums by month and uses a PostgreSQL-specific feature."
+    vereditos:
+      direto: { nota: melhor, porque: { pt: "É uma consulta, usada em uma tela. O SQL é a regra, e esconder isso só atrapalha quem for ajustar.", en: "It's one query, used on one screen. The SQL is the rule, and hiding it only hinders whoever has to adjust it." } }
+      funcoes: { nota: melhor, porque: { pt: "Dê um nome à consulta se ela for longa ou se for usada também na exportação.", en: "Name the query if it's long or if the export uses it too." } }
+      repository: { nota: evite, porque: { pt: "Um método `relatorio_por_mes()` não esconde nada, e trazer objetos para somar em Python perde o que o banco faz melhor.", en: "A `monthly_report()` method hides nothing, and loading objects to add up in Python gives up what the database does best." } }
+    muda:
+      se: { pt: "Parte dos números passa a vir de uma API externa.", en: "Some of the numbers now come from an external API." }
+      entao: { pt: "Ponha a API atrás de uma função ou classe sua, para poder simular a falha dela em teste. A parte do banco continua como está.", en: "Put the API behind a function or class of your own, so you can simulate its failure in tests. The database part stays as it is." }
+fala:
+  pergunta: { pt: "Você usa o padrão Repository? Por quê?", en: "Do you use the Repository pattern? Why?" }
+  resposta:
+    pt: "Depende de quanta regra existe. O SQLAlchemy já me separa do banco em boa parte, então, em um sistema de cadastro, um repositório em cima vira repasse de chamada. Ali eu uso o ORM direto e dou nome ao que se repete, principalmente o filtro de dono. Quando a regra é complexa, eu gosto do repositório, porque consigo testar centenas de casos sem banco. Só que o repositório falso não prova o que depende do banco: unicidade, trava, transação. Então eu mantenho também testes com o banco de verdade para essas partes. E não defendo o padrão com a ideia de trocar de banco um dia, porque isso é raro."
+    en: "It depends on how much logic there is. SQLAlchemy already separates me from the database to a good extent, so in a record-keeping system a repository on top just forwards calls. There I use the ORM directly and name what repeats, especially the owner filter. When the rules are complex, I like a repository, because I can test hundreds of cases without a database. But a fake repository doesn't prove anything that depends on the database: uniqueness, locks, transactions. So I also keep tests against the real database for those parts. And I don't defend the pattern with the idea of switching databases one day, because that's rare."
+pedido:
+  pt: |
+    Quero organizar o acesso a dados deste projeto: [linguagem, framework, ORM].
+
+    Quantas tabelas e rotas: [números]. Filtro que não pode ser esquecido: [por exemplo, dono da conta].
+    A regra mais complicada do sistema: [descreva]. Como os testes rodam hoje: [com banco, sem banco, não há].
+    Consultas que se repetem: [liste, ou peça para eu procurar].
+
+    Antes de escrever código:
+    1. Conte quantas vezes cada consulta e cada filtro se repetem no projeto. Mostre os lugares.
+    2. Recomende entre ORM direto, funções de consulta e repository, por parte do sistema. Partes diferentes podem ter respostas diferentes.
+    3. Se propuser repository, mostre um teste que fica mais simples com ele e diga o que esse teste não consegue provar.
+    4. Garanta que nenhuma listagem busque registros um por um. Conte as consultas de uma tela.
+    5. Não use "trocar de banco no futuro" como argumento.
+  en: |
+    I want to organise data access in this project: [language, framework, ORM].
+
+    How many tables and routes: [numbers]. A filter that must never be forgotten: [for example, account owner].
+    The most complicated rule in the system: [describe]. How tests run today: [with a database, without, none].
+    Queries that repeat: [list, or ask me to look].
+
+    Before writing any code:
+    1. Count how often each query and filter repeats in the project. Show the places.
+    2. Recommend between the ORM directly, query functions and a repository, for each part of the system. Different parts can have different answers.
+    3. If you propose a repository, show a test that gets simpler with it and say what that test can't prove.
+    4. Make sure no listing fetches records one by one. Count the queries behind one screen.
+    5. Don't use "switching databases in the future" as an argument.
+codigo:
+  - { repo: Nidaris, caminho: backend/app/core/tenant.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "18-31" }
+fontes:
+  - { titulo: "Architecture Patterns with Python, capítulo 2: Repository Pattern", url: "https://github.com/cosmicpython/book/blob/667b2fd80e09251871dc4e20e645eae3ecb42442/chapter_02_repository.asciidoc", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
