@@ -1,0 +1,108 @@
+id: rest-ou-graphql
+ordem: 150
+tema: api
+nivel: 2
+pergunta: { pt: "REST ou GraphQL?", en: "REST or GraphQL?" }
+resposta:
+  pt: "REST para começar, para APIs públicas e para poucas telas que você controla. GraphQL compensa quando muitas telas diferentes pedem recortes diferentes dos mesmos dados e há gente para cuidar dele. Se o incômodo é uma tela só, crie uma rota para ela."
+  en: "REST to start with, for public APIs and for a few screens you control. GraphQL pays off when many different screens need different slices of the same data and there are people to look after it. If only one screen hurts, build a route for it."
+opcoes:
+  - id: rest
+    nome: { pt: "REST por recurso", en: "REST per resource" }
+    resumo: { pt: "Um endereço para cada coisa: `/imoveis`, `/donos/3`.", en: "One address for each thing: `/properties`, `/owners/3`." }
+    ganha:
+      - { pt: "Cache, log, limite e permissão por endereço, com ferramentas que já existem.", en: "Caching, logging, limits and permissions per address, with tools that already exist." }
+      - { pt: "Qualquer pessoa testa com o navegador ou o `curl`.", en: "Anyone can try it with a browser or `curl`." }
+    paga:
+      - { pt: "A resposta traz campos que a tela não usa.", en: "The response brings fields the screen doesn't use." }
+      - { pt: "Uma tela com várias coisas faz vários pedidos.", en: "A screen showing several things makes several requests." }
+    escolha: { pt: "outros sistemas vão consumir, ou são poucas telas.", en: "other systems will consume it, or there are few screens." }
+  - id: por-tela
+    nome: { pt: "REST com rota por tela", en: "REST with a route per screen" }
+    resumo: { pt: "Um endereço que devolve exatamente o que aquela tela mostra.", en: "One address that returns exactly what that screen shows." }
+    ganha:
+      - { pt: "Um pedido, com os campos certos e uma consulta pensada para aquilo.", en: "One request, the right fields, and a query designed for it." }
+      - { pt: "Nenhuma ferramenta nova.", en: "No new tools." }
+    paga:
+      - { pt: "Mudou a tela, muda o servidor.", en: "When the screen changes, the server changes." }
+      - { pt: "Com muitas telas e aplicativos, as rotas se multiplicam.", en: "With many screens and apps, routes multiply." }
+    escolha: { pt: "a mesma equipe cuida da tela e do servidor.", en: "the same team looks after the screen and the server." }
+  - id: graphql
+    nome: { pt: "GraphQL", en: "GraphQL" }
+    resumo: { pt: "Um endereço. Quem pede escreve quais campos quer.", en: "One address. The caller writes which fields it wants." }
+    ganha:
+      - { pt: "Cada tela pede só o que usa, sem mudança no servidor.", en: "Each screen asks only for what it uses, with no server change." }
+      - { pt: "O esquema tem tipos e serve de documentação que não envelhece.", en: "The schema is typed and works as documentation that doesn't go stale." }
+    paga:
+      - { pt: "Uma consulta inocente vira dezenas de idas ao banco, se ninguém agrupar.", en: "An innocent query becomes dozens of database trips unless someone batches them." }
+      - { pt: "Quem pede pode montar uma consulta cara. É preciso limitar profundidade e custo.", en: "The caller can build an expensive query. You need to limit depth and cost." }
+      - { pt: "Cache e alertas por endereço deixam de funcionar sem ajuste, porque o endereço é um só.", en: "Per-address caching and alerts stop working without adjustment, because there's a single address." }
+    escolha: { pt: "vários clientes com necessidades diferentes evoluem em ritmos diferentes.", en: "several clients with different needs evolve at different speeds." }
+situacoes:
+  - caso:
+      pt: "Um painel de aluguéis com um só site, feito pela mesma pessoa que faz o servidor. A página inicial junta cinco assuntos."
+      en: "A rental dashboard with a single site, built by the same person who builds the server. The home page combines five subjects."
+    vereditos:
+      por-tela: { nota: melhor, porque: { pt: "Uma rota devolve tudo o que a página mostra. O Nidaris faz isso em `/dashboard`: \"tudo o que a página inicial mostra, em uma requisição só\".", en: "One route returns everything the page shows. Nidaris does this in `/dashboard`: \"everything the home page shows, in a single request\"." } }
+      rest: { nota: serve, porque: { pt: "Cinco pedidos em paralelo funcionam, e a página monta aos pedaços.", en: "Five parallel requests work, and the page comes together in pieces." } }
+      graphql: { nota: evite, porque: { pt: "Esquema, agrupamento e limites de custo para um cliente que você mesmo escreve.", en: "A schema, batching and cost limits for a client you write yourself." } }
+    muda:
+      se: { pt: "Surgem um app de celular, um portal do inquilino e um painel de TV, com três equipes.", en: "A mobile app, a tenant portal and a TV dashboard appear, with three teams." }
+      entao: { pt: "Os recortes agora são muitos, e quem pede não é quem serve. GraphQL começa a se pagar.", en: "There are now many slices, and those asking aren't those serving. GraphQL starts to pay for itself." }
+  - caso:
+      pt: "Uma empresa vai abrir a API para parceiros integrarem com os sistemas deles."
+      en: "A company will open its API for partners to integrate with their systems."
+    vereditos:
+      rest: { nota: melhor, porque: { pt: "Todo parceiro sabe usar. Dá para limitar, medir e versionar por endereço, e o custo de cada chamada é conhecido.", en: "Every partner knows how to use it. You can limit, measure and version per address, and each call's cost is known." } }
+      graphql: { nota: serve, porque: { pt: "Funciona, desde que você limite o custo das consultas. Desconhecidos vão escrever consultas que você nunca imaginou.", en: "It works, as long as you limit query cost. Strangers will write queries you never imagined." } }
+      por-tela: { nota: evite, porque: { pt: "Você não conhece as telas dos parceiros.", en: "You don't know your partners' screens." } }
+    muda:
+      se: { pt: "Os parceiros montam painéis muito diferentes e reclamam que precisam de dez chamadas para cada um.", en: "Partners build very different dashboards and complain about needing ten calls for each." }
+      entao: { pt: "Ofereça GraphQL ao lado do REST, com limites, em vez de no lugar dele.", en: "Offer GraphQL alongside REST, with limits, rather than in its place." }
+  - caso:
+      pt: "Uma rede social com site, dois aplicativos e dezenas de telas que mudam toda semana, cada uma com um recorte do perfil."
+      en: "A social network with a site, two apps and dozens of screens that change weekly, each with a slice of the profile."
+    vereditos:
+      graphql: { nota: melhor, porque: { pt: "Foi para esse formato que ele nasceu. Cada tela evolui sem esperar o servidor, e o app antigo continua funcionando.", en: "This is the shape it was born for. Each screen evolves without waiting for the server, and the old app keeps working." } }
+      por-tela: { nota: serve, porque: { pt: "Dá certo com uma camada por aplicativo, cuidada pela equipe dele.", en: "It works with one layer per app, owned by that app's team." } }
+      rest: { nota: evite, porque: { pt: "O telefone faria muitos pedidos em uma rede ruim, trazendo campos que joga fora.", en: "Phones would make many requests over a poor network, bringing fields they throw away." } }
+    muda:
+      se: { pt: "Ninguém na empresa operou GraphQL antes, e o prazo é de um mês.", en: "Nobody in the company has run GraphQL before, and the deadline is a month away." }
+      entao: { pt: "Rotas por tela agora. Leve o GraphQL para uma parte pequena primeiro.", en: "Routes per screen for now. Try GraphQL on one small part first." }
+fala:
+  pergunta: { pt: "Qual a diferença entre REST e GraphQL, e quando usar cada um?", en: "What's the difference between REST and GraphQL, and when would you use each?" }
+  resposta:
+    pt: "Em REST, o servidor decide o que cada endereço devolve. Em GraphQL, quem pede escolhe os campos. Isso resolve campo sobrando e excesso de pedidos quando há muitas telas diferentes. Em troca, o servidor precisa agrupar buscas para não cair no N mais um, limitar o custo das consultas e tratar cache de outro jeito. Eu começaria com REST, e faria uma rota específica para uma tela pesada. Iria para GraphQL com vários clientes e equipes, e ganho medido. GraphQL não é mais rápido por si: ele muda quem define a resposta."
+    en: "In REST the server decides what each address returns. In GraphQL the caller picks the fields. That solves surplus fields and too many requests when there are many different screens. In exchange, the server has to batch lookups to avoid N plus one, limit query cost, and handle caching differently. I'd start with REST and build a specific route for a heavy screen. I'd move to GraphQL with several clients and teams, and a measured gain. GraphQL isn't faster by itself: it changes who defines the response."
+pedido:
+  pt: |
+    Preciso definir a API deste sistema: [o que é].
+
+    Quem consome: [um site meu, apps, parceiros]. Equipes: [quantas, e se a do cliente é a mesma do servidor].
+    A tela mais pesada mostra: [liste os dados]. Pedidos que ela faz hoje: [número].
+    Experiência com GraphQL na equipe: [nenhuma, alguma].
+
+    Antes de escrever código:
+    1. Compare REST por recurso, rota por tela e GraphQL para este caso, contando pedidos, campos inúteis e trabalho de manutenção.
+    2. Recomende o mais simples que atende. Se for GraphQL, diga qual problema a rota por tela não resolveria.
+    3. Mostre quantas consultas ao banco a tela mais pesada gera na sua proposta.
+    4. Se for GraphQL, inclua agrupamento de buscas, limite de profundidade e de custo, e como vou ver erros, já que eles podem chegar com HTTP 200.
+    5. Diga como uma mudança de campo chega aos clientes antigos.
+  en: |
+    I need to define this system's API: [what it is].
+
+    Who consumes it: [a site of mine, apps, partners]. Teams: [how many, and whether the client's team is the server's].
+    The heaviest screen shows: [list the data]. Requests it makes today: [number].
+    GraphQL experience in the team: [none, some].
+
+    Before writing any code:
+    1. Compare REST per resource, a route per screen and GraphQL for this case, counting requests, unused fields and maintenance work.
+    2. Recommend the simplest that does the job. If it's GraphQL, say which problem a route per screen wouldn't solve.
+    3. Show how many database queries the heaviest screen generates in your proposal.
+    4. If GraphQL, include lookup batching, depth and cost limits, and how I'll see errors, since they can arrive with HTTP 200.
+    5. Say how a field change reaches old clients.
+codigo:
+  - { repo: Nidaris, caminho: backend/app/routes/dashboard.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "31-33" }
+fontes:
+  - { titulo: "GraphQL: Performance", url: "https://graphql.org/learn/performance/", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

@@ -1,0 +1,106 @@
+id: polling-sse-ou-websocket
+ordem: 160
+tema: api
+nivel: 2
+pergunta: { pt: "Atualizar a tela: perguntar, ouvir ou conversar?", en: "Keeping a screen current: ask, listen or talk?" }
+resposta:
+  pt: "Se um atraso de segundos não incomoda, pergunte de tempos em tempos. Se só o servidor tem novidade, use SSE. Se os dois lados falam muito e rápido, use WebSocket. Suba um degrau por vez, porque cada um cobra mais cuidado."
+  en: "If a delay of seconds bothers nobody, ask every so often. If only the server has news, use SSE. If both sides talk a lot and fast, use WebSocket. Climb one step at a time, because each one demands more care."
+opcoes:
+  - id: polling
+    nome: { pt: "Perguntar de tempos em tempos", en: "Ask every so often" }
+    resumo: { pt: "*Polling*: a tela faz um pedido comum a cada X segundos.", en: "*Polling*: the screen makes an ordinary request every X seconds." }
+    ganha:
+      - { pt: "É uma requisição como as outras: login, log, limite e cache já funcionam.", en: "It's a request like any other: login, logs, limits and caching already work." }
+      - { pt: "Se um pedido falha, o próximo resolve.", en: "If one request fails, the next one fixes it." }
+    paga:
+      - { pt: "A maioria das respostas é \"nada mudou\".", en: "Most answers are \"nothing changed\"." }
+      - { pt: "O atraso médio é cerca de metade do intervalo.", en: "The average delay is about half the interval." }
+    escolha: { pt: "o atraso é aceitável e há pouca gente com a tela aberta.", en: "the delay is acceptable and few people have the screen open." }
+  - id: sse
+    nome: { pt: "SSE", en: "SSE" }
+    resumo: { pt: "*Server-Sent Events*: uma resposta HTTP que não termina, só do servidor para a tela.", en: "*Server-Sent Events*: an HTTP response that never ends, only from server to screen." }
+    ganha:
+      - { pt: "Chega na hora, com um pedido só.", en: "It arrives at once, with a single request." }
+      - { pt: "O navegador reconecta sozinho e pode informar o último evento que viu.", en: "The browser reconnects by itself and can report the last event it saw." }
+    paga:
+      - { pt: "Uma conexão aberta por aba. Em HTTP/1.1, o navegador aceita só 6 por domínio.", en: "One open connection per tab. Over HTTP/1.1 the browser allows only 6 per domain." }
+      - { pt: "Só texto, e só em um sentido.", en: "Text only, and one way only." }
+    escolha: { pt: "o servidor avisa e a tela mostra: andamento, notificação, resposta de IA saindo aos poucos.", en: "the server announces and the screen shows: progress, notifications, an AI answer arriving bit by bit." }
+  - id: websocket
+    nome: { pt: "WebSocket", en: "WebSocket" }
+    resumo: { pt: "Uma conversa aberta, em que os dois lados falam quando querem.", en: "An open conversation where both sides speak whenever they want." }
+    ganha:
+      - { pt: "Mensagens pequenas nos dois sentidos, sem refazer o pedido.", en: "Small messages both ways, without making a new request." }
+      - { pt: "Aceita texto e binário.", en: "Takes text and binary." }
+    paga:
+      - { pt: "Reconectar, recuperar o que se perdeu e saber se o outro lado ainda está lá é código seu.", en: "Reconnecting, recovering what was missed and knowing whether the other side is still there is your code." }
+      - { pt: "Depois de aberta, a conexão sai do HTTP: autorização, limite e log por mensagem são por sua conta.", en: "Once open, the connection leaves HTTP: authorisation, limits and logging per message are up to you." }
+    escolha: { pt: "os dois lados mandam muitas mensagens e milissegundos importam.", en: "both sides send many messages and milliseconds matter." }
+situacoes:
+  - caso:
+      pt: "Uma tela mostra se o relatório pedido já ficou pronto. Leva cerca de 1 minuto."
+      en: "A screen shows whether a requested report is ready. It takes about 1 minute."
+    vereditos:
+      polling: { nota: melhor, porque: { pt: "Perguntar a cada 3 segundos são 20 pedidos leves. Ninguém nota 2 segundos de atraso em um minuto de espera.", en: "Asking every 3 seconds is 20 light requests. Nobody notices a 2 second delay on a one minute wait." } }
+      sse: { nota: serve, porque: { pt: "Fica bonito com uma barra de andamento. Vale se o servidor já sabe informar a porcentagem.", en: "It looks good with a progress bar. Worth it if the server already knows the percentage." } }
+      websocket: { nota: evite, porque: { pt: "Uma conversa de mão dupla para receber uma única palavra: \"pronto\".", en: "A two-way conversation to receive a single word: \"ready\"." } }
+    muda:
+      se: { pt: "O relatório leva 2 horas.", en: "The report takes 2 hours." }
+      entao: { pt: "A pessoa vai fechar a aba. Nenhum dos três ajuda: mande um e-mail.", en: "The person will close the tab. None of the three helps: send an email." }
+  - caso:
+      pt: "Um chat com IA mostra a resposta palavra por palavra, conforme ela é gerada."
+      en: "An AI chat shows the answer word by word as it is generated."
+    vereditos:
+      sse: { nota: melhor, porque: { pt: "A pergunta vai em um pedido comum, e a resposta vem em um só sentido, em texto. É o encaixe exato.", en: "The question goes in an ordinary request, and the answer comes one way, as text. It's an exact fit." } }
+      websocket: { nota: serve, porque: { pt: "Funciona, e você assume a reconexão e a infraestrutura sem usar o segundo sentido.", en: "It works, and you take on reconnection and infrastructure without using the second direction." } }
+      polling: { nota: evite, porque: { pt: "As palavras chegariam em blocos, aos trancos.", en: "Words would arrive in lumps, in fits and starts." } }
+    muda:
+      se: { pt: "A conversa passa a ser por voz, e a pessoa pode interromper no meio.", en: "The conversation becomes voice, and the person can interrupt halfway." }
+      entao: { pt: "Agora há áudio nos dois sentidos ao mesmo tempo. WebSocket, ou WebRTC se a rede for ruim.", en: "Now there's audio both ways at once. WebSocket, or WebRTC if the network is poor." }
+  - caso:
+      pt: "Um quadro em que várias pessoas arrastam cartões e veem o cursor umas das outras."
+      en: "A board where several people drag cards and see each other's cursors."
+    vereditos:
+      websocket: { nota: melhor, porque: { pt: "Dezenas de mensagens por segundo, nos dois sentidos, em que um atraso de 200 ms incomoda.", en: "Dozens of messages a second, both ways, where a 200 ms delay is annoying." } }
+      sse: { nota: serve, porque: { pt: "Sem os cursores, dá: a mudança vai por `POST` e os outros recebem por SSE. Mover um cartão não é tão frequente.", en: "Without the cursors, it works: changes go by `POST` and others receive them by SSE. Moving a card isn't that frequent." } }
+      polling: { nota: evite, porque: { pt: "Os cartões pulariam de lugar a cada 2 segundos.", en: "Cards would jump around every 2 seconds." } }
+    muda:
+      se: { pt: "Só uma pessoa usa cada quadro, em um computador por vez.", en: "Only one person uses each board, on one computer at a time." }
+      entao: { pt: "Nada disso. Salve ao soltar o cartão e atualize ao voltar para a aba.", en: "None of this. Save when the card is dropped and refresh when returning to the tab." }
+fala:
+  pergunta: { pt: "Como você faria notificações em tempo real?", en: "How would you build real-time notifications?" }
+  resposta:
+    pt: "Eu começo perguntando quanto atraso é aceitável. Se 30 segundos servem, faço polling, que usa tudo o que já existe. Se precisa chegar na hora, notificação só vai do servidor para a tela, então SSE basta: é HTTP comum e o navegador reconecta sozinho. Eu guardaria WebSocket para quando os dois lados falam muito, como chat com indicação de digitação ou edição em grupo. Em conexão aberta eu cuido de três coisas: quantas o servidor aguenta, como o evento chega ao servidor em que a pessoa está conectada, geralmente com um canal de publicação no meio, e como recuperar o que ela perdeu enquanto estava fora. A notificação fica no banco, e o tempo real só avisa."
+    en: "I start by asking how much delay is acceptable. If 30 seconds is fine, I poll, which uses everything that already exists. If it must arrive at once, a notification only travels from server to screen, so SSE is enough: it's plain HTTP and the browser reconnects by itself. I'd save WebSocket for when both sides talk a lot, like chat with typing indicators or group editing. With open connections I take care of three things: how many the server can hold, how the event reaches the server the person is connected to, usually through a publish channel in between, and how to recover what they missed while away. The notification lives in the database, and real time only announces it."
+pedido:
+  pt: |
+    Preciso que esta tela se atualize sozinha: [qual, e o que muda nela].
+
+    Atraso aceitável: [segundos]. Quem gera a novidade: [servidor, outras pessoas, a própria pessoa].
+    A tela também envia com frequência: [sim, quantas vezes por minuto / não].
+    Pessoas com ela aberta ao mesmo tempo: [número]. Onde roda o servidor: [uma máquina, várias, sem servidor].
+
+    Antes de escrever código:
+    1. Recomende polling, SSE ou WebSocket. Para o degrau que escolher, diga por que o anterior não basta.
+    2. Calcule pedidos por minuto e conexões abertas para o número de pessoas que informei.
+    3. Mostre o que acontece quando a internet cai por 1 minuto e volta. Nenhum evento pode se perder calado.
+    4. Se houver mais de um servidor, mostre como o evento chega a quem está conectado em outro.
+    5. Pare de atualizar quando a aba estiver escondida, e confira o login também durante a conexão.
+  en: |
+    I need this screen to update by itself: [which, and what changes on it].
+
+    Acceptable delay: [seconds]. Who produces the news: [server, other people, the same person].
+    Does the screen also send often: [yes, how many times a minute / no].
+    People with it open at once: [number]. Where the server runs: [one machine, several, serverless].
+
+    Before writing any code:
+    1. Recommend polling, SSE or WebSocket. For the step you choose, say why the previous one isn't enough.
+    2. Calculate requests per minute and open connections for the number of people I gave.
+    3. Show what happens when the internet drops for 1 minute and returns. No event may be lost silently.
+    4. If there is more than one server, show how an event reaches someone connected to another.
+    5. Stop updating while the tab is hidden, and keep checking the login during the connection.
+fontes:
+  - { titulo: "MDN: Using server-sent events", url: "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events", acessado: 2026-12-24 }
+  - { titulo: "MDN: The WebSocket API", url: "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
