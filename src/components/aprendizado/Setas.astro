@@ -25,7 +25,7 @@ const t = {
     contrato: "contrato Correio", externo: "Resend", externoPapel: "serviço de fora",
     setaAntes: "A regra depende do detalhe", setaDepois: "O detalhe depende da regra",
     acertou: "Isso mesmo.", errou: "Compare com o que você marcou.",
-    tabela: "Ver todas as respostas", mudam: "Precisa mudar", porque: "Por quê",
+    tabela: "Ver todas as respostas", mudam: "Precisa mudar",
   },
   en: {
     arranjo: "Who knows whom",
@@ -43,7 +43,7 @@ const t = {
     contrato: "Mailer contract", externo: "Resend", externoPapel: "outside service",
     setaAntes: "The rule depends on the detail", setaDepois: "The detail depends on the rule",
     acertou: "Exactly.", errou: "Compare it with what you marked.",
-    tabela: "See every answer", mudam: "Has to change", porque: "Why",
+    tabela: "See every answer", mudam: "Has to change",
   },
 }[lang];
 const usados: Arranjo[] = arranjos === "antes" ? ["antes"] : ["antes", "depois"];
@@ -102,19 +102,18 @@ const dados = Object.fromEntries(usados.map((a) => [a, Object.fromEntries(mudanc
   <details>
     <summary>{t.tabela}</summary>
     {usados.map((a) => (
-      <table>
-        <caption>{t[a]}</caption>
-        <thead><tr><th scope="col">{t.oQueMudou}</th><th scope="col">{t.mudam}</th><th scope="col">{t.porque}</th></tr></thead>
-        <tbody>
+      <section>
+        {usados.length > 1 && <p><b>{t[a]}</b></p>}
+        <ul>
           {mudancas.map((m) => (
-            <tr>
-              <th scope="row">{t.mudancas[m]}</th>
-              <td>{respostas[a][m].mudam.map((f) => t.arquivos[f]).join(", ")}</td>
-              <td>{respostas[a][m].porque[lang]}</td>
-            </tr>
+            <li>
+              <b>{t.mudancas[m]}</b>
+              <span>{t.mudam}: <span translate="no">{respostas[a][m].mudam.map((f) => t.arquivos[f]).join(", ")}</span></span>
+              <span>{respostas[a][m].porque[lang]}</span>
+            </li>
           ))}
-        </tbody>
-      </table>
+        </ul>
+      </section>
     ))}
   </details>
 </figure>
