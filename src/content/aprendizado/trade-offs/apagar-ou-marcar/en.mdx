@@ -1,0 +1,52 @@
+## The row that didn't leave
+
+Marking as deleted looks like the safe choice: nothing is lost and you can go back. It's also cheap to start, with one column and a `WHERE`. The cost comes later, because the rest of the database still thinks the row exists. As far as it knows, it does.
+
+## We ran it step by step
+
+A clients table with a unique tax ID, and contracts pointing to it. PostgreSQL 16.
+
+| What we tried | Result |
+| --- | --- |
+| `DELETE` a client who has a contract | Refused: `ForeignKeyViolation` |
+| Mark it with `deleted_at` | Accepted |
+| Register the same tax ID again | **Refused: `UniqueViolation`** |
+| Create a contract for the marked client | **Accepted** |
+| Count clients, forgetting the filter | **Got 2, the right answer was 1** |
+
+The three highlighted rows are three different surprises.
+
+**Uniqueness sees the deleted row.** The person at the screen can't find Ana anywhere and gets "tax ID already registered". There are two ways out. The first is an index that ignores marked rows:
+
+```sql
+CREATE UNIQUE INDEX ON client (tax_id) WHERE deleted_at IS NULL;
+```
+
+With it, the new registration went in. But restoring the old Ana then failed, because now there are two. Someone has to decide which one stays.
+
+The second way out is to keep the rule and explain. Nidaris does this: if the tax ID belongs to a stored-away client, the message says whether they're in the archive or the trash. The person understands and goes there to restore it.
+
+**The foreign key no longer protects you.** It guarantees the client exists, and it does. Checking whether it's in use became your code's job.
+
+**The filter has to be everywhere.** A count, a report, an export: one forgotten query is enough. Give the filter a name and use only that. In [Repository or the ORM](/en/aprendizado/trade-offs/repository-ou-orm-direto) we show how.
+
+## Restoring is the hard part
+
+Almost every soft delete tutorial ends at the mark. Changing your mind, the whole reason for it, goes unanswered. When a property comes back, does its contract come back too? What if, in the meantime, the property was rented to someone else?
+
+Nidaris answers with two decisions worth copying:
+
+- **What left together returns together.** Each deletion gets a group code, written on every affected record. Restoring looks for the group.
+- **The rule is checked again on the way back.** If the restored contract clashes with an active one, it returns as ended.
+
+Write those tests before you write the mark.
+
+## Marking doesn't satisfy an erasure request
+
+If a person asks you to erase their data, a filled-in column doesn't honour the request. The name and tax ID are still there. Data protection laws, such as Brazil's LGPD, have exceptions for what you're required to keep. To know which apply to you, ask someone in legal.
+
+Deleting from the table doesn't reach the backup either, which ages out at its own pace. Document how long that takes.
+
+## One question that settles half the cases
+
+**Who will want this back, and until when?** If you can name a person and a deadline, mark it and schedule the cleanup. If you can't, delete it.

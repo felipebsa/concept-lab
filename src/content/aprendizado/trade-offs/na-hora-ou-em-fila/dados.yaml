@@ -1,0 +1,122 @@
+id: na-hora-ou-em-fila
+ordem: 40
+tema: arquitetura
+nivel: 2
+pergunta: { pt: "Fazer na hora, depois da resposta ou em uma fila?", en: "Do it now, after the response, or in a queue?" }
+resposta:
+  pt: "Se a pessoa precisa do resultado para continuar, faça na hora. Se não precisa e perder a tarefa é aceitável, faça depois da resposta. Se perder não é aceitável, grave a tarefa antes de responder. Isso é uma fila."
+  en: "If the person needs the result to go on, do it now. If they don't, and losing the task is acceptable, do it after the response. If losing it isn't acceptable, store the task before you respond. That is a queue."
+opcoes:
+  - id: na-hora
+    nome: { pt: "Na hora, dentro da requisição", en: "Now, inside the request" }
+    resumo: { pt: "A resposta só sai quando o trabalho termina.", en: "The response only goes out when the work is done." }
+    ganha:
+      - { pt: "Quem pediu sabe se deu certo. O erro aparece na tela, para a pessoa certa.", en: "Whoever asked knows whether it worked. The error shows on screen, to the right person." }
+      - { pt: "Nada novo para instalar, vigiar ou explicar.", en: "Nothing new to install, watch or explain." }
+    paga:
+      - { pt: "A lentidão do outro serviço vira a sua lentidão.", en: "The other service's slowness becomes yours." }
+      - { pt: "Se a pessoa desiste e tenta de novo, o trabalho pode acontecer duas vezes.", en: "If the person gives up and tries again, the work can happen twice." }
+    escolha: { pt: "o próximo passo da pessoa depende do resultado, ou o trabalho leva poucos milissegundos.", en: "the person's next step depends on the result, or the work takes a few milliseconds." }
+  - id: depois
+    nome: { pt: "Depois da resposta, no mesmo processo", en: "After the response, in the same process" }
+    resumo: { pt: "O `BackgroundTasks` do FastAPI, por exemplo. A tarefa mora na memória.", en: "FastAPI's `BackgroundTasks`, for example. The task lives in memory." }
+    ganha:
+      - { pt: "Resposta rápida com uma linha de código.", en: "A fast response with one line of code." }
+      - { pt: "Usa as funções e a configuração que o programa já tem.", en: "It uses the functions and settings the program already has." }
+    paga:
+      - { pt: "Se o processo cair ou for encerrado à força, a tarefa some sem deixar rastro.", en: "If the process crashes or is force-stopped, the task vanishes without a trace." }
+      - { pt: "Não há nova tentativa. Se o serviço de e-mail falhar, falhou.", en: "There is no retry. If the email service fails, that's it." }
+      - { pt: "Trabalho pesado aqui disputa a máquina com as requisições.", en: "Heavy work here competes with requests for the machine." }
+    escolha: { pt: "a tarefa é curta e, se ela sumir, alguém percebe e pede de novo.", en: "the task is short and, if it vanishes, someone notices and asks again." }
+  - id: fila
+    nome: { pt: "Em uma fila gravada", en: "In a stored queue" }
+    resumo: { pt: "A tarefa vira uma linha no banco ou uma mensagem. Outro processo executa.", en: "The task becomes a database row or a message. Another process runs it." }
+    ganha:
+      - { pt: "Sobrevive a queda e a nova versão no ar.", en: "It survives crashes and deployments." }
+      - { pt: "Dá para tentar de novo, com espera entre as tentativas.", en: "You can retry, waiting between attempts." }
+      - { pt: "Um pico de pedidos vira espera na fila, e o site continua de pé.", en: "A burst of requests turns into waiting in the queue, and the site stays up." }
+    paga:
+      - { pt: "Mais um processo para manter vivo. Se ele parar, a fila cresce e a tela continua dizendo que deu certo.", en: "One more process to keep alive. If it stops, the queue grows while the screen keeps saying it worked." }
+      - { pt: "A mesma tarefa pode rodar duas vezes. O código precisa aguentar isso.", en: "The same task can run twice. The code has to cope with that." }
+      - { pt: "A pessoa não vê o erro. Você precisa inventar onde mostrar.", en: "The person doesn't see the error. You have to decide where to show it." }
+    escolha: { pt: "ninguém vai pedir de novo se a tarefa sumir, ou o trabalho leva mais de alguns segundos.", en: "nobody will ask again if the task vanishes, or the work takes more than a few seconds." }
+situacoes:
+  - caso:
+      pt: "A pessoa esqueceu a senha e pede o link por e-mail. O serviço de e-mail leva de 1 a 2 segundos."
+      en: "Someone forgot their password and asks for the link by email. The email service takes 1 to 2 seconds."
+    vereditos:
+      depois: { nota: melhor, porque: { pt: "É o que o Nidaris faz. Se a tarefa se perder, a pessoa espera, não recebe e clica de novo. E a resposta não espera o e-mail, o que ajuda a não revelar quais e-mails existem.", en: "It's what Nidaris does. If the task is lost, the person waits, gets nothing and clicks again. And the response doesn't wait for the email, which helps avoid revealing which addresses exist." } }
+      na-hora: { nota: evite, porque: { pt: "A pessoa espera por algo que não muda a próxima tela. E a demora só existiria para e-mails cadastrados, o que entrega quem tem conta.", en: "The person waits for something that doesn't change the next screen. And the delay would only exist for registered emails, which gives away who has an account." } }
+      fila: { nota: serve, porque: { pt: "Funciona e dá nova tentativa. Para um sistema pequeno, é um processo a mais para cuidar por causa de um e-mail que a pessoa pode pedir de novo.", en: "It works and gives you retries. For a small system, it's one more process to look after for an email the person can request again." } }
+    muda:
+      se: { pt: "O sistema já tem uma fila rodando para outra coisa.", en: "The system already runs a queue for something else." }
+      entao: { pt: "O custo dela já foi pago. Mande o e-mail por lá e ganhe a nova tentativa.", en: "Its cost is already paid. Send the email through it and get retries for free." }
+  - caso:
+      pt: "Todo dia 1º, o sistema avisa 3 mil inquilinos do vencimento do aluguel."
+      en: "On the 1st of every month, the system reminds 3,000 tenants that rent is due."
+    vereditos:
+      fila: { nota: melhor, porque: { pt: "Ninguém está olhando. Se o processo cair no aviso 1.200, os outros 1.800 continuam gravados, esperando.", en: "Nobody is watching. If the process crashes at reminder 1,200, the other 1,800 are still stored, waiting." } }
+      depois: { nota: evite, porque: { pt: "A lista está na memória. São 50 minutos de envio. Uma queda ou uma nova versão no ar apaga o resto, e ninguém fica sabendo quem não recebeu.", en: "The list is in memory. It takes 50 minutes to send. A crash or a deployment wipes the rest, and nobody knows who was missed." } }
+      na-hora: { nota: evite, porque: { pt: "A 1 segundo por e-mail, são 50 minutos dentro de uma requisição. Algum tempo limite no caminho corta antes.", en: "At 1 second per email, that's 50 minutes inside one request. Some timeout along the way will cut it off first." } }
+    muda:
+      se: { pt: "São 12 inquilinos, e o dono aperta um botão e fica olhando.", en: "There are 12 tenants, and the owner presses a button and watches." }
+      entao: { pt: "Na hora serve, desde que a tela mostre quem recebeu e quem falhou.", en: "Doing it now is fine, as long as the screen shows who got it and who failed." }
+  - caso:
+      pt: "Criar um contrato: conferir se o período está livre e gravar. Leva poucos milissegundos."
+      en: "Creating a contract: check that the period is free and save. It takes a few milliseconds."
+    vereditos:
+      na-hora: { nota: melhor, porque: { pt: "A resposta é o resultado: criado ou recusado. A pessoa precisa saber agora para escolher outra data.", en: "The answer is the result: created or refused. The person needs to know now, to pick another date." } }
+      depois: { nota: evite, porque: { pt: "Você responderia \"ok\" antes de saber se deu. Se o período estiver ocupado, já disse que estava tudo certo.", en: "You'd say \"ok\" before knowing. If the period is taken, you've already said all was well." } }
+      fila: { nota: evite, porque: { pt: "A tela teria que mostrar \"em análise\" por causa de uma consulta rápida. É complicação sem ganho.", en: "The screen would have to show \"in review\" because of a quick query. That's complexity for no gain." } }
+    muda:
+      se: { pt: "Criar o contrato passa a exigir uma consulta de crédito que leva 40 segundos.", en: "Creating a contract now requires a credit check that takes 40 seconds." }
+      entao: { pt: "Grave o contrato como \"aguardando análise\" e ponha a consulta na fila. A tela passa a ter um estado a mais, e isso é honesto.", en: "Save the contract as \"awaiting review\" and queue the check. The screen gains one more state, and that's honest." }
+  - caso:
+      pt: "A pessoa envia uma planilha com 40 mil linhas para importar. Leva 3 minutos."
+      en: "Someone uploads a spreadsheet with 40,000 rows to import. It takes 3 minutes."
+    vereditos:
+      fila: { nota: melhor, porque: { pt: "Guarde o arquivo, responda \"recebido\" e mostre o andamento. A pessoa pode fechar a aba, e uma queda não joga o trabalho fora.", en: "Store the file, respond \"received\" and show progress. The person can close the tab, and a crash doesn't throw the work away." } }
+      depois: { nota: evite, porque: { pt: "São 3 minutos de trabalho pesado disputando com as outras telas, e uma janela longa para uma reinicialização apagar tudo.", en: "That's 3 minutes of heavy work competing with other screens, and a long window for a restart to wipe it out." } }
+      na-hora: { nota: evite, porque: { pt: "A pessoa vê a roda girando, atualiza a página e começa uma segunda importação.", en: "The person sees a spinner, refreshes the page and starts a second import." } }
+    muda:
+      se: { pt: "As planilhas têm no máximo 200 linhas e levam 1 segundo.", en: "Spreadsheets have at most 200 rows and take 1 second." }
+      entao: { pt: "Na hora. A pessoa vê os erros de cada linha na mesma tela, que é o que ela mais quer.", en: "Do it now. The person sees each row's errors on the same screen, which is what they want most." }
+fala:
+  pergunta: { pt: "Quando você usaria uma fila de mensagens?", en: "When would you use a message queue?" }
+  resposta:
+    pt: "Eu começo por duas perguntas: a pessoa precisa do resultado para continuar, e o que acontece se essa tarefa se perder? Se ela precisa, faço na hora. Se não precisa e perder é tolerável, como um link de senha que dá para pedir de novo, rodo depois da resposta, no mesmo processo. Se perder não é tolerável, como um aviso de cobrança, eu gravo a tarefa antes de responder. Começo com uma tabela no banco que já tenho, com SKIP LOCKED, porque posso gravar o pedido e a tarefa na mesma transação. Eu só traria Kafka ou RabbitMQ com um motivo concreto, como muitos sistemas lendo o mesmo evento. E aviso do custo: a tarefa pode rodar duas vezes, então ela precisa ser segura de repetir."
+    en: "I start with two questions: does the person need the result to go on, and what happens if this task gets lost? If they need it, I do it now. If they don't and losing it is tolerable, like a password link they can request again, I run it after the response, in the same process. If losing it isn't tolerable, like a billing reminder, I store the task before responding. I start with a table in the database I already have, using SKIP LOCKED, because I can save the order and the task in the same transaction. I'd only bring in Kafka or RabbitMQ for a concrete reason, such as many systems reading the same event. And I'd name the cost: the task can run twice, so it has to be safe to repeat."
+pedido:
+  pt: |
+    Tenho esta tarefa: [descreva em uma frase]. Ela leva em média [tempo] e depende de [serviço externo ou nada].
+
+    Contexto: [linguagem e framework]. Banco: [qual]. Já existe fila no projeto: [sim, qual / não].
+    Volume: [quantas por hora no pior momento]. Onde roda: [um servidor, vários, função sem servidor].
+    Se a tarefa se perder sem aviso, o que acontece: [descreva a consequência].
+
+    Antes de escrever código:
+    1. Diga se a pessoa precisa do resultado para continuar, e o que a tela mostra em cada opção.
+    2. Compare fazer na hora, depois da resposta e em fila gravada, para este caso. Diga o que acontece em cada uma se o processo cair no meio.
+    3. Recomende a mais simples que aguenta a consequência que descrevi. Se for fila, justifique por que o banco atual basta ou não basta.
+    4. Se a tarefa puder rodar duas vezes, mostre como a segunda não causa dano.
+    5. Escreva um teste que derruba o processo no meio e confere o que sobrou.
+  en: |
+    I have this task: [describe it in one sentence]. It takes [time] on average and depends on [external service or nothing].
+
+    Context: [language and framework]. Database: [which]. Is there already a queue in the project: [yes, which / no].
+    Volume: [how many per hour at the worst moment]. Where it runs: [one server, several, serverless].
+    If the task is lost silently, what happens: [describe the consequence].
+
+    Before writing any code:
+    1. Say whether the person needs the result to go on, and what the screen shows in each option.
+    2. Compare doing it now, after the response and in a stored queue, for this case. Say what happens in each if the process crashes halfway.
+    3. Recommend the simplest one that survives the consequence I described. If it's a queue, justify why the current database is or isn't enough.
+    4. If the task can run twice, show how the second run does no harm.
+    5. Write a test that kills the process halfway and checks what is left.
+codigo:
+  - { repo: Nidaris, caminho: backend/app/routes/landlord.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "68-78" }
+  - { repo: Nidaris, caminho: backend/app/core/mail.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "13-30" }
+fontes:
+  - { titulo: "FastAPI: Background Tasks, Caveat", url: "https://fastapi.tiangolo.com/tutorial/background-tasks/", acessado: 2026-12-24 }
+  - { titulo: "Slack Engineering: Scaling Slack's Job Queue", url: "https://slack.engineering/scaling-slacks-job-queue/", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

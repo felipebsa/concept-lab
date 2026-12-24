@@ -1,0 +1,89 @@
+## Fato e conclusão
+
+Antes de decidir, separe duas coisas que moram na mesma tela.
+
+- **Fato** é algo que aconteceu: "em 5 de março, entraram R$ 1.500". Ele não muda depois.
+- **Conclusão** é algo que você tira dos fatos: "o total do ano é R$ 4.500", "este aluguel está atrasado".
+
+Fatos precisam ser guardados, porque ninguém consegue refazê-los. Conclusões podem ser refeitas a qualquer hora. A dúvida "guardar ou calcular" só existe para elas.
+
+## Um projeto que faz os dois
+
+O arquivo de regras do Nidaris começa com esta frase: "A cobrança não fica no banco: ela é calculada do contrato, e só o pagamento é guardado."
+
+A situação do aluguel sai de uma linha:
+
+```python
+"status": "paid" if payment else "late" if due < now else "open"
+```
+
+Repare em `now`. À meia-noite, um aluguel em aberto vira atrasado sem que ninguém grave nada. Uma coluna `status` precisaria de um robô acordado toda noite só para acompanhar o calendário.
+
+O valor pago segue o caminho oposto. Na hora de registrar, ele é copiado do contrato para o pagamento:
+
+```python
+amount = amount or contract.value + extra
+```
+
+Parece repetição de dado. Não é: o contrato diz quanto se cobra **hoje**, e o pagamento diz quanto entrou **naquele dia**. Se o aluguel subir em abril, março precisa continuar como foi.
+
+## Quanto custa calcular
+
+Montamos uma tabela com 2 milhões de pagamentos de 5 mil donos, com índice por dono, em PostgreSQL 16.
+
+| Pergunta | Calcular | Ler o valor guardado |
+| --- | --- | --- |
+| Total de um dono (400 linhas) | 0,18 ms | 0,09 ms |
+| Os 10 donos com maior total (2 milhões de linhas) | 358 ms | 0,9 ms |
+
+Na primeira linha, guardar economiza um décimo de milissegundo. Ninguém percebe, e você ganhou um total para manter certo para sempre. Na segunda, a diferença é de quase 400 vezes.
+
+O que manda é **quantas linhas a conta precisa ler**. O tamanho da tabela importa pouco quando um índice leva direto ao dono certo.
+
+## O que o valor guardado cobra
+
+**Ele erra sem avisar.** Corrigimos um pagamento em R$ 100 e, como um script distraído faria, esquecemos o total:
+
+```text
+deriva: guardado 936600.00 real 936500.00
+```
+
+Nenhum erro, nenhum log. O número só está errado. Quem guarda uma conclusão precisa de uma conferência que recalcula e compara. A nossa achou a conta errada:
+
+```sql
+SELECT landlord_id, s.total, p.total AS real
+FROM saldo s
+JOIN (SELECT landlord_id, SUM(amount) AS total
+      FROM payments GROUP BY landlord_id) p USING (landlord_id)
+WHERE s.total <> p.total;
+```
+
+**Ele cria uma fila.** Vinte conexões gravaram cinco pagamentos cada, com 20 ms de trabalho por transação:
+
+| O que cada transação faz | Tempo para as 100 |
+| --- | --- |
+| Só insere o pagamento | 0,13 s |
+| Insere e soma no total, cada conexão em um dono | 0,17 s |
+| Insere e soma no total, todas no mesmo dono | **2,17 s** |
+
+`UPDATE` tranca a linha até o commit. Se todos somam na mesma, cada um espera os anteriores. As 100 transações de 20 ms viraram uma fila de 2 segundos. Para o saldo de uma conta pequena, isso não aparece. Para um contador global, "total de vendas da loja", aparece no pior dia do ano.
+
+## O meio do caminho
+
+Uma view materializada guarda o resultado de uma consulta e só muda quando você manda:
+
+```sql
+CREATE MATERIALIZED VIEW receita AS
+SELECT landlord_id, SUM(amount) AS total FROM payments GROUP BY landlord_id;
+
+REFRESH MATERIALIZED VIEW CONCURRENTLY receita;
+```
+
+Refazer levou 0,39 s. O `CONCURRENTLY` deixa as pessoas lerem a versão antiga enquanto a nova é montada, e exige um índice único na view. Ela não tem deriva acumulada, porque refaz tudo. Em troca, o número tem idade. Mostre essa idade na tela: "atualizado às 14h".
+
+## A ordem que recomendamos
+
+1. Calcule. Meça com dados do tamanho que você espera ter.
+2. Se doeu, procure o índice que falta. Veja [cache ou consulta melhor](/aprendizado/trade-offs/cache-ou-consulta-melhor).
+3. Se ainda dói e um atraso é aceitável, refaça de tempos em tempos.
+4. Se precisa ser exato e rápido, guarde na mesma transação e escreva a conferência no mesmo dia.

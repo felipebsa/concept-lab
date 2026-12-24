@@ -11,6 +11,8 @@ src/content/aprendizado/
   conceitos/<id>/en.mdx          texto em inglês
 ```
 
+Vídeo: em `video` (aula) ou `videos` (conceito), com `titulo`, `canal`, `url`, `inicio` em segundos (opcional) e `proprio: true` para os do Felipe. Sem o campo, nada aparece. O player do YouTube só carrega ao tocar.
+
 O formato exato está em `src/lib/aprendizado/schema.ts`. Copie o conceito `injecao-de-dependencia` como ponto de partida.
 
 ## Cuidados
@@ -128,3 +130,9 @@ Um sistema por pasta, em `src/content/aprendizado/sistemas/<id>/`: `dados.yaml`,
 
 Um arquivo por sequência em `src/content/aprendizado/terminais/<id>.yaml` e, no `.mdx`, `<Terminal lang="pt" id="<id>" />`. A `saida` vem de uma execução real: rode os comandos numa pasta temporária, cole o que saiu e anote em `gravado` a data, o ambiente e qualquer troca feita (como o caminho da pasta). Em cada passo, `pede` diz o objetivo sem dar o comando, e `aceita` lista outros comandos com a mesma saída.
 
+
+Notícias: `npm run noticias` cria rascunhos em `noticias/` a partir dos feeds do PostgreSQL, do Astro e do React. Só aparece no site a que tiver `revisado_por`, resumo próprio nos dois idiomas e pelo menos um conceito.
+
+Simulado: um arquivo em `simulados/<id>.yaml` (o conteúdo é JSON, que é YAML válido). Cada item é `{ pergunta: id-do-banco }` ou `{ id, enunciado, pontos }`. Pergunta citada que não existe para o build.
+
+Gráfico de mercado: um arquivo em `mercado/<id>.yaml`. `fonte`, `url`, `licenca`, `acessado`, `amostra` e `nao_diz` são obrigatórios; sem eles o build para. `medida` separa uso de vagas.

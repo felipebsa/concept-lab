@@ -4,6 +4,7 @@ import "../styles/aprendizado/aprendizado.css";
 import { outro, ui, type Lang } from "../i18n/aprendizado";
 import { rotas } from "../lib/aprendizado/rotas";
 import Busca from "../components/aprendizado/Busca.astro";
+import { menu, grupoDe } from "../lib/aprendizado/menu";
 
 interface Props {
   titulo?: string;
@@ -15,6 +16,7 @@ interface Props {
 }
 const { titulo, descricao, lang, enderecos, indexar = true } = Astro.props;
 const t = ui[lang];
+const grupo = grupoDe(Astro.url.pathname);
 const tituloCompleto = titulo ? `${titulo} | ${t.nome}` : `${t.nome} | Felipe Barbosa`;
 // hreflang precisa de endereço completo, então só entra quando o domínio está definido no build.
 const alternativas = Astro.site && indexar
@@ -67,6 +69,9 @@ const alternativas = Astro.site && indexar
         </button>
       </nav>
     </header>
+    <nav class="menu" aria-label={lang === "en" ? "Sections" : "Seções"}>
+      <ul>{menu(lang).map((g) => <li><a href={g.href} aria-current={g.grupo === grupo ? (Astro.url.pathname.replace(/\/$/, "") === g.href ? "page" : "true") : undefined}>{g.nome}</a></li>)}</ul>
+    </nav>
     <main id="conteudo" tabindex="-1">
       <slot />
     </main>

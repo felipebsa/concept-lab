@@ -3,8 +3,21 @@ import { getEntry, render } from "astro:content";
 import Aprendizado from "../../../layouts/Aprendizado.astro";
 import AvisoIA from "../AvisoIA.astro";
 import BuscaBinaria from "./BuscaBinaria.astro";
+import Ordenacoes from "./Ordenacoes.astro";
 import DoisPonteiros from "./DoisPonteiros.astro";
 import JanelaDeslizante from "./JanelaDeslizante.astro";
+import SomaDePrefixo from "./SomaDePrefixo.astro";
+import HashMap from "./HashMap.astro";
+import Dijkstra from "./Dijkstra.astro";
+import GradeBfsDfs from "./GradeBfsDfs.astro";
+import Heap from "./Heap.astro";
+import BuscaEmArvore from "./BuscaEmArvore.astro";
+import PercursosArvore from "./PercursosArvore.astro";
+import CicloNaLista from "./CicloNaLista.astro";
+import InverterLista from "./InverterLista.astro";
+import PilhaParenteses from "./PilhaParenteses.astro";
+import Troco from "./Troco.astro";
+import Rainhas from "./Rainhas.astro";
 import { ui, type Lang } from "../../../i18n/aprendizado";
 import { textos } from "../../../lib/aprendizado/algoritmos/textos.ts";
 import { rotas, par } from "../../../lib/aprendizado/rotas";
@@ -13,8 +26,21 @@ import { traduz } from "../../../lib/aprendizado/traduz";
 /** Cada algoritmo novo entra aqui, com o mesmo nome da pasta dele em content/. */
 const pecas: Record<string, typeof BuscaBinaria> = {
   "busca-binaria": BuscaBinaria,
+  ordenacoes: Ordenacoes,
   "dois-ponteiros": DoisPonteiros,
   "janela-deslizante": JanelaDeslizante,
+  "soma-de-prefixo": SomaDePrefixo,
+  "hash-map": HashMap,
+  "ciclo-na-lista": CicloNaLista,
+  "inverter-lista": InverterLista,
+  "pilha-parenteses": PilhaParenteses,
+  "percursos-arvore": PercursosArvore,
+  "busca-em-arvore": BuscaEmArvore,
+  "heap": Heap,
+  "grade-bfs-dfs": GradeBfsDfs,
+  "dijkstra": Dijkstra,
+  troco: Troco,
+  rainhas: Rainhas,
 };
 
 const { lang, id } = Astro.props as { lang: Lang; id: string };

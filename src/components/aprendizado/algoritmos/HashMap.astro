@@ -1,0 +1,24 @@
+---
+import type { Lang } from "../../../i18n/aprendizado";
+import { hashMap } from "../../../lib/aprendizado/algoritmos/hash-map.ts";
+import Palco from "./Palco.astro";
+
+const { lang } = Astro.props as { lang: Lang };
+const campos = hashMap.campos(hashMap.cenarios[0]!.entrada);
+const t = {
+  pt: { palavras: "Palavras", dica: "Até 8 palavras de até 7 letras, sem acento, separadas por vírgula ou espaço.", desafio: "Desafio: ache três palavras diferentes que caiam na mesma gaveta, sem usar anagramas.", gavetas: "Gavetas", versao: "Código", certa: "Certo", tamanho: "Conta só o tamanho", comparar: "Não compara as palavras" },
+  en: { palavras: "Words", dica: "Up to 8 words of up to 7 unaccented letters, separated by commas or spaces.", desafio: "Challenge: find three different words that land in the same drawer, without using anagrams.", gavetas: "Drawers", versao: "Code", certa: "Correct", tamanho: "Sums only the length", comparar: "Does not compare words" },
+}[lang];
+---
+<Palco peca={hashMap} lang={lang}>
+  <p class="algo-desafio">{t.desafio}</p>
+  <div class="algo-campos">
+    <label class="largo">{t.palavras}<input name="palavras" type="text" value={campos.palavras} autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hm-dica" /></label>
+    <label>{t.gavetas}<select name="gavetas">{[1, 3, 5, 7].map((n) => <option value={n} selected={String(n) === campos.gavetas}>{n}</option>)}</select></label>
+    <label>{t.versao}<select name="versao"><option value="certa">{t.certa}</option><option value="so-tamanho">{t.tamanho}</option><option value="sem-comparar">{t.comparar}</option></select></label>
+  </div>
+  <p class="algo-dica" id="hm-dica">{t.dica}</p>
+</Palco>
+<script>
+  import "../../../scripts/aprendizado/algoritmos/hash-map";
+</script>

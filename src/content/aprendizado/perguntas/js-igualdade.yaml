@@ -1,0 +1,68 @@
+{
+ "id": "js-igualdade",
+ "tema": "javascript",
+ "nivel": 1,
+ "tipo": "codigo",
+ "carreiras": [
+  "frontend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O que este código imprime?",
+    "en": "What does this code print?"
+   },
+   "trecho": {
+    "linguagem": "javascript",
+    "codigo": "console.log(0 == '', 0 === '', null == undefined, NaN === NaN);",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Node em 24/12/2026",
+     "en": "Run on Node on 24 Dec 2026"
+    },
+    "saida": "true false true false",
+    "legenda": {
+     "pt": "Resultado real.",
+     "en": "Actual result."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "`true false true false`.",
+     "en": "`true false true false`."
+    },
+    {
+     "pt": "`==` converte tipos; `===` não. `NaN` não é igual nem a si mesmo.",
+     "en": "`==` converts types; `===` does not. `NaN` is not even equal to itself."
+    }
+   ],
+   "comentada": {
+    "pt": "Use `===` por padrão. Para `NaN`, use `Number.isNaN`. `x == null` é a exceção usada de propósito para pegar `null` e `undefined`.\n",
+    "en": "Use `===` by default. For `NaN` use `Number.isNaN`. `x == null` is the deliberate exception that catches both `null` and `undefined`.\n"
+   },
+   "erro_comum": {
+    "pt": "Comparar com `NaN` usando `===`.",
+    "en": "Comparing against `NaN` with `===`."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "MDN: Equality comparisons",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

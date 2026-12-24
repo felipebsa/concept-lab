@@ -1,0 +1,65 @@
+## A forma sempre existe
+
+Bancos de documentos costumam ser vendidos como "sem esquema". Só que, se o seu código lê `pedido.total`, ele espera que exista um `total` e que seja um número. Isso é um esquema. A dúvida é **quem o confere**: o banco, na hora de gravar, ou o seu código, na hora de ler, meses depois.
+
+## O mesmo erro, gravado dos dois jeitos
+
+Guardamos 200 mil pedidos em PostgreSQL 16, uma vez em tabelas e outra em uma coluna `jsonb` sem regra nenhuma. Depois tentamos gravar três pedidos ruins.
+
+| Pedido ruim | Tabelas | Documento |
+| --- | --- | --- |
+| `total` com o texto "dez" | Recusado | Aceito |
+| Cliente que não existe | Recusado | Aceito |
+| Campo escrito `totl` | Não há essa coluna | Aceito |
+
+Logo depois, pedimos a soma de todos os totais:
+
+```text
+tabela      49900000.00
+documento   InvalidTextRepresentation
+```
+
+O "dez" derrubou o relatório inteiro. O engano aconteceu na gravação, e a conta chegou na leitura, para outra pessoa. O pedido com `totl` é pior: ele nem quebra, só fica de fora da soma.
+
+Dá para pôr regras em documentos. O PostgreSQL aceita `CHECK` sobre `jsonb`, e bancos de documentos têm validação de esquema. São opcionais, e por isso costumam ficar para depois.
+
+## O dado copiado
+
+No documento, o nome do cliente foi dentro de cada pedido. A leitura fica ótima: vem tudo junto. Aí o cliente mudou de nome.
+
+| | Linhas alteradas | Tempo |
+| --- | --- | --- |
+| Tabelas | 1 | 0,8 ms |
+| Documento | 202 | 42 ms |
+
+O tempo não assusta. O que preocupa é a atualização parar no meio e o cliente ficar com dois nomes.
+
+Às vezes a cópia é o certo. O endereço de entrega de um pedido antigo **deve** ficar como era. A regra é a mesma de [guardar ou calcular](/aprendizado/trade-offs/guardar-ou-calcular): fato do passado se copia, dado vivo se liga.
+
+## O caminho do meio, no Nidaris
+
+O modelo de imóvel tem endereço, tipo e situação em colunas, e mais este campo:
+
+```python
+extra_data: Mapped[Optional[dict]] = mapped_column(JSONB)  # campos customizados por tipo de imóvel
+```
+
+Número e bloco para apartamento, outras coisas para galpão. Um tipo novo não pede migração.
+
+O custo aparece onde esse campo é usado. O dia de vencimento do contrato também mora em um `extra_data`, e o código que lê precisa desconfiar:
+
+```python
+day = (contract.extra_data or {}).get("dia_vencimento")
+return day if isinstance(day, int) and 1 <= day <= 31 else contract.start_date.day
+```
+
+Essa linha faz à mão o que `CHECK (dia BETWEEN 1 AND 31)` faria. **Nossa leitura:** o campo já ganhou regra e já participa de contas, dois sinais de que ele está pronto para virar coluna.
+
+## Quando promover um campo
+
+- Alguém filtra ou ordena por ele em uma tela.
+- Ele entra em soma ou relatório.
+- Existe um valor inválido, e você sabe dizer qual.
+- Ele aponta para outro registro.
+
+A documentação do PostgreSQL dá mais um conselho: mudar um pedaço do documento trava a linha inteira. Duas pessoas editando partes diferentes disputam o mesmo registro. Mantenha os documentos pequenos.

@@ -1,0 +1,23 @@
+---
+import type { Lang } from "../../../i18n/aprendizado";
+import { pilhaParenteses } from "../../../lib/aprendizado/algoritmos/pilha-parenteses.ts";
+import Palco from "./Palco.astro";
+
+const { lang } = Astro.props as { lang: Lang };
+const campos = pilhaParenteses.campos(pilhaParenteses.cenarios[0]!.entrada);
+const t = {
+  pt: { a: "Sinais", dica: "Até 12 sinais: ( ) [ ] { }.", desafio: "Desafio: ache um texto que o código com fila aceite certo, e outro, também válido, que ele recuse.", versao: "Código", certa: "Certo", v1: "Fila no lugar da pilha", v2: "Sem checar pilha vazia", v3: "Devolve True no fim" },
+  en: { a: "Signs", dica: "Up to 12 signs: ( ) [ ] { }.", desafio: "Challenge: find a text the queue version accepts correctly, and another valid one that it rejects.", versao: "Code", certa: "Correct", v1: "Queue instead of stack", v2: "No empty check", v3: "Returns True at the end" },
+}[lang];
+---
+<Palco peca={pilhaParenteses} lang={lang}>
+  <p class="algo-desafio">{t.desafio}</p>
+  <div class="algo-campos">
+    <label class="largo">{t.a}<input name="s" type="text" value={campos.s} autocomplete="off" spellcheck="false" aria-describedby="pilha-parenteses-dica" /></label>
+    <label>{t.versao}<select name="versao"><option value="certa">{t.certa}</option><option value="fila">{t.v1}</option><option value="sem-vazia">{t.v2}</option><option value="sem-sobra">{t.v3}</option></select></label>
+  </div>
+  <p class="algo-dica" id="pilha-parenteses-dica">{t.dica}</p>
+</Palco>
+<script>
+  import "../../../scripts/aprendizado/algoritmos/pilha-parenteses";
+</script>

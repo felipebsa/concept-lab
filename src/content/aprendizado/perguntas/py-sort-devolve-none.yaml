@@ -1,0 +1,69 @@
+{
+ "id": "py-sort-devolve-none",
+ "tema": "logica",
+ "nivel": 1,
+ "tipo": "codigo",
+ "carreiras": [
+  "backend",
+  "dados",
+  "ia"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O que este código imprime?",
+    "en": "What does this code print?"
+   },
+   "trecho": {
+    "linguagem": "python",
+    "codigo": "l = [3, 1, 2]\nr = l.sort()\nprint(r, l)",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Python 3.13 em 24/12/2026",
+     "en": "Run on Python 3.13 on 24 Dec 2026"
+    },
+    "saida": "None [1, 2, 3]",
+    "legenda": {
+     "pt": "Saída real.",
+     "en": "Actual output."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "`None [1, 2, 3]`: `sort` altera a própria lista e devolve `None`.",
+     "en": "`None [1, 2, 3]`: `sort` changes the list in place and returns `None`."
+    },
+    {
+     "pt": "`sorted(l)` devolve uma lista nova.",
+     "en": "`sorted(l)` returns a new list."
+    }
+   ],
+   "comentada": {
+    "pt": "Métodos que mudam o objeto no lugar costumam devolver `None` em Python, justamente para não parecer que criaram outro.\n",
+    "en": "Methods that change an object in place usually return `None` in Python, so they do not look like they created a new one.\n"
+   },
+   "erro_comum": {
+    "pt": "Escrever `l = l.sort()` e perder a lista.",
+    "en": "Writing `l = l.sort()` and losing the list."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Python: Sorting HOWTO",
+   "url": "https://docs.python.org/3/howto/sorting.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

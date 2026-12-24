@@ -1,0 +1,23 @@
+## Três coisas que fazem funcionar
+
+1. **Uma conta leva a chave a uma gaveta.** Em vez de procurar em tudo, procura-se num canto só.
+2. **Duas chaves podem cair na mesma gaveta.** Por isso a chave inteira fica guardada e é comparada.
+3. **A tabela cresce quando enche.** Com mais gavetas que itens, cada gaveta fica curta. A animação não mostra esse crescimento.
+
+O tempo médio de `O(1)` depende de a conta espalhar bem. Com tudo numa gaveta só, o hash map vira uma lista.
+
+## O que o Python faz de verdade
+
+A animação usa **encadeamento**: cada gaveta guarda uma corrente. O `dict` do CPython usa outra técnica, o endereçamento aberto: se a posição está ocupada, ele tenta outra dentro da própria tabela. A ideia de conta, colisão e comparação é a mesma.
+
+A soma dos códigos das letras é fraca de propósito: anagramas sempre colidem. O `hash` de texto do Python é bem mais misturado e, por padrão, muda a cada execução, para dificultar que alguém force colisões.
+
+## Consequências no dia a dia
+
+- `x in lista` olha um por um. `x in conjunto` olha, em média, uma gaveta.
+- A chave precisa ser imutável para a conta não mudar depois de guardada. Lista não pode ser chave; tupla de valores imutáveis pode.
+- Em classe sua, se mudar o `__eq__`, defina o `__hash__` junto: objetos iguais precisam ter o mesmo hash.
+
+## Explique você
+
+Por que um hash map precisa guardar a chave, e não só o valor, dentro da gaveta?
