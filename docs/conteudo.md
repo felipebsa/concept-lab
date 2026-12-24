@@ -71,7 +71,7 @@ Num `.mdx` de conceito:
 <Bancada lang="pt" linguagem="sql" preparo={`create table t (n int); insert into t values (1), (2);`} codigo={`select sum(n) from t;`} />
 ```
 
-`preparo` roda antes, num banco vazio, a cada execução. É PostgreSQL de verdade (PGlite) no navegador. Rode o exemplo antes de publicar.
+`preparo` roda antes, num banco vazio, a cada execução. `linguagem` é `sql` (PostgreSQL de verdade, PGlite) ou `python` (Pyodide, só a biblioteca padrão, sem `input()`). Rode o exemplo antes de publicar.
 
 ## Código que roda na tela
 
@@ -81,4 +81,4 @@ Num `.mdx` de conceito:
 <Bancada lang="pt" linguagem="sql" preparo={`create table t (n int); insert into t values (1), (2);`} codigo={`select sum(n) from t;`} />
 ```
 
-`preparo` roda antes, num banco vazio, a cada execução. É PostgreSQL de verdade (PGlite) no navegador. Rode o exemplo antes de publicar.
+`preparo` roda antes, num banco vazio, a cada execução. `linguagem` é `sql` (PostgreSQL de verdade, PGlite) ou `python` (Pyodide, só a biblioteca padrão, sem `input()`). Rode o exemplo antes de publicar.

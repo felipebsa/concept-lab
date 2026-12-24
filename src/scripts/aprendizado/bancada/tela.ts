@@ -3,6 +3,7 @@ import type { EditorView } from "@codemirror/view";
 import type { Resposta, Saida } from "./tipos";
 
 const motores: Record<string, () => Worker> = {
+  python: () => new Worker(new URL("./python.worker.ts", import.meta.url), { type: "module" }),
   sql: () => new Worker(new URL("./sql.worker.ts", import.meta.url), { type: "module" }),
 };
 
@@ -112,6 +113,7 @@ document.querySelectorAll<HTMLElement>("[data-bancada]").forEach((bancada) => {
           return;
         }
         ocupado(false);
+        if (!data.saidas.length && !data.erro) data.saidas.push({ tipo: "texto", texto: textos.semSaida! });
         estado.textContent = data.erro ? textos.deuErro! : textos.feito!;
         saida.replaceChildren(...data.saidas.map((s) => desenhar(s, textos)));
         if (data.erro) {

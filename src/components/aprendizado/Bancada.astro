@@ -9,7 +9,7 @@ import { Code } from "astro:components";
 import { ui, type Lang } from "../../i18n/aprendizado";
 
 interface Props {
-  linguagem: "sql";
+  linguagem: "sql" | "python";
   codigo: string;
   /** Roda antes do código, a cada vez: tabelas, dados, funções de apoio. A pessoa pode abrir e ler. */
   preparo?: string;
