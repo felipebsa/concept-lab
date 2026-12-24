@@ -1,0 +1,36 @@
+---
+/** Página de amostra do sistema visual (tarefa F04). Fora da busca e sem link no site. */
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import AvisoIA from "../../components/aprendizado/AvisoIA.astro";
+import Vazio from "../../components/aprendizado/Vazio.astro";
+import Troca from "../../components/aprendizado/Troca.astro";
+import Quiz from "../../components/aprendizado/Quiz.astro";
+import { Code } from "astro:components";
+import { getEntry } from "astro:content";
+const exemplo = (await getEntry("conceitos", "injecao-de-dependencia"))!;
+---
+<Aprendizado titulo="Amostra" lang="pt" enderecos={{ pt: "/aprendizado/amostra", en: "/en/aprendizado" }} indexar={false}>
+  <div class="estudo">
+    <nav class="lateral" aria-label="Exemplo de menu">
+      <h2>Menu lateral</h2>
+      <ol><li><a href="#leitura" aria-current="true">Item atual</a></li><li><a href="#estados">Outro item</a></li></ol>
+    </nav>
+    <div class="leitura">
+      <p class="migalhas"><a href="/aprendizado">Trilha</a> <span>Básico</span></p>
+      <h1 class="titulo-pagina">Título de página</h1>
+      <div class="resposta"><b>Resposta curta</b><p>O que a pessoa lê quando só quer relembrar.</p></div>
+      <AvisoIA lang="pt" />
+      <div class="prosa" id="leitura">
+        <h2>Uma seção</h2>
+        <p>Texto corrido com <code>codigo_no_meio</code> e <a href="#estados">um link</a>.</p>
+        <Code lang="python" theme="css-variables" code={'def get_db():\n    db = SessionLocal()  # abre\n    try:\n        yield db\n    finally:\n        db.close()'} />
+      </div>
+      <Troca lang="pt" />
+      <Quiz id="amostra" perguntas={exemplo.data.quiz} lang="pt" nivel={2} />
+      <div id="estados" style="display:grid;gap:1rem;margin-top:3rem">
+        <Vazio titulo="Nada por aqui" texto="Estado vazio, com o próximo passo." href="/aprendizado" acao="Voltar ao início" />
+        <Vazio titulo="Não carregou" texto="Estado de erro. Recarregue a página." erro />
+      </div>
+    </div>
+  </div>
+</Aprendizado>

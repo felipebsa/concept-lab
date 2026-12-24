@@ -1,0 +1,44 @@
+---
+/** "Mexa" da injeção de dependência: troca quem entrega a sessão e mostra que a rota não muda. */
+import type { Lang } from "../../i18n/aprendizado";
+const { lang } = Astro.props as { lang: Lang };
+const t = {
+  pt: {
+    grupo: "Quem entrega a sessão",
+    modos: [
+      { nome: "Em produção", funcao: "get_db", detalhe: "sessão do banco configurado em DATABASE_URL" },
+      { nome: "No teste", funcao: "override_get_db", detalhe: "sessão de um banco de teste" },
+    ],
+    rota: "A rota de contratos",
+    pede: "só pede uma sessão",
+    legenda: "Troque o modo: o lado esquerdo muda, a rota continua com o mesmo código.",
+  },
+  en: {
+    grupo: "Who delivers the session",
+    modos: [
+      { nome: "In production", funcao: "get_db", detalhe: "session for the database set in DATABASE_URL" },
+      { nome: "In a test", funcao: "override_get_db", detalhe: "session for a test database" },
+    ],
+    rota: "The contracts route",
+    pede: "only asks for a session",
+    legenda: "Switch the mode: the left side changes, the route keeps the same code.",
+  },
+}[lang];
+const primeiro = t.modos[0]!;
+---
+<figure class="troca" data-troca>
+  <div class="troca-botoes" role="group" aria-label={t.grupo}>
+    {t.modos.map((m, i) => (
+      <button type="button" class="botao" aria-pressed={i === 0 ? "true" : "false"} data-funcao={m.funcao} data-detalhe={m.detalhe}>{m.nome}</button>
+    ))}
+  </div>
+  <div class="troca-desenho" aria-live="polite">
+    <div class="troca-caixa troca-fonte"><b translate="no" data-nome>{primeiro.funcao}</b><span data-texto>{primeiro.detalhe}</span></div>
+    <svg class="troca-fio" viewBox="0 0 80 16" width="80" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8h72M66 2l8 6-8 6" /></svg>
+    <div class="troca-caixa"><b>{t.rota}</b><span>{t.pede}</span><br /><code translate="no">db: Session = Depends(get_db)</code></div>
+  </div>
+  <figcaption>{t.legenda}</figcaption>
+</figure>
+<script>
+  import "../../scripts/aprendizado/troca";
+</script>

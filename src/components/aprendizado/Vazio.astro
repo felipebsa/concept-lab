@@ -1,0 +1,16 @@
+---
+/** Estado vazio ou de erro: desenho, o que houve e o próximo passo. */
+interface Props { titulo: string; texto: string; erro?: boolean; href?: string; acao?: string; nivel?: 1 | 2 }
+const { titulo, texto, erro = false, href, acao, nivel = 2 } = Astro.props;
+const Titulo = `h${nivel}` as "h1" | "h2";
+---
+<div class:list={["vazio", erro && "vazio-erro"]}>
+  <svg viewBox="0 0 64 40" width="96" height="60" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+    <circle cx="10" cy="20" r="6" /><path d="M16 20h12" />
+    {erro ? <path d="M34 14l12 12M46 14L34 26" /> : <circle cx="40" cy="20" r="6" stroke-dasharray="3 4" />}
+    <path d="M52 20h10" stroke-dasharray="2 5" />
+  </svg>
+  <Titulo>{titulo}</Titulo>
+  <p>{texto}</p>
+  {href && <a class="botao" href={href}>{acao}</a>}
+</div>

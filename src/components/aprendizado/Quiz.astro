@@ -1,0 +1,41 @@
+---
+/** Perguntas com explicação por alternativa. Sem JavaScript, as respostas ficam num bloco que abre. */
+import { ui, type Lang } from "../../i18n/aprendizado";
+import type { CollectionEntry } from "astro:content";
+interface Props { id: string; perguntas: CollectionEntry<"conceitos">["data"]["quiz"]; lang: Lang; nivel: 2 | 3 }
+const { id, perguntas, lang, nivel } = Astro.props;
+const t = ui[lang];
+const Titulo = `h${nivel + 1}` as "h3" | "h4";
+---
+<section class="quiz" data-quiz={id} data-certo={t.certo} data-errado={t.errado} data-escolha={t.escolha} data-refazer={t.refazer} data-conferir={t.conferir}>
+  <Titulo>{t.quiz}</Titulo>
+  {perguntas.map((p, i) => (
+    <fieldset>
+      <legend>{p.pergunta[lang]}</legend>
+      <div>
+        {p.alternativas.map((a, j) => (
+          <label>
+            <input type="radio" name={`${id}-${i}`} value={j} data-correta={a.correta ? "" : undefined} data-explica={a.explica[lang]} />
+            <span>{a.texto[lang]}</span>
+          </label>
+        ))}
+      </div>
+      <button type="button" class="botao" hidden>{t.conferir}</button>
+      <p class="retorno" role="status"></p>
+    </fieldset>
+  ))}
+  <noscript>
+    <details>
+      <summary>{t.semScript}</summary>
+      <ol>
+        {perguntas.map((p) => {
+          const certa = p.alternativas.find((a) => a.correta)!;
+          return <li><b>{certa.texto[lang]}.</b> {certa.explica[lang]}</li>;
+        })}
+      </ol>
+    </details>
+  </noscript>
+</section>
+<script>
+  import "../../scripts/aprendizado/quiz";
+</script>
