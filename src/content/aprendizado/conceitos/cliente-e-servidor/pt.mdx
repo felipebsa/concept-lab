@@ -16,7 +16,8 @@ def servidor_do_banco(consulta):
 
 def servidor_da_api(pedido):
     print("API recebeu:", pedido)
-    imoveis = servidor_do_banco("select ...")   # aqui ela é cliente
+    # aqui ela é cliente
+    imoveis = servidor_do_banco("select ...")
     return imoveis
 
 def tela():

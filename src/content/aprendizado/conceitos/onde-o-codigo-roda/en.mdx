@@ -15,13 +15,16 @@ You write the rule "the property type must be house or apartment" as a list on t
 The question for every rule is: **if someone skips the screen, what happens?**
 
 ```python roda
+KINDS = {"house", "apartment"}
+
 def api(request):
-    if request["kind"] not in {"house", "apartment"}:
+    if request["kind"] not in KINDS:
         return 422
     return 201
 
 def screen(choice):
-    options = ["house", "apartment"]   # only these show up
+    # only these show up
+    options = ["house", "apartment"]
     return api({"kind": options[choice]})
 
 print(screen(0))

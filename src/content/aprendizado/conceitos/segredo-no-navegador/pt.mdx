@@ -7,7 +7,7 @@ O navegador só roda o que baixou. Se a chave está no JavaScript, ela foi baixa
 ```python roda
 import base64
 
-pacote = 'fetch(url, {headers: {chave: "c2stMTIzNDU="}})'
+pacote = 'headers: {chave: "c2stMTIzNDU="}'
 escondida = pacote.split('"')[1]
 print(escondida)
 print(base64.b64decode(escondida).decode())
@@ -56,7 +56,8 @@ A tela do Nidaris usa a variável pública para algo que pode mesmo ser público
 
 ```ts
 export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000'
+  process.env.NEXT_PUBLIC_API_URL
+  ?? 'http://localhost:8000'
 ```
 
 A senha do banco fica só no back-end:

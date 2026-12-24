@@ -15,13 +15,16 @@ Você escreve a regra "o tipo do imóvel precisa ser casa ou apartamento" como u
 A pergunta para cada regra é: **se alguém pular a tela, o que acontece?**
 
 ```python roda
+TIPOS = {"house", "apartment"}
+
 def api(pedido):
-    if pedido["kind"] not in {"house", "apartment"}:
+    if pedido["kind"] not in TIPOS:
         return 422
     return 201
 
 def tela(escolha):
-    opcoes = ["house", "apartment"]   # só estas aparecem
+    # só estas aparecem
+    opcoes = ["house", "apartment"]
     return api({"kind": opcoes[escolha]})
 
 print(tela(0))

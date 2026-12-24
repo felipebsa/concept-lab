@@ -16,7 +16,8 @@ def database_server(query):
 
 def api_server(request):
     print("API got:", request)
-    properties = database_server("select ...")   # here it is a client
+    # here it is a client
+    properties = database_server("select ...")
     return properties
 
 def screen():

@@ -7,7 +7,7 @@ A browser can only run what it downloaded. If the key is in the JavaScript, it w
 ```python roda
 import base64
 
-bundle = 'fetch(url, {headers: {key: "c2stMTIzNDU="}})'
+bundle = 'headers: {key: "c2stMTIzNDU="}'
 hidden = bundle.split('"')[1]
 print(hidden)
 print(base64.b64decode(hidden).decode())
@@ -56,7 +56,8 @@ The Nidaris screen uses the public variable for something that really can be pub
 
 ```ts
 export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000'
+  process.env.NEXT_PUBLIC_API_URL
+  ?? 'http://localhost:8000'
 ```
 
 The database password stays in the backend only:
