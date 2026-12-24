@@ -101,6 +101,12 @@
   .indice strong { font: 600 clamp(1.6rem, 3vw, 2.6rem)/1.05 var(--titulo); letter-spacing: -.04em; text-decoration: underline transparent 2px; text-underline-offset: .15em; transition: text-decoration-color .16s; }
   .indice a:hover strong { text-decoration-color: var(--primary); }
   .indice span { max-width: 52ch; line-height: 1.5; color: var(--ink-muted); }
+  /* Grupos: o nome fica de lado e a lista ocupa o resto. */
+  .indice-grupo { display: grid; gap: 0 3rem; margin-top: 3rem; }
+  .indice-grupo h3 { font: 700 1.5rem/1.2 var(--titulo); letter-spacing: -.02em; }
+  .indice-grupo ul { margin-top: .8rem; }
+  .indice-grupo strong { font-size: clamp(1.25rem, 2vw, 1.7rem); letter-spacing: -.03em; }
+  @media (min-width: 900px) { .indice-grupo { grid-template-columns: 12rem 1fr; } .indice-grupo h3 { padding-top: 1.5rem; } .indice-grupo ul { margin-top: 0; } }
   .indice small { font-size: 1rem; }
   @media (min-width: 900px) { .indice a { grid-template-columns: 5fr 6fr auto; } }
 }

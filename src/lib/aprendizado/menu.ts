@@ -22,7 +22,7 @@ export const ITENS: Item[] = [
   { grupo: "praticar", pagina: "algoritmos", pt: ["Algoritmos animados", "Prever cada passo e mudar os números."], en: ["Animated algorithms", "Predict each step and change the numbers."] },
   { grupo: "praticar", pagina: "trade-offs", pt: ["Trade-offs", "Escolher entre opções conforme a situação."], en: ["Trade-offs", "Choose between options for each situation."] },
   { grupo: "praticar", pagina: "simulados", pt: ["Simulados", "Entrevista com tempo, resposta só no fim."], en: ["Mock interviews", "Timed, answers only at the end."] },
-  { grupo: "explorar", pagina: "sistema", pt: ["Sistema aberto", "O caminho de um pedido por dentro de um sistema real."], en: ["Open system", "The path of a request inside a real system."] },
+  { grupo: "explorar", pagina: "sistemas/caminho-de-um-contrato", pt: ["O caminho de um contrato", "O sistema aberto: um pedido, da tela ao banco, e o que quebra."], en: ["The path of a contract", "The system opened up: one request, from screen to database, and what breaks."] },
   { grupo: "explorar", pagina: "sistemas", pt: ["Sistemas reais", "Como sistemas que existem resolvem cada problema."], en: ["Real systems", "How existing systems solve each problem."] },
   { grupo: "explorar", pagina: "biblioteca", pt: ["Biblioteca", "Design, layouts e skills."], en: ["Library", "Design, layouts and skills."] },
   { grupo: "carreira", pagina: "entrevistas", pt: ["Entrevistas", "Etapas, dicas e o que as empresas publicam."], en: ["Interviews", "Stages, tips and what companies publish."] },
@@ -37,7 +37,9 @@ export const NOMES: Record<Lang, Record<Grupo, string>> = {
 };
 
 const PAGINAS = Object.keys(import.meta.glob("../../pages/aprendizado/**/*.astro"));
-const existe = (pagina: string) => pagina.startsWith("#") || PAGINAS.some((p) => p.endsWith(`/aprendizado/${pagina}.astro`) || p.endsWith(`/aprendizado/${pagina}/index.astro`));
+// Rascunho não vai para o site, então sem notícia revisada a página fica fora do menu.
+const temNoticia = Object.values(import.meta.glob<string>("../../content/aprendizado/noticias/*.yaml", { query: "?raw", import: "default", eager: true })).some((n) => !/revisado_por"?:\s*(null|~)?\s*,?\s*$/m.test(n));
+const existe = (pagina: string) => pagina.startsWith("#") || (pagina === "noticias" && !temNoticia ? false : PAGINAS.some((p) => p.endsWith(`/aprendizado/${pagina}.astro`) || p.endsWith(`/aprendizado/${pagina}/index.astro`)));
 
 export function menu(lang: Lang) {
   return GRUPOS.map((grupo) => ({
