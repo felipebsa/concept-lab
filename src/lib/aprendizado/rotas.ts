@@ -15,6 +15,8 @@ export const rotas = {
   algoritmo: (lang: Lang, id: string) => `${raiz(lang)}/algoritmos/${id}`,
   perguntas: (lang: Lang) => `${raiz(lang)}/perguntas`,
   pergunta: (lang: Lang, id: string) => `${raiz(lang)}/perguntas/${id}`,
+  tradeOffs: (lang: Lang) => `${raiz(lang)}/trade-offs`,
+  tradeOff: (lang: Lang, id: string) => `${raiz(lang)}/trade-offs/${id}`,
 };
 
 /** O mesmo endereço nos dois idiomas, para o hreflang e o botão PT/EN. */

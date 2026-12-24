@@ -21,6 +21,19 @@ O formato exato está em `src/lib/aprendizado/schema.ts`. Copie o conceito `inje
 - Nos textos, use `##` para as seções. A página ajusta o nível do título.
 - Prerequisito ou relacionado que ainda não existe dá aviso. Com `APRENDIZADO_ESTRITO=1` vira erro.
 
+## Exemplos que rodam
+
+`npm test` executa os exemplos Python das aulas. Em cada `.mdx`, os blocos ` ```python roda ` são somados na ordem e executados, e o que eles imprimem precisa ser igual aos blocos ` ```text saida `, também somados. Um bloco ` ```text ` logo depois de um ` ```python ` aparece colado nele, com o título "Saída". Use só a biblioteca padrão, sem rede. Um bloco ` ```python ` comum não é executado: deixe assim o trecho de repositório e o código errado de propósito.
+
+## Peças para os textos
+
+| Peça | Para quê |
+| --- | --- |
+| `<Palpite pergunta="...">resposta</Palpite>` | A pessoa escreve antes de ver. A saída do exemplo costuma ficar dentro |
+| `<ExpliqueVoce conceito="id" lang="pt" pergunta="..." />` | Fecha todo conceito: explicar e copiar o pedido para a IA |
+| `<Ordem lang="pt" caso="..." />` | Montar a ordem dos acontecimentos. Os casos ficam em `Ordem.astro` |
+| `<Setas lang="pt" arranjos="todos" />` | Só da aula de dependência: quais arquivos cada mudança alcança |
+
 ## Busca
 
 `npm run build` gera o índice (Pagefind) depois das páginas, um por idioma. Em `npm run dev` a busca avisa que não carregou: para testar, use `npm run build` e `npm run preview`.
@@ -47,6 +60,7 @@ passos:                # cada passo aprofunda o anterior; pergunta simples tem u
     pergunta: { pt: "...", en: "..." }
     trecho: { linguagem: python, codigo: "...", legenda: { pt: "...", en: "..." } }   # opcional, antes de responder
     prova: { comando: { pt: "...", en: "..." }, saida: "...", legenda: { pt: "...", en: "..." } }   # opcional, depois; saída real
+    simulacao: duas-transacoes   # opcional, aparece com a resposta
     boa_resposta:      # 2 ou mais pontos que a pessoa confere na resposta dela
       - { pt: "...", en: "..." }
       - { pt: "...", en: "..." }
@@ -62,6 +76,28 @@ revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
 ```
 
 Não diga que uma empresa fez a pergunta sem fonte que mostre isso.
+
+## Código que roda na tela
+
+Num `.mdx` de conceito:
+
+```mdx
+<Bancada lang="pt" linguagem="sql" preparo={`create table t (n int); insert into t values (1), (2);`} codigo={`select sum(n) from t;`} />
+```
+
+`preparo` roda antes, num banco vazio, a cada execução. É PostgreSQL de verdade (PGlite) no navegador. Rode o exemplo antes de publicar.
+
+## Trade-offs
+
+Uma escolha real por pasta, em `src/content/aprendizado/trade-offs/<id>/`: `dados.yaml`, `pt.mdx` e `en.mdx`. Copie `astro-ou-react`.
+
+- `resposta` é a regra de bolso, até 280 caracteres. Ela diz quando, nunca "X é melhor".
+- Cada opção tem `ganha`, `paga` e `escolha` (completa a frase "Escolha quando..."). Opção sem preço está mal descrita.
+- Três situações ou mais. Em cada uma, um veredito para toda opção: `melhor`, `serve` ou `evite`. Pode haver mais de uma `melhor`. `muda` traz a mudança que vira a decisão.
+- A opção mais simples precisa ganhar em pelo menos uma situação.
+- `fala` é a defesa em voz alta, de um minuto. `pedido` dá as restrições à IA e cobra o preço de cada opção; o que a pessoa troca fica entre colchetes.
+- O texto traz medida ou execução própria quando fala de peso, velocidade, erro ou concorrência. Opinião é marcada como leitura nossa.
+- `<DuasTransacoes lang="pt" />` mostra duas requisições no mesmo instante, com quatro proteções.
 
 ## Revisão
 

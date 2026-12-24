@@ -1,0 +1,84 @@
+## O problema sem ela
+
+O caso é a recuperação de senha: a pessoa pede um link, e a tela responde igual com ou sem conta. Nesta versão, sem injeção nenhuma, a regra fala direto com o Resend, o serviço de e-mail (exemplo didático):
+
+```python
+# senha.py
+import resend
+
+def pedir_nova_senha(email):
+    if email in CONTAS:
+        resend.send({
+            "from": "App <oi@exemplo.com>",
+            "to": [email],
+            "subject": "Crie uma nova senha",
+            "text": LINK,
+        })
+    return RESPOSTA
+```
+
+Seis meses depois, a empresa troca o serviço de e-mail. Ninguém mudou de ideia sobre a senha: quem recebe o link é o mesmo, e a resposta na tela é a mesma. Mesmo assim, o arquivo que você precisa abrir é o da senha.
+
+A mudança veio de um lado e quebrou o outro. A seta mostra por onde ela passou.
+
+## Como achar a seta
+
+Desenhe assim: se A só funciona conhecendo B, a seta sai de A e chega em B. Leia como "A precisa de B".
+
+O `import` é a pista mais fácil, mas há outras três. A precisa de B quando:
+
+1. **importa** B: `import resend`;
+2. **cria** B: `Resend(chave=...)`;
+3. **monta o formato** de B: o dicionário com `from`, `to` e `subject`;
+4. **trata os erros** de B: `except resend.ErroDeEnvio`.
+
+As duas últimas enganam. Dá para apagar o `import`, receber o cliente pronto e continuar escrevendo `"to": [email]`. A seta ainda está lá, porque uma mudança no formato do Resend ainda quebra a senha.
+
+A mudança anda **contra** a seta. Se a senha aponta para o Resend, o que muda no Resend pode chegar na senha. O contrário não vale: o Resend nem sabe que a sua senha existe.
+
+## A seta não é o caminho dos dados
+
+Aqui muita gente se confunde. A regra faz duas coisas: lê a conta no banco e manda o link pelo Resend.
+
+| | Para onde vai o dado | Para onde aponta a dependência |
+| --- | --- | --- |
+| Ler a conta | do banco **para** a regra | da regra **para** o banco |
+| Mandar o link | da regra **para** o Resend | da regra **para** o Resend |
+
+Na primeira linha as duas setas são opostas. O dado chega na regra, mas é ela que conhece a tabela e os nomes das colunas. Para saber o que quebra, olhe a coluna da direita.
+
+## Quem deveria apontar para quem
+
+Nem toda parte do programa vale o mesmo. **Alto nível** é a regra que dá motivo para o programa existir: quem pode receber o link, o que a tela responde. **Baixo nível** é o mecanismo que faz acontecer: HTTP, e-mail, banco.
+
+"Alto" não quer dizer mais difícil nem mais perto da tela. Uma boa pergunta é: se eu trocasse todas as ferramentas, isto continuaria sendo verdade? A resposta igual com ou sem conta continuaria. O campo `"subject"`, não.
+
+O desejável é que o importante não quebre quando o detalhe muda. No código lá de cima a seta está no sentido ruim: a regra aponta para o detalhe.
+
+<Setas lang="pt" arranjos="antes" />
+
+## No código real
+
+No Nidaris, quem conhece o Resend é `app/core/mail.py`. Estes são todos os `import` dele:
+
+```text
+import logging
+import os
+import httpx
+```
+
+Ele não importa rota, model nem banco. A rota de recuperar senha importa `send_reset_link`, e nada volta: `mail.py` não sabe que existe uma rota. A seta tem uma direção só, então dá para mexer nas rotas sem abrir o arquivo de e-mail.
+
+Dentro de `mail.py` estão o endereço do Resend, os cabeçalhos e os campos do e-mail. A rota só entrega um e-mail e um token. Trocar o serviço mexe em um arquivo do sistema, e ainda no teste, que imita a chamada HTTP.
+
+## Quando não se preocupar
+
+Seta existe em todo programa, e apontar para algo estável não faz mal. Depender de `datetime` ou de `list` é seguro, porque eles quase nunca mudam de um jeito que quebre você. Gaste atenção nas setas que saem da regra e chegam em algo que muda por decisão de outra pessoa.
+
+O erro mais comum é o **ciclo**: A importa B e B importa A. Nenhum dos dois muda sozinho, e em Python isso pode até impedir o programa de abrir.
+
+## Como cobram isso
+
+No trabalho, aparece como "se eu mexer aqui, o que quebra?". Quem sabe ler as setas responde olhando quem aponta para o arquivo, e não procurando no susto depois do deploy.
+
+<ExpliqueVoce conceito="fluxo-de-dependencia" lang="pt" pergunta="Escolha dois arquivos de um projeto seu. Qual conhece qual, e que mudança em um quebraria o outro? Procure as quatro pistas, não só o import." />
