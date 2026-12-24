@@ -75,9 +75,7 @@ Valores de `enum` devem ser distintos e explicados. Se "troca" e "devolução" s
 
 Quando o esquema mudar, o código que lê muda junto. Guarde os dois no mesmo lugar do repositório e tenha um teste com um exemplo de resposta.
 
-Peça também o tipo antes de qualquer justificativa, se houver uma. O programa usa o campo, e um texto longo que venha junto aumenta a chance de a resposta ser cortada pelo limite de tokens antes de o JSON fechar. Meça quantas vezes isso acontece e trate como erro, não como "outro".
-
-Registre as respostas que não passaram no parse, sem dados pessoais. Elas mostram o que corrigir no esquema ou no pedido.
+Se incluir uma justificativa, limite o tamanho no pedido: um texto longo aumenta a chance de a resposta ser cortada antes de o JSON fechar. Trate resposta cortada como erro, não como "outro".
 
 ## Quando não usar
 

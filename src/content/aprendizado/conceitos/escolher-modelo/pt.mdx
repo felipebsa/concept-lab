@@ -34,7 +34,7 @@ O critério escolhe o modelo. A decisão é sobre o mínimo aceitável.
 
 </Palpite>
 
-O [guia da OpenAI](https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy.md) recomenda um conjunto de avaliação de 20 ou mais perguntas como base.
+O [guia da OpenAI](https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy) recomenda um conjunto de avaliação de 20 ou mais perguntas como base.
 
 ## Três eixos
 
@@ -57,10 +57,6 @@ Dois modelos com 19 de 20 não são iguais se um errou o horário da loja e o ou
 Vinte casos também são poucos para distinguir 19 de 20. A resposta de um modelo varia de uma execução para outra, então rode os casos difíceis algumas vezes e veja se o resultado se mantém.
 
 Guarde o conjunto. Quando sair um modelo novo, mudar o preço ou um modelo for aposentado, a decisão se refaz em minutos em vez de recomeçar por opinião. O nome do modelo fica numa configuração, e não espalhado pelo código, para a troca ser uma linha e a volta também.
-
-Anote também a data e a versão de cada modelo testado. Um resultado sem data parece valer para sempre, e não vale: o mesmo nome pode deixar de existir, e a comparação de três meses atrás pode ter sido feita com outro preço e outras opções.
-
-Meça a latência junto, na mesma rodada, para não ter de repetir tudo depois.
 
 ## Quando não medir
 

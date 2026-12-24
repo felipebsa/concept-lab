@@ -33,7 +33,7 @@ v2 sends 4.5 times more input. The log points to the culprit in seconds.
 
 ## Cap and rollback
 
-Set a spend cap and a per-user limit in your code. The [errors page](https://platform.claude.com/docs/en/api/errors) lists a 429 when a spend limit is reached, with no `retry-after`: retrying will not help. Treat it as a system state.
+Set a spend cap and a per-user limit in your code. The [errors page](https://platform.claude.com/docs/en/api/errors) separates two cases: your usage tier's monthly cap returns a 429 with no `retry-after`, and a limit you set yourself on the organization returns a 400. In both, retrying will not help. Treat it as a system state.
 
 Keep the prompt and model version in configuration. Rolling back becomes changing a value, and the case set says whether it worked.
 
@@ -54,10 +54,6 @@ Rolling back must be tested before the incident. Switch the version on a calm da
 Pick an alert that calls for action, such as the day's spend above an amount. Too many alerts are ignored, including the important one.
 
 Look at the log even when nothing broke. Once a week, compare average input, time and error rate with the week before: slow rises trigger no alert and show up only on the invoice.
-
-Write in a few lines what to do in an incident: where the version is switched, who may switch it and how to turn the assistant off leaving a human contact. On a Friday night nobody wants to find that out by reading code.
-
-Switching off needs testing too.
 
 ## When not to overdo it
 

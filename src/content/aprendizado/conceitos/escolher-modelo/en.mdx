@@ -34,7 +34,7 @@ The criterion picks the model. The decision is about the acceptable minimum.
 
 </Palpite>
 
-[OpenAI's guide](https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy.md) recommends an evaluation set of 20 or more questions as a baseline.
+[OpenAI's guide](https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy) recommends an evaluation set of 20 or more questions as a baseline.
 
 ## Three axes
 
@@ -57,10 +57,6 @@ Two models at 19 of 20 are not equal if one got the shop hours wrong and the oth
 Twenty cases are also few to separate 19 from 20. A model's answer varies between runs, so run the hard cases several times and see whether the result holds.
 
 Keep the set. When a new model comes out, a price changes or a model is retired, the decision is redone in minutes instead of restarting from opinion. The model name lives in a setting, not scattered through the code, so switching is one line and so is switching back.
-
-Also note the date and version of each model tested. A result with no date seems to hold for ever, and it does not: the name may cease to exist, and a comparison from three months ago may have been made with other prices and other options.
-
-Measure latency in the same run, so you do not have to repeat everything later.
 
 ## When not to measure
 

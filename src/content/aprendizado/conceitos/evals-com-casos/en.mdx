@@ -30,7 +30,7 @@ The total is the same and something broke. Without comparing case by case you wo
 
 ## Read before automating
 
-The method Hamel Husain describes in a [video](https://www.youtube.com/watch?v=3rlYBCDK0K4): read the logs, note what went wrong, group and count. The count points to the fix. An example he uses is the assistant saying it cancelled something when the tool failed. So check the system's state as well as the text. [OpenAI's guide](https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy.md) suggests starting with some 20 questions with expected answers.
+The method Hamel Husain describes in a [video](https://www.youtube.com/watch?v=3rlYBCDK0K4): read the logs, note what went wrong, group and count. The count points to the fix. An example he uses is the assistant saying it cancelled something when the tool failed. So check the system's state as well as the text. [OpenAI's guide](https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy) suggests starting with some 20 questions with expected answers.
 
 Pass or fail avoids arguing about what a 3 out of 5 means.
 
@@ -39,12 +39,6 @@ Pass or fail avoids arguing about what a 3 out of 5 means.
 They are a code's tests: they guard what already works.
 
 The comparison breaks at one point: a code test always gives the same result. A model can vary, so repeat unstable cases.
-
-## When you need not
-
-A weekend toy needs no suite.
-
-The most common mistake is changing the prompt to fix one case and not running the others.
 
 ## Where cases come from
 
@@ -60,6 +54,10 @@ Running costs money and time. A small subset on each change and the whole set be
 
 Store the result of each run with the date and prompt version. Then you see when a case started failing and what changed that day, without relying on memory.
 
-A case that always passes and could never fail only takes time: remove it or tighten it.
+## When you need not
+
+A weekend toy needs no suite.
+
+The most common mistake is changing the prompt to fix one case and not running the others.
 
 <ExpliqueVoce conceito="evals-com-casos" lang="en" pergunta="Write three cases for your assistant, including one where the right answer is to refuse." />

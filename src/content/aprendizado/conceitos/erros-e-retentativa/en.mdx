@@ -69,7 +69,7 @@ Errors in the middle of a stream are a separate case: the reply has begun, and t
 
 ## When not to retry
 
-If the request changes something outside (charging, sending), retrying can duplicate it. The idempotency lesson covers this.
+If the request changes something outside (charging, sending), retrying can duplicate it. Send a unique request identifier and have the receiver ignore the repeat.
 
 The most common mistake is retrying a 400 in a loop, spending time and never succeeding.
 

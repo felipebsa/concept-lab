@@ -69,7 +69,7 @@ Erros no meio de um fluxo são um caso à parte: a resposta já começou, e a de
 
 ## Quando não repetir
 
-Se o pedido muda algo fora (cobrar, enviar), repetir pode duplicar. A aula de idempotência trata disso.
+Se o pedido muda algo fora (cobrar, enviar), repetir pode duplicar. Mande um identificador único do pedido e faça quem recebe ignorar o repetido.
 
 O erro mais comum é repetir 400 em laço, gastando tempo sem nunca dar certo.
 

@@ -75,9 +75,7 @@ Give a way out for what you did not foresee and for what is missing. In our sche
 
 When the schema changes, the code that reads it changes too. Keep both in the same place in the repository and have a test with a sample response.
 
-Put the type before any justification, if there is one. The program uses the field, and a long text coming with it raises the chance of the reply being cut by the token limit before the JSON closes. Measure how often that happens and treat it as an error, not as "other".
-
-Log the replies that failed to parse, without personal data. They show what to fix in the schema or in the request.
+If you include a justification, limit its length in the request: a long text raises the chance of the reply being cut before the JSON closes. Treat a cut reply as an error, not as "other".
 
 ## When not to use it
 
