@@ -31,7 +31,7 @@ const nomes: Record<string, string> = { LocTis: "Nidaris" };
     <b>{t.respostaCurta}</b>
     <p>{c.resposta[lang]}</p>
   </div>
-  {c.apelidos.length > 0 && <p class="apelidos" data-pagefind-weight="7">{t.tambemChamado}: <span translate="no">{c.apelidos.join(", ")}</span></p>}
+  {c.apelidos[lang].length > 0 && <p class="apelidos" data-pagefind-weight="7">{t.tambemChamado}: <span translate="no">{c.apelidos[lang].join(", ")}</span></p>}
   {c.cobrado.length > 0 && (
     <div>
       <ul class="etiquetas" aria-label={t.ondeCobram}>{c.cobrado.map((x) => <li>{t.cobrado[x]}</li>)}</ul>
