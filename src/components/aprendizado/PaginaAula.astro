@@ -26,7 +26,8 @@ const irmas = trilha.data.aulas.map((a) => aulas.find((x) => x.id === `${trilha.
       <h1 class="titulo-pagina">{dados.titulo}</h1>
       <p class="resumo">{dados.resumo}</p>
 
-      <section class="um-minuto" aria-labelledby="um-minuto">
+      {/* Com um conceito só, este resumo repetiria a resposta logo abaixo. */}
+      {daAula.length > 1 && <section class="um-minuto" aria-labelledby="um-minuto">
         <h2 id="um-minuto">{t.emUmMinuto}</h2>
         <dl>
           {daAula.map((c) => (
@@ -36,7 +37,7 @@ const irmas = trilha.data.aulas.map((a) => aulas.find((x) => x.id === `${trilha.
             </div>
           ))}
         </dl>
-      </section>
+      </section>}
 
       {daAula.map((c) => <div class="na-aula"><Conceito conceito={c} lang={lang} nivel={2} /></div>)}
     </div>

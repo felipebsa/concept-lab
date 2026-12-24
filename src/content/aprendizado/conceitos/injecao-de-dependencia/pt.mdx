@@ -54,11 +54,13 @@ O `yield` entrega a sessão e deixa a função parada. Depois que a rota termina
 
 Repare que `get_current_user` também pede `Depends(get_db)`. Uma dependência pode ter as suas, e o FastAPI monta a cadeia.
 
-É isso que permite os testes do Nidaris trocarem o banco sem tocar em rota nenhuma:
+<Palpite pergunta="O teste precisa de outro banco, e a rota não pode mudar. O que você trocaria?">
+Quem entrega. A rota só pede `get_db`, então basta avisar o FastAPI que, no teste, outra função responde por esse nome. Os testes do Nidaris fazem isso em uma linha:
 
 ```python
 app.dependency_overrides[get_db] = override_get_db
 ```
+</Palpite>
 
 ## Quando não usar
 

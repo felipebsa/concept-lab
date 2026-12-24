@@ -1,4 +1,5 @@
 import { z } from "astro/zod";
+import { portas } from "./sistema.ts";
 
 /** Texto nos dois idiomas. Os dois são obrigatórios. */
 const bi = z.strictObject({ pt: z.string().min(1), en: z.string().min(1) });
@@ -30,6 +31,8 @@ export const conceito = z
     resposta: z.strictObject({ pt: z.string().min(1).max(280), en: z.string().min(1).max(280) }),
     cobrado: z.array(z.enum(["entrevista", "dia-a-dia", "prova"])),
     cobrado_porque: bi.optional(),
+    // Partes do sistema aberto em que o conceito aparece de verdade. Sem relação, deixe de fora.
+    portas: z.array(z.enum(portas)).default([]),
     prerequisitos: z.array(slug).default([]),
     relacionados: z.array(slug).default([]),
     codigo: z

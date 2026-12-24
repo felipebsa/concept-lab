@@ -1,0 +1,21 @@
+---
+/**
+ * Pede um palpite por escrito antes de mostrar. Nos textos: <Palpite pergunta="...">resposta</Palpite>.
+ * Use depois do exemplo, quando a pessoa já conhece todos os nomes da pergunta.
+ * A resposta fica num <details>: funciona no teclado, sem JavaScript, e o leitor de tela só lê depois de abrir.
+ */
+import { ui, type Lang } from "../../i18n/aprendizado";
+interface Props { pergunta: string; lang?: Lang }
+const { pergunta } = Astro.props;
+const lang: Lang = Astro.props.lang ?? (Astro.url.pathname.startsWith("/en") ? "en" : "pt");
+---
+<div class="palpite">
+  <label>
+    <span class="palpite-pergunta">{pergunta}</span>
+    <textarea rows="2" placeholder={ui[lang].escrevaPalpite}></textarea>
+  </label>
+  <details>
+    <summary class="vidro"><span>{ui[lang].abrirPalpite}</span></summary>
+    <div class="palpite-resposta"><slot /></div>
+  </details>
+</div>
