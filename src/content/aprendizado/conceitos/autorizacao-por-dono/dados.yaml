@@ -1,0 +1,43 @@
+id: autorizacao-por-dono
+trilha: backend
+nivel: 2
+pergunta: { pt: "A pessoa está logada. Isso basta para mostrar o pedido?", en: "The person is logged in. Is that enough to show the order?" }
+resposta:
+  pt: "Não. Autenticação diz quem é; autorização diz o que pode. Toda busca por id precisa filtrar também pelo dono, senão trocar o número na URL abre o dado de outra pessoa."
+  en: "No. Authentication says who; authorization says what is allowed. Every lookup by id must also filter by owner, or changing the number in the URL opens someone else's data."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Acesso indevido por id é falha frequente em revisões.", en: "Access by id without a check is a frequent review finding." }
+apelidos: { pt: ["IDOR"], en: ["IDOR"] }
+prerequisitos: [sessao-e-token]
+relacionados: [filtro-por-cliente]
+fontes:
+  - { titulo: "OWASP: Authorization Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "GET /pedidos/42 só confere se há login. O risco?", en: "GET /orders/42 only checks there is a login. The risk?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Qualquer logado lê qualquer pedido", en: "Any logged-in user reads any order" }
+        explica: { pt: "Basta trocar o número.", en: "Just change the number." }
+      - texto: { pt: "Ninguém consegue ler", en: "Nobody can read" }
+        explica: { pt: "O contrário.", en: "The opposite." }
+      - texto: { pt: "A senha vaza", en: "The password leaks" }
+        explica: { pt: "Não é esse o caminho.", en: "Not this route." }
+  - pergunta: { pt: "Pedido de outra pessoa: o que responder?", en: "Someone else's order: what to reply?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "O mesmo que para inexistente, como 404", en: "The same as nonexistent, such as 404" }
+        explica: { pt: "Não confirma que o id existe.", en: "Does not confirm the id exists." }
+      - texto: { pt: "403 com o nome do dono", en: "403 with the owner's name" }
+        explica: { pt: "Entrega mais informação.", en: "Gives away more." }
+      - texto: { pt: "200 com campos vazios", en: "200 with empty fields" }
+        explica: { pt: "Confunde e esconde o erro.", en: "Confuses and hides the error." }
+  - pergunta: { pt: "Usar UUID no lugar de número resolve?", en: "Does using UUIDs instead of numbers solve it?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não; dificulta adivinhar, mas não autoriza", en: "No; it makes guessing harder, it does not authorize" }
+        explica: { pt: "Ids vazam em links e logs.", en: "Ids leak in links and logs." }
+      - texto: { pt: "Sim, completamente", en: "Yes, completely" }
+        explica: { pt: "Quem tem o id ainda lê.", en: "Whoever has the id still reads." }
+      - texto: { pt: "Só em HTTPS", en: "Only over HTTPS" }
+        explica: { pt: "Transporte não é permissão.", en: "Transport is not permission." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

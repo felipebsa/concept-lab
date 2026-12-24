@@ -1,0 +1,42 @@
+id: quando-async-ajuda
+trilha: backend
+nivel: 2
+pergunta: { pt: "Async faz o código rodar mais rápido?", en: "Does async make code run faster?" }
+resposta:
+  pt: "Não faz cada tarefa mais rápida. Enquanto uma espera rede ou disco, outra avança. Ajuda quando há muita espera e não ajuda conta pesada, que ocupa o processador o tempo todo."
+  en: "It does not make any task faster. While one waits on network or disk, another moves on. It helps when there is much waiting and not with heavy computation, which keeps the processor busy."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Concorrência é tema recorrente de entrevista.", en: "Concurrency is a recurring interview topic." }
+apelidos: { pt: ["asyncio", "await"], en: ["asyncio", "await"] }
+relacionados: [chamada-que-bloqueia]
+fontes:
+  - { titulo: "FastAPI: Concurrency and async / await", url: "https://fastapi.tiangolo.com/async/", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Três esperas de 1 s em paralelo com gather levam cerca de...", en: "Three 1 s waits run together with gather take about..." }
+    alternativas:
+      - correta: true
+        texto: { pt: "1 s", en: "1 s" }
+        explica: { pt: "As esperas se sobrepõem.", en: "The waits overlap." }
+      - texto: { pt: "3 s", en: "3 s" }
+        explica: { pt: "Seria uma atrás da outra.", en: "That is one after another." }
+      - texto: { pt: "0 s", en: "0 s" }
+        explica: { pt: "A espera não some.", en: "Waiting does not vanish." }
+  - pergunta: { pt: "Qual caso async não melhora?", en: "Which case does async not improve?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Comprimir um arquivo grande no próprio processo", en: "Compressing a large file in the same process" }
+        explica: { pt: "É processador, não espera.", en: "That is CPU, not waiting." }
+      - texto: { pt: "Chamar três APIs", en: "Calling three APIs" }
+        explica: { pt: "É espera.", en: "That is waiting." }
+      - texto: { pt: "Várias consultas com driver assíncrono", en: "Several queries with an async driver" }
+        explica: { pt: "É espera.", en: "That is waiting." }
+  - pergunta: { pt: "await numa linha depois da outra roda junto?", en: "Do awaits on consecutive lines run together?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não; a segunda começa quando a primeira termina", en: "No; the second starts when the first ends" }
+        explica: { pt: "Para juntar, use gather ou tarefas.", en: "To overlap, use gather or tasks." }
+      - texto: { pt: "Sim, sempre", en: "Yes, always" }
+        explica: { pt: "await espera.", en: "await waits." }
+      - texto: { pt: "Só em FastAPI", en: "Only in FastAPI" }
+        explica: { pt: "É do Python.", en: "It is Python." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

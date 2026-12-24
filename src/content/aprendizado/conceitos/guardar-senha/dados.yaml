@@ -1,0 +1,41 @@
+id: guardar-senha
+trilha: backend
+nivel: 1
+pergunta: { pt: "Por que não guardar a senha, nem o SHA-256 dela?", en: "Why not store the password, or its SHA-256?" }
+resposta:
+  pt: "Quem roubar a tabela testa milhões de palpites por segundo contra um hash rápido. Use um algoritmo lento e que gasta memória (Argon2id ou scrypt), com um sal aleatório por senha."
+  en: "Whoever steals the table tries millions of guesses per second against a fast hash. Use a slow, memory-hard algorithm (Argon2id or scrypt) with a random salt per password."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "É pergunta comum de entrevista e erro caro no trabalho.", en: "A common interview question and a costly mistake at work." }
+relacionados: [sessao-e-token]
+fontes:
+  - { titulo: "OWASP: Password Storage Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Duas pessoas usam a mesma senha. Com sal por senha, os hashes são...", en: "Two people use the same password. With a per-password salt, the hashes are..." }
+    alternativas:
+      - correta: true
+        texto: { pt: "Diferentes", en: "Different" }
+        explica: { pt: "O sal muda a entrada.", en: "The salt changes the input." }
+      - texto: { pt: "Iguais", en: "Equal" }
+        explica: { pt: "Seria o caso sem sal.", en: "That is the case without salt." }
+      - texto: { pt: "Ilegíveis para o servidor", en: "Unreadable to the server" }
+        explica: { pt: "O servidor compara normalmente.", en: "The server compares normally." }
+  - pergunta: { pt: "Onde fica o sal?", en: "Where does the salt live?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Junto do hash, no banco", en: "Beside the hash, in the database" }
+        explica: { pt: "Ele não precisa ser secreto.", en: "It does not need to be secret." }
+      - texto: { pt: "Só na memória", en: "Only in memory" }
+        explica: { pt: "Sem ele não há como conferir depois.", en: "Without it you cannot verify later." }
+      - texto: { pt: "No navegador", en: "In the browser" }
+        explica: { pt: "A conferência é no servidor.", en: "Verification is on the server." }
+  - pergunta: { pt: "Por que a lentidão é desejada?", en: "Why is slowness wanted?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Cada palpite do atacante também fica caro", en: "Each attacker guess gets expensive too" }
+        explica: { pt: "O login paga uma vez; o ataque paga milhões.", en: "Login pays once; the attack pays millions." }
+      - texto: { pt: "Para o servidor descansar", en: "So the server can rest" }
+        explica: { pt: "Não é isso.", en: "Not that." }
+      - texto: { pt: "Para a senha ficar maior", en: "To make the password longer" }
+        explica: { pt: "O tamanho não muda.", en: "Length does not change." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

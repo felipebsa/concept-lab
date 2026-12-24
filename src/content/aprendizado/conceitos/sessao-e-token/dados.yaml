@@ -1,0 +1,44 @@
+id: sessao-e-token
+trilha: backend
+nivel: 2
+pergunta: { pt: "Depois do login, como o servidor sabe que é você?", en: "After login, how does the server know it is you?" }
+resposta:
+  pt: "Com uma sessão guardada no servidor, apontada por um identificador aleatório, ou com um token assinado que carrega os dados. A sessão se revoga apagando uma linha; o token vale até expirar."
+  en: "With a session stored on the server, referenced by a random id, or with a signed token that carries the data. A session is revoked by deleting a row; a token is valid until it expires."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Sessão contra JWT aparece em entrevista o tempo todo.", en: "Sessions versus JWT comes up in interviews all the time." }
+apelidos: { pt: ["JWT", "sessão"], en: ["JWT", "session"] }
+prerequisitos: [guardar-senha]
+relacionados: [autorizacao-por-dono]
+fontes:
+  - { titulo: "OWASP: JSON Web Token Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html", acessado: 2026-12-24 }
+  - { titulo: "RFC 7519: JSON Web Token", url: "https://www.rfc-editor.org/rfc/rfc7519", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "O conteúdo de um JWT assinado é secreto?", en: "Is the content of a signed JWT secret?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não; só é codificado", en: "No; it is only encoded" }
+        explica: { pt: "Assinar garante autoria, não sigilo.", en: "Signing proves origin, not secrecy." }
+      - texto: { pt: "Sim, por causa da assinatura", en: "Yes, because of the signature" }
+        explica: { pt: "A assinatura não cifra.", en: "The signature does not encrypt." }
+      - texto: { pt: "Só com HTTPS é secreto no navegador", en: "Only HTTPS makes it secret in the browser" }
+        explica: { pt: "Quem tem o token lê.", en: "Whoever holds it reads it." }
+  - pergunta: { pt: "Você bloqueia um usuário com um JWT de 15 minutos na mão. E agora?", en: "You block a user holding a 15-minute JWT. Now what?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Ele segue aceito até expirar, salvo lista de bloqueio", en: "It stays accepted until it expires, unless there is a denylist" }
+        explica: { pt: "É o preço de não consultar nada.", en: "The price of looking nothing up." }
+      - texto: { pt: "Para na hora", en: "It stops at once" }
+        explica: { pt: "Ninguém foi consultado.", en: "Nobody was consulted." }
+      - texto: { pt: "O navegador apaga", en: "The browser deletes it" }
+        explica: { pt: "Não há como mandar.", en: "There is no way to force it." }
+  - pergunta: { pt: "Por que fixar o algoritmo na verificação?", en: "Why pin the algorithm in verification?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Para o token não escolher como será conferido", en: "So the token cannot choose how it is checked" }
+        explica: { pt: "É o ataque do alg none.", en: "That is the alg none attack." }
+      - texto: { pt: "Para ficar mais rápido", en: "To go faster" }
+        explica: { pt: "Não é o motivo.", en: "Not the reason." }
+      - texto: { pt: "Para o token ficar menor", en: "To make the token smaller" }
+        explica: { pt: "Não muda o tamanho.", en: "It does not change size." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
