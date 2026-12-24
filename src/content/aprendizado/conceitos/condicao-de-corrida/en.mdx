@@ -1,0 +1,87 @@
+Two threads add one to the same number. You expect it to grow by two. Sometimes it grows by one, with no error at all.
+
+## The problem
+
+`total = total + 1` looks like one step. It is three: read, add, write. Between reading and writing, another thread can get in.
+
+Waiting for luck to show this is a bad idea. A `Barrier` forces both to read before either writes:
+
+```python roda
+import threading
+
+total = 0
+both_have_read = threading.Barrier(2)
+
+def add():
+    global total
+    seen = total
+    both_have_read.wait()
+    total = seen + 1
+
+def run(function):
+    ts = [threading.Thread(target=function)
+          for _ in range(2)]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join()
+
+run(add)
+print(total)
+```
+
+<Palpite pergunta="Two threads added 1. What is the total?">
+
+```text saida
+1
+```
+
+Both read 0 and both wrote 1.
+
+</Palpite>
+
+## How to fix it
+
+A **lock** lets one thread at a time into the stretch:
+
+```python roda
+total = 0
+lock = threading.Lock()
+
+def add_with_lock():
+    global total
+    with lock:
+        seen = total
+        total = seen + 1
+
+run(add_with_lock)
+print(total)
+```
+
+```text saida
+2
+```
+
+Note that the lock covers the read **and** the write. Locking only the write does nothing.
+
+## An analogy
+
+Two people edit the same spreadsheet: each sees 10, adds their own and saves. The last one wins. The comparison breaks because people take minutes, and threads do it in an instant that almost never repeats in a test.
+
+## In real code
+
+When the data lives in a database, a Python lock is not enough: there may be several processes. The database is the place everyone goes through. In Nidaris the same race shows up as two contracts for one property, and it has [its own sequence](/en/aprendizado/perguntas/nidaris-contratos-simultaneos) with a row lock.
+
+## When not to lock
+
+Too many locks put everyone in a queue and can cause a deadlock: A waits for B, who waits for A. If you can avoid sharing, avoid it. If the data belongs to the database, prefer a single operation, such as `update ... set total = total + 1`, or a uniqueness constraint.
+
+The most common mistake is concluding it is right because the test passed.
+
+## How it gets asked
+
+**Common question:** "What is a race condition?"
+
+A good answer says the result depends on the order of execution, shows read-add-write and proposes where to lock, explaining why there.
+
+<ExpliqueVoce conceito="condicao-de-corrida" lang="en" pergunta="Draw the timeline of two purchases of the last item in stock and show where the lock goes." />
