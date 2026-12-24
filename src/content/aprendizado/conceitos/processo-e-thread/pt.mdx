@@ -69,7 +69,7 @@ engine = create_engine(
 
 Esse conjunto de conexões mora na memória de um processo. Com quatro processos, seriam quatro conjuntos, até 60 conexões no mesmo banco. É conta para fazer antes de subir mais processos.
 
-Num teste local com FastAPI 0.138.0, uma rota `def` rodou numa thread chamada `AnyIO worker thread`, e uma rota `async def`, na `MainThread`. As duas no mesmo processo.
+Num teste local nosso, com FastAPI 0.138.0, uma rota `def` rodou numa thread chamada `AnyIO worker thread`, e uma rota `async def`, na `MainThread`. As duas no mesmo processo.
 
 ## Quando usar cada um
 
