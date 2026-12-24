@@ -59,4 +59,4 @@ O Nidaris e o Nippon-System usam PostgreSQL. No Nippon, a API e o banco são ser
 
 ## Quando não copiar
 
-Uma ideia tentadora é usar SQLite nos testes, porque é rápido, e PostgreSQL no ar. Você acabou de ver o preço: a mesma sequência é recusada no SQLite em modo WAL e aceita no PostgreSQL com a configuração padrão. O teste passaria e o erro apareceria com clientes. Os testes do Nidaris rodam em PostgreSQL, e concordamos com essa escolha.
+Uma ideia tentadora é usar SQLite nos testes, porque é rápido, e PostgreSQL no ar. Você acabou de ver o preço: a mesma sequência é recusada no SQLite em modo WAL e aceita no PostgreSQL com a configuração padrão. O teste estaria conferindo as regras de outro banco: o que ele aprova ou reprova diz pouco sobre o que os clientes vão encontrar. Os testes do Nidaris rodam em PostgreSQL, e concordamos com essa escolha.
