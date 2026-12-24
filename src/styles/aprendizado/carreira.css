@@ -12,6 +12,9 @@
   .saltos { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
   .pagina .caminho { margin: 2rem 0 0; }
   .pagina .caminho h3 { font-size: .95rem; margin-top: 1rem; }
+  /* estudo.css numera todo li do caminho; os pontos de dentro continuam sendo pontos. */
+  .pagina .caminho ul li { position: static; padding: 0; counter-increment: none; }
+  .pagina .caminho ul li::before, .pagina .caminho ul li::after { content: none; }
   .pagina .caminho h2 + p { font-size: 1.1rem; }
   .pagina .caminho li p, .pagina .caminho li li { color: var(--ink); }
   .pagina .caminho li > p.resumo-etapa { color: var(--ink-muted); }

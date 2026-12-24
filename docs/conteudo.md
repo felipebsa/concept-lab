@@ -62,3 +62,7 @@ revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
 ```
 
 Não diga que uma empresa fez a pergunta sem fonte que mostre isso.
+
+## Entrevistas e carreiras
+
+Um arquivo por etapa, dica e empresa em `content/aprendizado/entrevistas/`, e um por carreira em `content/aprendizado/carreiras/`. O formato está em `src/lib/aprendizado/schema-carreira.ts`. Ficha de empresa só com página da própria empresa, aberta e datada. Porcentagem só com a fonte na mesma tela.
