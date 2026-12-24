@@ -56,6 +56,33 @@ Para conferir, abra os arquivos do centro e leia os imports. Se aparecer o nome 
 
 **Erro comum:** anotar as classes do centro com recursos do ORM "só desta vez".
 
+## O que dá errado e o conserto
+
+O que dá errado é o centro conhecer a borda. Aqui o mesmo cálculo, preso ao formato da requisição e depois livre dele:
+
+```python roda
+def preso(req):
+    return req["json"]["valor"] * 2 // 100
+
+def livre(valor):
+    return valor * 2 // 100
+
+linha_da_planilha = "500;3"
+valor = int(linha_da_planilha.split(";")[0])
+print(livre(valor))
+try:
+    preso(linha_da_planilha)
+except TypeError:
+    print("a regra só entende a web")
+```
+
+```text saida
+10
+a regra só entende a web
+```
+
+A importação de planilha usa `livre` sem fingir uma requisição.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Clean e hexagonal são a mesma coisa?"

@@ -56,6 +56,33 @@ To check, open the centre files and read the imports. If the web framework, ORM 
 
 **Common mistake:** decorating centre classes with ORM features "just this once".
 
+## What goes wrong and the fix
+
+What goes wrong is the centre knowing the edge. The same sum, tied to the request shape and then free of it:
+
+```python roda
+def tied(req):
+    return req["json"]["value"] * 2 // 100
+
+def free(value):
+    return value * 2 // 100
+
+sheet_row = "500;3"
+value = int(sheet_row.split(";")[0])
+print(free(value))
+try:
+    tied(sheet_row)
+except TypeError:
+    print("the rule only speaks web")
+```
+
+```text saida
+10
+the rule only speaks web
+```
+
+The spreadsheet import uses `free` without faking a request.
+
 ## How it gets asked
 
 **Common question:** "Are clean and hexagonal the same?"

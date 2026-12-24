@@ -55,6 +55,38 @@ A second provider puts your shape to the test. If it copied the first one, the s
 
 **Common mistake:** putting business rules in the translator, such as deciding who should receive the notice.
 
+## What goes wrong and the fix
+
+The adapter translates failure too. Without that, the provider's error leaks:
+
+```python roda
+class ProviderError(Exception):
+    pass
+
+class SendFailed(Exception):
+    pass
+
+def provider_api(body):
+    raise ProviderError("503")
+
+def send(to):
+    try:
+        provider_api({"to": [to]})
+    except ProviderError:
+        raise SendFailed("try later")
+
+try:
+    send("a@example.com")
+except SendFailed as error:
+    print(error)
+```
+
+```text saida
+try later
+```
+
+Callers only know `SendFailed`. Change provider and that `except` still holds.
+
 ## How it gets asked
 
 **Common question:** "How would you isolate an external service?"

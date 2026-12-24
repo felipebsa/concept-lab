@@ -1,0 +1,73 @@
+O guia do W3C diz: nenhum ARIA é melhor que ARIA ruim.
+
+## O problema
+
+Para consertar um `div` clicável, alguém acrescenta atributos um a um e ainda esquece o teclado.
+
+## Como funciona
+
+O HTML certo resolve de uma vez:
+
+```html
+<label for="email">E-mail</label>
+<input id="email" type="email">
+<button type="submit">Entrar</button>
+```
+
+Um jeito de pensar no que se perde ao trocar o elemento:
+
+```python roda
+pronto = {
+    "button": {"papel", "foco", "teclado"},
+    "div role": {"papel"},
+}
+preciso = {"papel", "foco", "teclado"}
+
+for nome, tem in pronto.items():
+    print(nome, sorted(preciso - tem))
+```
+
+<Palpite pergunta="O que falta ao div com role?">
+
+```text saida
+button []
+div role ['foco', 'teclado']
+```
+
+Foco e teclado. Você teria de escrever e testar os dois.
+
+</Palpite>
+
+## Uma analogia
+
+Uma etiqueta numa caixa: dizer "ferramentas" não coloca ferramentas dentro. A comparação falha porque alguns atributos, como `aria-expanded`, são a única forma de contar um estado.
+
+## Quando não usar
+
+Não acrescente papel que o elemento já tem, como `role="button"` num `button`. O erro mais comum é `aria-hidden` num bloco que contém algo focável.
+
+## Indo mais fundo
+
+Casos em que ARIA é a ferramenta certa:
+
+- Um botão que só tem ícone precisa de nome: `aria-label="Fechar"`.
+- Um botão que abre um painel informa o estado com `aria-expanded`, que o script precisa atualizar.
+- Uma mensagem que surge sem recarregar, como "salvo", só é anunciada se estiver numa região com `aria-live` ou `role="status"` já presente na página.
+
+Títulos em ordem (`h1`, `h2`, `h3`) e regiões como `nav` e `main` permitem pular direto ao que interessa. Muita gente que usa leitor de tela navega assim.
+
+Teste com um leitor de tela de verdade. No Windows, o NVDA é gratuito. Dez minutos ouvindo a própria página ensinam mais que uma lista de atributos.
+
+Imagem com informação precisa de `alt` que a diga. Imagem decorativa leva `alt=""`.
+
+**Como revisar um componente pronto.** Antes de instalar uma biblioteca de menus ou abas, percorra o exemplo dela só com o teclado e com o leitor de tela ligado. Muitas declaram papéis como `menu` para uma lista de links comum, e isso promete setas e atalhos que não existem. Para navegação de site, uma lista de links dentro de `nav` basta.
+
+Quando precisar mesmo de um componente complexo, como uma caixa com sugestões, siga o padrão do guia do W3C inteiro, teclado incluído, ou use uma peça que já o siga. Meio padrão engana mais que ajuda.
+
+## Como cobram isso
+
+**Pergunta comum:** "Para que serve ARIA?"
+
+Para dar nome, papel e estado quando o HTML não dá. Cite a preferência pelo elemento nativo e um caso em que ARIA é necessário.
+
+<ExpliqueVoce conceito="html-antes-de-aria" lang="pt" pergunta="Ache um div clicável e diga qual elemento deveria ser." />
