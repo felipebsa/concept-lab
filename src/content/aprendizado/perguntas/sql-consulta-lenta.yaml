@@ -1,0 +1,65 @@
+{
+ "id": "sql-consulta-lenta",
+ "tema": "sql",
+ "nivel": 2,
+ "tipo": "sql",
+ "carreiras": [
+  "backend",
+  "fullstack",
+  "dados"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Uma consulta que levava 50 ms passou a levar 8 segundos. Conte seu passo a passo.",
+    "en": "A query that took 50 ms now takes 8 seconds. Walk through what you do."
+   },
+   "prova": {
+    "comando": {
+     "pt": "200 mil linhas, antes e depois de um índice em cliente, PostgreSQL 16, 24/12/2026",
+     "en": "200,000 rows, before and after an index on cliente, PostgreSQL 16, 24 Dec 2026"
+    },
+    "saida": "Seq Scan on ped (actual rows=10 loops=1)\n  Rows Removed by Filter: 199990\n\nBitmap Heap Scan on ped (actual rows=10 loops=1)\n  ->  Bitmap Index Scan on ped_cliente_idx",
+    "legenda": {
+     "pt": "Antes: leu tudo para devolver 10 linhas.",
+     "en": "Before: it read everything to return 10 rows."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "Ver o que mudou: volume, código, plano ou bloqueio.",
+     "en": "See what changed: volume, code, plan or locks."
+    },
+    {
+     "pt": "`EXPLAIN (ANALYZE, BUFFERS)` e comparar linhas estimadas com reais.",
+     "en": "`EXPLAIN (ANALYZE, BUFFERS)` and compare estimated with actual rows."
+    },
+    {
+     "pt": "Mudar uma coisa por vez e medir de novo.",
+     "en": "Change one thing at a time and measure again."
+    }
+   ],
+   "comentada": {
+    "pt": "O plano mostra onde o tempo vai: leitura da tabela inteira, um laço repetido muitas vezes, ordenação em disco. Uma estimativa muito errada de linhas sugere estatísticas velhas (`ANALYZE`). Só depois de ler o plano faz sentido criar índice.\n",
+    "en": "The plan shows where time goes: a full table scan, a loop run many times, a sort on disk. A badly wrong row estimate suggests stale statistics (`ANALYZE`). Only after reading the plan does it make sense to add an index.\n"
+   },
+   "erro_comum": {
+    "pt": "Criar índice antes de ler o plano. E `EXPLAIN ANALYZE` executa a consulta: cuidado com `UPDATE` e `DELETE`.",
+    "en": "Adding an index before reading the plan. And `EXPLAIN ANALYZE` runs the query: careful with `UPDATE` and `DELETE`."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "PostgreSQL: Using EXPLAIN",
+   "url": "https://www.postgresql.org/docs/current/using-explain.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

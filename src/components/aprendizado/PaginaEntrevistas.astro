@@ -1,0 +1,67 @@
+---
+import { getCollection } from "astro:content";
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import "../../styles/aprendizado/carreira.css";
+import type { Lang } from "../../i18n/aprendizado";
+import { uiCarreira } from "../../i18n/aprendizado-carreira";
+import { rotasCarreira } from "../../lib/aprendizado/rotas-carreira";
+import { par } from "../../lib/aprendizado/rotas";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = uiCarreira[lang];
+const porOrdem = (a: { data: { ordem: number } }, b: { data: { ordem: number } }) => a.data.ordem - b.data.ordem;
+const etapas = (await getCollection("etapas")).sort(porOrdem);
+const dicas = (await getCollection("dicas")).sort(porOrdem);
+---
+<Aprendizado titulo={t.entrevistas} descricao={t.entrevistasResumo} lang={lang} enderecos={par(rotasCarreira.entrevistas)}>
+  <div class="pagina">
+    <h1 class="titulo-pagina">{t.entrevistasTitulo}</h1>
+    <p class="resumo">{t.entrevistasResumo}</p>
+    <p class="nota">{t.orientacao}</p>
+    <p class="saltos">
+      <a class="botao botao-forte" href={rotasCarreira.empresas(lang)}>{t.verEmpresas}</a>
+      <a class="botao" href={rotasCarreira.carreiras(lang)}>{t.verCarreiras}</a>
+    </p>
+
+    <h2 class="secao">{t.etapas}</h2>
+    <ol class="caminho">
+      {etapas.map(({ id, data: e }) => (
+        <li id={id}>
+          <h2>{e.nome[lang]}</h2>
+          <p class="resumo-etapa">{e.resumo[lang]}</p>
+          <h3>{t.avaliam}</h3>
+          <p>{e.avaliam[lang]}</p>
+          <h3>{t.preparar}</h3>
+          <ul class="pontos">{e.preparar.map((p) => <li>{p[lang]}</li>)}</ul>
+          <h3>{t.erro}</h3>
+          <p>{e.erro[lang]}</p>
+          {e.fora && (<><h3>{t.fora}</h3><p>{e.fora[lang]}</p></>)}
+        </li>
+      ))}
+    </ol>
+
+    <h2 class="secao">{t.dicas}</h2>
+    {dicas.map(({ id, data: d }) => (
+      <section class="fala" id={id}>
+        <h3>{d.titulo[lang]}</h3>
+        <p class="nota">{d.quando[lang]}</p>
+        <blockquote><b>{t.fraca}</b><p>{d.ruim[lang]}</p></blockquote>
+        <blockquote class="melhor"><b>{t.boa}</b><p>{d.boa[lang]}</p></blockquote>
+        <p>{d.porque[lang]}</p>
+      </section>
+    ))}
+
+    <h2 class="secao">{t.relogio}</h2>
+    <table class="tabela">
+      <thead><tr><th scope="col">{t.minutos}</th><th scope="col">{t.fazer}</th></tr></thead>
+      <tbody>{t.passos.map(([m, o]) => <tr><td>{m}</td><td>{o}</td></tr>)}</tbody>
+    </table>
+    <p class="nota">{t.relogioNota}</p>
+
+    <h2 class="secao">{t.travar}</h2>
+    <p>{t.travarTexto}</p>
+
+    <h2 class="secao">{t.perguntar}</h2>
+    <ul class="pontos">{t.perguntas.map((p) => <li>{p}</li>)}</ul>
+  </div>
+</Aprendizado>
