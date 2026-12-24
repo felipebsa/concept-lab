@@ -1,0 +1,44 @@
+id: desmontar-um-layout
+trilha: design
+nivel: 2
+apelidos: { pt: ["engenharia reversa", "análise de layout"], en: ["reverse engineering", "layout analysis"] }
+pergunta: { pt: "Como aprender com um layout que funciona?", en: "How do you learn from a layout that works?" }
+resposta:
+  pt: "Desmonte em camadas: o que é dito, a grade, o espaço, a letra, a cor e o movimento. Para cada escolha, pergunte que problema ela resolve. Depois reconstrua uma camada por vez e veja o que cada uma acrescenta."
+  en: "Take it apart in layers: what is said, grid, space, type, color and motion. For each choice, ask which problem it solves. Then rebuild one layer at a time and see what each adds."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Explicar por que uma tela funciona é o que separa gosto de critério, em entrevista e em revisão.", en: "Explaining why a screen works is what separates taste from judgment, in interviews and reviews." }
+relacionados: [ordem-de-correcao, referencia-sem-copia]
+codigo:
+  - { repo: felipebsa-site, caminho: src/pages/index.astro, commit: 876fe3d6d4528f19415e563acf4def3e3b7c9fff, linhas: "16-35" }
+fontes:
+  - { titulo: "Nielsen Norman Group: Visual Hierarchy in UX", url: "https://www.nngroup.com/articles/visual-hierarchy-ux-definition/", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Por qual camada começar a desmontar?", en: "Which layer do you start with?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Pelo que a tela precisa dizer e em que ordem", en: "What the screen must say and in what order" }
+        explica: { pt: "Sem isso, não dá para julgar o resto.", en: "Without it you cannot judge the rest." }
+      - texto: { pt: "Pelas sombras", en: "The shadows" }
+        explica: { pt: "É o acabamento.", en: "That is finishing." }
+      - texto: { pt: "Pela fonte", en: "The font" }
+        explica: { pt: "A letra serve ao conteúdo.", en: "Type serves content." }
+  - pergunta: { pt: "Numa home com três caminhos, três quadros do mesmo tamanho dizem o quê?", en: "On a home with three paths, three same-size panels say what?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Que os três têm o mesmo peso", en: "That the three weigh the same" }
+        explica: { pt: "Tamanho igual é afirmação de igualdade.", en: "Equal size claims equality." }
+      - texto: { pt: "Que o primeiro é o principal", en: "That the first is the main one" }
+        explica: { pt: "Para isso precisaria de diferença.", en: "That would need a difference." }
+      - texto: { pt: "Nada", en: "Nothing" }
+        explica: { pt: "A grade sempre diz algo.", en: "The grid always says something." }
+  - pergunta: { pt: "Como testar se uma camada importa?", en: "How do you test whether a layer matters?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Tirar e ver o que se perde", en: "Remove it and see what is lost" }
+        explica: { pt: "Se nada se perde, é enfeite.", en: "If nothing is lost, it is ornament." }
+      - texto: { pt: "Contar as linhas de CSS", en: "Count lines of CSS" }
+        explica: { pt: "Tamanho do código não mede função.", en: "Code size does not measure purpose." }
+      - texto: { pt: "Perguntar se é bonito", en: "Ask if it is pretty" }
+        explica: { pt: "Não mostra o que ela faz.", en: "It does not show what it does." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

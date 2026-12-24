@@ -1,0 +1,44 @@
+A screen arrives to be fixed. Borders everywhere, three equal buttons, orange title. The temptation is to start with color.
+
+## The problem
+
+Start with the finishing and you spend hours while the muddle stays. Structural changes alter everything else, and whatever you polished first is lost.
+
+<Palpite pergunta="List three problems in the 'Before' screen and say which you would attack first.">
+
+There are many, and the order matters more than the list: first what is read and in what order.
+
+</Palpite>
+
+<Camadas lang="en" base={`
+  & .c { border: 2px solid var(--peach); padding: 6px; text-align: center; }
+  & h3 { font-size: 22px; color: var(--peach); }
+  & .i { border: 1px solid var(--border-strong); margin-bottom: 4px; font-size: 14px; }
+  & .b { display: inline-block; background: var(--amber); color: var(--on-amber); padding: 4px 10px; font-weight: 700; margin: 2px; }
+`} html={`
+  <div class="c"><h3>Service booking</h3><p class="i">Free cancellation until Friday</p><p class="i">R$ 180.00</p><p class="i">Detail wash, Saturday at 9:30</p><span class="b">Confirm</span><span class="b">Reschedule</span><span class="b">Cancel</span></div>
+`} passos={[
+  { nome: "Order", motivo: "Service, day and time move right under the title.", css: "& .c { display: flex; flex-direction: column; align-items: center; } & h3 { order: -2; } & .i:nth-of-type(3) { order: -1; }" },
+  { nome: "Space and alignment", motivo: "Frames go, space comes in. Everything on one left edge.", css: "& .c { border: 0; text-align: left; align-items: flex-start; } & .i { border: 0; margin-bottom: 4px; } & .i:nth-of-type(2) { margin-bottom: 20px; }" },
+  { nome: "Type", motivo: "A smaller title and one first fact in bold.", css: "& h3 { font-size: 20px; line-height: 1.2; margin-bottom: 12px; } & .i:nth-of-type(3) { font-weight: 700; }" },
+  { nome: "Color", motivo: "One filled action; the others outlined.", css: "& h3 { color: var(--ink); } & .b { background: transparent; color: var(--ink); border: 1px solid var(--border-strong); border-radius: 99px; } & .b:first-of-type { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }" }
+]} legenda="Teaching example." />
+
+## The order
+
+1. **Content and order.** What is essential, what comes first, what goes.
+2. **Space and alignment.** Groups and one edge.
+3. **Type.** Sizes and weights.
+4. **Color.** One highlighted action, the rest neutral.
+
+Write the reason for each step. If you cannot, undo it. Steve Schoger shows this way of working, one small step at a time, in [Refactoring UI: Bad About](https://www.youtube.com/watch?v=S6-q5BheEYU).
+
+It is like tidying a room: first decide what stays, then where it goes, and decoration only at the end. The comparison breaks because on screen a color change can reveal an order problem, and you go back a step.
+
+## When to skip the order
+
+If there is one clear problem, like a failing contrast, fix it directly. The order is for when everything looks wrong.
+
+The common mistake is changing five things, liking it more and not knowing why.
+
+<ExpliqueVoce conceito="ordem-de-correcao" lang="en" pergunta="Why does color come last?" />

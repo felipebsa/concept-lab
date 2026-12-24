@@ -1,0 +1,47 @@
+Você abre um site bom e pensa "queria fazer assim". Olhar mais uma vez não ensina. Desmontar ensina.
+
+## O problema
+
+Um layout pronto esconde as decisões. Você vê o resultado inteiro e copia a parte mais visível, como a cor, que costuma ser a que menos importa sozinha.
+
+<Palpite pergunta="Uma home com nome, uma pergunta e três quadros. Qual camada você acha que mais faz diferença: grade, espaço, letra ou cor?">
+
+Aperte os botões e compare. A ordem de importância aparece quando cada uma entra sozinha sobre as anteriores.
+
+</Palpite>
+
+A home do [site do Felipe](https://github.com/felipebsa/felipebsa-site/blob/876fe3d6d4528f19415e563acf4def3e3b7c9fff/src/pages/index.astro#L16-L35) é isso: o nome, "O que você procura?" e três caminhos. Abaixo está uma versão simplificada, reconstruída em quatro camadas.
+
+<Camadas lang="pt" base={`
+  & .g { display: block; }
+  & h3 { font-size: 18px; font-weight: 400; }
+  & .q { display: block; }
+`} html={`
+  <h3>Felipe Barbosa</h3><p>O que você procura?</p><div class="g"><div class="q"><b>Clientes</b><p>Sites para a sua empresa</p></div><div class="q"><b>Emprego</b><p>Projetos e código</p></div><div class="q"><b>Estudo</b><p>Em breve</p></div></div>
+`} passos={[
+  { nome: "Grade", motivo: "Três colunas iguais: os três caminhos têm o mesmo peso.", css: "& .g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } & .q { min-width: 0; }" },
+  { nome: "Espaço", motivo: "Pouco entre o nome e a pergunta, muito antes dos quadros.", css: "& h3 { margin-bottom: 6px; } & .g { margin-top: 24px; } & .q { padding: 8px; }" },
+  { nome: "Letra", motivo: "O nome vira a maior coisa da tela, em maiúsculas. Os nomes dos quadros ficam logo abaixo dele na ordem.", css: "& h3 { font-size: 34px; font-weight: 800; line-height: 0.95; text-transform: uppercase; } & .q b { display: block; font-size: 12px; text-transform: uppercase; } & .q p { font-size: 12px; }" },
+  { nome: "Cor", motivo: "Cada quadro ganha um fundo próprio. O fundo que ainda não leva a lugar nenhum fica o mais apagado.", css: "& h3 { color: var(--primary); } & .q { min-height: 110px; display: flex; flex-direction: column; justify-content: flex-end; background: var(--surface-sunken); } & .q:nth-child(2) { background: var(--sage); color: var(--on-amber); } & .q:nth-child(3) { background: transparent; border: 1px dashed var(--border-strong); color: var(--ink-muted); }" }
+]} legenda="Reconstrução simplificada para estudo, sem as fotos, o vidro nem a animação do original." />
+
+## As camadas, em ordem
+
+1. **O que se diz e em que ordem.** Quem chegou, o que pode fazer, por onde.
+2. **Grade.** Quantas colunas e o que isso afirma.
+3. **Espaço.** O que vai junto.
+4. **Letra.** O que se vê primeiro.
+5. **Cor.** O que se distingue e o que se apaga.
+6. **Movimento.** O que ele explica. No original, as ripas de vidro sobem na entrada e ondulam ao passar o mouse.
+
+No original há também decisões que a reconstrução não mostra: no celular o quadro de clientes ocupa a linha inteira ([linhas 43 a 46](https://github.com/felipebsa/felipebsa-site/blob/876fe3d6d4528f19415e563acf4def3e3b7c9fff/src/pages/index.astro#L43-L46)), e em telas de toque a onda é trocada por uma foto parada, porque redesenhar a cada quadro pesava ([linhas 72 a 79](https://github.com/felipebsa/felipebsa-site/blob/876fe3d6d4528f19415e563acf4def3e3b7c9fff/src/pages/index.astro#L72-L79)). O comentário no código explica o motivo.
+
+É como desmontar um móvel para aprender a montar: cada peça tem um encaixe. A comparação falha porque no móvel existe uma ordem certa de montagem, e no layout há várias que funcionam.
+
+## Quando não desmontar tudo
+
+Para um ajuste pequeno, uma camada basta. E nem toda escolha tem motivo forte: algumas são gosto. Diga "é gosto" quando for.
+
+O erro comum é desmontar só o que se vê no computador. As decisões de celular são metade do trabalho.
+
+<ExpliqueVoce conceito="desmontar-um-layout" lang="pt" pergunta="Desmonte a primeira tela de um site que você usa: o que cada camada faz?" />
