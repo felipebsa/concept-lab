@@ -15,6 +15,8 @@ export interface Registro {
 type Armazem = Pick<Storage, "getItem" | "setItem">;
 
 export const CHAVE = "aprendizado:progresso:v1";
+export const CHAVE_LISTA = "aprendizado:lista:v1";
+export const CHAVE_RESPOSTAS = "aprendizado:respostas:v1";
 
 export function criarProgresso(obterArmazem: () => Armazem, agora: () => number = Date.now) {
   const memoria: Record<string, Registro> = {};
@@ -59,9 +61,47 @@ export function criarProgresso(obterArmazem: () => Armazem, agora: () => number 
     return registro;
   }
 
+  // Guarda simples para o resto (lista própria e respostas escritas), com a mesma reserva em memória.
+  const extras: Record<string, unknown> = {};
+  function obter(chave: string): unknown {
+    if (chave in extras) return extras[chave]; // uma gravação falhou: a memória é a versão mais nova
+    try {
+      const texto = obterArmazem().getItem(chave);
+      return texto ? JSON.parse(texto) : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  function guardar(chave: string, valor: unknown) {
+    try {
+      obterArmazem().setItem(chave, JSON.stringify(valor));
+      delete extras[chave];
+    } catch {
+      extras[chave] = valor;
+    }
+  }
+  const lista = (): string[] => {
+    const l = obter(CHAVE_LISTA);
+    return Array.isArray(l) ? l.filter((x): x is string => typeof x === "string") : [];
+  };
+  const respostas = (): Record<string, string> => {
+    const r = obter(CHAVE_RESPOSTAS);
+    return r && typeof r === "object" && !Array.isArray(r) ? (r as Record<string, string>) : {};
+  };
+
   return {
     ler,
     todos,
+    lista,
+    /** Põe ou tira da lista própria. Devolve se ficou na lista. */
+    alternarNaLista(id: string) {
+      const atual = lista();
+      const tem = atual.includes(id);
+      guardar(CHAVE_LISTA, tem ? atual.filter((x) => x !== id) : [...atual, id]);
+      return !tem;
+    },
+    resposta: (chave: string) => respostas()[chave] ?? "",
+    salvarResposta: (chave: string, texto: string) => guardar(CHAVE_RESPOSTAS, { ...respostas(), [chave]: texto }),
     marcarEstudado: (id: string, estudado: boolean) => gravar(id, { estudado }),
     responder(id: string, certo: boolean) {
       const r = ler(id);

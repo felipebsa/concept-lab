@@ -58,3 +58,25 @@ test("conteúdo estragado começa de novo", () => {
     assert.equal(p.ler("a").estudado, true);
   }
 });
+
+test("lista própria: põe, tira e outra página lê igual", () => {
+  const armazem = memoria();
+  const p = criarProgresso(() => armazem);
+  assert.equal(p.alternarNaLista("a"), true);
+  p.alternarNaLista("b");
+  assert.equal(p.alternarNaLista("a"), false);
+  assert.deepEqual(criarProgresso(() => armazem).lista(), ["b"]);
+});
+
+test("resposta escrita volta depois de recarregar, e funciona sem localStorage", () => {
+  const armazem = memoria();
+  criarProgresso(() => armazem).salvarResposta("p:1", "minha resposta");
+  assert.equal(criarProgresso(() => armazem).resposta("p:1"), "minha resposta");
+  const semArmazem = criarProgresso(() => {
+    throw new Error("SecurityError");
+  });
+  semArmazem.salvarResposta("p:1", "x");
+  semArmazem.alternarNaLista("p");
+  assert.equal(semArmazem.resposta("p:1"), "x");
+  assert.deepEqual(semArmazem.lista(), ["p"]);
+});

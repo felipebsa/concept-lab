@@ -1,0 +1,30 @@
+id: sql-not-in-null
+tema: sql
+nivel: 2
+tipo: sql
+carreiras: [backend, fullstack, dados]
+passos:
+  - id: principal
+    pergunta: { pt: "`NOT IN` com subconsulta voltou vazio, e você sabe que deveria haver linhas. O que procurar?", en: "`NOT IN` with a subquery returned nothing, and you know there should be rows. What do you look for?" }
+    boa_resposta:
+      - { pt: "Um `NULL` no resultado da subconsulta. A comparação vira desconhecida e nenhuma linha passa.", en: "A `NULL` in the subquery result. The comparison becomes unknown and no row passes." }
+      - { pt: "Usar `NOT EXISTS`, que não sofre disso.", en: "Use `NOT EXISTS`, which does not have this problem." }
+    comentada:
+      pt: |
+        `x NOT IN (1, NULL)` significa `x <> 1 AND x <> NULL`. A segunda parte nunca é verdadeira nem falsa: é desconhecida. E o `WHERE` só deixa passar o que é verdadeiro.
+
+        ```sql
+        SELECT c.* FROM clientes c
+        WHERE NOT EXISTS (SELECT 1 FROM pedidos p WHERE p.cliente_id = c.id);
+        ```
+      en: |
+        `x NOT IN (1, NULL)` means `x <> 1 AND x <> NULL`. The second part is never true or false: it is unknown. And `WHERE` only keeps what is true.
+
+        ```sql
+        SELECT c.* FROM customers c
+        WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);
+        ```
+    erro_comum: { pt: "Pôr `DISTINCT` na subconsulta. O `NULL` continua lá.", en: "Adding `DISTINCT` to the subquery. The `NULL` is still there." }
+fontes:
+  - { titulo: "PostgreSQL: Subquery Expressions", url: "https://www.postgresql.org/docs/current/functions-subquery.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

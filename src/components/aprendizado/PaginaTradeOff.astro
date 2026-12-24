@@ -1,11 +1,13 @@
 ---
 import { getEntry, render } from "astro:content";
 import Aprendizado from "../../layouts/Aprendizado.astro";
+import Referencias from "./Referencias.astro";
 import AvisoIA from "./AvisoIA.astro";
+import DuasTransacoes from "./DuasTransacoes.astro";
 import TradeOffDecida from "./TradeOffDecida.astro";
 import { ui, type Lang } from "../../i18n/aprendizado";
 import { conteudo } from "../../lib/aprendizado/conteudo";
-import { inline } from "../../lib/aprendizado/inline";
+import { linha } from "../../lib/aprendizado/markdown";
 import { rotas, par } from "../../lib/aprendizado/rotas";
 import { tradeOffs } from "../../lib/aprendizado/trade-offs";
 
@@ -18,14 +20,13 @@ const { Content } = await render((await getEntry("tradeOffTextos", `${id}/${lang
 const { conceitos } = await conteudo();
 // Conceito citado que ainda não foi escrito não vira link quebrado.
 const ligados = conceitos.filter((c) => d.conceitos.includes(c.id));
-const data = new Intl.DateTimeFormat(t.htmlLang, { timeZone: "UTC" });
 ---
 <Aprendizado titulo={d.pergunta[lang]} descricao={d.resposta[lang]} lang={lang} enderecos={par((l) => rotas.tradeOff(l, id))}>
   <div class="estudo">
-    <article class="leitura">
+    <article class="leitura" data-pagefind-body data-pagefind-filter="tipo:trade-off" data-pagefind-meta="tipo[data-tipo], trilha[data-trilha]" data-tipo="trade-off" data-trilha={to.temas[d.tema]}>
       <p class="migalhas"><a href={rotas.tradeOffs(lang)}>{to.titulo}</a> <span>{to.temas[d.tema]}</span> <span>{t.niveis[d.nivel]}</span></p>
       <h1 class="titulo-pagina">{d.pergunta[lang]}</h1>
-      <div class="resposta"><b>{to.regra}</b><p set:html={inline(d.resposta[lang])} /></div>
+      <div class="resposta"><b>{to.regra}</b><p><Fragment set:html={linha(d.resposta[lang])} /></p></div>
       {!d.revisao.revisado_por_felipe && <AvisoIA lang={lang} />}
 
       <h2 class="to-secao" id="opcoes">{to.opcoes}</h2>
@@ -33,25 +34,25 @@ const data = new Intl.DateTimeFormat(t.htmlLang, { timeZone: "UTC" });
         {d.opcoes.map((o) => (
           <section class="to-recibo" aria-labelledby={`opcao-${o.id}`}>
             <h3 id={`opcao-${o.id}`}>{o.nome[lang]}</h3>
-            <p set:html={inline(o.resumo[lang])} />
+            <p><Fragment set:html={linha(o.resumo[lang])} /></p>
             <h4>{to.leva}</h4>
-            <ul class="to-leva">{o.ganha.map((g) => <li set:html={inline(g[lang])} />)}</ul>
+            <ul class="to-leva">{o.ganha.map((g) => <li><Fragment set:html={linha(g[lang])} /></li>)}</ul>
             <h4>{to.paga}</h4>
-            <ul class="to-paga">{o.paga.map((g) => <li set:html={inline(g[lang])} />)}</ul>
-            <p class="to-quando"><b>{to.escolha}</b> <span set:html={inline(o.escolha[lang])} /></p>
+            <ul class="to-paga">{o.paga.map((g) => <li><Fragment set:html={linha(g[lang])} /></li>)}</ul>
+            <p class="to-quando"><b>{to.escolha}</b> <span><Fragment set:html={linha(o.escolha[lang])} /></span></p>
           </section>
         ))}
       </div>
 
       <TradeOffDecida id={id} dados={d} lang={lang} />
 
-      <div class="prosa" id="porque"><Content /></div>
+      <div class="prosa" id="porque"><Content components={{ DuasTransacoes }} /></div>
 
       <section aria-labelledby="fala">
         <h2 class="to-secao" id="fala">{to.fala}</h2>
         <p class="to-pergunta">{d.fala.pergunta[lang]}</p>
         <p class="to-dica">{to.falaDica}</p>
-        <details class="to-abre"><summary>{to.verResposta}</summary><p set:html={inline(d.fala.resposta[lang])} /></details>
+        <details class="to-abre"><summary>{to.verResposta}</summary><p><Fragment set:html={linha(d.fala.resposta[lang])} /></p></details>
       </section>
 
       <section aria-labelledby="pedido" data-pedido data-feito={to.copiado} data-falhou={to.naoCopiou}>
@@ -64,14 +65,7 @@ const data = new Intl.DateTimeFormat(t.htmlLang, { timeZone: "UTC" });
 
       <div class="fim">
         {ligados.length > 0 && <><h3>{to.ligados}</h3><ul>{ligados.map((c) => <li><a href={rotas.conceito(lang, c.id)}>{c.data.pergunta[lang]}</a></li>)}</ul></>}
-        {d.codigo.length > 0 && (
-          <>
-            <h3>{t.codigoReal}</h3>
-            <ul>{d.codigo.map((k) => <li><a href={`https://github.com/felipebsa/${k.repo}/blob/${k.commit}/${k.caminho}#L${k.linhas.replace("-", "-L")}`} translate="no">{k.repo}: {k.caminho}</a>, {k.linhas.includes("-") ? t.linhas : t.linha} {k.linhas}</li>)}</ul>
-          </>
-        )}
-        <h3>{t.fontes}</h3>
-        <ul>{d.fontes.map((f) => <li><a href={f.url}>{f.titulo}</a> ({t.consultado} {data.format(f.acessado)})</li>)}</ul>
+        <Referencias codigo={d.codigo} fontes={d.fontes} lang={lang} nivel={3} />
       </div>
     </article>
     <nav class="lateral" aria-label={to.outros}>

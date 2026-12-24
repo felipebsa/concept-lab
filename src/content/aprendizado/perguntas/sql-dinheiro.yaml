@@ -1,0 +1,25 @@
+id: sql-dinheiro
+tema: sql
+nivel: 1
+tipo: conceito
+carreiras: [backend, fullstack, dados]
+passos:
+  - id: principal
+    pergunta: { pt: "Por que não guardar dinheiro em `float`?", en: "Why not store money as a `float`?" }
+    boa_resposta:
+      - { pt: "`float` é aproximado: `0.1 + 0.2` vira `0.30000000000000004`.", en: "`float` is approximate: `0.1 + 0.2` becomes `0.30000000000000004`." }
+      - { pt: "Usar `numeric`, ou centavos em número inteiro.", en: "Use `numeric`, or integer cents." }
+      - { pt: "Combinar onde arredondar.", en: "Agree on where rounding happens." }
+    comentada:
+      pt: |
+        `float` guarda o número em base 2, e 0,1 não tem forma exata nessa base. O erro é minúsculo em uma conta e aparece quando você soma muitas ou compara com igualdade.
+
+        A documentação do PostgreSQL manda usar `numeric` quando o valor precisa ser exato, como dinheiro.
+      en: |
+        `float` stores the number in base 2, and 0.1 has no exact form there. The error is tiny in one sum and shows up when you add many or compare for equality.
+
+        The PostgreSQL documentation says to use `numeric` when values must be exact, such as money.
+    erro_comum: { pt: "Arredondar só na tela e somar os valores tortos.", en: "Rounding only on screen while adding up the skewed values." }
+fontes:
+  - { titulo: "PostgreSQL: Numeric Types", url: "https://www.postgresql.org/docs/current/datatype-numeric.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

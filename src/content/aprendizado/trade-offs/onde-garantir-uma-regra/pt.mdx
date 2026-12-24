@@ -9,16 +9,11 @@ db.add(Contract(...))
 db.commit()
 ```
 
-Lido de cima para baixo, está certo. O problema é que ele não roda sozinho. O servidor atende várias requisições ao mesmo tempo, e o banco intercala as consultas delas:
+Lido de cima para baixo, está certo. O problema é que ele não roda sozinho. O servidor atende várias requisições ao mesmo tempo, e o banco intercala as consultas delas. Avance passo a passo e troque a proteção:
 
-| Momento | Requisição A | Requisição B |
-| --- | --- | --- |
-| 1 | Há conflito? Não | |
-| 2 | | Há conflito? Não |
-| 3 | Grava o contrato | |
-| 4 | | Grava o contrato |
+<DuasTransacoes lang="pt" />
 
-No momento 2, B não enxerga o contrato de A, porque A ainda não gravou. As duas respostas estavam certas quando foram dadas. O resultado está errado.
+Sem proteção, no segundo passo, B não enxerga o contrato de A, porque A ainda não gravou. As duas respostas estavam certas quando foram dadas. O resultado está errado.
 
 Esse defeito se chama **condição de corrida**, e este formato, conferir e depois agir, é o mais comum. Aumentar a velocidade do código diminui o intervalo e não o elimina.
 

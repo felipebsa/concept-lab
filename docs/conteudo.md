@@ -26,3 +26,51 @@ O formato exato está em `src/lib/aprendizado/schema.ts`. Copie o conceito `inje
 `npm run build` gera o índice (Pagefind) depois das páginas, um por idioma. Em `npm run dev` a busca avisa que não carregou: para testar, use `npm run build` e `npm run preview`.
 
 Entram no índice as páginas de conceito (sem quiz, fontes e avisos) e o resumo de cada aula. Se alguém procuraria o conceito por uma sigla ou outro nome (`DIP`, `N+1`), ponha em `apelidos` no `dados.yaml`, em cada idioma: `apelidos: { pt: ["DI", "dependency injection"], en: ["DI"] }`.
+
+## Banco de perguntas
+
+Um arquivo por pergunta ou sequência em `src/content/aprendizado/perguntas/<id>.yaml`. O `id` é igual ao nome do arquivo e não muda depois de publicado (a lista e as respostas da pessoa usam ele).
+
+```yaml
+id: contratos-simultaneos
+tema: backend          # uma trilha de FILA.md ou comportamental
+nivel: 2               # 1, 2 ou 3
+tipo: trade-off        # conceito, codigo, sql, system-design, trade-off, comportamental
+carreiras: [backend]   # backend, frontend, fullstack, ia, dados, devops
+conceitos: []          # ids de conceitos ligados
+codigo: []             # igual ao dos conceitos
+titulo: { pt: "...", en: "..." }     # opcional; sem ele, vale a primeira pergunta
+abertura: { pt: "...", en: "..." }   # opcional, Markdown: a situação antes da primeira pergunta
+sistema: Nidaris                     # opcional, vira filtro
+passos:                # cada passo aprofunda o anterior; pergunta simples tem um só
+  - id: por-que-travar  # não muda depois de publicado: guarda a resposta da pessoa
+    pergunta: { pt: "...", en: "..." }
+    trecho: { linguagem: python, codigo: "...", legenda: { pt: "...", en: "..." } }   # opcional, antes de responder
+    prova: { comando: { pt: "...", en: "..." }, saida: "...", legenda: { pt: "...", en: "..." } }   # opcional, depois; saída real
+    boa_resposta:      # 2 ou mais pontos que a pessoa confere na resposta dela
+      - { pt: "...", en: "..." }
+      - { pt: "...", en: "..." }
+    comentada:
+      pt: |
+        Markdown: parágrafos, listas, **negrito**, links, tabelas,
+        `código` e blocos ``` com realce.
+      en: |
+        ...
+    erro_comum: { pt: "...", en: "..." }
+fontes: [{ titulo: "...", url: "https://...", acessado: 2026-12-24 }]
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
+```
+
+Não diga que uma empresa fez a pergunta sem fonte que mostre isso.
+
+## Trade-offs
+
+Uma escolha real por pasta, em `src/content/aprendizado/trade-offs/<id>/`: `dados.yaml`, `pt.mdx` e `en.mdx`. Copie `astro-ou-react`.
+
+- `resposta` é a regra de bolso, até 280 caracteres. Ela diz quando, nunca "X é melhor".
+- Cada opção tem `ganha`, `paga` e `escolha` (completa a frase "Escolha quando..."). Opção sem preço está mal descrita.
+- Três situações ou mais. Em cada uma, um veredito para toda opção: `melhor`, `serve` ou `evite`. Pode haver mais de uma `melhor`. `muda` traz a mudança que vira a decisão.
+- A opção mais simples precisa ganhar em pelo menos uma situação.
+- `fala` é a defesa em voz alta, de um minuto. `pedido` dá as restrições à IA e cobra o preço de cada opção; o que a pessoa troca fica entre colchetes.
+- O texto traz medida ou execução própria quando fala de peso, velocidade, erro ou concorrência. Opinião é marcada como leitura nossa.
+- `<DuasTransacoes lang="pt" />` mostra duas requisições no mesmo instante, com quatro proteções.

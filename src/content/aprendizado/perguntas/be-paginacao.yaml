@@ -1,0 +1,36 @@
+id: be-paginacao
+tema: sql
+nivel: 2
+tipo: sql
+carreiras: [backend, fullstack, dados]
+passos:
+  - id: principal
+    pergunta: { pt: "A página 1 da lista é rápida e a página 9.000 é lenta. Por quê, e o que você muda?", en: "Page 1 of the list is fast and page 9,000 is slow. Why, and what do you change?" }
+    boa_resposta:
+      - { pt: "`OFFSET` faz o banco percorrer e jogar fora tudo que veio antes.", en: "`OFFSET` makes the database walk through and discard everything before the page." }
+      - { pt: "Paginação por cursor: guardar o último item e buscar os seguintes, com índice na mesma ordem.", en: "Cursor (keyset) pagination: remember the last item and fetch the next ones, with an index in the same order." }
+      - { pt: "A ordem precisa de desempate, como data e id.", en: "The order needs a tiebreaker, such as date and id." }
+      - { pt: "Perde-se o salto direto para a página N.", en: "You lose the direct jump to page N." }
+    comentada:
+      pt: |
+        Com 20 itens por página, a página 9.000 pede `OFFSET 179980`. O banco não sabe pular direto para lá: produz as 179.980 linhas anteriores e descarta. Com cursor, o índice vai direto ao ponto.
+
+        ```sql
+        SELECT * FROM pedidos
+        WHERE (criado_em, id) < ($1, $2)
+        ORDER BY criado_em DESC, id DESC
+        LIMIT 20;
+        ```
+      en: |
+        With 20 items per page, page 9,000 asks for `OFFSET 179980`. The database cannot jump straight there: it produces the 179,980 rows before it and throws them away. With a cursor, the index goes straight to the spot.
+
+        ```sql
+        SELECT * FROM orders
+        WHERE (created_at, id) < ($1, $2)
+        ORDER BY created_at DESC, id DESC
+        LIMIT 20;
+        ```
+    erro_comum: { pt: "Ordenar só por data. Itens com a mesma data somem ou se repetem entre páginas.", en: "Ordering by date alone. Items with the same date vanish or repeat between pages." }
+fontes:
+  - { titulo: "PostgreSQL: LIMIT and OFFSET", url: "https://www.postgresql.org/docs/current/queries-limit.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

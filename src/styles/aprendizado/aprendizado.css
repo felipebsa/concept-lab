@@ -2,14 +2,16 @@
 @import "tailwindcss";
 @import "../tokens.css";
 @import "../fontes.css";
+@import "./vidro.css";
 @import "./estudo.css";
 @import "./quiz.css";
 @import "./troca.css";
 @import "./trade-off.css";
 @import "./busca.css";
+@import "./perguntas.css";
 
 @layer base {
-  :root { color-scheme: light; --m: clamp(1.1rem, 4vw, 4rem); --mono: "JetBrains Mono Variable", ui-monospace, monospace; --titulo: "Space Grotesk Variable", system-ui, sans-serif; }
+  :root { color-scheme: light; --m: clamp(1rem, 1.7vw, 1.75rem); --mono: "JetBrains Mono Variable", ui-monospace, monospace; --titulo: "Space Grotesk Variable", system-ui, sans-serif; }
   :root[data-theme="dark"] { color-scheme: dark; }
   body { min-height: 100svh; background: var(--bg); color: var(--ink); font-family: "Inter Variable", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   h1, h2, h3, h4 { font-family: var(--titulo); text-wrap: balance; scroll-margin-top: 1.5rem; }
@@ -22,17 +24,17 @@
 }
 
 @layer components {
-  .pular { position: absolute; left: -9999px; }
+  .pular, .so-leitor { position: absolute; left: -9999px; }
   .pular:focus { left: 1rem; top: 1rem; z-index: 5; background: var(--surface); padding: .5rem .8rem; border-radius: 8px; }
   .topo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem var(--m); }
   .marca { display: flex; flex-wrap: wrap; column-gap: .5rem; font-family: var(--titulo); text-decoration: none; letter-spacing: -.02em; }
   .marca span { color: var(--ink-muted); }
   .marca b { font-weight: 700; color: var(--primary); }
   .topo nav { display: flex; gap: .5rem; }
-  .botao-topo { display: inline-grid; place-items: center; min-width: 2.75rem; height: 2.75rem; padding: 0 .6rem; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--ink); font: 600 .85rem var(--mono); text-decoration: none; cursor: pointer; }
+  .botao-topo { display: inline-grid; place-items: center; min-width: 2.75rem; height: 2.75rem; padding: 0 .6rem; border: 1px solid var(--border); border-radius: 99px; background: transparent; color: var(--ink); font: 600 .85rem var(--mono); text-decoration: none; cursor: pointer; }
   .botao-topo:hover { border-color: var(--border-strong); background: var(--surface-sunken); }
 
-  .botao { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .6rem 1.1rem; border: 1px solid var(--border-strong); border-radius: 10px; background: transparent; color: var(--ink); font-weight: 600; font-size: .95rem; text-decoration: none; cursor: pointer; transition: background-color .16s, border-color .16s, transform .16s; }
+  .botao { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .6rem 1.1rem; border: 1px solid var(--border-strong); border-radius: 99px; background: transparent; color: var(--ink); font-weight: 600; font-size: .95rem; text-decoration: none; cursor: pointer; transition: background-color .16s, border-color .16s, transform .16s; }
   .botao:hover { background: var(--surface-sunken); border-color: var(--primary); }
   .botao:active { transform: scale(.98); }
   .botao-forte { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }

@@ -1,0 +1,42 @@
+id: be-idempotencia-cobranca
+tema: backend
+nivel: 2
+tipo: system-design
+carreiras: [backend, fullstack]
+passos:
+  - id: principal
+    pergunta: { pt: "O app do cliente manda uma cobrança, a internet cai e ele manda de novo. Como você evita cobrar duas vezes?", en: "The client app sends a charge, the connection drops and it sends it again. How do you avoid charging twice?" }
+    boa_resposta:
+      - { pt: "O cliente cria uma chave única para a operação e manda a mesma chave na repetição.", en: "The client creates a unique key for the operation and sends the same key on the retry." }
+      - { pt: "O servidor guarda a chave com restrição única e devolve o resultado da primeira vez.", en: "The server stores the key with a unique constraint and returns the first result." }
+      - { pt: "A chave e o efeito no banco entram na mesma transação. Num serviço externo, a chave segue para ele também.", en: "The key and the database effect go in the same transaction. With an external service, the key is passed along too." }
+      - { pt: "Mesma chave com dados diferentes é erro, não uma cobrança nova.", en: "Same key with different data is an error, not a new charge." }
+    comentada:
+      pt: |
+        O cliente não tem como saber se o primeiro pedido chegou. Ele só sabe que não recebeu resposta. Por isso a repetição é certa, e o servidor precisa reconhecer que é **a mesma intenção**.
+
+        Quem reconhece é o banco, com uma restrição única na chave. Duas requisições ao mesmo tempo tentam inserir a mesma chave e só uma consegue.
+
+        ```sql
+        INSERT INTO operacoes (chave) VALUES ('9f1c...')
+        ON CONFLICT (chave) DO NOTHING
+        RETURNING chave;
+        ```
+
+        Se nada voltar, a operação já existe: devolva o resultado guardado. Com um gateway externo, a primeira tentativa pode ainda estar em andamento e não ter resultado: responda isso ao cliente em vez de cobrar de novo.
+      en: |
+        The client cannot know whether the first request arrived. It only knows no response came back. So a retry will happen, and the server has to recognise **the same intention**.
+
+        The database does the recognising, with a unique constraint on the key. Two concurrent requests try to insert the same key and only one succeeds.
+
+        ```sql
+        INSERT INTO operations (key) VALUES ('9f1c...')
+        ON CONFLICT (key) DO NOTHING
+        RETURNING key;
+        ```
+
+        If nothing comes back, the operation already exists: return the stored result. With an external gateway, the first attempt may still be in progress and have no result yet: tell the client so instead of charging again.
+    erro_comum: { pt: "Checar se existe e depois inserir. Duas requisições ao mesmo tempo passam na checagem.", en: "Checking whether it exists and then inserting. Two concurrent requests both pass the check." }
+fontes:
+  - { titulo: "Stripe: Idempotent requests", url: "https://docs.stripe.com/api/idempotent_requests", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

@@ -9,16 +9,11 @@ db.add(Contract(...))
 db.commit()
 ```
 
-Read top to bottom, it is correct. The trouble is that it doesn't run alone. The server handles many requests at once, and the database interleaves their queries:
+Read top to bottom, it is correct. The trouble is that it doesn't run alone. The server handles many requests at once, and the database interleaves their queries. Step through it and switch the protection:
 
-| Moment | Request A | Request B |
-| --- | --- | --- |
-| 1 | Any conflict? No | |
-| 2 | | Any conflict? No |
-| 3 | Writes the contract | |
-| 4 | | Writes the contract |
+<DuasTransacoes lang="en" />
 
-At moment 2, B can't see A's contract, because A hasn't written it yet. Both answers were right when they were given. The outcome is wrong.
+With no protection, at the second step, B can't see A's contract, because A hasn't written it yet. Both answers were right when they were given. The outcome is wrong.
 
 This defect is called a **race condition**, and this shape, check then act, is the most common one. Faster code makes the gap smaller. It doesn't remove it.
 

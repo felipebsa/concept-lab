@@ -8,5 +8,6 @@ export const caminhosAula = async () =>
     const [trilha, aula] = a.id.split("/");
     return { params: { trilha, aula } };
   });
+export const caminhosPergunta = async () => (await conteudo()).perguntas.map((p) => ({ params: { id: p.id } }));
 export const caminhosConceito = async () => (await conteudo()).conceitos.map((c) => ({ params: { id: c.id } }));
 export const caminhosTradeOff = async () => (await tradeOffs()).map((t) => ({ params: { id: t.id } }));
