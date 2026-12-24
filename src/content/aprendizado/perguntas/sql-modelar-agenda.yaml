@@ -1,0 +1,64 @@
+{
+ "id": "sql-modelar-agenda",
+ "tema": "sql",
+ "nivel": 2,
+ "tipo": "sql",
+ "carreiras": [
+  "backend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Modele uma agenda de barbearia em que um barbeiro nunca tem dois clientes no mesmo horário.",
+    "en": "Model a barbershop schedule where a barber never has two clients at the same time."
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no PostgreSQL 16 em 24/12/2026",
+     "en": "Run on PostgreSQL 16 on 24 Dec 2026"
+    },
+    "saida": "09:00-09:30            aceito\n09:30-10:00 (encosta)  aceito\n09:15-09:45 (cruza)    ERROR: conflicting key value violates exclusion constraint\n09:00-09:30 cancelado  aceito",
+    "legenda": {
+     "pt": "Quatro tentativas para o mesmo barbeiro.",
+     "en": "Four attempts for the same barber."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "Agendamento com barbeiro, início e fim; a regra fica no banco.",
+     "en": "An appointment with barber, start and end; the rule lives in the database."
+    },
+    {
+     "pt": "No PostgreSQL, restrição de exclusão sobre o barbeiro e o intervalo de tempo.",
+     "en": "In PostgreSQL, an exclusion constraint over barber and time range."
+    },
+    {
+     "pt": "Cancelado não ocupa horário; preço e duração copiados para o histórico não mudar.",
+     "en": "Cancelled rows do not occupy time; price and duration are copied so history stays put."
+    }
+   ],
+   "comentada": {
+    "pt": "Chave única em barbeiro e início não pega horários que se cruzam. A restrição de exclusão recusa qualquer par com o mesmo barbeiro e intervalos sobrepostos:\n\n```sql\nCREATE EXTENSION btree_gist;\nCREATE TABLE agendamentos (\n  barbeiro int, inicio timestamptz, fim timestamptz,\n  status text DEFAULT 'ativo', CHECK (fim > inicio),\n  EXCLUDE USING gist (barbeiro WITH =, tstzrange(inicio, fim) WITH &&)\n    WHERE (status <> 'cancelado'));\n```\n",
+    "en": "A unique key on barber and start misses overlapping times. The exclusion constraint rejects any pair with the same barber and overlapping ranges:\n\n```sql\nCREATE EXTENSION btree_gist;\nCREATE TABLE appointments (\n  barber int, starts timestamptz, ends timestamptz,\n  status text DEFAULT 'active', CHECK (ends > starts),\n  EXCLUDE USING gist (barber WITH =, tstzrange(starts, ends) WITH &&)\n    WHERE (status <> 'cancelled'));\n```\n"
+   },
+   "erro_comum": {
+    "pt": "Conferir o conflito só no código, com um `SELECT` antes do `INSERT`.",
+    "en": "Checking the clash only in code, with a `SELECT` before the `INSERT`."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "PostgreSQL: Range Types, constraints",
+   "url": "https://www.postgresql.org/docs/current/rangetypes.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}
