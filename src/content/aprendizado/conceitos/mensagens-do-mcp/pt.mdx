@@ -1,0 +1,62 @@
+Antes de usar uma biblioteca, veja as mensagens. São JSON.
+
+## Listar e chamar
+
+Formato enxuto, conforme os exemplos da [documentação](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture). Os campos `_meta`, obrigatórios em cada pedido, foram omitidos:
+
+```json
+{"jsonrpc": "2.0", "id": 2,
+ "method": "tools/list"}
+
+{"jsonrpc": "2.0", "id": 3,
+ "method": "tools/call",
+ "params": {"name": "consultar_pedido",
+            "arguments": {"numero": "1042"}}}
+```
+
+## Um servidor de brinquedo
+
+```python roda
+import json
+
+def atender(mensagem):
+    pedido = json.loads(mensagem)
+    if pedido["method"] == "tools/list":
+        return {"tools": [{"name": "consultar_pedido"}]}
+    params = pedido["params"]
+    if params["name"] != "consultar_pedido":
+        return {"erro": "ferramenta desconhecida"}
+    numero = params["arguments"]["numero"]
+    return {"content": [{"type": "text",
+                         "text": f"{numero}: entregue"}]}
+```
+
+<Palpite pergunta="O que o servidor devolve para tools/call de 'apagar_tudo'?">
+
+```python roda
+chamada = {"method": "tools/call",
+           "params": {"name": "apagar_tudo", "arguments": {}}}
+print(atender(json.dumps(chamada)))
+```
+
+```text saida
+{'erro': 'ferramenta desconhecida'}
+```
+
+O servidor decide o que existe. Ele não é um MCP completo: falta o envelope JSON-RPC, os campos `_meta` e o tratamento de erros do protocolo.
+
+</Palpite>
+
+## Uma analogia
+
+É um cardápio e um pedido: primeiro vê o que há, depois pede pelo nome.
+
+A comparação falha num ponto: aqui o garçom é um programa que aceita argumentos errados se você não conferir.
+
+## Quando não escrever o seu
+
+Use o SDK oficial da sua linguagem. Escrever o protocolo à mão serve para entender, não para produção.
+
+O erro mais comum é colocar lógica sensível na ferramenta sem checar quem chamou.
+
+<ExpliqueVoce conceito="mensagens-do-mcp" lang="pt" pergunta="Escreva os dois pedidos necessários para consultar um pedido e o que o servidor deve recusar." />

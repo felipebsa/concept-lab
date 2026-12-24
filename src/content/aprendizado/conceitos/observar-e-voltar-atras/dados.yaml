@@ -1,0 +1,43 @@
+id: observar-e-voltar-atras
+trilha: ia
+nivel: 2
+pergunta: { pt: "O que ter pronto antes de soltar um assistente?", en: "What should be ready before releasing an assistant?" }
+resposta:
+  pt: "Registro por chamada com versão do prompt, modelo, tokens e tempo, um teto de gasto que pare o excesso e um jeito de voltar à versão anterior sem publicar código. Sem registro, um problema vira palpite."
+  en: "A per-call log with prompt version, model, tokens and time, a spend cap that stops excess and a way back to the previous version without shipping code. Without logs a problem is guesswork."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "É o mínimo para manter um assistente em produção.", en: "It is the minimum to keep an assistant in production." }
+apelidos: { pt: ["observabilidade", "rollback"], en: ["observability", "rollback"] }
+relacionados: [custo-por-chamada, evals-com-casos]
+fontes:
+  - { titulo: "Claude: Errors (limite de gasto e 429)", url: "https://platform.claude.com/docs/en/api/errors", acessado: 2026-12-24 }
+  - { titulo: "Claude: Pricing", url: "https://platform.claude.com/docs/en/about-claude/pricing", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "A conta dobrou. Qual registro responde por quê?", en: "The bill doubled. Which log answers why?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Tokens por chamada com a versão do prompt", en: "Tokens per call with the prompt version" }
+        explica: { pt: "Mostra se o pedido cresceu ou se houve mais chamadas.", en: "It shows whether requests grew or there were more calls." }
+      - texto: { pt: "A hora do servidor", en: "Server time" }
+        explica: { pt: "Não mostra o custo.", en: "It does not show cost." }
+      - texto: { pt: "O nome do usuário", en: "The user's name" }
+        explica: { pt: "Guarde o mínimo de dado pessoal.", en: "Keep personal data minimal." }
+  - pergunta: { pt: "Onde deixar a versão do prompt para voltar rápido?", en: "Where to keep the prompt version to roll back fast?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Numa configuração que se troca sem publicar", en: "In a setting you can change without shipping" }
+        explica: { pt: "Voltar vira trocar um valor.", en: "Rollback becomes changing a value." }
+      - texto: { pt: "Escrito dentro do código, sem versão", en: "Hard-coded, unversioned" }
+        explica: { pt: "Voltar exige nova publicação.", en: "Rollback needs a release." }
+      - texto: { pt: "Na cabeça de quem escreveu", en: "In the author's head" }
+        explica: { pt: "Isso se perde.", en: "That gets lost." }
+  - pergunta: { pt: "Ao guardar conversas para depurar, o que cuidar?", en: "When storing conversations to debug, what to watch?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Dado pessoal: guardar o mínimo, por tempo limitado", en: "Personal data: keep minimal, for limited time" }
+        explica: { pt: "Registro de IA costuma conter dado de cliente.", en: "AI logs often hold customer data." }
+      - texto: { pt: "Nada", en: "Nothing" }
+        explica: { pt: "Há dado sensível.", en: "There is sensitive data." }
+      - texto: { pt: "Guardar tudo para sempre", en: "Keep all forever" }
+        explica: { pt: "Aumenta o risco.", en: "It raises risk." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

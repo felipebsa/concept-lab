@@ -1,0 +1,51 @@
+"Was the reply polite and did it promise nothing the shop does not do?" Code does not check that well. A second model can judge it, if you check the judge.
+
+## Checking the judge
+
+```python roda
+human = [True] * 9 + [False]
+judge = [True] * 10
+
+agreement = sum(h == j for h, j in zip(human, judge))
+failures_caught = sum(not h and not j
+                      for h, j in zip(human, judge))
+```
+
+<Palpite pergunta="The judge passes everything. What is the agreement and how many failures does it catch?">
+
+```python roda
+print(agreement, "of", len(human))
+print(failures_caught, "of", human.count(False))
+```
+
+```text saida
+9 of 10
+0 of 1
+```
+
+90% agreement and no failures found. Measure how well it does on passes and on failures separately.
+
+</Palpite>
+
+## How to do it
+
+1. Judge some cases by hand, with a reason for each.
+2. Write the judge's prompt with the criterion and examples.
+3. Compare on the tuning cases.
+4. Test on a set the judge never saw.
+
+The method is in [Hamel Husain's video](https://www.youtube.com/watch?v=3rlYBCDK0K4).
+
+## An analogy
+
+It is an essay marker with a mark scheme.
+
+The comparison breaks at one point: a human marker knows when unsure. Ask the judge for its reason and read some.
+
+## When not to use it
+
+If the rule fits in code (format, order number, banned words), use code.
+
+The most common mistake is replacing log reading with an unchecked judge's scoreboard.
+
+<ExpliqueVoce conceito="juiz-automatico" lang="en" pergunta="Pick a criterion for your assistant and say how you would prove a judge is right." />

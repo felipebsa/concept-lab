@@ -1,0 +1,42 @@
+id: juiz-automatico
+trilha: ia
+nivel: 3
+pergunta: { pt: "Posso usar um modelo para julgar outro?", en: "Can I use a model to judge another?" }
+resposta:
+  pt: "Sim, para critérios que o código não confere, depois de comparar o juiz com julgamentos humanos num conjunto separado. Um juiz não conferido é só mais um modelo com opinião."
+  en: "Yes, for criteria code cannot check, after comparing the judge with human judgements on a separate set. An unchecked judge is just another model with an opinion."
+cobrado: [entrevista]
+cobrado_porque: { pt: "Juiz por LLM é comum e mal usado com frequência.", en: "LLM judges are common and often misused." }
+apelidos: { pt: ["LLM judge"], en: ["LLM judge"] }
+prerequisitos: [evals-com-casos]
+fontes:
+  - { titulo: "Hamel Husain: AI Eval Concepts Explained in 15 Minutes", url: "https://www.youtube.com/watch?v=3rlYBCDK0K4", acessado: 2026-12-23 }
+quiz:
+  - pergunta: { pt: "O juiz concorda com você em 90% dos casos, mas há 90% de casos aprovados. Isso é bom?", en: "The judge agrees with you in 90% of cases, but 90% of cases are passes. Is that good?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não diz muito: aprovar tudo daria o mesmo", en: "It says little: passing everything would give the same" }
+        explica: { pt: "Olhe o acerto nas reprovações.", en: "Look at how well it catches failures." }
+      - texto: { pt: "Sim, excelente", en: "Yes, excellent" }
+        explica: { pt: "Um juiz que só diz sim também marca 90%.", en: "A judge that only says yes also scores 90%." }
+      - texto: { pt: "Sim, se o custo é baixo", en: "Yes, if cheap" }
+        explica: { pt: "Custo não mede acerto.", en: "Cost does not measure accuracy." }
+  - pergunta: { pt: "O que usar antes do juiz?", en: "What should come before a judge?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Checagens em código para o que dá para conferir", en: "Code checks for what can be checked" }
+        explica: { pt: "São baratas e estáveis.", en: "They are cheap and stable." }
+      - texto: { pt: "Um juiz maior", en: "A bigger judge" }
+        explica: { pt: "Não substitui código onde há regra.", en: "It does not replace code where there is a rule." }
+      - texto: { pt: "Nada", en: "Nothing" }
+        explica: { pt: "O número de pedido se confere em código.", en: "An order number is checked in code." }
+  - pergunta: { pt: "Por que separar um conjunto para a prova final do juiz?", en: "Why keep a separate set for the judge's final test?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Ajustar o juiz sobre os mesmos casos infla o resultado", en: "Tuning the judge on the same cases inflates the result" }
+        explica: { pt: "É como decorar a prova.", en: "It is like memorising the exam." }
+      - texto: { pt: "Para economizar", en: "To save money" }
+        explica: { pt: "Não é o motivo.", en: "That is not why." }
+      - texto: { pt: "É exigência da API", en: "The API requires it" }
+        explica: { pt: "Não é.", en: "It does not." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

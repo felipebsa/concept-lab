@@ -1,0 +1,46 @@
+The shop wants to look up orders in the site assistant, the developer's editor and the internal chat. With no standard that is three integrations written by hand.
+
+## The parts
+
+The [documentation](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture) defines:
+
+- **Host:** the AI application.
+- **Client:** the part of the host that keeps the link with a server, one per server.
+- **Server:** the program that provides context.
+
+A server offers **tools** (actions), **resources** (data) and **prompts** (request templates). It can run on your machine over standard input and output, or be remote over HTTP.
+
+<Palpite pergunta="Three applications and two sources (orders and stock): how many integrations without a standard and with MCP?">
+
+```python roda
+apps, sources = 3, 2
+print("without standard:", apps * sources)
+print("with MCP:", apps + sources)
+```
+
+```text saida
+without standard: 6
+with MCP: 5
+```
+
+The sums are a simplification: each side implements the protocol once. With more apps and sources the gap grows.
+
+</Palpite>
+
+## What changed in 2026
+
+In version 2026-07-28 the protocol keeps no state: each request carries the version and capabilities. The server answers `server/discover`, and the server's ability to ask the model for text (*sampling*) was deprecated. If you saw 2025 material, check the version.
+
+## An analogy
+
+It is a standard plug: the same cable serves several devices.
+
+The comparison breaks at an important point: an identical plug does not mean the device on the other end can be trusted.
+
+## When not to use it
+
+If only your program uses a tool, a plain function is enough. The protocol pays off with more than one consumer.
+
+The most common mistake is installing an unknown server without checking what it can do.
+
+<ExpliqueVoce conceito="o-que-o-mcp-resolve" lang="en" pergunta="Explain MCP to a colleague without using the word protocol in the first sentence." />

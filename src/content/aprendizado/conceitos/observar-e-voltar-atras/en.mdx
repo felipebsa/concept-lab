@@ -1,0 +1,52 @@
+Friday night the bill doubled. With no log you cannot tell whether it was more people, a bigger prompt or a loop.
+
+## Log
+
+```python roda
+log = [
+    {"version": "v1", "input": 2000, "output": 200},
+    {"version": "v2", "input": 9000, "output": 200},
+    {"version": "v2", "input": 9100, "output": 210},
+]
+
+def mean_input(version):
+    values = [r["input"] for r in log
+              if r["version"] == version]
+    return sum(values) / len(values)
+```
+
+<Palpite pergunta="What changed in v2?">
+
+```python roda
+print(mean_input("v1"))
+print(mean_input("v2"))
+```
+
+```text saida
+2000.0
+9050.0
+```
+
+v2 sends 4.5 times more input. The log points to the culprit in seconds.
+
+</Palpite>
+
+## Cap and rollback
+
+Set a spend cap and a per-user limit in your code. The [errors page](https://platform.claude.com/docs/en/api/errors) lists a 429 when a spend limit is reached, with no `retry-after`: retrying will not help. Treat it as a system state.
+
+Keep the prompt and model version in configuration. Rolling back becomes changing a value, and the case set says whether it worked.
+
+## An analogy
+
+It is a car's dashboard: you do not drive looking at the engine.
+
+The comparison breaks at one point: a car's dashboard comes ready. Yours measures what you decide.
+
+## When not to overdo it
+
+Start with one log line per call. Tracing tools come later, if needed.
+
+The most common mistake is storing the full text of everything, personal data included, with no expiry.
+
+<ExpliqueVoce conceito="observar-e-voltar-atras" lang="en" pergunta="List the fields in your log and how you would return to yesterday's version." />

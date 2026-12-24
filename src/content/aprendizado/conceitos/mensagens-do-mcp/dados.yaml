@@ -1,0 +1,42 @@
+id: mensagens-do-mcp
+trilha: ia
+nivel: 3
+pergunta: { pt: "O que trafega entre cliente e servidor MCP?", en: "What travels between an MCP client and server?" }
+resposta:
+  pt: "Mensagens JSON-RPC 2.0. O cliente lista as ferramentas com tools/list e chama uma com tools/call, passando nome e argumentos. O servidor devolve o conteúdo. Ler essas mensagens desfaz boa parte do mistério."
+  en: "JSON-RPC 2.0 messages. The client lists tools with tools/list and calls one with tools/call, passing name and arguments. The server returns content. Reading these messages removes much of the mystery."
+cobrado: [entrevista]
+cobrado_porque: { pt: "Construir ou depurar um servidor exige entender as mensagens.", en: "Building or debugging a server requires understanding the messages." }
+apelidos: { pt: ["JSON-RPC", "tools/call"], en: ["JSON-RPC", "tools/call"] }
+prerequisitos: [o-que-o-mcp-resolve]
+fontes:
+  - { titulo: "MCP: Architecture overview (versão 2026-07-28)", url: "https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Qual método executa uma ferramenta?", en: "Which method runs a tool?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "tools/call", en: "tools/call" }
+        explica: { pt: "Com name e arguments.", en: "With name and arguments." }
+      - texto: { pt: "tools/list", en: "tools/list" }
+        explica: { pt: "Esse só lista.", en: "That only lists." }
+      - texto: { pt: "server/discover", en: "server/discover" }
+        explica: { pt: "Descobre versões e capacidades.", en: "It discovers versions and capabilities." }
+  - pergunta: { pt: "Pedido tools/call com nome errado. O que esperar?", en: "A tools/call with a wrong name. What to expect?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Um erro, porque o nome precisa ser o da lista", en: "An error, because the name must match the list" }
+        explica: { pt: "A documentação pede o nome exato.", en: "The docs require the exact name." }
+      - texto: { pt: "A ferramenta mais parecida", en: "The closest tool" }
+        explica: { pt: "Não há aproximação.", en: "There is no fuzzy match." }
+      - texto: { pt: "Nada", en: "Nothing" }
+        explica: { pt: "Há resposta de erro.", en: "An error response comes." }
+  - pergunta: { pt: "Para que serve o inputSchema da ferramenta?", en: "What is a tool's inputSchema for?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Dizer quais argumentos existem e quais são obrigatórios", en: "Saying which arguments exist and which are required" }
+        explica: { pt: "O modelo e o código usam isso.", en: "Model and code use it." }
+      - texto: { pt: "Guardar a senha", en: "Storing the password" }
+        explica: { pt: "Segredo não vai no esquema.", en: "Secrets do not go in a schema." }
+      - texto: { pt: "Treinar o modelo", en: "Training the model" }
+        explica: { pt: "Não treina nada.", en: "It trains nothing." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

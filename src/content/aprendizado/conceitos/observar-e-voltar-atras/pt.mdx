@@ -1,0 +1,52 @@
+Sexta à noite a conta dobrou. Sem registro, você não sabe se foi mais gente, um prompt maior ou um laço.
+
+## Registrar
+
+```python roda
+registro = [
+    {"versao": "v1", "entrada": 2000, "saida": 200},
+    {"versao": "v2", "entrada": 9000, "saida": 200},
+    {"versao": "v2", "entrada": 9100, "saida": 210},
+]
+
+def media_entrada(versao):
+    valores = [r["entrada"] for r in registro
+               if r["versao"] == versao]
+    return sum(valores) / len(valores)
+```
+
+<Palpite pergunta="O que mudou na v2?">
+
+```python roda
+print(media_entrada("v1"))
+print(media_entrada("v2"))
+```
+
+```text saida
+2000.0
+9050.0
+```
+
+A v2 manda 4,5 vezes mais entrada. O registro aponta o culpado em segundos.
+
+</Palpite>
+
+## Teto e volta
+
+Defina um teto de gasto e um limite por usuário no seu código. A [documentação de erros](https://platform.claude.com/docs/en/api/errors) lista o 429 quando um limite de gasto é atingido, sem `retry-after`: repetir não adianta. Trate isso como estado do sistema.
+
+Guarde a versão do prompt e do modelo em configuração. Voltar passa a ser trocar um valor, e o conjunto de casos diz se a volta funcionou.
+
+## Uma analogia
+
+É o painel do carro: você não dirige olhando o motor.
+
+A comparação falha num ponto: o painel do carro vem pronto. O seu você decide o que mede.
+
+## Quando não exagerar
+
+Comece com uma linha de registro por chamada. Ferramentas de rastreio vêm depois, se precisar.
+
+O erro mais comum é guardar o texto completo de tudo, com dado pessoal, sem prazo.
+
+<ExpliqueVoce conceito="observar-e-voltar-atras" lang="pt" pergunta="Liste os campos do seu registro e como voltaria à versão de ontem." />

@@ -1,0 +1,42 @@
+id: prompt-injection
+trilha: ia
+nivel: 2
+pergunta: { pt: "Como um texto qualquer vira ordem para o assistente?", en: "How does any text become an order to the assistant?" }
+resposta:
+  pt: "O modelo recebe instruções e dados no mesmo fluxo de texto e não há separação garantida. Um e-mail, página ou documento pode trazer instruções que ele segue. A OWASP afirma que hoje não há prevenção confiável."
+  en: "The model receives instructions and data in the same text stream with no guaranteed separation. An email, page or document can carry instructions it follows. OWASP states there is no reliable prevention today."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "É o risco mais citado de aplicações com LLM.", en: "It is the most cited risk of LLM applications." }
+apelidos: { pt: ["injeção de prompt", "jailbreak"], en: ["jailbreak"] }
+relacionados: [permissao-minima]
+fontes:
+  - { titulo: "OWASP: LLM01:2026 Prompt Injection", url: "https://genai.owasp.org/llm2026/llm012026-prompt-injection/", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Qual é a injeção indireta?", en: "Which is indirect injection?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Uma instrução escondida num documento que o assistente leu", en: "An instruction hidden in a document the assistant read" }
+        explica: { pt: "O usuário não escreveu nem viu.", en: "The user neither wrote nor saw it." }
+      - texto: { pt: "O usuário pedindo algo proibido no chat", en: "The user asking for something forbidden in chat" }
+        explica: { pt: "Essa é direta.", en: "That is direct." }
+      - texto: { pt: "Um erro de rede", en: "A network error" }
+        explica: { pt: "Não é ataque.", en: "Not an attack." }
+  - pergunta: { pt: "Um prompt dizendo ignore instruções maliciosas resolve?", en: "Does a prompt saying ignore malicious instructions solve it?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não, pode ajudar um pouco e pode ser contornado", en: "No, it may help a little and can be bypassed" }
+        explica: { pt: "Por isso os limites ficam no código.", en: "That is why limits live in code." }
+      - texto: { pt: "Sim", en: "Yes" }
+        explica: { pt: "A OWASP diz que não há prevenção confiável.", en: "OWASP says there is no reliable prevention." }
+      - texto: { pt: "Sim, se em maiúsculas", en: "Yes, if in capitals" }
+        explica: { pt: "Ênfase não é controle.", en: "Emphasis is not control." }
+  - pergunta: { pt: "Jailbreak e prompt injection têm que relação?", en: "How do jailbreak and prompt injection relate?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Jailbreak é um tipo de prompt injection", en: "Jailbreak is a kind of prompt injection" }
+        explica: { pt: "Assim a OWASP classifica.", en: "That is how OWASP classifies it." }
+      - texto: { pt: "Não têm", en: "None" }
+        explica: { pt: "Têm.", en: "They do." }
+      - texto: { pt: "São a mesma coisa", en: "They are the same" }
+        explica: { pt: "Injeção é mais ampla.", en: "Injection is broader." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

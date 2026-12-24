@@ -1,0 +1,55 @@
+If the email fools the assistant, what can it do? The answer is its list of tools.
+
+## The rule lives in code
+
+```python roda
+ALLOWED = {"lookup_order"}
+NEEDS_APPROVAL = {"refund"}
+
+def authorise(tool, approved=False):
+    if tool in ALLOWED:
+        return "run"
+    if tool in NEEDS_APPROVAL and approved:
+        return "run"
+    return "refuse"
+```
+
+<Palpite pergunta="The fooled model asks for a refund. And if a person approves?">
+
+```python roda
+print(authorise("lookup_order"))
+print(authorise("refund"))
+print(authorise("refund", approved=True))
+print(authorise("delete_customer", approved=True))
+```
+
+```text saida
+run
+refuse
+run
+refuse
+```
+
+The decision does not depend on what the model said. Approval comes from your interface, never from text in the chat.
+
+</Palpite>
+
+## The principles
+
+[OWASP](https://genai.owasp.org/llm2026/llm012026-prompt-injection/) recommends, among others: credentials and data-changing actions in code, least privilege with a fixed rule, validated output, human approval for the irreversible and not combining, without oversight, untrusted content, sensitive data and outbound communication.
+
+Also treat an agent's memory as privileged: what goes in shapes the future.
+
+## An analogy
+
+It is giving an intern the key to one drawer, not the safe.
+
+The comparison breaks at one point: an intern speaks up when something looks odd. A model does not.
+
+## When not to overdo it
+
+Approval for every read is tiring and leads to rubber-stamping. Ask only for what matters.
+
+The most common mistake is giving the assistant the administrator's access.
+
+<ExpliqueVoce conceito="permissao-minima" lang="en" pergunta="Design the shop assistant's permissions and say the worst it would do if fooled." />

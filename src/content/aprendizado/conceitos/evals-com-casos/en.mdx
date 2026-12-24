@@ -1,0 +1,49 @@
+You rewrote the shop's prompt and the three answers you tried got better. Three is not a measure.
+
+## Cases and comparison
+
+```python roda
+before = {"period": True, "sale": False, "delivery": True}
+after = {"period": True, "sale": True, "delivery": False}
+
+def compare(a, b):
+    return {
+        "before": sum(a.values()),
+        "after": sum(b.values()),
+        "broke": [c for c in a if a[c] and not b[c]],
+    }
+```
+
+<Palpite pergunta="Both have 2 of 3. Was the change good?">
+
+```python roda
+print(compare(before, after))
+```
+
+```text saida
+{'before': 2, 'after': 2, 'broke': ['delivery']}
+```
+
+The total is the same and something broke. Without comparing case by case you would not see it.
+
+</Palpite>
+
+## Read before automating
+
+The method Hamel Husain describes in a [video](https://www.youtube.com/watch?v=3rlYBCDK0K4): read the logs, note what went wrong, group and count. The count points to the fix. An example he uses is the assistant saying it cancelled something when the tool failed. So check the system's state as well as the text. [OpenAI's guide](https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy.md) suggests starting with some 20 questions with expected answers.
+
+Pass or fail avoids arguing about what a 3 out of 5 means.
+
+## An analogy
+
+They are a code's tests: they guard what already works.
+
+The comparison breaks at one point: a code test always gives the same result. A model can vary, so repeat unstable cases.
+
+## When you need not
+
+A weekend toy needs no suite.
+
+The most common mistake is changing the prompt to fix one case and not running the others.
+
+<ExpliqueVoce conceito="evals-com-casos" lang="en" pergunta="Write three cases for your assistant, including one where the right answer is to refuse." />

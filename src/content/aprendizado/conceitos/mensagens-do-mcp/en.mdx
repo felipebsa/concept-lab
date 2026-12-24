@@ -1,0 +1,62 @@
+Before using a library, look at the messages. They are JSON.
+
+## List and call
+
+Trimmed shape, following the [documentation](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture) examples. The `_meta` fields, required on every request, are left out:
+
+```json
+{"jsonrpc": "2.0", "id": 2,
+ "method": "tools/list"}
+
+{"jsonrpc": "2.0", "id": 3,
+ "method": "tools/call",
+ "params": {"name": "lookup_order",
+            "arguments": {"number": "1042"}}}
+```
+
+## A toy server
+
+```python roda
+import json
+
+def handle(message):
+    request = json.loads(message)
+    if request["method"] == "tools/list":
+        return {"tools": [{"name": "lookup_order"}]}
+    params = request["params"]
+    if params["name"] != "lookup_order":
+        return {"error": "unknown tool"}
+    number = params["arguments"]["number"]
+    return {"content": [{"type": "text",
+                         "text": f"{number}: delivered"}]}
+```
+
+<Palpite pergunta="What does the server return for tools/call of 'delete_all'?">
+
+```python roda
+call = {"method": "tools/call",
+        "params": {"name": "delete_all", "arguments": {}}}
+print(handle(json.dumps(call)))
+```
+
+```text saida
+{'error': 'unknown tool'}
+```
+
+The server decides what exists. It is not a full MCP server: the JSON-RPC envelope, the `_meta` fields and the protocol's error handling are missing.
+
+</Palpite>
+
+## An analogy
+
+It is a menu and an order: first see what there is, then ask by name.
+
+The comparison breaks at one point: here the waiter is a program that accepts wrong arguments if you do not check.
+
+## When not to write your own
+
+Use your language's official SDK. Writing the protocol by hand is for understanding, not production.
+
+The most common mistake is putting sensitive logic in a tool without checking who called.
+
+<ExpliqueVoce conceito="mensagens-do-mcp" lang="en" pergunta="Write the two requests needed to look up an order and what the server should refuse." />

@@ -1,0 +1,46 @@
+A loja quer consultar pedidos no assistente do site, no editor do desenvolvedor e no chat interno. Sem padrão, são três integrações escritas à mão.
+
+## As peças
+
+A [documentação](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture) define:
+
+- **Host:** o aplicativo de IA.
+- **Cliente:** a parte do host que mantém a ligação com um servidor, um por servidor.
+- **Servidor:** o programa que oferece contexto.
+
+O servidor oferece **ferramentas** (ações), **recursos** (dados) e **prompts** (modelos de pedido). Ele pode rodar na sua máquina, por entrada e saída padrão, ou ser remoto, por HTTP.
+
+<Palpite pergunta="Três aplicativos e duas fontes (pedidos e estoque): quantas integrações sem padrão e com MCP?">
+
+```python roda
+apps, fontes = 3, 2
+print("sem padrão:", apps * fontes)
+print("com MCP:", apps + fontes)
+```
+
+```text saida
+sem padrão: 6
+com MCP: 5
+```
+
+A conta é uma simplificação: cada lado implementa o protocolo uma vez. Com mais aplicativos e fontes, a diferença cresce.
+
+</Palpite>
+
+## O que mudou em 2026
+
+Na versão 2026-07-28, o protocolo não guarda estado: cada pedido leva a versão e as capacidades. O servidor responde a `server/discover`, e o recurso de o servidor pedir texto ao modelo (*sampling*) foi descontinuado. Se você viu material de 2025, confira a versão.
+
+## Uma analogia
+
+É um conector padrão: o mesmo cabo serve a vários aparelhos.
+
+A comparação falha num ponto importante: o conector igual não garante que o aparelho do outro lado seja confiável.
+
+## Quando não usar
+
+Se só o seu programa usa uma ferramenta, uma função comum basta. O protocolo compensa quando há mais de um consumidor.
+
+O erro mais comum é instalar um servidor desconhecido sem olhar o que ele pode fazer.
+
+<ExpliqueVoce conceito="o-que-o-mcp-resolve" lang="pt" pergunta="Explique MCP a um colega sem usar a palavra protocolo na primeira frase." />

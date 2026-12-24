@@ -1,0 +1,55 @@
+Se o e-mail enganar o assistente, o que ele consegue fazer? A resposta é a lista de ferramentas dele.
+
+## A regra fica no código
+
+```python roda
+PERMITIDO = {"consultar_pedido"}
+PRECISA_APROVACAO = {"reembolsar"}
+
+def autorizar(ferramenta, aprovado=False):
+    if ferramenta in PERMITIDO:
+        return "executa"
+    if ferramenta in PRECISA_APROVACAO and aprovado:
+        return "executa"
+    return "recusa"
+```
+
+<Palpite pergunta="O modelo, enganado, pede reembolsar. E se uma pessoa aprovar?">
+
+```python roda
+print(autorizar("consultar_pedido"))
+print(autorizar("reembolsar"))
+print(autorizar("reembolsar", aprovado=True))
+print(autorizar("apagar_cliente", aprovado=True))
+```
+
+```text saida
+executa
+recusa
+executa
+recusa
+```
+
+A decisão não depende do que o modelo disse. A aprovação vem da sua interface, nunca de texto da conversa.
+
+</Palpite>
+
+## Os princípios
+
+A [OWASP](https://genai.owasp.org/llm2026/llm012026-prompt-injection/) recomenda, entre outros: credenciais e ações que alteram dados no código, menor privilégio com regra fixa, saída validada, aprovação humana para o irreversível e não juntar, sem supervisão, conteúdo não confiável, dado sensível e comunicação para fora.
+
+Também trate a memória de um agente como acesso privilegiado: o que entra ali influencia o futuro.
+
+## Uma analogia
+
+É dar a um estagiário a chave de uma gaveta, e não do cofre.
+
+A comparação falha num ponto: o estagiário avisa quando algo parece estranho. O modelo não.
+
+## Quando não exagerar
+
+Aprovação para cada leitura cansa e leva a aprovar no automático. Peça só para o que importa.
+
+O erro mais comum é dar ao assistente o mesmo acesso do administrador.
+
+<ExpliqueVoce conceito="permissao-minima" lang="pt" pergunta="Desenhe as permissões do assistente da loja e diga o pior que ele faria se enganado." />
