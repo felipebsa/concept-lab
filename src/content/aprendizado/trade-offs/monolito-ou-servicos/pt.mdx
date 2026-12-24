@@ -1,0 +1,67 @@
+## Duas perguntas que parecem uma
+
+"Monolito ou microsserviços?" mistura dois assuntos:
+
+- **Como o código é dividido.** Por assunto, com fronteiras, ou tudo misturado.
+- **Como ele roda.** Um programa só, ou vários conversando pela rede.
+
+Dá para ter um programa só muito bem dividido. E dá para ter dez serviços tão amarrados que nenhum funciona sem os outros. Quem separa em serviços para organizar o código costuma acabar com o segundo caso: a bagunça continua, agora com rede no meio.
+
+## O que a rede cobra, medido
+
+Fizemos a mesma pergunta, "quanto custa este item?", de dois jeitos. Primeiro com uma função Python. Depois com um serviço FastAPI rodando **na mesma máquina**, que é o melhor caso possível para a rede.
+
+| | Função | Serviço na mesma máquina |
+| --- | --- | --- |
+| Uma chamada | 0,0002 ms | 1,5 ms |
+| 50 itens, um por um | 0,004 ms | 76 ms |
+
+Um milésimo e meio parece nada, e sozinho é. O problema são os hábitos. Chamar uma função dentro de um laço é normal. Chamar um serviço dentro de um laço soma 76 ms, e fora do laboratório a distância aumenta esse número. Ao separar, você precisa redesenhar as conversas: pedir os 50 preços de uma vez.
+
+## O que se perde: ou tudo, ou nada
+
+Este custo é maior e quase nunca aparece no desenho. Uma venda baixa o estoque e grava o pedido. Fizemos o pedido falhar de propósito, depois da baixa. O estoque começou em 10.
+
+| Onde mora | Estoque depois da falha | Pedidos |
+| --- | --- | --- |
+| Um programa, uma transação | 10 | 0 |
+| Dois serviços | **9** | 0 |
+
+No primeiro, o banco desfez as duas coisas. No segundo, a baixa já tinha sido confirmada em outro lugar, e ninguém a desfez. Sumiu um item que ninguém comprou.
+
+Dá para resolver: um passo que devolve o item, uma reserva com prazo, uma mensagem gravada junto com o pedido. Todas são código seu, com casos de falha próprios. E se a chamada que devolve também falhar?
+
+Antes de cortar um sistema em dois, liste as operações que precisam gravar tudo ou nada. **Se o corte passa no meio de uma delas, ele provavelmente está no lugar errado.**
+
+## O caminho do meio
+
+No monolito modular, cada assunto tem uma pasta, uma porta de entrada e tabelas que os outros não tocam:
+
+```text
+app/
+  contratos/
+    __init__.py     # o que os outros podem usar
+    regras.py
+    tabelas.py
+  pagamentos/
+    __init__.py
+    regras.py
+    tabelas.py
+```
+
+Quando pagamentos precisa saber de um contrato, chama `contratos.buscar(id)`. Não importa `contratos.tabelas`. A chamada continua sendo uma função, e a transação continua sendo uma só.
+
+A Shopify contou em 2019 que seguiu esse caminho, com um código em que mais de mil pessoas já tinham trabalhado. O mesmo texto admite que o isolamento completo ainda estava em andamento. Fronteira combinada se desfaz, então ponha uma ferramenta para recusar o import proibido.
+
+## Gente séria discorda
+
+Martin Fowler observa que os casos de sucesso com microsserviços que ele conhece quase todos começaram como um monolito que cresceu demais, e avisa que é um conselho com poucas evidências. Stefan Tilkov, no mesmo site, responde o contrário: um monolito cria ligações tão fortes que separar depois fica quase impossível. Para quem já conhece muito bem o assunto e tem um sistema grande, ele prefere começar separado.
+
+Os dois concordam em uma parte: sem conhecer as fronteiras, você erra o corte. A diferença é quando dá para conhecê-las. **Nossa leitura:** em um projeto novo, de poucas pessoas, você quase nunca as conhece ainda.
+
+## Motivos fracos
+
+- "Microsserviços escalam." Um programa só também roda em várias cópias, atrás de um balanceador. O que costuma travar primeiro é o banco.
+- "Vai ficar mais organizado." Pastas e revisão de código organizam. A rede só torna a desorganização mais lenta.
+- "As empresas grandes usam." Elas têm centenas de equipes. É esse o problema que estão resolvendo.
+- "Quero aprender." Ótimo motivo para um projeto de estudo. Diga isso com todas as letras, para não confundir com necessidade.

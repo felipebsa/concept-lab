@@ -1,0 +1,74 @@
+## A cache hides the cause
+
+Caching means keeping a finished answer so you don't compute it again. It works so well that it becomes a reflex: the page is slow, add Redis. The trouble is that a cache leaves the cause in place. The first person still waits, and now there is a second copy of the data that can disagree with the first.
+
+So the order matters. Before storing the answer, ask why it takes long.
+
+## One index, measured
+
+We created a table with 2 million payments from 5,000 owners in PostgreSQL 16 and asked for the total one owner received in 2026:
+
+```sql
+SELECT sum(amount) FROM payments
+WHERE landlord_id = 42 AND paid_at >= DATE '2026-01-01';
+```
+
+`EXPLAIN ANALYZE` shows the waste in one line:
+
+```text
+Seq Scan on payments (actual rows=57 loops=1)
+  Rows Removed by Filter: 1999943
+```
+
+The database read 2 million rows to use 57. It's like looking up a name in a phone book that isn't sorted. So we sorted it:
+
+```sql
+CREATE INDEX ON payments (landlord_id, paid_at) INCLUDE (amount);
+```
+
+| Approach | Time | Can the data be stale? |
+| --- | --- | --- |
+| No index | 111 ms | No |
+| With the index | 0.09 ms | No |
+| Cache in the program's memory | 0.0001 ms | **Yes** |
+
+The index made the query roughly a thousand times faster. The cache is faster still, but nobody can feel the difference between 0.09 ms and nothing. They can see a wrong value: we recorded a R$ 1,000 payment and asked both.
+
+```text
+cache says 133323.00 database says 134323.00
+```
+
+The index has a price too. It took 1.1 seconds to create, takes 60 MB next to a 100 MB table, and every new payment now updates both. It's nearly always worth it. Ten indexes on one table is a different conversation.
+
+## When a cache earns its place
+
+Three signs together:
+
+1. The query is already good and still weighs on you.
+2. The **same** result is requested many times. If each person sees something different, the cache almost never hits.
+3. Someone from the business accepted a delay, with a number. "Up to a minute old is fine" is a decision. "It updates pretty quickly" isn't.
+
+## Three traps
+
+**The stampede.** A cache expires, and every request at that instant finds it empty together. We put 20 readers in that position, using the query with no index:
+
+| Who redoes the work | Database queries | Longest wait |
+| --- | --- | --- |
+| Everyone who found it empty | 20 | 617 ms |
+| Only the first, the others wait | 1 | 55 ms |
+
+The 20 competed for the machine and slowed each other down. Letting one do the work was better even for those who waited.
+
+**The late read.** Request A reads the old value from the database and pauses for a moment. Request B writes the new one and clears the cache. A resumes and stores the old value. The cache was cleared at the right time and still ended up wrong. That's why it's worth keeping an expiry even when you clear on write: it limits how long the mistake lasts.
+
+**The incomplete key.** Storing the dashboard under the key `dashboard`, without saying whose it is, hands one person's data to another. Everything that changes the answer goes in the key: owner, language, filter, permission.
+
+## Showing isn't deciding
+
+The same number can accept a cache in one place and not in another. The balance at the top of the app can be a few seconds old. The balance that releases a withdrawal has to come from the database, in the same transaction.
+
+A rule that helps: **what the cache shows may be old, so nothing irreversible depends on it.**
+
+## Where Nidaris stands
+
+The Nidaris dashboard queries the database on every visit, with no cache. Its tables have an index on the owner column, and each person sees their own properties. **Our reading:** that's the right choice for this shape. The result changes per person, so a cache would rarely hit, and someone who just marked a rent as received needs to see it right away.

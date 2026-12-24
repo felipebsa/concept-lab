@@ -1,0 +1,55 @@
+Volte à contagem de pedidos que devolve 1 para todo mundo. Você sabe que está errada e a IA está aberta. O que você escreve agora decide quem vai fazer o trabalho.
+
+## Três pedidos para o mesmo erro
+
+**Delegar:** "Corrija esta função." Chega o código certo. Você cola e segue.
+
+**Perguntar:** "Por que um dicionário fica sempre com 1 quando atribuo dentro do laço?" Chega a explicação. A correção é sua.
+
+**Tentar primeiro:** "Acho que a atribuição apaga o valor anterior e preciso somar ao que já existe. Está certo? Não escreva o código." Chega uma confirmação ou a falha do seu raciocínio. O diagnóstico e o código são seus.
+
+<Palpite pergunta="Em qual dos três você descobre com mais clareza o que ainda não sabe?">
+
+No terceiro, porque só nele há um raciocínio seu exposto. Se ele estiver errado, a resposta aponta onde.
+
+</Palpite>
+
+## O que o estudo observou
+
+No [estudo da Anthropic](https://www.anthropic.com/research/AI-assistance-coding-skills), quem usou IA não foi todo mal. Os pesquisadores olharam como cada pessoa conversava com o assistente e a nota que ela tirou:
+
+| Jeito de usar | Pessoas | Média |
+| --- | --- | --- |
+| Gerar o código e depois perguntar até entender | 2 | 86% |
+| Pedir código junto com explicação | 3 | 68% |
+| Perguntar só sobre conceitos | 7 | 65% |
+| Delegar tudo | 4 | 39% |
+| Delegar cada vez mais | 4 | 35% |
+| Pedir à IA que depure, várias vezes | 4 | 24% |
+
+Os grupos são minúsculos, e ninguém foi sorteado para um jeito ou outro. Isso mostra o que andou junto, e não o que causou o quê. Serve como pista do que experimentar. No outro experimento da aula, o [tutor foi configurado para dar pistas](https://knowledge.wharton.upenn.edu/article/without-guardrails-generative-ai-can-harm-education/), e aí a configuração era parte do teste.
+
+## Um pedido para copiar
+
+```text
+Estou estudando. Não me dê a resposta.
+1. Antes de explicar, pergunte o que
+   eu já tentei.
+2. Dê uma pista por vez, bem pequena.
+3. Só mostre código se eu escrever
+   "quero ver".
+4. No fim, aponte o que errei.
+
+Problema: <cole aqui>
+Minha tentativa: <cole aqui>
+```
+
+As regras vêm antes do problema para que valham desde a primeira resposta. Elas são um pedido, e o modelo pode escorregar. Se a solução aparecer inteira, pare de ler e repita a regra.
+
+## Quando não usar
+
+Esse pedido é lento de propósito. Para um erro de digitação, uma sintaxe que você só esqueceu ou um prazo apertado, pergunte direto. E se você não tem a menor ideia do assunto, pistas viram adivinhação: peça primeiro uma explicação com um exemplo, depois feche e tente um problema parecido.
+
+O erro mais comum é colar as regras e, na primeira dificuldade, escrever "só me fala". Combine antes quanto tempo vai tentar, por exemplo quinze minutos, e só então peça para ver.
+
+<ExpliqueVoce conceito="como-pedir-para-a-ia" lang="pt" pergunta="Pense na última coisa que você pediu a uma IA. Reescreva o pedido para que o trabalho que você queria aprender fique com você." />

@@ -1,0 +1,64 @@
+## Prato feito ou cardápio
+
+Em REST, o servidor monta os pratos. Você pede `/imoveis` e vem o que está no prato, inclusive o que não vai comer. Em GraphQL, você escreve o pedido item por item.
+
+A cozinha não some em nenhum dos dois casos. Muda quem decide o que vai para a mesa.
+
+## A mesma tela, quatro vezes
+
+Uma lista de 50 imóveis, com nome e dono de cada um. Montamos em FastAPI, com dados de teste, e contamos.
+
+| Jeito | Pedidos na rede | Tamanho | Buscas no banco |
+| --- | --- | --- | --- |
+| REST: `/imoveis` e depois cada dono | 6 | 9,7 kB | 6 |
+| GraphQL, só id e nome | 1 | 1,7 kB | 1 |
+| GraphQL, com o dono | 1 | 3,0 kB | **51** |
+| GraphQL, com o dono e agrupamento | 1 | 3,2 kB | 2 |
+
+As duas primeiras linhas mostram a promessa. Menos pedidos e bem menos bytes, porque ninguém trouxe CEP nem data de criação.
+
+A terceira mostra a conta. O código parecia natural:
+
+```python
+@strawberry.type
+class Imovel:
+    dono_id: int
+
+    @strawberry.field
+    def dono(self) -> Dono:
+        return buscar_dono(self.dono_id)
+```
+
+Essa função roda uma vez **para cada imóvel**. Quem escreveu a consulta não vê, e quem escreveu a função também não. É o problema N+1, e o GraphQL o convida para entrar.
+
+O conserto se chama *DataLoader*: ele espera um instante, junta todos os ids pedidos e faz uma busca só. A quarta linha usa isso. Não vem ligado sozinho.
+
+## O erro que chega dizendo 200
+
+Pedimos um campo que não existe:
+
+```text
+HTTP 200   {"data": null, "errors": [...]}
+```
+
+Em REST, um pedido errado costuma aparecer como 400 ou 404, e qualquer painel de monitoramento conta isso. Aqui a resposta foi "tudo certo" para a rede. Suas ferramentas precisam olhar dentro do corpo.
+
+O cache tem uma dificuldade parecida. Como as consultas costumam ir por `POST` para um endereço só, o navegador e a CDN não guardam nada sozinhos. A documentação do GraphQL mostra caminhos, como enviar consultas por `GET` e registrar as conhecidas. Funciona, e é trabalho a mais.
+
+## A opção esquecida
+
+Muita gente chega ao GraphQL por causa de uma tela que faz seis pedidos. Existe um passo menor: **uma rota para aquela tela.** O painel do Nidaris é assim:
+
+```python
+@router.get("", response_model=SchemaDashboard)
+def dashboard(month=None, db=Depends(get_db), cl=Depends(get_current_user)):
+    """Tudo o que a página inicial mostra, em uma requisição só."""
+```
+
+Um pedido, os campos certos e consultas escritas para aquilo. O defeito é o acoplamento: a tela mudou, a rota muda. Quando a mesma pessoa cuida dos dois lados, isso custa pouco. Quando são cinco aplicativos de cinco equipes, custa muito, e aí o GraphQL faz sentido.
+
+## Três perguntas para decidir
+
+1. **Quantos clientes diferentes existem?** Um site é um. Site, app e parceiros são três.
+2. **Quem pede é quem serve?** Se for a mesma equipe, uma rota nova é uma conversa de cinco minutos.
+3. **Quem vai cuidar dos limites?** Um esquema aberto sem limite de custo deixa qualquer pessoa montar a consulta que derruba o banco.

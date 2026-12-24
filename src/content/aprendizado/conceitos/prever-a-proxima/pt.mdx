@@ -1,0 +1,68 @@
+O assistente da loja respondeu à Ana. De onde vieram as palavras? Um modelo de linguagem faz uma coisa: olha o texto que há e calcula **qual token pode vir depois**.
+
+## Um brinquedo com o mesmo formato
+
+Este modelo conta que palavra vem depois de qual, em três frases:
+
+```python roda
+from collections import Counter
+
+texto = ("o gato bebe leite . o cachorro bebe água . "
+         "o gato dorme .").split()
+
+depois = {}
+for atual, proxima in zip(texto, texto[1:]):
+    depois.setdefault(atual, Counter())[proxima] += 1
+
+def prever(palavra):
+    return depois.get(palavra, Counter()).most_common()
+```
+
+<Palpite pergunta="O que sai de prever('o') e de prever('bebe')?">
+
+```python roda
+print(prever("o"))
+print(prever("bebe"))
+```
+
+```text saida
+[('gato', 2), ('cachorro', 1)]
+[('leite', 1), ('água', 1)]
+```
+
+Depois de "o", "gato" é o mais provável. Depois de "bebe", há empate.
+
+</Palpite>
+
+Para escrever, repita: escolha uma próxima palavra, junte e pergunte de novo.
+
+```python roda
+frase = ["o"]
+while frase[-1] != "." and len(frase) < 8:
+    frase.append(prever(frase[-1])[0][0])
+print(" ".join(frase))
+```
+
+```text saida
+o gato bebe leite .
+```
+
+## O que o modelo de verdade faz a mais
+
+O brinquedo só olha a última palavra. Um modelo grande olha o texto inteiro que cabe na janela e, em vez de contar, usa uma rede com muitos parâmetros ajustados no treino. O formato do laço é o mesmo. O mecanismo por dentro é muito diferente, e não se resume a tabela de contagens. O vídeo [Large Language Models explained briefly](https://www.youtube.com/watch?v=LPZh9BOjkQs), do 3Blue1Brown, mostra essa ideia com desenhos.
+
+Nem sempre se escolhe o mais provável. Sortear entre as opções, com pesos, faz duas respostas ao mesmo pedido saírem diferentes.
+
+## Uma analogia
+
+É como o teclado do celular que sugere a próxima palavra.
+
+A comparação falha num ponto: o teclado olha pouco para trás. Um modelo grande usa a conversa inteira e sustenta uma explicação longa.
+
+## Quando essa ideia não basta
+
+"Só prevê a próxima palavra" não explica por que as respostas às vezes são tão boas, e não prova que são ruins. Use a ideia para lembrar de conferir, não para descartar.
+
+O erro mais comum é achar que, se o texto saiu seguro, o modelo verificou algo.
+
+<ExpliqueVoce conceito="prever-a-proxima" lang="pt" pergunta="Explique o laço de escrever uma resposta e por que ele permite uma frase fluente e falsa." />

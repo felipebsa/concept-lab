@@ -1,0 +1,76 @@
+## Ser ou usar
+
+Herança diz "eu **sou** um tipo disso". Composição diz "eu **uso** isso". Um carro usa um motor. Se a classe `Carro` herdasse de `Motor`, daria para pedir a troca de óleo do carro como se ele fosse o motor, e alguém pediria.
+
+A confusão começa porque herdar é o jeito mais curto de ganhar métodos prontos. O preço vem depois, e fica melhor de entender rodando.
+
+## Cinco linhas que parecem certas
+
+Queremos um dicionário em que a chave fica sempre em minúsculas. Herdar parece óbvio:
+
+```python
+class Minusculo(dict):
+    def __setitem__(self, chave, valor):
+        super().__setitem__(chave.lower(), valor)
+
+d = Minusculo()
+d["ABC"] = 1
+d.update({"XYZ": 2})
+print(d)
+```
+
+```text
+{'abc': 1, 'XYZ': 2}
+```
+
+O `XYZ` passou em maiúsculas. O `update()` do `dict` grava por um caminho próprio e não chama o seu `__setitem__`. O construtor também não: `Minusculo({"QWE": 3})` guarda `QWE`.
+
+Nada disso é defeito do Python. O `dict` nunca prometeu que o `update` usa o `__setitem__`. **Quem herda depende de detalhes que ninguém prometeu.**
+
+Com o objeto por dentro, sobram só as portas que você abriu:
+
+```python
+class Precos:
+    def __init__(self): self._dados = {}
+    def guardar(self, codigo, valor): self._dados[codigo.lower()] = valor
+    def buscar(self, codigo): return self._dados[codigo.lower()]
+```
+
+Não existe `update` para esquecer. Se um dia fizer falta, você escreve, e decide como ele se comporta.
+
+Existe também uma classe feita para ser herdada. Com `collections.UserDict` no lugar de `dict`, o mesmo código deu `{'abc': 1, 'xyz': 2}`.
+
+## Quando as características se multiplicam
+
+Um aviso pode sair por três canais, em dois formatos, com duas prioridades. Com herança, cada combinação é uma classe: 3 × 2 × 2 = **12**. Com composição, cada opção é uma peça: 3 + 2 + 2 = **7**.
+
+```python
+Aviso(canal=Email(), formato=Curto(), prioridade=Urgente())
+```
+
+Um quarto canal acrescenta quatro classes de um lado e uma peça do outro. Se você se pegar criando `EmailCurtoUrgente`, o nome já está contando que são três assuntos em um.
+
+## Um bom uso de mixin
+
+No Nidaris, cinco modelos podem ir para o arquivo ou para a lixeira. Os campos moram em uma classe pequena:
+
+```python
+class Shelvable:
+    """O que pode ser arquivado ou ir para a lixeira."""
+    shelf: Mapped[Optional[Shelf]] = mapped_column(SQLEnum(Shelf))
+    shelved_at: Mapped[Optional[datetime]] = mapped_column()
+    # ...
+
+class Property(Shelvable, OnFreeBoard, Base): ...
+class Note(Shelvable, Base): ...
+```
+
+Leia a primeira linha de `Property` em voz alta: pode ser arquivado, tem lugar em um quadro livre, é uma tabela. A lista descreve a classe. A nota não está em quadro nenhum, então não leva `OnFreeBoard`. Uma classe mãe única não conseguiria dizer isso.
+
+Funciona bem por três motivos: a biblioteca foi feita para receber mixins, cada um acrescenta campos sem mudar o comportamento dos outros, e a hierarquia é rasa.
+
+## Então herança é ruim?
+
+Não. Ela é a escolha certa quando a mãe foi desenhada para ter filhas. Modelos do SQLAlchemy, exceções e classes de teste são exemplos do dia a dia. Nesses casos, o contrato está escrito: a documentação diz o que você pode mudar.
+
+O teste para os outros casos é a troca. Coloque a filha em cada lugar que aceita a mãe. Se em algum deles alguém levar um susto, como uma chave que não vira minúscula, a relação não era "ser". Era "usar".

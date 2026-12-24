@@ -1,0 +1,67 @@
+## Two questions that look like one
+
+"Monolith or microservices?" mixes two subjects:
+
+- **How the code is divided.** By subject, with boundaries, or all mixed together.
+- **How it runs.** As one program, or as several talking over the network.
+
+You can have a single program that is very well divided. And you can have ten services so tied together that none works without the others. People who split into services to tidy up the code often end up with the second: the mess is still there, now with a network in the middle.
+
+## What the network charges, measured
+
+We asked the same question, "how much is this item?", in two ways. First with a Python function. Then with a FastAPI service running **on the same machine**, which is the best case a network can offer.
+
+| | Function | Service on the same machine |
+| --- | --- | --- |
+| One call | 0.0002 ms | 1.5 ms |
+| 50 items, one by one | 0.004 ms | 76 ms |
+
+A millisecond and a half sounds like nothing, and on its own it is. The problem is habits. Calling a function inside a loop is normal. Calling a service inside a loop adds up to 76 ms, and outside the lab distance pushes that number up. When you split, you have to redesign the conversations: ask for all 50 prices at once.
+
+## What you lose: all or nothing
+
+This cost is bigger and rarely shows up in the diagram. A sale reduces stock and saves the order. We made the order fail on purpose, after the stock was reduced. Stock started at 10.
+
+| Where it lives | Stock after the failure | Orders |
+| --- | --- | --- |
+| One program, one transaction | 10 | 0 |
+| Two services | **9** | 0 |
+
+In the first, the database undid both. In the second, the reduction had already been committed somewhere else, and nobody undid it. An item vanished that nobody bought.
+
+It can be solved: a step that returns the item, a reservation that expires, a message saved along with the order. All of them are your code, with failure cases of their own. And what if the call that returns the item also fails?
+
+Before cutting a system in two, list the operations that must save all or nothing. **If the cut goes through the middle of one, it's probably in the wrong place.**
+
+## The middle road
+
+In a modular monolith, each subject has a folder, a front door, and tables the others don't touch:
+
+```text
+app/
+  contracts/
+    __init__.py     # what others may use
+    rules.py
+    tables.py
+  payments/
+    __init__.py
+    rules.py
+    tables.py
+```
+
+When payments needs to know about a contract, it calls `contracts.find(id)`. It doesn't import `contracts.tables`. The call is still a function, and the transaction is still one.
+
+Shopify described taking this path in 2019, with a codebase more than a thousand developers had worked on. The same text admits that complete isolation was still in progress. Boundaries that rest on agreement wear away, so use a tool that rejects the forbidden import.
+
+## Serious people disagree
+
+Martin Fowler observes that almost all the microservice successes he has heard of started as a monolith that got too big, and warns that the evidence is thin. Stefan Tilkov, on the same site, answers the opposite: a monolith creates ties so strong that splitting later becomes nearly impossible. For people who know the domain very well and have a large system, he prefers to start separate.
+
+They agree on one part: without knowing the boundaries, you cut in the wrong place. They differ on when you can know them. **Our reading:** in a new project with a few people, you almost never know them yet.
+
+## Weak reasons
+
+- "Microservices scale." A single program also runs as several copies behind a load balancer. What usually gives out first is the database.
+- "It'll be more organised." Folders and code review organise. A network only makes disorganisation slower.
+- "The big companies do it." They have hundreds of teams. That's the problem they are solving.
+- "I want to learn." A great reason for a study project. Say it plainly, so it isn't mistaken for a need.

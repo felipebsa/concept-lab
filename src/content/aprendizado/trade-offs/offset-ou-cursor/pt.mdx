@@ -1,0 +1,56 @@
+## Contar páginas ou marcar a página
+
+Para voltar a um livro, você pode lembrar "estava na folha 212" ou deixar um marcador. Se alguém arrancar folhas do começo, o número 212 passa a apontar para outro trecho. O marcador continua no lugar.
+
+`OFFSET` é o número. Cursor é o marcador.
+
+## O custo de pular
+
+Em uma tabela com 2 milhões de pagamentos, em PostgreSQL 16, pedimos 20 linhas em posições cada vez mais fundas. As duas consultas devolveram as mesmas linhas.
+
+| Linhas antes da página | `OFFSET` | Cursor |
+| --- | --- | --- |
+| 1.000 | 0,3 ms | 0,1 ms |
+| 100 mil | 10 ms | 0,1 ms |
+| 1 milhão | 101 ms | 0,15 ms |
+| 1,9 milhão | 281 ms | 0,2 ms |
+
+A documentação do PostgreSQL explica: as linhas puladas ainda precisam ser calculadas dentro do servidor. Com cursor, o índice vai direto ao ponto.
+
+Repare também na primeira linha. Com mil registros, a diferença é invisível. Trocar para cursor ali só tiraria da pessoa o "página 3 de 12".
+
+## O item que some
+
+A lentidão é a parte conhecida. Esta é a menos lembrada. Uma lista de 1 a 10, três por página, da maior para a menor:
+
+```text
+página 1: 10, 9, 8
+
+entram 11 e 12:   OFFSET → 9, 8, 7     cursor → 7, 6, 5
+apagam o 9:       OFFSET → 6, 5, 4     cursor → 7, 6, 5
+```
+
+Quando entram linhas novas, o `OFFSET` repete o 9 e o 8. Irrita, e dá para perceber. Quando uma linha é apagada, o **7 nunca aparece**. Em uma tela, talvez ninguém note. Em um programa que copia dados, é um pagamento a menos no outro sistema.
+
+## O empate
+
+Nos dois jeitos, ordenar só pela data é uma armadilha. Colocamos sete linhas no mesmo dia e pedimos a segunda página com `WHERE dia < '2026-12-01'`: vieram **zero** linhas. Todas as que faltavam eram do mesmo dia, e o cursor pulou todas.
+
+O conserto é acrescentar algo que não se repete:
+
+```sql
+SELECT * FROM pagamentos
+WHERE (dia, id) < ('2026-12-01', 5)
+ORDER BY dia DESC, id DESC
+LIMIT 3;
+```
+
+Com `OFFSET` o cuidado é igual: sem uma ordem única, o banco pode devolver os empatados em outra sequência na página seguinte.
+
+## O preço do total
+
+Para escrever "página 3 de 12" é preciso contar. Contar os 2 milhões levou 74 ms, bem mais do que buscar as 20 linhas do começo. No Nidaris, toda página faz as duas consultas, e com algumas dezenas de registros por dono isso não pesa. Em uma tabela enorme, muita gente troca o total por "mais de 10 mil resultados" ou só por um botão de próxima.
+
+## Se for expor em uma API
+
+Entregue o cursor como um texto fechado, que o cliente devolve sem interpretar. Assim você pode mudar o que há dentro dele sem quebrar ninguém. E valide o que voltar: ele veio de fora, como qualquer outro parâmetro.

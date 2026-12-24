@@ -1,0 +1,74 @@
+## O cache esconde a causa
+
+Cache é guardar uma resposta pronta para não calcular de novo. Funciona tão bem que vira reflexo: a tela está lenta, põe um Redis. O problema é que o cache deixa a causa no lugar. A primeira pessoa ainda espera, e agora existe uma segunda cópia do dado, que pode discordar da primeira.
+
+Por isso a ordem importa. Antes de guardar a resposta, pergunte por que ela demora.
+
+## Um índice, medido
+
+Criamos uma tabela com 2 milhões de pagamentos de 5 mil donos, em PostgreSQL 16, e pedimos o total recebido por um dono em 2026:
+
+```sql
+SELECT sum(amount) FROM payments
+WHERE landlord_id = 42 AND paid_at >= DATE '2026-01-01';
+```
+
+O `EXPLAIN ANALYZE` mostra o desperdício em uma linha:
+
+```text
+Seq Scan on payments (actual rows=57 loops=1)
+  Rows Removed by Filter: 1999943
+```
+
+O banco leu 2 milhões de linhas para usar 57. É como procurar um nome em uma lista telefônica fora de ordem. Então criamos a ordem:
+
+```sql
+CREATE INDEX ON payments (landlord_id, paid_at) INCLUDE (amount);
+```
+
+| Jeito | Tempo | O dado pode estar velho? |
+| --- | --- | --- |
+| Sem índice | 111 ms | Não |
+| Com índice | 0,09 ms | Não |
+| Cache na memória do programa | 0,0001 ms | **Sim** |
+
+O índice deixou a consulta cerca de mil vezes mais rápida. O cache é ainda mais rápido, só que ninguém percebe a diferença entre 0,09 ms e nada. Percebe o valor errado: gravamos um pagamento de R$ 1.000 e perguntamos aos dois.
+
+```text
+cache diz 133323.00 banco diz 134323.00
+```
+
+O índice também cobra. Levou 1,1 segundo para criar, ocupa 60 MB ao lado de uma tabela de 100 MB, e cada pagamento novo passa a atualizar os dois. Quase sempre vale. Dez índices na mesma tabela já pedem outra conversa.
+
+## Quando o cache merece entrar
+
+Três sinais juntos:
+
+1. A consulta já está boa, e mesmo assim pesa.
+2. O **mesmo** resultado é pedido muitas vezes. Se cada pessoa vê algo diferente, o cache quase nunca acerta.
+3. Alguém do negócio aceitou um atraso, com número. "Pode ter até um minuto" é uma decisão. "Rapidinho atualiza" não é.
+
+## Três armadilhas
+
+**O estouro.** Um cache vence, e todos os pedidos daquele instante descobrem juntos que ele está vazio. Colocamos 20 leitores nessa situação, com a consulta sem índice:
+
+| Quem refaz a conta | Consultas no banco | Leitor que mais esperou |
+| --- | --- | --- |
+| Todos que acharam vazio | 20 | 617 ms |
+| Só o primeiro, os outros esperam | 1 | 55 ms |
+
+Os 20 disputaram a máquina e se atrasaram uns aos outros. Deixar um só calcular foi melhor até para quem esperou.
+
+**A leitura atrasada.** O pedido A lê o valor antigo no banco e trava por um instante. O pedido B grava o novo e apaga o cache. A volta e guarda o antigo. O cache foi limpo na hora certa e mesmo assim ficou errado. É por isso que, mesmo apagando na gravação, vale manter um prazo: ele limita quanto tempo o erro dura.
+
+**A chave incompleta.** Guardar o painel com a chave `dashboard`, sem dizer de quem é, entrega os dados de uma pessoa para outra. Tudo o que muda a resposta entra na chave: dono, idioma, filtro, permissão.
+
+## Mostrar não é decidir
+
+O mesmo número pode aceitar cache em um lugar e não em outro. O saldo no topo do aplicativo pode ter alguns segundos. O saldo que libera um saque precisa vir do banco, na mesma transação.
+
+Uma regra que ajuda: **o que o cache mostra pode estar velho, então nada irreversível depende dele.**
+
+## Onde o Nidaris está
+
+O painel do Nidaris consulta o banco em toda visita, sem cache. As tabelas têm índice na coluna do dono, e cada pessoa vê os próprios imóveis. **Nossa leitura:** é a escolha certa para esse formato. O resultado muda por pessoa, então um cache acertaria pouco, e quem acabou de marcar um aluguel como recebido precisa ver isso na hora.
