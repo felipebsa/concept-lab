@@ -1,0 +1,68 @@
+A oficina cresceu e a API virou uma coleção de nomes inventados na pressa: `/getServicos`, `/criaServico`, `/servico_finalizar`. Cada tela nova precisa perguntar a alguém como a rota se chama.
+
+## A ideia
+
+Trate as coisas do sistema como **recursos**, com um endereço para cada, e deixe a ação no método HTTP.
+
+| Você quer | Rota |
+| --- | --- |
+| listar serviços | `GET /servicos` |
+| criar um | `POST /servicos` |
+| ver o 42 | `GET /servicos/42` |
+| mudar parte | `PATCH /servicos/42` |
+| apagar | `DELETE /servicos/42` |
+| serviços de um cliente | `GET /clientes/7/servicos` |
+| filtrar | `GET /servicos?finalizado=false` |
+
+Um roteador mínimo mostra o ganho: duas partes (método e caminho) descrevem tudo, sem inventar verbo.
+
+```python roda
+import re
+
+rotas = [
+    ("GET", r"/servicos", "listar"),
+    ("POST", r"/servicos", "criar"),
+    ("GET", r"/servicos/(\d+)", "ver"),
+    ("POST", r"/servicos/(\d+)/finalizacoes", "finalizar"),
+]
+
+def rotear(metodo, caminho):
+    for m, padrao, acao in rotas:
+        achou = re.fullmatch(padrao, caminho)
+        if m == metodo and achou:
+            return acao, achou.groups()
+    return None
+
+for pedido in [("GET", "/servicos/42"),
+               ("POST", "/servicos/42/finalizacoes"),
+               ("GET", "/getServicos")]:
+    print(*pedido, "->", rotear(*pedido))
+```
+
+<Palpite pergunta="O que acontece com /getServicos?">
+
+```text saida
+GET /servicos/42 -> ('ver', ('42',))
+POST /servicos/42/finalizacoes -> ('finalizar', ('42',))
+GET /getServicos -> None
+```
+
+Não existe. E finalizar, que não é criar, ler, mudar ou apagar, virou um recurso: "uma finalização do serviço 42".
+
+</Palpite>
+
+## Ações que não cabem
+
+Nem tudo é um substantivo natural. "Finalizar", "reenviar", "calcular" podem virar um sub-recurso, como acima, ou um `PATCH` de estado. Forçar o substantivo até ficar estranho piora. O ganho do REST é a **previsibilidade**: quem conhece uma rota adivinha a próxima.
+
+Pense no índice de uma biblioteca: endereços por assunto, e o que você faz com o livro fica por sua conta. A analogia falha porque uma API também define quem pode fazer o quê em cada endereço.
+
+## Quando não usar
+
+Se a sua API é uma conversa de ações (gerar relatório, rodar um comando), um estilo RPC é mais honesto. Entre dois serviços internos, a [discussão REST ou GraphQL](/aprendizado/trade-offs/rest-ou-graphql) mostra quando outro formato rende mais. O erro comum é discutir se é "RESTful o bastante" em vez de perguntar se outra pessoa entende sem ler o código.
+
+## Como cobram isso
+
+**Pergunta comum:** "Desenhe a API de um sistema de agendamento." Uma boa resposta lista recursos, rotas e códigos de status, comenta paginação, autenticação e o que acontece ao repetir um pedido.
+
+<ExpliqueVoce conceito="recursos-e-rotas" lang="pt" pergunta="Transforme /servico_finalizar numa rota REST e justifique." />

@@ -1,0 +1,70 @@
+`GET /servicos` devolvia 30 itens. Agora são 50 mil, a tela trava e, quando você corta em páginas, alguém reclama que viu o mesmo serviço duas vezes.
+
+## O problema
+
+Os serviços, do mais novo ao mais antigo. A tela pede de dois em dois.
+
+```python roda
+servicos = [105, 104, 103, 102, 101]
+
+def pagina_offset(pular, limite):
+    return servicos[pular:pular + limite]
+
+primeira = pagina_offset(0, 2)
+servicos.insert(0, 106)        # entrou um novo
+segunda = pagina_offset(2, 2)
+print(primeira, segunda)
+```
+
+<Palpite pergunta="O que a segunda página mostra?">
+
+```text saida
+[105, 104] [104, 103]
+```
+
+O 104 aparece de novo: o item novo empurrou tudo uma posição.
+
+</Palpite>
+
+## Offset e cursor
+
+**Offset** diz "pule 2". **Cursor** diz "me dê o que vem depois do 104", o último que a pessoa viu:
+
+```python roda
+def pagina_cursor(depois_de, limite):
+    resto = [s for s in servicos if s < depois_de]
+    return resto[:limite]
+
+print(pagina_cursor(primeira[-1], 2))
+```
+
+```text saida
+[103, 102]
+```
+
+Insira o que quiser no topo: o cursor não se move. No banco isso é `where service_id < 104 order by service_id desc limit 2`, que um [índice](/aprendizado/conceito/indice) atende sem ler as páginas anteriores. O offset, ao contrário, precisa passar por todas as linhas puladas. O cursor exige [ordem única](/aprendizado/conceito/ordem-do-resultado) e não salta para a página 30.
+
+## Versões sem quebrar
+
+Quem consome a API foi feito para o formato de hoje. Regras simples:
+
+- **Pode:** acrescentar campo, rota ou parâmetro opcional.
+- **Quebra:** remover ou renomear campo, mudar tipo, tornar obrigatório o que era opcional.
+- **Quando quebrar for inevitável:** nova versão (`/v2/servicos` ou um cabeçalho), com a antiga viva por um prazo anunciado.
+
+Pense num cardápio de restaurante: um prato novo não atrapalha ninguém; trocar o nome do prato favorito sem avisar, sim. A analogia falha porque o garçom entende o pedido por contexto, e o programa não.
+
+<Bancada lang="pt" linguagem="python" codigo={`itens = [105, 104, 103, 102, 101]
+vistos = itens[0:2]
+itens.insert(0, 106)
+print(vistos, itens[2:4])`} />
+
+## Quando não paginar
+
+Uma lista que tem sempre poucas dezenas de itens não precisa. Mas coloque um limite máximo mesmo assim, para um pedido não derrubar o servidor. Criar `/v2` para cada ajuste também é erro: cada versão é um código a manter.
+
+## Como cobram isso
+
+**Pergunta comum:** "Offset ou cursor?" Uma boa resposta pergunta se a lista muda e se é preciso pular páginas, e explica o custo do offset alto. Há um [trade-off](/aprendizado/trade-offs/offset-ou-cursor) sobre isso.
+
+<ExpliqueVoce conceito="paginacao-e-versoes" lang="pt" pergunta="Explique por que o 104 apareceu duas vezes e como o cursor resolve." />

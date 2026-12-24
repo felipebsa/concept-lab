@@ -1,0 +1,32 @@
+id: idempotencia
+trilha: backend
+nivel: 3
+apelidos: {"pt": ["idempotency key", "retry", "retentativa"], "en": ["idempotency key", "retry"]}
+pergunta: {"pt": "O cliente clicou duas vezes. Como não cobrar duas vezes?", "en": "The customer clicked twice. How do you not charge twice?"}
+resposta: {"pt": "O cliente manda uma chave única por intenção. O servidor reserva a chave antes de fazer o efeito, com uma restrição de unicidade, guarda o resultado e devolve o mesmo nas repetições. Reservar depois de fazer deixa a corrida aberta.", "en": "The client sends a unique key per intent. The server claims the key before doing the effect, with a uniqueness constraint, stores the result and returns the same on repeats. Claiming after doing leaves the race open."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Pagamentos e retentativas são assunto clássico de entrevista.", "en": "Payments and retries are a classic interview topic."}
+portas: ["banco"]
+prerequisitos: ["metodos-http"]
+relacionados: ["lock", "transacao"]
+videos: [{"titulo": "Idempotency: What it is and How to Implement it", "canal": "Alex Hyett", "url": "https://www.youtube.com/watch?v=XAccGbtl3Z8"}]
+fontes:
+  - {"titulo": "MDN: Idempotent", "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent", "acessado": "2026-12-24"}
+  - {"titulo": "RFC 9110: HTTP Semantics", "url": "https://www.rfc-editor.org/rfc/inline-errata/rfc9110.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Dois pedidos com a mesma chave chegam juntos. 'Procurar, executar, guardar' resolve?", "en": "Two requests with the same key arrive together. Does 'look up, run, store' solve it?"}
+    alternativas:
+      - {"texto": {"pt": "Não: os dois procuram antes de qualquer um guardar", "en": "No: both look up before either stores"}, "explica": {"pt": "É preciso reservar antes, com unicidade.", "en": "You need to claim first, with uniqueness."}, "correta": true}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "A janela entre procurar e guardar continua aberta.", "en": "The window between looking and storing stays open."}}
+      - {"texto": {"pt": "Só com HTTPS", "en": "Only with HTTPS"}, "explica": {"pt": "Não muda a ordem das operações.", "en": "It does not change the order of operations."}}
+  - pergunta: {"pt": "Por que não comparar o conteúdo do pedido em vez de usar chave?", "en": "Why not compare the request body instead of using a key?"}
+    alternativas:
+      - {"texto": {"pt": "Duas compras iguais podem ser intencionais", "en": "Two identical purchases may be intentional"}, "explica": {"pt": "A chave representa a intenção, não o conteúdo.", "en": "The key stands for the intent, not the content."}, "correta": true}
+      - {"texto": {"pt": "Porque comparar é lento", "en": "Because comparing is slow"}, "explica": {"pt": "O problema é o significado.", "en": "The problem is meaning."}}
+      - {"texto": {"pt": "Porque JSON não compara", "en": "Because JSON cannot be compared"}, "explica": {"pt": "Compara.", "en": "It can."}}
+  - pergunta: {"pt": "Quem deve gerar a chave?", "en": "Who should generate the key?"}
+    alternativas:
+      - {"texto": {"pt": "O cliente, uma por intenção, reusada nas retentativas", "en": "The client, one per intent, reused on retries"}, "explica": {"pt": "Se o servidor gerar, cada tentativa vira uma nova.", "en": "If the server generates it, each try becomes new."}, "correta": true}
+      - {"texto": {"pt": "O servidor a cada pedido", "en": "The server on each request"}, "explica": {"pt": "A repetição teria outra chave.", "en": "The retry would get another key."}}
+      - {"texto": {"pt": "O banco, com autoincremento", "en": "The database, by autoincrement"}, "explica": {"pt": "Só existe depois do efeito.", "en": "It only exists after the effect."}}
+revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}
