@@ -1,0 +1,236 @@
+id: mastodon-pagina-inicial
+tema: arquitetura
+nivel: 3
+tipo: system-design
+carreiras: [backend, fullstack, dados]
+sistema: Mastodon
+titulo: { pt: "Montar a página inicial de uma rede social", en: "Building a social network's home feed" }
+abertura:
+  pt: |
+    Você segue 300 contas e abre o aplicativo. Em um instante aparecem as publicações mais novas de todas elas, em ordem.
+
+    O Mastodon, rede social aberta, resolve isso entregando cada publicação na lista de cada seguidor. É uma das perguntas mais conhecidas de desenho de sistemas, e a melhor resposta começa por algo bem mais simples. Medimos com 2 milhões de publicações em um PostgreSQL 16 e um Redis 7 locais.
+  en: |
+    You follow 300 accounts and open the app. In an instant the newest posts from all of them appear, in order.
+
+    Mastodon, an open social network, solves this by delivering each post to each follower's list. It's one of the best-known system design questions, and the best answer starts with something much simpler. We measured with 2 million posts on a local PostgreSQL 16 and Redis 7.
+passos:
+  - id: uma-consulta
+    pergunta: { pt: "Dá para montar a página com uma consulta só? Quando ela começa a doer?", en: "Can you build the page with a single query? When does it start to hurt?" }
+    trecho:
+      linguagem: sql
+      codigo: |
+        SELECT s.id
+        FROM statuses s
+        JOIN follows f ON f.target = s.account
+        WHERE f.follower = 1
+        ORDER BY s.id DESC
+        LIMIT 20;
+      legenda: { pt: "As 20 mais novas de quem eu sigo, em tabelas de teste nossas", en: "The 20 newest from people I follow, on our own test tables" }
+    boa_resposta:
+      - { pt: "Dá, e em um sistema pequeno é a resposta certa.", en: "You can, and in a small system it's the right answer." }
+      - { pt: "O banco lê das mais novas para as antigas e para quando achar 20 de quem você segue.", en: "The database reads from newest to oldest and stops when it finds 20 from people you follow." }
+      - { pt: "Quem segue contas ativas acha logo. Quem segue contas quietas faz o banco ler quase tudo.", en: "Someone following active accounts finds them quickly. Someone following quiet accounts makes the database read almost everything." }
+      - { pt: "Antes de mudar a arquitetura, mude a consulta.", en: "Before changing the architecture, change the query." }
+    comentada:
+      pt: |
+        O tempo depende de **quem pede**, e é por isso que ele engana. No seu usuário de teste, que segue gente ativa, levou 0,9 ms. Para alguém que segue 300 contas paradas, a mesma consulta levou 601 ms.
+
+        A média esconde essa pessoa. Ela aparece no fim da fila de tempos, no p99, e abre uma reclamação que ninguém consegue repetir.
+
+        A segunda forma da consulta pergunta diferente: *para cada conta que eu sigo, me dê as 20 últimas*, e junta. Com índice em `(account, id DESC)`:
+
+        ```sql
+        SELECT x.id FROM follows f
+        CROSS JOIN LATERAL (
+          SELECT id FROM statuses s
+          WHERE s.account = f.target
+          ORDER BY id DESC LIMIT 20) x
+        WHERE f.follower = 1
+        ORDER BY x.id DESC LIMIT 20;
+        ```
+
+        Ela é mais lenta no caso bom e muito melhor no ruim. **Trocar um ótimo às vezes por um bom sempre** costuma valer a pena.
+      en: |
+        The time depends on **who is asking**, and that's why it misleads. For your test user, who follows active people, it took 0.9 ms. For someone following 300 quiet accounts, the same query took 601 ms.
+
+        The average hides that person. They show up at the tail of the timings, in the p99, and file a complaint nobody can reproduce.
+
+        The second form of the query asks differently: *for each account I follow, give me the last 20*, then merges. With an index on `(account, id DESC)`:
+
+        ```sql
+        SELECT x.id FROM follows f
+        CROSS JOIN LATERAL (
+          SELECT id FROM statuses s
+          WHERE s.account = f.target
+          ORDER BY id DESC LIMIT 20) x
+        WHERE f.follower = 1
+        ORDER BY x.id DESC LIMIT 20;
+        ```
+
+        It's slower in the good case and far better in the bad one. **Trading sometimes-great for always-good** is usually worth it.
+    prova:
+      comando: { pt: "2 milhões de publicações, seguindo 300 contas, com o índice criado. Mediana de 5:", en: "2 million posts, following 300 accounts, with the index in place. Median of 5:" }
+      saida: |2
+                      contas      contas
+                      ativas      quietas
+        JOIN          0.9 ms      601.1 ms
+        LATERAL       7.2 ms        1.0 ms
+      legenda: { pt: "O pior caso caiu de 601 para 7 ms, sem nenhuma peça nova.", en: "Columns: following active accounts, following quiet accounts. The worst case dropped from 601 to 7 ms, with no new component." }
+    erro_comum:
+      pt: "Começar a resposta por Redis e fila. Mostre primeiro até onde o banco vai, com número, e depois diga o que faria você sair dele."
+      en: "Starting the answer with Redis and queues. First show how far the database goes, with numbers, then say what would make you leave it."
+
+  - id: escrita-ou-leitura
+    pergunta: { pt: "O Mastodon entrega cada publicação na lista de cada seguidor. O que ele compra e o que paga?", en: "Mastodon delivers each post to each follower's list. What does it buy and what does it pay?" }
+    boa_resposta:
+      - { pt: "Compra leitura barata: abrir a página é ler uma lista pronta.", en: "It buys cheap reads: opening the page is reading a ready-made list." }
+      - { pt: "Paga na escrita: uma publicação vira uma gravação por seguidor.", en: "It pays on writes: one post becomes one write per follower." }
+      - { pt: "Vale quando se lê muito mais do que se publica, o que é o normal em rede social.", en: "It pays off when people read much more than they post, which is normal on a social network." }
+      - { pt: "A lista guarda só o id. O texto vem do banco, então editar não exige corrigir as cópias.", en: "The list holds only the id. The text comes from the database, so editing doesn't require fixing copies." }
+    comentada:
+      pt: |
+        Os dois lados têm nome. *Fan-out on write*: trabalha quando alguém publica. *Fan-out on read*: trabalha quando alguém abre a página. **O trabalho não some, ele muda de hora e de dono.**
+
+        É a mesma escolha de "guardar ou calcular", só que multiplicada. E os preços também são os mesmos: a cópia ocupa espaço, pode ficar para trás e precisa de um jeito de ser refeita.
+
+        Quem publica não espera nada disso. O serviço grava a publicação, agenda a entrega e responde. Os seguidores recebem um pouco depois, e ninguém nota.
+      en: |
+        Both sides have names. *Fan-out on write*: works when someone posts. *Fan-out on read*: works when someone opens the page. **The work doesn't disappear, it changes time and owner.**
+
+        It's the same choice as "store or calculate", only multiplied. And the prices are the same too: the copy takes space, can fall behind and needs a way to be rebuilt.
+
+        The person posting waits for none of this. The service saves the post, schedules the delivery and replies. Followers receive it a little later, and nobody notices.
+    prova:
+      comando: { pt: "Ler as 20 mais novas da lista pronta e medir a memória de uma lista de 800 ids:", en: "Read the 20 newest from the ready list and measure the memory of an 800-id list:" }
+      saida: |
+        ler 20 da lista        0.09 ms
+        memória por lista      100.6 KB
+      legenda: { pt: "Com 1 milhão de pessoas ativas, seriam cerca de 100 GB de listas.", en: "Reading 20 from the list; memory per list. With 1 million active people, that would be about 100 GB of lists." }
+    erro_comum:
+      pt: "Dizer que uma das duas é a moderna. Elas respondem a proporções diferentes entre ler e escrever."
+      en: "Saying one of them is the modern one. They answer different ratios between reading and writing."
+
+  - id: conta-gigante
+    pergunta: { pt: "Uma conta com 5 milhões de seguidores publica. O que acontece?", en: "An account with 5 million followers posts. What happens?" }
+    boa_resposta:
+      - { pt: "Milhões de tarefas entram na fila de uma vez, e as publicações comuns esperam atrás delas.", en: "Millions of jobs enter the queue at once, and ordinary posts wait behind them." }
+      - { pt: "Alguns seguidores veem minutos depois de outros.", en: "Some followers see it minutes after others." }
+      - { pt: "Uma saída é misturar: entregar as contas comuns e buscar as gigantes na hora da leitura.", en: "One way out is mixing: deliver ordinary accounts, and fetch the giants at read time." }
+      - { pt: "Outra é não entregar a quem não abre o aplicativo há tempos.", en: "Another is not delivering to people who haven't opened the app in a while." }
+    comentada:
+      pt: |
+        O desenho não quebra na média, quebra no **extremo**. Quase todo mundo tem centenas de seguidores. Poucos têm milhões, e são eles que definem o pico.
+
+        A mistura funciona porque as contas gigantes são poucas. Ler a lista pronta e juntar as últimas de cinco famosos é barato. Entregar cinco famosos a milhões não é.
+
+        O Mastodon usa a segunda saída: só entrega a quem entrou nos últimos 7 dias. Quem volta depois disso tem a lista refeita, e a API responde 206 enquanto prepara. No código que lemos, não encontramos a mistura para contas gigantes.
+
+        Vale também separar as filas, para que a entrega em massa não atrase um e-mail de senha.
+      en: |
+        The design doesn't break on average, it breaks at the **extreme**. Almost everyone has hundreds of followers. A few have millions, and they define the peak.
+
+        Mixing works because giant accounts are few. Reading the ready list and merging the latest from five celebrities is cheap. Delivering five celebrities to millions isn't.
+
+        Mastodon uses the second way out: it only delivers to people who signed in during the last 7 days. Those who return later get their list rebuilt, and the API answers 206 while preparing it. In the code we read, we didn't find mixing for giant accounts.
+
+        It's also worth separating queues, so a mass delivery doesn't delay a password email.
+    prova:
+      comando: { pt: "Entregar um id e cortar a lista, em lotes de mil, sem fila e sem filtros:", en: "Deliver one id and trim the list, in batches of a thousand, with no queue and no filters:" }
+      saida: |
+        100 seguidores            0.002 s
+        10.000 seguidores         0.096 s
+        200.000 seguidores        2.340 s
+      legenda: { pt: "É o melhor caso. No sistema real, cada entrega é uma tarefa e confere os filtros da pessoa.", en: "\"Seguidores\" are followers. This is the best case. In the real system each delivery is a job and checks that person's filters." }
+    erro_comum:
+      pt: "Resolver com \"mais trabalhadores\". Eles esvaziam a fila mais rápido e passam o pico para o Redis e para o banco."
+      en: "Solving it with \"more workers\". They drain the queue faster and pass the peak on to Redis and the database."
+
+  - id: corte
+    pergunta: { pt: "A lista é cortada em 800 itens. Por que 800, e o que acontece com quem rola além disso?", en: "The list is trimmed at 800 items. Why 800, and what about someone who scrolls past that?" }
+    boa_resposta:
+      - { pt: "Sem corte, a memória cresce para sempre com itens que ninguém vai ver.", en: "Without trimming, memory grows forever with items nobody will see." }
+      - { pt: "O número é uma aposta de uso: a maioria para bem antes.", en: "The number is a bet about usage: most people stop well before it." }
+      - { pt: "Passado o limite, o sistema precisa buscar de outro jeito ou dizer que acabou. É decisão de produto.", en: "Past the limit, the system must fetch another way or say it's over. That's a product decision." }
+    comentada:
+      pt: |
+        Todo dado guardado para ser rápido precisa de uma **regra de saída**, decidida no mesmo dia em que ele nasce. Cache sem validade, log sem rotação e lista sem corte são o mesmo descuido.
+
+        O número exato importa menos que saber de onde ele viria. Meça até onde as pessoas rolam. Se 99% param em 200, 800 já é folga, e baixar para 400 devolve perto de metade da memória.
+
+        O código do projeto não explica por que 800, então não invente o motivo em uma entrevista. "Eu escolheria a partir da medição de rolagem" é uma resposta melhor.
+      en: |
+        All data stored for speed needs an **exit rule**, decided on the day it's born. A cache with no expiry, a log with no rotation and a list with no trim are the same oversight.
+
+        The exact number matters less than knowing where it would come from. Measure how far people scroll. If 99% stop at 200, 800 is already generous, and going down to 400 gives back close to half the memory.
+
+        The project's code doesn't explain why 800, so don't make up a reason in an interview. "I'd choose it from scroll measurements" is a better answer.
+    erro_comum:
+      pt: "Defender um número redondo como se fosse técnico. Diga que é um chute inicial e qual medida o corrigiria."
+      en: "Defending a round number as if it were technical. Say it's a first guess and which measurement would correct it."
+
+  - id: duas-vezes
+    pergunta: { pt: "A tarefa de entrega rodou duas vezes para o mesmo seguidor. A publicação aparece repetida?", en: "The delivery job ran twice for the same follower. Does the post appear twice?" }
+    boa_resposta:
+      - { pt: "Não, porque a lista é um conjunto ordenado: o mesmo id só existe uma vez.", en: "No, because the list is a sorted set: the same id exists only once." }
+      - { pt: "Em uma lista comum, apareceria duas vezes.", en: "In a plain list, it would appear twice." }
+      - { pt: "A estrutura de dados tornou a repetição inofensiva, sem nenhum `if`.", en: "The data structure made the repeat harmless, without a single `if`." }
+    comentada:
+      pt: |
+        Fila entrega pelo menos uma vez, então a pergunta certa é sempre "e se rodar de novo?". Aqui a resposta foi construída na **escolha da estrutura**.
+
+        O id também ajuda. Ele leva a hora nos bits mais altos, então serve ao mesmo tempo de identidade, de ordem e de cursor para pedir a próxima página. Uma coluna, três trabalhos.
+
+        Isso cobre a lista. Um aviso na tela ou uma notificação no celular é outro efeito, e precisa da própria proteção.
+      en: |
+        Queues deliver at least once, so the right question is always "what if it runs again?". Here the answer was built into the **choice of structure**.
+
+        The id helps too. It carries the time in its highest bits, so it serves as identity, ordering and cursor for the next page all at once. One column, three jobs.
+
+        That covers the list. An on-screen alert or a phone notification is another effect, and needs its own protection.
+    prova:
+      comando: { pt: "Inserir o mesmo id outra vez, nas duas estruturas do Redis:", en: "Insert the same id again, in both Redis structures:" }
+      saida: |
+        conjunto ordenado (ZADD)
+          antes: 800    depois: 800
+        lista comum (LPUSH)
+          antes: 1      depois: 2
+      legenda: { pt: "Mesma repetição, resultados diferentes.", en: "Sorted set versus plain list; \"antes\" is before, \"depois\" after. Same repeat, different results." }
+    erro_comum:
+      pt: "Conferir antes se o id já está lá e só então inserir. Dois trabalhadores juntos passam pela conferência."
+      en: "Checking first whether the id is there and only then inserting. Two workers at once both get past the check."
+
+  - id: perdeu-tudo
+    pergunta: { pt: "O Redis perdeu tudo. O que se perdeu de verdade?", en: "Redis lost everything. What was really lost?" }
+    boa_resposta:
+      - { pt: "As listas, que podem ser refeitas a partir do PostgreSQL.", en: "The lists, which can be rebuilt from PostgreSQL." }
+      - { pt: "Nenhuma publicação, porque a verdade mora no banco.", en: "No posts, because the truth lives in the database." }
+      - { pt: "As tarefas que esperavam na fila, se ela também mora no Redis. Isso não se refaz sozinho.", en: "The jobs waiting in the queue, if it also lives in Redis. Those don't rebuild themselves." }
+      - { pt: "O perigo seguinte é todo mundo voltar ao mesmo tempo e pedir a lista refeita.", en: "The next danger is everyone returning at once and asking for a rebuilt list." }
+    comentada:
+      pt: |
+        Desenhe uma linha entre **verdade** e **cópia**. Cópia pode sumir, desde que exista o caminho de volta e que alguém já tenha testado esse caminho.
+
+        Refazer uma lista levou 194 ms no nosso teste. Parece pouco. Para 100 mil pessoas, são mais de cinco horas de trabalho somado, em cima do banco que acabou de perder a proteção. Refaça quando a pessoa entrar, limite quantas por vez e mostre algo enquanto isso. É o papel daquele 206.
+
+        Fechando a entrevista, uma ordem que funciona: consulta simples com índice, depois a consulta melhor, depois listas prontas para quem é ativo, depois a mistura para as contas gigantes. **Diga qual medida faria você subir cada degrau.**
+      en: |
+        Draw a line between **truth** and **copy**. A copy may vanish, as long as there's a way back and someone has already tested that way.
+
+        Rebuilding one list took 194 ms in our test. It sounds small. For 100,000 people that's over five hours of combined work, on the database that just lost its shield. Rebuild when the person signs in, limit how many at a time and show something meanwhile. That's the role of that 206.
+
+        To close the interview, an order that works: a simple query with an index, then the better query, then ready-made lists for active people, then mixing for giant accounts. **Say which measurement would make you climb each step.**
+    prova:
+      comando: { pt: "Apagar tudo do Redis e refazer a lista de quem segue 300 contas ativas:", en: "Wipe Redis and rebuild the list of someone following 300 active accounts:" }
+      saida: |
+        800 itens refeitos em 194 ms
+      legenda: { pt: "Dá para refazer. Só não dá para refazer a de todos no mesmo segundo.", en: "800 items rebuilt in 194 ms. It can be rebuilt. Just not everyone's in the same second." }
+    erro_comum:
+      pt: "Responder \"tem backup\". Para uma cópia, saber refazer vale mais que guardar."
+      en: "Answering \"there's a backup\". For a copy, knowing how to rebuild matters more than storing it."
+codigo:
+  - { repo: mastodon/mastodon, caminho: app/services/fan_out_on_write_service.rb, commit: aa681189f3ef03f319cdb8674c3bdb623f6da4f1, linhas: "101-107" }
+  - { repo: mastodon/mastodon, caminho: app/lib/feed_manager.rb, commit: aa681189f3ef03f319cdb8674c3bdb623f6da4f1, linhas: "454-459" }
+  - { repo: mastodon/mastodon, caminho: app/models/concerns/user/activity.rb, commit: aa681189f3ef03f319cdb8674c3bdb623f6da4f1, linhas: "6-16" }
+  - { repo: mastodon/mastodon, caminho: lib/mastodon/snowflake.rb, commit: aa681189f3ef03f319cdb8674c3bdb623f6da4f1, linhas: "31-37" }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
