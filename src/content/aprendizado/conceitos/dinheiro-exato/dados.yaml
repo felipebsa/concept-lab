@@ -1,0 +1,29 @@
+id: dinheiro-exato
+trilha: sql
+nivel: 1
+apelidos: {"pt": ["numeric", "float", "arredondamento", "centavos"], "en": ["numeric", "float", "rounding", "cents"]}
+pergunta: {"pt": "Por que 0.1 + 0.2 não dá 0.3, e como guardar dinheiro?", "en": "Why is 0.1 + 0.2 not 0.3, and how do you store money?"}
+resposta: {"pt": "Os tipos float guardam uma aproximação em base 2, e as sobras aparecem na soma. Para dinheiro, use numeric, que é decimal exato, ou um inteiro de centavos. Defina também quando e como arredondar.", "en": "Float types store a base 2 approximation, and the leftovers show up in sums. For money use numeric, which is exact decimal, or an integer number of cents. Also decide when and how to round."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Entrevistas de back-end perguntam como representar valores monetários.", "en": "Back-end interviews ask how to represent money."}
+portas: ["banco"]
+relacionados: ["datas-e-fuso"]
+fontes:
+  - {"titulo": "PostgreSQL 19: Numeric Types", "url": "https://www.postgresql.org/docs/current/datatype-numeric.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Que tipo usar para preço?", "en": "Which type for a price?"}
+    alternativas:
+      - {"texto": {"pt": "numeric(10,2) ou centavos em inteiro", "en": "numeric(10,2) or integer cents"}, "explica": {"pt": "Os dois são exatos.", "en": "Both are exact."}, "correta": true}
+      - {"texto": {"pt": "double precision", "en": "double precision"}, "explica": {"pt": "É aproximado; a documentação recomenda numeric para dinheiro.", "en": "It is inexact; the documentation recommends numeric for money."}}
+      - {"texto": {"pt": "text", "en": "text"}, "explica": {"pt": "Não soma nem compara como número.", "en": "It cannot be summed or compared as a number."}}
+  - pergunta: {"pt": "Dividir 100 por 3 com 2 casas e somar as 3 partes dá?", "en": "Splitting 100 by 3 with 2 decimals and adding the 3 parts gives?"}
+    alternativas:
+      - {"texto": {"pt": "99,99", "en": "99.99"}, "explica": {"pt": "O centavo que sobra precisa de uma regra: quem fica com ele.", "en": "The leftover cent needs a rule: who gets it."}, "correta": true}
+      - {"texto": {"pt": "100,00", "en": "100.00"}, "explica": {"pt": "Cada parte já foi arredondada para baixo.", "en": "Each part was already rounded down."}}
+      - {"texto": {"pt": "100,01", "en": "100.01"}, "explica": {"pt": "33,33 vezes 3 é menos que 100.", "en": "33.33 times 3 is less than 100."}}
+  - pergunta: {"pt": "round(2.5) dá o mesmo em numeric e em double precision?", "en": "Is round(2.5) the same in numeric and double precision?"}
+    alternativas:
+      - {"texto": {"pt": "Não: 3 no numeric e, na maioria das máquinas, 2 no float", "en": "No: 3 in numeric and, on most machines, 2 in float"}, "explica": {"pt": "O float arredonda o meio para o par mais próximo.", "en": "Float rounds halves to the nearest even number."}, "correta": true}
+      - {"texto": {"pt": "Sim, sempre 3", "en": "Yes, always 3"}, "explica": {"pt": "Os dois tipos usam regras diferentes para o meio.", "en": "The two types use different rules for halves."}}
+      - {"texto": {"pt": "Sim, sempre 2", "en": "Yes, always 2"}, "explica": {"pt": "O numeric afasta do zero.", "en": "numeric rounds away from zero."}}
+revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}
