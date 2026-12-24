@@ -1,0 +1,30 @@
+id: explain
+trilha: sql
+nivel: 2
+apelidos: {"pt": ["EXPLAIN ANALYZE", "plano de execução"], "en": ["EXPLAIN ANALYZE", "query plan"]}
+pergunta: {"pt": "Como descobrir o que o banco fez com a sua consulta?", "en": "How do you find out what the database did with your query?"}
+resposta: {"pt": "EXPLAIN mostra o plano estimado: quais leituras, junções e ordenações o banco vai fazer. EXPLAIN ANALYZE executa de verdade e mostra o que aconteceu. Compare linhas estimadas com as reais antes de culpar a consulta.", "en": "EXPLAIN shows the estimated plan: which scans, joins and sorts the database will do. EXPLAIN ANALYZE actually runs it and shows what happened. Compare estimated rows with actual rows before blaming the query."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "É a primeira ferramenta de qualquer conversa sobre consulta lenta.", "en": "It is the first tool in any conversation about a slow query."}
+portas: ["banco"]
+prerequisitos: ["indice"]
+relacionados: ["indice-composto"]
+fontes:
+  - {"titulo": "PostgreSQL 19: Using EXPLAIN", "url": "https://www.postgresql.org/docs/current/using-explain.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Qual a diferença entre EXPLAIN e EXPLAIN ANALYZE?", "en": "What is the difference between EXPLAIN and EXPLAIN ANALYZE?"}
+    alternativas:
+      - {"texto": {"pt": "O ANALYZE executa a consulta e mostra números reais", "en": "ANALYZE runs the query and shows real numbers"}, "explica": {"pt": "Cuidado com update e delete: eles acontecem de verdade.", "en": "Careful with update and delete: they really happen."}, "correta": true}
+      - {"texto": {"pt": "O ANALYZE é uma versão resumida", "en": "ANALYZE is a short version"}, "explica": {"pt": "É o contrário: traz mais.", "en": "The opposite: it shows more."}}
+      - {"texto": {"pt": "Nenhuma", "en": "None"}, "explica": {"pt": "Um estima, o outro mede.", "en": "One estimates, the other measures."}}
+  - pergunta: {"pt": "Como testar EXPLAIN ANALYZE num delete sem perder dados?", "en": "How do you try EXPLAIN ANALYZE on a delete without losing data?"}
+    alternativas:
+      - {"texto": {"pt": "Dentro de uma transação, com rollback no fim", "en": "Inside a transaction, with rollback at the end"}, "explica": {"pt": "O comando roda e depois é desfeito.", "en": "The command runs and is then undone."}, "correta": true}
+      - {"texto": {"pt": "Não é possível", "en": "It is not possible"}, "explica": {"pt": "É, com transação.", "en": "It is, with a transaction."}}
+      - {"texto": {"pt": "Usando EXPLAIN sem ANALYZE, ele executa igual", "en": "Using EXPLAIN without ANALYZE, it runs the same"}, "explica": {"pt": "Sem ANALYZE nada é executado.", "en": "Without ANALYZE nothing runs."}}
+  - pergunta: {"pt": "Estimativa de 1 linha e real de 50 mil indicam o quê?", "en": "An estimate of 1 row and 50,000 actual indicate what?"}
+    alternativas:
+      - {"texto": {"pt": "Estatísticas erradas ou condição que o planejador não sabe estimar", "en": "Stale statistics or a condition the planner cannot estimate"}, "explica": {"pt": "Um plano ruim nasce de uma estimativa ruim. ANALYZE na tabela atualiza estatísticas.", "en": "A bad plan comes from a bad estimate. ANALYZE on the table refreshes statistics."}, "correta": true}
+      - {"texto": {"pt": "Que o banco está quebrado", "en": "That the database is broken"}, "explica": {"pt": "É um caso comum e investigável.", "en": "It is common and can be investigated."}}
+      - {"texto": {"pt": "Que falta memória", "en": "That memory is short"}, "explica": {"pt": "Memória não muda a estimativa de linhas.", "en": "Memory does not change the row estimate."}}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

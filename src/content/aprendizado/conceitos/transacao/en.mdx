@@ -1,59 +1,119 @@
-Some things only make sense together. Taking money from one account without adding it to the other is worse than doing nothing.
+Ana transfers R$ 600 to Bruno but has R$ 500. The debit is refused, as it should be. Bruno still ends up with R$ 600 more.
 
-## The problem and the fix
+## The problem
 
-`sqlite3` ships with Python. Here the transfer fails halfway:
+A teaching example, with one rule in the database: a balance cannot go negative.
 
-```python roda
-import sqlite3
-
-db = sqlite3.connect(":memory:")
-db.execute(
-    "create table account (name, total int)")
-db.execute(
-    "insert into account values "
-    "('a', 100), ('b', 0)")
-db.commit()
-
-def totals():
-    return db.execute(
-        "select name, total from account"
-    ).fetchall()
-
-try:
-    with db:
-        db.execute(
-            "update account set total = total-50"
-            " where name = 'a'")
-        raise RuntimeError("crashed midway")
-except RuntimeError as error:
-    print(error)
-print(totals())
+```sql roda
+create table accounts (
+  id int primary key,
+  owner text not null,
+  balance int not null check (balance >= 0)
+);
+insert into accounts values
+  (1,'Ana',500), (2,'Bruno',300);
 ```
 
-<Palpite pergunta="The first update ran. How much is left in 'a'?">
+First the credit to Bruno, then the debit from Ana, one statement at a time:
+
+```sql roda
+update accounts set balance = balance + 600 where id = 2;
+```
+
+```sql roda
+update accounts set balance = balance - 600 where id = 1;
+```
 
 ```text saida
-crashed midway
-[('a', 100), ('b', 0)]
+ERROR: new row for relation "accounts" violates check constraint "accounts_balance_check"
+DETAIL: Failing row contains (1, Ana, -100).
 ```
 
-100. `sqlite3` opened the transaction at the first `update`. On leaving `with db:`, it commits if the block finished and rolls back if an exception came out.
+<Palpite pergunta="The debit failed. What is Bruno's balance?">
+
+```sql roda
+select owner, balance from accounts order by id;
+```
+
+```text saida
+owner | balance
+------+--------
+Ana   | 500
+Bruno | 900
+(2 rows)
+```
+
+900. Money appeared from nowhere: the first statement was already committed.
 
 </Palpite>
 
-## How it works
+## All or nothing
 
-1. The transaction starts.
-2. Each statement changes data that is not final yet.
-3. **`commit`** makes it all final at once.
-4. **`rollback`** throws it all away.
+Unasked, PostgreSQL commits each statement when it ends. `begin` opens a block where changes only count at `commit`; `rollback` undoes them.
 
-The A in **ACID** is this: atomicity. The others are consistency, isolation (what one transaction sees of another) and durability (what was committed survives a crash).
+Let's put Bruno back and try again:
 
-## An analogy
+```sql roda
+update accounts set balance = 300 where id = 2;
+```
 
-A draft that only counts once you sign it. The comparison breaks because several people draft at once, and what one sees of another depends on the isolation level.
+```sql roda
+begin;
+update accounts set balance = balance + 600 where id = 2;
+```
+
+```sql roda
+update accounts set balance = balance - 600 where id = 1;
+```
+
+```text saida
+ERROR: new row for relation "accounts" violates check constraint "accounts_balance_check"
+DETAIL: Failing row contains (1, Ana, -100).
+```
+
+After an error the transaction is marked, and the database refuses the rest until it ends:
+
+```sql roda
+select 1;
+```
+
+```text saida
+ERROR: current transaction is aborted, commands ignored until end of transaction block
+```
+
+```sql roda
+commit;
+```
+
+```sql roda
+select owner, balance from accounts order by id;
+```
+
+```text saida
+owner | balance
+------+--------
+Ana   | 500
+Bruno | 300
+(2 rows)
+```
+
+Even with `commit`, nothing stayed: PostgreSQL turns the `commit` of a failed transaction into a `rollback`. The balances are as they were.
+
+That is where the letters of **ACID** start: atomicity (all or nothing), consistency (rules hold at the end), isolation (the halfway state does not leak, the subject of [isolation](/en/aprendizado/conceito/isolamento)) and durability (committed stays, even if the machine crashes).
+
+Think of a contract that only counts with both signatures. The analogy fails because a contract does not stop anyone from reading the draft; a transaction does.
+
+<Bancada lang="en" linguagem="sql" preparo={`create table accounts (
+  id int primary key,
+  owner text not null,
+  balance int not null check (balance >= 0)
+);
+insert into accounts values
+  (1,'Ana',500), (2,'Bruno',300);`} codigo={`begin;
+update accounts set balance = balance + 100 where id = 2;
+update accounts set balance = balance - 100 where id = 1;
+commit;
+select owner, balance from accounts order by id;`} />
 
 ## In real code
 
@@ -72,14 +132,12 @@ except IntegrityError:
 
 `flush` sends the statement to the database to get the `id`, without committing. If the columns fail, the account is not left half made.
 
-## When it does not help
+## What it does not undo
 
-A transaction does not undo what left the database: email, charge, file. Send after the `commit`, and decide what to do if sending fails. Long transactions hold locks and connections. The most common mistake is committing after every line and losing the guarantee.
+A sent email, a charge on an outside service, a written file: `rollback` reaches nothing outside the database. Do those after `commit`. And do not leave a transaction open while waiting for a person or an API: it holds locks and gets in others' way.
 
 ## How it gets asked
 
-**Common question:** "What does ACID mean?"
+**Common question:** "What is ACID? Give an example." A good answer uses the transfer, explains atomicity and isolation by what would go wrong without them, and does more than recite four words.
 
-A good answer explains each letter with an example from one case, such as the transfer, and does not just recite the words.
-
-<ExpliqueVoce conceito="transacao" lang="en" pergunta="Where would you put the commit in a sign-up that saves the user, creates preferences and sends a welcome email?" />
+<ExpliqueVoce conceito="transacao" lang="en" pergunta="Explain why Bruno ended up with R$ 900 and how a transaction prevents it." />

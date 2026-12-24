@@ -1,0 +1,31 @@
+id: datas-e-fuso
+trilha: sql
+nivel: 2
+apelidos: {"pt": ["timestamptz", "BETWEEN", "fuso horário"], "en": ["timestamptz", "BETWEEN", "time zone"]}
+pergunta: {"pt": "Por que o relatório de junho perde o último dia ou pega o dia errado?", "en": "Why does the June report lose the last day or pick the wrong one?"}
+resposta: {"pt": "Um timestamp marca um instante, e o dia depende do fuso. Guarde com timestamptz e filtre por intervalo meio aberto: maior ou igual ao início e menor que o início seguinte, dizendo o fuso. BETWEEN até dia 30 para à meia-noite do dia 30.", "en": "A timestamp marks an instant, and which day it is depends on the time zone. Store it as timestamptz and filter a half open range: from the start, up to before the next start, naming the zone. BETWEEN up to the 30th stops at its midnight."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Relatório por mês com fuso é um defeito comum, difícil de ver.", "en": "Monthly reports across time zones are a common, hard to spot defect."}
+portas: ["banco"]
+relacionados: ["dinheiro-exato"]
+codigo:
+  - {"repo": "sql-study", "caminho": "06-exercicios-mistos-2.sql", "commit": "39b4fc5414b27645085928b7f327ed4c548373e9", "linhas": "82-84"}
+fontes:
+  - {"titulo": "PostgreSQL 19: Date/Time Types", "url": "https://www.postgresql.org/docs/current/datatype-datetime.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "finished_at between '2026-06-01' and '2026-06-30' inclui um serviço de 30/06 às 10h?", "en": "Does finished_at between '2026-06-01' and '2026-06-30' include a service on June 30 at 10am?"}
+    alternativas:
+      - {"texto": {"pt": "Não: o limite é 30/06 à meia-noite", "en": "No: the upper bound is June 30 at midnight"}, "explica": {"pt": "Uma data sem hora vira 00:00. Use menor que 1º de julho.", "en": "A date with no time becomes 00:00. Use less than July 1st."}, "correta": true}
+      - {"texto": {"pt": "Sim, BETWEEN inclui o dia inteiro", "en": "Yes, BETWEEN covers the whole day"}, "explica": {"pt": "Inclui o instante do limite, e não o dia.", "en": "It includes the boundary instant, not the day."}}
+      - {"texto": {"pt": "Só se houver índice", "en": "Only with an index"}, "explica": {"pt": "Índice não muda o resultado.", "en": "An index does not change results."}}
+  - pergunta: {"pt": "O timestamptz guarda o fuso original?", "en": "Does timestamptz keep the original zone?"}
+    alternativas:
+      - {"texto": {"pt": "Não, guarda o instante em UTC", "en": "No, it stores the instant in UTC"}, "explica": {"pt": "Se o fuso do cliente importa, guarde-o em outra coluna.", "en": "If the customer's zone matters, store it in another column."}, "correta": true}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "A documentação diz que o fuso informado não é retido.", "en": "The documentation says the given zone is not retained."}}
+      - {"texto": {"pt": "Só para fusos brasileiros", "en": "Only for Brazilian zones"}, "explica": {"pt": "Não há exceção.", "en": "There is no exception."}}
+  - pergunta: {"pt": "Um serviço de 30/06 às 22h30 em São Paulo cai em que dia em UTC?", "en": "A service on June 30 at 22:30 in São Paulo falls on which day in UTC?"}
+    alternativas:
+      - {"texto": {"pt": "1º de julho", "en": "July 1st"}, "explica": {"pt": "São três horas a mais.", "en": "Three hours are added."}, "correta": true}
+      - {"texto": {"pt": "30 de junho", "en": "June 30"}, "explica": {"pt": "Em UTC já passou da meia-noite.", "en": "In UTC it is past midnight."}}
+      - {"texto": {"pt": "29 de junho", "en": "June 29"}, "explica": {"pt": "O fuso de São Paulo está atrás do UTC, não à frente.", "en": "São Paulo is behind UTC, not ahead."}}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

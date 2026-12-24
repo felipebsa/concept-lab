@@ -1,0 +1,61 @@
+Your transaction reads Ana's balance, does some math and reads again. The two numbers differ, and nobody made a mistake.
+
+## The problem
+
+Ana's account has R$ 500. There are two open connections, **A** and **B**. We recorded this sequence on a real PostgreSQL 16, because the workbench on this page has a single connection.
+
+<Palpite pergunta="B changes the balance to 100 and commits. A, which already read 500, reads again. What does it see?">
+
+```text
+A> begin;
+A> select balance from accounts where id = 1;
+     500
+B> update accounts set balance = 100 where id = 1;
+A> select balance from accounts where id = 1;
+     100
+```
+
+100. At the default level, the second read already sees what B committed.
+
+</Palpite>
+
+## The levels
+
+PostgreSQL uses **Read Committed** by default: each statement sees what was committed **before it began**. It never sees uncommitted changes, but two reads may differ.
+
+In **Repeatable Read**, the transaction works on a snapshot taken at its first statement:
+
+```text
+A> begin isolation level repeatable read;
+A> select balance from accounts where id = 1;
+     500
+B> update accounts set balance = 100 where id = 1;
+A> select balance from accounts where id = 1;
+     500
+A> update accounts set balance = balance - 50
+   where id = 1;
+ERROR:  could not serialize access due to
+        concurrent update
+```
+
+The read stayed stable. In exchange, when you try to write a row another transaction changed, the database aborts yours. The rule of the game is to **retry the whole transaction**, reading again.
+
+| Level | What the transaction sees | Cost |
+| --- | --- | --- |
+| Read Committed (default) | what is committed, per statement | reads may change |
+| Repeatable Read | a stable snapshot | may abort; retry |
+| Serializable | as if transactions ran one at a time | more aborts; retry |
+
+Two PostgreSQL details: `read uncommitted` exists by name but behaves as `read committed`; and Repeatable Read does not allow phantom reads, though the SQL standard does. Serializable does not mean running one at a time: they run together, and the database aborts the one that would break the illusion.
+
+Picture a shared spreadsheet: by default you see others' saved edits on every glance; in Repeatable Read, you printed it when you started and work on paper. The analogy fails when you try to write: paper does not warn you it is stale, the database does.
+
+## When to raise the level
+
+Most screens do fine at the default. Raise it when a decision depends on **several consistent reads**, such as a balance and statement report. The common mistake is raising the level and not handling the serialization error: what was a race becomes a failure for the user. And to "read then write" the same row, a [lock](/en/aprendizado/conceito/lock) is usually simpler.
+
+## How it gets asked
+
+**Common question:** "What are the isolation levels and what is PostgreSQL's default?" A good answer gives the default, an example of each anomaly that matters and says the higher levels require retrying the transaction.
+
+<ExpliqueVoce conceito="isolamento" lang="en" pergunta="Explain the difference between Read Committed and Repeatable Read using the two connections." />
