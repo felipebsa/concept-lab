@@ -1,0 +1,84 @@
+## The problem without it
+
+The case is password recovery: someone asks for a link, and the screen says the same thing whether or not the account exists. In this version, with no injection at all, the rule talks straight to Resend, the email service (a teaching example):
+
+```python
+# password.py
+import resend
+
+def request_new_password(email):
+    if email in ACCOUNTS:
+        resend.send({
+            "from": "App <hi@example.com>",
+            "to": [email],
+            "subject": "Create a new password",
+            "text": LINK,
+        })
+    return REPLY
+```
+
+Six months later the company switches email providers. Nobody changed their mind about passwords: the same people get the link and the screen says the same thing. Even so, the file you have to open is the password one.
+
+The change started on one side and broke the other. The arrow shows how it got through.
+
+## How to find the arrow
+
+Draw it like this: if A only works by knowing B, the arrow leaves A and lands on B. Read it as "A needs B".
+
+The `import` is the easiest clue, but there are three more. A needs B when it:
+
+1. **imports** B: `import resend`;
+2. **creates** B: `Resend(key=...)`;
+3. **builds B's format**: the dictionary with `from`, `to` and `subject`;
+4. **handles B's errors**: `except resend.SendError`.
+
+The last two are easy to miss. You can delete the `import`, receive the client ready-made and still be writing `"to": [email]`. The arrow is still there, because a change in Resend's format still breaks passwords.
+
+Change travels **against** the arrow. If password points to Resend, whatever changes in Resend can reach password. It does not work the other way round: Resend has no idea your password code exists.
+
+## The arrow is not the path of the data
+
+This is where many people get lost. The rule does two things: it reads the account from the database and sends the link through Resend.
+
+| | Where the data goes | Where the dependency points |
+| --- | --- | --- |
+| Reading the account | from the database **to** the rule | from the rule **to** the database |
+| Sending the link | from the rule **to** Resend | from the rule **to** Resend |
+
+In the first row the two arrows are opposite. The data arrives at the rule, yet the rule is the one that knows the table and the column names. To find out what breaks, look at the right-hand column.
+
+## Who should point to whom
+
+Not every part of a program matters equally. **High level** is the rule that gives the program a reason to exist: who may get the link, what the screen says. **Low level** is the mechanism that makes it happen: HTTP, email, database.
+
+"High" does not mean harder or closer to the screen. A useful question is: if I replaced every tool, would this still be true? The identical reply would. The `"subject"` field would not.
+
+What you want is for the important part to survive when the detail changes. In the code above the arrow runs the bad way: the rule points to the detail.
+
+<Setas lang="en" arranjos="antes" />
+
+## In real code
+
+In Nidaris, the file that knows Resend is `app/core/mail.py`. These are all of its imports:
+
+```text
+import logging
+import os
+import httpx
+```
+
+It imports no route, no model and no database. The password recovery route imports `send_reset_link`, and nothing comes back: `mail.py` does not know a route exists. The arrow has a single direction, so you can work on the routes without opening the email file.
+
+Resend's address, the headers and the email fields all live inside `mail.py`. The route only hands over an email and a token. Switching providers touches one file of the system, plus the test, which imitates the HTTP call.
+
+## When not to worry
+
+Every program has arrows, and pointing at something stable does no harm. Depending on `datetime` or `list` is safe, because they hardly ever change in a way that breaks you. Spend your attention on arrows that leave the rule and land on something that changes when somebody else decides.
+
+The most common mistake is the **cycle**: A imports B and B imports A. Neither can change alone, and in Python it can even stop the program from starting.
+
+## How it gets asked
+
+At work it shows up as "if I touch this, what breaks?". Someone who can read the arrows answers by looking at who points to the file, before the deploy instead of after it.
+
+<ExpliqueVoce conceito="fluxo-de-dependencia" lang="en" pergunta="Pick two files from a project of yours. Which one knows the other, and what change in one would break the other? Look for all four clues, not just the import." />
