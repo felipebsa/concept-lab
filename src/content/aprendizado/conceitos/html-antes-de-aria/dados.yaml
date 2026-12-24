@@ -1,0 +1,32 @@
+id: html-antes-de-aria
+trilha: design
+nivel: 2
+apelidos: {"pt": ["HTML semântico", "ARIA"], "en": ["semantic HTML", "ARIA"]}
+pergunta: {"pt": "Quando usar ARIA?", "en": "When should you use ARIA?"}
+resposta: {"pt": "Só quando o HTML não tem o elemento certo. Botão, link, campo com rótulo e títulos já trazem nome, papel e comportamento. ARIA muda o que o leitor de tela anuncia, mas não cria comportamento.", "en": "Only when HTML lacks the right element. Button, link, labelled field and headings already bring name, role and behaviour. ARIA changes what a screen reader announces but creates no behaviour."}
+cobrado: ["dia-a-dia"]
+cobrado_porque: {"pt": "Muito código acessível na intenção quebra a tela por usar ARIA errado.", "en": "Much well-meant code breaks the screen by misusing ARIA."}
+portas: []
+prerequisitos: ["navegar-pelo-teclado"]
+relacionados: ["medir-contraste"]
+codigo: []
+fontes:
+  - {"titulo": "W3C ARIA APG: Read Me First", "url": "https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/", "acessado": "2026-12-24"}
+  - {"titulo": "W3C: Understanding Keyboard", "url": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "O que role=button acrescenta a um div?", "en": "What does role=button add to a div?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "O anúncio de que é um botão", "en": "The announcement that it is a button"}, "explica": {"pt": "O comportamento continua por sua conta.", "en": "Behaviour is still on you."}}
+      - {"texto": {"pt": "Foco e Enter", "en": "Focus and Enter"}, "explica": {"pt": "Não traz nenhum dos dois.", "en": "It brings neither."}}
+      - {"texto": {"pt": "Estilo", "en": "Styling"}, "explica": {"pt": "ARIA não muda a aparência.", "en": "ARIA does not change looks."}}
+  - pergunta: {"pt": "Qual a melhor forma de nomear um campo?", "en": "Best way to name a field?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Um label ligado a ele", "en": "A label tied to it"}, "explica": {"pt": "Clicar no texto também foca o campo.", "en": "Clicking the text focuses it too."}}
+      - {"texto": {"pt": "Só placeholder", "en": "Only a placeholder"}, "explica": {"pt": "Some ao digitar.", "en": "It vanishes while typing."}}
+      - {"texto": {"pt": "Um título perto", "en": "A nearby heading"}, "explica": {"pt": "Não fica ligado ao campo.", "en": "It is not tied to the field."}}
+  - pergunta: {"pt": "Vale dizer que ARIA errado é pior que nenhum?", "en": "Is bad ARIA worse than none?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Sim, ele informa algo falso", "en": "Yes, it states something false"}, "explica": {"pt": "É o aviso do próprio guia do W3C.", "en": "It is the W3C guide's own warning."}}
+      - {"texto": {"pt": "Não, sempre ajuda", "en": "No, it always helps"}, "explica": {"pt": "Pode enganar quem depende dele.", "en": "It can mislead those relying on it."}}
+      - {"texto": {"pt": "Só em formulários", "en": "Only in forms"}, "explica": {"pt": "Vale em toda a página.", "en": "It applies everywhere."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

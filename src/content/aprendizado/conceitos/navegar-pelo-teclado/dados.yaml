@@ -1,0 +1,32 @@
+id: navegar-pelo-teclado
+trilha: design
+nivel: 1
+apelidos: {"pt": ["teclado", "foco visível"], "en": ["keyboard", "focus visible"]}
+pergunta: {"pt": "Dá para usar sua tela sem mouse?", "en": "Can your screen be used without a mouse?"}
+resposta: {"pt": "Tudo que se faz com o mouse precisa dar para fazer com o teclado, e o foco precisa estar visível. Usando botões, links e campos do próprio HTML, a maior parte vem pronta.", "en": "Everything done with a mouse must be doable with a keyboard, and focus must be visible. Using native HTML buttons, links and fields, most of it comes for free."}
+cobrado: ["dia-a-dia"]
+cobrado_porque: {"pt": "É o teste de acessibilidade mais rápido: solte o mouse e tente.", "en": "It is the quickest accessibility test: let go of the mouse and try."}
+portas: []
+prerequisitos: []
+relacionados: ["html-antes-de-aria", "medir-contraste"]
+codigo: []
+fontes:
+  - {"titulo": "W3C: Understanding Keyboard", "url": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html", "acessado": "2026-12-24"}
+  - {"titulo": "W3C: Understanding Focus Visible", "url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Um div com onclick recebe foco pelo Tab?", "en": "Does a div with onclick receive focus on Tab?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não", "en": "No"}, "explica": {"pt": "Testamos: o Tab passa direto.", "en": "We tested: Tab skips it."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "Só elementos focáveis entram.", "en": "Only focusable elements do."}}
+      - {"texto": {"pt": "Só no celular", "en": "Only on mobile"}, "explica": {"pt": "O elemento é o mesmo.", "en": "Same element."}}
+  - pergunta: {"pt": "Posso tirar o contorno de foco?", "en": "Can I remove the focus outline?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Só se puser outro indicador visível", "en": "Only if you add another visible indicator"}, "explica": {"pt": "Sem ele, a pessoa se perde.", "en": "Without it, people get lost."}}
+      - {"texto": {"pt": "Sim, é feio", "en": "Yes, it is ugly"}, "explica": {"pt": "Quem usa teclado depende dele.", "en": "Keyboard users depend on it."}}
+      - {"texto": {"pt": "Nunca mudar nada", "en": "Never change anything"}, "explica": {"pt": "Pode ser redesenhado.", "en": "It may be restyled."}}
+  - pergunta: {"pt": "Qual o primeiro teste a fazer?", "en": "What is the first test to run?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Percorrer a tela só com Tab, Enter, Espaço e Esc", "en": "Go through the screen with Tab, Enter, Space and Esc"}, "explica": {"pt": "Mostra o que fica inalcançável.", "en": "It shows what is unreachable."}}
+      - {"texto": {"pt": "Aumentar o zoom do mouse", "en": "Zoom the mouse"}, "explica": {"pt": "Não testa teclado.", "en": "It does not test the keyboard."}}
+      - {"texto": {"pt": "Ler o CSS", "en": "Read the CSS"}, "explica": {"pt": "Não mostra o comportamento.", "en": "It does not show behaviour."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

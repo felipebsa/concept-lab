@@ -56,6 +56,32 @@ Camadas também não protegem o banco sozinhas. Se duas requisições passam pel
 
 **Erro comum:** dar o nome de "service" a tudo que não coube em outro lugar. A pasta cresce e ninguém sabe o que procurar nela.
 
+## O que dá errado e o conserto
+
+O erro comum é a regra devolver resposta de tela. Quando ela devolve só o motivo, cada entrada traduz do seu jeito:
+
+```python roda
+def conferir(ocupado):
+    return "ocupado" if ocupado else None
+
+def rota(ocupado):
+    return 409 if conferir(ocupado) else 201
+
+def importar(ocupado):
+    erro = conferir(ocupado)
+    return "linha pulada" if erro else "ok"
+
+print(rota(True))
+print(importar(True))
+```
+
+```text saida
+409
+linha pulada
+```
+
+A mesma regra serve à rota e à planilha. Se ela devolvesse 409, a importação teria de entender HTTP.
+
 ## Como cobram isso
 
 **Pergunta comum:** "O que vai no serviço e o que vai na rota?"

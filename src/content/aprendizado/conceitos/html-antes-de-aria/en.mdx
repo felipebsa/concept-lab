@@ -1,0 +1,73 @@
+The W3C guide says: no ARIA is better than bad ARIA.
+
+## The problem
+
+To fix a clickable `div`, someone adds attributes one by one and still forgets the keyboard.
+
+## How it works
+
+The right HTML solves it at once:
+
+```html
+<label for="email">Email</label>
+<input id="email" type="email">
+<button type="submit">Sign in</button>
+```
+
+One way to see what is lost by swapping the element:
+
+```python roda
+ready = {
+    "button": {"role", "focus", "keys"},
+    "div role": {"role"},
+}
+needed = {"role", "focus", "keys"}
+
+for name, has in ready.items():
+    print(name, sorted(needed - has))
+```
+
+<Palpite pergunta="What does the div with a role lack?">
+
+```text saida
+button []
+div role ['focus', 'keys']
+```
+
+Focus and keyboard. You would have to write and test both.
+
+</Palpite>
+
+## An analogy
+
+A label on a box: writing "tools" puts no tools inside. The comparison breaks because some attributes, such as `aria-expanded`, are the only way to tell a state.
+
+## When not to use it
+
+Do not add a role the element already has, such as `role="button"` on a `button`. The most common mistake is `aria-hidden` on a block containing something focusable.
+
+## Going deeper
+
+Cases where ARIA is the right tool:
+
+- A button with only an icon needs a name: `aria-label="Close"`.
+- A button opening a panel reports state with `aria-expanded`, which the script must update.
+- A message appearing without reload, such as "saved", is only announced if it sits in a region with `aria-live` or `role="status"` already on the page.
+
+Headings in order (`h1`, `h2`, `h3`) and regions such as `nav` and `main` let people jump to what matters. Many screen reader users navigate that way.
+
+Test with a real screen reader. On Windows, NVDA is free. Ten minutes hearing your own page teach more than a list of attributes.
+
+An informative image needs `alt` saying it. A decorative one takes `alt=""`.
+
+**How to review a ready-made component.** Before installing a menu or tab library, go through its example with only the keyboard and a screen reader on. Many declare roles such as `menu` for an ordinary list of links, which promises arrow keys and shortcuts that are not there. For site navigation, a list of links inside `nav` is enough.
+
+When you truly need a complex component, such as a box with suggestions, follow the W3C guide's whole pattern, keyboard included, or use a piece that already does. Half a pattern misleads more than it helps.
+
+## How it gets asked
+
+**Common question:** "What is ARIA for?"
+
+To give name, role and state when HTML does not. Say you prefer the native element and give one case where ARIA is needed.
+
+<ExpliqueVoce conceito="html-antes-de-aria" lang="en" pergunta="Find a clickable div and say which element it should be." />
