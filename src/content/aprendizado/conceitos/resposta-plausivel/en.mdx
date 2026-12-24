@@ -1,0 +1,62 @@
+You need to drop the `.txt` from a file name. Imagine the AI replies: "use `rstrip('.txt')`". That sentence is made up for the example, but the mistake is real and old.
+
+```python roda
+def without_extension(name):
+    return name.rstrip(".txt")
+
+print(without_extension("planning.txt"))
+```
+
+```text saida
+planning
+```
+
+It passed. You could stop here.
+
+## The case that breaks it
+
+<Palpite pergunta="What comes out for 'report.txt'?">
+
+```python roda
+print(without_extension("report.txt"))
+```
+
+```text saida
+repor
+```
+
+`rstrip` takes a **set of characters**, not a suffix. It keeps removing from the end whatever is in the set `.`, `t`, `x`, until it finds another letter. The `t` of "report" is in there too.
+
+</Palpite>
+
+The confusion is so common that the language gained a method for it. [PEP 616](https://peps.python.org/pep-0616/), in Python 3.9, added `removeprefix` and `removesuffix` precisely because people expected `lstrip` and `rstrip` to remove the whole piece.
+
+```python roda
+print("report.txt".removesuffix(".txt"))
+```
+
+```text saida
+report
+```
+
+## Why it looks right
+
+The wrong answer is short, uses a method that exists, with a name that makes sense, and passes the first test. A model's text does not come with a doubt warning that depends on being right. Looking for the error is your job.
+
+## How to test
+
+Before running, ask: **which input would make this claim false?** For a method that "removes the end", try a name ending in the same letters. For arithmetic, zero and negative. For a list, empty and repeated.
+
+## An analogy
+
+It is like checking your change. Counting the notes that are right is not enough: you look for the missing one.
+
+The comparison breaks at one point: with change you know the expected total. In code you often have to decide first what the right result is.
+
+## When not to use it
+
+Do not test ten edge cases for a line that only formats a log message. The more expensive the error, the more cases are worth it.
+
+The most common mistake is testing with the example the AI itself gave.
+
+<ExpliqueVoce conceito="resposta-plausivel" lang="en" pergunta="Invent an input that would break a claim you heard from an AI this week and explain why." />

@@ -1,4 +1,6 @@
 /** Desenho parado de cada algoritmo na lista (viewBox 300 x 150). Classes: vivo, forte, fraco, piso. */
+import { correr, fios, ordenacoes, tons } from "./ordenacoes.ts";
+
 const r = (x: number, y: number, w: number, h: number, c: string) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${c}"/>`;
 
 /** Árvore de sete nós. `fortes` e `marcados` são posições em largura. */
@@ -92,5 +94,12 @@ export const capas: Record<string, () => string> = {
       .join("");
     p.forEach(([x, y], i) => (s += `<circle cx="${x}" cy="${y}" r="17" class="${i === 0 || i === 2 ? "forte" : "vivo"}"/>`));
     return s;
+  // O tear do merge: cada fio é um número, do começo embaralhado ao fim em ordem.
+  ordenacoes: () => {
+    const { nums } = ordenacoes.cenarios[0]!.entrada;
+    const { merge } = correr(nums, "merge");
+    const tom = tons(nums);
+    const linhas = fios(merge).map((d, i) => `<path class="fio" d="${d}" style="--tom:${tom[i]}" vector-effect="non-scaling-stroke"/>`).join("");
+    return `<g transform="translate(4 3) scale(${292 / merge.pares.length} 18)">${linhas}</g>`;
   },
 };

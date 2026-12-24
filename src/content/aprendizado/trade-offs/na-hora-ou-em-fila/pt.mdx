@@ -1,0 +1,67 @@
+## A pergunta não é "é lento?"
+
+Muita gente procura uma fila quando algo demora. A demora é só metade do assunto. A outra metade decide mais: **o que acontece se essa tarefa sumir?**
+
+Pense em um balcão. O atendente pode resolver o seu pedido na sua frente. Pode dizer "pode ir, eu faço já" e guardar na cabeça. Ou pode anotar em um papel e pendurar no varal da cozinha. As três respondem coisas diferentes para a mesma dúvida: e se o atendente passar mal agora?
+
+## Derrubamos o processo para ver
+
+Montamos uma rota que envia um e-mail falso, que leva 2 segundos, de três jeitos. Depois repetimos matando o servidor com `kill -9` durante o envio e subindo de novo. Rodado com FastAPI e PostgreSQL 16, em 24 de dezembro de 2026.
+
+| Jeito | A resposta levou | Tudo normal | Servidor morto no meio |
+| --- | --- | --- | --- |
+| Na hora | 2.033 ms | 1 enviado | 0 enviados, e a pessoa vê o erro |
+| Depois da resposta | 33 ms | 1 enviado | **0 enviados, e a pessoa viu "ok"** |
+| Fila em uma tabela | 41 ms | 1 enviado | 1 enviado, quando voltou |
+
+Compare as duas primeiras linhas na última coluna. As duas perderam o e-mail. A diferença é quem sabe disso. Na hora, a pessoa recebeu um erro e pode tentar de novo. Depois da resposta, ela leu "ok" e foi embora.
+
+Há um meio-termo que vale conhecer. No encerramento educado, o sinal `SIGTERM`, o Uvicorn esperou o e-mail sair antes de fechar. Com `--timeout-graceful-shutdown 1`, ele desistiu depois de 1 segundo, e o e-mail se perdeu. Ou seja, uma tarefa curta costuma sobreviver a uma atualização normal. Uma tarefa longa depende da paciência de quem encerra o processo.
+
+Isso não faz do `BackgroundTasks` uma escolha ruim. Faz dele uma escolha para tarefas que alguém vai notar que faltaram.
+
+## A fila cabe no banco que você já tem
+
+Uma fila precisa de três coisas: guardar a tarefa, entregar cada uma a um só trabalhador e marcar o que terminou. Uma tabela faz isso:
+
+```sql
+SELECT id, tipo FROM job
+WHERE feito IS NULL
+ORDER BY id LIMIT 1
+FOR UPDATE SKIP LOCKED;
+```
+
+`FOR UPDATE` tranca a linha escolhida. `SKIP LOCKED` manda os outros trabalhadores pularem as trancadas e pegarem a próxima, sem esperar.
+
+Há um ganho escondido aqui. Como a tarefa é uma linha, ela pode ser gravada **na mesma transação** do pedido. Ou existem os dois, ou nenhum. Com um serviço de fila separado, sobra um instante em que o pedido foi salvo e a mensagem ainda não.
+
+## O preço: a tarefa pode rodar duas vezes
+
+Fizemos o trabalhador morrer depois de enviar o e-mail e antes de marcar como feito. Quando ele voltou, a linha ainda estava lá, e ele enviou outra vez: **2 enviados**.
+
+Não é defeito da nossa fila. Enviar e marcar são duas ações em dois sistemas, e sempre dá para cair entre elas. Você escolhe a ordem:
+
+- **Marcar antes de fazer.** Se cair no meio, a tarefa se perde.
+- **Fazer antes de marcar.** Se cair no meio, a tarefa se repete.
+
+Quase sempre repetir é melhor, desde que a segunda vez não machuque. Um segundo aviso de vencimento irrita. Uma segunda cobrança no cartão é grave, e por isso serviços de pagamento aceitam uma chave que identifica a tentativa.
+
+## Quando a fila é o problema
+
+- **Ela esconde parada.** Se o trabalhador morre, o site segue respondendo "recebido". O número a vigiar é a idade da tarefa mais antiga ainda não feita.
+- **Ela enche.** O Slack contou que, quando a memória do Redis acabou, não dava nem para colocar tarefas nem para retirar, porque retirar também precisava de memória. A saída foi pôr o Kafka na frente, para segurar o excesso. Eles processavam 1,4 bilhão de tarefas por dia.
+- **Ela vira desculpa.** Uma consulta lenta por falta de índice continua lenta na fila. Só ficou mais difícil de ver.
+
+## Dois casos no mesmo projeto
+
+No Nidaris, o e-mail de senha sai depois da resposta:
+
+```python
+if landlord:
+    tasks.add_task(send_reset_link, landlord.email, create_reset_token(landlord))
+return {"status": "ok"}
+```
+
+A função que envia registra a falha no log e não tenta de novo. **Nossa leitura:** está certo para este caso. Quem pediu a senha está esperando e vai clicar outra vez.
+
+Criar contrato, no mesmo sistema, acontece na hora, porque "este imóvel já está ocupado" é uma resposta que a pessoa precisa ouvir. O sistema não precisa ter um jeito só. Cada tarefa responde às duas perguntas por conta própria.

@@ -1,0 +1,118 @@
+id: guardar-ou-calcular
+ordem: 60
+tema: dados
+nivel: 2
+pergunta: { pt: "Guardar o resultado ou calcular toda vez?", en: "Store the result or compute it every time?" }
+resposta:
+  pt: "Guarde o que aconteceu e calcule o que se conclui disso. Só guarde uma conclusão quando medir que a conta ficou cara, e aí tenha um jeito de conferir e refazer o valor."
+  en: "Store what happened and compute what follows from it. Only store a conclusion once you've measured that the calculation got expensive, and then have a way to check and rebuild the value."
+opcoes:
+  - id: calcular
+    nome: { pt: "Calcular na leitura", en: "Compute on read" }
+    resumo: { pt: "O banco guarda só os fatos. O total sai de um `SUM` ou de uma função.", en: "The database stores only facts. The total comes from a `SUM` or a function." }
+    ganha:
+      - { pt: "O número não tem como discordar dos dados: ele é feito deles.", en: "The number can't disagree with the data: it's made from it." }
+      - { pt: "Mudou a regra? Muda uma função, e o passado inteiro já aparece certo.", en: "The rule changed? Change one function, and the whole past shows up right." }
+    paga:
+      - { pt: "O custo cresce com a quantidade de linhas lidas.", en: "The cost grows with the number of rows read." }
+      - { pt: "Ordenar ou filtrar pelo resultado obriga a calcular para todo mundo.", en: "Sorting or filtering by the result means computing it for everyone." }
+    escolha: { pt: "a conta lê poucas linhas de um dono só, ou a regra ainda muda.", en: "the calculation reads a few rows for one owner, or the rule is still changing." }
+  - id: guardar
+    nome: { pt: "Guardar e atualizar junto", en: "Store and update together" }
+    resumo: { pt: "Uma coluna `total`, mudada na mesma transação que grava o fato.", en: "A `total` column, changed in the same transaction that writes the fact." }
+    ganha:
+      - { pt: "Leitura rápida e estável, com dez linhas ou dez milhões.", en: "Fast, steady reads, with ten rows or ten million." }
+      - { pt: "Dá para ordenar e filtrar pelo valor usando índice.", en: "You can sort and filter by the value using an index." }
+    paga:
+      - { pt: "Todo caminho que grava precisa lembrar do total. Um que esquece deixa o número errado, sem erro.", en: "Every path that writes must remember the total. One that forgets leaves the number wrong, with no error." }
+      - { pt: "Quem grava no mesmo total entra em fila.", en: "Writers to the same total have to queue." }
+    escolha: { pt: "você mediu a leitura e ela dói, e há poucos lugares que gravam.", en: "you measured the read and it hurts, and only a few places write." }
+  - id: periodico
+    nome: { pt: "Recalcular de tempos em tempos", en: "Recompute on a schedule" }
+    resumo: { pt: "Uma view materializada ou tabela de resumo, refeita a cada hora ou noite.", en: "A materialized view or summary table, rebuilt every hour or night." }
+    ganha:
+      - { pt: "Leitura rápida sem mexer em quem grava.", en: "Fast reads without touching the write paths." }
+      - { pt: "Um erro não se acumula: a próxima execução refaz tudo do zero.", en: "Mistakes don't pile up: the next run rebuilds everything from scratch." }
+    paga:
+      - { pt: "O número tem idade. Quem acabou de gravar não vê a própria mudança.", en: "The number has an age. Whoever just wrote doesn't see their own change." }
+      - { pt: "É mais uma tarefa agendada que pode parar sem ninguém notar.", en: "It's one more scheduled job that can stop without anyone noticing." }
+    escolha: { pt: "é relatório ou ranking, e um atraso de minutos ou horas não muda a decisão de ninguém.", en: "it's a report or ranking, and being minutes or hours old changes nobody's decision." }
+situacoes:
+  - caso:
+      pt: "O aluguel do mês está pago, em aberto ou atrasado. Cada dono tem algumas dezenas de contratos."
+      en: "This month's rent is paid, open or late. Each owner has a few dozen contracts."
+    vereditos:
+      calcular: { nota: melhor, porque: { pt: "\"Atrasado\" depende de que dia é hoje. Ninguém grava nada à meia-noite, e mesmo assim a resposta muda. O Nidaris calcula do contrato, do pagamento e da data.", en: "\"Late\" depends on what day it is. Nobody writes anything at midnight, and yet the answer changes. Nidaris computes it from the contract, the payment and the date." } }
+      guardar: { nota: evite, porque: { pt: "Não há gravação em que pendurar a atualização: o que muda é o calendário. Você teria que inventar uma.", en: "There is no write to hang the update on: what changes is the calendar. You'd have to invent one." } }
+      periodico: { nota: serve, porque: { pt: "Uma tarefa à meia-noite marcaria os atrasados. Se ela falhar uma noite, a tela mente o dia todo.", en: "A midnight job could mark the late ones. If it fails one night, the screen is wrong all day." } }
+    muda:
+      se: { pt: "O sistema precisa mandar um aviso no dia em que o aluguel atrasa.", en: "The system must send a notice on the day rent becomes late." }
+      entao: { pt: "O estado continua calculado. O que você guarda é um fato novo: \"aviso enviado em tal dia\", para não mandar duas vezes.", en: "The status is still computed. What you store is a new fact: \"notice sent on this day\", so it isn't sent twice." }
+  - caso:
+      pt: "Um pagamento foi registrado em março por R$ 1.500. Em abril, o aluguel do contrato mudou para R$ 1.650."
+      en: "A payment was recorded in March for R$ 1,500. In April, the contract's rent changed to R$ 1,650."
+    vereditos:
+      guardar: { nota: melhor, porque: { pt: "O valor pago em março é um fato, e fatos não se recalculam. O Nidaris copia o valor para a linha do pagamento.", en: "What was paid in March is a fact, and facts aren't recomputed. Nidaris copies the amount into the payment row." } }
+      calcular: { nota: evite, porque: { pt: "Ler o valor do contrato faria março aparecer como R$ 1.650. O histórico mudaria sozinho.", en: "Reading the amount from the contract would show March as R$ 1,650. History would rewrite itself." } }
+      periodico: { nota: evite, porque: { pt: "Refazer do zero a partir do contrato atual repete o mesmo erro, com hora marcada.", en: "Rebuilding from the current contract makes the same mistake, on a schedule." } }
+    muda:
+      se: { pt: "O contrato passa a guardar todas as versões do valor, com a data em que cada uma começou.", en: "The contract starts keeping every version of the amount, with the date each one began." }
+      entao: { pt: "Aí dá para calcular o valor **devido** em março. O valor **pago** continua guardado, porque alguém pode ter pago diferente.", en: "Then you can compute what was **owed** in March. What was **paid** is still stored, because someone may have paid a different amount." }
+  - caso:
+      pt: "Uma rede social mostra a contagem de curtidas em cada publicação. Uma publicação famosa recebe centenas por segundo."
+      en: "A social network shows the like count on each post. A famous post gets hundreds per second."
+    vereditos:
+      guardar: { nota: serve, porque: { pt: "A leitura fica ótima. Na publicação famosa, todas as curtidas disputam a mesma linha.", en: "Reads become great. On the famous post, every like competes for the same row." } }
+      periodico: { nota: melhor, porque: { pt: "Junte as curtidas e atualize a contagem a cada poucos segundos. Ninguém percebe se 10.412 virou 10.431 com atraso.", en: "Batch the likes and update the count every few seconds. Nobody notices if 10,412 became 10,431 a bit late." } }
+      calcular: { nota: evite, porque: { pt: "Contar milhões de linhas a cada vez que alguém rola a tela.", en: "It means counting millions of rows every time someone scrolls." } }
+    muda:
+      se: { pt: "É a página de uma empresa pequena, com 30 curtidas por publicação.", en: "It's a small company's page, with 30 likes per post." }
+      entao: { pt: "Calcule. Um `COUNT` com índice nesse tamanho custa uma fração de milissegundo.", en: "Compute it. An indexed `COUNT` at that size costs a fraction of a millisecond." }
+  - caso:
+      pt: "Um painel interno mostra os 10 donos com maior receita, entre 2 milhões de pagamentos."
+      en: "An internal dashboard shows the 10 owners with the highest revenue, across 2 million payments."
+    vereditos:
+      periodico: { nota: melhor, porque: { pt: "Refazer o resumo levou 0,39 s no nosso teste. Uma vez por hora basta para um painel interno, e quem grava pagamento nem fica sabendo.", en: "Rebuilding the summary took 0.39 s in our test. Once an hour is enough for an internal dashboard, and the payment code never has to know." } }
+      calcular: { nota: serve, porque: { pt: "Levou 358 ms. Para três pessoas que abrem o painel de manhã, está ótimo e não cria nada novo.", en: "It took 358 ms. For three people opening the dashboard in the morning, that's fine and adds nothing new." } }
+      guardar: { nota: serve, porque: { pt: "A leitura cai para menos de 1 ms, e em troca toda rota de pagamento passa a cuidar de um total.", en: "Reads drop below 1 ms, and in exchange every payment route now looks after a total." } }
+    muda:
+      se: { pt: "O ranking vai para a página inicial, aberta por milhares de pessoas ao mesmo tempo.", en: "The ranking moves to the home page, opened by thousands of people at once." }
+      entao: { pt: "Calcular deixa de servir. O resumo refeito de tempos em tempos aguenta, com a hora da última atualização na tela.", en: "Computing no longer works. The scheduled summary holds up, with the time of its last update on screen." }
+fala:
+  pergunta: { pt: "Você guardaria o saldo da conta ou somaria as movimentações?", en: "Would you store the account balance or add up the transactions?" }
+  resposta:
+    pt: "As movimentações são a verdade, então elas ficam guardadas sempre, sem editar. O saldo é uma conclusão. Com poucas movimentações por conta, eu somo na leitura, porque o número nunca discorda dos dados. Quando a soma pesar, ou quando eu precisar recusar um saque sem saldo, eu guardo o saldo e atualizo na mesma transação da movimentação, travando a linha da conta. O custo é que saques da mesma conta entram um por vez, e aqui isso é desejável. E eu teria uma conferência diária que soma tudo e compara, porque um saldo guardado pode errar em silêncio."
+    en: "The transactions are the truth, so they're always stored and never edited. The balance is a conclusion. With few transactions per account, I sum on read, because the number never disagrees with the data. When the sum gets heavy, or when I need to refuse a withdrawal without funds, I store the balance and update it in the same transaction as the entry, locking the account row. The cost is that withdrawals from one account go in one at a time, and here that's what I want. And I'd run a daily check that adds everything up and compares, because a stored balance can go wrong silently."
+pedido:
+  pt: |
+    Preciso mostrar este valor: [qual, por exemplo "total recebido no ano"].
+
+    Ele sai destes fatos: [tabelas e colunas]. Linhas lidas por conta: [quantas hoje, e daqui a dois anos].
+    Lugares que gravam esses fatos: [rotas, scripts, importações].
+    O valor muda só com o passar do tempo: [sim ou não]. Atraso aceitável: [nenhum, minutos, um dia].
+    Preciso ordenar ou filtrar por ele: [sim ou não].
+
+    Antes de escrever código:
+    1. Separe o que é fato do que é conclusão. Avise se algum fato pode mudar depois e reescrever o histórico.
+    2. Escreva a consulta que calcula na hora e me peça o EXPLAIN ANALYZE com dados do tamanho real, antes de propor guardar qualquer coisa.
+    3. Se guardar valer a pena, liste todos os caminhos que precisam atualizar o valor e o que acontece quando duas gravações chegam juntas.
+    4. Escreva a consulta de conferência, que recalcula e mostra as diferenças, e diga quando ela roda.
+  en: |
+    I need to show this value: [which one, for example "total received this year"].
+
+    It comes from these facts: [tables and columns]. Rows read per calculation: [how many today, and in two years].
+    Places that write those facts: [routes, scripts, imports].
+    Does the value change just because time passes: [yes or no]. Acceptable delay: [none, minutes, a day].
+    Do I need to sort or filter by it: [yes or no].
+
+    Before writing any code:
+    1. Separate facts from conclusions. Warn me if any fact can change later and rewrite history.
+    2. Write the query that computes it on the fly and ask me for EXPLAIN ANALYZE on realistic data, before proposing to store anything.
+    3. If storing is worth it, list every path that must update the value and what happens when two writes arrive together.
+    4. Write the check query that recomputes and shows the differences, and say when it runs.
+codigo:
+  - { repo: Nidaris, caminho: backend/app/core/rent.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "1-1" }
+  - { repo: Nidaris, caminho: backend/app/routes/payment.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "23-27" }
+fontes:
+  - { titulo: "PostgreSQL 16: Materialized Views", url: "https://www.postgresql.org/docs/16/rules-materializedviews.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

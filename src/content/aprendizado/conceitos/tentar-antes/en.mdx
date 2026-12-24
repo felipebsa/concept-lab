@@ -1,0 +1,65 @@
+A guest list receives emails from a form, and the same person sometimes signs up twice. You need a function that removes the repeats and keeps the order of arrival. The example is made up for teaching.
+
+Before opening the AI, write what you think works:
+
+```python roda
+def without_repeats(emails):
+    unique = []
+    for email in emails:
+        if email not in unique:
+            unique.append(email)
+    return unique
+
+guests = ["Ana@example.com", "bia@example.com",
+          "ana@example.com "]
+```
+
+<Palpite pergunta="How many guests does this function return for the list above?">
+
+```python roda
+print(len(without_repeats(guests)))
+```
+
+```text saida
+3
+```
+
+Three, and Ana is there twice: once with a capital letter, once with a trailing space.
+
+</Palpite>
+
+## What the attempt gave you
+
+The function is wrong, and now you know things you did not before. "Repeated" does not mean "identical text". Someone has to decide what counts as the same email. And the form hands you junk, such as spaces.
+
+Had you asked for the answer straight away, you would have got a line with `.strip().lower()` and it would have looked like a detail. After seeing Ana duplicated, you know what each piece is for.
+
+## What research says
+
+In classrooms this idea has a name: productive failure, from researcher Manu Kapur. The class attempts a new problem before hearing the explanation. A [2021 meta-analysis](https://ouci.dntb.gov.ua/works/4KnMgZq7) of 53 studies and 166 comparisons found a moderate advantage for trying first (g = 0.36, a measure of how big the difference is), larger when the method was followed closely.
+
+With three caveats that change how you use it:
+
+- The explanation comes **afterwards**, and it is part of the method.
+- The gain was in understanding and applying to a new situation. For carrying out a procedure, [Kapur himself](https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-productive-failure-kapor.pdf) sees no advantage over explaining directly.
+- With younger children and general skills, the result reversed.
+
+These studies come from schools and universities, with no AI involved. Carrying this over to studying with AI is our inference, reasonable and untested.
+
+## An analogy
+
+It is like looking for a piece of furniture in the dark before turning on the light. When it comes on, you look straight at what you tripped over.
+
+The comparison breaks at one point: in the dark you do not learn the furniture. In an attempt, you sometimes build half the solution.
+
+## How long to try
+
+Decide beforehand, so you neither give up at the first error nor lose the afternoon: fifteen minutes for a small problem. An attempt is worth it when it leaves a trail: what you tried, what came out and what you expected. That trail is what you take to the AI.
+
+## When not to use it
+
+If you do not understand the question, trying turns into guessing. Ask for an example of what is being asked and then try. The same goes for pure convention, such as the name of a method: look it up.
+
+The most common mistake is trying only in your head. "I sort of know it" shows no gap at all. Write it and run it.
+
+<ExpliqueVoce conceito="tentar-antes" lang="en" pergunta="Someone says trying first wastes time because the answer is one prompt away. What do the fifteen minutes buy, and when would that person be right?" />

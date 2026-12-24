@@ -1,0 +1,65 @@
+A Ana disse o nome no começo e, muitas mensagens depois, o assistente perguntou de novo. O modelo "esqueceu"? Ele só tem o que foi **enviado neste pedido**.
+
+## A janela
+
+A [janela de contexto](https://platform.claude.com/docs/en/build-with-claude/context-windows) é todo o texto que o modelo pode considerar ao responder, incluindo a própria resposta: instruções do sistema, mensagens, resultados de ferramentas. É medida em tokens e tem um limite. Em dezembro de 2026, a maioria dos modelos Claude tem 1 milhão de tokens, e alguns, como o Haiku 4.5, 200 mil.
+
+Cada chamada à API leva a conversa que o programa decidiu enviar. Para caber, para custar menos, ou por ser simples, muitos programas cortam o começo:
+
+```python roda
+historico = [
+    "Meu nome é Ana.",
+    "Quero trocar um par de tênis.",
+    "Comprei na semana passada.",
+    "O tamanho é 38.",
+    "Qual o prazo de troca?",
+]
+
+def montar_pedido(historico, ultimas):
+    return historico[-ultimas:]
+```
+
+<Palpite pergunta="Com ultimas=3, o nome vai no pedido?">
+
+```python roda
+pedido = montar_pedido(historico, 3)
+print("Ana" in " ".join(pedido), len(pedido))
+```
+
+```text saida
+False 3
+```
+
+O nome ficou de fora. Ninguém esqueceu: o programa não mandou.
+
+</Palpite>
+
+## Guardar o que importa
+
+Guarde os fatos à parte e envie sempre:
+
+```python roda
+fatos = {"nome": "Ana"}
+pedido = [f"Cliente: {fatos['nome']}."] + montar_pedido(historico, 3)
+print(pedido[0])
+```
+
+```text saida
+Cliente: Ana.
+```
+
+Outra saída é resumir o começo. O resumo gasta menos, e pode perder um detalhe que depois importa.
+
+## Uma analogia
+
+É como um atendente que troca de turno a cada mensagem e só lê a pasta que você entrega.
+
+A comparação falha num ponto: um atendente percebe que falta algo e pergunta. Um modelo pode preencher a falta com um palpite.
+
+## Quando não precisa cortar
+
+Se a conversa cabe com folga e o custo é aceitável, envie tudo. Cortar cedo é gambiarra que cria o esquecimento. E encher sem critério também não ajuda: a documentação avisa que a precisão pode cair conforme os tokens crescem.
+
+O erro mais comum é acreditar que o modelo guarda a conversa entre chamadas.
+
+<ExpliqueVoce conceito="janela-de-contexto" lang="pt" pergunta="Como você desenharia o envio de uma conversa longa para não perder o nome do cliente nem pagar por tudo?" />
