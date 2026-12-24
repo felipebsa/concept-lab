@@ -1,0 +1,78 @@
+id: numeros-com-virgula
+trilha: fundamentos
+nivel: 1
+apelidos: { pt: ["float", "ponto flutuante", "Decimal", "dinheiro"], en: ["float", "floating point", "Decimal", "money"] }
+pergunta:
+  pt: "Por que 0,1 + 0,2 não dá 0,3?"
+  en: "Why does 0.1 + 0.2 not equal 0.3?"
+resposta:
+  pt: "O float guarda números em base 2, e 0,1 não tem forma exata nela, como 1/3 não tem em base 10. O erro é minúsculo e real. Para dinheiro, use Decimal no código e numeric no banco, ou conte em centavos com inteiros."
+  en: "A float stores numbers in base 2, and 0.1 has no exact form there, just as 1/3 has none in base 10. The error is tiny and real. For money use Decimal in code and numeric in the database, or count cents with integers."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "Qualquer sistema com preço passa por isso, e é pergunta conhecida de entrevista."
+  en: "Any system with prices runs into it, and it is a well-known interview question."
+portas: [dados, banco]
+prerequisitos: []
+relacionados: [texto-e-bytes, json-e-tipos]
+codigo:
+  - { repo: LocTis, caminho: backend/app/core/money.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "6-7" }
+  - { repo: LocTis, caminho: backend/app/models/contract.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "18" }
+fontes:
+  - { titulo: "Python: Floating-Point Arithmetic, Issues and Limitations", url: "https://docs.python.org/3/tutorial/floatingpoint.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Por que Decimal('0.1') e não Decimal(0.1)?"
+      en: "Why Decimal('0.1') and not Decimal(0.1)?"
+    alternativas:
+      - correta: true
+        texto: { pt: "O segundo recebe um float que já vem com o erro", en: "The second receives a float that already carries the error" }
+        explica:
+          pt: "No exemplo, Decimal(0.1) mostra 0.1000000000000000055511151231257827."
+          en: "In the example, Decimal(0.1) shows 0.1000000000000000055511151231257827."
+      - texto: { pt: "Decimal não aceita números", en: "Decimal does not accept numbers" }
+        explica:
+          pt: "Aceita, e é por isso que o erro passa sem aviso."
+          en: "It does, which is why the error slips through unnoticed."
+      - texto: { pt: "Só por estilo", en: "Style only" }
+        explica:
+          pt: "Os dois valores são diferentes."
+          en: "The two values differ."
+  - pergunta:
+      pt: "Como comparar dois floats que deveriam ser iguais?"
+      en: "How do you compare two floats that should be equal?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Com uma tolerância, como math.isclose", en: "With a tolerance, such as math.isclose" }
+        explica:
+          pt: "Pergunta se estão perto o bastante."
+          en: "It asks whether they are close enough."
+      - texto: { pt: "Com ==", en: "With ==" }
+        explica:
+          pt: "0.1 + 0.2 == 0.3 é False."
+          en: "0.1 + 0.2 == 0.3 is False."
+      - texto: { pt: "Convertendo para texto", en: "By converting to text" }
+        explica:
+          pt: "Os textos também diferem."
+          en: "The texts differ too."
+  - pergunta:
+      pt: "Você calcula a distância até uma loja para ordenar a lista. Precisa de Decimal?"
+      en: "You compute the distance to a shop to sort a list. Do you need Decimal?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Não, float serve: a medida já é aproximada", en: "No, float is fine: the measurement is already approximate" }
+        explica:
+          pt: "Decimal custa mais e não torna a medida mais precisa."
+          en: "Decimal costs more and does not make the measurement more precise."
+      - texto: { pt: "Sim, todo número com vírgula", en: "Yes, every decimal number" }
+        explica:
+          pt: "A regra vale para o que precisa ser exato, como dinheiro."
+          en: "The rule is for what must be exact, such as money."
+      - texto: { pt: "Sim, para ordenar certo", en: "Yes, to sort correctly" }
+        explica:
+          pt: "O erro é pequeno demais para mudar essa ordem de forma relevante."
+          en: "The error is far too small to matter for this order."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

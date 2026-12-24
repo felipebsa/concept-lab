@@ -1,0 +1,77 @@
+id: texto-e-bytes
+trilha: fundamentos
+nivel: 1
+apelidos: { pt: ["UTF-8", "Unicode", "codificação", "acento quebrado"], en: ["UTF-8", "Unicode", "encoding", "mojibake"] }
+pergunta:
+  pt: "Por que o acento aparece quebrado, como Ã§?"
+  en: "Why do accented letters show up broken, like Ã§?"
+resposta:
+  pt: "Porque o texto foi gravado em bytes com uma codificação e lido com outra. Letra e byte não são a mesma coisa: em UTF-8, ç ocupa dois bytes. Use UTF-8 nas duas pontas e diga a codificação ao abrir arquivo."
+  en: "Because text was written to bytes with one encoding and read with another. A letter is not a byte: in UTF-8, ç takes two bytes. Use UTF-8 on both ends and state the encoding when opening files."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "Aparece ao importar planilha, ler arquivo no Windows e integrar sistemas."
+  en: "It shows up when importing spreadsheets, reading files on Windows and integrating systems."
+portas: [dados]
+prerequisitos: []
+relacionados: [numeros-com-virgula, pedido-http]
+codigo: []
+fontes:
+  - { titulo: "Python: open()", url: "https://docs.python.org/3/library/functions.html#open", acessado: 2026-12-24 }
+  - { titulo: "Python: Unicode HOWTO", url: "https://docs.python.org/3/howto/unicode.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Quantos bytes tem 'ação' em UTF-8?"
+      en: "How many bytes does 'ação' take in UTF-8?"
+    alternativas:
+      - correta: true
+        texto: { pt: "6", en: "6" }
+        explica:
+          pt: "a e o usam um byte; ç e ã, dois cada."
+          en: "a and o take one byte; ç and ã take two each."
+      - texto: { pt: "4", en: "4" }
+        explica:
+          pt: "4 é o número de caracteres."
+          en: "4 is the number of characters."
+      - texto: { pt: "8", en: "8" }
+        explica:
+          pt: "Só as letras acentuadas ocupam dois."
+          en: "Only the accented letters take two."
+  - pergunta:
+      pt: "Aparece 'aÃ§Ã£o' na tela. O que provavelmente aconteceu?"
+      en: "The screen shows 'aÃ§Ã£o'. What most likely happened?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Bytes UTF-8 lidos como Latin-1", en: "UTF-8 bytes read as Latin-1" }
+        explica:
+          pt: "Cada byte virou uma letra."
+          en: "Each byte became a letter."
+      - texto: { pt: "A fonte não tem o ç", en: "The font lacks ç" }
+        explica:
+          pt: "Falta de glifo costuma mostrar um quadrado."
+          en: "A missing glyph usually shows a box."
+      - texto: { pt: "O banco apagou letras", en: "The database deleted letters" }
+        explica:
+          pt: "Nada sumiu: sobraram letras."
+          en: "Nothing is gone: there are extra letters."
+  - pergunta:
+      pt: "Seu script lê um CSV no seu Linux e quebra no Windows de um colega. Uma causa provável?"
+      en: "Your script reads a CSV on your Linux and breaks on a colleague's Windows. A likely cause?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Até o Python 3.14, open() sem encoding usa a codificação do sistema", en: "Up to Python 3.14, open() without encoding uses the system's encoding" }
+        explica:
+          pt: "Passe encoding='utf-8' e o resultado não depende da máquina."
+          en: "Pass encoding='utf-8' and the result stops depending on the machine."
+      - texto: { pt: "CSV não funciona no Windows", en: "CSV does not work on Windows" }
+        explica:
+          pt: "Funciona; o que muda é o padrão de leitura."
+          en: "It does; what changes is the reading default."
+      - texto: { pt: "O Python é diferente em cada sistema", en: "Python differs on each system" }
+        explica:
+          pt: "A linguagem é a mesma; o padrão de codificação vem do sistema."
+          en: "The language is the same; the default encoding comes from the system."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

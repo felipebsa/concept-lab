@@ -1,0 +1,78 @@
+id: json-e-tipos
+trilha: fundamentos
+nivel: 2
+apelidos: { pt: ["JSON", "serialização"], en: ["JSON", "serialization"] }
+pergunta:
+  pt: "O que se perde ao transformar um dado em JSON?"
+  en: "What is lost when data becomes JSON?"
+resposta:
+  pt: "O JSON só tem texto, número, verdadeiro ou falso, nulo, lista e objeto. Data, Decimal e tupla não existem nele: viram outra coisa ou dão erro. Combine o formato de cada campo e converta nas duas pontas."
+  en: "JSON only has string, number, true or false, null, array and object. Dates, Decimal and tuples do not exist in it: they turn into something else or raise an error. Agree on each field's format and convert at both ends."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "Toda API que troca datas e dinheiro decide isso."
+  en: "Every API that exchanges dates and money decides this."
+portas: [dados, tela]
+prerequisitos: [numeros-com-virgula]
+relacionados: [pedido-http]
+codigo:
+  - { repo: LocTis, caminho: backend/app/schemas/contract.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "44-46" }
+fontes:
+  - { titulo: "Python: json", url: "https://docs.python.org/3/library/json.html", acessado: 2026-12-24 }
+  - { titulo: "RFC 8259: JSON", url: "https://www.rfc-editor.org/rfc/rfc8259", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Você serializa {1: (1, 2)} e lê de volta. O que recebe?"
+      en: "You serialise {1: (1, 2)} and read it back. What do you get?"
+    alternativas:
+      - correta: true
+        texto: { pt: "{'1': [1, 2]}", en: "{'1': [1, 2]}" }
+        explica:
+          pt: "Chave de objeto é sempre texto, e tupla vira lista."
+          en: "Object keys are always strings and a tuple becomes a list."
+      - texto: { pt: "{1: (1, 2)}", en: "{1: (1, 2)}" }
+        explica:
+          pt: "O JSON não guarda o tipo original."
+          en: "JSON does not keep the original type."
+      - texto: { pt: "Um erro", en: "An error" }
+        explica:
+          pt: "Essa conversão acontece sem aviso."
+          en: "This conversion happens silently."
+  - pergunta:
+      pt: "Um id 9007199254740993 chega a um JavaScript como número. O que pode acontecer?"
+      en: "An id 9007199254740993 reaches JavaScript as a number. What can happen?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Vira 9007199254740992", en: "It becomes 9007199254740992" }
+        explica:
+          pt: "O número do JavaScript não guarda inteiros desse tamanho com exatidão. Mande como texto."
+          en: "A JavaScript number cannot hold integers that large exactly. Send it as a string."
+      - texto: { pt: "Dá erro ao ler", en: "Reading it fails" }
+        explica:
+          pt: "Lê sem erro, e por isso é perigoso."
+          en: "It reads without error, which is why it is dangerous."
+      - texto: { pt: "Nada", en: "Nothing" }
+        explica:
+          pt: "Passa do limite de 2 elevado a 53."
+          en: "It is past the limit of 2 to the 53rd."
+  - pergunta:
+      pt: "Como mandar uma data numa API JSON?"
+      en: "How do you send a date in a JSON API?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Como texto num formato combinado, como ISO 8601", en: "As text in an agreed format, such as ISO 8601" }
+        explica:
+          pt: "O JSON não tem tipo data; o combinado é do seu contrato."
+          en: "JSON has no date type; the agreement belongs to your contract."
+      - texto: { pt: "Como o tipo data do JSON", en: "As JSON's date type" }
+        explica:
+          pt: "Esse tipo não existe."
+          en: "There is no such type."
+      - texto: { pt: "Como '03/04/2026'", en: "As '03/04/2026'" }
+        explica:
+          pt: "Cada país lê essa data de um jeito."
+          en: "Different countries read that date differently."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false
