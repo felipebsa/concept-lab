@@ -1,0 +1,30 @@
+id: agregacao-e-null
+trilha: sql
+nivel: 2
+apelidos: {"pt": ["COUNT", "AVG", "COALESCE"], "en": ["COUNT", "AVG", "COALESCE"]}
+pergunta: {"pt": "COUNT(*), COUNT(coluna) e AVG: o que cada um faz com NULL?", "en": "COUNT(*), COUNT(column) and AVG: what does each do with NULL?"}
+resposta: {"pt": "COUNT(*) conta linhas. COUNT(coluna) conta só os valores não nulos. SUM e AVG ignoram NULL, então a média pode ser de menos linhas do que você pensa. Se NULL significa zero, diga com COALESCE.", "en": "COUNT(*) counts rows. COUNT(column) counts only non-null values. SUM and AVG skip NULL, so an average may cover fewer rows than you think. If NULL means zero, say so with COALESCE."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "COUNT(*) contra COUNT(coluna) é pergunta frequente e causa relatório errado sem erro.", "en": "COUNT(*) versus COUNT(column) is a frequent question and causes wrong reports with no error."}
+portas: ["banco"]
+prerequisitos: ["group-by"]
+relacionados: ["inner-e-left-join"]
+fontes:
+  - {"titulo": "PostgreSQL 19: Aggregate Functions", "url": "https://www.postgresql.org/docs/current/functions-aggregate.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Descontos 50, NULL, 0 e NULL. Quanto é avg(discount)?", "en": "Discounts 50, NULL, 0 and NULL. What is avg(discount)?"}
+    alternativas:
+      - {"texto": {"pt": "25, porque só os dois valores conhecidos entram", "en": "25, because only the two known values count"}, "explica": {"pt": "50 + 0 dividido por 2. Os NULL ficam fora da conta e do divisor.", "en": "50 + 0 divided by 2. NULLs stay out of the sum and the divisor."}, "correta": true}
+      - {"texto": {"pt": "12,5", "en": "12.5"}, "explica": {"pt": "Seria a média se NULL valesse zero. Use avg(coalesce(discount, 0)).", "en": "That is the average if NULL meant zero. Use avg(coalesce(discount, 0))."}}
+      - {"texto": {"pt": "NULL", "en": "NULL"}, "explica": {"pt": "Só daria NULL se não houvesse nenhum valor.", "en": "It would be NULL only with no values at all."}}
+  - pergunta: {"pt": "Um LEFT JOIN traz um cliente sem serviço. count(*) do grupo dele dá quanto?", "en": "A LEFT JOIN returns a customer with no service. What is count(*) for that group?"}
+    alternativas:
+      - {"texto": {"pt": "1, a linha preenchida com NULL também é uma linha", "en": "1, the row filled with NULL is still a row"}, "explica": {"pt": "Use count(s.service_id) para dar 0.", "en": "Use count(s.service_id) to get 0."}, "correta": true}
+      - {"texto": {"pt": "0", "en": "0"}, "explica": {"pt": "count(*) não olha o conteúdo, só conta linhas.", "en": "count(*) does not look at content, it counts rows."}}
+      - {"texto": {"pt": "NULL", "en": "NULL"}, "explica": {"pt": "count nunca devolve NULL.", "en": "count never returns NULL."}}
+  - pergunta: {"pt": "sum(value) sobre nenhuma linha devolve?", "en": "sum(value) over no rows returns?"}
+    alternativas:
+      - {"texto": {"pt": "NULL", "en": "NULL"}, "explica": {"pt": "Envolva com coalesce(sum(value), 0) se quer zero.", "en": "Wrap it in coalesce(sum(value), 0) if you want zero."}, "correta": true}
+      - {"texto": {"pt": "0", "en": "0"}, "explica": {"pt": "Só count devolve 0 sobre o vazio.", "en": "Only count returns 0 over nothing."}}
+      - {"texto": {"pt": "Erro", "en": "Error"}, "explica": {"pt": "É uma consulta válida.", "en": "It is a valid query."}}
+revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}
