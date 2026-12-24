@@ -54,6 +54,14 @@ Make the script tell them apart: if the service does not answer, warn and exit w
 
 A hook runs commands on your machine as your user. A settings file coming from an unknown repository deserves reading first.
 
+## Format after editing
+
+The second common use is quiet: a `PostToolUse` with a `matcher` for edits and writes runs the formatter on the changed file. The agent stops spending steps fixing spaces, and review shows only what really changed.
+
+Remember that at this moment the edit has happened. Exiting with `2` delivers the text to the agent as a notice and does not undo the file. To prevent, the place is `PreToolUse`.
+
+Keep the scripts in the repository, beside the configuration, so the team reviews them like any code.
+
 ## When not to use it
 
 If the check takes ten minutes, running it on every finish kills the pace. Leave it to CI, which repeats it anyway.

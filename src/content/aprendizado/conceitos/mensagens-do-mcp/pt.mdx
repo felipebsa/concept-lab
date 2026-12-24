@@ -63,6 +63,10 @@ No protocolo, cada pedido tem um `id`, e a resposta o repete. É assim que se ca
 
 Um servidor que escreve no canal de saída algo que não é mensagem, como um `print` de depuração, atrapalha a conversa por entrada e saída padrão. Mande registros para o erro padrão.
 
+Os campos `_meta` omitidos aqui carregam, nessa versão, o que antes se combinava uma vez no começo da ligação, como versão e capacidades. Por isso um cliente e um servidor de épocas diferentes podem não se entender: confira a versão que cada lado fala antes de procurar defeito no seu código.
+
+Um jeito simples de aprender é registrar as mensagens de um servidor pronto e compará-las com o brinquedo.
+
 ## Quando não escrever o seu
 
 Use o SDK oficial da sua linguagem. Escrever o protocolo à mão serve para entender, não para produção.

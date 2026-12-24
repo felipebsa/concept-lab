@@ -65,6 +65,14 @@ The approval screen must show what will be done with real values, "refund R$ 420
 
 Review the table when a new tool appears.
 
+Split credentials per tool too. The lookup uses a database user that only reads, and opening a return uses another that writes only to the returns table. If a tool has a defect, the database still refuses what it should not do, even if your code let it through.
+
+For amounts, put a ceiling in code: a refund above it never reaches the ordinary approval screen, it goes to whoever answers for the till. People approving many requests in a row start approving unread, and the ceiling protects against that fatigue.
+
+Log who approved what. When something goes wrong, the conversation shows what the model asked for, and the log shows who let it through and with what on the screen.
+
+Test the refusal path, with a request that must be blocked.
+
 ## When not to overdo it
 
 Approval for every read is tiring and leads to rubber-stamping. Ask only for what matters.

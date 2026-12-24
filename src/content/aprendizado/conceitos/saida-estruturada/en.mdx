@@ -77,6 +77,8 @@ When the schema changes, the code that reads it changes too. Keep both in the sa
 
 Put the type before any justification, if there is one. The program uses the field, and a long text coming with it raises the chance of the reply being cut by the token limit before the JSON closes. Measure how often that happens and treat it as an error, not as "other".
 
+Log the replies that failed to parse, without personal data. They show what to fix in the schema or in the request.
+
 ## When not to use it
 
 If the result is text for a person to read, prose is better. Citation features also do not combine with this format, per the page.

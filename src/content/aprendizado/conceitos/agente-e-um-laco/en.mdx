@@ -63,6 +63,8 @@ Log every turn: what was asked, with which arguments and what came back. When th
 
 Actions that change something need one more step between the model's request and execution: check the owner, the amount and, when it cannot be undone, a person's approval. The loop is the right place, because every tool passes through it.
 
+Start with a single read-only tool and add others after reading the logs.
+
 ## When not to use it
 
 If the steps are always the same, write them in code. It is cheaper and easier to test.

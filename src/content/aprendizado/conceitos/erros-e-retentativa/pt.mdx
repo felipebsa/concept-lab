@@ -65,6 +65,8 @@ Registre o código, a tentativa e o identificador do pedido que a API devolve. S
 
 Teste esses caminhos sem esperar um dia ruim: faça uma função falsa levantar 429 e 529 e veja o que a tela mostra.
 
+Erros no meio de um fluxo são um caso à parte: a resposta já começou, e a decisão de tentar de novo passa a ser do seu código.
+
 ## Quando não repetir
 
 Se o pedido muda algo fora (cobrar, enviar), repetir pode duplicar. A aula de idempotência trata disso.

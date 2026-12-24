@@ -49,6 +49,12 @@ Devolva só falhas com caso que as mostre.
 
 Cada subagente faz as próprias chamadas, que contam no mesmo limite de uso. A [documentação](https://code.claude.com/docs/en/best-practices) avisa que ele pode terminar mais devagar, porque junta de novo um contexto que você já tinha, e que delegar não torna a resposta mais esperta. O que se ganha é contexto limpo, paralelismo ou um olhar novo.
 
+## Conferir o que voltou
+
+O resumo de um subagente é um relato, e não a prova. Se ele diz que o frete é calculado em um arquivo, abra o arquivo. Peça no pedido o caminho e a linha de cada afirmação: conferir fica rápido e o relato fica mais preciso.
+
+Diga também o formato da resposta: "no máximo cinco itens, cada um com arquivo, linha e o caso que falha". Sem isso, o resumo pode voltar longo e encher a conversa que você queria poupar.
+
 ## Quando não usar
 
 Em mudança pequena, em tarefa com muita ida e volta, ou quando as fases dependem do mesmo entendimento, fique na conversa principal.

@@ -63,6 +63,10 @@ In the protocol each request has an `id`, and the response repeats it. That is h
 
 A server that writes to the output channel something that is not a message, such as a debug `print`, disturbs a conversation over standard input and output. Send logs to standard error.
 
+The `_meta` fields omitted here carry, in this version, what used to be agreed once at the start of the connection, such as version and capabilities. So a client and a server from different periods may not understand each other: check which version each side speaks before looking for a bug in your code.
+
+A simple way to learn is to log the messages of a ready server and compare them with the toy.
+
 ## When not to write your own
 
 Use your language's official SDK. Writing the protocol by hand is for understanding, not production.

@@ -49,6 +49,12 @@ Return only failures, each with a case.
 
 Each subagent makes its own calls, counted against the same usage. The [documentation](https://code.claude.com/docs/en/best-practices) warns it can end up slower, since it gathers again context you already had, and that delegating does not make the answer smarter. What you gain is a clean context, parallelism or fresh eyes.
 
+## Check what came back
+
+A subagent's summary is a report, not proof. If it says shipping is computed in a file, open the file. Ask in the request for the path and line of each claim: checking gets fast and the report gets more precise.
+
+State the reply format too: "at most five items, each with file, line and the failing case". Without it the summary may come back long and fill the conversation you wanted to spare.
+
 ## When not to use it
 
 For a small change, a task with much back and forth, or phases that depend on the same understanding, stay in the main conversation.

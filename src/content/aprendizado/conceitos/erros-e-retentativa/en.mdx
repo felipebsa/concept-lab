@@ -65,6 +65,8 @@ Log the status, the attempt and the request id the API returns. Without them, "i
 
 Test these paths without waiting for a bad day: make a fake function raise 429 and 529 and see what the screen shows.
 
+Errors in the middle of a stream are a separate case: the reply has begun, and the decision to try again becomes your code's.
+
 ## When not to retry
 
 If the request changes something outside (charging, sending), retrying can duplicate it. The idempotency lesson covers this.

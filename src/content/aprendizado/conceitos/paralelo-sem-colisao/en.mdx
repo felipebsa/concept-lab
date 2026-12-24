@@ -49,6 +49,16 @@ Also agree what each agent touches. Two branches editing the same file end in a 
 
 There are other shapes, such as agent teams and scripted workflows, compared in [Run agents in parallel](https://code.claude.com/docs/en/agents). Several are experimental; check before relying on them.
 
+## Joining at the end
+
+Plan the meeting before starting. Choose which branch goes in first, run the tests after each merge and only then bring the next. When both go in together and something breaks, you do not know which caused it.
+
+A merge without conflicts can still be wrong. One branch renames a function, the other adds a new call to the old name, in another file: git joins them without complaint and the program breaks. Only running the tests, or the program, shows it.
+
+Mind also what is not a file. Two development servers want the same port, and two test suites may erase each other's data in the same database. Give each worktree its own port and database, or run the tests one at a time.
+
+When done, remove the worktree and the merged branch. Old copies confuse, and an agent may end up editing the wrong folder.
+
 ## When not to use it
 
 If one change depends on the other, do them in order. And three agents delivering at once only helps if you have time to review three.

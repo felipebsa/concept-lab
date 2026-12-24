@@ -82,6 +82,12 @@ Look at the whole diff, tests first: if an assertion vanished or got looser, gre
 
 If you do not understand a part, ask for an explanation and **check** the concrete case in it. A convincing explanation is not an execution.
 
+## Turn the finding into a test
+
+Each case you found in review is worth a test. The triple click takes three lines and stops the defect from returning when the cart is rewritten. Write the test first, watch it fail and only then ask for the fix: that way you know the test sees the problem.
+
+A test that has never failed proves nothing about what it covers.
+
 ## When not to overdo it
 
 A static text page needs no concurrency test. Spend attention where the mistake costs: money, data, access.
