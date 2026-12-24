@@ -1,0 +1,64 @@
+Sexta à noite a conta dobrou. Sem registro, você não sabe se foi mais gente, um prompt maior ou um laço.
+
+## Registrar
+
+```python roda
+registro = [
+    {"versao": "v1", "entrada": 2000, "saida": 200},
+    {"versao": "v2", "entrada": 9000, "saida": 200},
+    {"versao": "v2", "entrada": 9100, "saida": 210},
+]
+
+def media_entrada(versao):
+    valores = [r["entrada"] for r in registro
+               if r["versao"] == versao]
+    return sum(valores) / len(valores)
+```
+
+<Palpite pergunta="O que mudou na v2?">
+
+```python roda
+print(media_entrada("v1"))
+print(media_entrada("v2"))
+```
+
+```text saida
+2000.0
+9050.0
+```
+
+A v2 manda 4,5 vezes mais entrada. O registro aponta o culpado em segundos.
+
+</Palpite>
+
+## Teto e volta
+
+Defina um teto de gasto e um limite por usuário no seu código. A [documentação de erros](https://platform.claude.com/docs/en/api/errors) separa dois casos: o teto mensal da sua faixa de uso devolve 429 sem `retry-after`, e um limite que você mesmo definiu na organização devolve 400. Nos dois, repetir não adianta. Trate isso como estado do sistema.
+
+Guarde a versão do prompt e do modelo em configuração. Voltar passa a ser trocar um valor, e o conjunto de casos diz se a volta funcionou.
+
+## Uma analogia
+
+É o painel do carro: você não dirige olhando o motor.
+
+A comparação falha num ponto: o painel do carro vem pronto. O seu você decide o que mede.
+
+## O que registrar em cada chamada
+
+Uma linha basta para começar: horário, versão do prompt, modelo, tokens de entrada e saída, tempo até a resposta, motivo de parada e se houve erro. Nada disso é dado pessoal, e responde a maior parte das perguntas de uma sexta à noite.
+
+O texto da conversa é outra decisão. Ele ajuda a investigar e pode conter nome, endereço e número de pedido. Se guardar, defina por quanto tempo, quem lê e como apagar.
+
+Voltar atrás precisa ser testado antes do incidente. Troque a versão em um dia calmo e confira se a anterior ainda funciona: o modelo antigo pode ter sido aposentado, ou o código pode ter passado a depender de um campo que só o prompt novo produz.
+
+Escolha um alerta que peça ação, como gasto do dia acima de um valor. Alertas demais são ignorados, inclusive o importante.
+
+Olhe o registro mesmo quando nada quebrou. Uma vez por semana, compare entrada média, tempo e taxa de erro com a semana anterior: subidas lentas não disparam alerta e aparecem só na fatura.
+
+## Quando não exagerar
+
+Comece com uma linha de registro por chamada. Ferramentas de rastreio vêm depois, se precisar.
+
+O erro mais comum é guardar o texto completo de tudo, com dado pessoal, sem prazo.
+
+<ExpliqueVoce conceito="observar-e-voltar-atras" lang="pt" pergunta="Liste os campos do seu registro e como voltaria à versão de ontem." />

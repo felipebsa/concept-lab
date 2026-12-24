@@ -1,0 +1,231 @@
+id: procrastinate-fila-no-banco
+tema: backend
+nivel: 3
+tipo: system-design
+carreiras: [backend, fullstack, dados]
+sistema: Procrastinate
+titulo: { pt: "Uma fila de tarefas dentro do banco", en: "A job queue inside the database" }
+abertura:
+  pt: |
+    O Procrastinate é uma biblioteca aberta em Python que faz fila de tarefas usando só o PostgreSQL. Uma tarefa é uma linha. Os trabalhadores são programas que pegam a próxima linha livre.
+
+    Parece simples até dois trabalhadores olharem para a mesma linha, um deles morrer no meio e alguém deixar uma transação aberta na sexta à noite. As medições abaixo usam uma tabela mínima, feita por nós com a mesma ideia.
+  en: |
+    Procrastinate is an open Python library that runs a job queue using only PostgreSQL. A job is a row. Workers are programs that take the next free row.
+
+    It looks simple until two workers look at the same row, one of them dies halfway and someone leaves a transaction open on a Friday night. The measurements below use a minimal table we built on the same idea.
+passos:
+  - id: dois-na-mesma-linha
+    pergunta: { pt: "Quatro trabalhadores fazem `SELECT` da próxima tarefa e depois `UPDATE`. O que dá errado?", en: "Four workers `SELECT` the next job and then `UPDATE` it. What goes wrong?" }
+    trecho:
+      linguagem: sql
+      codigo: |
+        SELECT id FROM job
+        WHERE status = 'todo'
+        ORDER BY id LIMIT 1;
+
+        -- faz o trabalho
+
+        UPDATE job SET status = 'feito'
+        WHERE id = 1;
+      legenda: { pt: "Uma fila ingênua", en: "A naive queue (the comment means \"do the work\")" }
+    boa_resposta:
+      - { pt: "Os quatro leem antes de qualquer um marcar, e todos recebem a tarefa 1.", en: "All four read before any of them marks it, so they all get job 1." }
+      - { pt: "O cliente recebe quatro e-mails, e as tarefas 2, 3 e 4 continuam paradas.", en: "The customer gets four emails, and jobs 2, 3 and 4 are still waiting." }
+      - { pt: "Entre ler e marcar existe um intervalo, e nele a informação lida já pode estar velha.", en: "There is a gap between reading and marking, and in it the information may already be stale." }
+    comentada:
+      pt: |
+        É o mesmo formato de erro dos contratos sobrepostos: **conferir e agir em dois momentos**. Lá, duas pessoas viam o imóvel livre. Aqui, quatro programas veem a tarefa livre.
+
+        O teste com um trabalhador só nunca mostra isso. Com pouca carga, quase nunca aparece em produção também. O defeito chega no dia de movimento, que é o pior dia para ele chegar.
+      en: |
+        It's the same shape of bug as the overlapping contracts: **checking and acting at two different moments**. There, two people saw the property free. Here, four programs see the job free.
+
+        A test with a single worker never shows it. Under light load it almost never appears in production either. The bug arrives on the busy day, the worst day for it to arrive.
+    erro_comum:
+      pt: "Aumentar o intervalo entre os trabalhadores para \"não baterem\". A chance diminui, e o erro continua possível."
+      en: "Spacing the workers out so they \"don't collide\". The odds go down, and the bug is still possible."
+
+  - id: skip-locked
+    pergunta: { pt: "`FOR UPDATE` já corrige. Por que o Procrastinate acrescenta `SKIP LOCKED`?", en: "`FOR UPDATE` already fixes it. Why does Procrastinate add `SKIP LOCKED`?" }
+    boa_resposta:
+      - { pt: "Com `FOR UPDATE`, os outros esperam a linha 1 ser solta. Fica certo, e um de cada vez.", en: "With `FOR UPDATE`, the others wait for row 1 to be released. It's correct, and one at a time." }
+      - { pt: "`SKIP LOCKED` pula a linha presa e pega a próxima livre.", en: "`SKIP LOCKED` skips the held row and takes the next free one." }
+      - { pt: "O preço é ver uma lista incompleta, o que é ótimo para fila e péssimo para relatório.", en: "The price is seeing an incomplete list, which is great for a queue and terrible for a report." }
+    comentada:
+      pt: |
+        Imagine um balcão com quatro senhas e quatro atendentes. Com `FOR UPDATE`, todos esticam a mão para a senha 1 e fazem fila para pegá-la. Com `SKIP LOCKED`, quem vê a senha 1 ocupada pega a 2.
+
+        O comando do projeto faz mais uma coisa importante. Escolher e marcar como `doing` acontecem **no mesmo comando**. A trava dura um instante, e o trabalho demorado roda depois, sem segurar transação aberta.
+
+        A documentação do PostgreSQL avisa que `SKIP LOCKED` mostra uma visão inconsistente dos dados, e cita tabelas usadas como fila como o caso em que isso é aceitável.
+      en: |
+        Picture a counter with four tickets and four clerks. With `FOR UPDATE`, everyone reaches for ticket 1 and queues up for it. With `SKIP LOCKED`, whoever sees ticket 1 taken picks up ticket 2.
+
+        The project's command does one more important thing. Choosing the row and marking it `doing` happen **in the same command**. The lock lasts an instant, and the slow work runs afterwards, with no transaction held open.
+
+        PostgreSQL's documentation warns that `SKIP LOCKED` gives an inconsistent view of the data, and names queue-like tables as the case where that is acceptable.
+    prova:
+      comando: { pt: "Quatro trabalhadores, quatro tarefas de 0,3 s. Em cada par: tarefa recebida, segundos até terminar.", en: "Four workers, four 0.3 s jobs. In each pair: job received, seconds until done." }
+      saida: |
+        sem trava
+          (1, 0.3) (1, 0.3) (1, 0.3) (1, 0.3)
+        FOR UPDATE
+          (1, 0.3) (2, 0.6) (3, 0.9) (4, 1.2)
+        FOR UPDATE SKIP LOCKED
+          (1, 0.3) (4, 0.3) (2, 0.3) (3, 0.3)
+      legenda: { pt: "Errado, certo e lento, certo e em paralelo.", en: "\"Sem trava\" means no lock. Wrong; correct but slow; correct and parallel." }
+    erro_comum:
+      pt: "Usar `SKIP LOCKED` para \"resolver lentidão\" em uma tela. A linha presa some do resultado, e ninguém avisa."
+      en: "Using `SKIP LOCKED` to \"fix slowness\" on a screen. The held row vanishes from the result, and nothing tells you."
+
+  - id: mesma-transacao
+    pergunta: { pt: "O pedido é gravado e a tarefa \"enviar e-mail\" vai para a fila. O que o banco oferece que uma fila separada não oferece?", en: "The order is saved and the \"send email\" job goes to the queue. What does the database offer that a separate queue doesn't?" }
+    boa_resposta:
+      - { pt: "Gravar os dois na mesma transação: ou existem o pedido e a tarefa, ou nenhum dos dois.", en: "Saving both in the same transaction: either the order and the job both exist, or neither does." }
+      - { pt: "Com fila separada, o programa pode cair entre as duas gravações.", en: "With a separate queue, the program can crash between the two writes." }
+      - { pt: "Aí sobra pedido sem e-mail ou, na ordem inversa, e-mail de pedido que não existe.", en: "Then you're left with an order and no email or, in the other order, an email for an order that doesn't exist." }
+    comentada:
+      pt: |
+        Dois sistemas não têm um `COMMIT` em comum. Não há ordem certa: gravar primeiro no banco perde tarefas, avisar primeiro a fila cria tarefas fantasmas. O nome disso é **problema da escrita dupla**.
+
+        Quem usa Kafka ou RabbitMQ costuma resolver com uma *outbox*: grava a mensagem em uma tabela do próprio banco, junto com o pedido, e outro processo a leva para a fila. Repare que a solução é... uma fila no banco. O Procrastinate para nesse ponto e não precisa do resto.
+      en: |
+        Two systems don't share a `COMMIT`. There is no right order: writing to the database first loses jobs, telling the queue first creates ghost jobs. This is called the **dual-write problem**.
+
+        Teams using Kafka or RabbitMQ usually solve it with an *outbox*: they save the message in a table of the same database, along with the order, and another process carries it to the queue. Notice that the solution is... a queue in the database. Procrastinate stops at that point and doesn't need the rest.
+    prova:
+      comando: { pt: "Inserir pedido e tarefa, avisar com NOTIFY e desfazer. Depois, repetir com COMMIT:", en: "Insert an order and a job, send a NOTIFY and roll back. Then repeat with COMMIT:" }
+      saida: |
+        ROLLBACK
+          pedidos: 0   tarefas: 0
+        segunda vez, antes do COMMIT
+          avisos recebidos: []
+        depois do COMMIT
+          avisos recebidos: ['confirmado']
+      legenda: { pt: "Até o aviso respeita a transação: o que foi desfeito nunca chegou.", en: "\"Pedidos\" are orders, \"tarefas\" jobs, \"avisos recebidos\" notifications received. Even the notification respects the transaction: the rolled-back one never arrived." }
+    erro_comum:
+      pt: "Colocar a chamada à fila dentro do bloco da transação e achar que isso junta as duas coisas. Desfazer o banco não recolhe a mensagem."
+      en: "Putting the queue call inside the transaction block and thinking that joins them. Rolling back the database doesn't recall the message."
+
+  - id: aviso-e-consulta
+    pergunta: { pt: "Se o banco avisa quando chega tarefa, por que o trabalhador ainda consulta de tempos em tempos?", en: "If the database notifies when a job arrives, why does the worker still poll now and then?" }
+    boa_resposta:
+      - { pt: "O aviso não fica guardado. Quem não estava ouvindo naquele instante nunca saberá.", en: "The notification isn't stored. Whoever wasn't listening at that moment will never know." }
+      - { pt: "Uma reconexão ou uma nova versão entrando no ar já basta para perder um.", en: "A reconnection or a new deploy is enough to miss one." }
+      - { pt: "O aviso dá rapidez, e a consulta dá garantia. No projeto, o intervalo padrão é de 5 segundos.", en: "The notification gives speed, polling gives the guarantee. In the project, the default interval is 5 seconds." }
+      - { pt: "A consulta também acha as tarefas agendadas para uma hora futura.", en: "Polling also finds jobs scheduled for a later time." }
+    comentada:
+      pt: |
+        É a campainha e a caixa de correio. A campainha poupa a caminhada. Mas você ainda abre a caixa todo dia, porque pode ter saído quando o carteiro passou.
+
+        O padrão aparece em muitos lugares: **um sinal rápido que pode se perder, mais uma conferência lenta que não se perde**. Aviso de pagamento por *webhook* mais uma consulta noturna ao banco. WebSocket mais a busca completa ao reconectar.
+
+        Sempre que alguém disser "o evento avisa", pergunte: *e se o evento não chegar?*
+      en: |
+        It's the doorbell and the letterbox. The doorbell saves you the walk. You still open the box every day, because you may have been out when the post came.
+
+        The pattern shows up everywhere: **a fast signal that can be lost, plus a slow check that can't**. A payment webhook plus a nightly query to the bank. A WebSocket plus a full fetch on reconnecting.
+
+        Whenever someone says "the event will tell us", ask: *and if the event doesn't arrive?*
+    prova:
+      comando: { pt: "Um NOTIFY enviado antes de a outra conexão fazer LISTEN, e outro depois:", en: "One NOTIFY sent before the other connection runs LISTEN, and another after:" }
+      saida: |
+        enviados:   'antes de ouvir', 'confirmado'
+        recebidos:  ['confirmado']
+      legenda: { pt: "O primeiro aviso não gera erro nem fica na espera. Ele só se perde.", en: "\"Enviados\" means sent, \"recebidos\" received. The first notification (\"before listening\") raises no error and doesn't wait. It's simply lost." }
+    erro_comum:
+      pt: "Consultar a cada 50 ms \"para garantir\". Com o aviso funcionando, o intervalo pode ser folgado."
+      en: "Polling every 50 ms \"to be safe\". With notifications working, the interval can be relaxed."
+
+  - id: morreu-no-meio
+    pergunta: { pt: "O trabalhador enviou o e-mail e morreu antes de marcar a tarefa como feita. E agora?", en: "The worker sent the email and died before marking the job as done. Now what?" }
+    boa_resposta:
+      - { pt: "Ninguém consegue saber, só olhando a fila, se o e-mail saiu.", en: "Nobody can tell, just by looking at the queue, whether the email went out." }
+      - { pt: "Repetir pode enviar duas vezes. Não repetir pode enviar nenhuma.", en: "Repeating may send it twice. Not repeating may send it zero times." }
+      - { pt: "O usual é repetir e fazer a tarefa aguentar a segunda vez, com uma chave única no destino.", en: "The usual choice is to repeat and make the job survive a second run, with a unique key at the destination." }
+      - { pt: "Para notar a morte, o projeto usa um batimento: cada trabalhador grava que está vivo a cada 10 segundos.", en: "To notice the death, the project uses a heartbeat: each worker records that it's alive every 10 seconds." }
+    comentada:
+      pt: |
+        Marcar antes de enviar troca o defeito por outro: se cair entre as duas coisas, ninguém recebe. São as duas promessas possíveis, **no máximo uma vez** ou **pelo menos uma vez**. "Exatamente uma vez" só existe quando o efeito cabe na mesma transação ou quando o destino reconhece repetição.
+
+        A saída prática se chama **idempotência**. A cobrança leva uma chave, `pedido-812`, e o serviço de pagamento devolve o mesmo resultado se ela chegar de novo. Para um cálculo, gravar por cima do mesmo registro já basta.
+
+        Vá tarefa por tarefa: *se rodar duas vezes, o que acontece?* Um relatório refeito não incomoda ninguém. Um Pix refeito, sim.
+      en: |
+        Marking it before sending swaps one flaw for another: if it crashes in between, nobody gets anything. Those are the two promises available, **at most once** or **at least once**. "Exactly once" only exists when the effect fits in the same transaction or when the destination recognises a repeat.
+
+        The practical way out is **idempotency**. The charge carries a key, `order-812`, and the payment service returns the same result if it arrives again. For a calculation, overwriting the same record is enough.
+
+        Go job by job: *if it runs twice, what happens?* A report generated again bothers nobody. A bank transfer made again does.
+    prova:
+      comando: { pt: "Encerrar o trabalhador à força entre enviar e marcar, e iniciar outro:", en: "Kill the worker between sending and marking, then start another:" }
+      saida: |
+        tarefas na fila:     1
+        e-mails enviados:    2
+      legenda: { pt: "A tarefa não se perdeu. Ela foi feita duas vezes.", en: "One job in the queue, two emails sent. The job wasn't lost. It was done twice." }
+    erro_comum:
+      pt: "Prometer \"exatamente uma vez\" em uma entrevista. A resposta forte é \"pelo menos uma vez, com tarefa que aguenta repetição\"."
+      en: "Promising \"exactly once\" in an interview. The strong answer is \"at least once, with a job that survives being repeated\"."
+
+  - id: hora-de-sair
+    pergunta: { pt: "A fila ficou lenta, e ninguém mudou o código dela. O que você olharia primeiro?", en: "The queue got slow, and nobody changed its code. What would you look at first?" }
+    boa_resposta:
+      - { pt: "Se há uma transação antiga segurando a limpeza, em qualquer lugar do mesmo banco.", en: "Whether an old transaction is holding back cleanup, anywhere in the same database." }
+      - { pt: "Cada `UPDATE` deixa uma versão velha da linha, e a limpeza não pode removê-la enquanto alguém ainda puder vê-la.", en: "Each `UPDATE` leaves an old version of the row, and cleanup can't remove it while someone might still see it." }
+      - { pt: "A busca pela próxima tarefa passa a tropeçar nessas versões mortas.", en: "Finding the next job starts tripping over those dead versions." }
+      - { pt: "Sair do banco faz sentido quando a fila disputa recurso com o sistema mesmo saudável.", en: "Leaving the database makes sense when the queue competes for resources with the system even when healthy." }
+    comentada:
+      pt: |
+        A tabela de uma fila muda o tempo todo, e isso é incomum. Ela pode ter dez tarefas vivas e milhares de versões mortas. O `VACUUM` remove as mortas, desde que nenhuma transação antiga ainda possa precisar delas.
+
+        O culpado costuma estar longe: um relatório que ainda está rodando, um terminal esquecido depois de um `UPDATE` sem `COMMIT`. Comece por aqui:
+
+        ```sql
+        SELECT pid, state, xact_start,
+               backend_xid, backend_xmin, query
+        FROM pg_stat_activity
+        WHERE xact_start < now() - interval '5 min';
+        ```
+
+        Nem toda transação parada atrapalha. No nível padrão, `READ COMMITTED`, a que só leu e está à toa não segura nada: a foto dela vale por comando. Seguram as que gravaram algo, as que têm uma consulta rodando e as em `REPEATABLE READ`. Na consulta acima, são as que mostram valor em `backend_xid` ou `backend_xmin`.
+
+        Só depois discuta trocar de ferramenta. Bons motivos para sair: vários sistemas precisam ler a mesma mensagem, as tarefas são tantas que o disco do banco virou o limite, ou o pico da fila atrapalha quem usa o site. "Todo mundo usa Kafka" não está na lista.
+      en: |
+        A queue's table changes all the time, which is unusual. It can hold ten live jobs and thousands of dead versions. `VACUUM` removes the dead ones, as long as no old transaction might still need them.
+
+        The culprit is usually far away: a report that is still running, a terminal forgotten after an `UPDATE` with no `COMMIT`. Start here:
+
+        ```sql
+        SELECT pid, state, xact_start,
+               backend_xid, backend_xmin, query
+        FROM pg_stat_activity
+        WHERE xact_start < now() - interval '5 min';
+        ```
+
+        Not every idle transaction gets in the way. At the default level, `READ COMMITTED`, one that only read and now sits idle holds nothing: its snapshot lasts one command. The ones that hold are those that wrote something, those with a query running and those in `REPEATABLE READ`. In the query above, they show a value in `backend_xid` or `backend_xmin`.
+
+        Only then discuss changing tools. Good reasons to leave: several systems need to read the same message, there are so many jobs that the database's disk became the limit, or queue peaks disturb people using the site. "Everyone uses Kafka" isn't on the list.
+    prova:
+      comando: { pt: "30 mil tarefas criadas e concluídas, e VACUUM no fim. Na segunda vez, outra conexão deixou aberta uma transação REPEATABLE READ, que leu outra tabela:", en: "30,000 jobs created and finished, then VACUUM. The second time, another connection left open a REPEATABLE READ transaction that had read another table:" }
+      saida: |2
+                             normal    aberta
+        30 mil tarefas       12.4 s    52.7 s
+        achar a próxima      0.33 ms   2.95 ms
+        páginas lidas        3         409
+        versões mortas       0         30000
+
+        encerrada a transação, novo VACUUM
+        achar a próxima      0.25 ms
+      legenda: { pt: "Uma transação parada, sem tocar na fila, deixou o trabalho quatro vezes mais lento e a busca, nove.", en: "Columns: normal, transaction left open. Rows: 30,000 jobs, finding the next one, pages read, dead versions. An idle transaction that never touched the queue made the work four times slower and the search nine times; once closed and vacuumed, finding the next job is fast again." }
+    erro_comum:
+      pt: "Aumentar o número de trabalhadores. Com a tabela cheia de versões mortas, mais gente procurando piora a disputa."
+      en: "Adding more workers. With a table full of dead versions, more of them searching makes the contention worse."
+codigo:
+  - { repo: procrastinate-org/procrastinate, caminho: procrastinate/sql/schema.sql, commit: de0a2c0d270a0005d03161094267216fb41600fd, linhas: "274-284" }
+  - { repo: procrastinate-org/procrastinate, caminho: procrastinate/worker.py, commit: de0a2c0d270a0005d03161094267216fb41600fd, linhas: "772-779" }
+  - { repo: procrastinate-org/procrastinate, caminho: docs/howto/production/retry_stalled_jobs.md, commit: de0a2c0d270a0005d03161094267216fb41600fd, linhas: "10-15" }
+fontes:
+  - { titulo: "PostgreSQL: SELECT, The Locking Clause", url: "https://www.postgresql.org/docs/current/sql-select.html", acessado: 2026-12-24 }
+  - { titulo: "Procrastinate: discussions", url: "https://github.com/procrastinate-org/procrastinate/blob/de0a2c0d270a0005d03161094267216fb41600fd/docs/discussions.md", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

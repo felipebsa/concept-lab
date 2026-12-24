@@ -31,6 +31,25 @@ It is like getting a message from a colleague: "the boss said it is fine". Befor
 
 The comparison breaks at one point: the colleague remembers hearing it. A model can produce the sentence without ever having read the source.
 
+## One check, up close
+
+Before believing a sentence about a method, ask Python itself. The help text is on your computer:
+
+```python roda
+text = str.rstrip.__doc__
+print("characters" in text)
+```
+
+```text saida
+True
+```
+
+The built-in documentation of `rstrip` speaks of *characters*, not of a suffix. One line of `help` would have prevented the trap from the previous lesson.
+
+A source can fail in two ways. In the first it does not exist: a broken link, a package nobody published, an invented function. You find that fast. In the second it exists and **says something else**, or covers another version. That one gets past anyone who only checks that the link opens. So the step is to find the passage, not the page.
+
+If you have no time to check, write "not checked" beside it. Better to carry a marked doubt than a borrowed certainty.
+
 ## When not to use it
 
 Do not open the documentation for something you just ran and saw work across varied cases, such as a sum. Checking grows with risk: installing a package, deleting data and handling payment call for more.

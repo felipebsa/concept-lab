@@ -1,0 +1,76 @@
+id: condicao-de-corrida
+trilha: fundamentos
+nivel: 2
+apelidos: { pt: ["race condition", "lock", "trava"], en: ["race condition", "lock"] }
+pergunta:
+  pt: "Como duas threads conseguem perder uma soma?"
+  en: "How can two threads lose an addition?"
+resposta:
+  pt: "Somar um é ler, calcular e gravar. Se as duas leem antes de qualquer uma gravar, ambas gravam o mesmo número e uma soma some. A cura é fazer os três passos como um bloco só, com uma trava ou deixando o banco fazer a conta."
+  en: "Adding one is read, compute and write. If both read before either writes, both write the same number and one addition vanishes. The cure is to make the three steps one block, with a lock or by letting the database do the sum."
+cobrado: [entrevista, dia-a-dia, prova]
+cobrado_porque:
+  pt: "Aparece em estoque, saldo e reserva. Em entrevista, costuma vir como 'o que acontece se duas requisições chegarem juntas?'."
+  en: "It shows up in stock, balance and booking. In interviews it often comes as 'what happens if two requests arrive together?'."
+portas: [imovel, banco]
+prerequisitos: [processo-e-thread]
+relacionados: [esperar-ou-calcular]
+codigo: []
+fontes:
+  - { titulo: "Python: threading (Lock e Barrier)", url: "https://docs.python.org/3.13/library/threading.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Estoque em 1. Duas compras leem 1 ao mesmo tempo e cada uma grava 0. Quantas vendas houve?"
+      en: "Stock is 1. Two purchases read 1 at once and each writes 0. How many sales happened?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Duas, de um item só", en: "Two, of a single item" }
+        explica:
+          pt: "As duas viram estoque e venderam. O número final parece certo e esconde o erro."
+          en: "Both saw stock and sold. The final number looks right and hides the mistake."
+      - texto: { pt: "Uma, porque o estoque terminou em 0", en: "One, because stock ended at 0" }
+        explica:
+          pt: "O zero foi gravado duas vezes."
+          en: "Zero was written twice."
+      - texto: { pt: "Nenhuma, o programa dá erro", en: "None, the program raises an error" }
+        explica:
+          pt: "Nada falha. Por isso é difícil de achar."
+          en: "Nothing fails. That is why it is hard to find."
+  - pergunta:
+      pt: "A API roda em dois processos e usa um threading.Lock. Ele protege o saldo?"
+      en: "The API runs as two processes and uses a threading.Lock. Does it protect the balance?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Não, cada processo tem a própria trava", en: "No, each process has its own lock" }
+        explica:
+          pt: "A trava precisa morar onde os dois passam, como no banco."
+          en: "The lock has to live where both go through, such as the database."
+      - texto: { pt: "Sim, a trava é do código", en: "Yes, the lock belongs to the code" }
+        explica:
+          pt: "Ela é um objeto na memória de um processo."
+          en: "It is an object in one process's memory."
+      - texto: { pt: "Sim, se a rota for def", en: "Yes, if the route is def" }
+        explica:
+          pt: "O tipo da rota não une memórias separadas."
+          en: "The route type does not join separate memories."
+  - pergunta:
+      pt: "Você testou 100 vezes e o total saiu certo. O código está livre de corrida?"
+      en: "You tested 100 times and the total was right. Is the code free of races?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Não. A ordem ruim pode só não ter acontecido", en: "No. The bad order may just not have happened" }
+        explica:
+          pt: "Para provar, force a ordem, como a barreira do exemplo."
+          en: "To prove it, force the order, like the barrier in the example."
+      - texto: { pt: "Sim, 100 é bastante", en: "Yes, 100 is plenty" }
+        explica:
+          pt: "A corrida depende de quando cada thread é interrompida."
+          en: "A race depends on when each thread is interrupted."
+      - texto: { pt: "Sim, o Python tem o GIL", en: "Yes, Python has the GIL" }
+        explica:
+          pt: "O GIL não junta ler e gravar num passo só."
+          en: "The GIL does not fuse reading and writing into one step."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

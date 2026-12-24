@@ -1,0 +1,64 @@
+Publicar uma versão da loja tem oito passos: rodar testes, conferir migrações, atualizar o registro de mudanças, etiquetar, e assim por diante. Você cola a lista no chat toda vez. Ou a põe no CLAUDE.md, onde ela ocupa espaço nas cem sessões que não publicam nada.
+
+## O problema
+
+Cada procedimento novo no arquivo de instruções encarece todas as conversas e torna o resto menos seguido. Cortar o procedimento para economizar faz ele voltar a ser digitado de memória, com um passo a menos.
+
+## Uma analogia
+
+É o manual na estante: você sabe o título pela lombada e só abre quando precisa.
+
+A comparação falha num ponto: você sempre lembra de ir à estante. O modelo decide pela lombada, e uma lombada vaga faz o manual nunca ser aberto. É o conceito seguinte.
+
+## Como se faz
+
+Uma pasta com um arquivo `SKILL.md`. Onde ela fica diz quem a usa, segundo a [documentação](https://code.claude.com/docs/en/skills) (lida em 24/12/2026):
+
+| Lugar | Vale para |
+| :- | :- |
+| `~/.claude/skills/nome/` | você, em todo projeto |
+| `.claude/skills/nome/` | o projeto, se versionada |
+
+```markdown
+---
+name: publicar-versao
+description: Publica uma versão da loja. Use
+  quando pedirem para lançar ou publicar.
+---
+
+1. Rode `npm test` e pare se falhar.
+2. Liste as migrações ainda não aplicadas.
+3. Atualize o CHANGELOG com os commits.
+4. Mostre o resumo e espere o "pode".
+```
+
+Você pode chamar pelo nome, `/publicar-versao`, ou deixar o modelo acionar quando o pedido combinar com a descrição.
+
+## Quem pode acionar
+
+| Campo | Efeito |
+| :- | :- |
+| `disable-model-invocation: true` | só você dispara |
+| `user-invocable: false` | só o modelo usa |
+
+Publicar tem efeito fora do computador. Essa skill pede o primeiro campo.
+
+<Palpite pergunta="Você tem vinte skills com textos longos. O que pesa no contexto de uma sessão que não usa nenhuma?">
+
+As descrições. O corpo de cada uma só entra quando ela é usada, e por isso material de referência grande custa quase nada até ser preciso. Há um limite: na lista, a descrição somada ao campo `when_to_use` é cortada em **1.536 caracteres**. Ponha o caso principal na primeira frase.
+
+</Palpite>
+
+## O que uma skill não é
+
+Não é garantia. O corpo é instrução, como a do CLAUDE.md, e o modelo pode pular um passo. O "pare se falhar" do passo 1 só é certo se um script ou um hook fizer a checagem.
+
+Também atenção a skills baixadas da internet: elas dizem ao agente o que fazer na sua máquina. Leia inteira, inclusive os scripts junto, antes de instalar.
+
+## Quando não usar
+
+Para algo que você fez uma vez, não crie. E para um fato de duas linhas que vale sempre, use o arquivo de instruções.
+
+O erro mais comum é juntar numa skill só tudo o que parece relacionado. Ela fica longa, a descrição fica vaga e o acionamento piora.
+
+<ExpliqueVoce conceito="o-que-e-uma-skill" lang="pt" pergunta="Escolha um procedimento que você repete e diga por que ele é skill, instrução fixa ou script." />

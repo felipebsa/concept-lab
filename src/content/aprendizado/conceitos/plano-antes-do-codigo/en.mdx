@@ -1,0 +1,59 @@
+You write: "add discount coupons to the cart". Ten minutes later there is code in seven files. The coupon also discounts shipping, which the shop would never do. Nobody lied: a fact was missing, and the AI filled the gap with a reasonable guess.
+
+## The problem grows with the change
+
+In a one-line fix, a wrong guess shows at once. In a change that crosses database, API and screen, the guess becomes a foundation. By the time you find it, code is resting on it, and undoing just that decision is harder than answering a question beforehand.
+
+## An analogy
+
+It is the drawing before the building work. Moving a wall on paper means erasing a line.
+
+The comparison fails in one place: a drawing promises the house that gets built. An AI plan promises nothing. It may depart from it when it finds something on the way, so the result still has to be checked.
+
+## How it is done
+
+Claude Code has **plan mode**. It reads files, runs commands to explore and writes a plan. File-tool edits are blocked until you approve. You enter with `Shift+Tab`, by prefixing the request with `/plan`, or with:
+
+```bash
+claude --permission-mode plan
+```
+
+One caveat from the [documentation](https://code.claude.com/docs/en/permission-modes) itself (read on 2026-12-24): a shell command run while planning can still change files. Plan mode is a way of working, not an isolation box.
+
+In any other tool the same request works in plain words:
+
+```text
+I want discount coupons in the cart.
+Do not edit anything yet.
+Read the cart code and tell me:
+1. which files would change;
+2. what you had to assume;
+3. how we will test it.
+```
+
+Line 2 pays off most. It forces the guesses to appear where you can correct them.
+
+## A plan that deserves a "no"
+
+<Palpite pergunta="The plan says: apply the coupon to the order total. What would you ask before approving?">
+
+Does the total include shipping? That is the gap from the start. The answer changes one line of the plan:
+
+```text
+The coupon applies to products only.
+Shipping is excluded. One coupon per order.
+```
+
+Three sentences now. After the code exists, it would be a review, a fix and a redone test.
+
+</Palpite>
+
+Read the plan for what is **not** in it: what happens to an expired coupon? To an order smaller than the discount? If the plan is silent, the decision will be made without you.
+
+## When not to use it
+
+To change a button label, asking for a plan only adds a round: you read the same thing twice and approve without thinking. A practical rule: if you can describe the diff in one sentence and check it at a glance, just ask for it.
+
+The most common mistake is approving the plan unread. It then protects nothing and still feels as if someone checked.
+
+<ExpliqueVoce conceito="plano-antes-do-codigo" lang="en" pergunta="Take a change you want to make and say what a plan would have to answer before the first file is edited." />

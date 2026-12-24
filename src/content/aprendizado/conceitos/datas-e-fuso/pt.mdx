@@ -1,0 +1,106 @@
+O relatório de junho tem que somar os serviços finalizados no mês. A consulta roda, devolve um número e deixa o último dia de fora.
+
+## O problema
+
+Quatro serviços, com a hora de São Paulo (UTC-3). O banco está em UTC, como muitos servidores. O exemplo é didático.
+
+```sql roda
+create table services (
+  service_id int primary key,
+  finished_at timestamptz not null
+);
+insert into services values
+  (1,'2026-06-15 09:00:00-03'),
+  (2,'2026-06-30 10:00:00-03'),
+  (3,'2026-06-30 22:30:00-03'),
+  (4,'2026-07-01 00:00:00-03');
+set timezone = 'UTC';
+
+select service_id from services
+where finished_at between '2026-06-01' and '2026-06-30'
+order by 1;
+```
+
+<Palpite pergunta="São três serviços em junho (1, 2 e 3). Quais aparecem?">
+
+```text saida
+service_id
+----------
+1
+(1 linha)
+```
+
+Só o 1. Os dois do dia 30 ficaram de fora.
+
+</Palpite>
+
+`'2026-06-30'` numa coluna com hora é `2026-06-30 00:00`. O `between` inclui esse instante e nada depois dele.
+
+## Intervalo meio aberto
+
+Diga "do começo do mês até antes do começo do próximo":
+
+```sql roda
+select service_id from services
+where finished_at >= '2026-06-01'
+  and finished_at <  '2026-07-01'
+order by 1;
+```
+
+```text saida
+service_id
+----------
+1
+2
+(2 linhas)
+```
+
+Melhor, mas o 3 sumiu. Ele foi às 22h30 do dia 30 em São Paulo, que é 1h30 de **1º de julho** em UTC.
+
+## Diga o fuso
+
+```sql roda
+select service_id from services
+where finished_at >=
+        '2026-06-01 00:00 America/Sao_Paulo'
+  and finished_at <
+        '2026-07-01 00:00 America/Sao_Paulo'
+order by 1;
+```
+
+```text saida
+service_id
+----------
+1
+2
+3
+(3 linhas)
+```
+
+Agora são os três, e o 4 (meia-noite de 1º de julho) fica para julho.
+
+O tipo `timestamptz` guarda o **instante**, convertido para UTC; o fuso que você informou não fica guardado. O fuso da sessão (`timezone`) só muda como ele é mostrado e como uma data sem fuso é interpretada. O `timestamp` sem fuso guarda o que você escreveu e ignora qualquer fuso, o que só serve quando a hora é "de parede", sem instante.
+
+Pense numa ligação internacional: aconteceu num instante único, mas era dia 30 para um lado e 1º para o outro. A analogia falha porque as pessoas lembram onde estavam; o `timestamptz` esquece.
+
+<Bancada lang="pt" linguagem="sql" preparo={`create table services (
+  service_id int primary key,
+  finished_at timestamptz not null
+);
+insert into services values
+  (1,'2026-06-15 09:00:00-03'),
+  (2,'2026-06-30 10:00:00-03'),
+  (3,'2026-06-30 22:30:00-03'),
+  (4,'2026-07-01 00:00:00-03');
+set timezone = 'UTC';`} codigo={`set timezone = 'America/Sao_Paulo';
+select * from services order by 1;`} />
+
+## Quando não converter
+
+Aniversário, vencimento de boleto e feriado são datas de calendário, sem hora: use `date`. Converter para fuso só atrapalha. O erro comum é escrever `23:59:59` como fim: perde o que houver no último segundo e é mais frágil que o "menor que o próximo mês".
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você filtra os pedidos de um mês?" Uma boa resposta usa o intervalo meio aberto, pergunta o fuso do negócio e evita função na coluna, que atrapalha o [índice](/aprendizado/conceito/indice).
+
+<ExpliqueVoce conceito="datas-e-fuso" lang="pt" pergunta="Explique por que o serviço das 22h30 do dia 30 sumiu do relatório de junho." />

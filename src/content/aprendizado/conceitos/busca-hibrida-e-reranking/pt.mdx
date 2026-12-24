@@ -1,0 +1,65 @@
+Um cliente pergunta pelo "tênis SKU-9912". A busca por sentido traz o 9921, que é outro produto. Vetores captam significado e podem borrar um código.
+
+## Duas listas, uma fusão
+
+A busca por palavra (o algoritmo comum é o BM25) acha o código exato. A busca por vetor acha o sentido. A [Anthropic descreve](https://www.anthropic.com/engineering/contextual-retrieval) rodar as duas e fundir os resultados por posição.
+
+Um jeito comum de fundir é somar `1 / (k + posição)`:
+
+```python roda
+def fundir(listas, k=60):
+    nota = {}
+    for lista in listas:
+        for pos, doc in enumerate(lista, 1):
+            nota[doc] = nota.get(doc, 0) + 1 / (k + pos)
+    return sorted(nota, key=nota.get, reverse=True)
+
+por_sentido = ["sku-9921", "sku-9912", "trocas"]
+por_palavra = ["sku-9912", "garantia"]
+```
+
+<Palpite pergunta="Quem fica em primeiro depois da fusão?">
+
+```python roda
+print(fundir([por_sentido, por_palavra])[:2])
+```
+
+```text saida
+['sku-9912', 'sku-9921']
+```
+
+O 9912 aparece nas duas listas e sobe. O 9921 estava primeiro em uma só.
+
+</Palpite>
+
+## Reordenar no fim
+
+Depois da fusão, um **reranker**, um modelo que lê a pergunta junto de cada candidato, reordena. A mesma página buscou uns 150 candidatos, manteve os 20 melhores e usou um reranker comercial, que soma latência.
+
+Ela relata, nos experimentos dela, queda das falhas de recuperação de 5,7% para 1,9% ao juntar contexto nos trechos, BM25 e reranking. São os dados e textos dela. Meça nos seus.
+
+## Uma analogia
+
+Dois funcionários procuram no arquivo, um pelo assunto e outro pelo número. Um terceiro, mais lento, confere a pilha final.
+
+A comparação falha num ponto: o terceiro aqui também erra, e custa a cada pergunta.
+
+## Ler a fusão
+
+A fusão por posição ignora as notas originais, e é por isso que funciona entre buscas com escalas diferentes: um número do BM25 e uma similaridade de cosseno não se somam. Só a ordem de cada lista conta.
+
+O preço é perder a informação de distância. Um primeiro lugar disparado e um primeiro lugar por um fio valem o mesmo. O `k` suaviza a diferença entre as primeiras posições.
+
+Antes de somar etapas, anote onde a busca simples falha. Se falha em códigos, a busca por palavra resolve. Se traz o assunto certo em posição ruim, um reranker pode ajudar. Se o trecho nem aparece entre os candidatos, reordenar não adianta: o problema está no corte ou no texto indexado.
+
+Teste com as perguntas como os clientes escrevem, com erro de digitação e abreviação, e não como você escreveria.
+
+Some ao teste o tempo e o preço de cada etapa. Se o reranker melhora dois casos em cinquenta e dobra a espera, a resposta pode ser não usar, ou usar só quando a busca simples devolver notas muito próximas entre si. Anote a decisão e o número que a sustentou, para rever quando o acervo crescer.
+
+## Quando não usar
+
+Poucos documentos e sem códigos: a busca simples basta. Meça antes de somar etapas.
+
+O erro mais comum é empilhar técnicas sem um conjunto de teste que diga se ajudaram.
+
+<ExpliqueVoce conceito="busca-hibrida-e-reranking" lang="pt" pergunta="Dê um pedido em que a busca por sentido falha e diga qual etapa resolveria." />

@@ -1,0 +1,46 @@
+## The problem it solves
+
+You follow 200 people and open the app. The screen needs the latest posts from those 200, in order, without anyone you muted. And you will pull to refresh again in a minute.
+
+There are only two moments to do that work: when someone posts or when someone reads. Mastodon chose the first. The choice is called fan-out on write, and it is right there in the file name: [`fan_out_on_write_service.rb`](https://github.com/mastodon/mastodon/blob/aa681189f3ef03f319cdb8674c3bdb623f6da4f1/app/services/fan_out_on_write_service.rb#L101-L107).
+
+## What we ran, and what surprised us
+
+We measured both ways on PostgreSQL 16, with 2 million posts and 20,000 authors ([`experimentos/postgres_pagina_inicial.py`](https://github.com/felipebsa/concept-lab/blob/main/experimentos/postgres_pagina_inicial.py)):
+
+```text
+read the 40 newest posts
+  follows    20   join    0.9 ms   ready list  0.1 ms
+  follows   200   join    2.7 ms   ready list  0.1 ms
+  follows  2000   join    0.4 ms   ready list  0.1 ms
+publish one post
+  followers       100        1.0 ms
+  followers    10,000       10.0 ms
+  followers 1,000,000     1268.9 ms
+```
+
+The ready list always wins. But look at the other column: with the right index, joining on the spot took **under 3 ms**. Nobody notices 3 ms.
+
+Following 2,000 people was faster than following 200. Our explanation, which we did not check against the query plan: when you follow a lot of people, the database can walk back from the newest posts and soon finds 40 that fit.
+
+The test is a kind one. Everything is on one machine, with no mute filters and one reader at a time. With thousands of people refreshing at once the maths changes, and that is where Mastodon's choice pays off.
+
+<Palpite pergunta="An account with 5 million active followers posts. What would you change in the design?">
+
+One post would become 5 million jobs, and an ordinary person's post would wait behind them.
+
+The well-known way out is to mix: ordinary accounts deliver on write, and the giants are left out. At read time, the system takes your ready list and merges in posts from the few huge accounts you follow. It gets faster and harder to explain, because now there are two paths to test.
+
+In the code we read, Mastodon doesn't do that mix.
+
+</Palpite>
+
+## A detail worth stealing: the number that carries the date
+
+Each post's id [starts with the time it was created](https://github.com/mastodon/mastodon/blob/aa681189f3ef03f319cdb8674c3bdb623f6da4f1/lib/mastodon/snowflake.rb#L31-L37): 48 bits of time and 16 of sequence. That is why the lists only store the number. Sorting by id is sorting by date, and "give me the ones before this" becomes a comparison between numbers.
+
+## When not to copy it
+
+- **Your network has hundreds or thousands of people.** The table above tells you what to do: one index and one query. No Redis, no queue, no list to rebuild.
+- **The rules change a lot.** If who can see a post keeps changing, the ready list goes wrong, and fixing thousands of them is worse than computing on the spot.
+- **Almost nobody reads.** Preparing lists nobody opens is wasted work. That is why the 7-day cut exists.

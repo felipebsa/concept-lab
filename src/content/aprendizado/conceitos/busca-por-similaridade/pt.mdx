@@ -49,13 +49,21 @@ O valor 0.5 é arbitrário neste brinquedo. Com um modelo real, o corte se escol
 
 ## Para muitos trechos
 
-Comparar um por um funciona para poucos. Para muitos, bancos com índice vetorial fazem a busca aproximada, que troca um pouco de precisão por velocidade.
+Comparar um por um funciona para poucos. Para muitos, bancos com índice vetorial fazem a busca aproximada, que troca um pouco de precisão por velocidade. A [aula de RAG](/aprendizado/conceito/cortar-em-trechos) continua daqui.
 
 ## Uma analogia
 
 É como pedir a um bibliotecário o livro mais parecido com o que você descreveu: ele sempre traz um.
 
 A comparação falha num ponto: um bom bibliotecário diz "não temos". A ordenação não diz nada sem o corte.
+
+## Quantos trechos mandar
+
+A busca ordena; falta decidir quantos vão no pedido. Um só é barato e falha quando a resposta está dividida entre a regra e a exceção. Muitos trazem a exceção e junto texto que distrai e custa.
+
+Meça com as suas perguntas: para cada uma, anote qual trecho contém a resposta e veja em que posição ele aparece. Se costuma vir em primeiro ou segundo, três trechos sobram. Se vem em oitavo, aumentar o número esconde um problema de busca ou de corte do documento.
+
+Essa medida separa duas falhas que parecem iguais para o cliente. Se o trecho certo **não foi buscado**, o conserto está na busca. Se foi buscado e a resposta saiu errada, está no pedido ao modelo. Sem registrar quais trechos foram enviados, não dá para saber qual das duas aconteceu.
 
 ## Quando não usar
 

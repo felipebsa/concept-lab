@@ -1,0 +1,143 @@
+Ana transfers R$ 600 to Bruno but has R$ 500. The debit is refused, as it should be. Bruno still ends up with R$ 600 more.
+
+## The problem
+
+A teaching example, with one rule in the database: a balance cannot go negative.
+
+```sql roda
+create table accounts (
+  id int primary key,
+  owner text not null,
+  balance int not null check (balance >= 0)
+);
+insert into accounts values
+  (1,'Ana',500), (2,'Bruno',300);
+```
+
+First the credit to Bruno, then the debit from Ana, one statement at a time:
+
+```sql roda
+update accounts set balance = balance + 600 where id = 2;
+```
+
+```sql roda
+update accounts set balance = balance - 600 where id = 1;
+```
+
+```text saida
+ERROR: new row for relation "accounts" violates check constraint "accounts_balance_check"
+DETAIL: Failing row contains (1, Ana, -100).
+```
+
+<Palpite pergunta="The debit failed. What is Bruno's balance?">
+
+```sql roda
+select owner, balance from accounts order by id;
+```
+
+```text saida
+owner | balance
+------+--------
+Ana   | 500
+Bruno | 900
+(2 rows)
+```
+
+900. Money appeared from nowhere: the first statement was already committed.
+
+</Palpite>
+
+## All or nothing
+
+Unasked, PostgreSQL commits each statement when it ends. `begin` opens a block where changes only count at `commit`; `rollback` undoes them.
+
+Let's put Bruno back and try again:
+
+```sql roda
+update accounts set balance = 300 where id = 2;
+```
+
+```sql roda
+begin;
+update accounts set balance = balance + 600 where id = 2;
+```
+
+```sql roda
+update accounts set balance = balance - 600 where id = 1;
+```
+
+```text saida
+ERROR: new row for relation "accounts" violates check constraint "accounts_balance_check"
+DETAIL: Failing row contains (1, Ana, -100).
+```
+
+After an error the transaction is marked, and the database refuses the rest until it ends:
+
+```sql roda
+select 1;
+```
+
+```text saida
+ERROR: current transaction is aborted, commands ignored until end of transaction block
+```
+
+```sql roda
+commit;
+```
+
+```sql roda
+select owner, balance from accounts order by id;
+```
+
+```text saida
+owner | balance
+------+--------
+Ana   | 500
+Bruno | 300
+(2 rows)
+```
+
+Even with `commit`, nothing stayed: PostgreSQL turns the `commit` of a failed transaction into a `rollback`. The balances are as they were.
+
+That is where the letters of **ACID** start: atomicity (all or nothing), consistency (rules hold at the end), isolation (the halfway state does not leak, the subject of [isolation](/en/aprendizado/conceito/isolamento)) and durability (committed stays, even if the machine crashes).
+
+Think of a contract that only counts with both signatures. The analogy fails because a contract does not stop anyone from reading the draft; a transaction does.
+
+<Bancada lang="en" linguagem="sql" preparo={`create table accounts (
+  id int primary key,
+  owner text not null,
+  balance int not null check (balance >= 0)
+);
+insert into accounts values
+  (1,'Ana',500), (2,'Bruno',300);`} codigo={`begin;
+update accounts set balance = balance + 100 where id = 2;
+update accounts set balance = balance - 100 where id = 1;
+commit;
+select owner, balance from accounts order by id;`} />
+
+## In real code
+
+In Nidaris sign-up, creating the account and its board columns is one thing:
+
+```python
+db.add(post_landlord)
+try:
+    db.flush()
+    add_default_columns(db,
+                        post_landlord.id)
+    db.commit()
+except IntegrityError:
+    db.rollback()
+```
+
+`flush` sends the statement to the database to get the `id`, without committing. If the columns fail, the account is not left half made.
+
+## What it does not undo
+
+A sent email, a charge on an outside service, a written file: `rollback` reaches nothing outside the database. Do those after `commit`. And do not leave a transaction open while waiting for a person or an API: it holds locks and gets in others' way.
+
+## How it gets asked
+
+**Common question:** "What is ACID? Give an example." A good answer uses the transfer, explains atomicity and isolation by what would go wrong without them, and does more than recite four words.
+
+<ExpliqueVoce conceito="transacao" lang="en" pergunta="Explain why Bruno ended up with R$ 900 and how a transaction prevents it." />

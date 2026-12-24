@@ -1,0 +1,76 @@
+If the email fools the assistant, what can it do? The answer is its list of tools.
+
+## The rule lives in code
+
+```python roda
+ALLOWED = {"lookup_order"}
+NEEDS_APPROVAL = {"refund"}
+
+def authorise(tool, approved=False):
+    if tool in ALLOWED:
+        return "run"
+    if tool in NEEDS_APPROVAL and approved:
+        return "run"
+    return "refuse"
+```
+
+<Palpite pergunta="The fooled model asks for a refund. And if a person approves?">
+
+```python roda
+print(authorise("lookup_order"))
+print(authorise("refund"))
+print(authorise("refund", approved=True))
+print(authorise("delete_customer", approved=True))
+```
+
+```text saida
+run
+refuse
+run
+refuse
+```
+
+The decision does not depend on what the model said. Approval comes from your interface, never from text in the chat.
+
+</Palpite>
+
+## The principles
+
+[OWASP](https://genai.owasp.org/llm2026/llm012026-prompt-injection/) recommends, among others: credentials and data-changing actions in code, least privilege with a fixed rule, validated output, human approval for the irreversible and not combining, without oversight, untrusted content, sensitive data and outbound communication.
+
+Also treat an agent's memory as privileged: what goes in shapes the future.
+
+## An analogy
+
+It is giving an intern the key to one drawer, not the safe.
+
+The comparison breaks at one point: an intern speaks up when something looks odd. A model does not.
+
+## Take the inventory
+
+Write a table with each tool: what it reads, what it changes, whether it can be undone and who approves.
+
+```text
+tool          changes  undoable  approves
+lookup_order  no       -         nobody
+open_return   yes      yes       nobody
+refund        yes      no        a person
+```
+
+Rows that change something and cannot be undone deserve the most care, and sometimes the best decision is not to offer the tool.
+
+Restrict the reach of data too. `lookup_order` should take the customer from the session and return only their orders. Then even a fooled model does not read someone else's, because the query does not allow it.
+
+The approval screen must show what will be done with real values, "refund R$ 420.00 on order 1042", not a summary written by the model. If the person approves the description and the code runs something else, the approval did not count.
+
+Split credentials per tool too. The lookup uses a database user that only reads, and opening a return uses another that writes only to the returns table. If a tool has a defect, the database still refuses what it should not do, even if your code let it through.
+
+For amounts, put a ceiling in code: a refund above it never reaches the ordinary approval screen, it goes to whoever answers for the till. People approving many requests in a row start approving unread, and the ceiling protects against that fatigue.
+
+## When not to overdo it
+
+Approval for every read is tiring and leads to rubber-stamping. Ask only for what matters.
+
+The most common mistake is giving the assistant the administrator's access.
+
+<ExpliqueVoce conceito="permissao-minima" lang="en" pergunta="Design the shop assistant's permissions and say the worst it would do if fooled." />

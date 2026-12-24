@@ -1,0 +1,133 @@
+You created an index on `client_id` and `status`, filtered by `status` and the database went back to reading the whole table. The index is there; the column order does not help.
+
+## The problem
+
+```sql roda
+create table services (
+  service_id int primary key,
+  client_id int not null,
+  status text not null,
+  value int not null
+);
+insert into services
+select g, g % 1000,
+  case when g % 10 = 0 then 'open' else 'done' end,
+  g % 500
+from generate_series(1, 50000) g;
+analyze services;
+create index services_client_status
+  on services (client_id, status);
+analyze services;
+```
+
+```sql roda
+explain (costs off)
+select * from services
+where client_id = 42 and status = 'open';
+```
+
+```text saida
+QUERY PLAN
+------------------------------------------------------------------
+Bitmap Heap Scan on services
+  Recheck Cond: ((client_id = 42) AND (status = 'open'::text))
+  ->  Bitmap Index Scan on services_client_status
+        Index Cond: ((client_id = 42) AND (status = 'open'::text))
+(4 rows)
+```
+
+```sql roda
+explain (costs off)
+select * from services where status = 'open';
+```
+
+<Palpite pergunta="Does the filter on status alone use the index?">
+
+```text saida
+QUERY PLAN
+---------------------------------
+Seq Scan on services
+  Filter: (status = 'open'::text)
+(2 rows)
+```
+
+No. It goes back to reading the whole table.
+
+</Palpite>
+
+Do not memorize "it never uses it". With fewer open rows (we tested 1% instead of 10%), the planner uses this very index, reading **all** of it. Seeing the index name in the plan does not mean it narrowed the search.
+
+## Why order matters
+
+An index on `(client_id, status)` is sorted by customer first and, within each customer, by status. The open services are scattered across **all** customers: there is no single stretch to read.
+
+```sql roda
+explain (costs off)
+select * from services where client_id = 42;
+```
+
+```text saida
+QUERY PLAN
+-------------------------------------------------
+Bitmap Heap Scan on services
+  Recheck Cond: (client_id = 42)
+  ->  Bitmap Index Scan on services_client_status
+        Index Cond: (client_id = 42)
+(4 rows)
+```
+
+A filter on the **leading column** uses the index. The documentation calls it the leading columns rule: equalities on the first columns, plus a range on the first one without equality, limit the part read.
+
+The exception, since PostgreSQL 18, is **skip scan**: if the leading column has **few** values, the database may repeat the search for each of them. Here there are a thousand customers, so it does not pay off.
+
+## Partial index
+
+If almost every search by `status` is for the open ones, which are 10%, index only those:
+
+```sql roda
+create index services_open
+  on services (client_id) where status = 'open';
+analyze services;
+explain (costs off)
+select * from services
+where status = 'open' and client_id = 40;
+```
+
+```text saida
+QUERY PLAN
+--------------------------------------------------------------
+Bitmap Heap Scan on services
+  Recheck Cond: ((client_id = 40) AND (status = 'open'::text))
+  ->  Bitmap Index Scan on services_open
+        Index Cond: (client_id = 40)
+(4 rows)
+```
+
+A small index, kept only for the rows that matter.
+
+Think of a phone book sorted by surname and then first name. Finding "Silva, Ana" is fast; finding every Ana means leafing through it all. The analogy fails with skip scan: the database can jump from surname to surname when there are few.
+
+<Bancada lang="en" linguagem="sql" preparo={`create table services (
+  service_id int primary key,
+  client_id int not null,
+  status text not null,
+  value int not null
+);
+insert into services
+select g, g % 1000,
+  case when g % 10 = 0 then 'open' else 'done' end,
+  g % 500
+from generate_series(1, 50000) g;
+analyze services;`} codigo={`create index i on services (client_id, status);
+explain (costs off)
+select * from services where status = 'open';`} />
+
+## When not to combine columns
+
+A wide index weighs on writes and serves few queries. The documentation says that in most cases a single column index is enough and that more than three rarely helps. The common mistake is creating `(a, b)` and also `(a)`: the first already serves searches by `a`.
+
+## How it gets asked
+
+**Common question:** "We have an index on (a, b). Does it help `where b = 1`?" A good answer explains the ordering, says usually not, and mentions skip scan in newer versions and confirming with `EXPLAIN`.
+
+<ExpliqueVoce conceito="indice-composto" lang="en" pergunta="Picture the order of the entries in a (client_id, status) index and use it to explain the plan." />

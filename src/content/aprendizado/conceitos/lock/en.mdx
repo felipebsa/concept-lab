@@ -1,0 +1,119 @@
+Two withdrawals from Ana's account arrive together: R$ 100 and R$ 200. The balance should go from 500 to 200. It goes to 300, and nothing raises an error.
+
+## The problem
+
+The code reads the balance, does the math and writes the result. We recorded it on PostgreSQL 16 with two connections (**A** and **B**):
+
+<Palpite pergunta="Both read 500. A writes 500 - 100 and B writes 500 - 200. What balance remains?">
+
+```text
+A> begin;
+A> select balance from accounts where id = 1;
+     500
+B> begin;
+B> select balance from accounts where id = 1;
+     500
+A> update accounts set balance = 500 - 100
+   where id = 1;
+B> update accounts set balance = 500 - 200
+   where id = 1;          -- waits for A
+A> commit;
+B> commit;                -- B's UPDATE ran
+A> select balance from accounts where id = 1;
+     300
+```
+
+300. The R$ 100 withdrawal vanished. This is the **lost update**.
+
+</Palpite>
+
+B waited for A before writing, but the number it wrote was computed **earlier**, from a balance that no longer existed.
+
+## Three ways out
+
+**1. Do the math in the database, with the condition alongside.** Read and write become one statement:
+
+```sql roda
+create table accounts (
+  id int primary key,
+  owner text not null,
+  balance int not null check (balance >= 0)
+);
+insert into accounts values
+  (1,'Ana',500), (2,'Bruno',300);
+update accounts set balance = balance - 100
+where id = 1 and balance >= 100
+returning balance;
+```
+
+```text saida
+balance
+-------
+400
+(1 row)
+```
+
+If the `update` returns no row, there were not enough funds.
+
+**2. Lock the row before reading**, when the decision needs code between read and write:
+
+```text
+A> begin;
+A> select balance from accounts
+   where id = 1 for update;
+     500
+B> begin;
+B> select balance from accounts
+   where id = 1 for update;  -- waits
+A> update accounts set balance = 500 - 100
+   where id = 1;
+A> commit;
+     400                     -- now B gets it
+B> update accounts set balance = 400 - 200
+   where id = 1;
+B> commit;                   -- final balance: 200
+```
+
+`for update` makes the second transaction wait. When it reads, it already sees the new balance. A plain `select` is not blocked.
+
+**3. Use a higher isolation level** and retry when it aborts, as in the previous concept.
+
+## Deadlock
+
+Locking in opposite orders creates a circular wait:
+
+```text
+A> update accounts set balance = balance - 10
+   where id = 1;
+B> update accounts set balance = balance - 10
+   where id = 2;
+A> update accounts set balance = balance + 10
+   where id = 2;             -- waits for B
+B> update accounts set balance = balance + 10
+   where id = 1;             -- waits for A
+ERROR:  deadlock detected    -- in session A
+```
+
+PostgreSQL detects it and aborts one of the two. Which one is hard to predict. The defense is to **always lock in the same order** (by `id`, say) and retry if aborted.
+
+Think of a shop's fitting room: while the door is locked, the next person waits. The analogy fails on deadlock: two people, each inside a room waiting for the other to come out, never sort it out alone. The database is the manager who opens a door.
+
+<Bancada lang="en" linguagem="sql" preparo={`create table accounts (
+  id int primary key,
+  owner text not null,
+  balance int not null check (balance >= 0)
+);
+insert into accounts values
+  (1,'Ana',500), (2,'Bruno',300);`} codigo={`update accounts set balance = balance - 600
+where id = 1 and balance >= 600
+returning balance;`} />
+
+## When not to lock
+
+A lock held while the program calls an API or waits for the person becomes a queue for everyone. If the operation fits in a conditional `update`, prefer it. There is also the trade-off on [where to enforce a rule](/en/aprendizado/trade-offs/onde-garantir-uma-regra).
+
+## How it gets asked
+
+**Common question:** "How do you stop two requests from selling the last item?" A good answer shows `update ... where stock > 0`, `for update` and what to do under contention, and does not trust an `if` before writing.
+
+<ExpliqueVoce conceito="lock" lang="en" pergunta="Explain the lost update and pick one of the three ways out for a withdrawal, saying why." />

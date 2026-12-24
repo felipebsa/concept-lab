@@ -1,0 +1,67 @@
+The sums showed a 40-fold gap between models. Is the cheap one good enough for the shop? Nobody knows before testing.
+
+## The table that decides
+
+Build some 20 real cases with expected answers, run them on each model and note the results. The figures below are **made up** to show how to read them:
+
+```python roda
+results = {
+    "opus": {"passed": 20, "cost_day": 12.0},
+    "sonnet": {"passed": 19, "cost_day": 6.0},
+    "haiku": {"passed": 17, "cost_day": 0.3},
+}
+
+def cheapest_passing(minimum):
+    ok = [(r["cost_day"], m)
+          for m, r in results.items()
+          if r["passed"] >= minimum]
+    return min(ok)[1] if ok else None
+```
+
+<Palpite pergunta="If you require 19 of 20, which one comes out? And 16?">
+
+```python roda
+print(cheapest_passing(19))
+print(cheapest_passing(16))
+```
+
+```text saida
+sonnet
+haiku
+```
+
+The criterion picks the model. The decision is about the acceptable minimum.
+
+</Palpite>
+
+[OpenAI's guide](https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy) recommends an evaluation set of 20 or more questions as a baseline.
+
+## Three axes
+
+- **Quality:** does it pass your cases? Which fail? One serious error weighs more than five minor ones.
+- **Latency:** how long the person waits. Measure from your own server.
+- **Cost:** the sums from the previous concept.
+
+You can mix: the cheap one answers the common cases and passes hard ones to the expensive one. That only works if you can recognise the hard ones, which you also test.
+
+## An analogy
+
+It is hiring: you do not ask who has the longest CV, but who does this job well.
+
+The comparison breaks at one point: a model is swapped in one line, and tomorrow the price may differ.
+
+## Look at the errors, not only the score
+
+Two models at 19 of 20 are not equal if one got the shop hours wrong and the other promised a refund that does not exist. Mark each case with its severity and treat the serious ones as disqualifying: no model passes if it fails one.
+
+Twenty cases are also few to separate 19 from 20. A model's answer varies between runs, so run the hard cases several times and see whether the result holds.
+
+Keep the set. When a new model comes out, a price changes or a model is retired, the decision is redone in minutes instead of restarting from opinion. The model name lives in a setting, not scattered through the code, so switching is one line and so is switching back.
+
+## When not to measure
+
+In a weekend prototype, pick one and carry on.
+
+The most common mistake is choosing from what others say, without a case of your own.
+
+<ExpliqueVoce conceito="escolher-modelo" lang="en" pergunta="Which five cases would you put in the test of an assistant of yours, and which error would be unacceptable?" />

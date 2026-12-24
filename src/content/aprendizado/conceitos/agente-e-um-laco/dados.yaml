@@ -1,0 +1,52 @@
+id: agente-e-um-laco
+trilha: ia
+nivel: 2
+pergunta:
+  pt: "O que um agente faz que um chat não faz?"
+  en: "What does an agent do that a chat does not?"
+resposta:
+  pt: "O modelo escolhe qual ferramenta chamar, o programa executa e devolve o resultado, e o ciclo se repete até o modelo responder. O modelo só pede. Quem faz é o seu código, com as permissões que você deu."
+  en: "The model chooses which tool to call, the program runs it and returns the result, and the cycle repeats until the model answers. The model only asks. Your code does the doing, with the permissions you gave it."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "Agentes são o assunto mais comum em vagas que envolvem IA."
+  en: "Agents are a very common topic in roles involving AI."
+apelidos: { pt: ["tool use", "ferramentas"], en: ["tool use", "tools"] }
+relacionados: [quando-parar-o-agente, validar-antes-de-usar]
+fontes:
+  - { titulo: "Anthropic: Building effective agents", url: "https://www.anthropic.com/research/building-effective-agents", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Quem executa a consulta ao banco quando o modelo pede?"
+      en: "Who runs the database query when the model asks?"
+    alternativas:
+      - correta: true
+        texto: { pt: "O seu programa", en: "Your program" }
+        explica: { pt: "O modelo devolve um pedido estruturado.", en: "The model returns a structured request." }
+      - texto: { pt: "O modelo", en: "The model" }
+        explica: { pt: "Ele não toca no banco.", en: "It does not touch the database." }
+      - texto: { pt: "O navegador", en: "The browser" }
+        explica: { pt: "Não participa.", en: "It plays no part." }
+  - pergunta:
+      pt: "Qual a diferença entre um fluxo fixo e um agente?"
+      en: "What is the difference between a fixed workflow and an agent?"
+    alternativas:
+      - correta: true
+        texto: { pt: "No agente o modelo decide o próximo passo", en: "In an agent the model decides the next step" }
+        explica: { pt: "No fluxo, o código já decidiu.", en: "In a workflow the code already decided." }
+      - texto: { pt: "Agentes usam outro modelo", en: "Agents use another model" }
+        explica: { pt: "O modelo pode ser o mesmo.", en: "The model may be the same." }
+      - texto: { pt: "Fluxos não usam LLM", en: "Workflows use no LLM" }
+        explica: { pt: "Podem usar.", en: "They can." }
+  - pergunta:
+      pt: "A ferramenta falhou. O que devolver ao modelo?"
+      en: "The tool failed. What do you return to the model?"
+    alternativas:
+      - correta: true
+        texto: { pt: "O erro, dizendo o que falhou", en: "The error, saying what failed" }
+        explica: { pt: "Para ele não dizer que deu certo.", en: "So it does not claim success." }
+      - texto: { pt: "Nada", en: "Nothing" }
+        explica: { pt: "Ele pode inventar o resultado.", en: "It may make up a result." }
+      - texto: { pt: "Sucesso, para não confundir", en: "Success, to avoid confusion" }
+        explica: { pt: "Seria mentir para o usuário.", en: "That would lie to the user." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

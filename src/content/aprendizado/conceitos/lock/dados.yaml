@@ -1,0 +1,31 @@
+id: lock
+trilha: sql
+nivel: 3
+apelidos: {"pt": ["FOR UPDATE", "lost update", "deadlock", "race condition"], "en": ["FOR UPDATE", "lost update", "deadlock", "race condition"]}
+pergunta: {"pt": "Duas pessoas sacam ao mesmo tempo. Como não perder uma atualização?", "en": "Two people withdraw at once. How do you avoid losing an update?"}
+resposta: {"pt": "Não calcule o novo saldo no código com um valor lido antes. Faça a conta no próprio UPDATE com a condição no WHERE, ou trave a linha com SELECT FOR UPDATE antes de ler. A segunda transação espera a primeira terminar.", "en": "Do not compute the new balance in code from an earlier read. Do the math in the UPDATE with the condition in WHERE, or lock the row with SELECT FOR UPDATE before reading. The second transaction waits for the first."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Condição de corrida com dinheiro ou estoque é pergunta frequente.", "en": "Races on money or stock are a frequent question."}
+portas: ["banco"]
+prerequisitos: ["isolamento"]
+relacionados: ["chaves-e-restricoes"]
+fontes:
+  - {"titulo": "PostgreSQL 19: Explicit Locking", "url": "https://www.postgresql.org/docs/current/explicit-locking.html", "acessado": "2026-12-24"}
+  - {"titulo": "PostgreSQL 19: Transaction Isolation", "url": "https://www.postgresql.org/docs/current/transaction-iso.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Duas transações leem 500 e gravam 500 - 100 e 500 - 200. Saldo final?", "en": "Two transactions read 500 and write 500 - 100 and 500 - 200. Final balance?"}
+    alternativas:
+      - {"texto": {"pt": "300", "en": "300"}, "explica": {"pt": "A segunda gravação substitui a primeira: o saque de 100 sumiu.", "en": "The second write overwrites the first: the 100 withdrawal vanished."}, "correta": true}
+      - {"texto": {"pt": "200", "en": "200"}, "explica": {"pt": "Só se a conta fosse feita sobre o valor atual.", "en": "Only if the math used the current value."}}
+      - {"texto": {"pt": "Erro", "en": "Error"}, "explica": {"pt": "No nível padrão não há erro.", "en": "At the default level there is no error."}}
+  - pergunta: {"pt": "SELECT FOR UPDATE bloqueia quem só faz SELECT simples?", "en": "Does SELECT FOR UPDATE block a plain SELECT?"}
+    alternativas:
+      - {"texto": {"pt": "Não, só quem quer escrever ou travar a mesma linha", "en": "No, only those who want to write or lock that row"}, "explica": {"pt": "A leitura comum continua.", "en": "Plain reads go on."}, "correta": true}
+      - {"texto": {"pt": "Sim, tudo para", "en": "Yes, everything stops"}, "explica": {"pt": "Travas de linha não bloqueiam leitura simples.", "en": "Row locks do not block plain reads."}}
+      - {"texto": {"pt": "Só a primeira vez", "en": "Only the first time"}, "explica": {"pt": "A trava dura até o fim da transação.", "en": "The lock lasts until the transaction ends."}}
+  - pergunta: {"pt": "Como evitar deadlock entre duas transferências opostas?", "en": "How do you avoid a deadlock between opposite transfers?"}
+    alternativas:
+      - {"texto": {"pt": "Travar as contas sempre na mesma ordem, por exemplo pelo id", "en": "Always lock accounts in the same order, e.g. by id"}, "explica": {"pt": "Sem ciclo de espera não há deadlock.", "en": "Without a waiting cycle there is no deadlock."}, "correta": true}
+      - {"texto": {"pt": "Aumentar o tempo de espera", "en": "Increase the wait time"}, "explica": {"pt": "O ciclo não se desfaz sozinho; o banco aborta uma.", "en": "The cycle never resolves; the database aborts one."}}
+      - {"texto": {"pt": "Usar mais índices", "en": "Add indexes"}, "explica": {"pt": "Não muda a ordem das travas.", "en": "It does not change lock order."}}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

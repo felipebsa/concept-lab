@@ -1,0 +1,232 @@
+id: redis-uma-thread
+tema: backend
+nivel: 2
+tipo: system-design
+carreiras: [backend, fullstack, dados, devops]
+sistema: Redis
+titulo: { pt: "Uma thread atende todo mundo, um comando por vez", en: "One thread serves everyone, one command at a time" }
+abertura:
+  pt: |
+    O Redis executa os comandos em uma thread só. Isso soa como defeito e é a razão de ele ser simples, rápido e previsível.
+
+    Também é a razão de um único comando mal escolhido parar todos os clientes. As medições usam o Redis 7.0.15 em uma máquina de teste.
+  en: |
+    Redis executes commands in a single thread. That sounds like a flaw, and it's why Redis is simple, fast and predictable.
+
+    It's also why a single badly chosen command can stall every client. The measurements use Redis 7.0.15 on a test machine.
+passos:
+  - id: uma-thread
+    pergunta: { pt: "Como uma thread só atende centenas de conexões sem deixar ninguém esperando muito?", en: "How does a single thread serve hundreds of connections without making anyone wait long?" }
+    boa_resposta:
+      - { pt: "Ela não espera por ninguém. Pergunta ao sistema operacional quais conexões têm algo, e atende só essas.", en: "It waits for no one. It asks the operating system which connections have something, and serves only those." }
+      - { pt: "Cada comando comum mexe na memória e termina em microssegundos.", en: "Each ordinary command touches memory and finishes in microseconds." }
+      - { pt: "O tempo de um pedido está quase todo na rede, não na execução.", en: "Most of a request's time is in the network, not in execution." }
+    comentada:
+      pt: |
+        Pense em um caixa que atende só quem já está com o dinheiro na mão. Ele não fica parado olhando a pessoa procurar a carteira. Esse desenho se chama **event loop**, e é o mesmo do JavaScript no navegador e no Node.js.
+
+        Várias threads ajudariam se o trabalho fosse pesado. Aqui ele é leve, e o custo de coordenar threads poderia ser maior que o de fazer.
+
+        "Mas o Redis tem threads." Tem. Na nossa instalação o processo mostrava cinco, usadas em tarefas de fundo. A resposta completa é: **os comandos rodam em ordem, em uma thread**. Disco e, se você ligar, parte da rede podem usar outras.
+      en: |
+        Think of a cashier who serves only people already holding their money. They don't stand and watch someone look for a wallet. This design is called an **event loop**, the same one as JavaScript in the browser and in Node.js.
+
+        Several threads would help if the work were heavy. Here it's light, and coordinating threads could cost more than doing it.
+
+        "But Redis has threads." It does. In our installation the process showed five, used for background tasks. The full answer is: **commands run in order, in one thread**. Disk work and, if you enable it, part of the networking can use others.
+    prova:
+      comando: { pt: "redis-benchmark com 500 conexões ao mesmo tempo e 300 mil GET:", en: "redis-benchmark with 500 simultaneous connections and 300,000 GETs:" }
+      saida: |
+        GET: 78988.94 requests per second
+        p50 = 2.719 msec
+      legenda: { pt: "Quem testa e quem atende dividiam a mesma máquina pequena, então leia como ordem de grandeza.", en: "The tester and the server shared the same small machine, so read it as an order of magnitude." }
+    erro_comum:
+      pt: "Responder só \"porque é em memória\". Explica a rapidez de cada comando, e não como centenas de conexões cabem em uma thread."
+      en: "Answering only \"because it's in memory\". That explains why each command is fast, not how hundreds of connections fit in one thread."
+
+  - id: incr
+    pergunta: { pt: "Os comandos rodam um por vez. Então `GET`, somar 1 no programa e `SET` é seguro?", en: "Commands run one at a time. So is `GET`, adding 1 in the program and `SET` safe?" }
+    trecho:
+      linguagem: python
+      codigo: |
+        n = int(r.get("visitas"))
+        r.set("visitas", n + 1)
+      legenda: { pt: "Um contador ingênuo", en: "A naive counter (\"visitas\" means visits)" }
+    boa_resposta:
+      - { pt: "Não. Cada comando é inteiro, mas outro cliente pode entrar entre os dois.", en: "No. Each command is whole, but another client can get in between the two." }
+      - { pt: "Dois leem 10, dois gravam 11, e uma visita some.", en: "Two read 10, two write 11, and one visit is gone." }
+      - { pt: "`INCR` lê e grava em um comando só, então ninguém entra no meio.", en: "`INCR` reads and writes in a single command, so nobody gets in between." }
+      - { pt: "Para lógica maior: `MULTI` com `WATCH`, ou um script, que também roda inteiro.", en: "For bigger logic: `MULTI` with `WATCH`, or a script, which also runs as a whole." }
+    comentada:
+      pt: |
+        "Atômico" vale para **o que você manda de uma vez**, e não para a sequência que você imaginou. É a confusão mais comum sobre o Redis, e a mesma que aparece no banco, com `SELECT` seguido de `UPDATE`.
+
+        O jeito de pensar: leve a decisão até onde está o dado. `INCR` em vez de ler e somar. `SET chave valor NX`, que só grava se não existir, em vez de perguntar antes se existe.
+
+        Scripts em Lua ampliam isso, com um preço que você já consegue prever: enquanto o script roda, ninguém mais é atendido.
+      en: |
+        "Atomic" applies to **what you send in one go**, not to the sequence you had in mind. It's the most common confusion about Redis, and the same one that shows up in databases with `SELECT` followed by `UPDATE`.
+
+        The way to think: take the decision to where the data is. `INCR` instead of reading and adding. `SET key value NX`, which writes only if it doesn't exist, instead of asking first whether it exists.
+
+        Lua scripts extend this, at a price you can already predict: while the script runs, nobody else is served.
+    prova:
+      comando: { pt: "8 programas, cada um soma 1 cinco mil vezes. O certo é 40000:", en: "8 programs, each adds 1 five thousand times. The right answer is 40000:" }
+      saida: |
+        GET e SET     9257
+        INCR         40000
+      legenda: { pt: "Três de cada quatro somas se perderam, sem nenhum erro.", en: "Three out of four additions were lost, without a single error." }
+    erro_comum:
+      pt: "Colocar os dois comandos em um *pipeline* e achar que isso os une. Ele economiza viagens pela rede, e outro cliente ainda pode entrar no meio."
+      en: "Putting both commands in a *pipeline* and thinking that joins them. It saves network trips, and another client can still get in between."
+
+  - id: keys
+    pergunta: { pt: "Alguém rodou `KEYS sessao:*` em produção para \"dar uma olhada\". O que os outros sentiram?", en: "Someone ran `KEYS session:*` in production \"just to take a look\". What did everyone else feel?" }
+    boa_resposta:
+      - { pt: "Tudo parou pelo tempo do comando, porque ele percorre todas as chaves de uma vez.", en: "Everything stopped for as long as the command took, because it walks every key in one go." }
+      - { pt: "`SCAN` percorre em pedaços, e entre um e outro o Redis atende os demais.", en: "`SCAN` walks in chunks, and between them Redis serves everyone else." }
+      - { pt: "`SCAN` demora mais no total. Em produção, isso é uma boa troca.", en: "`SCAN` takes longer in total. In production that's a good trade." }
+    comentada:
+      pt: |
+        Repare na inversão: o comando **mais rápido** foi o pior. Quem olha só o tempo dele acha que `KEYS` ganhou. A medida que importa é o pior tempo de quem não tinha nada a ver com aquilo.
+
+        O Redis aplica a mesma ideia nele mesmo. Quando uma tabela interna precisa crescer, ele não muda tudo de uma vez. Move um pedaço a cada uso. **Trabalho grande, fatiado, sempre que alguém está na fila.**
+
+        Vale para o seu código: a tela que trava ao ordenar 50 mil itens no navegador é o mesmo caso.
+
+        `SCAN` cobra uma atenção. Uma chave pode aparecer mais de uma vez, e as criadas no meio do caminho podem não aparecer.
+      en: |
+        Notice the reversal: the **faster** command was the worse one. Looking only at its own time, `KEYS` won. The measure that matters is the worst time felt by people who had nothing to do with it.
+
+        Redis applies the same idea to itself. When an internal table needs to grow, it doesn't move everything at once. It moves a piece at each use. **Big work gets sliced whenever someone is in line.**
+
+        It applies to your code: the screen that freezes while sorting 50,000 items in the browser is the same case.
+
+        `SCAN` asks for some care. A key can show up more than once, and keys created along the way may not show up.
+    prova:
+      comando: { pt: "3 milhões de chaves, com outro cliente mandando PING sem parar:", en: "3 million keys, with another client sending PING non-stop:" }
+      saida: |2
+                      tempo total    pior PING
+        KEYS             283 ms       283 ms
+        SCAN 1000       1794 ms       0.9 ms
+      legenda: { pt: "SCAN levou seis vezes mais e ninguém percebeu.", en: "Columns: total time, worst PING. SCAN took six times longer and nobody noticed." }
+    erro_comum:
+      pt: "Culpar só o `KEYS`. Apagar uma lista com milhões de itens usando `DEL` causa o mesmo efeito. `UNLINK` faz a limpeza no fundo."
+      en: "Blaming only `KEYS`. Deleting a list of millions of items with `DEL` has the same effect. `UNLINK` does the cleanup in the background."
+
+  - id: expirou
+    pergunta: { pt: "Trezentas mil chaves venceram no mesmo segundo. Elas somem na hora?", en: "Three hundred thousand keys expired in the same second. Do they vanish right away?" }
+    boa_resposta:
+      - { pt: "Para quem lê, sim: ao tocar em uma chave vencida, o Redis responde que ela não existe.", en: "To a reader, yes: on touching an expired key, Redis answers that it doesn't exist." }
+      - { pt: "Na memória, não: as que ninguém toca são limpas aos poucos, por amostras.", en: "In memory, no: the ones nobody touches are cleaned gradually, by sampling." }
+      - { pt: "A limpeza tem limite de tempo, para não travar os clientes.", en: "The cleanup has a time limit, so it doesn't stall clients." }
+      - { pt: "Vencer tudo junto também é problema para quem está atrás: todos vão ao banco ao mesmo tempo.", en: "Everything expiring together is also a problem for what's behind: everyone goes to the database at once." }
+    comentada:
+      pt: |
+        São duas estratégias que se completam. A **preguiçosa** só confere quando alguém lê, e nunca limparia o que ninguém procura. A **ativa** sorteia algumas chaves de tempos em tempos e apaga as vencidas. Nenhuma precisa de um despertador por chave.
+
+        No dia a dia, o segundo ponto pesa mais. Se você aqueceu o cache às 9h com validade de uma hora, às 10h tudo vence e o banco recebe a avalanche. Some um sorteio à validade:
+
+        ```python
+        r.set(chave, valor,
+              ex=3600 + randint(0, 600))
+        ```
+
+        Dez minutos de folga espalham a carga, e ninguém nota a diferença.
+      en: |
+        Two strategies complete each other. The **lazy** one only checks when someone reads, and would never clean what nobody looks for. The **active** one samples some keys from time to time and deletes the expired ones. Neither needs an alarm clock per key.
+
+        Day to day, the second point weighs more. If you warmed the cache at 9:00 with a one-hour lifetime, at 10:00 it all expires and the database takes the avalanche. Add some randomness to the lifetime:
+
+        ```python
+        r.set(key, value,
+              ex=3600 + randint(0, 600))
+        ```
+
+        Ten minutes of slack spreads the load, and nobody notices the difference.
+    prova:
+      comando: { pt: "300 mil chaves com validade de 3 s. O tempo conta do fim da gravação:", en: "300,000 keys with a 3 s lifetime. Time counts from the end of the writes:" }
+      saida: |2
+                 chaves    memória
+        0.0 s    300001    72.1 MB
+        1.5 s    270262    63.8 MB
+        3.0 s       318     0.1 MB
+        4.5 s         1     0.0 MB
+
+        GET de uma chave vencida, em 1.5 s
+          None
+      legenda: { pt: "Em 1,5 s, a leitura já dizia que a chave não existe, e a memória ainda guardava 270 mil, parte delas vencida.", en: "Columns: keys, memory. At 1.5 s, a read already said the key didn't exist, while memory still held 270,000, some of them expired." }
+    erro_comum:
+      pt: "Contar com `DBSIZE` ou com a memória para saber quantas sessões estão ativas. Os dois podem incluir chaves vencidas."
+      en: "Relying on `DBSIZE` or memory to know how many sessions are active. Both may include expired keys."
+
+  - id: memoria-cheia
+    pergunta: { pt: "A memória encheu. O Redis apaga coisas antigas ou recusa as novas?", en: "Memory is full. Does Redis delete old things or refuse new ones?" }
+    boa_resposta:
+      - { pt: "Depende da política. Com um limite definido, o padrão é recusar escrita.", en: "It depends on the policy. With a limit set, the default is to refuse writes." }
+      - { pt: "Para cache, escolha descartar: o dado existe em outro lugar.", en: "For a cache, choose to evict: the data exists elsewhere." }
+      - { pt: "Para fila ou sessão, recusar é melhor que sumir calado.", en: "For a queue or sessions, refusing is better than vanishing silently." }
+      - { pt: "Cache e fila no mesmo Redis brigam por essa escolha. Separe.", en: "A cache and a queue in the same Redis fight over that choice. Separate them." }
+    comentada:
+      pt: |
+        A pergunta por trás é: **esse dado tem outra cópia?** Se tem, perder custa uma consulta a mais. Se não tem, perder custa o dado.
+
+        O arranjo perigoso é o que cresce sozinho. O Redis entrou como cache, com descarte ligado. Depois alguém guardou o carrinho de compras ali, "já que estava pronto". No dia de pico, os carrinhos começam a sumir, sem erro no log, porque o sistema está fazendo exatamente o que foi pedido.
+      en: |
+        The question behind it is: **does this data have another copy?** If so, losing it costs one more query. If not, losing it costs the data.
+
+        The dangerous setup is the one that grows by itself. Redis came in as a cache, with eviction on. Later someone stored the shopping cart there, "since it was already set up". On the peak day, carts start vanishing, with no error in the log, because the system is doing exactly what it was told.
+    prova:
+      comando: { pt: "Limite de 5 MB, gravando valores de 100 letras:", en: "A 5 MB limit, writing 100-character values:" }
+      saida: |
+        noeviction
+          23853 gravadas, depois:
+          command not allowed when used
+          memory > 'maxmemory'.
+        allkeys-lru
+          60000 gravadas, sem erro
+          restam 23852; a primeira sumiu
+      legenda: { pt: "Um avisa e para. O outro segue e esquece.", en: "The first wrote 23,853 and then refused. The second wrote 60,000 with no error; 23,852 remain and the first is gone. One warns and stops. The other carries on and forgets." }
+    erro_comum:
+      pt: "Não definir limite nenhum. Aí quem decide é o sistema operacional, encerrando o processo."
+      en: "Setting no limit at all. Then the operating system decides, by killing the process."
+
+  - id: queda
+    pergunta: { pt: "Você deu `SET`, recebeu OK e a máquina caiu. O dado está lá quando ela voltar?", en: "You ran `SET`, got OK and the machine went down. Is the data there when it comes back?" }
+    boa_resposta:
+      - { pt: "Depende de como a persistência foi configurada, e o OK sozinho não promete isso.", en: "It depends on how persistence was configured, and OK alone doesn't promise it." }
+      - { pt: "Só com fotos periódicas, você perde o que veio depois da última.", en: "With periodic snapshots only, you lose whatever came after the last one." }
+      - { pt: "Com registro e `everysec`, cerca de um segundo. Com `always`, o disco confirma antes da resposta, e fica mais lento.", en: "With the log and `everysec`, about one second. With `always`, the disk confirms before the reply, and it's slower." }
+      - { pt: "Processo que morre é diferente de máquina que perde energia.", en: "A process dying is different from a machine losing power." }
+    comentada:
+      pt: |
+        O caminho de uma gravação tem três paradas: a memória do programa, a memória do sistema operacional e o disco. `fsync` é o pedido para ir até a última.
+
+        No nosso teste, `kill -9` não perdeu nada em nenhum dos modos com registro. O programa morreu, mas os dados já estavam com o sistema operacional, que continuou de pé. **Esse teste não simula falta de luz**, e muita gente conclui errado a partir dele.
+
+        Em uma entrevista, troque "é seguro?" por "quanto posso perder?". Um segundo de contagem de visitas não importa. Um segundo de pagamentos, sim, e aí o lugar do dado é o banco principal.
+      en: |
+        A write's path has three stops: the program's memory, the operating system's memory and the disk. `fsync` is the request to go all the way to the last.
+
+        In our test, `kill -9` lost nothing in any of the logged modes. The program died, but the data was already with the operating system, which stayed up. **That test doesn't simulate a power cut**, and many people draw the wrong conclusion from it.
+
+        In an interview, replace "is it safe?" with "how much can I lose?". One second of page counts doesn't matter. One second of payments does, and then the data belongs in the main database.
+    prova:
+      comando: { pt: "20 mil SET, um de cada vez, depois kill -9 e nova abertura:", en: "20,000 SETs, one at a time, then kill -9 and restart:" }
+      saida: |2
+        appendfsync    SET por s    restaram
+        always              3528       20000
+        everysec           11441       20000
+        no                 11394       20000
+      legenda: { pt: "O always custou dois terços da velocidade. A diferença de garantia só apareceria com a máquina caindo.", en: "Columns: SETs per second, keys left. \"Always\" cost two thirds of the speed. The difference in guarantee would only show if the machine went down." }
+    erro_comum:
+      pt: "Usar o Redis como único lugar de um dado importante sem saber dizer qual `appendfsync` está ligado."
+      en: "Using Redis as the only home of important data without being able to say which `appendfsync` is on."
+codigo:
+  - { repo: redis/redis, caminho: src/ae.c, commit: a4bb3543834eb6a0625fb77f182d424a7a05c1c0, linhas: "499-506" }
+  - { repo: redis/redis, caminho: src/expire.c, commit: a4bb3543834eb6a0625fb77f182d424a7a05c1c0, linhas: "17-23" }
+  - { repo: redis/redis, caminho: redis.conf, commit: a4bb3543834eb6a0625fb77f182d424a7a05c1c0, linhas: "1609-1629" }
+fontes:
+  - { titulo: "Redis: diagnosing latency issues", url: "https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/latency/", acessado: 2026-12-24 }
+  - { titulo: "Redis persistence", url: "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

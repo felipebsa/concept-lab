@@ -1,0 +1,58 @@
+---
+/** Uma pergunta, dois palpites e o resultado medido de cada caso. Ligado por scripts/aprendizado/experimento.ts. */
+import type { Lang } from "../../../i18n/aprendizado";
+import { comCodigo } from "../../../lib/aprendizado/algoritmos/textos.ts";
+import { comuns, type TextosExperimento } from "../../../lib/aprendizado/caminhos/comum.ts";
+
+const { lang, t } = Astro.props as { lang: Lang; t: TextosExperimento };
+const c = comuns[lang];
+/** A mesma escala em todos os casos, para dar para comparar um com o outro. */
+const maior = Math.max(...t.casos.flatMap((x) => x.barras?.map((b) => b.valor) ?? [1]));
+---
+<section class="cr ex" data-experimento data-certo={c.certo} data-errado={c.errado} aria-labelledby="ex-titulo">
+  <div class="cr-topo">
+    <h2 id="ex-titulo">{t.titulo}</h2>
+    <p>{t.texto}</p>
+  </div>
+  <div class="cr-mesa" data-mesa hidden>
+    <fieldset class="ex-casos">
+      <legend>{t.escolha}</legend>
+      {t.casos.map((x, i) => <label><input type="radio" name="caso" value={x.id} checked={i === 0} /><span>{x.nome}</span></label>)}
+    </fieldset>
+    {t.casos.map((x, i) => (
+      <div class="ex-caso" data-caso={x.id} data-certa={x.certa} hidden={i > 0}>
+        {x.barras && (
+          <dl class="ex-barras">
+            {x.barras.map((b) => (
+              <div><dt>{b.nome}</dt><dd style={`--parte:${(b.valor / maior).toFixed(4)}`}><i></i><span class="ex-valor">{b.rotulo}</span></dd></div>
+            ))}
+          </dl>
+        )}
+        {x.linhas && (
+          <table class="ex-tabela">
+            <thead><tr>{t.colunas!.map((n) => <th scope="col">{n}</th>)}</tr></thead>
+            <tbody>{x.linhas.map((l) => <tr>{l.map((v) => <td>{v || <span class="cn-nulo" translate="no">NULL</span>}</td>)}</tr>)}</tbody>
+          </table>
+        )}
+      </div>
+    ))}
+    <div class="cr-pergunta" data-palpite>
+      <p id="ex-pergunta">{t.pergunta}</p>
+      <div role="group" aria-labelledby="ex-pergunta">
+        {t.respostas.map((r, i) => <button type="button" class="botao" data-resposta={i}>{r}</button>)}
+      </div>
+    </div>
+    <div class="cr-fim" data-fim hidden>
+      <div role="status"><p class="cr-palpite" data-certo></p><p data-veredito></p></div>
+      <button type="button" class="botao" data-rever>{c.outro}</button>
+    </div>
+  </div>
+  <noscript><p>{c.experimentoSem}</p></noscript>
+  <dl class="cr-lista" data-lista>
+    {t.casos.map((x) => <><dt>{t.escolha}: {x.nome}</dt><dd data-veredito-de={x.id}>{x.veredito}{x.barras && ` (${x.barras.map((b) => `${b.nome}: ${b.rotulo}`).join(", ")})`}</dd></>)}
+  </dl>
+  <p class="cr-nota">{t.nota}</p>
+  <div class="cr-porque">
+    {t.porque.map(([p, r]) => <details><summary>{p}</summary><p set:html={comCodigo(r)} /></details>)}
+  </div>
+</section>

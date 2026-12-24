@@ -1,0 +1,66 @@
+You ask the agent that wrote the coupon: "is it right?". It rereads, explains why it is right and even praises the solution. The triple click is still there.
+
+## The problem
+
+In the same conversation, what led to the bug is still in context: the assumption that a coupon is applied once. Whoever starts from it reviews and agrees.
+
+## An analogy
+
+It is asking someone else to read your text. You read what you meant to write; they read what is written.
+
+It fails in one place: another person brings other experience. A second agent is often the same model, with the same blind spots. It is a second reading, not an independent second opinion.
+
+## How it is done
+
+The [documentation](https://code.claude.com/docs/en/best-practices) (read on 2026-12-24) describes the `/code-review` command, which reviews the diff in a subagent that has not seen the conversation. You can also ask in words:
+
+```text
+Use a subagent to review the coupon against
+SPEC.md. Check every requirement and whether
+edge cases have tests. Report only what affects
+correctness, with a case showing it. Skip style.
+```
+
+Note the "skip style". The documentation itself warns that a reviewer told to find problems **always finds** something. Fixing everything leads to layers and tests for impossible situations.
+
+<Palpite pergunta="The reviewer reports: 'no handling for a text coupon value'. The API already validates the type. What do you do?">
+
+Check and decline. The check is quick: send a text coupon to the API and see the reply. If it rejects it first, the report has no case that shows it.
+
+The reviewer does not know what you know about the rest of the system. The final call is yours.
+
+</Palpite>
+
+## Filtering the report
+
+For each item ask three things: is there a case that reproduces it? Can it really happen? Is the fix smaller than the problem? Without the first it is a guess.
+
+A teaching model of triage:
+
+```python roda
+items = [
+    ("repeated click discounts twice", True, True),
+    ("text coupon value breaks", False, False),
+]
+for name, reproduces, possible in items:
+    print("fix" if reproduces and possible else "decline", "-", name)
+```
+
+```text saida
+fix - repeated click discounts twice
+decline - text coupon value breaks
+```
+
+## What stays with you
+
+An automated reviewer is not accountable for access, billing or personal data. There, read it yourself and, in a team, have another person read it.
+
+If the reviewer reports something you cannot judge, ask for the case as a failing test. Running it settles the doubt without a debate between two convincing texts.
+
+## When not to use it
+
+For a two-line change you read in full, a reviewer only spends tokens.
+
+The most common mistake is treating "the reviewer found nothing" as proof of correctness. It is only the absence of a finding.
+
+<ExpliqueVoce conceito="revisao-com-olhar-novo" lang="en" pergunta="Write the review request for a change of yours, with the rule, what to skip and the reply format." />

@@ -1,0 +1,64 @@
+Releasing a version of the shop takes eight steps: run tests, check migrations, update the changelog, tag, and so on. You paste the list into the chat every time. Or you put it in CLAUDE.md, where it takes room in the hundred sessions that release nothing.
+
+## The problem
+
+Every new procedure in the instructions file makes all sessions costlier and the rest less followed. Cutting it to save room means typing it from memory again, one step short.
+
+## An analogy
+
+It is the manual on the shelf: you know the title from the spine and open it only when needed.
+
+The comparison fails in one place: you always remember to go to the shelf. The model decides from the spine, and a vague spine means the manual is never opened. That is the next concept.
+
+## How it is done
+
+A folder with a `SKILL.md` file. Where it sits says who uses it, according to the [documentation](https://code.claude.com/docs/en/skills) (read on 2026-12-24):
+
+| Place | Applies to |
+| :- | :- |
+| `~/.claude/skills/name/` | you, in every project |
+| `.claude/skills/name/` | the project, if committed |
+
+```markdown
+---
+name: release
+description: Releases a version of the shop.
+  Use when asked to ship or publish.
+---
+
+1. Run `npm test` and stop if it fails.
+2. List migrations not yet applied.
+3. Update the CHANGELOG from the commits.
+4. Show the summary and wait for "go".
+```
+
+You can call it by name, `/release`, or let the model invoke it when a request matches the description.
+
+## Who can invoke
+
+| Field | Effect |
+| :- | :- |
+| `disable-model-invocation: true` | only you trigger it |
+| `user-invocable: false` | only the model uses it |
+
+A release has effects outside your computer. This skill wants the first field.
+
+<Palpite pergunta="You have twenty skills with long bodies. What weighs on the context of a session that uses none?">
+
+The descriptions. Each body enters only when the skill is used, so large reference material costs almost nothing until needed. There is a limit: in the listing, the description together with `when_to_use` is cut at **1,536 characters**. Put the main case in the first sentence.
+
+</Palpite>
+
+## What a skill is not
+
+It is not a guarantee. The body is instruction, like CLAUDE.md, and the model may skip a step. The "stop if it fails" in step 1 is certain only if a script or hook does the check.
+
+Also take care with skills downloaded from the internet: they tell the agent what to do on your machine. Read all of one, including the scripts beside it, before installing.
+
+## When not to use it
+
+Do not create one for something you did once. And for a two-line fact that always applies, use the instructions file.
+
+The most common mistake is putting everything that seems related into one skill. It grows long, the description goes vague and triggering gets worse.
+
+<ExpliqueVoce conceito="o-que-e-uma-skill" lang="en" pergunta="Pick a procedure you repeat and say why it is a skill, a fixed instruction or a script." />

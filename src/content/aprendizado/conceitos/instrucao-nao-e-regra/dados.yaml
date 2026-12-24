@@ -1,0 +1,43 @@
+id: instrucao-nao-e-regra
+trilha: dev-com-ia
+nivel: 2
+pergunta: { pt: "Escrever \"nunca faça\" no arquivo de instruções impede a IA de fazer?", en: "Does writing \"never do this\" in the instructions file stop the AI?" }
+resposta:
+  pt: "Não. O arquivo entra como contexto, que o modelo lê e costuma seguir, mas pode ignorar. O que não pode acontecer de jeito nenhum vira regra executada pelo programa: hook que bloqueia ou regra de permissão que nega."
+  en: "No. The file enters as context, which the model reads and usually follows but may ignore. What must never happen becomes a rule the program enforces: a blocking hook or a deny permission rule."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Separar pedido de garantia é o que define um uso seguro de agentes.", en: "Telling a request from a guarantee is what defines safe use of agents." }
+prerequisitos: [instrucoes-do-projeto]
+relacionados: [permissao-minima]
+fontes:
+  - { titulo: "Claude Code Docs: How Claude remembers your project", url: "https://code.claude.com/docs/en/memory", acessado: 2026-12-24 }
+  - { titulo: "Claude Code Docs: Hooks reference", url: "https://code.claude.com/docs/en/hooks", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Qual destes garante que um arquivo não seja editado pelas ferramentas do agente?", en: "Which of these guarantees the agent's tools do not edit a file?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Uma regra de permissão que nega a edição", en: "A permission rule that denies the edit" }
+        explica: { pt: "Quem aplica é o programa, não o modelo.", en: "The program applies it, not the model." }
+      - texto: { pt: "Escrever NUNCA em maiúsculas", en: "Writing NEVER in capitals" }
+        explica: { pt: "Continua sendo pedido.", en: "Still a request." }
+      - texto: { pt: "Repetir a instrução três vezes", en: "Repeating the instruction three times" }
+        explica: { pt: "Gasta contexto e não vira garantia.", en: "Spends context and guarantees nothing." }
+  - pergunta: { pt: "Para um hook PreToolUse bloquear, com que código o script sai?", en: "For a PreToolUse hook to block, which exit code does the script use?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "2", en: "2" }
+        explica: { pt: "O stderr vira o motivo.", en: "Stderr becomes the reason." }
+      - texto: { pt: "1", en: "1" }
+        explica: { pt: "Erro sem bloqueio: a ação continua.", en: "A non-blocking error: the action proceeds." }
+      - texto: { pt: "0", en: "0" }
+        explica: { pt: "Sucesso: a ação continua.", en: "Success: the action proceeds." }
+  - pergunta: { pt: "Que tipo de instrução pode ficar só no texto?", en: "Which kind of instruction can stay as text only?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Preferência de estilo, cujo erro é barato e visível", en: "A style preference whose mistake is cheap and visible" }
+        explica: { pt: "Vale o contexto e a revisão pega.", en: "Context is enough and review catches it." }
+      - texto: { pt: "Não apagar o banco de produção", en: "Not deleting the production database" }
+        explica: { pt: "Caro demais para depender de obediência.", en: "Too costly to depend on obedience." }
+      - texto: { pt: "Não enviar segredo para fora", en: "Not sending secrets out" }
+        explica: { pt: "Isso pede bloqueio real.", en: "That needs a real block." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

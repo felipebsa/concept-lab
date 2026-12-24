@@ -1,0 +1,65 @@
+The assistant said a sale item can be returned. The policy says it cannot. Where was the error?
+
+## Log what was sent
+
+Without the saved request you guess. With it, there are two questions:
+
+1. Is the passage that answers among those sent? If not, the failure is in **retrieval**.
+2. If it is, does the answer respect it? If not, the failure is in **generation**.
+
+```python roda
+def diagnose(sent, expected, answer, fact):
+    if expected not in sent:
+        return "retrieval"
+    if fact not in answer:
+        return "generation"
+    return "ok"
+```
+
+<Palpite pergunta="Three cases: passage absent; present with a wrong answer; all right. What comes out?">
+
+```python roda
+right = "sale: no returns"
+print(diagnose([], right, "can return", "no returns"))
+print(diagnose([right], right, "can return", "no returns"))
+print(diagnose([right], right, "no returns on sale",
+               "no returns"))
+```
+
+```text saida
+retrieval
+generation
+ok
+```
+
+The text check is rudimentary, but it separates the stages.
+
+</Palpite>
+
+## Measure retrieval alone
+
+For each test case, note which passage should come back. Measure in how many it appears among the top. [Anthropic uses the same idea](https://www.anthropic.com/engineering/contextual-retrieval) when it talks about failure rate in the top 20. A trick to create cases: take a passage, ask a model for a question it answers, and see whether search returns it. Review the questions: generated ones tend to reuse the passage's words and make it too easy.
+
+## An analogy
+
+It is like a doctor: before the medicine, find out whether the problem is in the test or in the reading of it.
+
+The comparison breaks at one point: here you can redo the test as often as you like, and testing only the search costs little.
+
+## After the diagnosis
+
+Each result points to a set of suspects. In **retrieval**: does the passage exist in the index? Is it whole? Does the question use other words? Search the index for the text directly before touching the model, since sometimes the document was never loaded.
+
+In **generation**: did the passage arrive beside another that contradicts it? Are there many irrelevant passages? Does the instruction say to use only the document? Reproduce with the same saved request and change one thing at a time.
+
+A third case the code above does not separate: the policy is wrong or says nothing about the topic. The fix is writing the document, and no technical change replaces that.
+
+Each investigated error becomes a test case with question, expected passage and expected fact. Soon the set reflects the shop's real problems.
+
+## When you need not
+
+In a conversation with no search, there is nothing to separate.
+
+The most common mistake is changing model to fix a search problem.
+
+<ExpliqueVoce conceito="depurar-rag" lang="en" pergunta="Describe how you would find out in five minutes which side an error in an assistant of yours is on." />

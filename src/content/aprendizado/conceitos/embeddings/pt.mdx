@@ -47,6 +47,16 @@ A função é a **similaridade do cosseno**: compara a direção dos vetores, co
 
 A comparação falha num ponto: um mapa tem duas dimensões que você vê. O espaço dos embeddings tem muitas e não se desenha.
 
+## O que acontece na prática
+
+O uso tem duas fases. Antes, uma vez: você calcula o vetor de cada trecho do documento e guarda ao lado do texto. Depois, a cada pergunta: calcula o vetor dela e compara com os guardados.
+
+Disso saem três cuidados. Se o documento muda, o vetor precisa ser recalculado, senão a busca usa o sentido antigo. Se você troca de modelo de embeddings, recalcula **tudo**. E guarde junto o nome do modelo, para não descobrir a mistura só pelos resultados estranhos.
+
+Proximidade também não é verdade nem concordância. "Aceitamos troca de usados" e "Não aceitamos troca de usados" falam do mesmo assunto e tendem a ficar próximas. A busca encontra o trecho sobre o tema. Ler o que ele afirma é o passo seguinte, e é onde um "não" pode decidir tudo.
+
+Na dúvida sobre um resultado, leia os textos, e não só os números. Imprima a pergunta, os três trechos mais próximos e as notas. Ver que "prazo de entrega" subiu numa pergunta sobre prazo de troca explica mais que qualquer média.
+
 ## Quando não usar
 
 Para achar um código de pedido, um nome próprio ou um número exato, a busca por palavra é melhor. Proximidade de sentido pode devolver o parecido em vez do igual.

@@ -1,0 +1,69 @@
+The release skill is in the repository. Someone asks "push the new version out for me" and the agent improvises the steps without opening the skill. The description said: "Release flow".
+
+## The problem
+
+The failure is silent. Nothing warns that the skill was ignored: the work comes out, one step short, and you believe the procedure was followed.
+
+## How the model chooses
+
+Only the descriptions are in context. The model compares your request with them. "Release flow" uses a word nobody on the team says. The [documentation](https://code.claude.com/docs/en/skills) (read on 2026-12-24) advises putting the main case first.
+
+## An analogy
+
+It is an email subject line: it decides whether the email gets opened.
+
+It fails in one place: you can search an ignored email later. A request answered without the skill has already been answered.
+
+## Before and after
+
+```yaml
+# before
+description: Release flow.
+
+# after
+description: Releases a version of the shop.
+  Use when asked to ship, publish,
+  cut a version or deploy.
+```
+
+## Test it like code
+
+Write two lists and run each request in a **fresh session**, because an earlier conversation may pull the skill in by itself. This teaching model shows how to record the result:
+
+```python roda
+cases = [
+    ("push the new version out", True, True),
+    ("publish the shop", True, True),
+    ("what changed in release 2?", False, True),
+    ("fix the footer", False, False),
+]
+for request, should, did in cases:
+    if should != did:
+        print("failed:", request)
+```
+
+```text saida
+failed: what changed in release 2?
+```
+
+The two columns are what you observed: whether it should trigger and whether it did.
+
+<Palpite pergunta="The question about release 2 triggered the release skill. Why is that a problem, and what would you change?">
+
+The person wanted to read, and the agent opened a procedure that changes things. The description needs the limit ("do not use for questions about versions already released"). And since releasing has real effects, `disable-model-invocation: true` settles it: only `/release` triggers.
+
+</Palpite>
+
+## Does it actually help?
+
+Triggering is not enough. Compare fresh sessions with the skill on and off for the same request. If the result is the same, it only takes up the list. A plugin, `skill-creator`, automates that loop. If a new skill does not show up, `/reload-skills` reloads.
+
+Keep the two lists of requests beside the skill. When the description changes, or a similar skill arrives, run the lists again: two close descriptions compete for the same request, and the one that used to win may stop winning.
+
+## When not to overdo it
+
+Twenty test cases for a rare, harmless skill cost more than the problem. Two that should and two that should not already catch the gross mistake.
+
+The most common mistake is testing only with the phrase you used to write the description. It always passes. Ask someone else to request it their way.
+
+<ExpliqueVoce conceito="descricao-que-aciona" lang="en" pergunta="Write a skill description and three requests that should and three that should not trigger it." />

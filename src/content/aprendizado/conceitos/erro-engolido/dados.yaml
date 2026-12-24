@@ -1,0 +1,77 @@
+id: erro-engolido
+trilha: fundamentos
+nivel: 2
+apelidos: { pt: ["except vazio", "bare except", "log"], en: ["bare except", "swallowed error", "logging"] }
+pergunta:
+  pt: "Por que except vazio é perigoso?"
+  en: "Why is a bare except dangerous?"
+resposta:
+  pt: "Porque transforma falha em resposta errada. O programa segue como se nada tivesse acontecido, e o defeito aparece longe e tarde. Pegue só o erro que sabe tratar, e deixe os outros subirem."
+  en: "Because it turns a failure into a wrong answer. The program carries on as if nothing happened, and the defect shows up far away and late. Catch only the error you know how to handle and let the rest rise."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "Revisão de código costuma barrar."
+  en: "Code review tends to reject it."
+portas: []
+prerequisitos: [ler-um-erro]
+relacionados: [depurar-com-metodo, erros-no-contrato]
+codigo:
+  - { repo: LocTis, caminho: backend/app/core/mail.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "13-28" }
+fontes:
+  - { titulo: "Python: Errors and Exceptions", url: "https://docs.python.org/3/tutorial/errors.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Uma função devolve 0 quando dá qualquer erro ao ler o valor. O que acontece com o total?"
+      en: "A function returns 0 on any error reading the value. What happens to the total?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Sai menor, sem nenhum aviso", en: "It comes out smaller, with no warning" }
+        explica:
+          pt: "É pior que quebrar: ninguém percebe."
+          en: "Worse than crashing: nobody notices."
+      - texto: { pt: "O programa para", en: "The program stops" }
+        explica:
+          pt: "O except segurou o erro."
+          en: "The except held the error."
+      - texto: { pt: "Aparece um traceback", en: "A traceback appears" }
+        explica:
+          pt: "Nada é impresso."
+          en: "Nothing is printed."
+  - pergunta:
+      pt: "except: sem tipo também pega o Ctrl+C?"
+      en: "Does a bare except: also catch Ctrl+C?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Sim", en: "Yes" }
+        explica:
+          pt: "KeyboardInterrupt não é filho de Exception, e o except sem tipo pega tudo."
+          en: "KeyboardInterrupt is not a subclass of Exception, and a bare except catches everything."
+      - texto: { pt: "Não, nunca", en: "No, never" }
+        explica:
+          pt: "except Exception não pega; except sem tipo pega."
+          en: "except Exception does not; a bare except does."
+      - texto: { pt: "Só no Windows", en: "Only on Windows" }
+        explica:
+          pt: "O comportamento é da linguagem."
+          en: "It is the language's behaviour."
+  - pergunta:
+      pt: "O envio de um e-mail falha em segundo plano. Capturar o erro é aceitável?"
+      en: "Sending an email fails in the background. Is catching the error acceptable?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Sim, se for o erro esperado e ele for registrado", en: "Yes, if it is the expected error and it is logged" }
+        explica:
+          pt: "Não há quem receber a exceção, mas alguém precisa poder ver."
+          en: "Nobody is there to receive the exception, but someone must be able to see it."
+      - texto: { pt: "Sim, com pass", en: "Yes, with pass" }
+        explica:
+          pt: "A falha some por completo."
+          en: "The failure disappears completely."
+      - texto: { pt: "Nunca se captura", en: "Never catch" }
+        explica:
+          pt: "Capturar faz parte; engolir calado é o problema."
+          en: "Catching is normal; silent swallowing is the problem."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

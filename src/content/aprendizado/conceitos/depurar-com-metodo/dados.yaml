@@ -1,0 +1,77 @@
+id: depurar-com-metodo
+trilha: fundamentos
+nivel: 2
+apelidos: { pt: ["debug", "depuração", "bisseção"], en: ["debugging", "bisection"] }
+pergunta:
+  pt: "Como achar um bug sem chutar?"
+  en: "How do you find a bug without guessing?"
+resposta:
+  pt: "Reproduza, reduza e teste uma hipótese por vez. Antes de mudar algo, diga o que espera ver. Se não vir, a hipótese caiu, e isso também é informação. No fim, escreva a causa e deixe um teste."
+  en: "Reproduce, shrink and test one hypothesis at a time. Before changing anything, say what you expect to see. If you do not, the hypothesis is out, and that is information too. At the end, write down the cause and leave a test."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "'Conte um bug difícil que você resolveu' é pergunta comportamental frequente."
+  en: "'Tell me about a hard bug you fixed' is a frequent behavioural question."
+portas: []
+prerequisitos: [ler-um-erro]
+relacionados: [erro-engolido]
+codigo: []
+fontes:
+  - { titulo: "Julia Evans: A debugging manifesto", url: "https://jvns.ca/blog/2022/12/08/a-debugging-manifesto/", acessado: 2026-12-24 }
+  - { titulo: "Git: git bisect", url: "https://git-scm.com/docs/git-bisect", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Qual é o primeiro passo diante de um bug?"
+      en: "What is the first step with a bug?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Conseguir repeti-lo", en: "Being able to reproduce it" }
+        explica:
+          pt: "Sem repetir, não dá para saber se o conserto funcionou."
+          en: "Without reproducing it you cannot tell whether the fix worked."
+      - texto: { pt: "Reescrever o trecho suspeito", en: "Rewriting the suspect part" }
+        explica:
+          pt: "Pode esconder o sintoma e manter a causa."
+          en: "It may hide the symptom and keep the cause."
+      - texto: { pt: "Atualizar as bibliotecas", en: "Updating libraries" }
+        explica:
+          pt: "Muda muitas coisas de uma vez."
+          en: "It changes many things at once."
+  - pergunta:
+      pt: "Você mudou três coisas e o bug sumiu. O que sabe?"
+      en: "You changed three things and the bug is gone. What do you know?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Que alguma das três mudou o resultado, mas não qual", en: "That one of the three changed the result, but not which" }
+        explica:
+          pt: "Desfaça e repita uma por vez."
+          en: "Undo and repeat one at a time."
+      - texto: { pt: "A causa", en: "The cause" }
+        explica:
+          pt: "Falta isolar."
+          en: "It is not isolated yet."
+      - texto: { pt: "Que o bug não era real", en: "That the bug was not real" }
+        explica:
+          pt: "Ele existia e pode voltar."
+          en: "It existed and may return."
+  - pergunta:
+      pt: "Há 64 commits desde a última versão boa. Quantos testes a busca binária costuma precisar?"
+      en: "There are 64 commits since the last good version. How many tests does binary search usually need?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Cerca de 6", en: "About 6" }
+        explica:
+          pt: "Cada teste corta pela metade."
+          en: "Each test halves the range."
+      - texto: { pt: "32", en: "32" }
+        explica:
+          pt: "Só o primeiro corte elimina 32."
+          en: "The first cut alone removes 32."
+      - texto: { pt: "64", en: "64" }
+        explica:
+          pt: "Isso é testar um por um."
+          en: "That is testing one by one."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

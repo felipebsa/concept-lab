@@ -1,0 +1,31 @@
+id: indice-composto
+trilha: sql
+nivel: 3
+apelidos: {"pt": ["índice multicoluna", "leftmost prefix", "skip scan"], "en": ["multicolumn index", "leftmost prefix", "skip scan"]}
+pergunta: {"pt": "Num índice de duas colunas, a ordem importa?", "en": "In a two column index, does order matter?"}
+resposta: {"pt": "Importa. O índice em (a, b) é ordenado por a e, dentro de cada a, por b. Filtrar por a, ou por a e b, funciona bem. Só por b costuma não ajudar, salvo quando há poucos valores de a (o skip scan do PostgreSQL 18 em diante).", "en": "Yes. An index on (a, b) is sorted by a and, within each a, by b. Filtering by a, or by a and b, works well. By b alone it usually does not help, unless a has few values (skip scan, PostgreSQL 18 onward)."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "É a pergunta clássica de nível médio sobre índices.", "en": "A classic mid-level question about indexes."}
+portas: ["banco"]
+prerequisitos: ["indice"]
+relacionados: ["explain"]
+fontes:
+  - {"titulo": "PostgreSQL 19: Multicolumn Indexes", "url": "https://www.postgresql.org/docs/current/indexes-multicolumn.html", "acessado": "2026-12-24"}
+  - {"titulo": "PostgreSQL 19: Partial Indexes", "url": "https://www.postgresql.org/docs/current/indexes-partial.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Índice (client_id, status). Qual filtro aproveita melhor?", "en": "Index (client_id, status). Which filter uses it best?"}
+    alternativas:
+      - {"texto": {"pt": "client_id = 42 e status = 'aberto'", "en": "client_id = 42 and status = 'open'"}, "explica": {"pt": "As duas colunas da frente estreitam o trecho lido.", "en": "Both leading columns narrow the part read."}, "correta": true}
+      - {"texto": {"pt": "status = 'aberto' sozinho", "en": "status = 'open' alone"}, "explica": {"pt": "Sem a coluna da frente, os abertos estão espalhados.", "en": "Without the leading column, the open ones are scattered."}}
+      - {"texto": {"pt": "value > 100", "en": "value > 100"}, "explica": {"pt": "value não está no índice.", "en": "value is not in the index."}}
+  - pergunta: {"pt": "Um índice (client_id, status) dispensa um índice só em client_id?", "en": "Does an index on (client_id, status) make one on client_id alone unnecessary?"}
+    alternativas:
+      - {"texto": {"pt": "Quase sempre, porque client_id é a coluna da frente", "en": "Almost always, because client_id is the leading column"}, "explica": {"pt": "Manter os dois gasta escrita e espaço.", "en": "Keeping both costs writes and space."}, "correta": true}
+      - {"texto": {"pt": "Nunca", "en": "Never"}, "explica": {"pt": "O prefixo serve a mesma busca.", "en": "The prefix serves the same search."}}
+      - {"texto": {"pt": "Só se status não tiver NULL", "en": "Only if status has no NULL"}, "explica": {"pt": "NULL não muda o papel do prefixo.", "en": "NULL does not change the role of the prefix."}}
+  - pergunta: {"pt": "Para que serve um índice parcial com where status = 'aberto'?", "en": "What is a partial index with where status = 'open' for?"}
+    alternativas:
+      - {"texto": {"pt": "Indexar só a parte pequena e consultada", "en": "To index only the small part you query"}, "explica": {"pt": "Fica menor e mais barato de manter.", "en": "It is smaller and cheaper to maintain."}, "correta": true}
+      - {"texto": {"pt": "Indexar metade de cada linha", "en": "To index half of each row"}, "explica": {"pt": "O filtro escolhe linhas, não pedaços.", "en": "The filter picks rows, not parts."}}
+      - {"texto": {"pt": "Impedir inserção de outros status", "en": "To block inserting other statuses"}, "explica": {"pt": "Índice parcial não é restrição.", "en": "A partial index is not a constraint."}}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

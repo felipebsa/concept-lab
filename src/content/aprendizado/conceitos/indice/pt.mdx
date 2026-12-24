@@ -1,0 +1,141 @@
+A tela de histórico de um cliente demora. A tabela tem 50 mil serviços, e o banco, sem ajuda, olha um por um para achar os 50 daquele cliente.
+
+## O problema
+
+```sql roda
+create table services (
+  service_id int primary key,
+  client_id int not null,
+  status text not null,
+  value int not null
+);
+insert into services
+select g, g % 1000,
+  case when g % 100 = 0 then 'aberto' else 'feito' end,
+  g % 500
+from generate_series(1, 50000) g;
+analyze services;
+```
+
+```sql roda
+explain (costs off)
+select * from services where client_id = 42;
+```
+
+```text saida
+QUERY PLAN
+--------------------------
+Seq Scan on services
+  Filter: (client_id = 42)
+(2 linhas)
+```
+
+`Seq Scan` é leitura sequencial: a tabela inteira, linha por linha, jogando fora o que não passa no filtro. Com 50 mil linhas dá para viver; com 50 milhões, não.
+
+## O índice
+
+Um índice é uma estrutura à parte, ordenada, que guarda o valor da coluna e onde está a linha. O padrão do PostgreSQL é a **árvore B**: como o índice no fim de um livro, mas em vários níveis, de modo que achar um valor leva poucos passos mesmo com milhões de entradas.
+
+```sql roda
+create index services_client on services (client_id);
+explain (costs off)
+select * from services where client_id = 42;
+```
+
+<Palpite pergunta="O que muda no plano depois de criar o índice?">
+
+```text saida
+QUERY PLAN
+------------------------------------------
+Bitmap Heap Scan on services
+  Recheck Cond: (client_id = 42)
+  ->  Bitmap Index Scan on services_client
+        Index Cond: (client_id = 42)
+(4 linhas)
+```
+
+O banco consulta o índice (`Bitmap Index Scan`), anota quais páginas têm as linhas e só então lê essas páginas (`Bitmap Heap Scan`).
+
+</Palpite>
+
+## Quando ele é ignorado
+
+Índice não é ordem para o banco obedecer. O planejador compara custos. Aqui 99% dos serviços estão `feito` e 1% `aberto`:
+
+```sql roda
+create index services_status on services (status);
+analyze services;
+explain (costs off)
+select * from services where status = 'aberto';
+```
+
+```text saida
+QUERY PLAN
+--------------------------------------------
+Index Scan using services_status on services
+  Index Cond: (status = 'aberto'::text)
+(2 linhas)
+```
+
+```sql roda
+explain (costs off)
+select * from services where status = 'feito';
+```
+
+```text saida
+QUERY PLAN
+----------------------------------
+Seq Scan on services
+  Filter: (status = 'feito'::text)
+(2 linhas)
+```
+
+Mesmo índice, duas decisões. Para quase toda a tabela, ir e voltar ao índice linha por linha custa mais do que ler em sequência.
+
+Outra forma de perder o índice é esconder a coluna dentro de uma conta:
+
+```sql roda
+explain (costs off)
+select * from services where client_id + 0 = 42;
+```
+
+```text saida
+QUERY PLAN
+--------------------------------
+Seq Scan on services
+  Filter: ((client_id + 0) = 42)
+(2 linhas)
+```
+
+Compare a coluna sozinha do lado dela, ou crie um índice sobre a expressão.
+
+Pense num índice de livro: ótimo para achar uma palavra rara, inútil para "todas as páginas com a letra a". A analogia falha porque o livro não se reordena quando alguém escreve nele, e o índice do banco precisa acompanhar cada escrita.
+
+<Bancada lang="pt" linguagem="sql" preparo={`create table services (
+  service_id int primary key,
+  client_id int not null,
+  status text not null,
+  value int not null
+);
+insert into services
+select g, g % 1000,
+  case when g % 100 = 0 then 'aberto' else 'feito' end,
+  g % 500
+from generate_series(1, 50000) g;
+analyze services;`} codigo={`create index services_client on services (client_id);
+explain (costs off)
+select * from services where client_id = 42;`} />
+
+## Quando não criar
+
+Cada índice ocupa espaço e precisa ser atualizado em todo `insert`, `update` e `delete`. Em tabela pequena, ou numa coluna pouco filtrada, ele só custa. O erro comum é criar um índice em cada coluna "por garantia". Crie depois de olhar o plano, e apague o que ninguém usa.
+
+## Como cobram isso
+
+**Pergunta comum:** "Por que o banco não usou o meu índice?" Uma boa resposta considera seletividade, tabela pequena, função ou conta na coluna, tipo diferente e estatística desatualizada, e diz que confirma no `EXPLAIN`.
+
+<ExpliqueVoce conceito="indice" lang="pt" pergunta="Explique para um colega por que o mesmo índice serve para os abertos e não para os feitos." />
+
+## Para ir além
+
+[Understanding B-Trees](https://www.youtube.com/watch?v=K1a2Bk8NrYQ), da Spanning Tree, constrói a árvore B passo a passo.
