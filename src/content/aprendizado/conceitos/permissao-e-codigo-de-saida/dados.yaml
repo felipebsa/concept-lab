@@ -1,0 +1,31 @@
+id: permissao-e-codigo-de-saida
+trilha: entrega
+nivel: 2
+apelidos: {"pt": ["chmod", "exit code"], "en": ["chmod", "exit code"]}
+pergunta: {"pt": "Por que o script diz permission denied, e como saber se um comando falhou?", "en": "Why permission denied, and how to know a command failed?"}
+resposta: {"pt": "Para executar um arquivo ele precisa da permissão de execução (chmod +x). Todo comando devolve um código: zero deu certo, outro número falhou. Num pipe, vale o do último, salvo com pipefail.", "en": "To run a file it needs execute permission (chmod +x). Every command returns a code: zero is success, another number is failure. In a pipeline the last one counts, unless pipefail is on."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Terminal aparece em servidor, container e entrevista.", "en": "The terminal shows up on servers, in containers and in interviews."}
+portas: []
+prerequisitos: ["pipes-e-filtros"]
+relacionados: ["integracao-continua"]
+codigo: []
+fontes:
+  - {"titulo": "Ubuntu manpages: bash(1)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/bash.1.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Sem pipefail, quanto vale false | true?", "en": "Without pipefail, what is false | true?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "0, sucesso", "en": "0, success"}, "explica": {"pt": "Testamos: vale o último.", "en": "We tested: the last one counts."}}
+      - {"texto": {"pt": "1", "en": "1"}, "explica": {"pt": "Só com pipefail.", "en": "Only with pipefail."}}
+      - {"texto": {"pt": "126", "en": "126"}, "explica": {"pt": "É outro erro.", "en": "That is another error."}}
+  - pergunta: {"pt": "O que significa o código 126 no nosso teste?", "en": "What did code 126 mean in our test?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "O arquivo foi achado mas não pôde ser executado", "en": "The file was found but could not be run"}, "explica": {"pt": "Faltava permissão.", "en": "Permission was missing."}}
+      - {"texto": {"pt": "Arquivo não existe", "en": "File does not exist"}, "explica": {"pt": "Esse costuma ser 127.", "en": "That is usually 127."}}
+      - {"texto": {"pt": "Sucesso", "en": "Success"}, "explica": {"pt": "Sucesso é 0.", "en": "Success is 0."}}
+  - pergunta: {"pt": "Vale usar chmod 777?", "en": "Is chmod 777 a good idea?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, dá escrita a qualquer usuário", "en": "No, it lets any user write"}, "explica": {"pt": "Dê só o necessário.", "en": "Grant only what is needed."}}
+      - {"texto": {"pt": "Sim, resolve tudo", "en": "Yes, fixes everything"}, "explica": {"pt": "Abre uma brecha.", "en": "It opens a hole."}}
+      - {"texto": {"pt": "Só no servidor", "en": "Only on the server"}, "explica": {"pt": "Pior ainda ali.", "en": "Even worse there."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

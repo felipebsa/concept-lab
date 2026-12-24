@@ -1,0 +1,79 @@
+CSRF é alguém usando a sua sessão sem conhecer a sua senha.
+
+## O problema
+
+Você está logado no sistema e abre outra página, que envia um formulário escondido para ele.
+
+## Como funciona
+
+Os exemplos são inventados e rodam só na memória. O servidor passa a exigir um valor que o outro site não tem como ler:
+
+```python roda
+def aceita(pedido, sessao):
+    return (pedido["cookie"] == sessao["id"]
+            and pedido.get("token")
+            == sessao["token"])
+
+s = {"id": "c1", "token": "t9"}
+meu = {"cookie": "c1", "token": "t9"}
+falso = {"cookie": "c1"}
+
+print(aceita(meu, s))
+print(aceita(falso, s))
+```
+
+<Palpite pergunta="O pedido forjado tem o cookie certo. Passa?">
+
+```text saida
+True
+False
+```
+
+Não, falta o token. O cookie vai sozinho; o token precisa ser colocado por quem leu a sua página.
+
+</Palpite>
+
+## Uma analogia
+
+Alguém que assina um cheque com o seu carimbo, que fica sempre na mesa. O token é a segunda assinatura. A comparação falha porque o navegador carimba sem perceber.
+
+## Quando não usar
+
+Uma API que só usa token no cabeçalho, sem cookie, não sofre esse ataque clássico. O erro mais comum é achar que CORS protege.
+
+## Indo mais fundo
+
+**CORS** decide se um site pode **ler** a resposta de outro. Um formulário comum ainda consegue **enviar**. Por isso CORS não substitui a proteção contra CSRF.
+
+Use a proteção do framework, se houver. Some `SameSite` no cookie, junto de `Secure` e `HttpOnly`. E confira que rotas que mudam dado não respondem a GET.
+
+Um XSS na própria página derruba a defesa, porque o script do atacante lê o token. As duas proteções andam juntas.
+
+**O que dá errado e o conserto.** Apagar por GET deixa uma imagem disparar a ação:
+
+```python roda
+def rota(metodo, acao):
+    if acao == "apagar" and metodo == "GET":
+        return 405
+    return 200
+
+print(rota("GET", "apagar"))
+print(rota("POST", "apagar"))
+```
+
+```text saida
+405
+200
+```
+
+O POST ainda precisa do token: trocar o método sozinho não basta.
+
+Treine na [pergunta sobre CSRF](/aprendizado/perguntas/be-csrf).
+
+## Como cobram isso
+
+**Pergunta comum:** "Explique CSRF e a diferença para CORS."
+
+Cookie automático, token, SameSite, e que CORS regula leitura entre origens.
+
+<ExpliqueVoce conceito="csrf" lang="pt" pergunta="Seu login usa cookie ou cabeçalho? O que isso muda?" />

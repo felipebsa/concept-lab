@@ -1,0 +1,71 @@
+O navegador não sabe o que era dado e o que era código.
+
+## O problema
+
+Um comentário com marcação é salvo. Quem abrir a página executa o que veio nele.
+
+## Como funciona
+
+Os exemplos são inventados e rodam só na memória. Escapar transforma os sinais em texto:
+
+```python roda
+from html import escape
+
+x = "<img src=x onerror=alert(1)>"
+print(f"<p>{x}</p>")
+print(f"<p>{escape(x)}</p>")
+```
+
+<Palpite pergunta="Em qual linha o navegador criaria uma imagem?">
+
+```text saida
+<p><img src=x onerror=alert(1)></p>
+<p>&lt;img src=x onerror=alert(1)&gt;</p>
+```
+
+Só na primeira. Repare que não há a palavra script: o ataque usa um atributo de evento.
+
+</Palpite>
+
+## Uma analogia
+
+Ler uma carta em voz alta contra cumprir o que ela manda. A comparação falha porque o navegador não escolhe: se parece marcação, ele executa.
+
+## Quando não usar
+
+Quando você precisa aceitar HTML de usuário, use um sanitizador mantido, não uma expressão regular. O erro mais comum é `dangerouslySetInnerHTML` ou equivalente sem pensar.
+
+## Indo mais fundo
+
+Frameworks como React escapam texto por padrão. O risco volta quando você sai desse caminho: HTML cru, `href` com endereço vindo do usuário, script montado com texto.
+
+Camadas extras ajudam sem substituir: uma política de conteúdo (CSP) limita o que pode executar, e um cookie `HttpOnly` não é lido por script.
+
+**O que dá errado e o conserto.** Escapar não basta num endereço. O esquema precisa ser conferido:
+
+```python roda
+from html import escape
+from urllib.parse import urlparse
+
+link = "javascript:alert(1)"
+print(escape(link))
+print(urlparse(link).scheme in
+      ("http", "https"))
+```
+
+```text saida
+javascript:alert(1)
+False
+```
+
+`escape` não mudou nada, e o link continuaria perigoso. A lista de esquemas permitidos barra.
+
+Veja também a [pergunta sobre innerHTML](/aprendizado/perguntas/fe-innerhtml-xss).
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você previne XSS?"
+
+Saída codificada por contexto, framework, nada de HTML cru, sanitizador quando necessário e CSP como reforço.
+
+<ExpliqueVoce conceito="xss" lang="pt" pergunta="Onde o seu front-end mostra texto escrito por outra pessoa?" />

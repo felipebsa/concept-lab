@@ -1,0 +1,79 @@
+Log é a única testemunha do que aconteceu às três da manhã.
+
+## O problema
+
+O usuário diz que o pagamento falhou. O log tem mil linhas dizendo "erro".
+
+## Como funciona
+
+Uma linha útil tem campos, e o que é segredo sai mascarado:
+
+```python roda
+SECRETOS = {"senha", "token"}
+
+def linha(evento, **campos):
+    partes = [evento]
+    for k, v in campos.items():
+        if k in SECRETOS:
+            v = "***"
+        partes.append(f"{k}={v}")
+    return " ".join(partes)
+
+print(linha("login", pedido="a1",
+            usuario=7, senha="x"))
+```
+
+<Palpite pergunta="O que aparece no lugar da senha?">
+
+```text saida
+login pedido=a1 usuario=7 senha=***
+```
+
+`***`. A máscara mora na função de log, para ninguém precisar lembrar.
+
+</Palpite>
+
+## Uma analogia
+
+A caixa-preta do avião: grava o que permite reconstruir. A comparação falha porque o log também é alvo de vazamento, e gravar tudo aumenta o risco.
+
+## Quando não usar
+
+Não registre cada passo de um laço. O erro mais comum é `except: print("erro")`, que apaga a causa.
+
+## Indo mais fundo
+
+Use **níveis**: `error` para o que pede ação, `warning` para o estranho, `info` para marcos, `debug` desligado em produção. Em Python, `logger.exception` dentro do `except` grava a pilha de chamadas.
+
+Monitorar é olhar números: taxa de erro, tempo de resposta, uso de disco. Um endereço de saúde simples diz se o processo responde, mas não se o sistema funciona.
+
+A [pergunta sobre o que não registrar](/aprendizado/perguntas/be-o-que-nao-logar) treina esse ponto.
+
+**O que dá errado e o conserto.** Engolir a causa deixa só a palavra erro:
+
+```python roda
+try:
+    int("abc")
+except ValueError:
+    print("erro")
+
+try:
+    int("abc")
+except ValueError as causa:
+    print("erro:", causa)
+```
+
+```text saida
+erro
+erro: invalid literal for int() with base 10: 'abc'
+```
+
+A segunda diz o que veio e o que falhou.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você investigaria uma falha em produção?"
+
+Procure pelo id do pedido, veja o erro com a pilha, compare com mudanças recentes. Diga o que não registraria.
+
+<ExpliqueVoce conceito="log-util" lang="pt" pergunta="Escolha uma ação importante do seu sistema. Que linha de log ela deixa?" />

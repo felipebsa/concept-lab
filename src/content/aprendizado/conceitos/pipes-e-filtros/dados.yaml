@@ -1,0 +1,31 @@
+id: pipes-e-filtros
+trilha: entrega
+nivel: 1
+apelidos: {"pt": ["pipe", "grep"], "en": ["pipe", "grep"]}
+pergunta: {"pt": "Como achar algo num log pelo terminal?", "en": "How do you find something in a log from the terminal?"}
+resposta: {"pt": "Encadeando programas pequenos com o pipe: um filtra, outro recorta, outro conta. A saída de um vira a entrada do próximo, sem abrir o arquivo inteiro num editor.", "en": "By chaining small programs with pipes: one filters, one cuts, one counts. The output of one becomes the input of the next, without opening the whole file in an editor."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Terminal aparece em servidor, container e entrevista.", "en": "The terminal shows up on servers, in containers and in interviews."}
+portas: []
+prerequisitos: []
+relacionados: ["permissao-e-codigo-de-saida"]
+codigo: []
+fontes:
+  - {"titulo": "Ubuntu manpages: bash(1)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/bash.1.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "O que o | faz?", "en": "What does | do?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Liga a saída de um programa à entrada do próximo", "en": "Connects one program's output to the next's input"}, "explica": {"pt": "É o pipe.", "en": "It is the pipe."}}
+      - {"texto": {"pt": "Grava num arquivo", "en": "Writes to a file"}, "explica": {"pt": "Isso é o >.", "en": "That is >."}}
+      - {"texto": {"pt": "Roda em outro servidor", "en": "Runs on another server"}, "explica": {"pt": "Tudo é local.", "en": "It is all local."}}
+  - pergunta: {"pt": "Por que sort antes de uniq -c?", "en": "Why sort before uniq -c?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "uniq só junta linhas iguais vizinhas", "en": "uniq only merges adjacent equal lines"}, "explica": {"pt": "Sem ordenar, a contagem se divide.", "en": "Without sorting counts split."}}
+      - {"texto": {"pt": "Para ficar bonito", "en": "To look nice"}, "explica": {"pt": "Muda o resultado.", "en": "It changes the result."}}
+      - {"texto": {"pt": "Não precisa", "en": "No need"}, "explica": {"pt": "Precisa.", "en": "It is needed."}}
+  - pergunta: {"pt": "Para ver um log crescendo ao vivo?", "en": "To watch a log grow live?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "tail -f", "en": "tail -f"}, "explica": {"pt": "Segue o fim do arquivo.", "en": "It follows the end of the file."}}
+      - {"texto": {"pt": "cat", "en": "cat"}, "explica": {"pt": "Mostra uma vez e sai.", "en": "It prints once and exits."}}
+      - {"texto": {"pt": "rm", "en": "rm"}, "explica": {"pt": "Apaga o arquivo.", "en": "It deletes the file."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

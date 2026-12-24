@@ -1,0 +1,32 @@
+id: segredo-vazado
+trilha: entrega
+nivel: 2
+apelidos: {"pt": ["segredo no Git", "chave exposta"], "en": ["secret in Git", "leaked key"]}
+pergunta: {"pt": "Enviei uma chave para o Git. E agora?", "en": "I pushed a key to Git. Now what?"}
+resposta: {"pt": "Troque a chave primeiro: considere-a lida. Apagar o arquivo num commit novo não remove o valor do histórico. Depois limpe o que for preciso e evite a repetição.", "en": "Rotate the key first: assume it was read. Deleting the file in a new commit does not remove it from history. Then clean up and prevent a repeat."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Configuração e segredo aparecem em todo deploy.", "en": "Configuration and secrets show up in every deployment."}
+portas: []
+prerequisitos: ["variaveis-de-ambiente", "git-commit-ramo-e-head"]
+relacionados: ["integracao-continua"]
+codigo: []
+fontes:
+  - {"titulo": "The Twelve-Factor App: Config", "url": "https://12factor.net/config", "acessado": "2026-12-24"}
+  - {"titulo": "Pro Git: Rebasing", "url": "https://git-scm.com/book/en/v2/Git-Branching-Rebasing", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Primeiro passo após vazar uma chave?", "en": "First step after leaking a key?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Revogar e gerar outra", "en": "Revoke and create another"}, "explica": {"pt": "O valor antigo deixa de servir.", "en": "The old value stops working."}}
+      - {"texto": {"pt": "Apagar o arquivo", "en": "Delete the file"}, "explica": {"pt": "O histórico guarda.", "en": "History keeps it."}}
+      - {"texto": {"pt": "Tornar o repositório privado", "en": "Make the repo private"}, "explica": {"pt": "Quem copiou já tem.", "en": "Whoever copied it has it."}}
+  - pergunta: {"pt": "Um commit que remove o segredo resolve?", "en": "Does a commit removing the secret fix it?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, o commit anterior ainda o contém", "en": "No, the earlier commit still has it"}, "explica": {"pt": "Commits guardam fotos.", "en": "Commits keep snapshots."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "Basta olhar o log.", "en": "Just look at the log."}}
+      - {"texto": {"pt": "Só na main", "en": "Only on main"}, "explica": {"pt": "O objeto continua.", "en": "The object remains."}}
+  - pergunta: {"pt": "Como evitar o próximo?", "en": "How to prevent the next?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Ignorar o .env e usar varredura de segredos", "en": "Ignore .env and use secret scanning"}, "explica": {"pt": "Pega antes do envio.", "en": "It catches before the push."}}
+      - {"texto": {"pt": "Confiar na atenção", "en": "Rely on care"}, "explica": {"pt": "Falha um dia.", "en": "It fails one day."}}
+      - {"texto": {"pt": "Guardar a chave no código comentado", "en": "Keep the key commented out"}, "explica": {"pt": "Continua vazada.", "en": "Still leaked."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

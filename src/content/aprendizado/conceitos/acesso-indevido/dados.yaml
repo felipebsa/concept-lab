@@ -1,0 +1,31 @@
+id: acesso-indevido
+trilha: entrega
+nivel: 1
+apelidos: {"pt": ["IDOR", "controle de acesso"], "en": ["IDOR", "access control"]}
+pergunta: {"pt": "Logado é o mesmo que autorizado?", "en": "Is logged in the same as authorised?"}
+resposta: {"pt": "Não. Autenticar diz quem é; autorizar diz o que pode. Todo pedido deve conferir no servidor se aquela pessoa pode aquele objeto. Trocar o número na URL não pode mostrar dado alheio.", "en": "No. Authentication says who; authorisation says what is allowed. Every request must check on the server whether that person may touch that object. Changing the number in the URL must not show others' data."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "É o que mais se cobra de segurança para quem faz web.", "en": "It is the most asked security topic for web developers."}
+portas: []
+prerequisitos: ["csrf"]
+relacionados: ["injecao-de-sql"]
+codigo: []
+fontes:
+  - {"titulo": "OWASP: Authorization", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Onde a permissão deve ser conferida?", "en": "Where must permission be checked?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "No servidor, em todo pedido", "en": "On the server, on every request"}, "explica": {"pt": "A tela pode ser contornada.", "en": "The screen can be bypassed."}}
+      - {"texto": {"pt": "No botão escondido", "en": "In the hidden button"}, "explica": {"pt": "Qualquer um faz o pedido direto.", "en": "Anyone can send the request."}}
+      - {"texto": {"pt": "Só no login", "en": "Only at login"}, "explica": {"pt": "Logar não dá acesso a tudo.", "en": "Logging in grants not everything."}}
+  - pergunta: {"pt": "Usar ids aleatórios resolve?", "en": "Do random ids fix it?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não sozinho", "en": "Not by themselves"}, "explica": {"pt": "O endereço pode vazar.", "en": "The address may leak."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "Esconder não é proibir.", "en": "Hiding is not forbidding."}}
+      - {"texto": {"pt": "Só em GET", "en": "Only on GET"}, "explica": {"pt": "Vale para todo método.", "en": "Every method."}}
+  - pergunta: {"pt": "Objeto de outra pessoa: o que responder?", "en": "Another person's object: what to answer?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "404 ou 403, sem revelar o conteúdo", "en": "404 or 403, without revealing content"}, "explica": {"pt": "404 nem confirma que existe.", "en": "404 does not even confirm it exists."}}
+      - {"texto": {"pt": "200 com campos vazios", "en": "200 with empty fields"}, "explica": {"pt": "Confunde e pode vazar.", "en": "Confusing and may leak."}}
+      - {"texto": {"pt": "500", "en": "500"}, "explica": {"pt": "Não é erro do servidor.", "en": "Not a server error."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

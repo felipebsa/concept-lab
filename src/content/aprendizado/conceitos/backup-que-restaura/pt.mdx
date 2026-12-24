@@ -1,0 +1,82 @@
+Ninguém quer backup. Quer restauração.
+
+## O problema
+
+O script de cópia roda há um ano. No dia do desastre, o arquivo tem zero bytes.
+
+## Como funciona
+
+Copiar, restaurar e **conferir**:
+
+```python roda
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("create table p(v)")
+banco.executemany(
+    "insert into p values(?)",
+    [(10,), (20,)])
+
+banco.commit()
+copia = sqlite3.connect(":memory:")
+banco.backup(copia)
+banco.execute("delete from p")
+
+sql = "select sum(v) from p"
+print(banco.execute(sql).fetchone()[0])
+print(copia.execute(sql).fetchone()[0])
+```
+
+<Palpite pergunta="Depois do delete, o que sobra em cada um?">
+
+```text saida
+None
+30
+```
+
+O original ficou vazio e a cópia guarda a soma 30. Conferir um total é um teste simples de restauração.
+
+</Palpite>
+
+## Uma analogia
+
+Um extintor: só se sabe se funciona testando. A comparação falha porque o extintor não envelhece a cada dia, e o backup sim.
+
+## Quando não usar
+
+Dado que se regenera do zero, como cache, não precisa. O erro mais comum é guardar a cópia no mesmo disco.
+
+## Indo mais fundo
+
+Decida dois números: quanto dado pode perder (define a frequência) e quanto tempo pode ficar fora (define o jeito de restaurar).
+
+Para PostgreSQL, `pg_dump` faz cópia lógica e `pg_restore` a recupera. Teste num banco separado, nunca por cima do original.
+
+Proteja a cópia: ela tem os mesmos dados pessoais, então precisa de acesso restrito e cifra.
+
+**O que dá errado e o conserto.** Conferir só se o arquivo existe aceita cópia vazia:
+
+```python roda
+copia = b""
+print(copia is not None)
+
+def vale(c, minimo=10):
+    return len(c) >= minimo
+
+print(vale(copia))
+```
+
+```text saida
+True
+False
+```
+
+O teste melhor ainda é restaurar e contar registros.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como é o seu backup?"
+
+Frequência, onde fica, quantas datas, cifra e quando você restaurou pela última vez.
+
+<ExpliqueVoce conceito="backup-que-restaura" lang="pt" pergunta="Se o seu banco sumisse agora, o que você faria, passo a passo?" />

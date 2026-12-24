@@ -1,0 +1,31 @@
+id: imagem-e-camadas
+trilha: entrega
+nivel: 2
+apelidos: {"pt": ["Dockerfile", "cache de build"], "en": ["Dockerfile", "build cache"]}
+pergunta: {"pt": "O que é uma imagem e por que a ordem do Dockerfile importa?", "en": "What is an image and why does Dockerfile order matter?"}
+resposta: {"pt": "A imagem é o pacote do sistema de arquivos e do comando, montado em camadas. O Docker reaproveita camadas em cache até a primeira que mudou. Copie dependências antes do código.", "en": "An image is the packaged filesystem and command, built in layers. Docker reuses cached layers up to the first that changed. Copy dependencies before code."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Docker aparece em vaga de back-end e no deploy.", "en": "Docker shows up in back-end roles and in deployment."}
+portas: []
+prerequisitos: ["pipes-e-filtros"]
+relacionados: ["container-e-volume"]
+codigo: []
+fontes:
+  - {"titulo": "Docker docs: Build cache", "url": "https://docs.docker.com/build/cache/", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Mudou só o app.py. O que se refaz no exemplo?", "en": "Only app.py changed. What is rebuilt in the example?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "A cópia do código e o que vem depois", "en": "The code copy and what follows"}, "explica": {"pt": "As dependências vieram do cache.", "en": "Dependencies came from cache."}}
+      - {"texto": {"pt": "Tudo", "en": "Everything"}, "explica": {"pt": "Só a partir da camada mudada.", "en": "Only from the changed layer."}}
+      - {"texto": {"pt": "Nada", "en": "Nothing"}, "explica": {"pt": "O código mudou.", "en": "The code changed."}}
+  - pergunta: {"pt": "Um segredo criado num RUN e apagado no mesmo RUN, mas passado por ENV. Some?", "en": "A secret passed via ENV and removed in a RUN. Is it gone?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, o ENV fica na imagem", "en": "No, ENV stays in the image"}, "explica": {"pt": "Testamos com docker history.", "en": "We tested with docker history."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "O histórico mostra.", "en": "History shows it."}}
+      - {"texto": {"pt": "Só se reiniciar", "en": "Only after restart"}, "explica": {"pt": "A imagem não muda.", "en": "The image does not change."}}
+  - pergunta: {"pt": "Por que copiar o requirements antes do resto?", "en": "Why copy requirements first?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Para não reinstalar a cada mudança de código", "en": "To avoid reinstalling on every code change"}, "explica": {"pt": "A camada de instalação fica em cache.", "en": "The install layer stays cached."}}
+      - {"texto": {"pt": "É obrigatório", "en": "It is mandatory"}, "explica": {"pt": "Funciona sem, só mais lento.", "en": "It works without, just slower."}}
+      - {"texto": {"pt": "Deixa a imagem segura", "en": "It makes the image secure"}, "explica": {"pt": "É sobre tempo.", "en": "It is about time."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

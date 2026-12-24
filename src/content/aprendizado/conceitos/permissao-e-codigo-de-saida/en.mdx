@@ -1,0 +1,79 @@
+Two things explain many automation mysteries.
+
+## The problem
+
+The script runs on your computer and fails on the server. Or it fails halfway and the process says it worked.
+
+## How it works
+
+In our test, `./s.sh` gave `Permission denied` with code 126, and ran after `chmod +x s.sh`. And `false | true` ended with 0, and with `set -o pipefail` ended with 1. The same in Python:
+
+```python roda
+def pipeline(codes, pipefail=False):
+    if pipefail:
+        bad = [c for c in codes if c]
+        return bad[-1] if bad else 0
+    return codes[-1]
+
+print(pipeline([1, 0]))
+print(pipeline([1, 0], pipefail=True))
+```
+
+<Palpite pergunta="The first command failed. Did the pipeline fail?">
+
+```text saida
+0
+1
+```
+
+Without `pipefail`, no. The error vanishes and the next step runs on an empty result.
+
+</Palpite>
+
+## An analogy
+
+Permission is a room key; the exit code is the "did it work?" on the way out. The comparison breaks because a program may return 0 having done the wrong thing.
+
+## When not to use it
+
+Do not mark plain data as executable. The most common mistake is `chmod 777` to make the message go away.
+
+## Going deeper
+
+Permissions have three groups: **owner**, **group** and **others**, each with read (r), write (w) and execute (x). `ls -l` shows something like `-rwxr-xr-x`.
+
+`$?` holds the last command's code. `&&` continues only on success, `||` only on failure. In scripts, `set -euo pipefail` stops at the first error, rejects unset variables and considers the whole pipe. There are cases where `-e` does not stop, such as commands inside an `if`.
+
+This matters because CI tools decide by exit code. A step that swallows the error goes green and ships what it should not.
+
+`sudo` runs as administrator. Before using it to "fix" a permission, understand who owns the file.
+
+## What goes wrong and the fix
+
+A permission is a three digit number. Reading one stops the reflex 777:
+
+```python roda
+def rwx(d):
+    return "".join(
+        l if d & b else "-"
+        for l, b in zip("rwx", (4, 2, 1)))
+
+for mode in ("755", "777"):
+    print(mode, [rwx(int(c))
+                 for c in mode])
+```
+
+```text saida
+755 ['rwx', 'r-x', 'r-x']
+777 ['rwx', 'rwx', 'rwx']
+```
+
+With 755 only the owner writes. With 777, anyone.
+
+## How it gets asked
+
+**Common question:** "What is an exit code?"
+
+Zero is success, anything else is failure, and automation depends on it. Mention the pipe case.
+
+<ExpliqueVoce conceito="permissao-e-codigo-de-saida" lang="en" pergunta="Explain why a deploy went green although a command failed." />

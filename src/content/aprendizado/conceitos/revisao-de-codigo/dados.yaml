@@ -1,0 +1,31 @@
+id: revisao-de-codigo
+trilha: entrega
+nivel: 2
+apelidos: {"pt": ["code review"], "en": ["code review"]}
+pergunta: {"pt": "O que procurar numa revisão de código?", "en": "What to look for in code review?"}
+resposta: {"pt": "Primeiro se resolve o problema certo, depois o que quebra: entradas estranhas, erro, permissão, concorrência e teste. Estilo fica por conta de ferramenta. Comente o código, não a pessoa.", "en": "First whether it solves the right problem, then what breaks: odd input, errors, permissions, concurrency and tests. Leave style to tools. Comment on the code, not the person."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Revisão de código faz parte do trabalho e da entrevista.", "en": "Code review is part of the job and of interviews."}
+portas: []
+prerequisitos: ["pull-request-pequeno"]
+relacionados: ["integracao-continua"]
+codigo: []
+fontes:
+  - {"titulo": "Google Engineering Practices: Small CLs", "url": "https://google.github.io/eng-practices/review/developer/small-cls.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "O que deixar para ferramentas?", "en": "What to leave to tools?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Formatação e estilo", "en": "Formatting and style"}, "explica": {"pt": "A máquina é consistente e não cansa.", "en": "A machine is consistent and tireless."}}
+      - {"texto": {"pt": "Se resolve o problema", "en": "Whether it solves the problem"}, "explica": {"pt": "Só gente avalia bem.", "en": "People judge that."}}
+      - {"texto": {"pt": "A permissão de acesso", "en": "Access permissions"}, "explica": {"pt": "Precisa de leitura atenta.", "en": "It needs careful reading."}}
+  - pergunta: {"pt": "Qual comentário ajuda mais?", "en": "Which comment helps more?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Com lista vazia isto divide por zero", "en": "With an empty list this divides by zero"}, "explica": {"pt": "Diz o caso e o efeito.", "en": "It names the case and effect."}}
+      - {"texto": {"pt": "Está ruim", "en": "This is bad"}, "explica": {"pt": "Não diz o que fazer.", "en": "It gives no direction."}}
+      - {"texto": {"pt": "Eu faria diferente", "en": "I would do it differently"}, "explica": {"pt": "Sem motivo, é gosto.", "en": "With no reason it is taste."}}
+  - pergunta: {"pt": "Recebeu um pedido de que discorda. O que fazer?", "en": "You disagree with a request. What do you do?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Explicar o motivo e, se preciso, mostrar um teste", "en": "Explain why and show a test if needed"}, "explica": {"pt": "A conversa fica no fato.", "en": "The talk stays factual."}}
+      - {"texto": {"pt": "Ignorar", "en": "Ignore it"}, "explica": {"pt": "Trava a revisão.", "en": "It stalls review."}}
+      - {"texto": {"pt": "Aceitar sempre", "en": "Always accept"}, "explica": {"pt": "Pode piorar o código.", "en": "It may worsen the code."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

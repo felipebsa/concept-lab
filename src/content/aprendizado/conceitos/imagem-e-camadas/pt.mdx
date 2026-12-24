@@ -1,0 +1,92 @@
+A imagem é a receita já pronta do ambiente, para rodar igual em qualquer máquina.
+
+## O problema
+
+Cada mudança de uma linha reinstala todas as dependências e o build leva minutos.
+
+## Como funciona
+
+A ordem das linhas decide o cache:
+
+```dockerfile
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+CMD ["python", "app.py"]
+```
+
+A regra do cache: vale até a primeira camada que mudou.
+
+```python roda
+camadas = ["base", "requisitos",
+           "instalar", "codigo"]
+
+def refazer(mudou):
+    return camadas[camadas.index(mudou):]
+
+print(refazer("codigo"))
+print(refazer("requisitos"))
+```
+
+<Palpite pergunta="Mudar o código reinstala as dependências?">
+
+```text saida
+['codigo']
+['requisitos', 'instalar', 'codigo']
+```
+
+Não, porque a instalação vem antes. Num teste nosso, ao mudar só o `app.py`, as camadas anteriores apareceram como `CACHED`.
+
+</Palpite>
+
+## Uma analogia
+
+Camadas de transparência empilhadas. A comparação falha porque apagar um arquivo numa camada de cima não o retira das de baixo: a imagem continua carregando.
+
+## Quando não usar
+
+Para um script que só você roda, um ambiente virtual basta. O erro mais comum é `COPY . .` sem `.dockerignore`, levando `.git`, `.env` e dependências locais.
+
+## Indo mais fundo
+
+Um `.dockerignore` deixa de fora o que não deve entrar. Comece com `.git`, `.env`, pastas de dependências e de build.
+
+**Segredo não vai na imagem.** Num teste nosso, uma variável definida com `ENV` apareceu em `docker history`. Quem tiver a imagem lê. Passe segredos ao rodar, ou use o mecanismo de segredos de build.
+
+Fixe versões: `python:3.12-slim` é melhor que `latest`, que muda sem aviso. Imagens menores sobem mais rápido e têm menos coisa para atacar.
+
+Um build em **vários estágios** compila num estágio com ferramentas e copia só o resultado para uma imagem limpa.
+
+Por padrão o processo roda como `root` na maioria das imagens base. Criar um usuário comum com `USER` limita o estrago se algo for explorado.
+
+## O que dá errado e o conserto
+
+Copiar tudo antes de instalar faz qualquer mudança refazer a instalação:
+
+```python roda
+def refeitas(camadas, mudou):
+    return camadas[camadas.index(mudou):]
+
+ruim = ["copiar tudo", "instalar"]
+bom = ["deps", "instalar", "codigo"]
+
+print(refeitas(ruim, "copiar tudo"))
+print(refeitas(bom, "codigo"))
+```
+
+```text saida
+['copiar tudo', 'instalar']
+['codigo']
+```
+
+Uma linha de código custa a instalação inteira na primeira ordem, e quase nada na segunda.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você deixaria um build Docker mais rápido?"
+
+Ordem das camadas, `.dockerignore` e imagem menor. Explique o cache.
+
+<ExpliqueVoce conceito="imagem-e-camadas" lang="pt" pergunta="Seu Dockerfile copia tudo e depois instala. Que problema isso causa?" />

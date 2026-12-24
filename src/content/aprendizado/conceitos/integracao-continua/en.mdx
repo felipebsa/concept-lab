@@ -1,0 +1,90 @@
+CI is a colleague that always runs the tests, never rushes and never forgets.
+
+## The problem
+
+Someone merges code that breaks the project, and everyone finds out when they pull main.
+
+## How it works
+
+In GitHub Actions a file describes when and what to run:
+
+```yaml
+on: [pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -r requirements.txt
+      - run: pytest
+```
+
+Each step is a command. The first that fails stops the job:
+
+```python roda
+def run(steps):
+    for name, code in steps:
+        print(name, code)
+        if code != 0:
+            return "red"
+    return "green"
+
+print(run([("install", 0),
+           ("test", 1),
+           ("deploy", 0)]))
+```
+
+<Palpite pergunta="Does the deploy step run?">
+
+```text saida
+install 0
+test 1
+red
+```
+
+No. The test failed and nothing after happens. That is what protects the release.
+
+</Palpite>
+
+## An analogy
+
+A turnstile that only opens with a valid ticket. The comparison breaks because CI only checks what you wrote: a missing test always passes.
+
+## When not to use it
+
+For a one day sketch the setup does not pay. The most common mistake is keeping a flaky test and teaching everyone to re-run until green.
+
+## Going deeper
+
+A good pipeline is **fast**, so nobody wants to skip it, and **faithful**, with production versions. Order from cheap to expensive: formatting, types, tests, build.
+
+A flaky test is a bug. Switching it off to go green hides the problem; find the cause (order, clock, network, shared state).
+
+CI secrets live in the tool's vault, never in the file. And be careful what an outside pull request may execute.
+
+**What goes wrong and the fix.** A step that swallows the error leaves everything green:
+
+```python roda
+def step(failed, swallow):
+    if failed and not swallow:
+        return 1
+    return 0
+
+print(step(True, swallow=True))
+print(step(True, swallow=False))
+```
+
+```text saida
+0
+1
+```
+
+The first is the forgotten `|| true`. Remove it and let the error show.
+
+## How it gets asked
+
+**Common question:** "What does your pipeline do?"
+
+List the steps in order, what happens when one fails and what blocks merging while red.
+
+<ExpliqueVoce conceito="integracao-continua" lang="en" pergunta="Which check do you do by hand today that could live in CI?" />

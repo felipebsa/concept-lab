@@ -1,0 +1,76 @@
+O problema é um só: dado virando código.
+
+## O problema
+
+A busca monta a consulta juntando texto. Alguém digita um pedaço de SQL no campo.
+
+## Como funciona
+
+Os exemplos são inventados e rodam só na memória. Compare:
+
+```python roda
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("create table n(dono, t)")
+db.executemany("insert into n values(?,?)",
+    [("ana", "a"), ("bia", "b")])
+
+x = "ana' or '1'='1"
+ruim = f"select t from n where dono='{x}'"
+bom = "select t from n where dono=?"
+
+print(len(db.execute(ruim).fetchall()))
+print(len(db.execute(bom, (x,)).fetchall()))
+```
+
+<Palpite pergunta="Quantas notas cada consulta devolve?">
+
+```text saida
+2
+0
+```
+
+A colada devolve as duas, inclusive a de outra pessoa. A parametrizada procura um dono com aquele nome estranho e não acha.
+
+</Palpite>
+
+## Uma analogia
+
+Um formulário em que alguém escreve "e libere o cofre" no campo do nome. Se o atendente lê tudo como ordem, obedece. A comparação falha porque o banco não desconfia de nada: ele só interpreta.
+
+## Quando não usar
+
+Não há caso em que concatenar valor de usuário seja aceitável. O erro mais comum é parametrizar quase tudo e concatenar a ordenação.
+
+## Indo mais fundo
+
+Ordenação e nome de tabela não aceitam parâmetro. Mapeie a escolha para um valor seu:
+
+```python roda
+PERMITIDAS = {"data": "criado_em",
+              "valor": "valor"}
+
+def coluna(pedido):
+    return PERMITIDAS.get(pedido,
+                          "criado_em")
+
+print(coluna("valor"))
+print(coluna("1; drop table n"))
+```
+
+```text saida
+valor
+criado_em
+```
+
+Dê ao usuário do banco só as permissões que a aplicação precisa. Isso limita o estrago se algo passar. Não mostre o erro do banco ao visitante.
+
+A mesma ideia, dado que vira código, volta no XSS e nas instruções escondidas para um modelo de IA. Treine na [pergunta sobre injeção](/aprendizado/perguntas/be-injecao-sql).
+
+## Como cobram isso
+
+**Pergunta comum:** "O que é SQL injection?"
+
+Explique dado virando comando, mostre a consulta parametrizada e cite a lista permitida.
+
+<ExpliqueVoce conceito="injecao-de-sql" lang="pt" pergunta="Procure no seu projeto uma consulta montada com texto. Como reescrever?" />

@@ -1,0 +1,76 @@
+Apagar não desfaz publicar.
+
+## O problema
+
+A chave foi junto num commit. Você apaga a linha, commita de novo e acha que resolveu.
+
+## Como funciona
+
+O histórico guarda cada foto. Um modelo:
+
+```python roda
+historico = [
+    {"app.py": "CHAVE=abc"},
+    {"app.py": "CHAVE=env"},
+]
+
+print("abc" in historico[-1]["app.py"])
+print(any("abc" in c["app.py"]
+          for c in historico))
+```
+
+<Palpite pergunta="O arquivo atual está limpo. O repositório está?">
+
+```text saida
+False
+True
+```
+
+Não. A versão antiga continua alcançável por quem clonar.
+
+</Palpite>
+
+## Uma analogia
+
+Uma foto já compartilhada: apagar do seu celular não apaga do dos outros. A comparação falha porque aqui dá para tornar a chave inútil, trocando-a.
+
+## Quando não usar
+
+Valores de exemplo claramente falsos podem ficar. O erro mais comum é reescrever o histórico e não trocar a chave.
+
+## Indo mais fundo
+
+A ordem é: **trocar** a chave no provedor; **verificar** o uso nos registros dele; **remover** do código; **avisar** quem precisa; e só então considerar reescrever o histórico, sabendo que clones e caches podem continuar com ele.
+
+Prevenção: `.env` no `.gitignore` desde o primeiro commit, revisão do diff antes de enviar e uma varredura automática no CI.
+
+A [pergunta sobre segredo no Git](/aprendizado/perguntas/be-segredo-no-git) treina a resposta de entrevista.
+
+**O que dá errado e o conserto.** Procurar só no arquivo atual dá falso alívio. Procure em todas as versões:
+
+```python roda
+versoes = ["TOKEN=abc123",
+           "TOKEN=${TOKEN}"]
+
+def suspeitas(vs):
+    return [i for i, v in enumerate(vs)
+            if "$" not in v]
+
+print(suspeitas(versoes[-1:]))
+print(suspeitas(versoes))
+```
+
+```text saida
+[]
+[0]
+```
+
+A primeira busca não vê nada; a segunda aponta a versão antiga.
+
+## Como cobram isso
+
+**Pergunta comum:** "Você commitou uma senha. O que faz?"
+
+Comece por trocar, depois investigue e limpe. Diga que remover do arquivo não basta.
+
+<ExpliqueVoce conceito="segredo-vazado" lang="pt" pergunta="Onde estão as chaves dos seus projetos, e quem as vê?" />

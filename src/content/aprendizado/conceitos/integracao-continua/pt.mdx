@@ -1,0 +1,90 @@
+CI é um colega que sempre roda os testes, sem pressa e sem esquecer.
+
+## O problema
+
+Alguém une um código que quebra o projeto, e todo mundo só descobre quando puxa a main.
+
+## Como funciona
+
+No GitHub Actions, um arquivo descreve quando e o que rodar:
+
+```yaml
+on: [pull_request]
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -r requirements.txt
+      - run: pytest
+```
+
+Cada passo é um comando. O primeiro que falha para o trabalho:
+
+```python roda
+def rodar(passos):
+    for nome, codigo in passos:
+        print(nome, codigo)
+        if codigo != 0:
+            return "vermelho"
+    return "verde"
+
+print(rodar([("instalar", 0),
+             ("testar", 1),
+             ("publicar", 0)]))
+```
+
+<Palpite pergunta="O passo publicar chega a rodar?">
+
+```text saida
+instalar 0
+testar 1
+vermelho
+```
+
+Não. O teste falhou e nada depois acontece. É isso que protege a publicação.
+
+</Palpite>
+
+## Uma analogia
+
+A catraca que só abre com bilhete válido. A comparação falha porque o CI só confere o que você escreveu: teste que não existe passa sempre.
+
+## Quando não usar
+
+Para um rascunho de um dia, o custo de configurar não compensa. O erro mais comum é deixar um teste instável e todos aprenderem a rodar de novo até ficar verde.
+
+## Indo mais fundo
+
+Um bom pipeline é **rápido**, para ninguém querer pular, e **fiel**, com as mesmas versões de produção. Ordene do mais barato ao mais caro: formatação, tipos, testes, build.
+
+Teste instável é defeito. Desligar para ficar verde esconde o problema; investigue a causa (ordem, relógio, rede, estado compartilhado).
+
+Segredos do CI ficam no cofre da ferramenta, nunca no arquivo. E cuidado com o que um pull request de fora pode executar.
+
+**O que dá errado e o conserto.** Um passo que engole o erro deixa tudo verde:
+
+```python roda
+def passo(falhou, engole):
+    if falhou and not engole:
+        return 1
+    return 0
+
+print(passo(True, engole=True))
+print(passo(True, engole=False))
+```
+
+```text saida
+0
+1
+```
+
+O primeiro é o `|| true` esquecido no comando. Tire-o e deixe o erro aparecer.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que o seu pipeline faz?"
+
+Liste os passos na ordem, o que acontece quando um falha e o que impede unir com vermelho.
+
+<ExpliqueVoce conceito="integracao-continua" lang="pt" pergunta="Que verificação você faz na mão hoje e poderia estar no CI?" />

@@ -1,0 +1,77 @@
+Same code, another database address: editing a file is not the answer.
+
+## The problem
+
+The production password is written in the code, and testing locally touches the real database.
+
+## How it works
+
+Read from the environment, in one place, and convert:
+
+```python roda
+def configure(env):
+    if "DB" not in env:
+        raise SystemExit("DB missing")
+    return {
+        "db": env["DB"],
+        "debug": env.get("DEBUG") == "1",
+    }
+
+print(configure({"DB": "test"}))
+print(bool("false"))
+```
+
+<Palpite pergunta="Why compare with '1' instead of using bool?">
+
+```text saida
+{'db': 'test', 'debug': False}
+True
+```
+
+Because `bool` of any non empty string is `True`, "false" included.
+
+</Palpite>
+
+## An analogy
+
+Each country's socket: the appliance is the same and the place decides the voltage. The comparison breaks because a wrong variable makes no spark: the program runs in the wrong place.
+
+## When not to use it
+
+What never differs between environments can be a constant in code. The most common mistake is a forgotten production default.
+
+## Going deeper
+
+A `.env` file helps on your machine, stays **out of Git**, and a `.env.example` without real values shows what is needed.
+
+An environment variable is not a vault: child processes inherit it, and an error report may print everything. In cloud services, use the secret manager when there is one.
+
+On the front end it differs: what goes into the browser bundle is **public**. A secret key never goes there, even if called a variable.
+
+**What goes wrong and the fix.** A silent default writes where it should not:
+
+```python roda
+env = {}
+url = env.get("DB", "production")
+print("using", url)
+
+try:
+    url = env["DB"]
+except KeyError as missing:
+    print("missing", missing)
+```
+
+```text saida
+using production
+missing 'DB'
+```
+
+A clear error at start beats success in the wrong place.
+
+## How it gets asked
+
+**Common question:** "How do you configure environments?"
+
+Variables outside code, validated at start, secrets in a vault. Mention the front end caveat.
+
+<ExpliqueVoce conceito="variaveis-de-ambiente" lang="en" pergunta="List what differs between your local and production environments." />

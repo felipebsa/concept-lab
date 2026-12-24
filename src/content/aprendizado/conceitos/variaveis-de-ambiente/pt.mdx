@@ -1,0 +1,77 @@
+O mesmo código, outro endereço de banco: isso não se resolve editando arquivo.
+
+## O problema
+
+A senha de produção está escrita no código, e testar localmente mexe no banco de verdade.
+
+## Como funciona
+
+Leia do ambiente, num lugar só, e converta:
+
+```python roda
+def configurar(env):
+    if "BANCO" not in env:
+        raise SystemExit("falta BANCO")
+    return {
+        "banco": env["BANCO"],
+        "debug": env.get("DEBUG") == "1",
+    }
+
+print(configurar({"BANCO": "teste"}))
+print(bool("false"))
+```
+
+<Palpite pergunta="Por que comparar com '1' em vez de usar bool?">
+
+```text saida
+{'banco': 'teste', 'debug': False}
+True
+```
+
+Porque `bool` de qualquer texto não vazio é `True`, inclusive de "false".
+
+</Palpite>
+
+## Uma analogia
+
+A tomada de cada país: o aparelho é o mesmo e o local decide a voltagem. A comparação falha porque uma variável errada não faz faísca: o programa roda no lugar errado.
+
+## Quando não usar
+
+O que não muda entre ambientes pode ser constante no código. O erro mais comum é um valor padrão de produção esquecido.
+
+## Indo mais fundo
+
+Um arquivo `.env` ajuda no seu computador, fica **fora do Git** e um `.env.example`, sem valores reais, mostra o que é preciso.
+
+Variável de ambiente não é cofre: processos filhos herdam, e um relatório de erro pode imprimir tudo. Em serviços de nuvem, use o gerenciador de segredos quando houver.
+
+Em front-end é diferente: o que entra no pacote do navegador é **público**. Uma chave secreta nunca vai para lá, mesmo chamada de variável.
+
+**O que dá errado e o conserto.** Um padrão silencioso grava onde não devia:
+
+```python roda
+env = {}
+url = env.get("BANCO", "producao")
+print("usando", url)
+
+try:
+    url = env["BANCO"]
+except KeyError as falta:
+    print("falta", falta)
+```
+
+```text saida
+usando producao
+falta 'BANCO'
+```
+
+O erro claro na partida é melhor que o sucesso no lugar errado.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você configura ambientes?"
+
+Variáveis fora do código, validadas na partida, e segredos num cofre. Cite o cuidado no front-end.
+
+<ExpliqueVoce conceito="variaveis-de-ambiente" lang="pt" pergunta="Liste o que muda entre o seu ambiente local e o de produção." />

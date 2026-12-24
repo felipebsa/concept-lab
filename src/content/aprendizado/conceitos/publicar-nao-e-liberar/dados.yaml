@@ -1,0 +1,31 @@
+id: publicar-nao-e-liberar
+trilha: entrega
+nivel: 2
+apelidos: {"pt": ["feature flag", "chave de função"], "en": ["feature flag", "release toggle"]}
+pergunta: {"pt": "Publicar é o mesmo que liberar?", "en": "Is deploying the same as releasing?"}
+resposta: {"pt": "Não. Publicar é colocar o código no ar; liberar é deixar as pessoas usarem. Uma chave desligada separa os dois: liga-se aos poucos e desliga-se na hora se algo der errado.", "en": "No. Deploying puts code live; releasing lets people use it. A switched off flag separates them: turn it on gradually and off at once if something breaks."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Automatizar testes e publicação é rotina em times e tema de entrevista.", "en": "Automating tests and releases is routine in teams and an interview topic."}
+portas: []
+prerequisitos: ["integracao-continua"]
+relacionados: ["log-util"]
+codigo: []
+fontes:
+  - {"titulo": "GitHub Actions: Workflow syntax", "url": "https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Para que serve liberar para 5% primeiro?", "en": "Why release to 5% first?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Achar o erro atingindo pouca gente", "en": "To find the bug while few are affected"}, "explica": {"pt": "O estrago fica menor.", "en": "Damage is smaller."}}
+      - {"texto": {"pt": "Economizar servidor", "en": "To save servers"}, "explica": {"pt": "Não é o objetivo.", "en": "Not the goal."}}
+      - {"texto": {"pt": "Evitar testes", "en": "To avoid tests"}, "explica": {"pt": "Testes continuam.", "en": "Tests remain."}}
+  - pergunta: {"pt": "A mesma pessoa deve ver a função sempre igual. Como?", "en": "The same person should see the same thing. How?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Decidindo por um valor estável, como o id", "en": "Deciding by a stable value such as the id"}, "explica": {"pt": "Sorteio a cada acesso faria piscar.", "en": "A draw per visit would flicker."}}
+      - {"texto": {"pt": "Sorteando a cada clique", "en": "Drawing on each click"}, "explica": {"pt": "A tela muda sozinha.", "en": "The screen changes on its own."}}
+      - {"texto": {"pt": "Pelo horário", "en": "By time of day"}, "explica": {"pt": "Muda para a mesma pessoa.", "en": "It changes for the same person."}}
+  - pergunta: {"pt": "O que fazer com a chave depois de tudo liberado?", "en": "What to do with the flag once fully released?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Remover, junto com o caminho antigo", "en": "Remove it, with the old path"}, "explica": {"pt": "Chaves velhas viram confusão.", "en": "Old flags become confusion."}}
+      - {"texto": {"pt": "Guardar para sempre", "en": "Keep forever"}, "explica": {"pt": "Acumula caminhos não testados.", "en": "Untested paths pile up."}}
+      - {"texto": {"pt": "Renomear", "en": "Rename"}, "explica": {"pt": "Não resolve.", "en": "It solves nothing."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

@@ -1,0 +1,31 @@
+id: backup-que-restaura
+trilha: entrega
+nivel: 1
+apelidos: {"pt": ["backup", "restauração"], "en": ["backup", "restore"]}
+pergunta: {"pt": "Quando um backup vale?", "en": "When does a backup count?"}
+resposta: {"pt": "Quando já foi restaurado. Precisa ser automático, ficar fora da máquina original, guardar várias datas e ter a restauração testada. Cópia que ninguém abriu é esperança.", "en": "When it has been restored. It must be automatic, live outside the original machine, keep several dates and have restore tested. A copy nobody opened is hope."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Quem opera um sistema precisa enxergar o que houve e recuperar dado.", "en": "Whoever runs a system must see what happened and recover data."}
+portas: []
+prerequisitos: ["container-e-volume"]
+relacionados: ["log-util"]
+codigo: []
+fontes:
+  - {"titulo": "Python docs: sqlite3", "url": "https://docs.python.org/3/library/sqlite3.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Qual prova que o backup funciona?", "en": "What proves a backup works?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Restaurar e conferir os dados", "en": "Restoring and checking the data"}, "explica": {"pt": "É o único teste real.", "en": "It is the only real test."}}
+      - {"texto": {"pt": "O arquivo existir", "en": "The file existing"}, "explica": {"pt": "Pode estar vazio ou corrompido.", "en": "It may be empty or corrupt."}}
+      - {"texto": {"pt": "O agendamento dizer que rodou", "en": "The schedule saying it ran"}, "explica": {"pt": "Rodar não é salvar certo.", "en": "Running is not saving right."}}
+  - pergunta: {"pt": "Réplica do banco substitui backup?", "en": "Does a database replica replace backup?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, um apagamento é replicado", "en": "No, a deletion replicates"}, "explica": {"pt": "A réplica copia o erro.", "en": "The replica copies the mistake."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "Protege de falha de máquina, não de erro.", "en": "It protects against machine failure, not mistakes."}}
+      - {"texto": {"pt": "Só com duas", "en": "Only with two"}, "explica": {"pt": "Todas copiam.", "en": "All copy."}}
+  - pergunta: {"pt": "Por que várias datas?", "en": "Why several dates?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "O dano pode ser percebido dias depois", "en": "Damage may be noticed days later"}, "explica": {"pt": "A última cópia já vem estragada.", "en": "The latest copy is already broken."}}
+      - {"texto": {"pt": "Para gastar espaço", "en": "To use space"}, "explica": {"pt": "É proteção.", "en": "It is protection."}}
+      - {"texto": {"pt": "Exigência do banco", "en": "Database requirement"}, "explica": {"pt": "É decisão sua.", "en": "It is your call."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

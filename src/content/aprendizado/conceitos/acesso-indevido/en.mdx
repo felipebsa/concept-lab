@@ -1,0 +1,78 @@
+It is simple to grasp and easy to forget in one route.
+
+## The problem
+
+The screen shows `/notes/12`. The person changes it to `/notes/13` and reads someone else's note.
+
+## How it works
+
+The examples are made up and run only in memory. The query must filter by owner:
+
+```python roda
+notes = {12: ("ana", "mine"),
+         13: ("bia", "hers")}
+
+def no_owner(ident, me):
+    return notes[ident][1]
+
+def with_owner(ident, me):
+    owner, text = notes[ident]
+    return text if owner == me else 404
+
+print(no_owner(13, "ana"))
+print(with_owner(13, "ana"))
+```
+
+<Palpite pergunta="Ana asks for note 13 in both versions. What does she get?">
+
+```text saida
+hers
+404
+```
+
+In the first, Bia's note. In the second, 404.
+
+</Palpite>
+
+## An analogy
+
+A hotel where any key opens any room because they only checked you are a guest. The comparison breaks because someone would see there; in an API nobody does.
+
+## When not to use it
+
+Public content needs no owner. The most common mistake is protecting the list and forgetting the detail, edit or export route.
+
+## Going deeper
+
+The robust way is having the owner filter in one place every query uses, not repeated by hand. And one test per resource: account B tries to read, edit and delete what belongs to account A.
+
+Deny by default. A new route with no rule should fail, not open.
+
+**What goes wrong and the fix.** Trusting what the client claims:
+
+```python roda
+def delete(body, session):
+    claimed = body.get("role")
+    bad = claimed == "admin"
+    good = session["role"] == "admin"
+    return bad, good
+
+print(delete({"role": "admin"},
+             {"role": "user"}))
+```
+
+```text saida
+(True, False)
+```
+
+The role comes from the session on the server, never from the request body.
+
+There are questions on [401 and 403](/en/aprendizado/perguntas/be-401-403) and on [object access](/en/aprendizado/perguntas/be-acesso-objeto).
+
+## How it gets asked
+
+**Common question:** "What is the difference between authentication and authorisation?"
+
+Who versus what is allowed, with the changed id example and where the check lives.
+
+<ExpliqueVoce conceito="acesso-indevido" lang="en" pergunta="Which route of yours takes an id? Does it check the owner?" />

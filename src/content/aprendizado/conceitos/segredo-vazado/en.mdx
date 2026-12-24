@@ -1,0 +1,76 @@
+Deleting does not undo publishing.
+
+## The problem
+
+The key went along in a commit. You delete the line, commit again and think it is solved.
+
+## How it works
+
+History keeps every snapshot. A model:
+
+```python roda
+history = [
+    {"app.py": "KEY=abc"},
+    {"app.py": "KEY=env"},
+]
+
+print("abc" in history[-1]["app.py"])
+print(any("abc" in c["app.py"]
+          for c in history))
+```
+
+<Palpite pergunta="The current file is clean. Is the repository?">
+
+```text saida
+False
+True
+```
+
+No. The old version stays reachable by anyone who clones.
+
+</Palpite>
+
+## An analogy
+
+A photo already shared: deleting it from your phone does not delete it from others. The comparison breaks because here you can make the key useless by rotating it.
+
+## When not to use it
+
+Clearly fake example values may stay. The most common mistake is rewriting history without rotating the key.
+
+## Going deeper
+
+The order is: **rotate** the key at the provider; **check** usage in its logs; **remove** it from code; **tell** whoever needs to know; and only then consider rewriting history, knowing clones and caches may still have it.
+
+Prevention: `.env` in `.gitignore` from the first commit, read the diff before pushing and run an automatic scan in CI.
+
+The [secret in Git question](/en/aprendizado/perguntas/be-segredo-no-git) practises the interview answer.
+
+**What goes wrong and the fix.** Searching only the current file gives false relief. Search all versions:
+
+```python roda
+versions = ["TOKEN=abc123",
+            "TOKEN=${TOKEN}"]
+
+def suspects(vs):
+    return [i for i, v in enumerate(vs)
+            if "$" not in v]
+
+print(suspects(versions[-1:]))
+print(suspects(versions))
+```
+
+```text saida
+[]
+[0]
+```
+
+The first search sees nothing; the second points at the old version.
+
+## How it gets asked
+
+**Common question:** "You committed a password. What do you do?"
+
+Start by rotating, then investigate and clean. Say removing it from the file is not enough.
+
+<ExpliqueVoce conceito="segredo-vazado" lang="en" pergunta="Where are your projects' keys, and who can see them?" />

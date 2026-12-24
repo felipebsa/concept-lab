@@ -1,0 +1,97 @@
+A container is an isolated process running from an image.
+
+## The problem
+
+You started the database in a container, entered everything, recreated it and the database came back empty.
+
+## How it works
+
+We tested:
+
+```bash
+docker run --name c1 img \
+  sh -c 'echo data > /app/x'
+docker rm c1
+# a new container has no /app/x
+
+docker run -v vol:/data img \
+  sh -c 'echo data > /data/x'
+docker run -v vol:/data img \
+  cat /data/x    # data
+```
+
+A model of the same behaviour:
+
+```python roda
+image = {"app.py"}
+volume = set()
+
+def new():
+    return set(image)
+
+c1 = new()
+c1.add("x")          # in its layer
+volume.add("y")      # outside it
+del c1
+
+c2 = new()
+print("x" in c2, "y" in volume)
+```
+
+<Palpite pergunta="Does the new container see file x?">
+
+```text saida
+False True
+```
+
+No. It is born from the image, clean. What was in the volume remains.
+
+</Palpite>
+
+## An analogy
+
+The image is the floor plan and the container the flat. Demolishing the flat takes the furniture; the outside storage stays. The comparison breaks because containers are made to be demolished without ceremony.
+
+## When not to use it
+
+For a throwaway command, make no volume. The most common mistake is `docker compose down -v`, which removes the volumes too.
+
+## Going deeper
+
+There are two main mounts. A **volume** is managed by Docker and is the choice for data. A **bind mount** links one of your folders inside, good in development, to see code change without rebuilding.
+
+Containers find each other by name inside a Compose network: the API talks to `db:5432`, not `localhost`, which there is the container itself. It is the most common connection error for beginners.
+
+`-p 8000:8000` publishes the port: the left one is on your machine. Without it the service is only reachable inside.
+
+Variables come in with `-e` or an env file. And `docker logs` shows what the process wrote to standard output, a reason for the application to write there instead of an internal file.
+
+## What goes wrong and the fix
+
+Inside a container, `localhost` is itself. The right connection uses the service name:
+
+```python roda
+net = {"api": {8000}, "db": {5432}}
+
+def connects(src, host, port):
+    dst = src if host == "localhost" else host
+    return port in net.get(dst, ())
+
+print(connects("api", "localhost", 5432))
+print(connects("api", "db", 5432))
+```
+
+```text saida
+False
+True
+```
+
+The database is in the other container, so `localhost` does not find it.
+
+## How it gets asked
+
+**Common question:** "What is the difference between image and container?"
+
+The image is the immutable package; a container is one run of it, with its own disposable layer.
+
+<ExpliqueVoce conceito="container-e-volume" lang="en" pergunta="Where does your database data live in Docker, and what happens if you recreate it?" />
