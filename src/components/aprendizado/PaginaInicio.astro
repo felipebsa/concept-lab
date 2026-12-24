@@ -1,29 +1,67 @@
 ---
-/** Índice das trilhas. A abertura de verdade é a tarefa P01. */
+/** Abertura: o sistema aberto na primeira tela e as trilhas logo abaixo. */
 import Aprendizado from "../../layouts/Aprendizado.astro";
+import Portas from "./Portas.astro";
 import { ui, type Lang } from "../../i18n/aprendizado";
 import { conteudo } from "../../lib/aprendizado/conteudo";
 import { rotas, par } from "../../lib/aprendizado/rotas";
 import { traduz } from "../../lib/aprendizado/traduz";
+import { textos as algoritmos } from "../../lib/aprendizado/algoritmos/textos";
 
 const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang];
+const s = t.sistema;
 const { trilhas } = await conteudo();
+const comAula = trilhas.filter((x) => x.data.aulas.length > 0);
+// Só entra o que já existe: o link aparece sozinho quando a página for criada.
+const paginas = Object.keys(import.meta.glob("../../pages/aprendizado/*.astro"));
+const atalhos = (["revisar", "cobrados"] as const).filter((p) => paginas.some((arquivo) => arquivo.endsWith(`/${p}.astro`)));
+/** O que existe além das trilhas. Cada parte nova do site entra aqui com nome, resumo e endereço. */
+const mais = [
+  { nome: t.tradeOff.titulo, resumo: t.tradeOff.resumo, href: rotas.tradeOffs(lang) },
+  { nome: algoritmos[lang].titulo, resumo: algoritmos[lang].resumo, href: rotas.algoritmos(lang) },
+];
 ---
 <Aprendizado lang={lang} enderecos={par(rotas.inicio)}>
-  <div class="estudo" style="display:block">
-    <div class="leitura" style="margin:0 auto">
-      <h1 class="titulo-pagina">{t.nome}</h1>
-      <p class="resumo">{t.descricao}</p>
-      <ol class="caminho">
-        {trilhas.map((x) => (
-          <li>
-            <h2><a href={rotas.trilha(lang, x.id)}>{traduz(x.data, lang).nome}</a></h2>
-            <p>{traduz(x.data, lang).resumo}</p>
-          </li>
-        ))}
-      </ol>
-      <p class="atalhos"><a class="botao botao-forte" href={rotas.revisar(lang)}>{t.revisao.titulo}</a> <a class="botao" href={rotas.perguntas(lang)}>{t.banco.titulo}</a> <a class="botao" href={rotas.tradeOffs(lang)}>{t.tradeOff.titulo}</a></p>
+  <div class="abre">
+    <h1 style={`--em:${s.em}`}>{s.titulo}</h1>
+    <div class="abre-linha">
+      <p>{s.frase}</p>
+      <nav aria-label={t.navegacao}>
+        {comAula[0] && <a class="botao abre-acao" href={comAula.length > 1 ? "#trilhas" : rotas.trilha(lang, comAula[0].id)}>{s.comecar}</a>}
+        {atalhos.map((p) => <a href={rotas[p](lang)}>{s[p]}</a>)}
+        <a href={rotas.perguntas(lang)}>{t.banco.titulo}</a>
+      </nav>
     </div>
+    <Portas lang={lang} />
   </div>
+
+  <section class="indice" id="trilhas" aria-labelledby="indice-titulo">
+    <h2 id="indice-titulo">{t.trilhas}</h2>
+    <ol>
+      {comAula.map((x) => (
+        <li>
+          <a href={rotas.trilha(lang, x.id)}>
+            <strong>{traduz(x.data, lang).nome}</strong>
+            <span>{traduz(x.data, lang).resumo}</span>
+            <small>{t.nAulas(x.data.aulas.length)}</small>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="indice" aria-labelledby="mais-titulo">
+    <h2 id="mais-titulo">{t.alemDasAulas}</h2>
+    <ul>
+      {mais.map((m) => (
+        <li>
+          <a href={m.href}>
+            <strong>{m.nome}</strong>
+            <span>{m.resumo}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
 </Aprendizado>
