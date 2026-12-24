@@ -10,7 +10,7 @@ export const login: Record<Lang, TextosPagina & { token: TextosToken }> = {
   pt: {
     ...comuns.pt,
     titulo: "O caminho de um login",
-    resumo: "Entre em um sistema de verdade e veja o que ele confere, o que ele esquece de propósito e o que vai dentro do token.",
+    resumo: "Entre em um sistema de verdade e veja o que ele confere, o que ele não conta de propósito e o que vai dentro do token.",
     frase: "Entrar com {email} e {senha}, na {tentativa}, e abrir meus dados {depois}.",
     rotulos: { email: "E-mail", senha: "Senha", tentativa: "Tentativa", depois: "O que acontece depois do login" },
     opcoes: {

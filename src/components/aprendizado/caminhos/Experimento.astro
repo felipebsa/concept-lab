@@ -24,7 +24,7 @@ const maior = Math.max(...t.casos.flatMap((x) => x.barras?.map((b) => b.valor) ?
         {x.barras && (
           <dl class="ex-barras">
             {x.barras.map((b) => (
-              <div><dt>{b.nome}</dt><dd><i style={`--parte:${(b.valor / maior).toFixed(4)}`}></i><span class="ex-valor">{b.rotulo}</span></dd></div>
+              <div><dt>{b.nome}</dt><dd style={`--parte:${(b.valor / maior).toFixed(4)}`}><i></i><span class="ex-valor">{b.rotulo}</span></dd></div>
             ))}
           </dl>
         )}

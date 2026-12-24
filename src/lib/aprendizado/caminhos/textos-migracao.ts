@@ -71,13 +71,13 @@ export const migracao: Record<Lang, TextosPagina & { cena: TextosTabelas }> = {
     },
     experimento: {
       titulo: "E se for preciso voltar?",
-      texto: "No Nippon-System, uma migração soltou duas regras: o CPF do cliente deixou de ser obrigatório, e CPF e e-mail puderam se repetir. A receita de volta existe. Escolha o que foi gravado depois e diga se ela ainda funciona.",
+      texto: "No Nippon-System, uma migração soltou as regras do cadastro de clientes: o CPF deixou de ser obrigatório, e CPF e e-mail puderam se repetir. A receita de volta existe. Escolha o que foi gravado depois e diga se ela ainda funciona.",
       escolha: "Gravado depois da migração",
       pergunta: "O comando de voltar funciona?",
       respostas: ["Funciona", "Falha"],
       colunas: ["Cliente", "CPF", "E-mail"],
       casos: [
-        { id: "nada", nome: "Nada", certa: 0, veredito: "Volta. As linhas ainda cumprem as regras antigas, então o banco aceita as três de novo.", linhas: [["Ana", "111.111.111-11", "ana@exemplo.com"]] },
+        { id: "nada", nome: "Nada", certa: 0, veredito: "Volta. As linhas ainda cumprem as regras antigas, então o banco aceita todas de novo.", linhas: [["Ana", "111.111.111-11", "ana@exemplo.com"]] },
         { id: "semcpf", nome: "Um cliente sem CPF", certa: 1, veredito: "Falha com 23502. O PostgreSQL não pode exigir CPF de quem não tem. Alguém precisa decidir o que fazer com a Bia, e um comando não decide isso.", linhas: [["Ana", "111.111.111-11", "ana@exemplo.com"], ["Bia", "", "bia@exemplo.com"]] },
         { id: "repetido", nome: "Um e-mail repetido", certa: 1, veredito: "Falha com 23505. A regra de e-mail único não entra com dois iguais na tabela. O banco continua na versão nova.", linhas: [["Ana", "111.111.111-11", "ana@exemplo.com"], ["Bia", "222.222.222-22", "ana@exemplo.com"]] },
       ],
@@ -150,13 +150,13 @@ export const migracao: Record<Lang, TextosPagina & { cena: TextosTabelas }> = {
     },
     experimento: {
       titulo: "What if you need to go back?",
-      texto: "In Nippon-System, one migration loosened two rules: the customer's CPF (the Brazilian tax ID) stopped being required, and CPF and email were allowed to repeat. The recipe to go back exists. Choose what was stored afterwards and say whether it still works.",
+      texto: "In Nippon-System, one migration loosened the customer rules: the CPF (the Brazilian tax ID) stopped being required, and CPF and email were allowed to repeat. The recipe to go back exists. Choose what was stored afterwards and say whether it still works.",
       escolha: "Stored after the migration",
       pergunta: "Does the command to go back work?",
       respostas: ["It works", "It fails"],
       colunas: ["Customer", "CPF", "Email"],
       casos: [
-        { id: "nada", nome: "Nothing", certa: 0, veredito: "It goes back. The rows still meet the old rules, so the database accepts all three again.", linhas: [["Ana", "111.111.111-11", "ana@example.com"]] },
+        { id: "nada", nome: "Nothing", certa: 0, veredito: "It goes back. The rows still meet the old rules, so the database accepts them all again.", linhas: [["Ana", "111.111.111-11", "ana@example.com"]] },
         { id: "semcpf", nome: "A customer with no CPF", certa: 1, veredito: "It fails with 23502. PostgreSQL cannot require a CPF from someone who has none. A person must decide what to do about Bia, and a command cannot decide that.", linhas: [["Ana", "111.111.111-11", "ana@example.com"], ["Bia", "", "bia@example.com"]] },
         { id: "repetido", nome: "A repeated email", certa: 1, veredito: "It fails with 23505. The unique email rule cannot go in with two equal ones in the table. The database stays on the new version.", linhas: [["Ana", "111.111.111-11", "ana@example.com"], ["Bia", "222.222.222-22", "ana@example.com"]] },
       ],

@@ -69,6 +69,7 @@
   .mg td[data-valor="nulo"] { background: repeating-linear-gradient(-45deg, transparent 0 7px, var(--border) 7px 9px); font: 500 .85rem var(--mono); color: var(--ink-muted); }
   .mg td[data-valor="cheio"] { background: var(--primary-soft); box-shadow: none; font-weight: 600; }
   .mg[data-coluna="obrigatoria"] td[data-valor="cheio"] { background: var(--primary); color: var(--on-primary); }
+  @media (max-width: 559px) { .mg th, .mg td { padding-inline: .4rem; } .mg td { font-size: .9rem; } .mg th:first-child { width: 1.8rem; } }
   .mg-nada { padding: .6rem; background: var(--surface); color: var(--ink-muted); }
   .mg-contas { display: grid; gap: .75rem; margin-top: .75rem; }
   .mg [data-quadro="fechado"] .mg-contas { display: none; }
@@ -91,6 +92,7 @@
   .ct-outros a:hover { color: var(--primary); }
   .ct-outros p { max-width: 38rem; line-height: 1.5; color: var(--ink-muted); }
   .sis-caminhos h4 { margin: 1rem 0 .3rem; font-size: 1rem; font-weight: 600; }
+  .sis-caminhos a { color: var(--primary); text-decoration: underline; }
   .sis-caminhos ul { display: grid; gap: .35rem; list-style: none; padding: 0; }
   .sis-grupo .sis-caminhos li { z-index: 1; padding: 0; border: 0; line-height: 1.5; }
 
