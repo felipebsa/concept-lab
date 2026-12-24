@@ -25,7 +25,7 @@
   .porta-valor { display: none; }
   .painel > div { padding: 0 1.1rem 1.2rem; }
   .painel-titulo { font: 600 1.4rem/1.15 var(--titulo); letter-spacing: -.03em; text-wrap: balance; }
-  .painel-explica { margin-top: .5rem; font-size: 1.05rem; line-height: 1.45; }
+  .painel-explica { margin-top: .5rem; font-size: 1.05rem; line-height: 1.45; text-wrap: pretty; }
   .painel-explica b { display: inline-block; margin-right: .35rem; padding: 0 .5rem; background: var(--peach); color: var(--on-peach); font: 600 .9rem/1.7 var(--mono); }
   .painel-explica b[hidden] { display: none; }
   .porta[data-ok] .painel-explica b { background: var(--primary); color: var(--on-primary); }
@@ -76,9 +76,10 @@
     .js .porta[data-aberta] h3 button { inset: auto 0 0; padding-inline: 1.7rem; }
     .js .porta[data-passou] .porta-valor { display: block; font: 600 clamp(.7rem, .95cqw, .95rem)/1 var(--mono); letter-spacing: 0; text-transform: none; }
     .js .painel { position: absolute; inset: 0 auto 4.5rem 0; width: 47.5cqw; overflow: auto; }
-    .js .painel > div { padding: 1.5rem 1.7rem 0; }
+    .js .painel > div { padding: 1.25rem 1.7rem 0; }
     .js .painel-titulo { font-size: clamp(1.6rem, 2.9cqw, 2.9rem); line-height: 1.02; letter-spacing: -.045em; }
-    .painel pre { font-size: clamp(.8rem, 1cqw, 1rem); }
+    .painel pre { margin-top: .7rem; font-size: clamp(.8rem, .92cqw, 1rem); line-height: 1.5; }
+    .painel-links { margin-top: .6rem; }
   }
 
   /* Notebook de tela baixa: encolhe o título para as portas caberem inteiras. */
@@ -86,9 +87,10 @@
     .abre h1 { font-size: min(100cqw / var(--em), 24svh); }
     .abre-linha { padding: .8rem 0; }
     .portas { min-height: 24.5rem; }
-    .js .painel > div { padding-top: 1.1rem; }
-    .js .painel-titulo { font-size: 1.7rem; }
-    .painel pre { margin-top: .6rem; font-size: .8rem; line-height: 1.5; }
+    .js .painel > div { padding-top: .8rem; }
+    .js .painel-titulo { font-size: 1.6rem; }
+    .painel-explica, .painel-valor { margin-top: .35rem; }
+    .painel pre { margin-top: .5rem; font-size: .8rem; line-height: 1.45; }
   }
 
   .indice { padding: clamp(3.5rem, 9vw, 7rem) var(--m) 6rem; }

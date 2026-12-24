@@ -20,7 +20,7 @@ export const trechos: Record<Porta, { linhas: string[]; forte: number; fonte?: R
     forte: 0,
   },
   login: {
-    linhas: ["def get_current_user(", "    token: str = Depends(oauth2_scheme),", "    db: Session = Depends(get_db)):", "", "    landlord = landlord_from_token(...)", "    if landlord is None:", "        raise HTTPException(status_code=401)"],
+    linhas: ["def get_current_user(", "    token: str = Depends(oauth2_scheme),", "    db: Session = Depends(get_db)):", "    landlord = landlord_from_token(...)", "    if landlord is None:", "        raise HTTPException(status_code=401)"],
     forte: 1,
     fonte: fonte("backend/app/core/security.py", "77-81"),
   },
@@ -30,17 +30,17 @@ export const trechos: Record<Porta, { linhas: string[]; forte: number; fonte?: R
     fonte: fonte("backend/app/schemas/contract.py", "11-19"),
   },
   imovel: {
-    linhas: ["query_p = select(Property).where(and_(", "    Property.id == contract.property_id,", "    in_use(Property, cl.id)))", "", "if get_query_p is None:", "    raise HTTPException(status_code=404)"],
+    linhas: ["query_p = select(Property).where(and_(", "    Property.id == contract.property_id,", "    in_use(Property, cl.id)))", "get_query_p = db.execute(query_p)...", "if get_query_p is None:", "    raise HTTPException(status_code=404)"],
     forte: 2,
     fonte: fonte(ROTA, "36-39"),
   },
   inquilino: {
-    linhas: ["query_c = select(Client).where(and_(", "    Client.id == contract.client_id,", "    in_use(Client, cl.id)))", "", "if get_query_c is None:", "    raise HTTPException(status_code=404)"],
+    linhas: ["query_c = select(Client).where(and_(", "    Client.id == contract.client_id,", "    in_use(Client, cl.id)))", "get_query_c = db.execute(query_c)...", "if get_query_c is None:", "    raise HTTPException(status_code=404)"],
     forte: 2,
     fonte: fonte(ROTA, "41-44"),
   },
   banco: {
-    linhas: ["db.add(db_contract)", "try:", "    db.commit()", "    db.refresh(db_contract)", "except IntegrityError:", "    db.rollback()", "    raise HTTPException(status_code=400)"],
+    linhas: ["db.add(db_contract)", "try:", "    db.commit()", "except IntegrityError:", "    db.rollback()", "    raise HTTPException(status_code=400)"],
     forte: 2,
     fonte: fonte(ROTA, "60-68"),
   },
