@@ -1,0 +1,98 @@
+id: lichess
+ordem: 6
+nome: Lichess
+origem: aberto
+oque: { pt: "Xadrez em tempo real", en: "Real-time chess" }
+pergunta:
+  pt: "Por que o Lichess não grava cada lance no banco na hora?"
+  en: "Why doesn't Lichess save every move to the database right away?"
+resposta:
+  pt: "A partida em andamento vive na memória. Cada lance marca uma gravação para 30 segundos depois, e o lance seguinte adia de novo. O banco escreve muito menos; uma queda brusca pode custar a partida em andamento."
+  en: "A game in progress lives in memory. Each move schedules a save for 30 seconds later, and the next move postpones it again. The database writes far less; a sudden crash can cost the game in progress."
+ensina:
+  pt: "Quando adiar uma gravação, e como colocar pedidos em ordem sem trava no banco."
+  en: "When to delay a write, and how to put requests in order without a database lock."
+repo: lichess-org/lila
+commit: ab2dba6d0846475e49b0a401fee1cc9136a070ed
+linguagem: Scala
+licenca: { pt: "AGPLv3", en: "AGPLv3" }
+simulacao:
+  titulo: { pt: "Três lances rápidos, e a máquina cai", en: "Three quick moves, then the machine goes down" }
+  grupo: { pt: "Quando gravar", en: "When to save" }
+  lugares:
+    - { id: memoria, nome: { pt: "Memória do servidor", en: "Server memory" } }
+    - { id: relogio, nome: { pt: "Gravação marcada", en: "Scheduled save" } }
+    - { id: banco, nome: { pt: "Banco", en: "Database" } }
+  pecas:
+    e4: "e4"
+    e5: "e5"
+    cf3: { pt: "Cf3", en: "Nf3" }
+    g: { pt: "gravar em 30 s", en: "save in 30 s" }
+  modos:
+    - id: hora
+      nome: { pt: "Gravar na hora", en: "Save right away" }
+      fim: { pt: "Nada se perdeu. O preço foi uma gravação por lance, em todas as partidas.", en: "Nothing was lost. The price was one write per move, in every game." }
+      quadros:
+        - diz: { pt: "O primeiro lance vai para a memória e para o banco.", en: "The first move goes to memory and to the database." }
+          em: { memoria: ["e4!agora"], banco: ["e4#2!agora"] }
+        - diz: { pt: "Os outros também. Três lances, três gravações.", en: "So do the others. Three moves, three writes." }
+          em: { memoria: [e4, "e5!agora", "cf3!agora"], banco: ["e4#2", "e5#2!agora", "cf3#2!agora"] }
+          pergunta: { pt: "A máquina cai agora. O que sobra?", en: "The machine goes down now. What is left?" }
+        - diz: { pt: "A memória some, e o banco tem tudo.", en: "Memory is gone, and the database has everything." }
+          em: { memoria: [], banco: ["e4#2", "e5#2", "cf3#2"] }
+    - id: queda
+      nome: { pt: "Esperar, e cair", en: "Wait, then crash" }
+      falhou: true
+      fim: { pt: "Os três lances sumiram. Foi o preço aceito para quase não escrever.", en: "All three moves are gone. That was the accepted price for hardly writing at all." }
+      quadros:
+        - diz: { pt: "O lance fica na memória, e uma gravação é marcada.", en: "The move stays in memory, and a save is scheduled." }
+          em: { memoria: ["e4!agora"], relogio: ["g!espera"] }
+          pergunta: { pt: "Três segundos depois vem outro lance. O que acontece com a gravação?", en: "Three seconds later another move comes. What happens to the save?" }
+        - diz: { pt: "É cancelada e marcada de novo, 30 segundos à frente.", en: "It is cancelled and scheduled again, 30 seconds ahead." }
+          em: { memoria: [e4, "e5!agora"], relogio: ["g#2!espera"] }
+        - diz: { pt: "Mais um lance, mais um adiamento. O banco ainda não viu nada.", en: "One more move, one more delay. The database still hasn't seen a thing." }
+          em: { memoria: [e4, e5, "cf3!agora"], relogio: ["g#3!espera"] }
+        - diz: { pt: "A máquina cai sem aviso.", en: "The machine goes down without warning." }
+          em: { memoria: [], relogio: [], banco: [] }
+    - id: aviso
+      nome: { pt: "Esperar, e desligar com aviso", en: "Wait, then shut down cleanly" }
+      fim: { pt: "Três lances, uma gravação, nada perdido.", en: "Three moves, one write, nothing lost." }
+      quadros:
+        - diz: { pt: "Os mesmos três lances, só na memória.", en: "The same three moves, in memory only." }
+          em: { memoria: [e4, e5, cf3], relogio: ["g!espera"] }
+          pergunta: { pt: "A equipe vai publicar uma versão nova. Dá para salvar a partida?", en: "The team is about to deploy a new version. Can the game be saved?" }
+        - diz: { pt: "Dá. No desligamento normal, cada partida é gravada na hora, e os relógios ganham um tempo extra.", en: "Yes. In a normal shutdown every game is saved at once, and the clocks get some extra time." }
+          em: { relogio: [], banco: ["e4#2!agora", "e5#2!agora", "cf3#2!agora"] }
+        - diz: { pt: "O programa volta, lê as partidas e o jogo segue.", en: "The program comes back, reads the games and play goes on." }
+          em: { memoria: ["e4!feito", "e5!feito", "cf3!feito"], banco: ["e4#2", "e5#2", "cf3#2"] }
+caminho:
+  - quem: { pt: "O navegador", en: "The browser" }
+    faz: { pt: "Manda o lance a um servidor que só cuida de conexões. Ele repassa pelo Redis, e o programa principal escuta.", en: "Sends the move to a server that only handles connections. It passes it on through Redis, and the main program listens." }
+    codigo: { caminho: modules/round/src/main/RoundSocket.scala, linhas: "175-179" }
+  - quem: { pt: "O ator da partida", en: "The game's actor" }
+    faz: { pt: "Há um para cada partida em andamento, criado quando alguém precisa. É a fila de pedidos dela.", en: "There is one per game in progress, created when needed. It is that game's request queue." }
+    codigo: { caminho: modules/round/src/main/RoundSocket.scala, linhas: "80-84" }
+  - quem: { pt: "A conferência", en: "The check" }
+    faz: { pt: "É a sua vez? O lance vale? O tempo acabou?", en: "Is it your turn? Is the move legal? Is time up?" }
+    codigo: { caminho: modules/round/src/main/MovePlayer.scala, linhas: "33-47" }
+  - quem: { pt: "A partida", en: "The game" }
+    faz: { pt: "Muda na memória, e a gravação é marcada ou remarcada.", en: "Changes in memory, and the save is scheduled or rescheduled." }
+    codigo: { caminho: modules/round/src/main/GameProxy.scala, linhas: "23-27" }
+  - quem: { pt: "O adversário", en: "The opponent" }
+    faz: { pt: "Vê o lance sem que ninguém tenha esperado o banco.", en: "Sees the move without anyone having waited for the database." }
+decisoes:
+  - nome: { pt: "Adiar a gravação", en: "Delaying the write" }
+    ganha: { pt: "Uma partida rápida inteira pode virar uma gravação só.", en: "A whole fast game can become a single write." }
+    paga: { pt: "Uma queda brusca leva o que ainda não foi gravado. Isso é conclusão nossa, pelo código. Mudança de estado, como o fim da partida, grava na hora.", en: "A sudden crash takes whatever wasn't saved. That is our conclusion from the code. A status change, such as the end of the game, saves right away." }
+    codigo: { caminho: modules/round/src/main/GameProxy.scala, linhas: "81-87" }
+  - nome: { pt: "Uma fila por partida", en: "One queue per game" }
+    ganha: { pt: "Dois pedidos da mesma partida passam em ordem, sem trava no banco. Partidas diferentes não se atrapalham.", en: "Two requests for the same game go in order, with no database lock. Different games don't get in each other's way." }
+    paga: { pt: "O estado mora em uma máquina. Com duas, seria preciso combinar qual cuida de cada partida. É dedução nossa.", en: "The state lives on one machine. With two, you'd have to agree which one handles each game. That is our own deduction." }
+    codigo: { caminho: modules/round/src/main/GameProxy.scala, linhas: "11-12" }
+  - nome: { pt: "Um programa só, dividido em módulos", en: "One program, split into modules" }
+    ganha: { pt: "Cada módulo declara quais outros pode usar. O de partidas em andamento declara seis, e o compilador recusa o resto.", en: "Each module declares which others it may use. The one for ongoing games declares six, and the compiler refuses the rest." }
+    paga: { pt: "Tudo ainda é publicado junto, e desenhar as fronteiras dá trabalho.", en: "Everything still ships together, and drawing the boundaries takes work." }
+    codigo: { caminho: build.sbt, linhas: "288-291" }
+fontes:
+  - { titulo: "Lichess: README", url: "https://github.com/lichess-org/lila/blob/ab2dba6d0846475e49b0a401fee1cc9136a070ed/README.md?plain=1#L37-L40", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

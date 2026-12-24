@@ -1,0 +1,102 @@
+id: fastapi-template
+ordem: 3
+nome: Full Stack FastAPI Template
+origem: aberto
+oque: { pt: "O projeto-modelo da equipe do FastAPI", en: "The FastAPI team's starter project" }
+pergunta:
+  pt: "O item existe, mas é de outra pessoa. O que a API deve responder?"
+  en: "The item exists, but it's someone else's. What should the API answer?"
+resposta:
+  pt: "Depende de onde você pergunta \"é seu?\". Depois da busca, dá para dizer 403, e a pessoa fica sabendo que o item existe. Dentro da consulta, a resposta é 404, como se não houvesse nada."
+  en: "It depends on where you ask \"is it yours?\". After the lookup you can say 403, and the person learns the item exists. Inside the query the answer is 404, as if nothing were there."
+ensina:
+  pt: "Permissão, 403 contra 404 e o que uma rota do FastAPI recebe pronto."
+  en: "Permissions, 403 versus 404, and what a FastAPI route gets handed to it."
+repo: fastapi/full-stack-fastapi-template
+commit: 7578e890e346fad139e34ce8900fd6b72ef7ccb1
+linguagem: Python
+licenca: { pt: "MIT", en: "MIT" }
+simulacao:
+  titulo: { pt: "Bia pede o item 1, que é da Ana", en: "Bia asks for item 1, which is Ana's" }
+  grupo: { pt: "Onde a rota confere o dono", en: "Where the route checks the owner" }
+  lugares:
+    - { id: rota, nome: { pt: "Dentro da rota", en: "Inside the route" } }
+    - { id: banco, nome: { pt: "Banco", en: "Database" } }
+    - { id: bia, nome: { pt: "O que Bia recebe", en: "What Bia receives" } }
+  pecas:
+    pedido: { pt: "item 1, sou bia", en: "item 1, I'm bia" }
+    ana: { pt: "item 1 da ana", en: "ana's item 1" }
+    meu: { pt: "item 2 da bia", en: "bia's item 2" }
+    r403: "403"
+    r404: "404"
+    r200: "200"
+  modos:
+    - id: depois
+      nome: { pt: "Depois da busca", en: "After the lookup" }
+      fim: { pt: "Bia não leu nada, mas agora sabe que o item 1 existe.", en: "Bia read nothing, but now she knows item 1 exists." }
+      quadros:
+        - diz: { pt: "O pedido chega à rota com o usuário já conferido.", en: "The request reaches the route with the user already checked." }
+          em: { rota: [pedido], banco: [ana, meu] }
+        - diz: { pt: "A rota busca pelo id. O banco devolve o item, seja de quem for.", en: "The route looks up by id. The database returns the item, whoever owns it." }
+          em: { rota: [pedido, "ana#2!agora"], banco: [ana, meu] }
+          pergunta: { pt: "O que falta conferir, e o que responder?", en: "What still needs checking, and what's the answer?" }
+        - diz: { pt: "A rota compara o dono, vê que não bate e responde que não pode.", en: "The route compares the owner, sees a mismatch and says it's not allowed." }
+          em: { rota: [], bia: ["r403!feito"] }
+    - id: consulta
+      nome: { pt: "Dentro da consulta", en: "Inside the query" }
+      fim: { pt: "Para Bia, um item alheio e um item inexistente são iguais.", en: "To Bia, someone else's item and a missing one look the same." }
+      quadros:
+        - diz: { pt: "O mesmo pedido.", en: "The same request." }
+          em: { rota: [pedido], banco: [ana, meu] }
+          pergunta: { pt: "A rota pede \"o item 1 da Bia\". O que o banco devolve?", en: "The route asks for \"Bia's item 1\". What does the database return?" }
+        - diz: { pt: "Nada. O item da Ana nem chega ao seu código.", en: "Nothing. Ana's item never even reaches your code." }
+          em: { rota: [pedido] }
+          notas: { rota: { pt: "0 linhas", en: "0 rows" } }
+        - diz: { pt: "Sem linha, a resposta é a mesma de um id inventado.", en: "With no row, the answer is the same as for a made-up id." }
+          em: { rota: [], bia: ["r404!feito"] }
+    - id: esqueceu
+      nome: { pt: "Esqueceu de conferir", en: "Forgot to check" }
+      falhou: true
+      fim: { pt: "Bia leu o item da Ana. Nada quebrou, e por isso ninguém percebe.", en: "Bia read Ana's item. Nothing broke, which is why nobody notices." }
+      quadros:
+        - diz: { pt: "Uma rota nova, escrita com pressa, busca pelo id.", en: "A new route, written in a hurry, looks up by id." }
+          em: { rota: [pedido, "ana#2!agora"], banco: [ana, meu] }
+          pergunta: { pt: "Um teste que só usa os itens da própria pessoa pega o erro?", en: "Would a test that only uses the person's own items catch this?" }
+        - diz: { pt: "Não. Ele passa, e a rota vai para o ar devolvendo o item de qualquer um.", en: "No. It passes, and the route ships returning anybody's item." }
+          em: { rota: [], bia: ["r200!erro", "ana#2!erro"] }
+caminho:
+  - quem: { pt: "A assinatura da rota", en: "The route's signature" }
+    faz: { pt: "Diz do que a função precisa: uma sessão do banco e o usuário atual. O FastAPI providencia os dois antes de chamá-la.", en: "Says what the function needs: a database session and the current user. FastAPI gets both before calling it." }
+    codigo: { caminho: backend/app/api/routes/items.py, linhas: "48-49" }
+  - quem: { pt: "A sessão", en: "The session" }
+    faz: { pt: "É aberta, emprestada com `yield` e fechada no fim, mesmo se a rota falhar.", en: "Is opened, lent out with `yield` and closed at the end, even if the route fails." }
+    codigo: { caminho: backend/app/api/deps.py, linhas: "21-23" }
+  - quem: { pt: "O usuário atual", en: "The current user" }
+    faz: { pt: "O token é conferido, a pessoa é buscada no banco e uma conta desativada para aqui.", en: "The token is checked, the person is fetched from the database, and a disabled account stops here." }
+    codigo: { caminho: backend/app/api/deps.py, linhas: "30-46" }
+  - quem: { pt: "A rota", en: "The route" }
+    faz: { pt: "Busca o item, responde 404 se não há, e 403 se o dono é outro.", en: "Fetches the item, answers 404 if there is none, and 403 if someone else owns it." }
+    codigo: { caminho: backend/app/api/routes/items.py, linhas: "53-58" }
+  - quem: { pt: "A saída", en: "The output" }
+    faz: { pt: "O `response_model` deixa passar só os campos do formato público.", en: "`response_model` lets through only the fields of the public shape." }
+    codigo: { caminho: backend/app/models.py, linhas: "102-105" }
+decisoes:
+  - nome: { pt: "Conferir o dono depois da busca", en: "Checking the owner after the lookup" }
+    ganha: { pt: "Dá para responder 403 e 404 separadamente, e o administrador passa por uma exceção simples.", en: "You can answer 403 and 404 separately, and the admin gets through with a simple exception." }
+    paga: { pt: "Cada rota precisa lembrar da comparação, e o 403 confirma que o item existe.", en: "Every route has to remember the comparison, and the 403 confirms the item exists." }
+    codigo: { caminho: backend/app/api/routes/items.py, linhas: "53-57" }
+  - nome: { pt: "Um modelo para cada uso", en: "One model per use" }
+    ganha: { pt: "Criar, atualizar, guardar e devolver têm formatos próprios. A senha guardada nem existe no formato que sai.", en: "Create, update, store and return each have their own shape. The stored password doesn't even exist in the outgoing one." }
+    paga: { pt: "Campos repetidos e vários nomes parecidos. Um campo novo passa por mais de uma classe.", en: "Repeated fields and several similar names. A new field goes through more than one class." }
+    codigo: { caminho: backend/app/models.py, linhas: "51-61" }
+  - nome: { pt: "Recusar a senha de exemplo", en: "Refusing the sample password" }
+    ganha: { pt: "Fora do ambiente de desenvolvimento, o sistema não liga com um segredo ainda igual a `changethis`.", en: "Outside development, the system won't start with a secret still set to `changethis`." }
+    paga: { pt: "Quase nada. Um erro ao ligar é muito mais barato que um segredo conhecido no ar.", en: "Almost nothing. An error at startup is far cheaper than a known secret in production." }
+    codigo: { caminho: backend/app/core/config.py, linhas: "68-77" }
+  - nome: { pt: "Gerar o cliente da tela a partir da API", en: "Generating the front-end client from the API" }
+    ganha: { pt: "Mudou um campo na API, e o TypeScript aponta cada tela que ficou para trás.", en: "Change a field in the API and TypeScript points at every screen left behind." }
+    paga: { pt: "É um passo a mais. Quem esquece de rodar trabalha com um cliente velho.", en: "It's one more step. Whoever forgets to run it works with a stale client." }
+    codigo: { caminho: scripts/generate-client.sh, linhas: "1-11" }
+fontes:
+  - { titulo: "Full Stack FastAPI Template: items.py", url: "https://github.com/fastapi/full-stack-fastapi-template/blob/7578e890e346fad139e34ce8900fd6b72ef7ccb1/backend/app/api/routes/items.py", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
