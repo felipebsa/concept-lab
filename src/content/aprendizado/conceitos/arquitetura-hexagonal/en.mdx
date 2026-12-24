@@ -19,7 +19,7 @@ outbox = []
 def in_memory(to, text):
     outbox.append(to)
 
-print(warn_overdue(["a@x.com"],
+print(warn_overdue(["a@example.com"],
                    in_memory))
 print(outbox)
 ```
@@ -28,7 +28,7 @@ print(outbox)
 
 ```text saida
 1
-['a@x.com']
+['a@example.com']
 ```
 
 No. `send` is the port, `in_memory` is an adapter, and the real one would be another.

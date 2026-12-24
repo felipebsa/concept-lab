@@ -46,7 +46,7 @@ Em projeto pequeno, as conversões entre camadas viram a maior parte do código.
 
 ## Indo mais fundo
 
-A regra de dependência fala de **código fonte**: quem escreve `import` de quem. Em execução, o caso de uso pode muito bem chamar o banco. O que ele não faz é importar o módulo do banco. Ele declara o que precisa, e quem monta o programa entrega a peça. É a inversão de dependência da [aula de fluxo](/aprendizado/aulas/arquitetura/fluxo-de-dependencia) aplicada ao projeto todo.
+A regra de dependência fala de **código fonte**: quem escreve `import` de quem. Em execução, o caso de uso pode muito bem chamar o banco. O que ele não faz é importar o módulo do banco. Ele declara o que precisa, e quem monta o programa entrega a peça. É a inversão de dependência da [aula de fluxo](/aprendizado/aula/arquitetura/fluxo-de-dependencia) aplicada ao projeto todo.
 
 O preço aparece nas conversões. O dado chega como corpo de requisição, vira um tipo do centro, vira um modelo de banco. São três formas parecidas e um código que só copia campo. Em troca, renomear uma coluna não muda a regra, e mudar a resposta da API não muda a tabela.
 

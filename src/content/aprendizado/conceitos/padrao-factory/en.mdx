@@ -21,13 +21,13 @@ def make_sender(env):
     return by_log
 
 send = make_sender("test")
-print(send("a@x.com"))
+print(send("a@example.com"))
 ```
 
 <Palpite pergunta="With env test, which one sends?">
 
 ```text saida
-log: a@x.com
+log: a@example.com
 ```
 
 The log one. Whoever calls `send` does not know a choice happened.
