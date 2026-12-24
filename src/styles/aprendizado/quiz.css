@@ -1,0 +1,17 @@
+@layer components {
+  .quiz { margin-top: 3rem; }
+  .quiz > h3, .quiz > h4 { font-size: 1.4rem; font-weight: 650; letter-spacing: -.02em; }
+  .quiz fieldset { border: 0; border-top: 1px solid var(--border); padding: 1.25rem 0 1.5rem; margin: 0; min-width: 0; }
+  .quiz legend { float: left; width: 100%; font-weight: 600; margin-bottom: .8rem; }
+  .quiz legend + * { clear: both; }
+  .quiz label { display: flex; gap: .7rem; align-items: flex-start; padding: .65rem .8rem; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; font-size: 1rem; line-height: 1.45; }
+  .quiz label + label { margin-top: .5rem; }
+  .quiz label:hover { border-color: var(--border-strong); }
+  .quiz label:has(:checked) { border-color: var(--primary); background: var(--primary-soft); }
+  .quiz input { accent-color: var(--primary); margin-top: .3rem; flex: none; }
+  .quiz .botao { margin-top: .8rem; }
+  .retorno:not(:empty) { margin-top: .9rem; padding: .8rem 1rem; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 1rem; line-height: 1.55; }
+  .retorno b { display: inline-flex; gap: .4rem; align-items: center; margin-right: .4rem; }
+  .retorno[data-certo="true"] { border-color: var(--primary); }
+  .retorno[data-certo="false"] { border-color: var(--peach); }
+}

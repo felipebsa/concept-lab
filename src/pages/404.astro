@@ -1,0 +1,13 @@
+---
+/** Uma página de erro só, com os dois idiomas. */
+import Aprendizado from "../layouts/Aprendizado.astro";
+import Vazio from "../components/aprendizado/Vazio.astro";
+import { ui } from "../i18n/aprendizado";
+import { rotas, par } from "../lib/aprendizado/rotas";
+---
+<Aprendizado titulo={ui.pt.naoAchouTitulo} lang="pt" enderecos={par(rotas.inicio)} indexar={false}>
+  <div class="estudo" style="display:block;max-width:40rem">
+    <Vazio nivel={1} erro titulo={ui.pt.naoAchouTitulo} texto={ui.pt.naoAchouTexto} href={rotas.inicio("pt")} acao={ui.pt.verTrilhas} />
+    <p lang="en" style="text-align:center;margin-top:1rem">{ui.en.naoAchouTitulo}. <a href={rotas.inicio("en")}>{ui.en.verTrilhas}</a></p>
+  </div>
+</Aprendizado>
