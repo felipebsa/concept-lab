@@ -47,7 +47,7 @@ export const BIBLIOTECA: Secao[] = [
         deixar: { pt: "Espera longa para carregar antes de mostrar algo.", en: "A long load before anything shows." } },
       { nome: "Programatório", url: "https://programatorio.com",
         pegar: { pt: "Poucas cores e um elemento de marca simples que volta ao longo da página.", en: "Few colors and a simple brand element that returns down the page." },
-        deixar: { pt: "Um mascote com cara de desenho animado, se o negócio pede seriedade.", en: "A cartoonish mascot when the business calls for seriousness." } },
+        deixar: { pt: "O personagem detalhado e colorido: este funciona por ser simples e de uma cor só.", en: "A detailed, colorful character: this one works because it is simple and single-colored." } },
     ],
   },
   {
