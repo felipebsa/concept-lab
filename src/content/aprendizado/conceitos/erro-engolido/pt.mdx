@@ -1,0 +1,94 @@
+O programa não quebra mais. O total do mês é que passou a vir errado, e ninguém sabe desde quando.
+
+## O problema
+
+Alguém cansou de ver o `KeyError` e "resolveu":
+
+```python roda
+def valor_mensal(contrato):
+    try:
+        return contrato["valor"]
+    except:
+        return 0
+
+contratos = [{"valor": 1500},
+             {"value": 900}]
+print(sum(map(valor_mensal, contratos)))
+```
+
+<Palpite pergunta="O total certo é 2400. O que sai?">
+
+```text saida
+1500
+```
+
+900 sumiram sem uma linha de aviso.
+
+</Palpite>
+
+O `except` sem tipo vai além:
+
+```python roda
+try:
+    raise KeyboardInterrupt
+except:
+    print("até o Ctrl+C foi pego")
+```
+
+```text saida
+até o Ctrl+C foi pego
+```
+
+## Como fazer
+
+Pegue o que você sabe tratar, e diga o que houve:
+
+```python roda
+def valor_ou_recusa(contrato):
+    try:
+        return contrato["valor"]
+    except KeyError as erro:
+        raise ValueError(
+            "contrato sem valor") from erro
+
+try:
+    valor_ou_recusa({"value": 900})
+except ValueError as erro:
+    print(erro, "|", repr(erro.__cause__))
+```
+
+```text saida
+contrato sem valor | KeyError('valor')
+```
+
+A mensagem ficou na língua do problema e a causa original foi guardada.
+
+## Uma analogia
+
+Tampar a luz do óleo no painel do carro. A luz apaga e o motor continua sem óleo. A comparação falha num ponto: no carro você lembra que tampou, e no código o `except` de um ano atrás ninguém lembra.
+
+## No código real
+
+O envio do e-mail de recuperação roda depois da resposta. O Nidaris pega o erro da biblioteca de HTTP e registra:
+
+```python
+except httpx.HTTPError as error:
+    logger.error(
+        "Falha ao enviar o e-mail "
+        "de recuperação: %s",
+        type(error).__name__)
+```
+
+Só o tipo vai para o log, sem o endereço nem o link. Um erro de outra natureza não é pego e aparece.
+
+## Quando capturar muito é certo
+
+Na borda do programa, para registrar tudo o que escapou e responder 500 sem expor detalhe, pegar `Exception` é razoável, desde que registre com o traceback (`logger.exception`). O erro mais comum é `except: pass` "temporário".
+
+## Como cobram isso
+
+**Pergunta comum:** "O que há de errado neste trecho?", com um `except` genérico.
+
+Uma boa resposta aponta o que fica escondido, propõe o tipo específico e diz onde o erro deve ser registrado.
+
+<ExpliqueVoce conceito="erro-engolido" lang="pt" pergunta="Procure um except genérico num código seu e diga o que ele esconde." />

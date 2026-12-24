@@ -1,0 +1,76 @@
+id: ler-um-erro
+trilha: fundamentos
+nivel: 1
+apelidos: { pt: ["traceback", "stack trace", "pilha de chamadas"], en: ["traceback", "stack trace", "call stack"] }
+pergunta:
+  pt: "Como ler um traceback?"
+  en: "How do you read a traceback?"
+resposta:
+  pt: "De baixo para cima. A última linha diz o tipo do erro e a mensagem. Logo acima está onde ele aconteceu, e subindo, quem chamou quem. Procure a linha mais baixa que é do seu código, e não de uma biblioteca."
+  en: "From the bottom up. The last line gives the error type and message. Just above is where it happened, and further up, who called whom. Look for the lowest line that is your code rather than a library's."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "Todo dia de programação tem um. Em entrevista ao vivo, ler o erro em voz alta conta a favor."
+  en: "Every day of programming has one. In a live interview, reading the error out loud counts in your favour."
+portas: []
+prerequisitos: []
+relacionados: [depurar-com-metodo, erro-engolido]
+codigo: []
+fontes:
+  - { titulo: "Python: Errors and Exceptions", url: "https://docs.python.org/3/tutorial/errors.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Onde começar a ler um traceback do Python?"
+      en: "Where do you start reading a Python traceback?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Pela última linha", en: "At the last line" }
+        explica:
+          pt: "Ela traz o tipo e a mensagem."
+          en: "It carries the type and the message."
+      - texto: { pt: "Pela primeira", en: "At the first" }
+        explica:
+          pt: "A primeira é o começo da cadeia de chamadas."
+          en: "The first is the start of the call chain."
+      - texto: { pt: "Pela linha maior", en: "At the longest line" }
+        explica:
+          pt: "Tamanho não diz nada."
+          en: "Length says nothing."
+  - pergunta:
+      pt: "KeyError: 'valor' numa linha que faz contrato['valor']. O que isso diz?"
+      en: "KeyError: 'valor' on a line doing contract['valor']. What does it say?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Esse dicionário não tem a chave 'valor'", en: "That dictionary has no key 'valor'" }
+        explica:
+          pt: "A pergunta seguinte é qual dicionário e de onde veio."
+          en: "The next question is which dictionary and where it came from."
+      - texto: { pt: "O valor é zero", en: "The value is zero" }
+        explica:
+          pt: "Zero seria lido sem erro."
+          en: "Zero would be read without error."
+      - texto: { pt: "A variável contrato não existe", en: "The variable contract does not exist" }
+        explica:
+          pt: "Isso seria NameError."
+          en: "That would be a NameError."
+  - pergunta:
+      pt: "O traceback passa por várias linhas de uma biblioteca. Onde procurar primeiro?"
+      en: "The traceback goes through many lines of a library. Where do you look first?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Na sua linha mais próxima do erro", en: "At your line closest to the error" }
+        explica:
+          pt: "Em geral foi ela que passou algo inesperado."
+          en: "Usually it passed something unexpected."
+      - texto: { pt: "No código da biblioteca", en: "In the library's code" }
+        explica:
+          pt: "Pode ter falha lá, mas é o menos provável."
+          en: "It can be at fault, but that is the least likely."
+      - texto: { pt: "Reinstalando a biblioteca", en: "By reinstalling the library" }
+        explica:
+          pt: "Ainda não há evidência de instalação quebrada."
+          en: "There is no sign of a broken install yet."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false
