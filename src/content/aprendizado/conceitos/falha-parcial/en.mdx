@@ -1,0 +1,76 @@
+To issue the payment slip, the system calls a bank. Today the bank is slow. Requests pile up, and your site stops because of someone else.
+
+## The problem
+
+A call with no timeout may wait indefinitely, holding a connection. With a limit you regain control, but you do not know the outcome.
+
+There are three possible failure points: the request never arrived; it arrived and failed midway; it was done and the **response** was lost. Seen by the caller, all three are the same silence.
+
+## Retrying with sense
+
+Retrying immediately and endlessly helps knock down whoever is already struggling. Double the wait each time, with a cap, and pick at random within it.
+
+```python roda
+import random
+
+random.seed(3)
+
+def waits(tries, base=1, cap=8):
+    for n in range(tries):
+        limit = min(cap, base * 2 ** n)
+        wait = random.uniform(0, limit)
+        yield limit, round(wait, 1)
+
+for limit, wait in waits(5):
+    print("up to", limit, "s -> waited", wait)
+```
+
+<Palpite pergunta="What is the largest limit, on the fifth try?">
+
+```text saida
+up to 1 s -> waited 0.2
+up to 2 s -> waited 1.1
+up to 4 s -> waited 1.5
+up to 8 s -> waited 4.8
+up to 8 s -> waited 5.0
+```
+
+8 seconds: the math would give 16, but there is a cap.
+
+</Palpite>
+
+## Stop insisting
+
+If almost every call fails, a **circuit breaker** stops calling for a while and returns the error at once. From time to time it lets one through to test.
+
+## Rules that go together
+
+- Retry only what is [safe to repeat](/en/aprendizado/conceito/repetir-sem-duplicar).
+- Limit the tries. After them, record it and tell someone.
+- Tell the truth on screen: "we are confirming" beats "it failed".
+
+## An analogy
+
+Calling someone who does not pick up: you wait a bit longer before each new call. It fails because on the phone you know nobody answered; on a network they may have answered and you did not hear.
+
+## How long to wait
+
+A timeout is not picked by guesswork. Look at how long the call takes in the slow cases and add slack. Too short and you give up on requests that would have worked, and then retry. Too long and your own requests pile up.
+
+The limits must nest. If the browser gives up at 10 seconds and your server waits 30 for the partner bank, you keep working for someone who already left.
+
+Also think about what to show without the other service. The dashboard can display the last known value, with its time. The slip can go into a queue and arrive by email. Degrading one part beats taking down the whole screen.
+
+And separate resources: if calls to the partner bank can take every connection, its slowness stops even login. Cap how many calls to it run at once.
+
+## When not to use it
+
+An error that does not change with time, such as invalid data, is not retried. The most common mistake is retrying at several layers: three tries in three layers become up to 27 calls.
+
+## How it gets asked
+
+**Common question:** "The payment service is slow. What happens to your system?"
+
+A good answer covers timeouts, safe retries, jittered backoff and what the user sees.
+
+<ExpliqueVoce conceito="falha-parcial" lang="en" pergunta="Explain why three layers with three tries each can turn into 27 calls." />

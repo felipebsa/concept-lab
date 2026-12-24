@@ -1,0 +1,70 @@
+Seis meses depois, alguém pergunta: "por que a fila fica no banco e não num Redis?". Ninguém lembra. Começa a reunião que já aconteceu.
+
+## O formato
+
+Michael Nygard propôs em 2011 um registro curto, um arquivo por decisão, junto do código:
+
+```text
+ADR 007: Fila de recibos no PostgreSQL
+
+Estado: aceita
+
+Contexto
+Recibos não podem sumir. São poucos por dia.
+Já cuidamos de um PostgreSQL. Não há Redis.
+
+Decisão
+Vamos gravar a tarefa numa tabela, na mesma
+transação do pagamento, e consumir com
+SKIP LOCKED.
+
+Consequências
++ Pagamento e tarefa existem juntos.
++ Nenhum serviço novo para manter.
+- A fila disputa o banco com o resto.
+- Um processo a mais para vigiar.
+Rever se: a fila atrasar mais de 5 minutos.
+```
+
+A linha "Rever se" é um acréscimo nosso, não está no modelo original. Ela diz quando a decisão deixa de valer.
+
+<Palpite pergunta="Qual dessas linhas ajuda mais quem chega daqui a um ano?">
+
+O contexto. A decisão dá para ler no código; o motivo, não. Se o contexto mudou, a pessoa sabe que pode rever.
+
+</Palpite>
+
+## O que faz um bom registro
+
+- **Uma decisão só.** Se são duas, são dois arquivos.
+- **Contexto como fatos**, inclusive os incômodos: prazo, equipe pequena, o que a pessoa já sabe usar.
+- **Voz ativa:** "Vamos fazer X".
+- **Consequências honestas.** Se não há nenhuma negativa, falta pensar.
+
+## Uma analogia
+
+O prontuário: o médico seguinte precisa saber o que foi decidido e com que informação. Falha porque prontuário é obrigatório, e o ADR morre se virar burocracia.
+
+## Onde guardar e como manter vivo
+
+No repositório, numa pasta como `docs/adr/`, numerados em sequência. Assim o registro é revisado junto do código que o aplica e aparece na busca.
+
+O estado conta a história: `proposta` enquanto se discute, `aceita` quando vale, `substituída por 012` quando outra toma o lugar. Números não se reaproveitam.
+
+Mantenha curto. Se não cabe em uma ou duas telas, há mais de uma decisão ali, ou o texto virou manual. Detalhes de implementação ficam no código.
+
+Um bom momento para escrever é quando a discussão no PR passa de alguns comentários: o que foi argumentado ali é o contexto, e vai se perder.
+
+Se você trabalha sozinho, também serve. O leitor é você daqui a um ano, sem lembrar do prazo apertado que explicava a escolha. E, numa entrevista, três registros desses são três boas histórias já organizadas.
+
+## Quando não usar
+
+Escolhas fáceis de desfazer. Projeto de um fim de semana. O erro mais comum é escrever depois, como propaganda da escolha, sem as alternativas que perderam.
+
+## Como cobram isso
+
+**Pergunta comum:** "Conte uma decisão técnica que você tomou e do que abriu mão."
+
+Uma boa resposta tem exatamente o formato de um ADR: contexto, decisão, preço e quando reveria.
+
+<ExpliqueVoce conceito="registrar-uma-decisao" lang="pt" pergunta="Escreva o ADR de uma escolha sua recente, com duas consequências ruins." />

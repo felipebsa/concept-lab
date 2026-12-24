@@ -1,0 +1,51 @@
+id: replicas-de-leitura
+trilha: arquitetura
+nivel: 3
+pergunta: {pt: 'Por que salvei e o dado sumiu?', en: 'Why did the data vanish after I saved it?'}
+resposta: {pt: 'Porque a gravação foi ao banco principal e a leitura veio de uma réplica que ainda não tinha recebido a mudança. Réplicas aliviam leituras, não escritas. No PostgreSQL a replicação é assíncrona por padrão, com um pequeno atraso.', en: 'Because the write went to the primary database and the read came from a replica that had not received the change yet. Replicas relieve reads, not writes. In PostgreSQL replication is asynchronous by default, with a small delay.'}
+cobrado:
+- entrevista
+cobrado_porque: {pt: Réplica e atraso de replicação são tema comum em perguntas de escala., en: Replicas and replication lag are a common topic in scaling questions.}
+portas: []
+prerequisitos:
+- achar-o-gargalo
+relacionados: []
+fontes:
+- titulo: 'PostgreSQL: Log-Shipping Standby Servers, replicação'
+  url: https://www.postgresql.org/docs/current/warm-standby.html
+  acessado: &id001 2026-12-24
+- titulo: 'OpenAI: Scaling PostgreSQL'
+  url: https://openai.com/index/scaling-postgresql/
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'O que uma réplica de leitura alivia?', en: 'What does a read replica relieve?'}
+  alternativas:
+  - correta: true
+    texto: {pt: As leituras, en: Reads}
+    explica: {pt: As escritas continuam todas no principal., en: All writes stay on the primary.}
+  - texto: {pt: As escritas, en: Writes}
+    explica: {pt: Toda escrita ainda precisa ser aplicada em cada réplica., en: Every write still has to be applied on each replica.}
+  - texto: {pt: As duas por igual, en: Both equally}
+    explica: {pt: Há um só principal., en: There is a single primary.}
+- pergunta: {pt: 'A pessoa salva o perfil e vê o antigo ao recarregar. Uma saída:', en: 'A person saves their profile and sees the old one on reload. One fix:'}
+  alternativas:
+  - correta: true
+    texto: {pt: ler do principal logo depois de escrever, en: read from the primary right after writing}
+    explica: {pt: Só quem escreveu precisa dessa garantia., en: Only the writer needs that guarantee.}
+  - texto: {pt: adicionar mais réplicas, en: add more replicas}
+    explica: {pt: Não diminui o atraso., en: It does not reduce the lag.}
+  - texto: {pt: apagar o cache do navegador, en: clear the browser cache}
+    explica: {pt: O dado velho veio da réplica., en: The stale data came from the replica.}
+- pergunta: {pt: 'Réplica substitui backup?', en: 'Does a replica replace a backup?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'Não: um DELETE errado também é replicado', en: 'No: a wrong DELETE is replicated too'}
+    explica: {pt: Ela copia o estrago., en: It copies the damage.}
+  - texto: {pt: Sim, en: 'Yes'}
+    explica: {pt: 'Ela reflete o estado atual, com os erros.', en: 'It mirrors the current state, errors included.'}
+  - texto: {pt: Só se for síncrona, en: Only if synchronous}
+    explica: {pt: Síncrona copia o erro ainda mais depressa., en: Synchronous copies the error even sooner.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

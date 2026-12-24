@@ -1,0 +1,54 @@
+id: fila-no-banco
+trilha: arquitetura
+nivel: 3
+pergunta: {pt: 'Como vários trabalhadores dividem uma fila sem repetir?', en: 'How do several workers share a queue without repeating work?'}
+resposta: {pt: 'Cada um precisa reservar a tarefa no mesmo passo em que a lê. No PostgreSQL, FOR UPDATE SKIP LOCKED tranca a linha escolhida e pula as já trancadas. A fila grava a tarefa, permite tentar de novo e exige aguentar uma repetição.', en: 'Each must reserve the job in the same step that reads it. In PostgreSQL, FOR UPDATE SKIP LOCKED locks the chosen row and skips rows already locked. A queue stores the task, allows retries and requires surviving a repeat.'}
+cobrado:
+- entrevista
+cobrado_porque: {pt: Fila e concorrência entre trabalhadores são perguntas usuais de back-end e de system design., en: Queues and worker concurrency are usual back-end and system design questions.}
+portas: []
+prerequisitos:
+- depois-da-resposta
+relacionados: []
+fontes:
+- titulo: 'PostgreSQL: SELECT, a cláusula de trava FOR UPDATE SKIP LOCKED'
+  url: https://www.postgresql.org/docs/current/sql-select.html
+  acessado: &id001 2026-12-24
+- titulo: Procrastinate, schema.sql no commit de0a2c0
+  url: https://github.com/procrastinate-org/procrastinate/blob/de0a2c0d270a0005d03161094267216fb41600fd/procrastinate/sql/schema.sql
+  acessado: *id001
+- titulo: 'Slack Engineering: Scaling Slack''s Job Queue'
+  url: https://slack.engineering/scaling-slacks-job-queue/
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'Dois trabalhadores fazem SELECT da primeira tarefa e depois UPDATE. O risco:', en: 'Two workers SELECT the first job and then UPDATE. The risk:'}
+  alternativas:
+  - correta: true
+    texto: {pt: os dois pegam a mesma tarefa, en: both take the same job}
+    explica: {pt: Ler não reserva nada., en: Reading reserves nothing.}
+  - texto: {pt: um trava o banco para sempre, en: one locks the database forever}
+    explica: {pt: Um SELECT simples não tranca a linha., en: A plain SELECT does not lock the row.}
+  - texto: {pt: a tarefa some, en: the job disappears}
+    explica: {pt: 'Ela é feita duas vezes, não some.', en: 'It is done twice, it does not vanish.'}
+- pergunta: {pt: 'O que SKIP LOCKED faz?', en: 'What does SKIP LOCKED do?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Pula as linhas que outro já trancou, en: Skips rows another already locked}
+    explica: {pt: Ninguém espera ninguém., en: Nobody waits for anybody.}
+  - texto: {pt: Apaga as travas, en: Removes the locks}
+    explica: {pt: As travas continuam valendo., en: Locks remain in force.}
+  - texto: {pt: Lê sem trancar, en: Reads without locking}
+    explica: {pt: Ele tranca a que escolhe., en: It locks the one it picks.}
+- pergunta: {pt: 'O trabalhador envia o e-mail e cai antes de marcar ''feito''. Depois:', en: 'The worker sends the email and dies before marking ''done''. Then:'}
+  alternativas:
+  - correta: true
+    texto: {pt: a tarefa pode ser refeita e o e-mail sair duas vezes, en: the job may be redone and the email sent twice}
+    explica: {pt: Por isso a tarefa precisa tolerar repetição., en: That is why a task must tolerate repeats.}
+  - texto: {pt: a fila sabe que o e-mail saiu, en: the queue knows the email left}
+    explica: {pt: Ela só sabe o que foi gravado., en: It only knows what was stored.}
+  - texto: {pt: a tarefa nunca mais roda, en: the job never runs again}
+    explica: {pt: 'Sem ''feito'', ela volta a ser candidata quando o sistema notar a queda.', en: Without 'done' it becomes eligible again once the crash is noticed.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

@@ -1,0 +1,50 @@
+id: depois-da-resposta
+trilha: arquitetura
+nivel: 2
+pergunta: {pt: 'O que pode esperar a resposta sair?', en: 'What can wait until the response is sent?'}
+resposta: {pt: 'O trabalho cujo resultado a pessoa não precisa para continuar, como enviar um e-mail. Fazer depois da resposta deixa a tela rápida. Se a tarefa mora só na memória do processo, uma queda a apaga sem aviso.', en: 'Work whose result the person does not need in order to go on, such as sending an email. Doing it after the response makes the screen fast. If the task lives only in process memory, a crash erases it silently.'}
+cobrado:
+- entrevista
+- dia-a-dia
+cobrado_porque: {pt: 'Envio de e-mail e geração de relatório são casos diários, e perguntam o que acontece se o processo cair.', en: 'Sending email and generating reports are daily cases, and the follow-up is what happens if the process dies.'}
+portas: []
+prerequisitos: []
+relacionados: []
+fontes:
+- titulo: 'FastAPI: Background Tasks'
+  url: https://fastapi.tiangolo.com/tutorial/background-tasks/
+  acessado: 2026-12-24
+codigo:
+- {repo: LocTis, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, caminho: backend/app/routes/landlord.py, linhas: 68-79}
+quiz:
+- pergunta: {pt: 'Qual destes pode sair depois da resposta?', en: 'Which of these can happen after the response?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Enviar o e-mail de recibo, en: Sending the receipt email}
+    explica: {pt: A pessoa não precisa dele para ver a tela., en: The person does not need it to see the screen.}
+  - texto: {pt: Conferir a senha do login, en: Checking the login password}
+    explica: {pt: A resposta depende disso., en: The response depends on it.}
+  - texto: {pt: Cobrar o cartão antes de dizer 'pago', en: Charging the card before saying 'paid'}
+    explica: {pt: Você estaria afirmando algo que ainda não sabe., en: You would be claiming something you do not know yet.}
+- pergunta: {pt: 'A tarefa está na memória e o servidor reinicia. O que acontece?', en: 'The task is in memory and the server restarts. What happens?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'Ela se perde, sem registro', en: 'It is lost, with no record'}
+    explica: {pt: Não há onde procurar depois., en: There is nowhere to look later.}
+  - texto: {pt: Ela roda quando o servidor voltar, en: It runs when the server returns}
+    explica: {pt: Só se tivesse sido gravada., en: Only if it had been stored.}
+  - texto: {pt: A pessoa recebe um erro, en: The person gets an error}
+    explica: {pt: A resposta já tinha saído., en: The response had already gone.}
+- pergunta: {pt: 'Quando perder a tarefa é aceitável?', en: 'When is losing the task acceptable?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'Quando alguém percebe e pede de novo, sem prejuízo', en: 'When someone notices and asks again, at no loss'}
+    explica: {pt: Como o e-mail de recuperar senha., en: Like a password reset email.}
+  - texto: {pt: Nunca, en: Never}
+    explica: {pt: Há tarefas em que repetir o pedido resolve., en: For some tasks asking again is enough.}
+  - texto: {pt: Sempre que for e-mail, en: Whenever it is email}
+    explica: {pt: Uma cobrança por e-mail pode não ser pedida por ninguém., en: A billing email may be requested by nobody.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

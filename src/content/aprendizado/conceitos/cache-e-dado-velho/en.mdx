@@ -1,0 +1,96 @@
+A rental system shows the month's total received on its dashboard. The sum reads thousands of rows, and the owner opens the page all day. Keeping the result looks obvious.
+
+## The problem a cache creates
+
+```python roda
+database = {"total": 1000}
+cache = {}
+now = 0
+
+def total(ttl=60):
+    if "total" in cache:
+        value, when = cache["total"]
+        if now - when < ttl:
+            return value
+    value = database["total"]
+    cache["total"] = (value, now)
+    return value
+
+print(total())
+database["total"] = 1500   # a payment arrived
+now = 30
+print(total())
+now = 61
+print(total())
+```
+
+<Palpite pergunta="At 30 seconds, with the payment already stored, what does the dashboard show?">
+
+```text saida
+1000
+1000
+1500
+```
+
+The old value. For 60 seconds the system lies a little, because you asked it to.
+
+</Palpite>
+
+## Two ways not to lie too much
+
+**Expiry.** The copy has a deadline. Simple, and you need not know who changes the data. The price is the lag, up to the deadline.
+
+**Invalidation.** Whoever writes erases the copy:
+
+```python roda
+def pay(value):
+    database["total"] += value
+    cache.pop("total", None)
+
+now = 62
+pay(200)
+print(total())
+```
+
+```text saida
+1700
+```
+
+It stays current, but now **every** write path must remember to erase. A fix script run straight against the database does not. So many people use both: invalidate and, for safety, expire.
+
+## The stampede
+
+If the copy expires and a thousand requests arrive together, all thousand hit the database. OpenAI says it uses a lock: one request recomputes and refills, the others wait ([their post](https://openai.com/index/scaling-postgresql/)).
+
+## An analogy
+
+The printed menu on the door. Nobody walks to the kitchen to ask the price, until the price changes. It fails because someone sees the old paper and reprints it; the program does not.
+
+## Where the copy can live
+
+There are several layers, and each has a different owner.
+
+| Place | Good for | Who erases it |
+| --- | --- | --- |
+| browser | files that rarely change | HTTP headers and the file name |
+| process memory | repeated work in one instance | the program itself, or a restart |
+| shared service | several instances | whoever writes |
+| the database | costly, much read results | a refresh routine |
+
+Process memory is the easiest and the most treacherous: with two instances each holds its own copy, and an invalidation in one does not reach the other. `functools.lru_cache` is of this kind and has no expiry.
+
+The key must contain everything that changes the result: the owner, the month, the filter. A good review is reading the key aloud and asking whether two people entitled to different answers would land on it.
+
+And measure the hit rate. A cache that hardly ever hits only adds one more place to be wrong.
+
+## When not to use it
+
+A balance that authorizes a purchase, an access permission, the stock of the last item: deciding on stale data is expensive. Before caching, check whether the query just needs an index; the [trade-off](/en/aprendizado/trade-offs/cache-ou-consulta-melhor) compares both. The most common mistake is building the key without the owner, and showing one customer another's total.
+
+## How it gets asked
+
+**Common question:** "How would you invalidate this cache?"
+
+A good answer says how much lag the business accepts, who writes the data, what goes in the key and what happens when the cache is down.
+
+<ExpliqueVoce conceito="cache-e-dado-velho" lang="en" pergunta="Which screens of a system of yours accept 60 seconds of lag, and which do not?" />

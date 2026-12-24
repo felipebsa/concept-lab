@@ -1,0 +1,105 @@
+The tenant taps "pay", the phone loses signal in the lift and the screen freezes. They tap again.
+
+## The problem
+
+The first request may have arrived. From this side there is no way to know. If the server treats the second one as new, it charges twice.
+
+Reading data is safe to repeat. Creating a charge is not. In MDN's definition, a method is **idempotent** when repeating the request has the same effect on the server as making it once; `POST` does not guarantee that.
+
+## The attempt that almost works
+
+"Before charging, I check whether it exists."
+
+```python roda
+charges = []
+
+def exists(key):
+    return key in charges
+
+# both requests look at the same time
+a = exists("k1")
+b = exists("k1")
+if not a: charges.append("k1")
+if not b: charges.append("k1")
+print(charges)
+```
+
+<Palpite pergunta="How many charges are left?">
+
+```text saida
+['k1', 'k1']
+```
+
+Two. Both looked before either stored.
+
+</Palpite>
+
+## Let the database decide
+
+A unique constraint makes the second write **fail**, whatever the timing.
+
+```python roda
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute('''create table charge(
+  key text primary key, value int)''')
+
+def charge(key, value):
+    try:
+        with db:
+            db.execute(
+                f"insert into charge "
+                "values (?, ?)", (key, value))
+        return "charged"
+    except sqlite3.IntegrityError:
+        return "already done"
+
+print(charge("k1", 900))
+print(charge("k1", 900))
+print(charge("k2", 900))
+```
+
+```text saida
+charged
+already done
+charged
+```
+
+`k2` is another payment intent with the same value, and it passes. The client creates the key, **one per intent**, and repeats it on retries.
+
+## When there is an outside service
+
+If the charge happens at another company, store the key first and send them the same key. Stripe accepts an `Idempotency-Key` header: in API v1 it saves the result of the first execution and returns it on repeats, rejects different parameters under the same key, and removes keys after at least 24 hours.
+
+## In real code
+
+Nidaris does not use a request key to mark a rent as paid: it uses a unique constraint on the payments table itself, so the same month is not stored twice. When the business rule already says what is unique, it serves as the key. The link is at the end.
+
+## An analogy
+
+The numbered order slip: the kitchen does not cook dish 42 twice. It fails because the waiter sees the repeated slip, while the server must keep which numbers have come in.
+
+## While the first is still running
+
+There is an in-between case: the key is reserved, the charge is under way and the repeat arrives. Answering "already done" would be a lie.
+
+Keep a state next to the key: `running`, `done` with the result, or `failed`. The repeat reads the state and answers accordingly. Running, ask to try again shortly. Done, return the same result.
+
+Also keep a summary of what was requested. If the same key arrives with another amount, the client has a bug, and the right move is to refuse.
+
+Decide how long a key lasts. It must exceed the time during which the client may still retry, including an app that was offline all night.
+
+Webhooks are the same problem seen from the other side: the sender repeats until it gets a success. Store the event identifier under a unique constraint before applying the effect.
+
+## When not to use it
+
+Operations that are already idempotent, such as "set the name to Ana", need no key. The most common mistake is generating a new key on each attempt, which undoes everything.
+
+## How it gets asked
+
+**Common question:** "The user clicked pay twice. How do you avoid a double charge?"
+
+A good answer goes beyond disabling the button: client key, database constraint and what to do if the first one is still running.
+
+<ExpliqueVoce conceito="repetir-sem-duplicar" lang="en" pergunta="Why does disabling the button not solve the problem?" />

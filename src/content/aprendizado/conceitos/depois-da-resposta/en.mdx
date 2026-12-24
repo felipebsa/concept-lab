@@ -1,0 +1,77 @@
+The tenant pays, the system stores it and emails the receipt. The email service is slow today, and the button spins for eight seconds.
+
+## Separating what the person waits for
+
+```python roda
+queue = []
+log = []
+
+def pay(value):
+    log.append(f"stored {value}")
+    queue.append(("receipt", value))
+    return "paid"
+
+def process():
+    while queue:
+        kind, value = queue.pop(0)
+        log.append(f"email: {kind} of {value}")
+
+print(pay(900))
+print(log)
+process()
+print(log)
+```
+
+<Palpite pergunta="When the function answers 'paid', has the email gone out?">
+
+```text saida
+paid
+['stored 900']
+['stored 900', 'email: receipt of 900']
+```
+
+No. The response goes first. The list here is a teaching device: in a real server another piece drains it.
+
+</Palpite>
+
+## In real code
+
+In Nidaris, the password reset email goes out after the response, with FastAPI's `BackgroundTasks`. The route only registers the sending. It is the first link at the end of this page.
+
+It is right there: if the process dies at that instant, the person gets no email and clicks again. Losing it is cheap.
+
+## Where this stops being enough
+
+- The receipt has legal value and nobody will ask again.
+- The email service is down and it must be retried later.
+- The work is heavy and competes with requests for the machine.
+
+In those cases the task must be **stored**: that is a [queue](/en/aprendizado/conceito/fila-no-banco).
+
+## An analogy
+
+The waiter brings the bill and only then clears another table. If they leave, the table stays dirty and someone sees. It fails because an email that never left is not visibly dirty to anyone.
+
+## The order of things
+
+It helps to separate three moments: what is stored, what is answered and what is done later.
+
+Store **before** answering everything the person considers done. The payment is that. The receipt is a consequence.
+
+Only schedule the work **after** the transaction succeeded. If the task fires first and the write fails, the tenant gets a receipt for a payment that does not exist. And hand the task the identifier, not the whole object: when it runs, read the data again, because it may have changed.
+
+Finally, leave a trace. A failing background task shows no error to anyone: the response is gone. Record the failure with the identifier, so someone can redo it.
+
+On a developer's machine all of this seems to work every time. Failures show up when a new version is published and the process restarts with tasks still pending.
+
+## When not to use it
+
+If the response must say whether it worked, do it now and accept the wait. The most common mistake is using the background for something that must not vanish, and learning it from the customer. The [full trade-off](/en/aprendizado/trade-offs/na-hora-ou-em-fila) compares the three options.
+
+## How it gets asked
+
+**Common question:** "Sending email is making sign-up slow. What do you do?"
+
+A good answer takes the sending off the response path **and** says what happens when it fails.
+
+<ExpliqueVoce conceito="depois-da-resposta" lang="en" pergunta="List three tasks and say, for each, what happens if it vanishes." />

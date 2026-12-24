@@ -1,0 +1,52 @@
+id: gravar-e-avisar
+trilha: arquitetura
+nivel: 3
+apelidos: {pt: [outbox, consistência eventual], en: [outbox, eventual consistency]}
+pergunta: {pt: 'Como manter o banco e o aviso de acordo?', en: 'How do you keep the database and the notification in agreement?'}
+resposta: {pt: 'Não dá para gravar no banco e chamar outro serviço de forma atômica. Grave, na mesma transação, o dado e um registro do aviso pendente. Outro processo envia depois e repete até conseguir. Quem recebe precisa aceitar o mesmo aviso duas vezes.', en: 'You cannot write to the database and call another service atomically. In one transaction, store the data and a record of the pending notice. Another process sends it later and retries until it works. The receiver must accept the same notice twice.'}
+cobrado:
+- entrevista
+cobrado_porque: {pt: 'A pergunta ''e se cair entre gravar e publicar?'' testa se a pessoa entende consistência além de um banco só.', en: 'The question ''what if it dies between saving and publishing?'' tests whether you understand consistency beyond one database.'}
+portas: []
+prerequisitos:
+- repetir-sem-duplicar
+relacionados: []
+fontes:
+- titulo: Procrastinate, schema.sql no commit de0a2c0
+  url: https://github.com/procrastinate-org/procrastinate/blob/de0a2c0d270a0005d03161094267216fb41600fd/procrastinate/sql/schema.sql
+  acessado: &id001 2026-12-24
+- titulo: 'Stripe: Idempotent requests'
+  url: https://docs.stripe.com/api/idempotent_requests
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'Gravar o pagamento e depois publicar o aviso. O processo cai no meio:', en: 'Save the payment, then publish the notice. The process dies in between:'}
+  alternativas:
+  - correta: true
+    texto: {pt: o pagamento existe e ninguém é avisado, en: the payment exists and nobody is told}
+    explica: {pt: Não sobrou registro de que havia um aviso., en: No record remains that a notice was due.}
+  - texto: {pt: o banco desfaz o pagamento, en: the database undoes the payment}
+    explica: {pt: A transação já tinha terminado., en: The transaction had already finished.}
+  - texto: {pt: o aviso é enviado sozinho, en: the notice sends itself}
+    explica: {pt: Nada sabe que ele existia., en: Nothing knows it existed.}
+- pergunta: {pt: 'Publicar antes de gravar resolve?', en: 'Does publishing before saving fix it?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'Não: pode avisar de algo que não foi gravado', en: 'No: it may announce something never saved'}
+    explica: {pt: Troca um problema pelo inverso., en: It swaps one problem for its mirror.}
+  - texto: {pt: Sim, en: 'Yes'}
+    explica: {pt: 'Se a gravação falhar, o aviso já saiu.', en: 'If the save fails, the notice is already out.'}
+  - texto: {pt: Só com internet rápida, en: Only with fast internet}
+    explica: {pt: Velocidade não fecha a fresta., en: Speed does not close the gap.}
+- pergunta: {pt: 'Na caixa de saída, o aviso pode chegar duas vezes porque:', en: 'With an outbox the notice may arrive twice because:'}
+  alternativas:
+  - correta: true
+    texto: {pt: o envio pode dar certo e a marcação de 'enviado' falhar, en: sending may succeed and marking it 'sent' may fail}
+    explica: {pt: 'Na dúvida, o processo envia de novo.', en: 'In doubt, the process sends again.'}
+  - texto: {pt: o banco duplica linhas, en: the database duplicates rows}
+    explica: {pt: Ele não faz isso., en: It does not do that.}
+  - texto: {pt: a transação roda duas vezes, en: the transaction runs twice}
+    explica: {pt: Ela roda uma vez., en: It runs once.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

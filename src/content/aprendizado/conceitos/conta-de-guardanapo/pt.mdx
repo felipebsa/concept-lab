@@ -1,0 +1,78 @@
+"Precisa de quantos servidores?" Ninguém deu número nenhum. Você dá, dizendo que é suposição.
+
+## A conta
+
+Mil imobiliárias, 200 imóveis cada, um pagamento por mês por imóvel, 30% deles no dia 5.
+
+```python roda
+imobiliarias, imoveis = 1000, 200
+pagamentos_mes = imobiliarias * imoveis
+no_dia_5 = pagamentos_mes * 30 // 100
+media = no_dia_5 / 86_400
+pico = media * 10
+
+print(pagamentos_mes, no_dia_5)
+print(round(media, 1), round(pico))
+
+bytes_por_linha = 500
+ano = pagamentos_mes * 12 * bytes_por_linha
+print(round(ano / 1e9, 1), "GB por ano")
+```
+
+<Palpite pergunta="Chuta antes: o pico passa de 1.000 pagamentos por segundo?">
+
+```text saida
+200000 60000
+0.7 7
+1.2 GB por ano
+```
+
+Não. Cerca de 7 por segundo, mesmo com um fator 10. E um gigabyte e pouco por ano.
+
+</Palpite>
+
+## O que o número decide
+
+Sete por segundo e um gigabyte cabem com folga num servidor e num PostgreSQL. A conta serve justamente para **não** desenhar dez caixas.
+
+Atalhos que ajudam:
+
+| Grandeza | Aproximação |
+| --- | --- |
+| segundos num dia | 86.400, perto de 100 mil |
+| 1 milhão por dia | uns 12 por segundo |
+| 1 KB por registro, 1 milhão | 1 GB |
+
+## Tempo também se orça
+
+Sistemas com várias etapas dividem o tempo total entre elas. O manual de tempos do Pix, do Banco Central, define limites para cada trecho do caminho; para quem paga, a meta é 6 segundos em metade dos casos e 10 segundos em 99%.
+
+## Uma analogia
+
+Orçar uma festa: convidados vezes consumo, com folga. Falha porque o pico de um sistema pode ser cem vezes a média, e de uma festa não.
+
+## Ler e gravar são contas separadas
+
+Depois dos pagamentos, estime as leituras. Se cada imobiliária abre o painel 50 vezes por dia, são 50 mil aberturas por dia. Espalhadas em 8 horas de expediente, dão menos de 2 por segundo. Se cada abertura faz 5 consultas, o banco vê perto de 9 por segundo.
+
+A proporção entre ler e gravar vale mais que os números soltos: aqui se lê muito mais do que se grava, o que favorece índice e cache.
+
+Três cuidados evitam erros de mil vezes:
+
+- Escreva as unidades em cada linha: por dia, por segundo, bytes, gigabytes.
+- Não esqueça índices e cópias: o armazenamento real costuma ser algumas vezes o dos dados crus.
+- Arquivos mandam na conta. Um PDF de 100 KB por recibo pesa muito mais que a linha de 500 bytes, e vai para um armazenamento de arquivos.
+
+Feche com uma frase: "cabe numa máquina; o que eu vigiaria é o dia 5".
+
+## Quando não usar
+
+Com dados reais, use os dados. O erro mais comum é fazer a conta e não usar o resultado para decidir nada.
+
+## Como cobram isso
+
+**Pergunta comum:** "Quanto armazenamento isso usa em cinco anos?"
+
+Uma boa resposta lista as suposições, arredonda e diz o que o número permite dispensar.
+
+<ExpliqueVoce conceito="conta-de-guardanapo" lang="pt" pergunta="Estime pedidos por segundo e GB por ano de um sistema que você conhece." />

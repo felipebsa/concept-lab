@@ -1,0 +1,49 @@
+id: registrar-uma-decisao
+trilha: arquitetura
+nivel: 1
+apelidos: {pt: [ADR], en: [ADR, architecture decision record]}
+pergunta: {pt: 'O que é um ADR e quando escrever um?', en: 'What is an ADR and when should you write one?'}
+resposta: {pt: 'É um texto curto sobre uma decisão: o contexto, o que se decidiu, o estado e as consequências, boas e ruins. Escreva quando desfazer custar caro ou quando alguém for perguntar por quê. Decisão revertida não se apaga: marca-se como substituída.', en: 'A short note about one decision: the context, what was decided, its status and the consequences, good and bad. Write one when undoing would be costly or someone will ask why. A reversed decision is not deleted: mark it superseded.'}
+cobrado:
+- entrevista
+- dia-a-dia
+cobrado_porque: {pt: 'Explicar por que uma escolha foi feita é parte de revisão de código, de entrevista de projeto e de trabalho em time.', en: 'Explaining why a choice was made is part of code review, project interviews and team work.'}
+portas: []
+prerequisitos: []
+relacionados: []
+fontes:
+- titulo: 'Michael Nygard: Documenting Architecture Decisions'
+  url: https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions
+  acessado: 2026-12-24
+quiz:
+- pergunta: {pt: 'Qual seção de um ADR costuma ser a mais esquecida?', en: 'Which ADR section is most often left out?'}
+  alternativas:
+  - correta: true
+    texto: {pt: As consequências ruins, en: The bad consequences}
+    explica: {pt: 'Nygard pede todas, não só as positivas.', en: 'Nygard asks for all of them, not only the positive ones.'}
+  - texto: {pt: O título, en: The title}
+    explica: {pt: Quase ninguém esquece., en: Almost nobody forgets it.}
+  - texto: {pt: A data do computador, en: The computer's date}
+    explica: {pt: Não é uma seção do modelo., en: It is not a section of the template.}
+- pergunta: {pt: 'A equipe trocou de ideia sobre o banco. O ADR antigo:', en: 'The team changed its mind about the database. The old ADR:'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'fica, marcado como substituído, apontando para o novo', en: 'stays, marked superseded, pointing to the new one'}
+    explica: {pt: Ele explica o caminho até aqui., en: It explains the road so far.}
+  - texto: {pt: é apagado, en: is deleted}
+    explica: {pt: Perde-se o motivo antigo., en: The old reason is lost.}
+  - texto: {pt: é reescrito por cima, en: is rewritten in place}
+    explica: {pt: Some a história., en: The history vanishes.}
+- pergunta: {pt: 'Vale um ADR para renomear uma variável?', en: 'Is an ADR worth it for renaming a variable?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Não, en: 'No'}
+    explica: {pt: Desfazer é trivial., en: Undoing is trivial.}
+  - texto: {pt: 'Sim, sempre', en: 'Yes, always'}
+    explica: {pt: Ninguém leria centenas deles., en: Nobody would read hundreds.}
+  - texto: {pt: Só se o nome for longo, en: Only if the name is long}
+    explica: {pt: Tamanho não é o critério., en: Length is not the criterion.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

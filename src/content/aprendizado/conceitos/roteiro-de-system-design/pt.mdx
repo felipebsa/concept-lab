@@ -1,0 +1,63 @@
+"Desenhe um sistema de aluguéis para mil imobiliárias." A folha está em branco e a tentação é desenhar caixas.
+
+## O roteiro
+
+| Passo | Pergunta | Saída |
+| --- | --- | --- |
+| 1. Problema | quem usa e para quê? | 3 ou 4 ações |
+| 2. Exigências | quão rápido, quanto pode cair, o que não pode errar? | poucos números |
+| 3. Conta | quantos pedidos, quanto dado? | [ordem de grandeza](/aprendizado/conceito/conta-de-guardanapo) |
+| 4. API e dados | que pedidos existem, que tabelas? | contratos |
+| 5. Desenho | o menor que atende | caixas com motivo |
+| 6. Falhas | o que cai, o que repete? | proteções |
+| 7. Trocas | o que ficou de fora? | a frase final |
+
+## Um trecho em voz alta
+
+"Ações: cadastrar imóvel, gerar cobrança, pagar, ver painel. Pagamento não pode ser duplicado nem perdido. O painel pode atrasar um minuto. Começo com um servidor e um PostgreSQL. Recibo vai para uma fila no próprio banco. Se o painel pesar, guardo o total por um minuto."
+
+<Palpite pergunta="Que exigência fez aparecer a fila, e qual permitiu o cache?">
+
+A fila veio de "o recibo não pode sumir nem atrasar o pagamento". O cache veio de "o painel pode atrasar um minuto".
+
+</Palpite>
+
+Cada peça tem uma frase que a justifica. É isso que separa raciocínio de caixas decoradas.
+
+## Treine ao contrário
+
+Pegue um desenho pronto, da internet ou seu, e para cada caixa responda: que problema ela resolve e o que acontece se eu tirar?
+
+## Uma analogia
+
+Uma consulta médica: primeiro as perguntas, depois os exames, por último o remédio. Falha porque o paciente sabe o que sente, e o entrevistador às vezes deixa o enunciado vago de propósito.
+
+## Exigências que mudam o desenho
+
+No passo 2, faça perguntas cuja resposta altera alguma caixa.
+
+| Pergunta | Se a resposta for "muito" |
+| --- | --- |
+| lê muito mais do que grava? | índice, cache, réplica |
+| pode atrasar? | fila, consistência eventual |
+| pode perder? | se não, gravar antes de responder |
+| quanto pode ficar fora? | segunda instância, banco de reserva |
+| há dados de várias empresas? | dono em toda consulta, desde o início |
+
+A última é a mais esquecida e a mais cara de consertar depois.
+
+Perguntas cuja resposta não mudaria nada, como a cor da tela, gastam o seu tempo.
+
+Se o entrevistador disser "escolha você", escolha, anote no canto como suposição e siga. Voltar a ela no fim ("se fossem cem vezes mais imobiliárias, eu revisaria isto") mostra que você sabe onde o desenho quebra.
+
+## Quando não usar
+
+No trabalho, há um sistema existente, gente para perguntar e tempo para medir. O roteiro é um resumo disso para 45 minutos. O erro mais comum é gastar metade do tempo num detalhe que ninguém pediu.
+
+## Como cobram isso
+
+**Pergunta comum:** "Desenhe um sistema de X."
+
+Uma boa resposta faz perguntas, diz as suposições em voz alta, aceita a dica do entrevistador e termina com os riscos.
+
+<ExpliqueVoce conceito="roteiro-de-system-design" lang="pt" pergunta="Faça os passos 1 e 2 para um sistema de agendamento de uma oficina." />

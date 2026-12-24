@@ -1,0 +1,75 @@
+Os recibos agora são gravados numa tabela, e quatro processos os enviam. No primeiro dia, um inquilino recebe o mesmo recibo quatro vezes.
+
+## O problema
+
+Cada um fez "qual é a primeira tarefa a fazer?" antes de qualquer um marcar. Imitando dois:
+
+```python roda
+fila = [{"id": 1, "estado": "a fazer"}]
+
+def escolher():
+    return next(t for t in fila
+                if t["estado"] == "a fazer")
+
+a = escolher()
+b = escolher()          # antes de A marcar
+a["estado"] = "fazendo"
+b["estado"] = "fazendo"
+print(a["id"], b["id"])
+```
+
+<Palpite pergunta="Que tarefa cada trabalhador recebeu?">
+
+```text saida
+1 1
+```
+
+A mesma. Entre ler e marcar há uma fresta.
+
+</Palpite>
+
+## Reservar junto com a leitura
+
+No PostgreSQL, um comando faz os dois:
+
+```sql
+UPDATE tarefa SET estado = 'fazendo'
+WHERE id = (
+  SELECT id FROM tarefa
+  WHERE estado = 'a fazer'
+  ORDER BY id
+  LIMIT 1
+  FOR UPDATE SKIP LOCKED
+)
+RETURNING id;
+```
+
+`FOR UPDATE` tranca a linha. `SKIP LOCKED` faz o segundo trabalhador pegar a próxima em vez de esperar. A documentação avisa que essa leitura é incompleta de propósito e serve para casos como filas.
+
+A biblioteca [Procrastinate](https://github.com/procrastinate-org/procrastinate/blob/de0a2c0d270a0005d03161094267216fb41600fd/procrastinate/sql/schema.sql#L274-L284) faz exatamente isso. Veja os quatro trabalhadores andando na [página do sistema](/aprendizado/sistemas/procrastinate).
+
+## O que a fila cobra
+
+- Um processo a mais para manter vivo. Parado, a fila cresce e a tela continua dizendo que deu certo.
+- A tarefa pode rodar duas vezes. Veja [idempotência](/aprendizado/conceito/repetir-sem-duplicar).
+- Alguém precisa olhar o tamanho da fila e a idade da tarefa mais antiga.
+
+## No banco ou num serviço próprio
+
+No banco, a tarefa e o pagamento podem ser gravados na mesma transação: os dois existem ou nenhum. Um serviço dedicado aguenta mais volume. O Slack [conta](https://slack.engineering/scaling-slacks-job-queue/) que precisou pôr o Kafka na frente do Redis quando a memória cheia passou a impedir até a retirada de tarefas.
+
+## Uma analogia
+
+Senhas de padaria: cada atendente puxa uma ficha, e ninguém pega a mesma. Falha porque a ficha puxada não volta, e a tarefa de um trabalhador que caiu precisa voltar.
+
+## Quando não usar
+
+Poucas tarefas que podem se perder não pedem fila. O erro mais comum é não limitar tentativas, e uma tarefa quebrada rodar para sempre.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como garante que duas instâncias não processem o mesmo item?"
+
+Uma boa resposta reserva no mesmo passo, trata a queda no meio e não promete "exatamente uma vez".
+
+<ExpliqueVoce conceito="fila-no-banco" lang="pt" pergunta="Por que trancar a linha não impede o e-mail de sair duas vezes?" />

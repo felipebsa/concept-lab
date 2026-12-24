@@ -1,0 +1,51 @@
+id: cache-e-dado-velho
+trilha: arquitetura
+nivel: 2
+pergunta: {pt: 'O que você aceita perder ao pôr um cache?', en: 'What do you accept losing when you add a cache?'}
+resposta: {pt: 'A certeza de que o dado é o de agora. Cache é uma cópia perto de quem lê. Ganha tempo e poupa o banco, e cobra uma decisão: por quanto tempo a cópia pode estar velha, ou quem a apaga quando o original muda.', en: 'The certainty that the data is current. A cache is a copy kept close to the reader. It saves time and spares the database, and charges a decision: how long may the copy be stale, or who erases it when the original changes.'}
+cobrado:
+- entrevista
+- dia-a-dia
+cobrado_porque: {pt: 'Cache aparece em quase toda conversa de desempenho e de system design, e a pergunta seguinte é sempre como invalidar.', en: 'Caching shows up in almost every performance and system design talk, and the next question is always how to invalidate.'}
+portas: []
+prerequisitos: []
+relacionados: []
+fontes:
+- titulo: 'OpenAI: Scaling PostgreSQL'
+  url: https://openai.com/index/scaling-postgresql/
+  acessado: &id001 2026-12-24
+- titulo: 'Python: functools.lru_cache'
+  url: https://docs.python.org/3/library/functools.html
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'O preço mudou no banco e a tela ainda mostra o antigo. A causa mais provável:', en: 'The price changed in the database and the screen still shows the old one. The likeliest cause:'}
+  alternativas:
+  - correta: true
+    texto: {pt: há uma cópia que ninguém apagou nem venceu, en: there is a copy nobody erased or expired}
+    explica: {pt: O cache não sabe que o original mudou., en: The cache does not know the original changed.}
+  - texto: {pt: o banco não gravou, en: the database did not save}
+    explica: {pt: A pergunta diz que mudou no banco., en: The question says it changed in the database.}
+  - texto: {pt: o cache é lento, en: the cache is slow}
+    explica: {pt: Velho não é lento., en: Stale is not slow.}
+- pergunta: {pt: 'Tempo de vida de 60 s significa:', en: 'A 60 s time to live means:'}
+  alternativas:
+  - correta: true
+    texto: {pt: a cópia pode ficar até 60 s atrasada, en: the copy may lag up to 60 s}
+    explica: {pt: É o preço que você declarou aceitar., en: It is the price you declared acceptable.}
+  - texto: {pt: o dado muda a cada 60 s, en: data changes every 60 s}
+    explica: {pt: 'O tempo é da cópia, não do original.', en: 'The time belongs to the copy, not the original.'}
+  - texto: {pt: a consulta demora 60 s, en: the query takes 60 s}
+    explica: {pt: Não tem relação com a duração., en: Unrelated to duration.}
+- pergunta: {pt: 'Muitos pedidos chegam no instante em que a cópia vence. O risco é:', en: 'Many requests arrive the instant the copy expires. The risk is:'}
+  alternativas:
+  - correta: true
+    texto: {pt: todos irem ao banco ao mesmo tempo, en: they all hit the database at once}
+    explica: {pt: Uma saída é deixar um só recalcular e os outros esperarem., en: One fix is letting a single one recompute while others wait.}
+  - texto: {pt: o cache guardar duas cópias para sempre, en: the cache keeping two copies forever}
+    explica: {pt: A chave é uma só., en: There is one key.}
+  - texto: {pt: os pedidos serem apagados, en: the requests being deleted}
+    explica: {pt: Nada apaga pedidos., en: Nothing deletes requests.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

@@ -1,0 +1,112 @@
+Pago o aluguel, o sistema precisa gravar o pagamento **e** avisar o dono. São dois lugares, e a queda pode vir no meio.
+
+## O problema
+
+```python roda
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("create table pagamento(mes text)")
+enviados = []
+PAGAR = "insert into pagamento values (?)"
+
+def pagar(mes, cair=False):
+    with db:
+        db.execute(PAGAR, (mes,))
+    if cair:
+        raise SystemExit
+    enviados.append(mes)
+
+try:
+    pagar("05", cair=True)
+except SystemExit:
+    print("caiu")
+sql = "select * from pagamento"
+print(db.execute(sql).fetchall())
+print(enviados)
+```
+
+<Palpite pergunta="O que sobra no banco, e o que o dono recebeu?">
+
+```text saida
+caiu
+[('05',)]
+[]
+```
+
+Pagamento gravado, dono sem aviso, e nada que lembre disso.
+
+</Palpite>
+
+## A caixa de saída
+
+Grave os dois **na mesma transação**: o pagamento e a intenção de avisar.
+
+```python roda
+db.execute('''create table saida(
+  mes text, enviado int default 0)''')
+
+AVISAR = "insert into saida(mes) values (?)"
+
+def pagar_com_saida(mes):
+    with db:
+        db.execute(PAGAR, (mes,))
+        db.execute(AVISAR, (mes,))
+
+def despachar():
+    linhas = db.execute(
+        "select mes from saida where enviado=0")
+    for (mes,) in linhas.fetchall():
+        enviados.append(mes)
+        with db:
+            db.execute(
+                f"update saida set enviado=1 "
+                "where mes=?", (mes,))
+
+pagar_com_saida("06")
+despachar()
+despachar()
+print(enviados)
+```
+
+```text saida
+['06']
+```
+
+Se cair depois de gravar, a linha continua pendente e o próximo ciclo envia. Se cair depois de enviar e antes de marcar, envia duas vezes. Por isso quem recebe precisa ser [idempotente](/aprendizado/conceito/repetir-sem-duplicar). O nome do padrão é *transactional outbox*.
+
+Uma [fila no banco](/aprendizado/conceito/fila-no-banco) dá o mesmo efeito: enfileirar a tarefa na transação do pagamento. A documentação do Procrastinate descreve como usar a conexão da sua transação para isso.
+
+## Consistência que atrasa
+
+Entre pagar e avisar há um intervalo em que os dois lados discordam. Isso é aceitar consistência **eventual**. Vale para o aviso. Não vale para debitar uma conta e creditar outra no mesmo banco: ali, uma transação só.
+
+## Uma analogia
+
+Deixar a carta na caixa de saída da própria mesa antes de arquivar o processo. Alguém a leva depois. Falha porque o carteiro não entrega duas vezes, e o programa pode.
+
+## Operar a caixa de saída
+
+A tabela resolve a queda e cria pequenas obrigações.
+
+**Ordem.** Se dois avisos da mesma cobrança saem trocados, o destino pode terminar no estado velho. Envie em ordem por cobrança, ou mande em cada aviso um número de versão para o destino ignorar o atrasado.
+
+**Aviso que nunca passa.** Um dado inválido falha para sempre e pode segurar os outros. Conte as tentativas e, depois de um limite, separe a linha e avise uma pessoa.
+
+**Limpeza.** Linhas enviadas se acumulam. Apague as antigas por uma rotina.
+
+**Vigia.** A pergunta útil é qual a idade do aviso pendente mais velho. Se cresce, o despachante parou.
+
+Com vários despachantes, use a mesma reserva da [fila no banco](/aprendizado/conceito/fila-no-banco), para não enviarem a mesma linha ao mesmo tempo.
+
+## Quando não usar
+
+Se perder o aviso não importa, a tabela e o processo extra são peso. O erro mais comum é prometer "exatamente uma vez" entre dois sistemas.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que acontece se o processo cair entre salvar e publicar o evento?"
+
+Uma boa resposta nomeia a fresta, propõe a caixa de saída e assume a entrega repetida.
+
+<ExpliqueVoce conceito="gravar-e-avisar" lang="pt" pergunta="Desenhe os pontos onde a queda pode acontecer e o que sobra em cada um." />

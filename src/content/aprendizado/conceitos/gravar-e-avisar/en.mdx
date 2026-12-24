@@ -1,0 +1,112 @@
+Rent is paid, and the system must store the payment **and** tell the owner. Two places, and the crash may come in between.
+
+## The problem
+
+```python roda
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("create table payment(month text)")
+sent = []
+PAY = "insert into payment values (?)"
+
+def pay(month, crash=False):
+    with db:
+        db.execute(PAY, (month,))
+    if crash:
+        raise SystemExit
+    sent.append(month)
+
+try:
+    pay("05", crash=True)
+except SystemExit:
+    print("crashed")
+sql = "select * from payment"
+print(db.execute(sql).fetchall())
+print(sent)
+```
+
+<Palpite pergunta="What is left in the database, and what did the owner receive?">
+
+```text saida
+crashed
+[('05',)]
+[]
+```
+
+Payment stored, owner not told, and nothing that remembers it.
+
+</Palpite>
+
+## The outbox
+
+Store both **in one transaction**: the payment and the intent to notify.
+
+```python roda
+db.execute('''create table outbox(
+  month text, sent int default 0)''')
+
+NOTIFY = "insert into outbox(month) values (?)"
+
+def pay_with_outbox(month):
+    with db:
+        db.execute(PAY, (month,))
+        db.execute(NOTIFY, (month,))
+
+def dispatch():
+    rows = db.execute(
+        "select month from outbox where sent=0")
+    for (month,) in rows.fetchall():
+        sent.append(month)
+        with db:
+            db.execute(
+                f"update outbox set sent=1 "
+                "where month=?", (month,))
+
+pay_with_outbox("06")
+dispatch()
+dispatch()
+print(sent)
+```
+
+```text saida
+['06']
+```
+
+If it dies after storing, the row stays pending and the next cycle sends it. If it dies after sending and before marking, it sends twice. So the receiver must be [idempotent](/en/aprendizado/conceito/repetir-sem-duplicar). The pattern is called *transactional outbox*.
+
+A [queue in the database](/en/aprendizado/conceito/fila-no-banco) gives the same effect: enqueue the task inside the payment's transaction. Procrastinate's docs describe how to use your transaction's connection for it.
+
+## Consistency that lags
+
+Between paying and notifying there is a gap where the two sides disagree. That is accepting **eventual** consistency. Fine for a notice. Not for debiting one account and crediting another in the same database: there, a single transaction.
+
+## An analogy
+
+Leaving the letter in your desk's out tray before filing the case. Someone takes it later. It fails because the postman does not deliver twice, and a program may.
+
+## Running the outbox
+
+The table solves the crash and brings small duties.
+
+**Order.** If two notices about the same charge go out swapped, the destination may end in the old state. Send in order per charge, or put a version number in each notice so the destination ignores the late one.
+
+**A notice that never gets through.** Invalid data fails forever and may hold back the others. Count the tries and, past a limit, set the row aside and tell a person.
+
+**Cleanup.** Sent rows pile up. Delete old ones with a routine.
+
+**Watching.** The useful question is how old the oldest pending notice is. If it grows, the dispatcher stopped.
+
+With several dispatchers, use the same reservation as the [queue in the database](/en/aprendizado/conceito/fila-no-banco), so they do not send the same row at once.
+
+## When not to use it
+
+If losing the notice does not matter, the table and extra process are dead weight. The most common mistake is promising "exactly once" between two systems.
+
+## How it gets asked
+
+**Common question:** "What happens if the process dies between saving and publishing the event?"
+
+A good answer names the gap, proposes the outbox and accepts repeated delivery.
+
+<ExpliqueVoce conceito="gravar-e-avisar" lang="en" pergunta="Draw the points where the crash can happen and what is left at each." />
