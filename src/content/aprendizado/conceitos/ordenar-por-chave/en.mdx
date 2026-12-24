@@ -1,0 +1,63 @@
+A class ranking: highest grade first, ties in alphabetical order. Writing that algorithm by hand is unnecessary. Knowing what the tool promises is not.
+
+## The key
+
+`key` is a function that turns each item into the value to compare. A tuple breaks ties field by field.
+
+```python roda
+students = [("Caio", 8), ("Ana", 9), ("Bia", 8)]
+order = sorted(students,
+               key=lambda s: (-s[1], s[0]))
+print(order)
+print(students[0])
+```
+
+```text saida
+[('Ana', 9), ('Bia', 8), ('Caio', 8)]
+('Caio', 8)
+```
+
+The `-` flips only the grade. `sorted` did not touch the original list.
+
+## Stability
+
+Items with equal keys come out in the order they went in.
+
+```python roda
+by_name = sorted(students)
+by_grade = sorted(by_name, key=lambda s: s[1],
+                  reverse=True)
+print(by_grade)
+```
+
+<Palpite pergunta="First by name, then by grade descending. Does Bia or Caio come first?">
+
+```text saida
+[('Ana', 9), ('Bia', 8), ('Caio', 8)]
+```
+
+Bia, because she was already ahead. Even with `reverse=True`, Python keeps the order of ties.
+
+</Palpite>
+
+That is how you sort in stages: the secondary criterion first, then the main one.
+
+## Inside
+
+Python uses Timsort, which takes advantage of runs that are already ordered. To watch other algorithms sort step by step, use the [sorting animation](/en/aprendizado/algoritmos/ordenacoes). In interviews, merge sort and quicksort are the ones you are most often asked to explain.
+
+## An analogy
+
+Arranging cards by suit without disturbing the number order you had already made. It fails because in your hand you judge by eye, and the algorithm only compares keys.
+
+## When not to use it
+
+If you want only the largest or the top three, `max` or `heapq.nlargest` avoid sorting everything. The most common mistake is `items = items.sort()`, which replaces the list with `None`.
+
+## How it gets asked
+
+**Common question:** "What is a stable sort and when does it matter?"
+
+A good answer gives an example with two fields, like this one.
+
+<ExpliqueVoce conceito="ordenar-por-chave" lang="en" pergunta="How would you sort orders by customer and, within each, by date, in two stages?" />

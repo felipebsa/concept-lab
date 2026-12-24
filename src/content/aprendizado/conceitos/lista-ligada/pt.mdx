@@ -1,0 +1,76 @@
+Numa lista comum, tirar o primeiro item desloca todos. E se os itens não precisassem ser vizinhos na memória?
+
+## A ideia
+
+Cada item vira um **nó**: o valor e um apontador para o próximo.
+
+```python roda
+class No:
+    def __init__(self, valor, prox=None):
+        self.valor = valor
+        self.prox = prox
+
+def mostrar(no):
+    saida = []
+    while no:
+        saida.append(no.valor)
+        no = no.prox
+    return " -> ".join(saida)
+
+c = No("C")
+a = No("A", c)
+print(mostrar(a))
+a.prox = No("B", c)      # insere depois de A
+print(mostrar(a))
+```
+
+```text saida
+A -> C
+A -> B -> C
+```
+
+Nada se moveu. Só mudou para onde `A` aponta.
+
+## Inverter
+
+É o exercício que mostra se você controla as referências. Três nomes: anterior, atual, seguinte.
+
+```python roda
+def inverter(no):
+    anterior = None
+    while no:
+        seguinte = no.prox   # guarde antes
+        no.prox = anterior
+        anterior, no = no, seguinte
+    return anterior
+
+print(mostrar(inverter(a)))
+```
+
+<Palpite pergunta="O que aconteceria sem a linha que guarda o seguinte?">
+
+```text saida
+C -> B -> A
+```
+
+Sem ela, `no.prox = anterior` apagaria o único caminho para o resto da lista.
+
+</Palpite>
+
+Veja as setas virando na [animação de inversão](/aprendizado/algoritmos/inverter-lista) e a busca de [ciclo](/aprendizado/algoritmos/ciclo-na-lista) com um ponteiro lento e um rápido.
+
+## Uma analogia
+
+Uma caça ao tesouro: cada pista diz onde está a próxima. Inserir uma pista é trocar um bilhete. Ir direto à sétima é impossível sem passar pelas seis. Falha porque na caça você lembra o caminho de volta, e a lista simples não.
+
+## Quando não usar
+
+Em Python, quase sempre `list` ou `deque` ganham: cada nó é um objeto a mais, com custo de memória. Lista ligada vale quando você já tem o nó e insere muito ali, como num cache LRU combinado com um dict. O erro mais comum é dizer "inserir é O(1)" esquecendo o O(n) para chegar ao lugar.
+
+## Como cobram isso
+
+**Pergunta comum:** "Inverta uma lista ligada."
+
+Uma boa resposta desenha três referências, trata a lista vazia e diz O(n) de tempo e O(1) de memória.
+
+<ExpliqueVoce conceito="lista-ligada" lang="pt" pergunta="Explique a inversão para quem só vê setas num papel." />

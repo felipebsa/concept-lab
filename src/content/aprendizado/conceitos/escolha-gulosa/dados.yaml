@@ -1,0 +1,53 @@
+id: escolha-gulosa
+trilha: logica
+nivel: 2
+apelidos: {pt: [guloso, greedy], en: [greedy]}
+pergunta: {pt: 'Quando escolher o melhor de agora dá certo?', en: 'When does picking the best now work?'}
+resposta: {pt: 'Quando dá para provar que a melhor escolha local nunca estraga a solução final. Sem essa prova, o guloso pode errar. Teste contra um caso pequeno: com moedas 1, 3 e 4, pegar sempre a maior dá três moedas para 6, e o certo são duas.', en: 'When you can prove the best local choice never ruins the final solution. Without that proof, greedy can be wrong. Test a small case: with coins 1, 3 and 4, always taking the largest gives three coins for 6, while two are enough.'}
+cobrado:
+- entrevista
+- prova
+cobrado_porque: {pt: 'Problemas de agendamento e troco aparecem em competições e entrevistas, e a pergunta seguinte é por que o guloso funciona.', en: 'Scheduling and coin problems show up in contests and interviews, and the follow-up is why greedy works.'}
+portas: []
+prerequisitos:
+- ordenar-por-chave
+relacionados: []
+fontes:
+- titulo: 'LeetCode 322: Coin Change'
+  url: https://leetcode.com/problems/coin-change/
+  acessado: &id001 2026-12-24
+- titulo: 'LeetCode 455: Assign Cookies'
+  url: https://leetcode.com/problems/assign-cookies/
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'Para o maior número de reuniões sem sobreposição, escolha primeiro a que:', en: 'To fit the most non-overlapping meetings, pick first the one that:'}
+  alternativas:
+  - correta: true
+    texto: {pt: termina mais cedo, en: ends earliest}
+    explica: {pt: Deixa o maior tempo livre para as outras., en: It leaves the most time for the others.}
+  - texto: {pt: começa mais cedo, en: starts earliest}
+    explica: {pt: Uma que começa cedo pode durar o dia todo., en: An early one may last all day.}
+  - texto: {pt: é a mais curta, en: is the shortest}
+    explica: {pt: Uma curta no meio pode bloquear duas., en: A short one in the middle can block two.}
+- pergunta: {pt: 'Moedas 1, 3, 4 e valor 6. O guloso usa:', en: 'Coins 1, 3, 4 and amount 6. Greedy uses:'}
+  alternativas:
+  - correta: true
+    texto: {pt: 3 moedas (4+1+1), en: 3 coins (4+1+1)}
+    explica: {pt: O ótimo é 3+3., en: The optimum is 3+3.}
+  - texto: {pt: 2 moedas, en: 2 coins}
+    explica: {pt: 'Seria o ótimo, que o guloso não acha.', en: 'That is the optimum, which greedy misses.'}
+  - texto: {pt: 6 moedas, en: 6 coins}
+    explica: {pt: Ele começa pela maior., en: It starts with the largest.}
+- pergunta: {pt: 'Um guloso passou em três exemplos. Isso prova que está certo?', en: 'A greedy passed three examples. Does that prove it correct?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Não, en: 'No'}
+    explica: {pt: Exemplos só derrubam. A prova é um argumento sobre todos os casos., en: Examples can only disprove. A proof argues about every case.}
+  - texto: {pt: Sim, en: 'Yes'}
+    explica: {pt: O caso das moedas passa em vários valores e falha no 6., en: The coin case passes many amounts and fails at 6.}
+  - texto: {pt: 'Sim, se forem grandes', en: 'Yes, if they are large'}
+    explica: {pt: Tamanho não transforma exemplo em prova., en: Size does not turn an example into a proof.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

@@ -1,0 +1,50 @@
+id: ordenar-por-chave
+trilha: logica
+nivel: 1
+apelidos: {pt: [sorting], en: [sort]}
+pergunta: {pt: 'O que a ordenação do Python garante?', en: 'What does Python sorting guarantee?'}
+resposta: {pt: 'sorted devolve uma lista nova e sort altera a própria. Ambos custam O(n log n) no pior caso, usam Timsort e são estáveis: itens com a mesma chave mantêm a ordem de antes. Com key você diz por qual campo ordenar.', en: 'sorted returns a new list and sort changes the list itself. Both cost O(n log n) in the worst case, use Timsort and are stable: items with equal keys keep their previous order. With key you say which field to sort by.'}
+cobrado:
+- entrevista
+- dia-a-dia
+- prova
+cobrado_porque: {pt: 'Ordenar é o primeiro passo de muitas soluções, e estabilidade é pergunta comum.', en: 'Sorting is the first step of many solutions, and stability is a usual question.'}
+portas: []
+prerequisitos: []
+relacionados: []
+fontes:
+- titulo: 'Python: Sorting Techniques'
+  url: https://docs.python.org/3/howto/sorting.html
+  acessado: 2026-12-24
+quiz:
+- pergunta: {pt: 'Ordenação estável quer dizer:', en: 'A stable sort means:'}
+  alternativas:
+  - correta: true
+    texto: {pt: empates mantêm a ordem original, en: ties keep their original order}
+    explica: {pt: Permite ordenar em etapas., en: It allows sorting in stages.}
+  - texto: {pt: o tempo é sempre igual, en: the time is always the same}
+    explica: {pt: O tempo varia com a entrada., en: Time varies with input.}
+  - texto: {pt: nunca dá erro, en: it never raises}
+    explica: {pt: Estável não fala de erros., en: Stability is not about errors.}
+- pergunta: {pt: 'x = lista.sort() deixa x valendo:', en: 'x = items.sort() leaves x as:'}
+  alternativas:
+  - correta: true
+    texto: {pt: None, en: None}
+    explica: {pt: sort altera no lugar e não devolve a lista., en: sort works in place and does not return the list.}
+  - texto: {pt: a lista ordenada, en: the sorted list}
+    explica: {pt: Isso é sorted(lista)., en: That is sorted(items).}
+  - texto: {pt: a lista antiga, en: the old list}
+    explica: {pt: Não devolve lista nenhuma., en: It returns no list.}
+- pergunta: {pt: 'Para ordenar por nota decrescente e, no empate, nome crescente:', en: 'To sort by grade descending and, on ties, name ascending:'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'key=lambda a: (-a[1], a[0])', en: 'key=lambda a: (-a[1], a[0])'}
+    explica: {pt: 'A tupla compara campo a campo, e o menos inverte o número.', en: 'A tuple compares field by field, and the minus flips the number.'}
+  - texto: {pt: 'reverse=True com (nota, nome)', en: 'reverse=True with (grade, name)'}
+    explica: {pt: Inverteria também os nomes., en: It would reverse the names too.}
+  - texto: {pt: ordenar só pela nota, en: sort by grade only}
+    explica: {pt: Os empates ficariam na ordem de entrada., en: Ties would stay in input order.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

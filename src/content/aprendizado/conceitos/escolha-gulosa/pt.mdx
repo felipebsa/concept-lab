@@ -1,0 +1,69 @@
+Uma sala, vários pedidos de reunião. Como encaixar o maior número deles? Há uma regra simples que dá certo e outras que parecem certas.
+
+## O caminho
+
+Escolher sempre a reunião que **termina mais cedo** entre as que ainda cabem.
+
+```python roda
+reunioes = [(9, 17), (9, 10), (10, 12), (11, 13),
+            (12, 14)]
+livre, escolhidas = 0, []
+pelo_fim = sorted(reunioes, key=lambda r: r[1])
+for ini, fim in pelo_fim:
+    if ini >= livre:
+        escolhidas.append((ini, fim))
+        livre = fim
+print(escolhidas)
+```
+
+<Palpite pergunta="A reunião das 9 às 17 entra?">
+
+```text saida
+[(9, 10), (10, 12), (12, 14)]
+```
+
+Não. Ela ocuparia a sala o dia inteiro.
+
+</Palpite>
+
+## Por que funciona
+
+Pegue qualquer solução ótima. Troque a primeira reunião dela pela que termina mais cedo de todas. Ela termina antes ou junto, então as outras continuam cabendo. A troca não piora nada. Repetindo, a solução ótima vira a do guloso.
+
+Esse é o **argumento de troca**, e é o que falta na maioria das respostas.
+
+## Quando falha
+
+```python roda
+def guloso(moedas, valor):
+    usadas = []
+    for m in sorted(moedas, reverse=True):
+        while valor >= m:
+            usadas.append(m)
+            valor -= m
+    return usadas
+
+print(guloso([1, 3, 4], 6))
+```
+
+```text saida
+[4, 1, 1]
+```
+
+Duas moedas de 3 resolviam. Pegar o 4 fechou a porta. Aqui é caso de [programação dinâmica](/aprendizado/conceito/estado-transicao-e-caso-base). Compare as duas na [animação do troco](/aprendizado/algoritmos/troco).
+
+## Uma analogia
+
+Um bufê em que você sempre pega o prato mais gostoso primeiro. Pode encher antes do que valia mais a pena. A comparação falha porque o gosto muda, e o algoritmo não.
+
+## Quando não usar
+
+Quando uma escolha restringe as próximas de um jeito que você não consegue provar inofensivo. O erro mais comum é confiar no exemplo do enunciado.
+
+## Como cobram isso
+
+**Pergunta comum:** "Por que escolher pelo término é correto?"
+
+Uma boa resposta faz o argumento de troca e mostra um contraexemplo para "começa mais cedo".
+
+<ExpliqueVoce conceito="escolha-gulosa" lang="pt" pergunta="Invente um conjunto de moedas em que o guloso erra e mostre o valor." />
