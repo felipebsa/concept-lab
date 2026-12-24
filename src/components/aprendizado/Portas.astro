@@ -1,0 +1,64 @@
+---
+/**
+ * O sistema aberto. Um pedido atravessa as portas e para em uma delas; clicar numa porta abre só ela.
+ * Sem JavaScript, as seis portas aparecem abertas. Dados em lib/aprendizado/sistema.ts.
+ */
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { aluguel, pedidos, portas, respostas, trechos } from "../../lib/aprendizado/sistema";
+import { conteudo } from "../../lib/aprendizado/conteudo";
+import { rotas } from "../../lib/aprendizado/rotas";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang].sistema;
+const { conceitos } = await conteudo();
+const inicial = "outra-pessoa";
+---
+<section class="sistema" data-sistema aria-labelledby="sistema-titulo">
+  <div class="sistema-topo">
+    <h2 id="sistema-titulo">{t.escolha}</h2>
+    <div class="pedidos" role="group" aria-labelledby="sistema-titulo">
+      {pedidos.map((p) => (
+        <button type="button" aria-pressed={p.id === inicial ? "true" : "false"} data-pedido={p.id} data-para={p.para} data-ok={p.status === 201 ? "" : undefined}
+          data-titulo={t.pedidos[p.id].titulo} data-explica={t.pedidos[p.id].explica} data-resposta={respostas[p.status]}>{t.pedidos[p.id].nome}</button>
+      ))}
+    </div>
+    <p class="so-leitor" role="status" data-aviso></p>
+  </div>
+  <div class="portas">
+    <canvas aria-hidden="true"></canvas>
+    <ol>
+      {portas.map((p) => {
+        const { linhas, forte, fonte } = trechos[p];
+        const ligados = conceitos.filter((c) => c.data.portas.includes(p)).slice(0, 2);
+        return (
+          <li class="porta" data-porta={p}>
+            <h3>
+              <button type="button" aria-controls={`porta-${p}`}>
+                <span class="porta-valor" translate="no" aria-hidden="true">{aluguel[p]}</span>
+                {t.portas[p].nome}
+              </button>
+            </h3>
+            <div class="painel" id={`porta-${p}`}>
+              <div>
+                <p class="painel-titulo" data-faz={t.portas[p].faz}>{t.portas[p].faz}</p>
+                <p class="painel-explica"><b hidden translate="no"></b> <span></span></p>
+                <p class="painel-valor">{t.aluguel}: <code translate="no">{aluguel[p]}</code></p>
+                <pre translate="no" tabindex="0" aria-label={`${t.codigo}: ${t.portas[p].nome}`}><code>{linhas.map((l, i) => i === forte ? <span class="forte">{l.match(/^ */)![0]}<b>{l.trim()}</b></span> : <span>{l || " "}</span>)}</code></pre>
+                {(fonte || ligados.length > 0) && (
+                  <p class="painel-links">
+                    {ligados.length > 0 && <span>{t.aprenda}</span>}
+                    {ligados.map((c) => <a href={rotas.conceito(lang, c.id)}>{c.data.pergunta[lang]}</a>)}
+                    {fonte && <span>{t.codigo}, <a href={fonte.url} title={fonte.caminho}>{t.verCodigo}</a></span>}
+                  </p>
+                )}
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</section>
+<script>
+  import "../../scripts/aprendizado/portas";
+</script>

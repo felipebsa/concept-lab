@@ -1,0 +1,37 @@
+## Why it is so fast
+
+Every look cuts the candidates in half. So doubling the list costs just **one more look**, in the worst case:
+
+| Numbers in the list | One by one | Binary search |
+| ---: | ---: | ---: |
+| 15 | 15 | 4 |
+| 1,000 | 1,000 | 10 |
+| 1,000,000 | 1,000,000 | 20 |
+| 1,000,000,000 | 1,000,000,000 | 30 |
+
+That is what `O(log n)` means here: how many times you can halve the list before nobody is left.
+
+## The rule that must hold
+
+On every round of the loop, one sentence stays true: **if the target is in the list, it is between `left` and `right`**. The most common mistakes either break that sentence or forget to check the last candidate. You can watch all three in the animation:
+
+- **An unsorted list.** The search throws away the wrong half and returns -1 without a warning. There is no error, just a wrong answer.
+- **`left < right` instead of `left <= right`.** When one candidate remains, `left` and `right` are equal. With `<`, the loop stops before looking at it.
+- **`left = mid` instead of `mid + 1`.** The middle has already been checked. If it stays in play, at some point nothing changes and the loop never ends.
+
+## A bug that hid for years
+
+In 2006, Joshua Bloch wrote that the binary search he had written for Java had carried a bug for about nine years. The line was `mid = (low + high) / 2`. In lists of roughly a billion items, the sum goes past the largest `int` and turns negative.
+
+Python does not have this problem, because its integers grow as needed. In Java or C, write `low + (high - low) / 2`.
+
+## When not to use it
+
+- **The list is unsorted and you will search only once.** Sorting costs more than checking one by one.
+- **You look up exact values all the time.** A `dict` or a `set` is usually better. Binary search wins when the question is about order, such as "what is the first value from 50 up?".
+
+In everyday Python, use the `bisect` module instead of writing the loop. It returns the position where the value would go, so check that the value is really there.
+
+## Explain it yourself
+
+Without looking at the code: why can the search throw away half of the list after looking at a single number? If your answer does not use the word "sorted", try again.

@@ -4,7 +4,7 @@
  */
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
-import { conceito, aula, trilha, pergunta_banco } from "./lib/aprendizado/schema";
+import { algoritmo, conceito, aula, trilha, pergunta_banco, tradeOff } from "./lib/aprendizado/schema";
 
 const base = "src/content/aprendizado";
 const semExtensao = (arquivo: string) => arquivo.replace(/\.(yaml|mdx)$/, "");
@@ -32,5 +32,23 @@ export const collections = {
   // id: "<conceito>/pt" ou "<conceito>/en"
   textos: defineCollection({
     loader: glob({ pattern: "*/{pt,en}.mdx", base: `${base}/conceitos`, generateId: ({ entry }) => semExtensao(entry) }),
+  }),
+  // id: nome da pasta
+  tradeOffs: defineCollection({
+    loader: glob({ pattern: "*/dados.yaml", base: `${base}/trade-offs`, generateId: ({ entry }) => entry.split("/")[0]! }),
+    schema: tradeOff,
+  }),
+  // id: "<trade-off>/pt" ou "<trade-off>/en"
+  tradeOffTextos: defineCollection({
+    loader: glob({ pattern: "*/{pt,en}.mdx", base: `${base}/trade-offs`, generateId: ({ entry }) => semExtensao(entry) }),
+  }),
+  // id: nome da pasta, igual ao `id` da peça em lib/aprendizado/algoritmos/
+  algoritmos: defineCollection({
+    loader: glob({ pattern: "*/dados.yaml", base: `${base}/algoritmos`, generateId: ({ entry }) => entry.split("/")[0]! }),
+    schema: algoritmo,
+  }),
+  // id: "<algoritmo>/pt" ou "<algoritmo>/en"
+  textosAlgoritmos: defineCollection({
+    loader: glob({ pattern: "*/{pt,en}.mdx", base: `${base}/algoritmos`, generateId: ({ entry }) => semExtensao(entry) }),
   }),
 };

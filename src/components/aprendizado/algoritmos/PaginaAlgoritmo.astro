@@ -1,0 +1,46 @@
+---
+import { getEntry, render } from "astro:content";
+import Aprendizado from "../../../layouts/Aprendizado.astro";
+import AvisoIA from "../AvisoIA.astro";
+import BuscaBinaria from "./BuscaBinaria.astro";
+import { ui, type Lang } from "../../../i18n/aprendizado";
+import { textos } from "../../../lib/aprendizado/algoritmos/textos.ts";
+import { rotas, par } from "../../../lib/aprendizado/rotas";
+import { traduz } from "../../../lib/aprendizado/traduz";
+
+/** Cada algoritmo novo entra aqui, com o mesmo nome da pasta dele em content/. */
+const pecas: Record<string, typeof BuscaBinaria> = { "busca-binaria": BuscaBinaria };
+
+const { lang, id } = Astro.props as { lang: Lang; id: string };
+const t = ui[lang];
+const a = textos[lang];
+const entrada = (await getEntry("algoritmos", id))!;
+const texto = await getEntry("textosAlgoritmos", `${id}/${lang}`);
+const Animacao = pecas[id];
+if (!texto || !Animacao) throw new Error(`algoritmos/${id}: falta ${texto ? "a animação em PaginaAlgoritmo.astro" : `o arquivo ${lang}.mdx`}`);
+const { Content } = await render(texto);
+const d = traduz(entrada.data, lang);
+const data = new Intl.DateTimeFormat(t.htmlLang, { timeZone: "UTC" });
+---
+<Aprendizado titulo={d.nome} descricao={d.resumo} lang={lang} enderecos={par((l) => rotas.algoritmo(l, id))}>
+  <article class="algo-pagina">
+    <header class="algo-topo">
+      <p class="migalhas"><a href={rotas.algoritmos(lang)}>{a.titulo}</a></p>
+      <h1 class="titulo-pagina">{d.nome}</h1>
+      <p class="resumo">{d.resumo}</p>
+    </header>
+    <Animacao lang={lang} />
+    <div class="leitura">
+      <div class="prosa"><Content /></div>
+      {!d.revisao.revisado_por_felipe && <AvisoIA lang={lang} />}
+      <div class="fim">
+        <h2>{a.custo}</h2>
+        <ul><li>{a.tempo}: <code translate="no">{d.custo.tempo}</code></li><li>{a.memoria}: <code translate="no">{d.custo.memoria}</code></li></ul>
+        <h2>{a.praticar}</h2>
+        <ul>{d.praticar.map((p) => <li><a href={p.url}>{p.titulo}</a></li>)}</ul>
+        <h2>{t.fontes}</h2>
+        <ul>{d.fontes.map((f) => <li><a href={f.url}>{f.titulo}</a> ({t.consultado} {data.format(f.acessado)})</li>)}</ul>
+      </div>
+    </div>
+  </article>
+</Aprendizado>

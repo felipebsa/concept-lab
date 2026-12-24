@@ -1,0 +1,172 @@
+/*
+ * Algoritmos animados. As cores seguem docs/direcao-visual.md, iguais em todas as peças:
+ * em repouso = surface-sunken, olhado agora = primary, saiu = só contorno, achou = primary e um símbolo.
+ * Âmbar é só do botão de tocar. Redondo é só o que dá para apertar.
+ */
+@layer components {
+  .algo-pagina { max-width: 84rem; margin: 0 auto; padding: .25rem var(--m) 6rem; }
+  .algo-pagina > .leitura { margin: 5rem auto 0; }
+  .algo-topo { margin-bottom: 1.1rem; }
+  .algo-topo .titulo-pagina { margin: .4rem 0 .75rem; }
+  .algo-topo .resumo { max-width: 34rem; }
+  @media (min-width: 1100px) {
+    .algo-topo { display: grid; grid-template-columns: minmax(0, 1fr) 27rem; column-gap: 3rem; align-items: end; }
+    .algo-topo .migalhas { grid-column: 1 / -1; }
+    .algo-topo .titulo-pagina { margin-bottom: 0; }
+  }
+
+  .algo-casos { display: flex; gap: .4rem; margin: 0 calc(-1 * var(--m)) 1rem; padding: 3px var(--m); overflow-x: auto; scrollbar-width: none; }
+  .algo-casos button { flex: none; min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--ink-muted); font-size: .92rem; font-weight: 500; cursor: pointer; transition: color .16s, border-color .16s, background-color .16s; }
+  .algo-casos button:hover { color: var(--ink); border-color: var(--border-strong); }
+  .algo-casos button[aria-pressed="true"] { color: var(--ink); background: var(--primary-soft); border-color: var(--primary); }
+
+  .algo-bancada { display: grid; background: var(--surface); }
+  .algo-frente, .algo-lado { min-width: 0; padding: 1rem; }
+  .algo-lado { background: var(--surface-sunken); }
+  @media (min-width: 768px) { .algo-frente, .algo-lado { padding: 1.5rem 1.75rem; } }
+  @media (min-width: 1100px) {
+    .algo-bancada { grid-template-columns: minmax(0, 1fr) 24rem; }
+  }
+
+  /* Fica depois dos controles: o texto cresce e encolhe sem mover os botões. */
+  .algo-fala { min-height: 7.5rem; margin-top: 1rem; font-size: 1.125rem; line-height: 1.5; }
+  .algo-fala code, .algo-todos code { font-family: var(--mono); font-size: .88em; background: var(--surface-sunken); padding: .1em .35em; font-variant-ligatures: none; }
+  .algo-fala [data-texto] { max-width: 60ch; }
+  .algo[data-fim="falhou"] .algo-fala [data-texto] { width: fit-content; padding: .8rem 1rem; background: var(--peach); color: var(--on-peach); }
+  .algo[data-fim="falhou"] .algo-fala code { background: none; padding: 0; font-weight: 650; }
+  .algo-veredito { font-weight: 650; margin-bottom: .25rem; }
+  .algo-veredito::before { content: ""; display: inline-block; width: .7em; height: .7em; margin-right: .5em; border-radius: 50%; background: var(--primary); }
+  .algo-veredito[data-certo="false"]::before { background: transparent; box-shadow: inset 0 0 0 .18em var(--peach); }
+  .algo-pergunta { font-family: var(--titulo); font-size: 1.3rem; line-height: 1.3; font-weight: 600; letter-spacing: -.015em; }
+  .algo-opcoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
+  .algo-opcoes button { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.75rem; padding: .4rem 1.1rem .4rem .55rem; border: 1px solid var(--border-strong); border-radius: 99px; background: var(--surface); color: var(--ink); font-size: 1rem; font-weight: 550; text-align: left; cursor: pointer; transition: background-color .16s, border-color .16s, transform .16s; }
+  .algo-opcoes button:hover { background: var(--primary-soft); border-color: var(--primary); }
+  .algo-opcoes button:active { transform: scale(.98); }
+  .algo-opcoes kbd { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--surface-sunken); font: 600 .8rem var(--mono); color: var(--ink-muted); }
+  .algo-opcoes .algo-pular { padding: .4rem .8rem; border-color: transparent; background: transparent; color: var(--ink-muted); text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  @media (max-width: 767px) { .algo-opcoes { flex-direction: column; } }
+
+  .algo-controles { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; margin-top: .75rem; }
+  .algo-botoes { display: flex; align-items: center; gap: .4rem; }
+  .algo-icone, .algo-tocar { display: inline-flex; align-items: center; justify-content: center; height: 2.75rem; cursor: pointer; transition: background-color .16s, transform .16s, filter .16s; }
+  .algo-icone { width: 2.75rem; border: 1px solid var(--border); border-radius: 50%; background: transparent; color: var(--ink); }
+  .algo-icone:hover { background: var(--surface-sunken); border-color: var(--border-strong); }
+  .algo-icone[aria-disabled="true"] { opacity: .35; cursor: default; }
+  .algo-icone svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .algo-tocar { gap: .5rem; min-width: 8.5rem; padding: 0 1.2rem 0 .9rem; border: 0; border-radius: 999px; background: var(--amber); color: var(--on-amber); font-weight: 650; white-space: nowrap; }
+  .algo-tocar:hover { filter: brightness(1.06); }
+  .algo-tocar:active, .algo-icone:active { transform: scale(.97); }
+  .algo-tocar svg { width: 1.4rem; height: 1.4rem; fill: currentColor; }
+  .algo-tocar:not([data-estado="tocando"]) [data-icone="pausar"], .algo-tocar[data-estado="tocando"] [data-icone="tocar"] { display: none; }
+
+  .algo-trilho { flex: 1 1 11rem; display: flex; align-items: center; gap: .8rem; }
+  .algo-trilho output { min-width: 3.2rem; font: 500 .85rem var(--mono); color: var(--ink-muted); text-align: right; }
+  .algo-trilho input { flex: 1; min-width: 0; height: 2.75rem; margin: 0; appearance: none; background: transparent; cursor: pointer; }
+  .algo-trilho input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(var(--primary) 0 0) 0 / var(--p, 0%) 100% no-repeat var(--border); }
+  .algo-trilho input::-moz-range-track { height: 6px; border-radius: 3px; background: var(--border); }
+  .algo-trilho input::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--primary); }
+  .algo-trilho input::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; background: var(--ink); }
+  .algo-trilho input::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--ink); }
+
+  .algo-velocidade { display: flex; padding: 3px; border: 1px solid var(--border); border-radius: 999px; }
+  .algo-velocidade label { position: relative; cursor: pointer; }
+  .algo-velocidade input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .algo-velocidade span { display: grid; place-items: center; min-width: 2.75rem; height: 2.25rem; border-radius: 999px; font: 550 .85rem var(--mono); color: var(--ink-muted); }
+  .algo-velocidade :checked + span { background: var(--primary-soft); color: var(--ink); }
+  .algo-velocidade :focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  .algo-extra { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; margin-top: .75rem; font-size: .95rem; color: var(--ink-muted); }
+  .algo-extra label { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; cursor: pointer; }
+  .algo-extra input { width: 1.1rem; height: 1.1rem; flex: none; accent-color: var(--primary); }
+  .algo-extra .algo-velocidade { margin-left: auto; }
+  .algo-extra [data-placar] { color: var(--ink); font-weight: 550; }
+
+  .algo-lado h2, .algo-mexa h2 { font-size: 1rem; font-weight: 650; margin-bottom: .75rem; }
+  .algo-lado h2 + * + h2 { margin-top: 1.75rem; }
+  .algo-codigo pre.astro-code { padding: 0; font-variant-ligatures: none; background: transparent !important; font-size: .875rem; line-height: 1.95; }
+  .algo-codigo code { display: grid; min-width: max-content; }
+  .algo-codigo .line { padding: 0 .7rem; transition: background-color .25s; }
+  .algo-codigo .line.acesa { background: var(--primary-soft); box-shadow: inset 3px 0 0 var(--primary); }
+  .algo-valores { display: grid; grid-template-columns: repeat(5, auto); gap: .5rem; font-family: var(--mono); }
+  .algo-valores dt { font-size: .75rem; color: var(--ink-muted); }
+  .algo-valores dd { font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums; border-bottom: 2px solid transparent; width: max-content; min-width: 1ch; transition: border-color .25s; }
+  .algo-valores .mudou dd { border-color: var(--primary); }
+
+  .algo-embaixo { display: grid; gap: 1.5rem 3rem; margin-top: 2rem; }
+  @media (min-width: 1100px) { .algo-embaixo { grid-template-columns: minmax(0, 1fr) 24rem; align-items: start; } }
+  .algo-campos { display: flex; flex-wrap: wrap; gap: .8rem; }
+  .algo-campos label { display: grid; gap: .3rem; font-size: .9rem; font-weight: 550; }
+  .algo-campos .largo { flex: 1 1 22rem; min-width: 0; }
+  @media (max-width: 767px) { .algo-campos .largo { flex-basis: 100%; } }
+  .algo-campos input, .algo-campos select { width: 100%; height: 2.75rem; padding: 0 .8rem; border: 0; border-bottom: 2px solid var(--border-strong); background: var(--surface); color: var(--ink); font: 500 1rem var(--mono); font-variant-ligatures: none; }
+  .algo-desafio { max-width: 60ch; margin: -.25rem 0 1rem; line-height: 1.5; }
+  .algo-dica { margin: .5rem 0 .9rem; font-size: .9rem; color: var(--ink-muted); }
+  .algo-erro:not(:empty) { margin-bottom: .9rem; padding: .7rem .9rem; background: var(--peach); color: var(--on-peach); }
+  .algo-todos { border-top: 1px solid var(--border); }
+  .algo-todos summary { min-height: 2.75rem; padding: .7rem 0; font-weight: 600; cursor: pointer; }
+  .algo-todos ol { list-style: decimal; padding-left: 1.6rem; font-size: .95rem; line-height: 1.5; color: var(--ink-muted); }
+  .algo-todos li + li { margin-top: .3rem; }
+  .algo-todos button { width: 100%; padding: .35rem .6rem; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .algo-todos button:hover { background: var(--surface-sunken); color: var(--ink); }
+  .algo-todos [aria-current] { background: var(--primary-soft); color: var(--ink); }
+  .algo-teclas { margin-top: .8rem; font-size: .85rem; color: var(--ink-muted); }
+  @media (hover: none) { .algo-teclas, .algo-opcoes kbd { display: none; } .algo-opcoes button { padding-left: 1rem; } }
+
+  .algo-pagina .fim h2 { font-size: 1rem; font-weight: 650; color: var(--ink); margin: 1.5rem 0 .4rem; }
+  .algo-pagina .prosa code { font-variant-ligatures: none; }
+
+  .algo-lista { list-style: none; margin: 3rem 0 0; padding: 0; }
+  .algo-lista li { position: relative; display: grid; gap: 1.25rem 3rem; align-items: center; padding: 2rem 0; border-top: 1px solid var(--border); }
+  @media (min-width: 768px) { .algo-lista li { grid-template-columns: 20rem 1fr; } }
+  .algo-lista h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.05; letter-spacing: -.035em; font-weight: 650; }
+  .algo-lista h2 a { text-decoration: none; }
+  .algo-lista h2 a::after { content: ""; position: absolute; inset: 0; }
+  .algo-lista li:hover h2 { color: var(--primary); }
+  .algo-lista p { max-width: 36rem; margin-top: .7rem; font-size: 1.0625rem; line-height: 1.55; color: var(--ink-muted); }
+  .algo-lista .algo-custo { font-family: var(--mono); font-size: .95rem; color: var(--ink); }
+  .algo-capa { width: 100%; height: auto; padding: 1.25rem; background: var(--surface); }
+  .algo-capa .vivo { fill: var(--surface-sunken); }
+  .algo-capa .piso, .algo-capa .forte { fill: var(--primary); }
+  .algo-capa .fraco { fill: none; stroke: var(--border); }
+}
+
+/* Busca binária: a escada, a linha do alvo e o funil dos candidatos. Tudo usa a mesma grade de --n colunas. */
+@layer components {
+  .bb { --passo: calc(100% / var(--n)); --alto: clamp(8.5rem, 20svh, 14rem); font-family: var(--mono); }
+  .bb-colunas { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .bb-coluna { display: grid; justify-items: center; text-align: center; }
+  .bb-poco { position: relative; width: 100%; height: var(--alto); overflow: hidden; border-bottom: 2px solid var(--border-strong); }
+  /* O degrau: corpo quieto e piso aceso, para a ordem da lista aparecer como uma escada. */
+  .bb-poco i { position: absolute; inset: 0 1px; background: var(--surface-sunken); border-top: 4px solid var(--primary); transform: translateY(calc(100% - var(--h))); transition: transform .6s var(--porta) calc(var(--onda, 0) * 30ms), background-color .16s, border-color .3s; }
+  .bb-coluna b { margin-top: .4rem; font-size: clamp(.72rem, 2.6vw, 1.15rem); font-weight: 650; letter-spacing: -.03em; transition: color .3s; }
+  .bb-coluna small { font-size: clamp(.66rem, 1.9vw, .78rem); color: var(--ink-muted); }
+  .bb-coluna.meio .bb-poco i, .bb-coluna.achou .bb-poco i { background: var(--primary); }
+  .bb-coluna.meio b { color: var(--primary); }
+  .bb-coluna.fora .bb-poco i { background: none; border-color: var(--border); transform: translateY(calc(100% - 4px)); }
+  .bb-coluna.fora b { color: var(--ink-muted); font-weight: 450; text-decoration: line-through; }
+  .bb-coluna.perdido .bb-poco i { background: none; border: 2px solid var(--peach); transform: translateY(calc(100% - var(--h))); }
+  .bb-coluna.perdido b { background: var(--peach); color: var(--on-peach); padding: 0 .3em; font-weight: 650; text-decoration: none; }
+  .bb-coluna.achou b { background: var(--primary); color: var(--on-primary); padding: 0 .3em; }
+  .bb-visto { position: absolute; left: 50%; top: .5rem; width: 70%; max-width: 1.8rem; aspect-ratio: 1; fill: none; stroke: var(--on-primary); stroke-width: 3; opacity: 0; transform: translateX(-50%) scale(.6); transition: opacity .16s .3s, transform .5s var(--porta) .3s; }
+  .bb-coluna.achou .bb-visto { opacity: 1; transform: translateX(-50%); }
+
+  .bb-alvo { position: absolute; inset: 0 0 auto; height: var(--alto); pointer-events: none; }
+  .bb-alvo::before { content: ""; position: absolute; inset: auto 0 var(--h); border-top: 2px dashed var(--ink); }
+  .bb-alvo span { position: absolute; left: 0; bottom: calc(var(--h) + 2px); padding: .1rem .5rem; background: var(--ink); color: var(--bg); font-size: .85rem; font-weight: 600; }
+
+  /* Uma linha para cada marca, para nunca se cobrirem quando caem na mesma posição. */
+  .bb-marcas { position: relative; height: 3.7rem; margin-top: .3rem; }
+  .bb-marcas span { position: absolute; left: 0; width: var(--passo); display: flex; justify-content: center; font-size: .82rem; line-height: 1.2rem; font-weight: 600; color: var(--ink); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .6s var(--porta); }
+  .bb-marcas [data-marca="left"] { top: 0; }
+  .bb-marcas [data-marca="mid"] { top: 1.2rem; color: var(--primary); }
+  .bb-marcas [data-marca="right"] { top: 2.4rem; }
+
+  /* Cada volta do laço deixa uma faixa. Durante a pergunta, a próxima está atrás do vidro. */
+  .bb-funil { display: grid; gap: 3px; }
+  .bb-faixa { position: relative; height: 1.3rem; overflow: hidden; }
+  .bb-faixa span { position: absolute; inset-block: 0; left: calc(var(--de, 0) * var(--passo) + 1px); width: calc(var(--quantos, 1) * var(--passo) - 2px); display: grid; place-items: center; font-size: .82rem; font-weight: 600; line-height: 1; color: var(--ink-muted); background: var(--surface-sunken); opacity: 0; transition: opacity .16s; }
+  .bb-faixa.vista span { opacity: 1; }
+  .bb-faixa.atual span { color: var(--ink); background: var(--primary-soft); box-shadow: inset 4px 0 0 var(--primary), inset -4px 0 0 var(--primary); }
+  .bb-faixa i { position: absolute; inset: 0; opacity: 0; clip-path: inset(0 50%); transition: clip-path .6s var(--porta), opacity .16s .3s; }
+  .bb-faixa.fechada i { opacity: 1; clip-path: inset(0); transition: clip-path .5s var(--porta); }
+}

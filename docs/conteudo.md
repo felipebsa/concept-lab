@@ -47,6 +47,7 @@ passos:                # cada passo aprofunda o anterior; pergunta simples tem u
     pergunta: { pt: "...", en: "..." }
     trecho: { linguagem: python, codigo: "...", legenda: { pt: "...", en: "..." } }   # opcional, antes de responder
     prova: { comando: { pt: "...", en: "..." }, saida: "...", legenda: { pt: "...", en: "..." } }   # opcional, depois; saída real
+    simulacao: duas-transacoes   # opcional, aparece com a resposta
     boa_resposta:      # 2 ou mais pontos que a pessoa confere na resposta dela
       - { pt: "...", en: "..." }
       - { pt: "...", en: "..." }
@@ -72,6 +73,18 @@ Num `.mdx` de conceito:
 ```
 
 `preparo` roda antes, num banco vazio, a cada execução. `linguagem` é `sql` (PostgreSQL de verdade, PGlite) ou `python` (Pyodide, só a biblioteca padrão, sem `input()`). Rode o exemplo antes de publicar.
+
+## Trade-offs
+
+Uma escolha real por pasta, em `src/content/aprendizado/trade-offs/<id>/`: `dados.yaml`, `pt.mdx` e `en.mdx`. Copie `astro-ou-react`.
+
+- `resposta` é a regra de bolso, até 280 caracteres. Ela diz quando, nunca "X é melhor".
+- Cada opção tem `ganha`, `paga` e `escolha` (completa a frase "Escolha quando..."). Opção sem preço está mal descrita.
+- Três situações ou mais. Em cada uma, um veredito para toda opção: `melhor`, `serve` ou `evite`. Pode haver mais de uma `melhor`. `muda` traz a mudança que vira a decisão.
+- A opção mais simples precisa ganhar em pelo menos uma situação.
+- `fala` é a defesa em voz alta, de um minuto. `pedido` dá as restrições à IA e cobra o preço de cada opção; o que a pessoa troca fica entre colchetes.
+- O texto traz medida ou execução própria quando fala de peso, velocidade, erro ou concorrência. Opinião é marcada como leitura nossa.
+- `<DuasTransacoes lang="pt" />` mostra duas requisições no mesmo instante, com quatro proteções.
 
 ## Revisão
 
