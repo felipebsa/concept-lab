@@ -1,0 +1,55 @@
+Pedir contratos como se fossem uma lista, sem saber onde estão.
+
+## O problema
+
+A mesma consulta de contratos ativos aparece em quatro rotas. Uma delas esquece o filtro de excluídos.
+
+## Como funciona
+
+Um lugar responde pelas buscas:
+
+```python roda
+class Contratos:
+    def __init__(self):
+        self._itens = []
+
+    def guardar(self, contrato):
+        self._itens.append(contrato)
+
+    def ativos(self):
+        return [c for c in self._itens
+                if c["ativo"]]
+
+repo = Contratos()
+repo.guardar({"id": 1, "ativo": True})
+repo.guardar({"id": 2, "ativo": False})
+print([c["id"] for c in repo.ativos()])
+```
+
+<Palpite pergunta="O contrato inativo aparece?">
+
+```text saida
+[1]
+```
+
+Não. O filtro mora no repository, e quem chama não precisa lembrar dele.
+
+</Palpite>
+
+Este é o de memória. O real teria a mesma interface e consultaria o banco.
+
+## Uma analogia
+
+O balcão de uma biblioteca: você pede o livro e não procura na estante. A comparação falha porque o banco faz junções e totais que um balcão simples não expressa.
+
+## Quando não usar
+
+Se a sessão do ORM já é suficiente, não embrulhe. O Nidaris não usa repository, e o isolamento por conta é feito por uma função de filtro. Veja o [trade-off](/aprendizado/trade-offs/repository-ou-orm-direto).
+
+## Como cobram isso
+
+**Pergunta comum:** "Repository ou ORM direto?"
+
+Depende de repetição e de teste. Diga o que ganharia no seu caso, e o que custaria.
+
+<ExpliqueVoce conceito="padrao-repository" lang="pt" pergunta="Que consulta sua se repete e deveria ter um dono?" />

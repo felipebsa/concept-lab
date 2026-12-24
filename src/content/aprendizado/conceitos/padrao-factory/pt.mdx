@@ -1,0 +1,51 @@
+Um lugar que sabe montar, para os outros só pedirem.
+
+## O problema
+
+Em produção o envio é real; no desenvolvimento, só se imprime. Essa escolha se repete em cada lugar que envia.
+
+## Como funciona
+
+Uma função decide uma vez:
+
+```python roda
+def por_log(para):
+    return "log: " + para
+
+def por_rede(para):
+    return "rede: " + para
+
+def criar_envio(ambiente):
+    if ambiente == "producao":
+        return por_rede
+    return por_log
+
+enviar = criar_envio("teste")
+print(enviar("a@x.com"))
+```
+
+<Palpite pergunta="Com ambiente teste, o que envia?">
+
+```text saida
+log: a@x.com
+```
+
+O de log. Quem chama `enviar` não sabe que houve escolha.
+
+</Palpite>
+
+## Uma analogia
+
+Um balcão de montagem: você pede uma bicicleta e não escolhe cada parafuso. A comparação falha porque a factory pode devolver algo bem diferente a cada pedido.
+
+## Quando não usar
+
+Se o objeto é sempre o mesmo, crie direto. O erro mais comum é `FabricaDeFabricas`.
+
+## Como cobram isso
+
+**Pergunta comum:** "Onde você decide qual implementação usar?"
+
+Na montagem do programa, num lugar só, e os demais recebem pronto. Isso conversa com injeção de dependência.
+
+<ExpliqueVoce conceito="padrao-factory" lang="pt" pergunta="Onde o seu código repete a escolha de qual coisa criar?" />

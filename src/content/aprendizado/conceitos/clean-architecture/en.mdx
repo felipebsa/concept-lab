@@ -1,0 +1,53 @@
+Lots of circle drawings, one rule.
+
+## The problem
+
+The fine calculation imports the ORM model and the request object. Testing it needs a database and a server.
+
+## How it works
+
+The centre uses its own types, and the outside converts:
+
+```python roda
+from dataclasses import dataclass
+
+@dataclass
+class Debt:               # centre
+    value: int
+    days: int
+
+def total(d: Debt):       # use case
+    extra = d.value * 2 // 100
+    return d.value + extra * (d.days > 0)
+
+def route(body: dict):    # edge
+    return total(Debt(**body))
+
+print(route({"value": 500, "days": 3}))
+```
+
+<Palpite pergunta="Which part knows the data came as a dictionary?">
+
+```text saida
+510
+```
+
+Only `route`. The centre does not change if data comes from a file.
+
+</Palpite>
+
+## An analogy
+
+An onion: the core never touches the skin. The comparison breaks because an onion calls nothing outside, and code does, through ports.
+
+## When not to use it
+
+In a small project, conversions between layers become most of the code. The most common mistake is copying the folders and keeping crossed imports.
+
+## How it gets asked
+
+**Common question:** "Are clean and hexagonal the same?"
+
+They share the idea of protecting the centre. Martin's post lists hexagonal among its inspirations and adds named rings.
+
+<ExpliqueVoce conceito="clean-architecture" lang="en" pergunta="Which import in your rule code points outwards?" />

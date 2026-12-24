@@ -1,0 +1,53 @@
+Aberto para estender, fechado para modificar. Parece contradição até ver o que fica aberto e o que fica fechado.
+
+## O problema
+
+O cálculo do valor tem um `if` por tipo de cobrança. A cada tipo novo alguém abre a função que já funciona e mexe nela.
+
+## Como funciona
+
+O que varia vira uma regra separada, e o cálculo só a chama:
+
+```python roda
+def sem_multa(v):
+    return v
+
+def com_multa(v):
+    return v + v * 2 // 100
+
+REGRAS = {"em dia": sem_multa,
+          "atrasado": com_multa}
+
+def cobrar(valor, situacao):
+    return REGRAS[situacao](valor)
+
+print(cobrar(1000, "em dia"))
+print(cobrar(1000, "atrasado"))
+```
+
+<Palpite pergunta="O que cada chamada mostra?">
+
+```text saida
+1000
+1020
+```
+
+Uma regra nova é uma função e uma linha na tabela. `cobrar` não muda.
+
+</Palpite>
+
+## Uma analogia
+
+Uma tomada: ligar um aparelho novo não pede abrir a parede. A comparação falha porque alguém precisou prever o formato da tomada, e prever errado custa caro.
+
+## Quando não usar
+
+Com dois casos estáveis, um `if` é mais claro. O erro mais comum é criar ganchos para mudanças imaginárias.
+
+## Como cobram isso
+
+**Pergunta comum:** "Dê um exemplo de aberto-fechado."
+
+Uma boa resposta mostra o `if` que crescia e a peça que o substituiu, e diz quando não faria isso. Veja o [trade-off if ou strategy](/aprendizado/trade-offs/if-ou-strategy).
+
+<ExpliqueVoce conceito="aberto-fechado" lang="pt" pergunta="Ache um if do seu código que cresce a cada pedido. Que peça trocável ficaria no lugar?" />

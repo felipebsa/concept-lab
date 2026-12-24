@@ -1,0 +1,54 @@
+O desenho tem seis lados por acaso. A ideia são portas e adaptadores.
+
+## O problema
+
+A regra de aviso de vencimento chama o provedor de e-mail direto. Para testá-la, o teste mandaria e-mail de verdade.
+
+## Como funciona
+
+O núcleo recebe de fora a função que envia:
+
+```python roda
+def avisar_vencidos(vencidos, enviar):
+    for email in vencidos:
+        enviar(email, "aluguel vencido")
+    return len(vencidos)
+
+caixa = []
+
+def em_memoria(para, texto):
+    caixa.append(para)
+
+print(avisar_vencidos(["a@x.com"],
+                      em_memoria))
+print(caixa)
+```
+
+<Palpite pergunta="Algum e-mail saiu do computador?">
+
+```text saida
+1
+['a@x.com']
+```
+
+Não. `enviar` é a porta, `em_memoria` é um adaptador, e o real seria outro.
+
+</Palpite>
+
+No Nidaris, `core/mail.py` concentra a chamada ao provedor numa função, `send_reset_link`. É um começo de adaptador, sem a porta formalizada.
+
+## Uma analogia
+
+Um notebook com portas USB: o aparelho muda, a porta não. A comparação falha porque o padrão USB é público, e a sua porta é você quem desenha.
+
+## Quando não usar
+
+Se há um só provedor e testes simples bastam, a indireção pesa. O erro mais comum é uma porta para cada classe.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença para camadas?"
+
+Em camadas o banco fica embaixo. Aqui banco e tela são iguais: ambos ficam fora do núcleo e apontam para ele.
+
+<ExpliqueVoce conceito="arquitetura-hexagonal" lang="pt" pergunta="Que coisa de fora o seu código chama direto e atrapalha o teste?" />

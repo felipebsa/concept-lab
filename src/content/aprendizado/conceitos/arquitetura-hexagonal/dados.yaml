@@ -1,0 +1,31 @@
+id: arquitetura-hexagonal
+trilha: arquitetura
+nivel: 2
+apelidos: {"pt": ["portas e adaptadores", "ports and adapters"], "en": ["ports and adapters", "hexagonal"]}
+pergunta: {"pt": "O que é arquitetura hexagonal?", "en": "What is hexagonal architecture?"}
+resposta: {"pt": "O núcleo define portas, as formas como quer ser chamado e o que precisa de fora. Adaptadores ligam essas portas a HTTP, banco ou e-mail. Assim o núcleo roda em teste, script ou servidor sem mudar.", "en": "The core defines ports: how it wants to be called and what it needs from outside. Adapters connect those ports to HTTP, database or email. The core then runs in a test, script or server unchanged."}
+cobrado: ["entrevista"]
+cobrado_porque: {"pt": "Aparece em vagas que falam em testabilidade e DDD.", "en": "It appears in roles that mention testability and DDD."}
+portas: []
+prerequisitos: ["arquitetura-em-camadas", "inversao-de-dependencia"]
+relacionados: ["padrao-adapter"]
+codigo: [{"repo": "LocTis", "caminho": "backend/app/core/mail.py", "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1", "linhas": "13-28"}]
+fontes:
+  - {"titulo": "Alistair Cockburn: Hexagonal Architecture", "url": "https://alistair.cockburn.us/hexagonal-architecture/", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "O que é uma porta?", "en": "What is a port?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "O contrato que o núcleo define", "en": "The contract the core defines"}, "explica": {"pt": "Diz o que ele precisa, sem dizer quem atende.", "en": "It says what it needs, not who serves it."}}
+      - {"texto": {"pt": "A porta de rede do servidor", "en": "The server's network port"}, "explica": {"pt": "É outro sentido da palavra.", "en": "A different meaning of the word."}}
+      - {"texto": {"pt": "Uma tabela", "en": "A table"}, "explica": {"pt": "Tabela é detalhe de um adaptador.", "en": "A table is an adapter detail."}}
+  - pergunta: {"pt": "Por que o teste fica mais fácil?", "en": "Why does testing get easier?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Um adaptador falso entra no lugar do real", "en": "A fake adapter replaces the real one"}, "explica": {"pt": "O núcleo não percebe.", "en": "The core cannot tell."}}
+      - {"texto": {"pt": "O teste usa o banco de produção", "en": "The test uses the production database"}, "explica": {"pt": "Isso é o oposto.", "en": "That is the opposite."}}
+      - {"texto": {"pt": "Não precisa de teste", "en": "No test is needed"}, "explica": {"pt": "O núcleo é justamente o que se testa.", "en": "The core is exactly what you test."}}
+  - pergunta: {"pt": "Quem importa quem?", "en": "Who imports whom?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "O adaptador conhece o núcleo", "en": "The adapter knows the core"}, "explica": {"pt": "A dependência aponta para dentro.", "en": "Dependency points inwards."}}
+      - {"texto": {"pt": "O núcleo importa o adaptador", "en": "The core imports the adapter"}, "explica": {"pt": "Aí trocar o provedor muda o núcleo.", "en": "Then swapping provider edits the core."}}
+      - {"texto": {"pt": "Os dois se importam", "en": "Both import each other"}, "explica": {"pt": "Vira ciclo.", "en": "That is a cycle."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

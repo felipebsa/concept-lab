@@ -1,0 +1,50 @@
+O tradutor entre o que você tem e o que o outro espera.
+
+## O problema
+
+O provedor de e-mail quer `to`, `subject` e `text`. Se cada parte do sistema montar isso, trocar de provedor mexe em todas.
+
+## Como funciona
+
+Uma função traduz do seu formato para o dele:
+
+```python roda
+def api_do_provedor(corpo):
+    return "enviado para " + corpo["to"][0]
+
+def enviar(para, assunto):
+    return api_do_provedor({
+        "to": [para],
+        "subject": assunto,
+    })
+
+print(enviar("a@x.com", "Aluguel"))
+```
+
+<Palpite pergunta="Quem sabe que o provedor quer uma lista em to?">
+
+```text saida
+enviado para a@x.com
+```
+
+Só `enviar`. Para o resto do código, é um endereço e um assunto.
+
+</Palpite>
+
+É o que `send_reset_link` faz no Nidaris: monta o formato do provedor num lugar só.
+
+## Uma analogia
+
+O adaptador de tomada em viagem. A comparação falha porque o de viagem só muda o formato, e o de código às vezes também converte erros e unidades.
+
+## Quando não usar
+
+Se a biblioteca já fala a sua língua, o embrulho é ruído. O erro mais comum é um adapter que expõe os tipos do provedor.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você isolaria um serviço externo?"
+
+Adapter na borda, com tipos seus, e erros do provedor convertidos.
+
+<ExpliqueVoce conceito="padrao-adapter" lang="pt" pergunta="Que biblioteca de fora aparece em muitos arquivos seus?" />

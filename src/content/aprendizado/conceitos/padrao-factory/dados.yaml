@@ -1,0 +1,31 @@
+id: padrao-factory
+trilha: arquitetura
+nivel: 2
+apelidos: {"pt": ["factory", "fábrica"], "en": ["factory"]}
+pergunta: {"pt": "Para que serve uma factory?", "en": "What is a factory for?"}
+resposta: {"pt": "Juntar num lugar a decisão de qual objeto criar e como. Quem usa pede pelo que quer e não conhece as classes. A forma simples é uma função; o Factory Method usa subclasses.", "en": "Gathering in one place the decision of which object to build and how. The caller asks for what it wants and does not know the classes. The simple form is a function; Factory Method uses subclasses."}
+cobrado: ["entrevista"]
+cobrado_porque: {"pt": "Pedem para reconhecer o padrão num caso e dizer quando não usar.", "en": "They ask you to spot the pattern in a case and say when not to use it."}
+portas: []
+prerequisitos: ["padrao-strategy"]
+relacionados: ["injecao-de-dependencia"]
+codigo: []
+fontes:
+  - {"titulo": "Refactoring Guru: Factory Method", "url": "https://refactoring.guru/design-patterns/factory-method", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "O que a factory concentra?", "en": "What does a factory concentrate?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "A criação e a escolha do objeto", "en": "Building and choosing the object"}, "explica": {"pt": "Mudar a construção toca um lugar.", "en": "Changing construction touches one place."}}
+      - {"texto": {"pt": "Todas as regras de negócio", "en": "All business rules"}, "explica": {"pt": "Ela só monta.", "en": "It only assembles."}}
+      - {"texto": {"pt": "O banco", "en": "The database"}, "explica": {"pt": "Não é seu papel.", "en": "Not its job."}}
+  - pergunta: {"pt": "Factory simples é o mesmo que Factory Method?", "en": "Is a simple factory the same as Factory Method?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, o Factory Method deixa a subclasse decidir", "en": "No, Factory Method lets the subclass decide"}, "explica": {"pt": "A simples é só uma função.", "en": "The simple one is just a function."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "Os nomes parecem, o desenho não.", "en": "Names are alike, design is not."}}
+      - {"texto": {"pt": "Só em Python", "en": "Only in Python"}, "explica": {"pt": "A distinção é geral.", "en": "The distinction is general."}}
+  - pergunta: {"pt": "Construir um objeto é uma linha. Precisa de factory?", "en": "Building the object is one line. Need a factory?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não", "en": "No"}, "explica": {"pt": "Chamar o construtor é mais claro.", "en": "Calling the constructor is clearer."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "Só adiciona um salto.", "en": "It only adds a jump."}}
+      - {"texto": {"pt": "Só se for em outra pasta", "en": "Only if in another folder"}, "explica": {"pt": "Pasta não é motivo.", "en": "A folder is no reason."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

@@ -1,0 +1,53 @@
+Muito desenho de círculo, uma regra só.
+
+## O problema
+
+O cálculo de multa importa o modelo do ORM e o objeto de requisição. Testá-lo pede banco e servidor.
+
+## Como funciona
+
+O centro usa tipos seus, e quem está fora converte:
+
+```python roda
+from dataclasses import dataclass
+
+@dataclass
+class Divida:             # centro
+    valor: int
+    dias: int
+
+def total(d: Divida):     # caso de uso
+    extra = d.valor * 2 // 100
+    return d.valor + extra * (d.dias > 0)
+
+def rota(corpo: dict):    # borda
+    return total(Divida(**corpo))
+
+print(rota({"valor": 500, "dias": 3}))
+```
+
+<Palpite pergunta="Qual parte sabe que os dados vieram num dicionário?">
+
+```text saida
+510
+```
+
+Só `rota`. O centro não muda se o dado vier de um arquivo.
+
+</Palpite>
+
+## Uma analogia
+
+Uma cebola: o miolo não toca a casca. A comparação falha porque a cebola não precisa chamar nada de fora, e o código sim, por meio de portas.
+
+## Quando não usar
+
+Em projeto pequeno, as conversões entre camadas viram a maior parte do código. O erro mais comum é copiar as pastas e manter os imports cruzados.
+
+## Como cobram isso
+
+**Pergunta comum:** "Clean e hexagonal são a mesma coisa?"
+
+Compartilham a ideia de proteger o centro. O texto de Martin cita a hexagonal entre as inspirações e acrescenta anéis com nomes.
+
+<ExpliqueVoce conceito="clean-architecture" lang="pt" pergunta="Que import do seu código de regra aponta para fora?" />

@@ -1,0 +1,51 @@
+Várias formas de fazer a mesma coisa, e uma escolhida na hora.
+
+## O problema
+
+O reajuste do aluguel pode ser por índice, fixo ou nenhum, e cada contrato usa um. Um `if` dentro do laço cresce a cada contrato novo.
+
+## Como funciona
+
+Cada regra é uma função com a mesma assinatura:
+
+```python roda
+def fixo(v):
+    return v + 100
+
+def percentual(v):
+    return v * 105 // 100
+
+def reajustar(valor, regra):
+    return regra(valor)
+
+for regra in (fixo, percentual):
+    print(regra.__name__,
+          reajustar(2000, regra))
+```
+
+<Palpite pergunta="Qual regra dá mais para 2000?">
+
+```text saida
+fixo 2100
+percentual 2100
+```
+
+Empatam em 2000. Com 3000, o percentual passa na frente. `reajustar` não sabe qual é qual.
+
+</Palpite>
+
+## Uma analogia
+
+Ir ao trabalho de ônibus, bicicleta ou a pé: o destino é o mesmo. A comparação falha porque no código todas precisam aceitar e devolver o mesmo formato.
+
+## Quando não usar
+
+Com uma regra só, chame a função. O erro mais comum é criar uma classe abstrata para duas linhas.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como evitar um if que cresce?"
+
+Cite strategy, mostre a função passada e diga quando o `if` seria melhor. Há o [trade-off](/aprendizado/trade-offs/if-ou-strategy).
+
+<ExpliqueVoce conceito="padrao-strategy" lang="pt" pergunta="Que escolha do seu código poderia ser uma função passada?" />

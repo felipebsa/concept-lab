@@ -1,0 +1,31 @@
+id: padrao-strategy
+trilha: arquitetura
+nivel: 1
+apelidos: {"pt": ["strategy", "estratégia"], "en": ["strategy"]}
+pergunta: {"pt": "Para que serve o strategy?", "en": "What is strategy for?"}
+resposta: {"pt": "Trocar a regra sem mexer em quem a usa: várias formas de fazer a mesma coisa, escolhidas na hora. Em Python, muitas vezes é só passar uma função.", "en": "Swapping a rule without touching its user: several ways to do one thing, chosen at run time. In Python it is often just passing a function."}
+cobrado: ["entrevista"]
+cobrado_porque: {"pt": "Pedem para reconhecer o padrão num caso e dizer quando não usar.", "en": "They ask you to spot the pattern in a case and say when not to use it."}
+portas: []
+prerequisitos: ["aberto-fechado"]
+relacionados: ["padrao-factory"]
+codigo: []
+fontes:
+  - {"titulo": "Refactoring Guru: Strategy", "url": "https://refactoring.guru/design-patterns/strategy", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Quando o strategy compensa?", "en": "When does strategy pay off?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Há várias regras e a lista muda", "en": "There are several rules and the list changes"}, "explica": {"pt": "Cada uma fica isolada e testável.", "en": "Each is isolated and testable."}}
+      - {"texto": {"pt": "Há um if com dois casos fixos", "en": "There is an if with two fixed cases"}, "explica": {"pt": "O if é mais claro.", "en": "The if is clearer."}}
+      - {"texto": {"pt": "Sempre que houver função", "en": "Whenever there is a function"}, "explica": {"pt": "Seria cerimônia.", "en": "That would be ceremony."}}
+  - pergunta: {"pt": "Em Python, é preciso criar classes?", "en": "In Python, must you create classes?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, função serve", "en": "No, a function works"}, "explica": {"pt": "Funções são valores.", "en": "Functions are values."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "É o formato de outras linguagens.", "en": "That is other languages' shape."}}
+      - {"texto": {"pt": "Só com herança", "en": "Only with inheritance"}, "explica": {"pt": "Herança não é necessária.", "en": "Inheritance is not needed."}}
+  - pergunta: {"pt": "Quem escolhe a estratégia?", "en": "Who picks the strategy?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Quem chama, ou um ponto que monta o programa", "en": "The caller, or the point that wires the program"}, "explica": {"pt": "Quem usa não precisa saber qual é.", "en": "The user need not know which."}}
+      - {"texto": {"pt": "A própria estratégia", "en": "The strategy itself"}, "explica": {"pt": "Ela só executa.", "en": "It only executes."}}
+      - {"texto": {"pt": "O banco", "en": "The database"}, "explica": {"pt": "Pode guardar o nome, não decidir.", "en": "It may store the name, not decide."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

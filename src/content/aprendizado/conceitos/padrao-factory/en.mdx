@@ -1,0 +1,51 @@
+One place that knows how to build, so others only ask.
+
+## The problem
+
+In production sending is real; in development you only print. That choice repeats everywhere that sends.
+
+## How it works
+
+A function decides once:
+
+```python roda
+def by_log(to):
+    return "log: " + to
+
+def by_network(to):
+    return "network: " + to
+
+def make_sender(env):
+    if env == "production":
+        return by_network
+    return by_log
+
+send = make_sender("test")
+print(send("a@x.com"))
+```
+
+<Palpite pergunta="With env test, which one sends?">
+
+```text saida
+log: a@x.com
+```
+
+The log one. Whoever calls `send` does not know a choice happened.
+
+</Palpite>
+
+## An analogy
+
+An assembly counter: you ask for a bike and do not pick each screw. The comparison breaks because a factory may return something quite different each time.
+
+## When not to use it
+
+If the object is always the same, create it directly. The most common mistake is the `FactoryFactory`.
+
+## How it gets asked
+
+**Common question:** "Where do you decide which implementation to use?"
+
+Where the program is wired, in one place, and others receive it ready. This connects to dependency injection.
+
+<ExpliqueVoce conceito="padrao-factory" lang="en" pergunta="Where does your code repeat the choice of what to create?" />

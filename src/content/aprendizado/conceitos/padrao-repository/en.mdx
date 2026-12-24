@@ -1,0 +1,55 @@
+Ask for contracts as if they were a list, without knowing where they are.
+
+## The problem
+
+The same active-contracts query appears in four routes. One of them forgets the deleted filter.
+
+## How it works
+
+One place answers the lookups:
+
+```python roda
+class Contracts:
+    def __init__(self):
+        self._items = []
+
+    def save(self, contract):
+        self._items.append(contract)
+
+    def active(self):
+        return [c for c in self._items
+                if c["active"]]
+
+repo = Contracts()
+repo.save({"id": 1, "active": True})
+repo.save({"id": 2, "active": False})
+print([c["id"] for c in repo.active()])
+```
+
+<Palpite pergunta="Does the inactive contract show?">
+
+```text saida
+[1]
+```
+
+No. The filter lives in the repository, and callers need not remember it.
+
+</Palpite>
+
+This is the in-memory one. The real one would have the same interface and query the database.
+
+## An analogy
+
+A library desk: you ask for the book instead of searching shelves. The comparison breaks because databases do joins and totals a simple desk cannot express.
+
+## When not to use it
+
+If the ORM session is enough, do not wrap it. Nidaris has no repository, and account isolation is done by a filter function. See the [trade-off](/en/aprendizado/trade-offs/repository-ou-orm-direto).
+
+## How it gets asked
+
+**Common question:** "Repository or ORM directly?"
+
+It depends on repetition and testing. Say what you would gain in your case and what it would cost.
+
+<ExpliqueVoce conceito="padrao-repository" lang="en" pergunta="Which query of yours repeats and should have an owner?" />

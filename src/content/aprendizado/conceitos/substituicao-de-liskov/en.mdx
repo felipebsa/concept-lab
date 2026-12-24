@@ -1,0 +1,55 @@
+Inheriting is promising. Liskov asks whether the child keeps everything the parent promised.
+
+## The problem
+
+There is a `Contract` class with `charge`. Someone creates `EndedContract` inheriting from it and makes `charge` raise. Every loop that charges contracts now breaks.
+
+## How it works
+
+See the mixed list:
+
+```python roda
+class Contract:
+    def charge(self):
+        return 1000
+
+class Ended(Contract):
+    def charge(self):
+        raise ValueError("ended")
+
+def total(contracts):
+    return sum(c.charge() for c in contracts)
+
+try:
+    total([Contract(), Ended()])
+except ValueError as error:
+    print("broke:", error)
+```
+
+<Palpite pergunta="Does the total come out?">
+
+```text saida
+broke: ended
+```
+
+`total` was written trusting `Contract`. The subclass broke the promise.
+
+</Palpite>
+
+The fix is not a `try` in the loop. It is that an ended contract is not a chargeable `Contract`: keep it out of the list or make it another type.
+
+## An analogy
+
+A stand-in driver who cannot reverse: fine until someone needs it. The comparison breaks because the language does not spot the flaw by itself.
+
+## When not to use it
+
+With no inheritance there is nothing to violate. The most common mistake is inheriting to reuse code rather than because one is the other. See [inheritance or composition](/en/aprendizado/trade-offs/heranca-ou-composicao).
+
+## How it gets asked
+
+**Common question:** "Can Square inherit from Rectangle?"
+
+If a rectangle promises you can change width without touching height, a square cannot keep it. The answer depends on the promises, not the geometry.
+
+<ExpliqueVoce conceito="substituicao-de-liskov" lang="en" pergunta="Invent two classes where inheriting looks natural and breaks a promise." />
