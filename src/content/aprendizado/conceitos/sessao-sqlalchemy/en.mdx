@@ -102,7 +102,7 @@ db.refresh(db_property)
 return db_property
 ```
 
-Think of an email draft: `add` is writing, `flush` is saving to the server, `commit` is sending. The analogy fails because a sent email cannot be undone and an uncommitted transaction can.
+Think of an email draft: `add` is writing, `flush` is saving to the server, `commit` is sending. The analogy fails because a saved draft is still there if you close the program, and what was only flushed is gone if the connection drops before `commit`.
 
 ## Cautions
 

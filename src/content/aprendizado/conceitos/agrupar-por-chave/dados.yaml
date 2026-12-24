@@ -1,0 +1,55 @@
+id: agrupar-por-chave
+trilha: logica
+nivel: 2
+pergunta: {pt: 'Como escolher a chave para juntar o que é parecido?', en: 'How do you pick the key that groups similar things?'}
+resposta: {pt: 'Calcule, para cada item, uma forma padrão que seja igual em todos os que devem ficar juntos, e use essa forma como chave. Anagramas: as letras ordenadas. Datas do mesmo mês: ano e mês. O resto é um dict de listas.', en: 'For each item, compute a standard form that is equal for everything that belongs together, and use it as the key. Anagrams: the sorted letters. Dates in the same month: year and month. The rest is a dict of lists.'}
+cobrado:
+- entrevista
+- dia-a-dia
+cobrado_porque: {pt: 'Agrupar anagramas é exercício clássico, e agrupar registros por uma chave é tarefa comum em back-end.', en: 'Grouping anagrams is a classic exercise, and grouping records by a key is a common back-end task.'}
+portas: []
+prerequisitos:
+- contar-frequencias
+relacionados: []
+fontes:
+- titulo: 'Python: collections, Counter e defaultdict'
+  url: https://docs.python.org/3/library/collections.html
+  acessado: &id001 2026-12-24
+- titulo: 'Python: tipos embutidos, dict'
+  url: https://docs.python.org/3/library/stdtypes.html
+  acessado: *id001
+- titulo: 'LeetCode 49: Group Anagrams'
+  url: https://leetcode.com/problems/group-anagrams/
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'Qual chave junta ''Roma'' e ''amor''?', en: 'Which key puts ''Roma'' and ''amor'' together?'}
+  alternativas:
+  - correta: true
+    texto: {pt: As letras em minúsculo e ordenadas, en: 'The lowercased, sorted letters'}
+    explica: {pt: As duas viram 'amor'., en: Both become 'amor'.}
+  - texto: {pt: O tamanho da palavra, en: The word length}
+    explica: {pt: Juntaria palavras sem nada em comum., en: It would group unrelated words.}
+  - texto: {pt: A primeira letra, en: The first letter}
+    explica: {pt: Separaria as duas., en: It would split them.}
+- pergunta: {pt: 'Por que tuple(sorted(p)) serve de chave e sorted(p) não?', en: 'Why does tuple(sorted(p)) work as a key but sorted(p) does not?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'sorted devolve uma lista, que é mutável', en: 'sorted returns a list, which is mutable'}
+    explica: {pt: Chave de dict precisa ser imutável., en: Dict keys must be immutable.}
+  - texto: {pt: sorted não ordena textos, en: sorted does not sort text}
+    explica: {pt: Ordena. O problema é o tipo do resultado., en: It does. The problem is the result type.}
+  - texto: {pt: A tupla é sempre menor, en: The tuple is always smaller}
+    explica: {pt: Tamanho não é o motivo., en: Size is not the reason.}
+- pergunta: {pt: 'O que defaultdict(list) evita?', en: 'What does defaultdict(list) avoid?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Testar se a chave já existe antes do append, en: Checking whether the key exists before appending}
+    explica: {pt: Chave nova ganha uma lista vazia sozinha., en: A new key gets an empty list by itself.}
+  - texto: {pt: Chaves repetidas, en: Repeated keys}
+    explica: {pt: Nenhum dict tem chave repetida., en: No dict has repeated keys.}
+  - texto: {pt: Gastar memória, en: Using memory}
+    explica: {pt: Guarda o mesmo tanto., en: It stores just as much.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

@@ -18,7 +18,7 @@ def downgrade() -> None:
 
 `upgrade` avança, `downgrade` volta. `down_revision` liga uma à anterior, formando uma fila. O banco guarda a versão atual na tabela `alembic_version`, e `alembic upgrade head` aplica só o que falta.
 
-## Gerar não é revisar
+## O rascunho precisa de revisão
 
 `alembic revision --autogenerate` compara os modelos com o banco e escreve um rascunho. Ele ajuda, mas não entende intenção:
 

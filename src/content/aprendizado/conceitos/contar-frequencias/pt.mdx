@@ -1,0 +1,78 @@
+"Qual foi o produto mais vendido?" "Essa palavra é anagrama daquela?" São a mesma pergunta por baixo: quantas vezes cada coisa aparece.
+
+## O problema
+
+A primeira ideia chama `count` para cada item:
+
+```python
+for produto in set(vendas):
+    print(produto, vendas.count(produto))
+```
+
+Cada `count` lê a lista inteira. Com muitos produtos diferentes, isso é n².
+
+## Uma passada
+
+```python roda
+vendas = ["café", "pão", "café",
+          "leite", "café", "pão"]
+
+contagem = {}
+for produto in vendas:
+    n = contagem.get(produto, 0)
+    contagem[produto] = n + 1
+print(contagem)
+```
+
+```text saida
+{'café': 3, 'pão': 2, 'leite': 1}
+```
+
+`get(produto, 0)` evita o `KeyError` na primeira vez. A biblioteca já tem isso pronto:
+
+```python roda
+from collections import Counter
+
+c = Counter(vendas)
+print(c.most_common(2))
+print(c["suco"])
+print(Counter("roma") == Counter("amor"))
+```
+
+<Palpite pergunta="O que sai para um produto que nunca foi vendido, e para roma e amor?">
+
+```text saida
+[('café', 3), ('pão', 2)]
+0
+True
+```
+
+</Palpite>
+
+## Uma analogia
+
+Apuração de votos: cada voto abre um risquinho ao lado de um nome. Ninguém relê a urna para cada candidato. A comparação falha porque o `dict` acha o nome na hora, sem passar os olhos pelo quadro.
+
+## Depois de contar
+
+A contagem raramente é o fim. Três perguntas costumam vir em seguida.
+
+**Os k mais frequentes.** `most_common(k)` resolve. Em entrevista, explique o que há por trás: ordenar as contagens custa O(d log d), com `d` itens diferentes. Um heap de tamanho `k` custa O(d log k), melhor quando `k` é pequeno.
+
+**Sobrou algo?** Para saber se dá para montar uma palavra com as letras de um saquinho, conte os dois e subtraia: `Counter(palavra) - Counter(saquinho)`. A subtração de `Counter` descarta contagens zeradas ou negativas, então resultado vazio quer dizer que dá.
+
+**Empates.** Em `most_common`, itens com a mesma contagem saem na ordem em que foram vistos pela primeira vez. Se o enunciado pede desempate alfabético, ordene você, com uma chave `(-contagem, nome)`.
+
+Repare que o `Counter` gasta memória proporcional aos itens **diferentes**, não ao total. Um bilhão de votos para cinco candidatos cabe em cinco entradas.
+
+## Quando não usar
+
+Se os valores são inteiros pequenos, como notas de 0 a 10, uma lista de 11 posições é mais simples e gasta menos. Se os dados estão no banco, conte lá com `group by`, sem trazer tudo para o Python. O erro mais comum é usar `set` para comparar anagramas e perder as repetições.
+
+## Como cobram isso
+
+**Pergunta comum:** "Ache o primeiro caractere que não se repete numa string."
+
+Uma boa resposta conta numa passada e percorre a string de novo, na ordem, até o primeiro com contagem 1. Total O(n).
+
+<ExpliqueVoce conceito="contar-frequencias" lang="pt" pergunta="Por que para o primeiro caractere único são duas passadas, e isso ainda é O(n)?" />

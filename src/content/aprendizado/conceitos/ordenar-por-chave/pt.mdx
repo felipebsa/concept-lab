@@ -1,0 +1,76 @@
+Um ranking de turma: maior nota primeiro, e quem empatou em ordem alfabética. Escrever esse algoritmo à mão é desnecessário. Saber o que a ferramenta promete, não.
+
+## A chave
+
+`key` é uma função que transforma cada item no valor a comparar. Uma tupla desempata campo a campo.
+
+```python roda
+alunos = [("Caio", 8), ("Ana", 9), ("Bia", 8)]
+ordem = sorted(alunos,
+               key=lambda a: (-a[1], a[0]))
+print(ordem)
+print(alunos[0])
+```
+
+```text saida
+[('Ana', 9), ('Bia', 8), ('Caio', 8)]
+('Caio', 8)
+```
+
+O `-` inverte só a nota. `sorted` não mexeu na lista original.
+
+## Estabilidade
+
+Itens com a mesma chave saem na ordem em que entraram.
+
+```python roda
+por_nome = sorted(alunos)
+por_nota = sorted(por_nome, key=lambda a: a[1],
+                  reverse=True)
+print(por_nota)
+```
+
+<Palpite pergunta="Primeiro por nome, depois por nota decrescente. Bia ou Caio vem antes?">
+
+```text saida
+[('Ana', 9), ('Bia', 8), ('Caio', 8)]
+```
+
+Bia, porque já vinha antes. Mesmo com `reverse=True`, o Python preserva a ordem dos empates.
+
+</Palpite>
+
+Assim se ordena em etapas: primeiro o critério secundário, depois o principal.
+
+## Por dentro
+
+O Python usa o Timsort, que aproveita trechos já ordenados. Para ver como outros algoritmos ordenam, passo a passo, use a [animação de ordenações](/aprendizado/algoritmos/ordenacoes). Em entrevista, merge sort e quick sort são os que mais pedem para explicar o desenho.
+
+## Uma analogia
+
+Arrumar cartas por naipe sem bagunçar a ordem dos números que você já tinha feito. Falha porque na mão você decide no olho, e o algoritmo só compara chaves.
+
+## Comparar com o que se escreve à mão
+
+Vale saber o desenho de dois algoritmos, porque as perguntas de entrevista nascem deles.
+
+| Algoritmo | Ideia | Pior caso | Memória extra | Estável |
+| --- | --- | --- | --- | --- |
+| merge sort | divide ao meio, ordena, intercala | O(n log n) | O(n) | sim |
+| quick sort | escolhe um pivô e separa | O(n²) | a pilha | não, na versão comum |
+
+O quick sort é O(n log n) na média. Cai em O(n²) quando o pivô é sempre o pior, como pegar o primeiro item de uma lista já ordenada. Por isso se sorteia o pivô.
+
+E por que O(n log n) e não menos? Quem só compara itens precisa distinguir entre n! ordens possíveis, e isso pede na casa de n log n comparações. Para furar esse limite é preciso usar algo além da comparação, como contar notas de 0 a 10 numa lista de 11 posições, em O(n).
+
+## Quando não usar
+
+Se você quer só o maior ou os três maiores, `max` ou `heapq.nlargest` evitam ordenar tudo. O erro mais comum é `lista = lista.sort()`, que troca a lista por `None`.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que é uma ordenação estável e quando isso importa?"
+
+Uma boa resposta dá um exemplo com dois campos, como este.
+
+<ExpliqueVoce conceito="ordenar-por-chave" lang="pt" pergunta="Como você ordenaria pedidos por cliente e, dentro dele, por data, em duas etapas?" />

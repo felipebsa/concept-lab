@@ -1,0 +1,74 @@
+Quantos trechos de um extrato somam exatamente 5? O extrato tem entradas e saídas, então há números negativos.
+
+## O problema
+
+A [janela deslizante](/aprendizado/conceito/janela-deslizante) encolhe quando a soma passa. Com negativos, o próximo item pode trazer a soma de volta, e você já jogou fora o começo.
+
+## A ideia
+
+Trecho = acumulado de agora menos acumulado de antes. Queremos que dê `k`. Então procuramos, no passado, o valor `atual - k`. Procurar no passado é trabalho para um [dict](/aprendizado/conceito/guardar-o-que-ja-viu).
+
+```python roda
+def conta(valores, k):
+    vistos = {0: 1}
+    atual, total = 0, 0
+    for v in valores:
+        atual += v
+        total += vistos.get(atual - k, 0)
+        vistos[atual] = vistos.get(atual, 0) + 1
+        print(v, "soma", atual, "achados", total)
+    return total
+
+print(conta([5, 2, -2, 3, 2], 5))
+```
+
+<Palpite pergunta="Quantos trechos somam 5 em [5, 2, -2, 3, 2]? Conte à mão antes.">
+
+```text saida
+5 soma 5 achados 1
+2 soma 7 achados 1
+-2 soma 5 achados 2
+3 soma 8 achados 2
+2 soma 10 achados 4
+4
+```
+
+São `[5]`, `[5, 2, -2]`, `[2, -2, 3, 2]` e `[3, 2]`.
+
+</Palpite>
+
+No último passo a soma é 10 e o 5 já apareceu duas vezes. Cada aparição é um começo diferente, por isso o dict **conta**.
+
+## A ordem das linhas
+
+Consulte antes de guardar o acumulado atual. Se guardar antes, com `k = 0` você conta um trecho vazio.
+
+## Uma analogia
+
+Marcos de quilometragem numa estrada de ida e volta. Para achar percursos de 5 km, a cada marco você pergunta quantas vezes passou pelo marco "atual menos 5". Falha porque numa estrada a distância não fica negativa, e a soma fica.
+
+## Variações com a mesma peça
+
+Mude o que vai na chave e o mesmo laço responde outras perguntas.
+
+**Existe algum trecho com soma k?** Basta um set, porque não precisa contar.
+
+**Qual o maior trecho com soma k?** Guarde no dict a **primeira** posição em que cada acumulado apareceu, e não atualize depois. Quanto mais antigo o começo, mais longo o trecho. Comece com `{0: -1}`.
+
+**Trechos com soma divisível por 7.** A chave é o acumulado `% 7`. Dois acumulados com o mesmo resto diferem em um múltiplo de 7. Em Python o resto de um número negativo por 7 já sai entre 0 e 6, mas em C e Java pode sair negativo e precisa de ajuste.
+
+**Mesma quantidade de 0 e 1.** Troque cada 0 por -1 e procure o maior trecho com soma zero.
+
+Nas quatro, a pergunta que guia é: o que precisa ser igual, ou diferir de k, entre dois prefixos?
+
+## Quando não usar
+
+Se todos os valores são positivos e você quer só um trecho, a janela gasta O(1) de memória. O erro mais comum é esquecer o `{0: 1}` e perder os trechos que começam no início.
+
+## Como cobram isso
+
+**Pergunta comum:** "Conte os subvetores com soma k."
+
+Uma boa resposta explica a identidade da subtração antes do código e justifica por que a janela não serve.
+
+<ExpliqueVoce conceito="prefixo-com-dict" lang="pt" pergunta="Explique a linha que soma vistos.get(atual - k, 0) sem ler o código em voz alta." />

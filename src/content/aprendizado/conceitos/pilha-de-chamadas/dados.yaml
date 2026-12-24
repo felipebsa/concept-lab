@@ -1,0 +1,50 @@
+id: pilha-de-chamadas
+trilha: logica
+nivel: 1
+apelidos: {pt: [recursão, call stack], en: [recursion]}
+pergunta: {pt: 'O que acontece quando uma função chama a si mesma?', en: 'What happens when a function calls itself?'}
+resposta: {pt: 'Cada chamada ganha o seu próprio espaço na pilha, com as suas variáveis, e espera a chamada de dentro terminar. O caso base para a descida. Depois os valores voltam de baixo para cima. Sem caso base, a pilha estoura.', en: 'Each call gets its own frame on the stack, with its own variables, and waits for the inner call to finish. The base case stops the descent. Then values come back from the bottom up. Without a base case the stack overflows.'}
+cobrado:
+- entrevista
+- prova
+cobrado_porque: {pt: 'Recursão é base de árvores, grafos e backtracking, e é comum pedirem para descrever a pilha.', en: 'Recursion underlies trees, graphs and backtracking, and you are often asked to describe the stack.'}
+portas: []
+prerequisitos:
+- pilha-e-fila
+relacionados: []
+fontes:
+- titulo: 'Python: sys.getrecursionlimit e setrecursionlimit'
+  url: https://docs.python.org/3/library/sys.html
+  acessado: 2026-12-24
+quiz:
+- pergunta: {pt: 'Na soma recursiva de [4, 2, 7], qual chamada termina primeiro?', en: 'In the recursive sum of [4, 2, 7], which call finishes first?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'A da lista vazia, a mais de dentro', en: 'The empty list one, the innermost'}
+    explica: {pt: As de fora ficam esperando por ela., en: The outer ones wait for it.}
+  - texto: {pt: A primeira chamada, en: The first call}
+    explica: {pt: Ela é a última a terminar., en: It is the last to finish.}
+  - texto: {pt: Todas juntas, en: All at once}
+    explica: {pt: 'Terminam uma de cada vez, de dentro para fora.', en: 'They finish one at a time, inside out.'}
+- pergunta: {pt: 'Sem caso base, o Python:', en: 'Without a base case, Python:'}
+  alternativas:
+  - correta: true
+    texto: {pt: levanta RecursionError ao passar do limite, en: raises RecursionError past the limit}
+    explica: {pt: O limite protege o interpretador de quebrar., en: The limit protects the interpreter from crashing.}
+  - texto: {pt: roda para sempre, en: runs forever}
+    explica: {pt: 'Cada chamada gasta pilha, que tem limite.', en: 'Each call uses stack, which is limited.'}
+  - texto: {pt: devolve None, en: returns None}
+    explica: {pt: Ele nunca chega a um return., en: It never reaches a return.}
+- pergunta: {pt: 'Onde fica o n de cada chamada?', en: 'Where does each call''s n live?'}
+  alternativas:
+  - correta: true
+    texto: {pt: No quadro daquela chamada na pilha, en: In that call's frame on the stack}
+    explica: {pt: 'Cada chamada tem o seu, e não se misturam.', en: Each call has its own and they do not mix.}
+  - texto: {pt: Numa variável única que vai mudando, en: In a single variable that keeps changing}
+    explica: {pt: 'Se fosse única, o valor de fora se perderia.', en: Then the outer value would be lost.}
+  - texto: {pt: No disco, en: On disk}
+    explica: {pt: Fica na memória., en: It stays in memory.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

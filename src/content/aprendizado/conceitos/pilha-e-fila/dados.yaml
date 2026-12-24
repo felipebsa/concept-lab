@@ -1,0 +1,57 @@
+id: pilha-e-fila
+trilha: logica
+nivel: 1
+apelidos: {pt: [stack, queue], en: [LIFO, FIFO]}
+pergunta: {pt: 'Quando a ordem de saída pede pilha ou fila?', en: 'When does the leaving order call for a stack or a queue?'}
+resposta: {pt: 'Pilha: sai primeiro o último que entrou. Serve para desfazer, voltar e casar aberturas com fechamentos. Fila: sai primeiro o mais antigo. Serve para atender em ordem e explorar por camadas. Em Python, list como pilha e deque como fila.', en: 'Stack: the last one in leaves first. Good for undo, going back and matching openings with closings. Queue: the oldest leaves first. Good for serving in order and exploring layer by layer. In Python, use list as a stack and deque as a queue.'}
+cobrado:
+- entrevista
+- dia-a-dia
+- prova
+cobrado_porque: {pt: 'Validar parênteses é exercício muito comum, e filas e pilhas estão por baixo de BFS, DFS e de chamadas de função.', en: 'Validating brackets is a very common exercise, and queues and stacks sit under BFS, DFS and function calls.'}
+portas: []
+prerequisitos:
+- lista-por-dentro
+relacionados: []
+fontes:
+- titulo: 'Python: tutorial, listas como pilhas e filas'
+  url: https://docs.python.org/3/tutorial/datastructures.html
+  acessado: &id001 2026-12-24
+- titulo: 'Python: collections.deque'
+  url: https://docs.python.org/3/library/collections.html
+  acessado: *id001
+- titulo: 'LeetCode 20: Valid Parentheses'
+  url: https://leetcode.com/problems/valid-parentheses/
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'O botão Desfazer de um editor usa:', en: 'An editor''s Undo button uses:'}
+  alternativas:
+  - correta: true
+    texto: {pt: uma pilha, en: a stack}
+    explica: {pt: Desfaz a ação mais recente primeiro., en: It undoes the most recent action first.}
+  - texto: {pt: uma fila, en: a queue}
+    explica: {pt: Desfaria a ação mais antiga., en: It would undo the oldest action.}
+  - texto: {pt: um set, en: a set}
+    explica: {pt: Não guarda ordem., en: It keeps no order.}
+- pergunta: {pt: 'Em ''([)]'', a pilha falha porque:', en: 'In ''([)]'', the stack fails because:'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'chega '')'' e o topo é ''[''', en: ''')'' arrives and the top is ''['''}
+    explica: {pt: Quem abriu por último precisa fechar primeiro., en: Whoever opened last must close first.}
+  - texto: {pt: há mais aberturas que fechamentos, en: there are more openings than closings}
+    explica: {pt: São duas de cada., en: There are two of each.}
+  - texto: {pt: o texto é curto, en: the text is short}
+    explica: {pt: Tamanho não importa., en: Length does not matter.}
+- pergunta: {pt: 'Depois de ler tudo, sobrou algo na pilha. Significa:', en: 'After reading everything, something is left on the stack. It means:'}
+  alternativas:
+  - correta: true
+    texto: {pt: houve abertura sem fechamento, en: an opening was never closed}
+    explica: {pt: Por isso o retorno é not pilha., en: That is why the return is not stack.}
+  - texto: {pt: está tudo certo, en: everything is fine}
+    explica: {pt: Só está certo se a pilha esvaziar., en: It is fine only if the stack is empty.}
+  - texto: {pt: houve fechamento a mais, en: there was an extra closing}
+    explica: {pt: 'Isso é pego na hora, com a pilha vazia.', en: 'That is caught at once, with an empty stack.'}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

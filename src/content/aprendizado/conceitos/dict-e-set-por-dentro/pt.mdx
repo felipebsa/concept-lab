@@ -1,0 +1,84 @@
+Procurar um cliente numa lista de um milhão pode levar um milhão de comparações. Num `dict`, em geral leva uma. O truque é não procurar.
+
+## O problema
+
+```python
+clientes = [("ana", 10), ("bia", 7), ("caio", 3)]
+
+for nome, pontos in clientes:
+    if nome == "caio":
+        print(pontos)
+```
+
+O tempo cresce junto com a lista. Queremos ir direto.
+
+## Como funciona
+
+Um `dict` guarda um vetor com posições. Para saber onde fica `"caio"`, ele calcula `hash("caio")` e transforma o número numa posição. Vamos imitar com 8 posições e chaves numéricas, cujo hash é o próprio número:
+
+```python roda
+posicoes = [None] * 8
+for chave in (10, 3, 18):
+    i = hash(chave) % 8
+    while posicoes[i] is not None:
+        print(f"{chave}: posição {i} ocupada")
+        i = (i + 1) % 8
+    posicoes[i] = chave
+    print(f"{chave} ficou na posição {i}")
+```
+
+<Palpite pergunta="10 % 8 é 2, e 18 % 8 também. O que acontece com o 18?">
+
+```text saida
+10 ficou na posição 2
+3 ficou na posição 3
+18: posição 2 ocupada
+18: posição 3 ocupada
+18 ficou na posição 4
+```
+
+Isso é uma **colisão**. A regra é achar outra posição. O CPython usa uma sequência de tentativas mais esperta que "a próxima", mas a ideia é a mesma.
+
+</Palpite>
+
+Quando a tabela enche demais, o dict cria uma maior e redistribui. Assim as colisões continuam raras.
+
+Duas consequências:
+
+- A chave precisa ser imutável: `tuple` serve, `list` não.
+- O `dict` devolve as chaves na ordem em que entraram, garantido desde o Python 3.7. O `set` não promete ordem.
+
+## Uma analogia
+
+Um guarda-volumes em que o número do armário sai do seu nome por uma conta. Você não abre porta por porta. Falha porque dois nomes podem dar o mesmo armário, e aí é preciso uma regra para o segundo.
+
+## Conjuntos fazem contas
+
+Como o `set` acha um item em um passo na média, operações entre conjuntos saem baratas e legíveis:
+
+| Expressão | Resultado |
+| --- | --- |
+| `a & b` | está nos dois |
+| `a \| b` | está em algum |
+| `a - b` | está em `a` e não em `b` |
+| `a ^ b` | está em um só |
+
+"Quais clientes compraram no ano passado e não neste?" é `antigos - atuais`, sem laço nenhum escrito por você.
+
+Para usar um objeto seu como chave, `__hash__` e `__eq__` precisam concordar: objetos iguais têm de ter o mesmo hash. Uma `@dataclass(frozen=True)` já entrega os dois a partir dos campos.
+
+Um detalhe que surpreende: `1`, `1.0` e `True` são iguais em Python e têm o mesmo hash, então são **a mesma chave**. `{1: "a", True: "b"}` fica com um item só.
+
+E o hash de texto muda entre execuções do Python, de propósito. Nunca grave `hash()` num banco.
+
+## Quando não usar
+
+Se você precisa de vizinhos em ordem ("o próximo preço acima de 50"), o hash não ajuda: use lista ordenada com `bisect`. Também gasta mais memória que uma lista. O erro mais comum é dizer que dict é sempre O(1). É O(1) **na média**; muitas colisões levam a O(n).
+
+## Como cobram isso
+
+**Pergunta comum:** "Como funciona uma tabela hash por dentro?"
+
+Uma boa resposta cobre hash, posição, colisão, redimensionamento, e a diferença entre média e pior caso.
+
+<ExpliqueVoce conceito="dict-e-set-por-dentro" lang="pt" pergunta="Por que mudar uma chave depois de guardada faria ela sumir?" />

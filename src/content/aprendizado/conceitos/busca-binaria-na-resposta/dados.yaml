@@ -1,0 +1,52 @@
+id: busca-binaria-na-resposta
+trilha: logica
+nivel: 3
+pergunta: {pt: 'Como fazer busca binária sem ter uma lista?', en: 'How do you binary search without a list?'}
+resposta: {pt: 'Procure na faixa de respostas possíveis. Funciona quando existe um teste que diz ''este valor serve'' e, depois do primeiro que serve, todos os maiores também servem. Cada teste corta a faixa ao meio: poucos passos mesmo em faixas enormes.', en: 'Search over the range of possible answers. It works when there is a test saying ''this value works'' and, after the first one that works, all larger ones work too. Each test halves the range: few steps even for huge ranges.'}
+cobrado:
+- entrevista
+- prova
+cobrado_porque: {pt: 'É a variação de busca binária que mais confunde, porque não há vetor para procurar.', en: 'It is the binary search variation that confuses most, since there is no array to search.'}
+portas: []
+prerequisitos:
+- o-que-e-big-o
+relacionados: []
+fontes:
+- titulo: 'Python: bisect'
+  url: https://docs.python.org/3/library/bisect.html
+  acessado: &id001 2026-12-24
+- titulo: 'LeetCode 875: Koko Eating Bananas'
+  url: https://leetcode.com/problems/koko-eating-bananas/
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'Que propriedade o teste precisa ter?', en: 'What property must the test have?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Ser falso até um ponto e verdadeiro dali em diante, en: Be false up to a point and true from there on}
+    explica: {pt: Essa virada única é o que permite cortar ao meio., en: That single switch is what allows halving.}
+  - texto: {pt: Ser sempre verdadeiro, en: Always be true}
+    explica: {pt: Aí não há o que procurar., en: Then there is nothing to search.}
+  - texto: {pt: Alternar, en: Alternate}
+    explica: {pt: 'Sem uma virada só, o corte joga fora respostas.', en: 'Without a single switch, cutting discards answers.'}
+- pergunta: {pt: 'Faixa de 1 a 1 bilhão. Quantos testes, perto de:', en: 'Range from 1 to 1 billion. About how many tests:'}
+  alternativas:
+  - correta: true
+    texto: {pt: '30', en: '30'}
+    explica: {pt: 2 elevado a 30 passa de 1 bilhão., en: 2 to the 30 exceeds 1 billion.}
+  - texto: {pt: '1.000', en: '1,000'}
+    explica: {pt: 'Cada teste corta metade, não um milésimo.', en: 'Each test cuts half, not a thousandth.'}
+  - texto: {pt: 500 milhões, en: 500 million}
+    explica: {pt: Isso seria procurar um por um., en: That would be one by one.}
+- pergunta: {pt: 'Quando mid serve, e queremos o menor que serve:', en: 'When mid works and we want the smallest that works:'}
+  alternativas:
+  - correta: true
+    texto: {pt: alto = mid, en: high = mid}
+    explica: {pt: mid continua candidato., en: mid remains a candidate.}
+  - texto: {pt: alto = mid - 1, en: high = mid - 1}
+    explica: {pt: Pode jogar fora a própria resposta nesse formato de laço., en: In this loop form it may throw away the answer itself.}
+  - texto: {pt: baixo = mid, en: low = mid}
+    explica: {pt: Vai para o lado errado., en: That goes the wrong way.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

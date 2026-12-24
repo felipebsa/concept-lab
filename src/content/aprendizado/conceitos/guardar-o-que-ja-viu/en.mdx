@@ -1,0 +1,88 @@
+You have a 100 credit voucher and want to spend exactly all of it on two products. Which pair of prices adds up?
+
+## The problem
+
+Trying every pair works and grows as n²:
+
+```python roda
+def slow_pair(prices, target):
+    for i in range(len(prices)):
+        for j in range(i + 1, len(prices)):
+            if prices[i] + prices[j] == target:
+                return i, j
+
+print(slow_pair([30, 85, 45, 70, 55], 100))
+```
+
+```text saida
+(0, 3)
+```
+
+With 100 thousand products that is almost 5 billion pairs.
+
+## What changes
+
+Look at price 30. You do not need "any other one". You need **a specific number**: 70. If you noted what you have seen, the question becomes a lookup.
+
+```python roda
+def fast_pair(prices, target):
+    seen = {}          # price -> position
+    for i, price in enumerate(prices):
+        need = target - price
+        if need in seen:
+            return seen[need], i
+        seen[price] = i
+        print(f"read {price}, stored {seen}")
+
+print(fast_pair([30, 85, 45, 70, 55], 100))
+```
+
+<Palpite pergunta="At which price does the function stop?">
+
+```text saida
+read 30, stored {30: 0}
+read 85, stored {30: 0, 85: 1}
+read 45, stored {30: 0, 85: 1, 45: 2}
+(0, 3)
+```
+
+At 70: it needs 30, which was already stored.
+
+</Palpite>
+
+A single loop, and each lookup is O(1) on average. Step through the [hash map animation](/en/aprendizado/algoritmos/hash-map) to watch the dict fill up.
+
+## The pattern
+
+Whenever you think "for each item I need to find another one that...", ask: **what would I need to have stored to answer at once?** That is the dict key.
+
+## An analogy
+
+Pairing socks. Instead of digging through the basket for each sock, you lay the single ones on the bed and look there. The comparison fails because the bed still needs looking; a dict goes straight there.
+
+## What goes in the key and what in the value
+
+The key is **what you will ask by**. The value is **what you want back**. Deciding this before coding avoids almost every stumble.
+
+| Question | Key | Value |
+| --- | --- | --- |
+| pair adding to the target | price | position |
+| first repeat | item | none: use a set |
+| repeat within k positions | item | last position |
+| user by email | email | the record |
+
+In the third case, update the position every time the item appears: only the most recent occurrence can be close enough.
+
+There is a limit worth mentioning in an interview. The dict holds up to `n` items, so memory grows with the input. If the list does not fit in memory, neither does this solution, and the talk moves to sorting on disk or splitting the data by value ranges.
+
+## When not to use it
+
+If the list is already sorted, [two pointers](/en/aprendizado/algoritmos/dois-ponteiros) solve it without extra memory. The most common mistake is storing everything first and looking up later: an item may pair with itself, and repeated values overwrite positions.
+
+## How it gets asked
+
+**Common question:** "Given an array and a target, return the positions of two numbers that add up to it."
+
+A good answer starts with brute force, states its cost, proposes the dict, explains lookup then store, and mentions memory.
+
+<ExpliqueVoce conceito="guardar-o-que-ja-viu" lang="en" pergunta="What would you store to find the first repeated number in a list?" />
