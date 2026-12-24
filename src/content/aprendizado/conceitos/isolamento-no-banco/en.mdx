@@ -22,16 +22,19 @@ We executed it on an embedded PostgreSQL (PGlite), with two shops and an `app` r
 
 ```text
 -- as superuser
-[{"id":1,"shop":"a"},{"id":2,"shop":"b"}]
+[{"id":1,"shop":"a"},
+ {"id":2,"shop":"b"}]
 -- as app, shop a
 [{"id":1,"shop":"a"}]
 -- as app, insert into shop b
-ERROR: new row violates row-level security
-policy for table "orders"
+ERROR: new row violates
+row-level security policy
+for table "orders"
 -- as app, no shop set
 []
 -- as table owner
-[{"id":1,"shop":"a"},{"id":2,"shop":"b"}]
+[{"id":1,"shop":"a"},
+ {"id":2,"shop":"b"}]
 -- as owner, after FORCE
 [{"id":1,"shop":"a"}]
 ```

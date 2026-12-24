@@ -22,17 +22,20 @@ Executamos num PostgreSQL embutido (PGlite), com duas lojas e um usuário `app`:
 
 ```text
 -- como superusuário
-[{"id":1,"loja":"a"},{"id":2,"loja":"b"}]
+[{"id":1,"loja":"a"},
+ {"id":2,"loja":"b"}]
 -- como app, loja a
 [{"id":1,"loja":"a"}]
 -- como app, inserir na loja b
-ERRO: new row violates row-level security
-policy for table "pedidos"
+ERRO: new row violates
+row-level security policy
+for table "pedidos"
 -- como app, sem loja definida
 []
 -- como dono da tabela
-[{"id":1,"loja":"a"},{"id":2,"loja":"b"}]
--- como dono, depois de FORCE
+[{"id":1,"loja":"a"},
+ {"id":2,"loja":"b"}]
+-- dono, depois de FORCE
 [{"id":1,"loja":"a"}]
 ```
 

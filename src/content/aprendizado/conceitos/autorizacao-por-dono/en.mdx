@@ -22,12 +22,15 @@ def view(user, id):
 
 ```python roda
 for id in (42, 99):
-    print(id, view_loose("ana", id), view("ana", id))
+    print(id, view_loose("ana", id))
+    print(id, view("ana", id))
 ```
 
 ```text saida
-42 {'owner': 'bia', 'total': 80} None
-99 None None
+42 {'owner': 'bia', 'total': 80}
+42 None
+99 None
+99 None
 ```
 
 The second answers the same for "not yours" and "does not exist".

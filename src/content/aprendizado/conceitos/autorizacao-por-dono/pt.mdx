@@ -22,12 +22,15 @@ def ver(usuario, id):
 
 ```python roda
 for id in (42, 99):
-    print(id, ver_frouxo("ana", id), ver("ana", id))
+    print(id, ver_frouxo("ana", id))
+    print(id, ver("ana", id))
 ```
 
 ```text saida
-42 {'dono': 'bia', 'total': 80} None
-99 None None
+42 {'dono': 'bia', 'total': 80}
+42 None
+99 None
+99 None
 ```
 
 A segunda responde igual para "não é seu" e "não existe".
