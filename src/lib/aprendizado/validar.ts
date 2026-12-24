@@ -4,9 +4,10 @@ export interface Mapa {
   aulas: { id: string; conceitos: string[] }[];
   conceitos: { pasta: string; id: string; trilha: string; prerequisitos: string[]; relacionados: string[] }[];
   textos: string[];
+  perguntas?: { arquivo: string; id: string; conceitos: string[] }[];
 }
 
-export function validar({ trilhas, aulas, conceitos, textos }: Mapa) {
+export function validar({ trilhas, aulas, conceitos, textos, perguntas = [] }: Mapa) {
   const erros: string[] = [];
   const avisos: string[] = [];
   const temTrilha = new Set(trilhas.map((t) => t.id));
@@ -30,5 +31,10 @@ export function validar({ trilhas, aulas, conceitos, textos }: Mapa) {
     for (const r of [...c.prerequisitos, ...c.relacionados]) if (!temConceito.has(r)) avisos.push(`${onde}/dados.yaml: "${r}" ainda não existe`);
   }
   for (const t of textos) if (!temConceito.has(t.split("/")[0]!)) erros.push(`conceitos/${t}.mdx: falta o dados.yaml na mesma pasta`);
+  for (const p of perguntas) {
+    const onde = `perguntas/${p.arquivo}.yaml`;
+    if (p.id !== p.arquivo) erros.push(`${onde}: o id "${p.id}" precisa ser igual ao nome do arquivo`);
+    for (const c of p.conceitos) if (!temConceito.has(c)) avisos.push(`${onde}: o conceito "${c}" ainda não existe`);
+  }
   return { erros, avisos };
 }

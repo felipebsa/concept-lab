@@ -22,8 +22,9 @@ const atalhos = (["revisar", "cobrados"] as const).filter((p) => paginas.some((a
     <div class="abre-linha">
       <p>{s.frase}</p>
       <nav aria-label={t.navegacao}>
-        {atalhos.map((p) => <a href={rotas[p](lang)}>{s[p]}</a>)}
         {comAula[0] && <a class="botao abre-acao" href={comAula.length > 1 ? "#trilhas" : rotas.trilha(lang, comAula[0].id)}>{s.comecar}</a>}
+        {atalhos.map((p) => <a href={rotas[p](lang)}>{s[p]}</a>)}
+        <a href={rotas.perguntas(lang)}>{t.banco.titulo}</a>
       </nav>
     </div>
     <Portas lang={lang} />

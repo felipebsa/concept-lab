@@ -1,0 +1,25 @@
+id: be-senha
+tema: backend
+nivel: 1
+tipo: conceito
+carreiras: [backend, fullstack]
+passos:
+  - id: principal
+    pergunta: { pt: "Como você guarda a senha de um usuário?", en: "How do you store a user password?" }
+    boa_resposta:
+      - { pt: "Hash lento feito para senha, nunca texto puro e nunca criptografia reversível.", en: "A slow password hash, never plain text and never reversible encryption." }
+      - { pt: "Argon2id é a primeira opção da OWASP, com no mínimo 19 MiB, 2 iterações e paralelismo 1.", en: "Argon2id is OWASP's first choice, with at least 19 MiB, 2 iterations and parallelism 1." }
+      - { pt: "Salt único por senha, que a biblioteca já gera.", en: "A unique salt per password, which the library generates for you." }
+    comentada:
+      pt: |
+        Parta do pior caso: o banco vazou. O que protege as pessoas é o custo de cada tentativa de adivinhar. Um hash rápido deixa o atacante testar muitas senhas por segundo; um hash feito para senha gasta memória e tempo de propósito.
+
+        O salt faz duas senhas iguais virarem hashes diferentes, então não adianta calcular uma tabela uma vez e usar em todo mundo.
+      en: |
+        Start from the worst case: the database leaked. What protects people is the cost of each guess. A fast hash lets the attacker try many passwords per second; a password hash spends memory and time on purpose.
+
+        The salt turns two identical passwords into different hashes, so computing one table and reusing it on everyone does not work.
+    erro_comum: { pt: "Usar SHA-256 puro. É rápido demais, e isso ajuda quem ataca.", en: "Using plain SHA-256. It is far too fast, which helps the attacker." }
+fontes:
+  - { titulo: "OWASP: Password Storage Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
