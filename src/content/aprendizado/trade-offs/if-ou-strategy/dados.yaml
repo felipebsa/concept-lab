@@ -2,13 +2,13 @@ id: if-ou-strategy
 ordem: 70
 tema: padroes
 nivel: 1
-pergunta: { pt: "Um `if` a mais ou o padrão Strategy?", en: "One more `if` or the Strategy pattern?" }
+pergunta: { pt: "Um if a mais ou o padrão Strategy?", en: "One more if or the Strategy pattern?" }
 resposta:
   pt: "Poucos casos que mudam juntos: use `if` ou `match` e deixe tudo à vista. Muitos casos parecidos: use uma tabela. Strategy com classes vale quando cada caso tem vários passos, dependências próprias ou é escolhido por alguém de fora."
   en: "A few cases that change together: use `if` or `match` and keep it all in view. Many similar cases: use a table. Class-based Strategy pays off when each case has several steps, its own dependencies, or is chosen from outside."
 opcoes:
   - id: condicional
-    nome: { pt: "`if` ou `match`", en: "`if` or `match`" }
+    nome: { pt: "if ou match", en: "if or match" }
     resumo: { pt: "Todos os casos na mesma função, um embaixo do outro.", en: "Every case in the same function, one below the other." }
     ganha:
       - { pt: "Quem lê vê todas as possibilidades de uma vez, sem abrir outro arquivo.", en: "The reader sees every possibility at once, without opening another file." }
