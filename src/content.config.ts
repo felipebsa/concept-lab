@@ -5,7 +5,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import type { z } from "astro/zod";
-import { conceito, aula, trilha } from "./lib/aprendizado/schema";
+import { conceito, aula, trilha, pergunta_banco } from "./lib/aprendizado/schema";
 import { etapa, dica, empresa, carreira } from "./lib/aprendizado/schema-carreira";
 
 const base = "src/content/aprendizado";
@@ -31,6 +31,11 @@ export const collections = {
   conceitos: defineCollection({
     loader: glob({ pattern: "*/dados.yaml", base: `${base}/conceitos`, generateId: ({ entry }) => entry.split("/")[0]! }),
     schema: conceito,
+  }),
+  // Banco de perguntas: um arquivo por pergunta ou sequência.
+  perguntas: defineCollection({
+    loader: glob({ pattern: "*.yaml", base: `${base}/perguntas`, generateId: ({ entry }) => semExtensao(entry) }),
+    schema: pergunta_banco,
   }),
   // id: "<conceito>/pt" ou "<conceito>/en"
   textos: defineCollection({

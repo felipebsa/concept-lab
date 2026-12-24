@@ -1,0 +1,69 @@
+---
+/** Banco de perguntas: filtros (guardados no endereço) e lista própria. Sem JavaScript, a lista completa aparece. */
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import Vazio from "./Vazio.astro";
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { conteudo } from "../../lib/aprendizado/conteudo";
+import { rotas, par } from "../../lib/aprendizado/rotas";
+import { linha } from "../../lib/aprendizado/markdown";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const b = t.banco;
+const { perguntas } = await conteudo();
+const titulos = new Map(await Promise.all(perguntas.map(async (p) => [p.id, await linha((p.data.titulo ?? p.data.passos[0]!.pergunta)[lang])] as const)));
+// Só oferece no filtro o que existe no banco.
+const usados = <T,>(valores: T[]) => [...new Set(valores)];
+const filtros = [
+  { nome: "tema", rotulo: b.tema, opcoes: usados(perguntas.map((p) => p.data.tema)).map((v) => [v, b.temas[v]]) },
+  { nome: "nivel", rotulo: b.nivel, opcoes: usados(perguntas.map((p) => p.data.nivel)).sort().map((v) => [String(v), t.niveis[v]]) },
+  { nome: "tipo", rotulo: b.tipo, opcoes: usados(perguntas.map((p) => p.data.tipo)).map((v) => [v, b.tipos[v]]) },
+  { nome: "sistema", rotulo: b.sistema, opcoes: usados(perguntas.flatMap((p) => (p.data.sistema ? [p.data.sistema] : []))).map((v) => [v, v]) },
+  { nome: "carreira", rotulo: b.carreira, opcoes: usados(perguntas.flatMap((p) => p.data.carreiras)).map((v) => [v, b.carreiras[v]]) },
+].filter((f) => f.opcoes.length > (f.nome === "sistema" ? 0 : 1));
+---
+<Aprendizado titulo={b.titulo} descricao={b.resumo} lang={lang} enderecos={par(rotas.perguntas)}>
+  <div class="banco" data-banco data-um={b.um} data-varias={b.varias} data-vazio-filtro={b.vazioFiltro} data-vazio-lista={b.vazioLista}>
+    <p class="migalhas"><a href={rotas.inicio(lang)}>{t.nome}</a></p>
+    <h1 class="titulo-pagina">{b.titulo}</h1>
+    <p class="resumo">{b.resumo}</p>
+    {perguntas.length === 0 ? (
+      <Vazio titulo={b.titulo} texto={b.vazio} href={rotas.inicio(lang)} acao={t.verTrilhas} />
+    ) : (
+      <>
+        <form class="banco-filtros" aria-label={b.filtros} hidden>
+          {filtros.map((f) => (
+            <label>
+              <span>{f.rotulo}</span>
+              <select name={f.nome}>
+                <option value="">{b.todos}</option>
+                {f.opcoes.map(([v, nome]) => <option value={v}>{nome}</option>)}
+              </select>
+            </label>
+          ))}
+          <label class="banco-marca"><input type="checkbox" name="lista" value="1" /><span>{b.soLista} (<output data-total-lista>0</output>)</span></label>
+        </form>
+        <p class="banco-contagem" role="status">{perguntas.length === 1 ? b.um : b.varias.replace("{n}", String(perguntas.length))}</p>
+        <ul class="banco-lista">
+          {perguntas.map(({ id, data: p }) => (
+            <li data-id={id} data-tema={p.tema} data-nivel={p.nivel} data-tipo={p.tipo} data-carreira={p.carreiras.join(" ")} data-sistema={p.sistema ?? ""}>
+              <p class="banco-meta">{[b.temas[p.tema], t.niveis[p.nivel], b.tipos[p.tipo], p.sistema].filter(Boolean).join(" · ")}</p>
+              <h2><a href={rotas.pergunta(lang, id)} set:html={titulos.get(id)} /></h2>
+              <div class="banco-pe">
+                <span>{b.sequencia(p.passos.length)}</span>
+                <button type="button" class="botao" hidden data-por={b.por} data-tirar={b.tirar} data-lista={id} aria-pressed="false">{b.por}</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div class="banco-vazio" hidden>
+          <p></p>
+          <button type="button" class="botao" data-limpar>{b.limpar}</button>
+        </div>
+      </>
+    )}
+  </div>
+  <script>
+    import "../../scripts/aprendizado/perguntas";
+  </script>
+</Aprendizado>

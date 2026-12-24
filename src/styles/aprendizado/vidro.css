@@ -1,0 +1,39 @@
+/*
+ * O vidro canelado. Fechado (escuro) = você ainda não viu. Aceso (oliva) = o pedido passou, ou você já estudou.
+ * Regra completa em docs/direcao-visual.md.
+ */
+@layer base {
+  :root { --marca: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif; --porta: cubic-bezier(.16, 1, .3, 1); --ripa: 2.25rem; --brilho: rgb(255 255 255 / .55); --sombra: rgb(34 36 26 / .16); --brilho-aceso: rgb(255 255 255 / .2); --sombra-acesa: rgb(20 24 12 / .32); }
+  :root[data-theme="dark"] { --brilho: rgb(242 238 227 / .1); --sombra: rgb(10 12 6 / .55); --brilho-aceso: rgb(255 255 255 / .32); --sombra-acesa: rgb(20 24 12 / .2); }
+}
+@layer components {
+  .vidro { background: repeating-linear-gradient(90deg, var(--brilho) 0, transparent calc(var(--ripa) * .2), transparent calc(var(--ripa) * .55), var(--sombra) var(--ripa)) var(--surface-sunken); }
+  .vidro-aceso { background: repeating-linear-gradient(90deg, var(--brilho-aceso) 0, transparent calc(var(--ripa) * .2), transparent calc(var(--ripa) * .55), var(--sombra-acesa) var(--ripa)) var(--primary); color: var(--on-primary); }
+
+  /* Em que porta do sistema aberto o conceito aparece. Pequena, porque não é o assunto da aula. */
+  .faixa { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; font-size: .95rem; line-height: 1.4; color: var(--ink-muted); }
+  .faixa b { color: var(--ink); font-weight: 600; }
+  .faixa-portas { display: flex; gap: 2px; }
+  .faixa-portas i { width: .5rem; height: 1.1rem; background: var(--border); }
+  .faixa-portas .mora { background: var(--primary); }
+
+  /* Palpite: a pessoa escreve, depois abre o vidro e compara. */
+  .palpite { margin: 2.25rem 0; padding: 1.4rem; background: var(--surface); }
+  .palpite-pergunta { display: block; font: 600 1.35rem/1.3 var(--titulo); letter-spacing: -.02em; text-wrap: balance; }
+  .palpite textarea { display: block; width: 100%; margin: 1rem 0; padding: .3rem 0 .6rem; border: 0; border-bottom: 2px solid var(--border-strong); border-radius: 0; background: transparent; color: var(--ink); font: 400 1.1rem/1.5 "Inter Variable", system-ui, sans-serif; resize: none; field-sizing: content; min-height: 3.6rem; }
+  .palpite textarea::placeholder { color: var(--ink-muted); opacity: 1; }
+  .palpite textarea:focus-visible { outline-offset: 4px; }
+  .palpite summary { list-style: none; cursor: pointer; display: grid; place-items: center; height: 6.5rem; }
+  .palpite summary::-webkit-details-marker { display: none; }
+  .palpite summary span { padding: .7rem 1.25rem; border-radius: 99px; background: var(--primary); color: var(--on-primary); font-weight: 600; font-size: 1rem; line-height: 1.4; transition: transform .16s; }
+  .palpite summary:active span { transform: scale(.97); }
+  .palpite .palpite-fechar { display: none; }
+  /* Aberto, o vidro sai e fica só um botão pequeno: o foco do teclado continua visível. */
+  .palpite details[open] summary { height: auto; width: fit-content; border-radius: 99px; margin-bottom: .75rem; background: none; }
+  .palpite details[open] summary span { padding: .6rem 1rem; background: var(--surface-sunken); color: var(--ink); font-size: .9rem; }
+  .palpite details[open] .palpite-abrir { display: none; }
+  .palpite details[open] .palpite-fechar { display: inline; }
+  .palpite-resposta { animation: abrir .5s var(--porta); }
+  .palpite-resposta > * + * { margin-top: .9rem; }
+  @keyframes abrir { from { opacity: 0; clip-path: inset(0 50%); } to { opacity: 1; clip-path: inset(0); } }
+}

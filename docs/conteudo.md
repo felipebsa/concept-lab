@@ -26,3 +26,39 @@ O formato exato está em `src/lib/aprendizado/schema.ts`. Copie o conceito `inje
 `npm run build` gera o índice (Pagefind) depois das páginas, um por idioma. Em `npm run dev` a busca avisa que não carregou: para testar, use `npm run build` e `npm run preview`.
 
 Entram no índice as páginas de conceito (sem quiz, fontes e avisos) e o resumo de cada aula. Se alguém procuraria o conceito por uma sigla ou outro nome (`DIP`, `N+1`), ponha em `apelidos` no `dados.yaml`, em cada idioma: `apelidos: { pt: ["DI", "dependency injection"], en: ["DI"] }`.
+
+## Banco de perguntas
+
+Um arquivo por pergunta ou sequência em `src/content/aprendizado/perguntas/<id>.yaml`. O `id` é igual ao nome do arquivo e não muda depois de publicado (a lista e as respostas da pessoa usam ele).
+
+```yaml
+id: contratos-simultaneos
+tema: backend          # uma trilha de FILA.md ou comportamental
+nivel: 2               # 1, 2 ou 3
+tipo: trade-off        # conceito, codigo, sql, system-design, trade-off, comportamental
+carreiras: [backend]   # backend, frontend, fullstack, ia, dados, devops
+conceitos: []          # ids de conceitos ligados
+codigo: []             # igual ao dos conceitos
+titulo: { pt: "...", en: "..." }     # opcional; sem ele, vale a primeira pergunta
+abertura: { pt: "...", en: "..." }   # opcional, Markdown: a situação antes da primeira pergunta
+sistema: Nidaris                     # opcional, vira filtro
+passos:                # cada passo aprofunda o anterior; pergunta simples tem um só
+  - id: por-que-travar  # não muda depois de publicado: guarda a resposta da pessoa
+    pergunta: { pt: "...", en: "..." }
+    trecho: { linguagem: python, codigo: "...", legenda: { pt: "...", en: "..." } }   # opcional, antes de responder
+    prova: { comando: { pt: "...", en: "..." }, saida: "...", legenda: { pt: "...", en: "..." } }   # opcional, depois; saída real
+    boa_resposta:      # 2 ou mais pontos que a pessoa confere na resposta dela
+      - { pt: "...", en: "..." }
+      - { pt: "...", en: "..." }
+    comentada:
+      pt: |
+        Markdown: parágrafos, listas, **negrito**, links, tabelas,
+        `código` e blocos ``` com realce.
+      en: |
+        ...
+    erro_comum: { pt: "...", en: "..." }
+fontes: [{ titulo: "...", url: "https://...", acessado: 2026-12-24 }]
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
+```
+
+Não diga que uma empresa fez a pergunta sem fonte que mostre isso.

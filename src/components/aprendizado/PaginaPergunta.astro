@@ -1,0 +1,113 @@
+---
+/**
+ * Uma pergunta e as que o entrevistador faz em seguida. Com JavaScript, aparece um passo por vez;
+ * sem ele, todos ficam na página e cada resposta abre ao tocar.
+ */
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import AvisoIA from "./AvisoIA.astro";
+import { Code } from "astro:components";
+import Referencias from "./Referencias.astro";
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { conteudo } from "../../lib/aprendizado/conteudo";
+import { rotas, par } from "../../lib/aprendizado/rotas";
+import { markdown, linha } from "../../lib/aprendizado/markdown";
+
+const { lang, id } = Astro.props as { lang: Lang; id: string };
+const t = ui[lang];
+const b = t.banco;
+const { conceitos, perguntas } = await conteudo();
+const p = perguntas.find((x) => x.id === id)!.data;
+const ligados = p.conceitos.map((c) => conceitos.find((x) => x.id === c)).filter((c) => c !== undefined);
+const n = p.passos.length;
+const primeira = p.passos[0]!.pergunta[lang];
+const enunciado = p.titulo?.[lang] ?? primeira;
+const titulo = enunciado.replaceAll("`", ""); // para a aba do navegador
+const tituloHtml = await linha(enunciado);
+const abertura = p.abertura ? await markdown(p.abertura[lang]) : "";
+const passos = await Promise.all(
+  p.passos.map(async (s) => ({
+    ...s,
+    perguntaHtml: await linha(s.pergunta[lang]),
+    pontos: await Promise.all(s.boa_resposta.map((x) => linha(x[lang]))),
+    explicacao: await markdown(s.comentada[lang]),
+    erro: await markdown(s.erro_comum[lang]),
+  })),
+);
+---
+<Aprendizado titulo={titulo} descricao={`${b.temas[p.tema]}: ${b.sequencia(n)}`} lang={lang} enderecos={par((l) => rotas.pergunta(l, id))}>
+  <div class="banco sequencia" data-sequencia={id} data-lang={lang} data-copiado={b.copiado} data-copiar-manual={b.copiarManual}>
+    <p class="migalhas"><a href={rotas.perguntas(lang)}>{b.voltar}</a> <span>{[b.temas[p.tema], t.niveis[p.nivel], b.tipos[p.tipo], p.sistema].filter(Boolean).join(" · ")}</span></p>
+    <div data-pagefind-body data-pagefind-filter="tipo:pergunta" data-pagefind-meta="tipo[data-tipo], trilha[data-trilha]" data-tipo="pergunta" data-trilha={b.temas[p.tema]}>
+      <h1 class="titulo-conceito" set:html={tituloHtml} />
+      {abertura && <div class="rico abertura" set:html={abertura} />}
+      <ul class="sr-only" aria-hidden="true">{passos.map((s) => <li set:html={s.perguntaHtml} />)}</ul>
+    </div>
+    <p class="sequencia-acoes">
+      <button type="button" class="botao" hidden data-por={b.por} data-tirar={b.tirar} data-lista={id} aria-pressed="false">{b.por}</button>
+    </p>
+    {!p.revisao.revisado_por_felipe && <AvisoIA lang={lang} />}
+
+    <ol class="passos">
+      {passos.map((s, i) => (
+        <li class="passo" data-passo={s.id}>
+          {n > 1 && <p class="banco-meta">{b.passo.replace("{i}", String(i + 1)).replace("{n}", String(n))}</p>}
+          {/* Sem título próprio, a primeira pergunta já é o título da página. */}
+          <h2 class:list={[i === 0 && !p.titulo && "sr-only"]} tabindex="-1" set:html={s.perguntaHtml} />
+          {s.trecho && (
+            <figure class="trecho" translate="no">
+              <Code code={s.trecho.codigo.trimEnd()} lang={s.trecho.linguagem as never} theme="css-variables" />
+              <figcaption>{s.trecho.legenda[lang]}</figcaption>
+            </figure>
+          )}
+          <div class="passo-resposta" hidden>
+            <label for={`r-${i}`}>{b.suaResposta}</label>
+            <textarea id={`r-${i}`} name={`resposta-${i}`} rows="4" autocomplete="off" aria-describedby={`d-${i}`}></textarea>
+            <p class="passo-dica" id={`d-${i}`}>{b.dicaResposta}</p>
+          </div>
+          <details>
+            <summary class="botao">{b.conferir}</summary>
+            <div class="gabarito">
+              <p>{b.deveTer}</p>
+              <ul class="pontos">{s.pontos.map((x) => <li><label><input type="checkbox" /><span set:html={x} /></label></li>)}</ul>
+              <h3>{b.comentada}</h3>
+              <div class="rico" set:html={s.explicacao} />
+              {s.prova && (
+                <>
+                  <h3>{b.provaTitulo}</h3>
+                  <p>{s.prova.comando[lang]}</p>
+                  <figure class="trecho" translate="no">
+                    <pre class="codigo" tabindex="0"><code>{s.prova.saida.trimEnd()}</code></pre>
+                    <figcaption>{s.prova.legenda[lang]}</figcaption>
+                  </figure>
+                </>
+              )}
+              <h3>{b.erroComum}</h3>
+              <div class="rico" set:html={s.erro} />
+            </div>
+          </details>
+          <div class="passo-botoes">
+            <button type="button" class="botao" hidden data-copiar>{b.copiar}</button>
+            {i < n - 1 && <button type="button" class="botao botao-forte" hidden data-proxima>{b.proxima}</button>}
+          </div>
+          <p class="passo-aviso" role="status"></p>
+          <textarea class="passo-pedido" aria-label={b.pedido} rows="8" readonly hidden></textarea>
+        </li>
+      ))}
+    </ol>
+
+    <p><a class="botao" hidden data-proxima-lista data-base={rotas.perguntas(lang)}>{b.proximaDaLista}</a></p>
+
+    <div class="fim">
+      {ligados.length > 0 && (
+        <>
+          <h2>{t.conceito}</h2>
+          <ul>{ligados.map((c) => <li><a href={rotas.conceito(lang, c.id)}>{c.data.pergunta[lang]}</a></li>)}</ul>
+        </>
+      )}
+      <Referencias codigo={p.codigo} fontes={p.fontes} lang={lang} nivel={2} />
+    </div>
+  </div>
+  <script>
+    import "../../scripts/aprendizado/sequencia";
+  </script>
+</Aprendizado>
