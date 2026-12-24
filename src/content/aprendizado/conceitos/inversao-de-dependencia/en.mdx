@@ -1,0 +1,143 @@
+## The problem without it
+
+In password recovery, the rule already receives the email service ready-made. That is injection. Even so, look at how much it knows (a teaching example):
+
+```python roda
+ACCOUNTS = {"ana@example.com"}
+LINK = "https://app.example.com/password/abc"
+REPLY = "If the account exists, the link will arrive shortly."
+
+class Resend:
+    def send(self, data):
+        print("Resend sent to", data["to"][0])
+
+def request_new_password(email, resend):
+    if email in ACCOUNTS:
+        resend.send({
+            "from": "App <hi@example.com>",
+            "to": [email],
+            "subject": "Create a new password",
+            "text": LINK,
+        })
+    return REPLY
+
+request_new_password("ana@example.com", Resend())
+```
+
+```text saida
+Resend sent to ana@example.com
+```
+
+Now an SMTP server replaces Resend. SMTP has no `send` that takes this dictionary. You are left with two bad options: edit the rule, or write an SMTP that pretends to be Resend and unpacks a dictionary full of somebody else's fields.
+
+Someone suggests an interface. Good idea, except it comes out like this:
+
+```python
+class EmailClient(Protocol):
+    def send(self, data: dict) -> None: ...
+```
+
+There is an abstraction now, and nothing got better. The dictionary inside is still Resend's. The interface was **copied from the detail**, so the rule still speaks the detail's language.
+
+## What gets inverted
+
+Start from the other end. Forget Resend and ask what the rule needs. It needs to send a link to an email address. That is all.
+
+```python roda
+from typing import Protocol
+
+# password.py: the rule and the contract it dictates
+class Mailer(Protocol):
+    def send_link(self, email: str, link: str) -> None: ...
+
+def request_new_password(email: str, mailer: Mailer) -> str:
+    if email in ACCOUNTS:
+        mailer.send_link(email, LINK)
+    return REPLY
+```
+
+`Protocol` describes what a part must be able to do. Now it is the detail that adapts:
+
+```python roda
+# mailer_resend.py: the detail fits the contract
+class ResendMailer:
+    def __init__(self, resend):
+        self.resend = resend
+
+    def send_link(self, email: str, link: str) -> None:
+        self.resend.send({
+            "from": "App <hi@example.com>",
+            "to": [email],
+            "subject": "Create a new password",
+            "text": link,
+        })
+
+# mailer_smtp.py: arrived later, and password.py did not change
+class SMTPMailer:
+    def send_link(self, email: str, link: str) -> None:
+        print("SMTP sent to", email)
+
+request_new_password("ana@example.com", ResendMailer(Resend()))
+request_new_password("ana@example.com", SMTPMailer())
+```
+
+```text saida
+Resend sent to ana@example.com
+SMTP sent to ana@example.com
+```
+
+Before, `password.py` knew Resend. Now `mailer_resend.py` knows what `password.py` asked for. The arrow between the rule and the detail flipped, which is where the name comes from.
+
+Notice what did **not** flip: while the program runs, the rule still calls the email service, in the same order as before. What was inverted is who has to know whom in the code.
+
+The figure compares two extremes: the rule that imports Resend and the rule that writes the contract.
+
+<Setas lang="en" arranjos="todos" />
+
+The third change shows the price. If what the rule itself needs changes, the contract changes, and everyone who fulfils it changes too. The contract protects you when the detail is swapped. It does not protect you from a badly designed contract.
+
+## An analogy
+
+A driver depends on the steering wheel and the pedals. The engine is hidden behind them, so you can go from a combustion engine to an electric one and keep driving.
+
+Look at what the pedal says: **go faster**. It does not say "open the throttle plate and inject fuel". If it did, the electric car would have to pretend it had a throttle plate. The pedal was designed for the driver, and the engine has to cope. A good contract works the same way.
+
+The comparison breaks in one place: pedals come ready-made and nearly identical in every car. In your code you write the contract yourself, and you can get it wrong.
+
+## In Python the contract can be implicit
+
+Python accepts any object that has `send_link`, with or without `Protocol`. The contract already existed the moment the rule wrote `mailer.send_link(email, link)`. `Protocol` puts that agreement on paper, and a type checker such as mypy warns you before you run anything. Pass the raw `Resend` instead of `ResendMailer` and it says:
+
+```text
+error: Argument 2 to "request_new_password" has incompatible type "Resend"; expected "Mailer"  [arg-type]
+```
+
+Python does not check this at run time. Without the type checker, the error only appears when that line executes.
+
+## In real code
+
+Nidaris has both sides. The route gets the database by injection, with `db: Session = Depends(get_db)`. `Session` belongs to SQLAlchemy, and so do the queries inside the route. **That is injection without inversion**: the test swaps the database, but the route still knows SQLAlchemy.
+
+Email is the other way round. The route imports the function `send_reset_link(email, token)`, with nothing injected and no `Protocol`. But the function talks about what the route needs, and none of Resend's fields show up in it. A good name has already hidden the detail. What is missing shows up in the test, which has to imitate `httpx.post` from inside `mail.py`:
+
+```python
+monkeypatch.setattr(mail.httpx, "post", lambda url, **request: sent.append(request["json"]) or Accepted())
+```
+
+If email starts going out over SMTP, this test breaks even though the rule is intact. With a single email service, that is a reasonable trade.
+
+## When not to use it
+
+One detail, a small program and a test that is already easy: call it directly. Every contract is one more file and one more hop to find out what is running.
+
+"What if we switch databases one day?" is the most quoted reason and the weakest, because that day rarely comes. The good reasons are in the present: testing the rule on its own, having two real parts, or depending on something that changes without warning.
+
+The most common mistake is creating one interface per class, with exactly the same methods. That is the interface copied from the detail, mass-produced.
+
+## How it gets asked
+
+**Common question:** "What is the difference between dependency injection and dependency inversion?"
+
+A good answer separates the two: injection is **how** the part arrives, inversion is **where** the dependency points. Then it gives an example of injection without inversion, such as receiving a ready-made `Session`. What sets an answer apart is saying that the contract comes from what the rule needs.
+
+<ExpliqueVoce conceito="inversao-de-dependencia" lang="en" pergunta="Why does an interface with the same methods as the email service invert nothing? What would have to be different about it?" />

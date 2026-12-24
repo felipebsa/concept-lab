@@ -6,6 +6,7 @@ import { syntaxHighlighting, type LanguageSupport } from "@codemirror/language";
 import { classHighlighter } from "@lezer/highlight";
 
 const linguagens: Record<string, () => Promise<LanguageSupport>> = {
+  python: async () => (await import("@codemirror/lang-python")).python(),
   sql: async () => {
     const { sql, PostgreSQL } = await import("@codemirror/lang-sql");
     return sql({ dialect: PostgreSQL });

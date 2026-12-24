@@ -21,6 +21,19 @@ O formato exato está em `src/lib/aprendizado/schema.ts`. Copie o conceito `inje
 - Nos textos, use `##` para as seções. A página ajusta o nível do título.
 - Prerequisito ou relacionado que ainda não existe dá aviso. Com `APRENDIZADO_ESTRITO=1` vira erro.
 
+## Exemplos que rodam
+
+`npm test` executa os exemplos Python das aulas. Em cada `.mdx`, os blocos ` ```python roda ` são somados na ordem e executados, e o que eles imprimem precisa ser igual aos blocos ` ```text saida `, também somados. Um bloco ` ```text ` logo depois de um ` ```python ` aparece colado nele, com o título "Saída". Use só a biblioteca padrão, sem rede. Um bloco ` ```python ` comum não é executado: deixe assim o trecho de repositório e o código errado de propósito.
+
+## Peças para os textos
+
+| Peça | Para quê |
+| --- | --- |
+| `<Palpite pergunta="...">resposta</Palpite>` | A pessoa escreve antes de ver. A saída do exemplo costuma ficar dentro |
+| `<ExpliqueVoce conceito="id" lang="pt" pergunta="..." />` | Fecha todo conceito: explicar e copiar o pedido para a IA |
+| `<Ordem lang="pt" caso="..." />` | Montar a ordem dos acontecimentos. Os casos ficam em `Ordem.astro` |
+| `<Setas lang="pt" arranjos="todos" />` | Só da aula de dependência: quais arquivos cada mudança alcança |
+
 ## Busca
 
 `npm run build` gera o índice (Pagefind) depois das páginas, um por idioma. Em `npm run dev` a busca avisa que não carregou: para testar, use `npm run build` e `npm run preview`.
@@ -64,6 +77,10 @@ revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
 
 Não diga que uma empresa fez a pergunta sem fonte que mostre isso.
 
+## Entrevistas e carreiras
+
+Um arquivo por etapa, dica e empresa em `content/aprendizado/entrevistas/`, e um por carreira em `content/aprendizado/carreiras/`. O formato está em `src/lib/aprendizado/schema-carreira.ts`. Ficha de empresa só com página da própria empresa, aberta e datada. Porcentagem só com a fonte na mesma tela.
+
 ## Código que roda na tela
 
 Num `.mdx` de conceito:
@@ -72,7 +89,7 @@ Num `.mdx` de conceito:
 <Bancada lang="pt" linguagem="sql" preparo={`create table t (n int); insert into t values (1), (2);`} codigo={`select sum(n) from t;`} />
 ```
 
-`preparo` roda antes, num banco vazio, a cada execução. É PostgreSQL de verdade (PGlite) no navegador. Rode o exemplo antes de publicar.
+`preparo` roda antes, num banco vazio, a cada execução. `linguagem` é `sql` (PostgreSQL de verdade, PGlite) ou `python` (Pyodide, só a biblioteca padrão, sem `input()` nem threads; use `await` direto no lugar de `asyncio.run()`, que falha em navegadores sem troca de pilha do WebAssembly). Rode o exemplo antes de publicar.
 
 ## Trade-offs
 
@@ -89,6 +106,10 @@ Uma escolha real por pasta, em `src/content/aprendizado/trade-offs/<id>/`: `dado
 ## Revisão
 
 `/aprendizado/revisar` usa as perguntas do `quiz` dos conceitos; não há nada extra a escrever. Cada pergunta é reconhecida pelo enunciado em português: mudar a ordem não perde o histórico, mudar o texto faz ela contar como nova.
+
+## Terminal simulado
+
+Um arquivo por sequência em `src/content/aprendizado/terminais/<id>.yaml` e, no `.mdx`, `<Terminal lang="pt" id="<id>" />`. A `saida` vem de uma execução real: rode os comandos numa pasta temporária, cole o que saiu e anote em `gravado` a data, o ambiente e qualquer troca feita (como o caminho da pasta). Em cada passo, `pede` diz o objetivo sem dar o comando, e `aceita` lista outros comandos com a mesma saída.
 
 ## Sistemas reais
 

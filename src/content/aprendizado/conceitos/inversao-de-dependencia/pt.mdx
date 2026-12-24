@@ -1,0 +1,143 @@
+## O problema sem ela
+
+Na recuperação de senha, a regra já recebe o serviço de e-mail pronto. Tem injeção. Mesmo assim, olhe o que ela sabe (exemplo didático):
+
+```python roda
+CONTAS = {"ana@exemplo.com"}
+LINK = "https://app.exemplo.com/senha/abc"
+RESPOSTA = "Se a conta existir, o link chega em instantes."
+
+class Resend:
+    def send(self, dados):
+        print("Resend mandou para", dados["to"][0])
+
+def pedir_nova_senha(email, resend):
+    if email in CONTAS:
+        resend.send({
+            "from": "App <oi@exemplo.com>",
+            "to": [email],
+            "subject": "Crie uma nova senha",
+            "text": LINK,
+        })
+    return RESPOSTA
+
+pedir_nova_senha("ana@exemplo.com", Resend())
+```
+
+```text saida
+Resend mandou para ana@exemplo.com
+```
+
+Agora entra um servidor SMTP no lugar do Resend. O SMTP não tem `send` com esse dicionário. Sobram dois caminhos ruins: editar a regra, ou escrever um SMTP que finge ser o Resend e desmonta um dicionário com os campos do outro.
+
+Alguém sugere criar uma interface. Boa ideia, só que ela sai assim:
+
+```python
+class ClienteDeEmail(Protocol):
+    def send(self, dados: dict) -> None: ...
+```
+
+Agora existe uma abstração, e nada melhorou. O dicionário por dentro ainda é o do Resend. A interface foi **copiada do detalhe**, então a regra continua falando a língua dele.
+
+## O que se inverte
+
+Comece pelo outro lado. Esqueça o Resend e pergunte: do que a regra precisa? De mandar um link para um e-mail. Só isso.
+
+```python roda
+from typing import Protocol
+
+# senha.py: a regra e o contrato que ela dita
+class Correio(Protocol):
+    def enviar_link(self, email: str, link: str) -> None: ...
+
+def pedir_nova_senha(email: str, correio: Correio) -> str:
+    if email in CONTAS:
+        correio.enviar_link(email, LINK)
+    return RESPOSTA
+```
+
+`Protocol` descreve o que uma peça precisa saber fazer. Agora quem se adapta é o detalhe:
+
+```python roda
+# correio_resend.py: o detalhe se encaixa no contrato
+class CorreioResend:
+    def __init__(self, resend):
+        self.resend = resend
+
+    def enviar_link(self, email: str, link: str) -> None:
+        self.resend.send({
+            "from": "App <oi@exemplo.com>",
+            "to": [email],
+            "subject": "Crie uma nova senha",
+            "text": link,
+        })
+
+# correio_smtp.py: chegou depois, e senha.py não mudou
+class CorreioSMTP:
+    def enviar_link(self, email: str, link: str) -> None:
+        print("SMTP mandou para", email)
+
+pedir_nova_senha("ana@exemplo.com", CorreioResend(Resend()))
+pedir_nova_senha("ana@exemplo.com", CorreioSMTP())
+```
+
+```text saida
+Resend mandou para ana@exemplo.com
+SMTP mandou para ana@exemplo.com
+```
+
+Antes, `senha.py` conhecia o Resend. Agora `correio_resend.py` conhece o que `senha.py` pediu. A seta entre a regra e o detalhe virou, e daí vem o nome.
+
+Repare no que **não** virou: com o programa rodando, a regra continua chamando o serviço de e-mail, na mesma ordem de antes. O que se inverteu foi quem precisa conhecer quem no código.
+
+O desenho compara dois extremos: a regra que importa o Resend e a regra que escreve o contrato.
+
+<Setas lang="pt" arranjos="todos" />
+
+A terceira mudança mostra o preço. Se a própria necessidade da regra muda, o contrato muda, e todos que o cumprem mudam junto. O contrato protege da troca do detalhe. Não protege de um contrato mal pensado.
+
+## Uma analogia
+
+Quem dirige depende do volante e dos pedais. O motor fica escondido atrás deles, então dá para sair de um motor a combustão para um elétrico e continuar dirigindo.
+
+Olhe o que o pedal diz: **acelere**. Ele não diz "abra a borboleta e injete combustível". Se dissesse, o carro elétrico precisaria fingir que tem borboleta. O pedal foi desenhado para quem dirige, e o motor que se vire. Um bom contrato faz igual.
+
+A comparação falha num ponto: os pedais já vêm prontos e iguais em quase todo carro. No seu código, o contrato é você quem escreve, e dá para errar.
+
+## Em Python, o contrato pode estar implícito
+
+Python aceita qualquer objeto que tenha `enviar_link`, com ou sem `Protocol`. O contrato já existia no momento em que a regra escreveu `correio.enviar_link(email, link)`. O `Protocol` põe esse acordo no papel, e um verificador de tipos como o mypy avisa antes de rodar. Passando o `Resend` cru no lugar do `CorreioResend`, ele diz:
+
+```text
+error: Argument 2 to "pedir_nova_senha" has incompatible type "Resend"; expected "Correio"  [arg-type]
+```
+
+Ao rodar, o Python não confere isso. Sem o verificador, o erro só aparece quando a linha executa.
+
+## No código real
+
+O Nidaris tem os dois lados. A rota recebe o banco por injeção, com `db: Session = Depends(get_db)`. `Session` é do SQLAlchemy, e as consultas dentro da rota também. **É injeção sem inversão**: o teste troca o banco, mas a rota continua conhecendo o SQLAlchemy.
+
+Já o e-mail é o contrário. A rota importa a função `send_reset_link(email, token)`, sem injetar nada e sem `Protocol`. Mas a função fala do que a rota precisa, e nenhum campo do Resend aparece nela. Um bom nome já escondeu o detalhe. O que falta aparece no teste, que precisa imitar o `httpx.post` por dentro de `mail.py`:
+
+```python
+monkeypatch.setattr(mail.httpx, "post", lambda url, **request: sent.append(request["json"]) or Accepted())
+```
+
+Se o e-mail passar a sair por SMTP, esse teste quebra, mesmo com a regra intacta. Com um serviço de e-mail só, é uma troca razoável.
+
+## Quando não usar
+
+Um detalhe só, um programa pequeno e um teste que já é fácil: chame direto. Cada contrato é mais um arquivo e mais um salto para descobrir o que está rodando.
+
+"E se um dia a gente trocar de banco?" é o motivo mais citado e o mais fraco, porque esse dia raramente chega. Os bons motivos estão no presente: testar a regra sozinha, ter duas peças de verdade ou depender de algo que muda sem avisar.
+
+O erro mais comum é criar uma interface para cada classe, com os mesmos métodos dela. Isso é a interface copiada do detalhe, em série.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença entre injeção e inversão de dependência?"
+
+Uma boa resposta separa as duas: injeção é **como** a peça chega, inversão é **para onde** a dependência aponta. Depois dá um exemplo de injeção sem inversão, como receber uma `Session` pronta. O que diferencia a resposta é dizer que o contrato nasce da necessidade da regra.
+
+<ExpliqueVoce conceito="inversao-de-dependencia" lang="pt" pergunta="Por que criar uma interface com os mesmos métodos do serviço de e-mail não inverte nada? O que precisaria ser diferente nela?" />

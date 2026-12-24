@@ -1,0 +1,53 @@
+{
+ "id": "be-cache",
+ "tema": "backend",
+ "nivel": 2,
+ "tipo": "trade-off",
+ "carreiras": [
+  "backend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "A lista de produtos é lida mil vezes mais do que muda. Vale usar cache? O que pode dar errado?",
+    "en": "The product list is read a thousand times more than it changes. Is a cache worth it? What can go wrong?"
+   },
+   "boa_resposta": [
+    {
+     "pt": "Primeiro medir e ver se um índice resolve.",
+     "en": "Measure first and see whether an index is enough."
+    },
+    {
+     "pt": "Combinar quanto tempo o dado pode ficar velho; na mudança, gravar no banco e depois apagar o cache.",
+     "en": "Agree how stale data may be; on change, write the database and then delete the cache entry."
+    },
+    {
+     "pt": "A chave inclui tudo que muda a resposta, como empresa e idioma.",
+     "en": "The key includes everything that changes the answer, such as company and language."
+    }
+   ],
+   "comentada": {
+    "pt": "No padrão cache-aside, a leitura procura no cache e, se não achar, lê o banco e guarda. A ordem na escrita importa: apagar o cache antes de gravar deixa outra leitura recolocar o valor antigo. Mesmo na ordem certa, a consistência não é garantida, por isso há validade.\n",
+    "en": "In cache-aside, a read checks the cache and, on a miss, reads the database and stores it. Write order matters: deleting the cache before writing lets another read put the old value back. Even in the right order consistency is not guaranteed, hence expiry.\n"
+   },
+   "erro_comum": {
+    "pt": "Esquecer a empresa na chave e mostrar dado de outro cliente.",
+    "en": "Leaving the company out of the key and showing another customer's data."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Azure Architecture Center: Cache-Aside",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}
