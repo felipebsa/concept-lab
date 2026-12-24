@@ -1,0 +1,78 @@
+id: restricoes-no-banco
+trilha: fundamentos
+nivel: 2
+apelidos: { pt: ["constraint", "unique", "chave estrangeira", "check"], en: ["constraint", "unique", "foreign key", "check"] }
+pergunta:
+  pt: "Se o código já valida, para que regra no banco?"
+  en: "If the code already validates, why put rules in the database?"
+resposta:
+  pt: "Porque o banco é o único lugar por onde toda gravação passa. A checagem no código pode ser pulada por outro caminho ou perder uma corrida; uma restrição como unique ou check não."
+  en: "Because the database is the one place every write goes through. A check in code can be skipped by another path or lose a race; a constraint such as unique or check cannot."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "É a resposta esperada quando perguntam como garantir e-mail único."
+  en: "It is the expected answer when asked how to guarantee a unique email."
+portas: [banco, login]
+prerequisitos: [transacao]
+relacionados: [do-pedido-ao-banco, condicao-de-corrida]
+codigo:
+  - { repo: LocTis, caminho: backend/app/routes/landlord.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "48-64" }
+fontes:
+  - { titulo: "PostgreSQL: Constraints", url: "https://www.postgresql.org/docs/current/ddl-constraints.html", acessado: 2026-12-24 }
+  - { titulo: "Python: sqlite3", url: "https://docs.python.org/3/library/sqlite3.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "O código busca o e-mail e, se não achar, insere. Dois cadastros iguais chegam juntos, sem unique. O que pode acontecer?"
+      en: "Code looks up the email and inserts if missing. Two identical sign-ups arrive at once, with no unique. What can happen?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Os dois não acham nada e os dois inserem", en: "Both find nothing and both insert" }
+        explica:
+          pt: "Entre buscar e inserir há uma brecha."
+          en: "There is a gap between looking and inserting."
+      - texto: { pt: "A busca do segundo sempre vê o primeiro", en: "The second lookup always sees the first" }
+        explica:
+          pt: "Só se o primeiro já tiver confirmado."
+          en: "Only if the first has already committed."
+      - texto: { pt: "O banco recusa o segundo sozinho", en: "The database refuses the second on its own" }
+        explica:
+          pt: "Sem unique, ele não sabe que o e-mail não pode repetir."
+          en: "Without unique it does not know the email must not repeat."
+  - pergunta:
+      pt: "Com a restrição unique, vale manter a busca antes de inserir?"
+      en: "With a unique constraint, is the lookup before inserting still worth it?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Vale para a mensagem, mas ainda é preciso tratar o erro do banco", en: "For the message, yes, but the database error still has to be handled" }
+        explica:
+          pt: "É o que o Nidaris faz: busca e também captura IntegrityError."
+          en: "That is what Nidaris does: it looks up and also catches IntegrityError."
+      - texto: { pt: "Não, apague a busca e ignore o erro", en: "No, drop the lookup and ignore the error" }
+        explica:
+          pt: "O erro viraria um 500."
+          en: "The error would become a 500."
+      - texto: { pt: "Sim, e então a restrição é desnecessária", en: "Yes, and then the constraint is unnecessary" }
+        explica:
+          pt: "A busca sozinha perde a corrida."
+          en: "The lookup alone loses the race."
+  - pergunta:
+      pt: "Qual regra cabe num check?"
+      en: "Which rule fits a check?"
+    alternativas:
+      - correta: true
+        texto: { pt: "O valor do aluguel precisa ser maior que zero", en: "The rent must be greater than zero" }
+        explica:
+          pt: "Depende só da própria linha."
+          en: "It depends only on the row itself."
+      - texto: { pt: "O CPF precisa existir na Receita", en: "The tax ID must exist at the authority" }
+        explica:
+          pt: "Depende de um serviço externo."
+          en: "It depends on an external service."
+      - texto: { pt: "O usuário precisa estar logado", en: "The user must be signed in" }
+        explica:
+          pt: "Isso é da aplicação."
+          en: "That belongs to the application."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false
