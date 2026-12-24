@@ -1,0 +1,74 @@
+{
+ "id": "sql-indice-chave-estrangeira",
+ "tema": "sql",
+ "nivel": 2,
+ "tipo": "sql",
+ "carreiras": [
+  "backend",
+  "fullstack",
+  "dados"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Criei a chave estrangeira. O banco já criou um índice para ela?",
+    "en": "I created the foreign key. Did the database create an index for it?"
+   },
+   "trecho": {
+    "linguagem": "sql",
+    "codigo": "CREATE TABLE cli (id int PRIMARY KEY);\nCREATE TABLE ped (id int PRIMARY KEY,\n  cliente_id int REFERENCES cli(id));\nSELECT indexname FROM pg_indexes WHERE tablename = 'ped';",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no PostgreSQL 16 em 24/12/2026",
+     "en": "Run on PostgreSQL 16 on 24 Dec 2026"
+    },
+    "saida": " indexname\n-----------\n ped_pkey",
+    "legenda": {
+     "pt": "Só o índice da chave primária.",
+     "en": "Only the primary key index."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "No PostgreSQL, não. Só a chave primária e as restrições únicas ganham índice sozinhas.",
+     "en": "In PostgreSQL, no. Only primary keys and unique constraints get an index automatically."
+    },
+    {
+     "pt": "Criar o índice quando há junção pela coluna ou exclusão no lado referenciado.",
+     "en": "Create it when you join on the column or delete on the referenced side."
+    }
+   ],
+   "comentada": {
+    "pt": "Sem índice na coluna que aponta, apagar um cliente obriga o banco a procurar pedidos dele na tabela inteira, e a junção também pode ficar lenta. Outros bancos se comportam de outro jeito: o MySQL com InnoDB cria o índice.\n",
+    "en": "Without an index on the referencing column, deleting a customer forces the database to search the whole orders table, and joins can be slow too. Other databases differ: MySQL with InnoDB creates one.\n"
+   },
+   "erro_comum": {
+    "pt": "Supor que a chave estrangeira já resolve o desempenho.",
+    "en": "Assuming the foreign key already takes care of performance."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "PostgreSQL: Foreign Keys",
+   "url": "https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-FK",
+   "acessado": "2026-12-24"
+  },
+  {
+   "titulo": "MySQL: FOREIGN KEY Constraints",
+   "url": "https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

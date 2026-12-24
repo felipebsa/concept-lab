@@ -1,0 +1,53 @@
+{
+ "id": "ia-rag-depurar",
+ "tema": "ia",
+ "nivel": 2,
+ "tipo": "conceito",
+ "carreiras": [
+  "ia",
+  "backend"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O assistente respondeu errado sobre férias, e o manual está certo. Onde você olha primeiro?",
+    "en": "The assistant answered wrong about holidays and the manual is right. Where do you look first?"
+   },
+   "boa_resposta": [
+    {
+     "pt": "Nos trechos recuperados: o certo chegou ao modelo?",
+     "en": "At the retrieved passages: did the right one reach the model?"
+    },
+    {
+     "pt": "Se não chegou, o problema é busca, divisão ou permissão; se chegou, é geração ou trecho contraditório.",
+     "en": "If not, it is search, chunking or permissions; if it did, it is generation or a contradicting passage."
+    },
+    {
+     "pt": "Guardar o caso como teste.",
+     "en": "Keep the case as a test."
+    }
+   ],
+   "comentada": {
+    "pt": "Separar as duas metades evita mexer no prompt quando o defeito está na busca. Um pedaço cortado sem título pode nem dizer de que assunto trata; pôr contexto em cada pedaço é uma das correções.\n",
+    "en": "Splitting the two halves avoids tweaking the prompt when the bug is in search. A chunk cut without its heading may not even say what it is about; adding context to each chunk is one fix.\n"
+   },
+   "erro_comum": {
+    "pt": "Reescrever o prompt sem olhar o que foi recuperado.",
+    "en": "Rewriting the prompt without looking at what was retrieved."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Anthropic: Contextual Retrieval",
+   "url": "https://www.anthropic.com/news/contextual-retrieval",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "id": "js-fetch-404",
+ "tema": "javascript",
+ "nivel": 2,
+ "tipo": "codigo",
+ "carreiras": [
+  "frontend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O servidor respondeu 404. O `catch` roda?",
+    "en": "The server answered 404. Does `catch` run?"
+   },
+   "trecho": {
+    "linguagem": "javascript",
+    "codigo": "try {\n  const res = await fetch(url);\n  console.log(res.ok, res.status);\n} catch {\n  console.log('erro');\n}",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Node em 24/12/2026",
+     "en": "Run on Node on 24 Dec 2026"
+    },
+    "saida": "false 404",
+    "legenda": {
+     "pt": "Resultado real.",
+     "en": "Actual result."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "Não. `fetch` só rejeita em falha de rede ou pedido abortado.",
+     "en": "No. `fetch` rejects only on network failure or abort."
+    },
+    {
+     "pt": "Conferir `res.ok` e tratar o erro.",
+     "en": "Check `res.ok` and handle the error."
+    }
+   ],
+   "comentada": {
+    "pt": "Uma resposta 404 ou 500 chegou, então a promise é cumprida. Sem conferir `res.ok`, o código tenta ler a página de erro como se fosse o dado.\n",
+    "en": "A 404 or 500 response did arrive, so the promise resolves. Without checking `res.ok`, the code reads the error page as if it were data.\n"
+   },
+   "erro_comum": {
+    "pt": "Confiar só no `try/catch`.",
+    "en": "Relying on `try/catch` alone."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "MDN: Using the Fetch API",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}
