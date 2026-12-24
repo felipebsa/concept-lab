@@ -1,0 +1,24 @@
+---
+import type { Lang } from "../../../i18n/aprendizado";
+import { doisPonteiros } from "../../../lib/aprendizado/algoritmos/dois-ponteiros.ts";
+import Palco from "./Palco.astro";
+
+const { lang } = Astro.props as { lang: Lang };
+const campos = doisPonteiros.campos(doisPonteiros.cenarios[0]!.entrada);
+const t = {
+  pt: { nums: "Lista em ordem", dica: "De 2 a 9 números de -99 a 99, separados por vírgula ou espaço. Fora de ordem também roda.", desafio: "Desafio: ache um alvo que exija o maior número de somas. Depois, monte uma lista fora de ordem em que a resposta ainda saia certa.", alvo: "Soma", versao: "Código", certa: "Certo", errado: "Move o ponteiro errado", igual: "Com <= no lugar de <" },
+  en: { nums: "Sorted list", dica: "2 to 9 numbers from -99 to 99, separated by commas or spaces. It also runs unsorted.", desafio: "Challenge: find a target that needs the most sums. Then build an unsorted list where the answer still comes out right.", alvo: "Sum", versao: "Code", certa: "Correct", errado: "Moves the wrong pointer", igual: "With <= instead of <" },
+}[lang];
+---
+<Palco peca={doisPonteiros} lang={lang}>
+  <p class="algo-desafio">{t.desafio}</p>
+  <div class="algo-campos">
+    <label class="largo">{t.nums}<input name="nums" type="text" value={campos.nums} autocomplete="off" spellcheck="false" aria-describedby="dp-dica" /></label>
+    <label>{t.alvo}<input name="alvo" type="text" value={campos.alvo} autocomplete="off" size="5" /></label>
+    <label>{t.versao}<select name="versao"><option value="certa">{t.certa}</option><option value="ponteiro-errado">{t.errado}</option><option value="com-igual">{t.igual}</option></select></label>
+  </div>
+  <p class="algo-dica" id="dp-dica">{t.dica}</p>
+</Palco>
+<script>
+  import "../../../scripts/aprendizado/algoritmos/dois-ponteiros";
+</script>

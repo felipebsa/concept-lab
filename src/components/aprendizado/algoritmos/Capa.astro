@@ -1,6 +1,7 @@
 ---
 /** Desenho parado de cada algoritmo na lista: a ideia dele em uma imagem. Decorativo, o nome está ao lado. */
 import { alturas, buscaBinaria } from "../../../lib/aprendizado/algoritmos/busca-binaria.ts";
+import { capas } from "../../../lib/aprendizado/algoritmos/capas.ts";
 const { id } = Astro.props as { id: string };
 const { nums, alvo } = buscaBinaria.cenarios[0]!.entrada;
 const { colunas } = alturas(nums, alvo);
@@ -17,3 +18,4 @@ const alto = 90;
     {faixas.map((f, i) => <rect x={f.left * 20 + 1} y={102 + i * 12} width={(f.right - f.left + 1) * 20 - 2} height="9" class={i === faixas.length - 1 ? "forte" : "vivo"} />)}
   </svg>
 )}
+{capas[id] && <svg class="algo-capa" viewBox="0 0 300 150" aria-hidden="true" set:html={capas[id]!()} />}
