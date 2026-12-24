@@ -1,0 +1,42 @@
+A estética aprova a faixa de antes e depois. Um sócio sugere: "e se fosse uma estrela? Fica chique". Como decidir sem discutir gosto?
+
+## O problema
+
+"Gostei" e "não gostei" não se resolvem. É preciso uma pergunta que qualquer pessoa consiga responder olhando.
+
+<Palpite pergunta="Antes de tocar nos botões: trocando a faixa de antes e depois por uma estrela, o título 'Seu carro volta a refletir' ainda é explicado?">
+
+Não. A estrela não mostra reflexo nenhum, e continuaria fazendo o mesmo sentido numa escola.
+
+</Palpite>
+
+<Camadas lang="pt" base={`
+  & .row { display: flex; gap: 12px; align-items: center; }
+  & .icone { flex: none; font-size: 40px; }
+  & h3 { font-size: 20px; }
+  & .alt { display: none; }
+`} html={`
+  <div class="row"><span class="icone" aria-hidden="true"><span class="ori">▮▯</span><span class="alt">★</span></span><div><h3>Seu carro volta a refletir</h3><p>Metade fosca, metade polida: o serviço em uma imagem.</p></div></div>
+`} passos={[
+  { nome: "Trocar por uma estrela", motivo: "O desenho mudou e o texto ficou sem apoio. Se a mesma estrela serve a uma escola, ela não contava nada.", css: "& .ori { display: none; } & .alt { display: inline; }" }
+]} legenda="Exemplo didático." />
+
+## O teste
+
+Três perguntas, nesta ordem:
+
+1. **Trocando o objeto por outro, o site ainda faz sentido?** Se sim, é enfeite.
+2. **Sem o texto, o objeto ainda diz do que se trata?**
+3. **Um leigo conta em uma frase o que ele viu?** Peça a alguém de fora.
+
+Na direção visual do concept-lab, o [mesmo documento](https://github.com/felipebsa/concept-lab/blob/427a0f3f25186cc08b6bc0cf5e3579b401fe8d30/docs/direcao-visual.md) dá a cada elemento um significado e um uso proibido: vidro oliva aceso quer dizer "o pedido passou por aqui", e nunca "destacar um item qualquer". É o teste de troca escrito como regra.
+
+É como testar uma chave: se ela abre qualquer porta, não é a chave dessa porta. A comparação falha porque um objeto pode passar no teste e ainda ser feio ou lento: passar é o mínimo.
+
+## Quando o enfeite pode ficar
+
+Uma textura discreta ou um detalhe de fundo pode só dar clima, e não precisa explicar nada. Desde que não ocupe o lugar da informação nem dispute com ela. A [heurística de design minimalista](https://www.nngroup.com/articles/ten-usability-heuristics/) lembra que cada informação a mais compete com a que importa.
+
+O erro comum é defender o enfeite depois de gastar tempo nele.
+
+<ExpliqueVoce conceito="teste-de-troca" lang="pt" pergunta="Aplique o teste à imagem principal de um site que você usa. Passa?" />

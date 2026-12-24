@@ -1,0 +1,45 @@
+A página pública ficou bonita. Alguém pede que a agenda interna, que a dona abre o dia todo, fique "no mesmo estilo": título gigante e uma entrada animada.
+
+## O problema
+
+A pessoa que visita o site quer entender e decidir. A dona quer resolver: quem vem às 9h30, quem falta confirmar. Título grande e animação roubam espaço e tempo, todas as vezes.
+
+<Palpite pergunta="Na agenda, qual informação a dona procura primeiro?">
+
+Quem vem hoje e quem ainda não confirmou.
+
+</Palpite>
+
+<Camadas lang="pt" base={`
+  & h3 { font-size: 34px; line-height: 1.1; margin-bottom: 8px; }
+  & .boas { font-size: 18px; margin-bottom: 40px; }
+  & ul { list-style: none; }
+  & li { display: flex; justify-content: space-between; gap: 1rem; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  & .estado { display: none; }
+`} html={`
+  <h3>Bem-vinda, sua agenda</h3><p class="boas">Que bom te ver de novo por aqui!</p><ul><li><span>09:30 Ana, Civic</span><span class="estado">✓ confirmado</span></li><li><span>11:00 Bruno, HB20</span><span class="estado">● confirmar</span></li><li><span>14:00 Carla, Onix</span><span class="estado">✓ confirmado</span></li></ul>
+`} passos={[
+  { nome: "Encolher o título", motivo: "O título diz o que é a tela, e não dá boas-vindas. As boas-vindas somem.", css: "& h3 { font-size: 18px; } & .boas { display: none; }" },
+  { nome: "Mostrar o que pede ação", motivo: "A situação aparece em texto e símbolo, para a dona ver quem confirmar.", css: "& .estado { display: inline; font-size: .85rem; color: var(--ink-muted); white-space: nowrap; }" }
+]} legenda="Exemplo didático com clientes inventados." />
+
+## Site e painel
+
+| | Site | Painel |
+| --- | --- | --- |
+| Para quê | apresentar e convencer | trabalhar |
+| Vê-se | poucas vezes | o dia inteiro |
+| Título | pode ser enorme | pequeno e descritivo |
+| Movimento | conta uma história | só responde à ação |
+
+A heurística de [design minimalista](https://www.nngroup.com/articles/ten-usability-heuristics/) resume o porquê: informação que não é necessária compete com a que é. E a de linguagem do mundo real pede palavras que a pessoa usa: "confirmar", e não "status pendente".
+
+A [direção visual do concept-lab](https://github.com/felipebsa/concept-lab/blob/427a0f3f25186cc08b6bc0cf5e3579b401fe8d30/docs/direcao-visual.md) faz essa separação: a abertura pode ter título na largura da tela; a tela de aula, que é de trabalho, não tem animação de entrada, título gigante nem vidro no topo.
+
+É como a fachada e a bancada de uma oficina: a fachada chama, a bancada precisa de ferramenta à mão. A comparação falha porque na tela o mesmo produto tem as duas, e a mesma pessoa passa de uma à outra.
+
+## Quando a linha se mistura
+
+Um painel usado uma vez por mês, como o de uma assinatura, pode ter mais explicação e um pouco mais de ar. O erro comum é decidir pelo que ficou bonito na apresentação, e não pelo uso diário.
+
+<ExpliqueVoce conceito="painel-nao-e-site" lang="pt" pergunta="Qual a primeira coisa que o painel que você usa mostra, e é a certa?" />

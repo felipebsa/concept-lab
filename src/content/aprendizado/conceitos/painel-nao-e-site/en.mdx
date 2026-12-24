@@ -1,0 +1,45 @@
+The public page turned out nice. Someone asks for the internal schedule, which the owner opens all day, in "the same style": giant title and an animated entrance.
+
+## The problem
+
+Someone visiting the site wants to understand and decide. The owner wants to get things done: who comes at 9:30, who has not confirmed. A big title and animation take space and time, every time.
+
+<Palpite pergunta="On the schedule, which information does the owner look for first?">
+
+Who comes today and who has not confirmed yet.
+
+</Palpite>
+
+<Camadas lang="en" base={`
+  & h3 { font-size: 34px; line-height: 1.1; margin-bottom: 8px; }
+  & .boas { font-size: 18px; margin-bottom: 40px; }
+  & ul { list-style: none; }
+  & li { display: flex; justify-content: space-between; gap: 1rem; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  & .estado { display: none; }
+`} html={`
+  <h3>Welcome, your schedule</h3><p class="boas">So good to see you back!</p><ul><li><span>09:30 Ana, Civic</span><span class="estado">✓ confirmed</span></li><li><span>11:00 Bruno, HB20</span><span class="estado">● confirm</span></li><li><span>14:00 Carla, Onix</span><span class="estado">✓ confirmed</span></li></ul>
+`} passos={[
+  { nome: "Shrink the title", motivo: "The title says what the screen is instead of welcoming. The welcome goes.", css: "& h3 { font-size: 18px; } & .boas { display: none; }" },
+  { nome: "Show what needs action", motivo: "Status appears as text and symbol, so the owner sees who to confirm.", css: "& .estado { display: inline; font-size: .85rem; color: var(--ink-muted); white-space: nowrap; }" }
+]} legenda="Teaching example with made-up customers." />
+
+## Site and dashboard
+
+| | Site | Dashboard |
+| --- | --- | --- |
+| Purpose | present and persuade | work |
+| Seen | a few times | all day |
+| Title | may be huge | small and descriptive |
+| Motion | tells a story | only answers actions |
+
+The [minimalist design heuristic](https://www.nngroup.com/articles/ten-usability-heuristics/) sums up why: information that is not needed competes with what is. And the real-world language one asks for words people use: "confirm", not "status pending".
+
+[concept-lab's visual direction](https://github.com/felipebsa/concept-lab/blob/427a0f3f25186cc08b6bc0cf5e3579b401fe8d30/docs/direcao-visual.md) makes this split: the landing page may have a full-width title; the lesson screen, which is for work, has no entrance animation, giant title or glass at the top.
+
+It is like a workshop's storefront and bench: the storefront invites, the bench needs tools at hand. The comparison breaks because on screen one product has both, and the same person moves between them.
+
+## When the line blurs
+
+A dashboard used once a month, like a subscription's, can have more explanation and a bit more air. The common mistake is deciding by what looked good in the pitch rather than by daily use.
+
+<ExpliqueVoce conceito="painel-nao-e-site" lang="en" pergunta="What is the first thing the dashboard you use shows, and is it the right one?" />
