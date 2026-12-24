@@ -54,6 +54,22 @@ The comparison breaks at one point. A visitor asks when they do not follow. The 
 
 Try, ask for a hint, explain and correct. At the end, note what you got wrong in one line ("`strip` is only the ends") and try a similar problem another day. Another variation fits here: removing repeats from a list of phone numbers, with brackets and dashes. The idea is the same, the clean-up changes.
 
+## A correction in action
+
+Explanation: "the function makes two emails equal when only spaces and capitals differ". An input to attack it: a tab or a newline at the end.
+
+```python roda
+print(clean("Ana@Example.com\n") == a)
+```
+
+```text saida
+True
+```
+
+It passed: `strip()` with no argument also removes newlines. The explanation said "spaces" and the code is a little wider. Adjust the sentence: "whitespace at the ends".
+
+Both directions teach. When the code does **less** than your sentence, there is a bug or an overstatement. When it does **more**, there is a behaviour you did not know it had, and someone may be relying on it.
+
 ## When not to use it
 
 Explaining everything is tiring and pays little. Keep it for what you will use again or explain to someone else. A configuration option does not need an essay.

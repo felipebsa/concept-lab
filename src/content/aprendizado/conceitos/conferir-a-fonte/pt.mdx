@@ -31,6 +31,25 @@ Para a IA, peça o que dá para abrir: "diga em que página da documentação of
 
 A comparação falha num ponto: o colega se lembra de ter ouvido. O modelo pode produzir a frase sem nunca ter lido a fonte.
 
+## Uma conferência por dentro
+
+Antes de acreditar numa frase sobre um método, pergunte ao próprio Python. O texto de ajuda está no computador:
+
+```python roda
+texto = str.rstrip.__doc__
+print("characters" in texto)
+```
+
+```text saida
+True
+```
+
+A documentação embutida de `rstrip` fala em *characters*, e não em sufixo. Uma linha de `help` teria evitado o engano da aula anterior.
+
+Há dois jeitos de uma fonte falhar. No primeiro, ela não existe: link quebrado, pacote que ninguém publicou, função inventada. Esse você descobre rápido. No segundo, ela existe e **diz outra coisa**, ou fala de outra versão. Esse passa por quem só confere se o link abre. Por isso o passo é achar o trecho, e não a página.
+
+Se você não tem tempo de conferir, escreva ao lado "não conferido". É melhor carregar uma dúvida marcada que uma certeza emprestada.
+
 ## Quando não usar
 
 Não abra a documentação para o que você acabou de executar e viu funcionar em casos variados, como uma soma. A conferência cresce com o risco: instalar um pacote, apagar dados e tratar pagamento pedem mais.
