@@ -1,0 +1,41 @@
+---
+/** Por onde começar: stacks e texto livre. A busca roda no navegador, sobre o índice do próprio site. */
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { rotas, par } from "../../lib/aprendizado/rotas";
+import { dadosComecar } from "../../lib/aprendizado/dadosComecar";
+import { STACKS } from "../../lib/aprendizado/sugerir";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const c = t.comecar;
+// Stack sem nenhum material não aparece.
+const itens = await dadosComecar(lang);
+const stacks = STACKS.filter((s) => itens.some((i) => i.stacks.includes(s)));
+---
+<Aprendizado titulo={c.titulo} descricao={c.resumo} lang={lang} enderecos={par(rotas.comecar)}>
+  <article class="banco estudar comecar" data-lang={lang} data-indice={`${rotas.comecar(lang)}.json`} data-textos={JSON.stringify({ ...c, tipos: c.tipos })} data-feito={t.estudarIA.copiado} data-falhou={t.estudarIA.naoCopiou}>
+    <h1 class="titulo-pagina">{c.titulo}</h1>
+    <p class="estudar-resumo">{c.resumo}</p>
+    <noscript><p><a href={rotas.inicio(lang)}>{t.busca.verTrilhas}</a></p></noscript>
+    <form hidden>
+      <fieldset class="chips">
+        <legend>{c.stacks}</legend>
+        {stacks.map((s) => <label><input type="checkbox" name="s" value={s} /><span>{c.nomes[s]}</span></label>)}
+      </fieldset>
+      <label class="estudar-assunto">{c.campo}<input type="text" name="q" autocomplete="off" placeholder={c.exemplo} /></label>
+      <button type="submit" class="botao botao-forte">{c.sugerir}</button>
+    </form>
+    <p class="banco-contagem" role="status"></p>
+    <ol class="banco-lista"></ol>
+    <section class="comecar-nada" data-bloco hidden>
+      <p>{c.nada}</p>
+      <pre class="codigo pedido" tabindex="0" aria-label={t.estudarIA.pedidos}></pre>
+      <button type="button" class="botao">{t.estudarIA.copiar}</button>
+      <p class="estudar-dica" role="status"></p>
+    </section>
+  </article>
+</Aprendizado>
+<script>
+  import "../../scripts/aprendizado/comecar";
+</script>
