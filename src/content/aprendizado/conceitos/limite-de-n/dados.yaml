@@ -1,0 +1,52 @@
+id: limite-de-n
+trilha: logica
+nivel: 2
+pergunta: {pt: 'Como o limite de N escolhe o algoritmo?', en: 'How does the limit on N choose the algorithm?'}
+resposta: {pt: 'Estime os passos antes de escrever. Troque n na fórmula do custo e compare com o que a máquina faz no tempo dado. Com n = 100 mil, n² dá 10 bilhões e não passa; n log n dá menos de 2 milhões e passa.', en: 'Estimate the steps before writing. Plug n into the cost formula and compare with what the machine can do in the time given. With n = 100 thousand, n² is 10 billion and will not pass; n log n is under 2 million and will.'}
+cobrado:
+- prova
+- entrevista
+cobrado_porque: {pt: 'Problemas de competição e muitas perguntas de entrevista dão o tamanho da entrada de propósito: ele diz qual custo é aceitável.', en: 'Contest problems and many interview questions give the input size on purpose: it tells which cost is acceptable.'}
+portas: []
+prerequisitos:
+- o-que-e-big-o
+relacionados: []
+fontes:
+- titulo: 'Python: time.perf_counter'
+  url: https://docs.python.org/3/library/time.html
+  acessado: &id001 2026-12-24
+- titulo: 'OBI 2026, fase 1, Programação nível 2: caderno de tarefas'
+  url: https://olimpiada.ic.unicamp.br/static/extras/obi2026/provas/ProvaOBI2026_f1p2.pdf
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'n = 200 mil e 1 segundo. Qual solução tem chance?', en: 'n = 200 thousand and 1 second. Which solution has a chance?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'Ordenar e percorrer uma vez, O(n log n)', en: 'Sort and walk once, O(n log n)'}
+    explica: {pt: São poucos milhões de passos., en: That is a few million steps.}
+  - texto: {pt: 'Dois laços aninhados, O(n²)', en: 'Two nested loops, O(n²)'}
+    explica: {pt: 'São 40 bilhões de passos, ou 20 bilhões olhando só os pares.', en: 'That is 40 billion steps, or 20 billion over pairs only.'}
+  - texto: {pt: Testar todos os subconjuntos, en: Try every subset}
+    explica: {pt: 2 elevado a 200 mil não termina., en: 2 to the 200 thousand never finishes.}
+- pergunta: {pt: 'n vale no máximo 20. O que isso sugere?', en: 'n is at most 20. What does that suggest?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Testar todos os subconjuntos pode servir, en: Trying every subset may be fine}
+    explica: {pt: 2 elevado a 20 é perto de 1 milhão., en: 2 to the 20 is about 1 million.}
+  - texto: {pt: É obrigatório usar O(n), en: You must use O(n)}
+    explica: {pt: 'Com n tão pequeno, muita coisa passa.', en: 'With n this small, much will pass.'}
+  - texto: {pt: O limite não dá pista, en: The limit gives no clue}
+    explica: {pt: 'Dá a pista mais forte que há: o custo pode ser exponencial.', en: 'It gives the strongest clue there is: the cost may be exponential.'}
+- pergunta: {pt: 'Sua estimativa deu 80 milhões de passos simples em Python, com limite de 1 segundo. O que fazer?', en: 'Your estimate is 80 million simple Python steps with a 1 second limit. What now?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Medir no computador e procurar um custo menor, en: Measure it and look for a lower cost}
+    explica: {pt: Está na zona de risco para Python. Medir leva um minuto., en: That is the risky zone for Python. Measuring takes a minute.}
+  - texto: {pt: 'Enviar, porque menos de 100 milhões sempre passa', en: 'Submit, since under 100 million always passes'}
+    explica: {pt: 'Essa regra vale mais para C++ que para Python, e depende do que há em cada passo.', en: 'That rule fits C++ better than Python, and depends on what each step does.'}
+  - texto: {pt: Desistir do problema, en: Give up}
+    explica: {pt: 'Quase sempre há como tirar um fator de n ou usar as funções prontas, escritas em C.', en: There is almost always a way to drop a factor of n or use built-ins written in C.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

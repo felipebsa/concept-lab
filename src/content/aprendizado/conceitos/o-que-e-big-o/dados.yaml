@@ -1,0 +1,53 @@
+id: o-que-e-big-o
+trilha: logica
+nivel: 1
+apelidos: {pt: [Big O, complexidade de tempo], en: [Big O, time complexity]}
+pergunta: {pt: 'O que o Big-O mede?', en: 'What does Big-O measure?'}
+resposta: {pt: 'Mede como o número de passos cresce quando a entrada cresce. Não mede segundos. Em O(n), dobrar a entrada dobra o trabalho. Em O(n²), quadruplica. Ele ignora constantes, então compara formas de crescer, não velocidades.', en: 'It measures how the number of steps grows as the input grows. It does not measure seconds. With O(n), doubling the input doubles the work. With O(n²), it quadruples. Constants are ignored, so it compares shapes of growth, not speeds.'}
+cobrado:
+- entrevista
+- prova
+- dia-a-dia
+cobrado_porque: {pt: 'Toda entrevista de algoritmo pergunta o custo da solução, e as provas da OBI trazem o limite de N nas restrições de cada tarefa.', en: 'Every algorithm interview asks for the cost of your solution, and contest tasks state the limit on N, as the Brazilian olympiad (OBI) does.'}
+portas: []
+prerequisitos: []
+relacionados: []
+fontes:
+- titulo: 'CPython: Time complexity of list, set and dict (design FAQ)'
+  url: https://docs.python.org/3/faq/design.html
+  acessado: &id001 2026-12-24
+- titulo: 'Python: collections, deque e custo das listas'
+  url: https://docs.python.org/3/library/collections.html
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'Um algoritmo O(n²) leva 1 s com 10 mil itens. Com 20 mil, o esperado é perto de:', en: 'An O(n²) algorithm takes 1 s with 10 thousand items. With 20 thousand, expect about:'}
+  alternativas:
+  - correta: true
+    texto: {pt: 4 s, en: 4 s}
+    explica: {pt: Dobrar n multiplica n² por 4., en: Doubling n multiplies n² by 4.}
+  - texto: {pt: 2 s, en: 2 s}
+    explica: {pt: 'Seria o caso de O(n), em que o trabalho acompanha a entrada.', en: 'That is O(n), where work follows the input.'}
+  - texto: {pt: '1 s, porque é o mesmo algoritmo', en: '1 s, since it is the same algorithm'}
+    explica: {pt: 'O algoritmo é o mesmo, mas a quantidade de passos depende da entrada.', en: 'Same algorithm, but the number of steps depends on the input.'}
+- pergunta: {pt: 'Por que O(2n + 5) se escreve O(n)?', en: 'Why is O(2n + 5) written as O(n)?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'Porque dobrar n continua dobrando o trabalho, no limite', en: 'Because doubling n still doubles the work, in the long run'}
+    explica: {pt: 'Constantes mudam o tempo, mas não a forma do crescimento.', en: 'Constants change the time, not the shape of growth.'}
+  - texto: {pt: Porque as constantes não custam nada, en: Because constants cost nothing}
+    explica: {pt: Custam. Um código 2n pode ser o dobro mais lento. O Big-O só não descreve isso., en: They do cost. A 2n code can be twice as slow. Big-O just does not describe that.}
+  - texto: {pt: Porque o computador otimiza o 2 e o 5, en: Because the computer optimizes away the 2 and the 5}
+    explica: {pt: Não é o computador. É uma convenção da notação., en: It is not the computer. It is a convention of the notation.}
+- pergunta: {pt: 'Com n = 10, um código O(n²) roda mais rápido que um O(n). Isso é possível?', en: 'With n = 10, an O(n²) code runs faster than an O(n) one. Is that possible?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'Sim, se o O(n) tiver um custo fixo grande', en: 'Yes, if the O(n) one has a large fixed cost'}
+    explica: {pt: 'Big-O descreve o que acontece quando n cresce. Em entradas pequenas, a constante manda.', en: Big-O describes what happens as n grows. On small inputs the constant wins.}
+  - texto: {pt: 'Não, O(n) é sempre mais rápido', en: 'No, O(n) is always faster'}
+    explica: {pt: 'Só a partir de algum tamanho. Antes dele, pode ser o contrário.', en: 'Only past some size. Below it, it can be the other way.'}
+  - texto: {pt: Só se o programa estiver com erro, en: Only if the program has a bug}
+    explica: {pt: Não há erro nenhum nisso., en: Nothing is wrong there.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

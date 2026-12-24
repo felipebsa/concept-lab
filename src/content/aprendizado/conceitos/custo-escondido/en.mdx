@@ -1,0 +1,96 @@
+A short line can take thousands of steps. That is the difference between code that looks O(n) and code that is.
+
+## The problem
+
+The same search for repeated emails, now "with a single loop":
+
+```python
+def has_repeat(emails):
+    seen = []
+    for email in emails:
+        if email in seen:
+            return True
+        seen.append(email)
+    return False
+```
+
+There is one `for`. But `email in seen` is another one, hidden: it compares item by item. Let's count those comparisons by writing out the loop Python runs for you:
+
+```python roda
+def count(emails):
+    seen, comparisons = [], 0
+    for email in emails:
+        for other in seen:
+            comparisons += 1
+            if other == email:
+                return comparisons
+        seen.append(email)
+    return comparisons
+
+for n in (1000, 2000):
+    emails = [f"p{i}@x.com" for i in range(n)]
+    print(n, count(emails))
+```
+
+<Palpite pergunta="The list doubled. What happens to the number of comparisons?">
+
+```text saida
+1000 499500
+2000 1999000
+```
+
+It quadrupled. That is O(n²) with a single `for` on screen.
+
+</Palpite>
+
+## What changes
+
+A set does not walk: from the value itself it computes where to look.
+
+```python roda
+def has_repeat(emails):
+    seen = set()
+    for email in emails:
+        if email in seen:
+            return True
+        seen.add(email)
+    return False
+
+print(has_repeat(["a@x.com", "b@x.com"]))
+print(has_repeat(["a@x.com", "a@x.com"]))
+```
+
+```text saida
+False
+True
+```
+
+Now each turn is one step on average, and the total is O(n). The price is the memory of the set.
+
+## The usual hiding places
+
+| Line | Cost |
+| --- | --- |
+| `x in items`, `items.index(x)`, `items.count(x)` | O(n) |
+| `items.pop(0)`, `items.insert(0, x)` | O(n) |
+| `items[a:b]` | size of the slice |
+| `sorted(items)` | O(n log n) |
+| `max(items)`, `sum(items)` | O(n) |
+
+To remove from the front, use `deque` with `popleft()`.
+
+## An analogy
+
+"Check whether this name is in the pile of cards" is a short sentence. Whoever obeys still has to leaf through the pile. The comparison fails for `set`, which is more like a cabinet where the name itself tells you the drawer.
+
+## When not to use it
+
+If the list has 10 items and you test once, do not convert to `set`: building it costs more than looking. The most common mistake is creating the set **inside** the loop. Then each turn pays O(n) to build it and you are back where you started.
+
+## How it gets asked
+
+**Common question:** "This code has a single loop. Is it O(n)?"
+
+A good answer goes line by line, states the cost of each operation called and multiplies by the number of turns.
+
+<ExpliqueVoce conceito="custo-escondido" lang="en" pergunta="Find an 'in' or 'index' inside a loop in code of yours. What does it cost, and how would you change it?" />
