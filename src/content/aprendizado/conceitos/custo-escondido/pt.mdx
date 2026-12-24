@@ -1,0 +1,111 @@
+Uma linha curta pode fazer milhares de passos. Essa é a diferença entre um código que parece O(n) e um que é.
+
+## O problema
+
+A mesma busca por e-mails repetidos, agora "com um laço só":
+
+```python
+def tem_repetido(emails):
+    vistos = []
+    for email in emails:
+        if email in vistos:
+            return True
+        vistos.append(email)
+    return False
+```
+
+Há um `for`. Mas `email in vistos` é outro, escondido: compara item por item. Vamos contar essas comparações, escrevendo o laço que o Python faz por você:
+
+```python roda
+def contar(emails):
+    vistos, comparacoes = [], 0
+    for email in emails:
+        for visto in vistos:
+            comparacoes += 1
+            if visto == email:
+                return comparacoes
+        vistos.append(email)
+    return comparacoes
+
+for n in (1000, 2000):
+    emails = [f"p{i}@x.com" for i in range(n)]
+    print(n, contar(emails))
+```
+
+<Palpite pergunta="A lista dobrou. O que acontece com o número de comparações?">
+
+```text saida
+1000 499500
+2000 1999000
+```
+
+Quadruplicou. É O(n²) com um `for` só na tela.
+
+</Palpite>
+
+## O que muda
+
+Um conjunto (`set`) não percorre: ele calcula, a partir do valor, onde procurar.
+
+```python roda
+def tem_repetido(emails):
+    vistos = set()
+    for email in emails:
+        if email in vistos:
+            return True
+        vistos.add(email)
+    return False
+
+print(tem_repetido(["a@x.com", "b@x.com"]))
+print(tem_repetido(["a@x.com", "a@x.com"]))
+```
+
+```text saida
+False
+True
+```
+
+Agora cada volta é um passo na média, e o total é O(n). O preço é a memória do conjunto.
+
+## Os esconderijos comuns
+
+| Linha | Custo |
+| --- | --- |
+| `x in lista`, `lista.index(x)`, `lista.count(x)` | O(n) |
+| `lista.pop(0)`, `lista.insert(0, x)` | O(n) |
+| `lista[a:b]` | o tamanho da fatia |
+| `sorted(lista)` | O(n log n) |
+| `max(lista)`, `sum(lista)` | O(n) |
+
+Para tirar do começo, use `deque` com `popleft()`.
+
+## Uma analogia
+
+Pedir "veja se esse nome está na pilha de fichas" é uma frase curta. Quem obedece ainda folheia a pilha. A comparação falha com o `set`, que é mais como um armário em que o próprio nome diz a gaveta.
+
+## Texto também copia
+
+Textos em Python são imutáveis. Juntar com `+=` num laço pode criar um texto novo a cada volta, copiando tudo o que já havia. O CPython às vezes consegue evitar a cópia, mas é um atalho do interpretador, não uma garantia. O jeito previsível é juntar no fim:
+
+```python
+partes = []
+for item in itens:
+    partes.append(formatar(item))
+texto = "".join(partes)
+```
+
+O mesmo padrão aparece fora da linguagem. Uma consulta ao banco dentro de um laço, uma por pedido para buscar o cliente, é o problema conhecido como N+1: cada volta parece uma linha e custa uma ida à rede.
+
+Para achar o que está caro de verdade, meça. `python -m cProfile meu_script.py` lista quantas vezes cada função foi chamada e quanto tempo levou. Um número de chamadas muito maior que o tamanho da entrada costuma entregar o laço escondido.
+
+## Quando não usar
+
+Se a lista tem 10 itens e você testa uma vez, não converta para `set`: montar o conjunto custa mais que olhar. O erro mais comum é criar o `set` **dentro** do laço. Aí cada volta paga O(n) para montar, e você voltou ao começo.
+
+## Como cobram isso
+
+**Pergunta comum:** "Esse código tem um laço só. Ele é O(n)?"
+
+Uma boa resposta vai linha a linha, diz o custo de cada operação chamada e multiplica pelo número de voltas.
+
+<ExpliqueVoce conceito="custo-escondido" lang="pt" pergunta="Ache em um código seu um 'in' ou 'index' dentro de um laço. Quanto custa e como mudaria?" />

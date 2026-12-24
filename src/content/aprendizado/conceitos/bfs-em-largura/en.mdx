@@ -1,0 +1,77 @@
+On a grid map, what is the fewest steps to the exit, going around walls? Walking "always forward" may find **a** path, but not the shortest.
+
+## A graph in disguise
+
+Each square is a node. Each possible step is an edge. Nothing needs building: neighbors are computed.
+
+## Layers
+
+Visit everyone 1 step away, then everyone 2 away, and so on. A [queue](/en/aprendizado/conceito/pilha-e-fila) does this by itself.
+
+```python roda
+from collections import deque
+
+grid = ["S..#.",
+        ".#...",
+        ".#.#.",
+        "...#F"]
+
+def steps():
+    queue = deque([(0, 0, 0)])
+    seen = {(0, 0)}
+    while queue:
+        r, c, d = queue.popleft()
+        if grid[r][c] == "F":
+            return d
+        for nr, nc in ((r+1, c), (r-1, c),
+                       (r, c+1), (r, c-1)):
+            if (0 <= nr < 4 and 0 <= nc < 5
+                    and grid[nr][nc] != "#"
+                    and (nr, nc) not in seen):
+                seen.add((nr, nc))
+                queue.append((nr, nc, d + 1))
+
+print(steps())
+```
+
+<Palpite pergunta="S is in the top corner and F in the opposite one. At least how many steps?">
+
+```text saida
+7
+```
+
+Seven is the minimum possible: 3 down and 4 right. BFS guarantees there is no shorter path.
+
+</Palpite>
+
+Each square enters the queue once: O(rows × columns). Compare with depth-first in the [grid animation](/en/aprendizado/algoritmos/grade-bfs-dfs).
+
+## An analogy
+
+An idea from the Reducible channel: balls tied by strings. Lift one and the others hang at heights given by the number of strings to it. It fails when strings have different lengths, which is where [Dijkstra](/en/aprendizado/conceito/dijkstra-e-pesos) comes in.
+
+## Showing the path, not just its length
+
+The code returns 7 but does not say which way. For that, keep where each square was discovered from. Instead of the `seen` set, use a dict: `came_from[(nr, nc)] = (r, c)`. It does both jobs, since whatever is in the dict has been seen.
+
+On reaching `F`, walk back through the dict to the start and reverse the list.
+
+Two more variations are common.
+
+**Several sources.** "A fire started in three places; in how many minutes does it reach everything?" Put all three in the queue at the start, each with distance 0. The rest of the code does not change.
+
+**Islands.** To count groups, scan the grid and, for each unseen land square, add 1 and run a search that marks the whole island. Each square is marked only once, so the total stays rows × columns.
+
+In a recursive depth-first version, a large grid can overflow Python's stack. The queue has no such problem.
+
+## When not to use it
+
+If you only need to know whether a path exists, depth-first also works and often uses less memory. The most common mistake is using `items.pop(0)` and losing speed, or marking visited too late.
+
+## How it gets asked
+
+**Common question:** "Count the islands in a grid" or "shortest path in a maze".
+
+A good answer says what a node is, what an edge is, and picks BFS or DFS explaining why.
+
+<ExpliqueVoce conceito="bfs-em-largura" lang="en" pergunta="Why is the first arrival at the destination necessarily the shortest?" />

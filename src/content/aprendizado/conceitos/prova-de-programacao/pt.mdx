@@ -1,0 +1,78 @@
+Na primeira prova, muita gente sabe resolver e perde pontos na leitura e na impressão. Isso se treina em uma tarde.
+
+## Ler e escrever
+
+Um enunciado típico: a primeira linha tem `N`, as próximas `N` têm uma idade cada. Conte quantas são 60 ou mais.
+
+```python
+n = int(input())
+idosos = 0
+for _ in range(n):
+    if int(input()) >= 60:
+        idosos += 1
+print(idosos)
+```
+
+Nada de `input("Digite: ")`: o texto do prompt sai junto com a resposta. Com muitas linhas, `sys.stdin` lê mais rápido:
+
+```python
+import sys
+dados = sys.stdin.read().split()
+n = int(dados[0])
+```
+
+Para testar no seu computador, salve a entrada num arquivo e rode `python s.py < entrada.txt`.
+
+## Subtarefas
+
+A tarefa "Mercadinho", da OBI 2026 (fase 1, nível 2), tem `N` até 100 mil e vale 100 pontos. Uma das subtarefas vale 40 pontos e garante `N ≤ 1000`.
+
+<Palpite pergunta="Uma solução O(n²) faz quantos passos na subtarefa de N até 1000? E no N até 100 mil?">
+
+Um milhão, que passa com folga. Dez bilhões, que não passa. Os 40 pontos dessa subtarefa ficam garantidos; os da entrada grande pedem um custo menor.
+
+</Palpite>
+
+## Ordem na prova
+
+1. Leia todas as tarefas antes de começar.
+2. Comece pela que você entendeu melhor.
+3. Envie a versão correta e simples.
+4. Só então ataque a restrição maior.
+
+Regras, linguagens e datas mudam: confira no site da olimpíada no ano em que for participar.
+
+## Uma analogia
+
+Uma prova com itens a, b e c: responder o "a" vale mesmo sem saber o "c". Falha porque aqui um erro de formato zera um item certo.
+
+## Quando a resposta vem errada
+
+Três mensagens costumam aparecer, e cada uma aponta para um lugar.
+
+**Resposta errada.** A lógica ou o formato. Compare a saída do exemplo caractere por caractere, depois teste o menor `N` permitido, valores repetidos e todos iguais.
+
+**Tempo excedido.** O custo. Volte ao limite de `N` e calcule os passos. Trocar `x in lista` por um set resolve muitos casos.
+
+**Erro de execução.** Uma exceção: índice fora da lista, divisão por zero, recursão funda demais, ou leitura de uma linha que não existe.
+
+Um hábito barato é guardar três arquivos de entrada: o exemplo, o mínimo e um grande gerado por você. Rodar os três depois de cada mudança leva segundos.
+
+```python
+with open("grande.txt", "w") as f:
+    f.write("100000\n" + "70\n" * 100000)
+```
+
+O pior caso de um enunciado quase nunca está no exemplo, e é ele que separa a solução parcial da completa.
+
+## Quando não usar
+
+Esses atalhos são de prova. Em código de trabalho, nomes curtos e leitura sem validação viram problema. O erro mais comum é deixar um `print` de depuração no envio.
+
+## Como cobram isso
+
+**Na prova:** a saída exata, dentro do tempo.
+
+Uma boa prática é rodar o exemplo do enunciado e comparar caractere por caractere.
+
+<ExpliqueVoce conceito="prova-de-programacao" lang="pt" pergunta="O que você faria nos primeiros 15 minutos de uma prova de 2 horas?" />

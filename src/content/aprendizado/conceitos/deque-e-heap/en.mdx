@@ -1,0 +1,81 @@
+A list solves almost everything until the order of leaving matters. If whoever arrived first leaves first, there is a better structure. If the most urgent leaves first, there is another.
+
+## The problem
+
+A support desk serves in arrival order. `items.pop(0)` shoves the whole queue on every ticket. Then the rule changes: serve the most urgent. Sorting the list on every new ticket works and wastes effort.
+
+## deque: both ends
+
+```python roda
+from collections import deque
+
+queue = deque(["Ana", "Bia"])
+queue.append("Caio")
+print(queue.popleft())
+print(list(queue))
+```
+
+```text saida
+Ana
+['Bia', 'Caio']
+```
+
+`append` and `popleft` cost O(1). The price: reading an item in the middle is O(n).
+
+## heap: always the smallest
+
+```python roda
+import heapq
+
+tickets = []
+heapq.heappush(tickets, (3, "reset password"))
+heapq.heappush(tickets, (1, "site is down"))
+heapq.heappush(tickets, (2, "wrong invoice"))
+
+print(tickets[0])
+while tickets:
+    print(heapq.heappop(tickets)[1])
+```
+
+<Palpite pergunta="The tickets went in as 3, 1, 2. In what order do they come out?">
+
+```text saida
+(1, 'site is down')
+site is down
+wrong invoice
+reset password
+```
+
+They come out by priority. Inside, a heap is a plain list where each item `k` is less than or equal to items `2k+1` and `2k+2`. It is not fully sorted and does not need to be: only the top matters.
+
+</Palpite>
+
+For **largest** first, store the negated number. Watch a heap arrange itself in the [heap animation](/en/aprendizado/algoritmos/heap).
+
+## An analogy
+
+A `deque` is the line at the bakery. A heap is emergency room triage. The triage comparison fails because doctors can reassess a patient, and `heapq` does not change the priority of what is already inside.
+
+## Three uses that always show up
+
+**The last N.** `deque(maxlen=100)` drops the oldest by itself when full. Good for message history or the last lines of a log.
+
+**Merging sorted lists.** With several log files already in time order, a heap holds the next line of each. Take the smallest, push the next one from that file. `heapq.merge` does this without loading everything into memory.
+
+**Scheduling.** A scheduler keeps `(time, task)` in a heap and looks only at the top to know how long to sleep.
+
+A detail that breaks in production: if two items have the same priority, Python goes on to compare the second field of the tuple. If it is a dictionary or an object with no order, you get a `TypeError`. The fix is a counter in the middle, `(priority, arrival_number, task)`. It breaks ties by arrival and the task is never compared.
+
+And `heapify(items)` turns an existing list into a heap in O(n), cheaper than pushing one by one.
+
+## When not to use it
+
+If you will sort once and only read, `sorted` is simpler than a heap. If you want the smallest just once, `min` is enough. The most common mistake is looping over a heap with `for` and expecting order.
+
+## How it gets asked
+
+**Common question:** "How would you get the k largest values from a stream?"
+
+A good answer keeps a min-heap of size k, pops the smallest when it goes over k and states the cost: O(n log k).
+
+<ExpliqueVoce conceito="deque-e-heap" lang="en" pergunta="Why does a heap not need everything sorted to hand over the smallest?" />

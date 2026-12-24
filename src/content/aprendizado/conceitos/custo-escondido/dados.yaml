@@ -1,0 +1,55 @@
+id: custo-escondido
+trilha: logica
+nivel: 2
+pergunta: {pt: 'Onde se esconde o custo de um código curto?', en: 'Where does the cost hide in short code?'}
+resposta: {pt: 'Dentro das operações que parecem um passo só: x in lista, lista.index, lista.pop(0), fatiar, copiar e somar textos. Cada uma percorre dados. Dentro de um laço, um O(n) escondido vira O(n²).', en: 'Inside operations that look like a single step: x in list, list.index, list.pop(0), slicing, copying and joining text. Each walks through data. Inside a loop, a hidden O(n) turns into O(n²).'}
+cobrado:
+- entrevista
+- dia-a-dia
+cobrado_porque: {pt: 'É a causa mais comum de código Python que fica lento com dados reais, e entrevistadores apontam para essas linhas.', en: 'It is a common reason Python code slows down with real data, and interviewers point at these lines.'}
+portas: []
+prerequisitos:
+- o-que-e-big-o
+relacionados: []
+fontes:
+- titulo: 'CPython: Time complexity of list, set and dict (design FAQ)'
+  url: https://docs.python.org/3/faq/design.html
+  acessado: &id001 2026-12-24
+- titulo: 'Python: collections, deque e custo das listas'
+  url: https://docs.python.org/3/library/collections.html
+  acessado: *id001
+- titulo: 'Python: estruturas de dados, listas como filas'
+  url: https://docs.python.org/3/tutorial/datastructures.html
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'Qual linha esconde um laço?', en: 'Which line hides a loop?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'if email in vistos:  # vistos é uma lista', en: 'if email in seen:  # seen is a list'}
+    explica: {pt: O Python compara item por item até achar ou acabar., en: Python compares item by item until found or done.}
+  - texto: {pt: total += preco, en: total += price}
+    explica: {pt: 'É uma soma de números comuns, um passo.', en: 'A plain number addition, one step.'}
+  - texto: {pt: 'primeiro = itens[0]', en: 'first = items[0]'}
+    explica: {pt: Acesso por posição não depende do tamanho., en: Access by position does not depend on size.}
+- pergunta: {pt: 'Trocar vistos = [] por vistos = set() muda o quê?', en: 'What changes when seen = [] becomes seen = set()?'}
+  alternativas:
+  - correta: true
+    texto: {pt: O teste de pertencer passa a ser O(1) na média, en: Membership testing becomes O(1) on average}
+    explica: {pt: 'O conjunto calcula onde o item estaria, sem percorrer.', en: 'A set computes where the item would be, without walking.'}
+  - texto: {pt: A ordem de chegada fica guardada, en: Insertion order is kept}
+    explica: {pt: Um set não guarda ordem. Para isso há dict., en: A set keeps no order. A dict does.}
+  - texto: {pt: Passa a usar menos memória, en: It uses less memory}
+    explica: {pt: Costuma usar mais. Você troca memória por tempo., en: It usually uses more. You trade memory for time.}
+- pergunta: {pt: 'Por que lista.pop(0) é caro e lista.pop() não?', en: 'Why is list.pop(0) expensive and list.pop() is not?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Tirar do começo move todos os outros uma casa, en: Removing from the front shifts everything else}
+    explica: {pt: A lista é um bloco contínuo de referências., en: A list is one contiguous block of references.}
+  - texto: {pt: pop(0) procura o valor zero, en: pop(0) searches for the value zero}
+    explica: {pt: '0 é a posição, não o valor.', en: '0 is the position, not the value.'}
+  - texto: {pt: pop() não remove nada, en: pop() removes nothing}
+    explica: {pt: Remove o último e o devolve., en: It removes and returns the last one.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

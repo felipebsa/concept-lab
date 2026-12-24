@@ -1,0 +1,88 @@
+Você tem um vale de 100 reais e quer gastar exatamente tudo em dois produtos. Qual par de preços fecha a conta?
+
+## O problema
+
+Testar todos os pares funciona e cresce como n²:
+
+```python roda
+def par_lento(precos, alvo):
+    for i in range(len(precos)):
+        for j in range(i + 1, len(precos)):
+            if precos[i] + precos[j] == alvo:
+                return i, j
+
+print(par_lento([30, 85, 45, 70, 55], 100))
+```
+
+```text saida
+(0, 3)
+```
+
+Com 100 mil produtos são quase 5 bilhões de pares.
+
+## O que muda
+
+Olhe o preço 30. Você não precisa procurar "qualquer outro". Precisa de **um número específico**: 70. Se já anotou o que viu, a pergunta vira uma consulta.
+
+```python roda
+def par_rapido(precos, alvo):
+    vistos = {}        # preço -> posição
+    for i, preco in enumerate(precos):
+        falta = alvo - preco
+        if falta in vistos:
+            return vistos[falta], i
+        vistos[preco] = i
+        print(f"leu {preco}, guardados {vistos}")
+
+print(par_rapido([30, 85, 45, 70, 55], 100))
+```
+
+<Palpite pergunta="Em qual preço a função para?">
+
+```text saida
+leu 30, guardados {30: 0}
+leu 85, guardados {30: 0, 85: 1}
+leu 45, guardados {30: 0, 85: 1, 45: 2}
+(0, 3)
+```
+
+No 70: falta 30, que já estava guardado.
+
+</Palpite>
+
+Um laço só, e cada consulta é O(1) na média. Ande pela [animação de hash map](/aprendizado/algoritmos/hash-map) para ver o dict enchendo.
+
+## O padrão
+
+Sempre que você pensar "para cada item, preciso achar outro que...", pergunte: **o que eu teria que ter guardado para responder na hora?** Essa é a chave do dict.
+
+## Uma analogia
+
+Juntar meias. Em vez de revirar o cesto para cada meia, você deixa as sem par em cima da cama e olha ali. A comparação falha porque a cama ainda exige olhar; o dict vai direto.
+
+## O que vai na chave e o que vai no valor
+
+A chave é **aquilo pelo que você vai perguntar**. O valor é **o que você quer receber de volta**. Decidir isso antes de codar evita quase todos os tropeços.
+
+| Pergunta | Chave | Valor |
+| --- | --- | --- |
+| par que soma o alvo | preço | posição |
+| primeiro repetido | item | nada: use um set |
+| repetido a no máximo k posições | item | última posição |
+| usuário pelo e-mail | e-mail | o registro |
+
+No terceiro caso, atualize a posição toda vez que o item aparecer: só a ocorrência mais recente pode estar perto o bastante.
+
+Há um limite que vale citar numa entrevista. O dict guarda até `n` itens, então a memória cresce junto com a entrada. Se a lista não cabe na memória, essa solução também não, e a conversa passa a ser ordenar em disco ou dividir os dados por faixas de valor.
+
+## Quando não usar
+
+Se a lista já está ordenada, [dois ponteiros](/aprendizado/algoritmos/dois-ponteiros) resolvem sem memória extra. O erro mais comum é guardar todos primeiro e consultar depois: um item pode formar par consigo mesmo, e valores repetidos apagam posições.
+
+## Como cobram isso
+
+**Pergunta comum:** "Dado um vetor e um alvo, devolva as posições de dois números que somam o alvo."
+
+Uma boa resposta começa pela força bruta, diz o custo, propõe o dict, explica a ordem consulta e depois guarda, e cita a memória.
+
+<ExpliqueVoce conceito="guardar-o-que-ja-viu" lang="pt" pergunta="O que você guardaria para achar o primeiro número repetido de uma lista?" />

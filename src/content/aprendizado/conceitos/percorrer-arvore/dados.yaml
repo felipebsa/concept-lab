@@ -1,0 +1,53 @@
+id: percorrer-arvore
+trilha: logica
+nivel: 1
+apelidos: {pt: [DFS em árvore], en: [tree traversal]}
+pergunta: {pt: 'Em que ordem se visita uma árvore?', en: 'In what order do you visit a tree?'}
+resposta: {pt: 'Em pré-ordem você usa o nó antes dos filhos, para copiar ou imprimir a estrutura. Em ordem, entre os filhos, o que numa árvore de busca dá os valores ordenados. Em pós-ordem, depois dos filhos, para somar tamanhos ou apagar.', en: 'In pre-order you use the node before its children, to copy or print the structure. In-order, between the children, which gives sorted values in a search tree. In post-order, after the children, to add up sizes or delete.'}
+cobrado:
+- entrevista
+- prova
+cobrado_porque: {pt: 'Percursos de árvore são dos exercícios mais básicos de entrevista, e a base de problemas maiores.', en: Tree traversals are among the most basic interview exercises and the base of bigger ones.}
+portas: []
+prerequisitos:
+- pilha-de-chamadas
+relacionados: []
+fontes:
+- titulo: 'LeetCode 94: Binary Tree Inorder Traversal'
+  url: https://leetcode.com/problems/binary-tree-inorder-traversal/
+  acessado: &id001 2026-12-24
+- titulo: 'LeetCode 102: Binary Tree Level Order Traversal'
+  url: https://leetcode.com/problems/binary-tree-level-order-traversal/
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'Qual percurso dá valores em ordem crescente numa árvore de busca?', en: 'Which traversal yields ascending values in a search tree?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Em ordem, en: In-order}
+    explica: {pt: 'Menores à esquerda, depois o nó, depois maiores.', en: 'Smaller on the left, then the node, then larger.'}
+  - texto: {pt: Pré-ordem, en: Pre-order}
+    explica: {pt: A raiz sairia primeiro., en: The root would come out first.}
+  - texto: {pt: Pós-ordem, en: Post-order}
+    explica: {pt: A raiz sairia por último., en: The root would come out last.}
+- pergunta: {pt: 'Para calcular o tamanho de cada pasta, qual ordem?', en: 'To compute each folder''s size, which order?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Pós-ordem, en: Post-order}
+    explica: {pt: O tamanho da pasta depende dos filhos., en: A folder's size depends on its children.}
+  - texto: {pt: Pré-ordem, en: Pre-order}
+    explica: {pt: Os filhos ainda não foram somados., en: The children are not added yet.}
+  - texto: {pt: Em ordem, en: In-order}
+    explica: {pt: 'Pastas podem ter vários filhos, sem um meio natural.', en: 'Folders may have many children, with no natural middle.'}
+- pergunta: {pt: 'Visitar nível por nível pede:', en: 'Visiting level by level calls for:'}
+  alternativas:
+  - correta: true
+    texto: {pt: uma fila, en: a queue}
+    explica: {pt: 'Sai primeiro quem foi achado primeiro, o nível de cima.', en: 'First found leaves first, the upper level.'}
+  - texto: {pt: uma pilha, en: a stack}
+    explica: {pt: Desceria por um ramo até o fim., en: It would go down one branch to the end.}
+  - texto: {pt: um set, en: a set}
+    explica: {pt: Não guarda a ordem de visita., en: It keeps no visit order.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false
