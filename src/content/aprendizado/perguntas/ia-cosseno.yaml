@@ -1,0 +1,68 @@
+{
+ "id": "ia-cosseno",
+ "tema": "ia",
+ "nivel": 2,
+ "tipo": "codigo",
+ "carreiras": [
+  "ia",
+  "backend"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Que valores de similaridade de cosseno saem destes pares de vetores?",
+    "en": "What cosine similarity values come out of these vector pairs?"
+   },
+   "trecho": {
+    "linguagem": "python",
+    "codigo": "def cos(a, b):\n    return sum(x*y for x, y in zip(a, b)) / (math.hypot(*a) * math.hypot(*b))\n\nprint(cos([1,0],[10,0]), cos([1,0],[0,1]), cos([1,1],[1,0]))",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Python 3.13 em 24/12/2026",
+     "en": "Run on Python 3.13 on 24 Dec 2026"
+    },
+    "saida": "1.0 0.0 0.71  (arredondado)",
+    "legenda": {
+     "pt": "Saída real.",
+     "en": "Actual output."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "`1.0`, `0.0` e `0.71`.",
+     "en": "`1.0`, `0.0` and `0.71`."
+    },
+    {
+     "pt": "O cosseno compara direção, não tamanho.",
+     "en": "Cosine compares direction, not length."
+    }
+   ],
+   "comentada": {
+    "pt": "`[1,0]` e `[10,0]` apontam para o mesmo lado, então dão 1 apesar do tamanho. Perpendiculares dão 0. A 45 graus, cerca de 0,71.\n",
+    "en": "`[1,0]` and `[10,0]` point the same way, so they give 1 despite length. Perpendicular gives 0. At 45 degrees, about 0.71.\n"
+   },
+   "erro_comum": {
+    "pt": "Confundir com distância, em que menor é mais parecido.",
+    "en": "Confusing it with distance, where smaller means closer."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Claude Docs: develop tests (similaridade de cosseno)",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

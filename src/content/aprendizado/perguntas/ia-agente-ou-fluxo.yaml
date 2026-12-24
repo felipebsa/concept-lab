@@ -1,0 +1,53 @@
+{
+ "id": "ia-agente-ou-fluxo",
+ "tema": "ia",
+ "nivel": 2,
+ "tipo": "trade-off",
+ "carreiras": [
+  "ia",
+  "backend"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Você precisa classificar e-mails e abrir chamados. Agente ou fluxo fixo?",
+    "en": "You need to triage emails and open tickets. Agent or fixed workflow?"
+   },
+   "boa_resposta": [
+    {
+     "pt": "Passos conhecidos pedem fluxo fixo, mais barato e previsível.",
+     "en": "Known steps call for a fixed workflow, cheaper and more predictable."
+    },
+    {
+     "pt": "Agente quando o número de passos não dá para prever.",
+     "en": "An agent when the number of steps cannot be predicted."
+    },
+    {
+     "pt": "Com agente, limite de voltas e de gasto.",
+     "en": "With an agent, caps on iterations and spend."
+    }
+   ],
+   "comentada": {
+    "pt": "No fluxo, o código decide o caminho e o modelo faz partes dele. No agente, o modelo decide o caminho. Comece pelo mais simples e só suba quando um caso real não couber.\n",
+    "en": "In a workflow the code decides the path and the model does parts of it. In an agent the model decides the path. Start simple and move up only when a real case does not fit.\n"
+   },
+   "erro_comum": {
+    "pt": "Escolher agente porque parece mais avançado.",
+    "en": "Choosing an agent because it sounds more advanced."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Anthropic: Building effective agents",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

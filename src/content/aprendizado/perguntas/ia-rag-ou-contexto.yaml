@@ -1,0 +1,49 @@
+{
+ "id": "ia-rag-ou-contexto",
+ "tema": "ia",
+ "nivel": 2,
+ "tipo": "trade-off",
+ "carreiras": [
+  "ia",
+  "backend"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Os manuais têm 60 páginas. Precisa de RAG?",
+    "en": "The manuals are 60 pages. Do you need RAG?"
+   },
+   "boa_resposta": [
+    {
+     "pt": "Primeiro contar tokens: se couber com folga, pôr tudo no contexto pode bastar.",
+     "en": "Count tokens first: if it fits comfortably, putting it all in context may be enough."
+    },
+    {
+     "pt": "RAG entra quando o material é grande, muda muito ou tem permissão por pessoa.",
+     "en": "RAG comes in when material is large, changes often or has per-user permissions."
+    }
+   ],
+   "comentada": {
+    "pt": "RAG acrescenta indexação, busca e um lugar a mais para errar. A Anthropic sugeriu, para bases abaixo de cerca de 200 mil tokens, mandar tudo com cache de prompt (artigo de 2024, consulta em 24/12/2026). Meça o custo por pergunta antes de escolher.\n",
+    "en": "RAG adds indexing, search and one more place to fail. Anthropic suggested that for knowledge bases under about 200,000 tokens, you send everything with prompt caching (2024 article, checked 24 Dec 2026). Measure cost per question before choosing.\n"
+   },
+   "erro_comum": {
+    "pt": "Montar banco vetorial antes de medir o tamanho do material.",
+    "en": "Building a vector database before measuring the material."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Anthropic: Contextual Retrieval",
+   "url": "https://www.anthropic.com/news/contextual-retrieval",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}
