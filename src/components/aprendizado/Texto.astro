@@ -1,0 +1,11 @@
+---
+import { blocos } from "../../lib/aprendizado/texto";
+const { texto } = Astro.props as { texto: string };
+---
+{blocos(texto).map((b) =>
+  b.tipo === "codigo" ? (
+    <pre class="codigo" translate="no" tabindex="0"><code>{b.texto}</code></pre>
+  ) : (
+    <p>{b.partes.map((x) => (x.codigo ? <code translate="no">{x.texto}</code> : x.texto))}</p>
+  ),
+)}

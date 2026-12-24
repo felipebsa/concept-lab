@@ -20,6 +20,23 @@ const pergunta = z.strictObject({
     .refine((a) => a.filter((x) => x.correta).length === 1, "marque exatamente uma alternativa como correta"),
 });
 
+const codigo = z
+  .array(
+    z.strictObject({
+      repo: z.string().min(1),
+      caminho: z.string().min(1),
+      commit: z.string().regex(/^[0-9a-f]{7,40}$/, "use o hash do commit, não o nome do ramo"),
+      linhas: z.string().regex(/^\d+(-\d+)?$/),
+    }),
+  )
+  .default([]);
+const fontes = z.array(z.strictObject({ titulo: z.string().min(1), url: z.url(), acessado: z.coerce.date() })).min(1);
+const revisao = z.strictObject({
+  escrito_por: z.enum(["ia", "felipe"]),
+  revisado_por_ia: z.boolean(),
+  revisado_por_felipe: z.boolean(),
+});
+
 export const conceito = z
   .strictObject({
     id: slug,
@@ -34,24 +51,11 @@ export const conceito = z
     apelidos: z.array(z.string().min(1)).default([]),
     prerequisitos: z.array(slug).default([]),
     relacionados: z.array(slug).default([]),
-    codigo: z
-      .array(
-        z.strictObject({
-          repo: z.string().min(1),
-          caminho: z.string().min(1),
-          commit: z.string().regex(/^[0-9a-f]{7,40}$/, "use o hash do commit, não o nome do ramo"),
-          linhas: z.string().regex(/^\d+(-\d+)?$/),
-        }),
-      )
-      .default([]),
-    fontes: z.array(z.strictObject({ titulo: z.string().min(1), url: z.url(), acessado: z.coerce.date() })).min(1),
+    codigo,
+    fontes,
     videos: z.array(video).default([]),
     quiz: z.array(pergunta).min(3),
-    revisao: z.strictObject({
-      escrito_por: z.enum(["ia", "felipe"]),
-      revisado_por_ia: z.boolean(),
-      revisado_por_felipe: z.boolean(),
-    }),
+    revisao,
   })
   .refine((c) => c.cobrado.length === 0 || c.cobrado_porque, {
     path: ["cobrado_porque"],
@@ -72,4 +76,30 @@ export const aula = z.strictObject({
   conceitos: z.array(slug).min(1),
   video: video.optional(),
   en: z.strictObject({ titulo: z.string().min(1), resumo: z.string().min(1) }),
+});
+
+export const TEMAS = ["fundamentos", "arquitetura", "backend", "sql", "logica", "javascript", "frontend", "design", "web3d", "ia", "estudar-com-ia", "dev-com-ia", "entrega", "negocio", "c-cpp", "comportamental"] as const;
+export const TIPOS = ["conceito", "codigo", "sql", "system-design", "trade-off", "comportamental"] as const;
+export const CARREIRAS = ["backend", "frontend", "fullstack", "ia", "dados", "devops"] as const;
+
+/** Um passo é uma pergunta do entrevistador. O passo seguinte aprofunda o anterior. */
+const passo = z.strictObject({
+  pergunta: bi,
+  // O que precisa aparecer numa boa resposta, para a pessoa conferir a dela item por item.
+  boa_resposta: z.array(bi).min(2),
+  comentada: bi,
+  erro_comum: bi,
+});
+
+export const pergunta_banco = z.strictObject({
+  id: slug,
+  tema: z.enum(TEMAS),
+  nivel: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  tipo: z.enum(TIPOS),
+  carreiras: z.array(z.enum(CARREIRAS)).default([]),
+  conceitos: z.array(slug).default([]),
+  codigo,
+  passos: z.array(passo).min(1),
+  fontes,
+  revisao,
 });

@@ -8,9 +8,10 @@ import { traduz } from "../../lib/aprendizado/traduz";
 
 const { lang, id } = Astro.props as { lang: Lang; id: string };
 const t = ui[lang];
-const { trilhas, aulas, conceitos } = await conteudo();
+const { trilhas, aulas, conceitos, perguntas } = await conteudo();
 const conceito = conceitos.find((c) => c.id === id)!;
 const trilha = trilhas.find((x) => x.id === conceito.data.trilha)!;
+const relacionadas = perguntas.filter((p) => p.data.conceitos.includes(id));
 const emAulas = aulas.filter((a) => a.data.conceitos.includes(id));
 ---
 <Aprendizado titulo={conceito.data.pergunta[lang]} descricao={conceito.data.resposta[lang]} lang={lang} enderecos={par((l) => rotas.conceito(l, id))}>
@@ -23,6 +24,12 @@ const emAulas = aulas.filter((a) => a.data.conceitos.includes(id));
       <div data-pagefind-body data-pagefind-filter="tipo:conceito" data-pagefind-meta="tipo[data-tipo], trilha[data-trilha]" data-tipo="conceito" data-trilha={traduz(trilha.data, lang).nome}>
         <Conceito conceito={conceito} lang={lang} nivel={1} />
       </div>
+      {relacionadas.length > 0 && (
+        <aside class="fim" aria-labelledby="perguntas-do-conceito">
+          <h2 id="perguntas-do-conceito">{t.banco.sobreConceito}</h2>
+          <ul>{relacionadas.map((p) => <li><a href={rotas.pergunta(lang, p.id)}>{p.data.passos[0]!.pergunta[lang]}</a></li>)}</ul>
+        </aside>
+      )}
     </div>
     {emAulas.length > 0 && (
       <nav class="lateral" aria-label={t.apareceEm}>

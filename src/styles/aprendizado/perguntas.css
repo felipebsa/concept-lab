@@ -1,0 +1,48 @@
+/* Banco de perguntas e sequência. */
+@layer components {
+  .banco { max-width: 46rem; margin: 0 auto; padding: 1.5rem var(--m) 6rem; font-size: 1.0625rem; line-height: 1.65; overflow-wrap: break-word; }
+  .banco-filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin-top: 2rem; }
+  .banco-filtros[hidden] { display: none; }
+  .banco-filtros label > span { display: block; font: 500 .8rem var(--mono); color: var(--ink-muted); margin-bottom: .25rem; }
+  .banco-filtros select { width: 100%; min-height: 2.75rem; padding: 0 .6rem; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: .95rem; }
+  .banco-filtros .banco-marca { grid-column: 1 / -1; display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; cursor: pointer; }
+  .banco-marca input { width: 1.1rem; height: 1.1rem; accent-color: var(--primary); }
+  .banco-filtros .banco-marca > span { margin: 0; font: 600 .95rem/1.4 inherit; color: var(--ink); }
+  .banco-contagem { margin-top: 1.5rem; font: 500 .8rem var(--mono); color: var(--ink-muted); }
+  .banco-lista { list-style: none; margin: .5rem 0 0; padding: 0; }
+  .banco-lista > li { border-top: 1px solid var(--border); padding: 1.25rem 0; }
+  .banco-meta { font: 500 .8rem var(--mono); color: var(--primary); }
+  .banco-lista h2 { font-size: 1.25rem; font-weight: 650; letter-spacing: -.015em; line-height: 1.35; margin: .3rem 0 .6rem; }
+  .banco-lista h2 a { text-decoration: none; }
+  .banco-lista h2 a:hover { color: var(--primary); text-decoration: underline; }
+  .banco-pe { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; font-size: .9rem; color: var(--ink-muted); }
+  .banco-pe .botao[hidden], .sequencia .botao[hidden] { display: none; }
+  .banco-vazio { border: 1px dashed var(--border-strong); border-radius: 14px; padding: 2rem 1.25rem; text-align: center; }
+  .banco-vazio p { margin-bottom: 1rem; color: var(--ink-muted); }
+
+  .sequencia-acoes { margin: 1rem 0; }
+  .passos { list-style: none; margin: 2rem 0; padding: 0; }
+  .passo { position: relative; border-left: 2px solid var(--border); padding: 0 0 2.5rem 1.25rem; }
+  .passo::before { content: ""; position: absolute; left: -7px; top: .35rem; width: 12px; height: 12px; border-radius: 50%; background: var(--primary); }
+  .passo h2 { font-size: 1.35rem; font-weight: 650; letter-spacing: -.02em; line-height: 1.35; margin: .3rem 0 0; }
+  .passo h2:focus { outline: none; }
+  .passo-resposta { margin-top: 1rem; }
+  .passo-resposta label { display: block; font-weight: 600; font-size: .95rem; margin-bottom: .35rem; }
+  .passo textarea { width: 100%; padding: .75rem .9rem; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 1rem; line-height: 1.55; resize: vertical; }
+  .passo-dica { font-size: .85rem; color: var(--ink-muted); margin: .3rem 0 0; }
+  .passo details { margin-top: .9rem; }
+  .passo summary { list-style: none; }
+  .passo summary::-webkit-details-marker { display: none; }
+  .passo details[open] > summary { background: var(--primary-soft); border-color: var(--primary); }
+  .gabarito { margin-top: 1.25rem; }
+  .gabarito > * + * { margin-top: .9rem; }
+  .gabarito h3 { font-size: 1.05rem; font-weight: 650; margin-top: 1.75rem; }
+  .gabarito p code { font-family: var(--mono); font-size: .86em; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: 6px; padding: .08em .35em; }
+  .pontos { list-style: none; padding: 0; }
+  .pontos label { display: flex; gap: .7rem; align-items: flex-start; padding: .5rem 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .pontos input { margin-top: .4rem; flex: none; accent-color: var(--primary); }
+  .passo-botoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+  .passo-aviso:not(:empty) { font-size: .9rem; color: var(--ink-muted); margin-top: .6rem; }
+  .passo .passo-pedido { margin-top: .6rem; font: .85rem/1.6 var(--mono); }
+  .passo .passo-pedido[hidden] { display: none; }
+}

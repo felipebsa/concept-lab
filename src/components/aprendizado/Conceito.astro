@@ -10,6 +10,7 @@ import AvisoIA from "./AvisoIA.astro";
 import Quiz from "./Quiz.astro";
 import Troca from "./Troca.astro";
 import H3 from "./H3.astro";
+import Referencias from "./Referencias.astro";
 
 interface Props { conceito: CollectionEntry<"conceitos">; lang: Lang; nivel: 1 | 2 }
 const { conceito, lang, nivel } = Astro.props;
@@ -20,10 +21,6 @@ const { Content } = await render(texto);
 // Na aula o título do conceito é h2, então as seções do texto descem para h3.
 const componentes = nivel === 1 ? { Troca } : { Troca, h2: H3 };
 const Titulo = `h${nivel}` as "h1" | "h2";
-const Sub = `h${nivel + 1}` as "h2" | "h3";
-const data = new Intl.DateTimeFormat(t.htmlLang, { timeZone: "UTC" });
-// O repositório continua se chamando LocTis; o projeto agora é Nidaris.
-const nomes: Record<string, string> = { LocTis: "Nidaris" };
 ---
 <article id={conceito.id}>
   <Titulo class={nivel === 1 ? "titulo-pagina" : "titulo-conceito"}>{c.pergunta[lang]}</Titulo>
@@ -50,20 +47,7 @@ const nomes: Record<string, string> = { LocTis: "Nidaris" };
   </button>
 
   <div class="fim" data-pagefind-ignore>
-    {c.codigo.length > 0 && (
-      <>
-        <Sub>{t.codigoReal}</Sub>
-        <ul>
-          {c.codigo.map((k) => (
-            <li><a href={`https://github.com/felipebsa/${k.repo}/blob/${k.commit}/${k.caminho}#L${k.linhas.replace("-", "-L")}`} translate="no">{nomes[k.repo] ?? k.repo}: {k.caminho}</a>, {k.linhas.includes("-") ? t.linhas : t.linha} {k.linhas}</li>
-          ))}
-        </ul>
-      </>
-    )}
-    <Sub>{t.fontes}</Sub>
-    <ul>
-      {c.fontes.map((f) => <li><a href={f.url}>{f.titulo}</a> ({t.consultado} {data.format(f.acessado)})</li>)}
-    </ul>
+    <Referencias codigo={c.codigo} fontes={c.fontes} lang={lang} nivel={nivel === 1 ? 2 : 3} />
     {nivel === 2 && <p><a href={rotas.conceito(lang, conceito.id)}>{t.abrirSozinho}</a></p>}
   </div>
 </article>
