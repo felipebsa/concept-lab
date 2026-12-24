@@ -1,0 +1,67 @@
+"Põe em thread que fica rápido" é verdade para alguns programas e falso para outros. A pergunta que separa os dois: ele passa o tempo esperando ou calculando?
+
+## Meça antes de acreditar
+
+Testamos quatro tarefas em uma máquina de 4 núcleos, com Python 3.13.18. Os números mudam de máquina para máquina; a proporção é o que importa.
+
+| Tarefa (4 vezes) | Como | Tempo |
+| --- | --- | --- |
+| Somar até 10 milhões | uma de cada vez | 2,19 a 2,61 s |
+| Somar até 10 milhões | 4 threads | 1,93 a 1,99 s |
+| Somar até 10 milhões | 4 processos | 0,91 a 0,95 s |
+| Esperar 0,5 s | 4 threads | 0,50 s |
+
+Quatro threads calculando quase não ganharam. Quatro processos ficaram mais de duas vezes mais rápidos. E quatro esperas de meio segundo levaram meio segundo no total.
+
+## Por quê
+
+No CPython comum, o **GIL** é uma trava que deixa só uma thread executar código Python por vez. Uma thread que está esperando (disco, rede, `sleep`) solta a trava, e outra anda.
+
+```python roda
+import threading, time
+
+def esperar():
+    time.sleep(0.3)
+
+inicio = time.perf_counter()
+ts = [threading.Thread(target=esperar)
+      for _ in range(4)]
+for t in ts:
+    t.start()
+for t in ts:
+    t.join()
+total = time.perf_counter() - inicio
+print(total < 1.0)
+```
+
+<Palpite pergunta="Quatro esperas de 0,3 s. O total ficou abaixo de 1 segundo?">
+
+```text saida
+True
+```
+
+Sim. Em fila seriam pelo menos 1,2 s. Juntas, cerca de 0,3 s.
+
+</Palpite>
+
+O Python também tem uma versão sem GIL, que é outra instalação. Os números acima são da comum. Consultado em 24/12/2026.
+
+## Uma analogia
+
+Um cozinheiro só, com quatro panelas. Esperar a água ferver dá para fazer nas quatro ao mesmo tempo. Picar quatro cebolas, não. A comparação falha porque contratar mais três cozinheiros (processos) custa memória, e eles não dividem a mesma bancada.
+
+## No sistema real
+
+Uma API passa boa parte do tempo esperando o banco, e por isso threads ajudam. O FastAPI roda rotas `def` em um conjunto de threads, e `async def` num laço de eventos. A armadilha é chamar algo que bloqueia dentro de `async def`: trava todo mundo. Veja a [pergunta sobre def e async def](/aprendizado/perguntas/be-def-async).
+
+## Quando não usar threads
+
+Para uma tarefa curta, criar threads só acrescenta código e risco de corrida. Para cálculo pesado, use processos, ou uma biblioteca que faça a conta fora do Python. O erro mais comum é paralelizar sem medir onde está o tempo.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que é o GIL?"
+
+Uma boa resposta explica a trava, separa esperar de calcular, diz o que usar em cada caso e não afirma que o GIL impede corridas.
+
+<ExpliqueVoce conceito="esperar-ou-calcular" lang="pt" pergunta="Uma rota gera um relatório pesado e a API inteira fica lenta. O que você mediria primeiro, e o que faria em cada resultado?" />

@@ -1,0 +1,55 @@
+"It is someone else's computer" is funny and half true.
+
+## The problem without it
+
+To put a system online you would buy the machine, plug it into power and network, and swap the disk when it died. If traffic doubled in a week, you would buy another and wait for it.
+
+## What makes it cloud
+
+The definition from NIST, the US standards institute, has five characteristics:
+
+1. You provision on your own, talking to nobody.
+2. You reach it over the network.
+3. The provider shares the infrastructure among many.
+4. It grows and shrinks quickly.
+5. Use is measured.
+
+The fourth and fifth change the design. A sum with **made-up** prices, only to see the shape:
+
+```python roda
+peak = 8      # machines at busy hours
+rest = 2      # machines the rest of the day
+peak_hours = 4
+price = 1     # per machine per hour
+
+fixed = peak * 24 * price
+elastic = (peak * peak_hours +
+           rest * (24 - peak_hours)) * price
+print(fixed, elastic)
+```
+
+<Palpite pergunta="Which number is smaller, and what if the peak lasted all day?">
+
+```text saida
+192 72
+```
+
+Elastic. With a 24-hour peak the two tie, and a lower fixed price would then win.
+
+</Palpite>
+
+## An analogy
+
+Mains electricity instead of your own generator. The comparison breaks because the socket is standard, and leaving a cloud provider can be a lot of work.
+
+## When it does not pay
+
+Constant, predictable load, a requirement to keep data on site or a high exit cost can favour your own machine. The most common mistake is leaving resources running and finding out from the bill. Set a spending alert.
+
+## How it gets asked
+
+**Common question:** "What is cloud computing?"
+
+A good answer names elasticity and pay-per-use, with an example, and a case where it would not pay.
+
+<ExpliqueVoce conceito="o-que-e-nuvem" lang="en" pergunta="Your side project gets 10 visits a day. Which parts of the cloud help you and which make no difference?" />

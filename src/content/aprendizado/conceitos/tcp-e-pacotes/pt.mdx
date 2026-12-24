@@ -1,0 +1,62 @@
+A rede corta os dados em pedaços, e eles podem se perder ou chegar trocados. Mesmo assim, a página aparece inteira.
+
+## O problema
+
+Três pedaços saem em ordem. Chegam 3 e 1. O 2 sumiu.
+
+```python roda
+chegou = {3: "lipe!", 1: "Ol"}
+
+def entregar(chegou):
+    texto, n = "", 1
+    while n in chegou:
+        texto += chegou[n]
+        n += 1
+    return texto, f"pede o {n}"
+
+print(entregar(chegou))
+chegou[2] = "á, Fe"
+print(entregar(chegou))
+```
+
+<Palpite pergunta="Antes do reenvio do 2, o que o programa recebe?">
+
+```text saida
+('Ol', 'pede o 2')
+('Olá, Felipe!', 'pede o 4')
+```
+
+Só o primeiro. O pedaço 3 já chegou, mas espera o 2.
+
+</Palpite>
+
+## Como funciona
+
+O **TCP** fica entre a rede e o seu programa:
+
+- numera os bytes enviados;
+- o outro lado confirma o que chegou;
+- o que não é confirmado é reenviado;
+- a entrega ao programa segue a ordem.
+
+O exemplo numera pedaços. O TCP de verdade numera bytes e faz mais coisas, como controlar o ritmo.
+
+## Uma analogia
+
+Um livro mandado em envelopes numerados: quem recebe monta na ordem e pede o que faltou. A comparação falha porque o correio entrega envelope por envelope, e o TCP só mostra o conteúdo quando não há buraco antes.
+
+## TCP ou UDP
+
+O **UDP** manda e não confere. Serve quando um dado velho não interessa mais, como voz ao vivo. A web usa TCP no HTTP/1 e HTTP/2. O HTTP/3 roda sobre **QUIC**, que usa UDP e refaz as garantias por conta própria, para um fluxo atrasado não segurar os outros.
+
+## Quando não se preocupar
+
+Ao escrever uma aplicação web, você quase nunca lida com isso. Lembre que "o pedido chegou" não é "o servidor fez". O erro mais comum é não definir tempo limite: a espera pode ser longa.
+
+## Como cobram isso
+
+**Pergunta comum:** "Diferença entre TCP e UDP?"
+
+Uma boa resposta compara garantias e custo e dá um caso para cada um.
+
+<ExpliqueVoce conceito="tcp-e-pacotes" lang="pt" pergunta="Explique por que uma chamada de voz prefere perder um pedaço a esperar por ele." />

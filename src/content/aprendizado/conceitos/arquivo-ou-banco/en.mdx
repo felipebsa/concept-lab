@@ -1,0 +1,68 @@
+A `list.json` solves day one of almost every project. The question is when it starts losing data.
+
+## The problem
+
+You keep properties in a file. Registering means read it all, append and rewrite. Now two requests arrive together and both read before writing:
+
+```python roda
+import json, os, tempfile
+
+folder = tempfile.mkdtemp()
+path = os.path.join(folder, "properties.json")
+
+def read():
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+def write(items):
+    with open(path, "w",
+              encoding="utf-8") as f:
+        json.dump(items, f)
+
+write([])
+a = read()
+b = read()
+write(a + ["house"])
+write(b + ["flat"])
+print(read())
+```
+
+<Palpite pergunta="How many properties end up in the file?">
+
+```text saida
+['flat']
+```
+
+One. The house vanished with no error.
+
+</Palpite>
+
+The example forces the bad order. In real life it happens now and then, which is harder to find.
+
+## The other three problems
+
+- **Crash midway:** the program dies while writing and the file is left half done.
+- **Search:** finding one item means reading and parsing everything.
+- **Rules:** nothing stops you saving a property with no address.
+
+## How a database helps
+
+A database orders the writes, undoes what was left incomplete, builds indexes to search and refuses invalid data. SQLite does this in one file with no server. Its documentation says it does not compete with client/server databases, but with opening a file by hand.
+
+According to the same page, move to a server database such as PostgreSQL when the data sits on another machine, many are writing at once or the volume is very large.
+
+## An analogy
+
+A notebook against a registry office. The notebook is quick and yours. The office checks, orders and will not let two people register the same thing. The comparison breaks because SQLite gives much of that with no counter at all.
+
+## When to stay with a file
+
+Configuration, exports, logs and a personal script live well in files. A database costs a schema, migrations and, for a server, something to keep running. The most common mistake is rewriting a database bit by bit, with hand-made locks and backups.
+
+## How it gets asked
+
+**Common question:** "When would you use SQLite and when PostgreSQL?"
+
+A good answer talks about write concurrency, where the data lives and the cost of operating, without calling SQLite a toy.
+
+<ExpliqueVoce conceito="arquivo-ou-banco" lang="en" pergunta="Your project stores everything in JSON. What sign would make you switch, and to what?" />

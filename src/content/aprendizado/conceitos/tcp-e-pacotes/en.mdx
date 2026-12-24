@@ -1,0 +1,62 @@
+The network cuts data into pieces, which may be lost or arrive out of order. The page still appears whole.
+
+## The problem
+
+Three pieces leave in order. 3 and 1 arrive. 2 vanished.
+
+```python roda
+arrived = {3: "lipe!", 1: "Hel"}
+
+def deliver(arrived):
+    text, n = "", 1
+    while n in arrived:
+        text += arrived[n]
+        n += 1
+    return text, f"ask for {n}"
+
+print(deliver(arrived))
+arrived[2] = "lo, Fe"
+print(deliver(arrived))
+```
+
+<Palpite pergunta="Before 2 is resent, what does the program get?">
+
+```text saida
+('Hel', 'ask for 2')
+('Hello, Felipe!', 'ask for 4')
+```
+
+Only the first. Piece 3 is already there but waits for 2.
+
+</Palpite>
+
+## How it works
+
+**TCP** sits between the network and your program:
+
+- it numbers the bytes sent;
+- the other side acknowledges what arrived;
+- what is not acknowledged is resent;
+- delivery to the program keeps the order.
+
+The example numbers pieces. Real TCP numbers bytes and does more, such as pacing.
+
+## An analogy
+
+A book sent in numbered envelopes: the receiver puts them in order and asks for the missing one. The comparison breaks because the post hands over each envelope, and TCP only shows content when there is no gap before it.
+
+## TCP or UDP
+
+**UDP** sends and does not check. It fits when stale data is useless, such as live voice. The web uses TCP for HTTP/1 and HTTP/2. HTTP/3 runs over **QUIC**, which uses UDP and rebuilds the guarantees itself, so that one delayed stream does not hold the others.
+
+## When not to worry
+
+Writing a web application you rarely deal with this. Remember that "the request arrived" is not "the server did it". The most common mistake is setting no timeout: the wait can be long.
+
+## How it gets asked
+
+**Common question:** "Difference between TCP and UDP?"
+
+A good answer compares guarantees and cost and gives a case for each.
+
+<ExpliqueVoce conceito="tcp-e-pacotes" lang="en" pergunta="Explain why a voice call would rather lose a piece than wait for it." />
