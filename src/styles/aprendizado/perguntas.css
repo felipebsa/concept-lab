@@ -1,7 +1,7 @@
 /* Banco de perguntas e sequência. */
 @layer components {
   .banco { max-width: 46rem; margin: 0 auto; padding: 1.5rem var(--m) 6rem; font-size: 1.0625rem; line-height: 1.65; overflow-wrap: break-word; }
-  .banco-filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin-top: 2rem; }
+  .banco-filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; margin-top: 2rem; }
   .banco-filtros[hidden] { display: none; }
   .banco-filtros label > span { display: block; font: 500 .8rem var(--mono); color: var(--ink-muted); margin-bottom: .25rem; }
   .banco-filtros select { width: 100%; min-height: 2.75rem; padding: 0 .6rem; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: .95rem; }
@@ -20,6 +20,8 @@
   .banco-vazio { border: 1px dashed var(--border-strong); border-radius: 14px; padding: 2rem 1.25rem; text-align: center; }
   .banco-vazio p { margin-bottom: 1rem; color: var(--ink-muted); }
 
+  .banco h1 code, .banco h2 code { font-family: var(--mono); font-size: .88em; }
+  .sequencia .titulo-conceito { margin-top: .75rem; }
   .sequencia-acoes { margin: 1rem 0; }
   .passos { list-style: none; margin: 2rem 0; padding: 0; }
   .passo { position: relative; border-left: 2px solid var(--border); padding: 0 0 2.5rem 1.25rem; }
@@ -37,7 +39,20 @@
   .gabarito { margin-top: 1.25rem; }
   .gabarito > * + * { margin-top: .9rem; }
   .gabarito h3 { font-size: 1.05rem; font-weight: 650; margin-top: 1.75rem; }
-  .gabarito p code { font-family: var(--mono); font-size: .86em; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: 6px; padding: .08em .35em; }
+  .rico > * + * { margin-top: .9rem; }
+  .rico h3, .rico h4 { font-size: 1rem; font-weight: 650; margin-top: 1.5rem; }
+  .rico ul { list-style: disc; padding-left: 1.4rem; }
+  .rico ol { list-style: decimal; padding-left: 1.4rem; }
+  .rico li + li { margin-top: .35rem; }
+  .rico li::marker { color: var(--primary); }
+  .rico a { color: var(--primary); }
+  .rico table { display: block; overflow-x: auto; border-collapse: collapse; font-size: .95rem; line-height: 1.45; }
+  .rico th, .rico td { border: 1px solid var(--border); padding: .5rem .7rem; text-align: left; vertical-align: top; }
+  .rico th { background: var(--surface-sunken); font-weight: 650; }
+  .trecho { margin: 1rem 0; min-width: 0; }
+  .trecho figcaption { font-size: .85rem; color: var(--ink-muted); margin-top: .35rem; }
+  .abertura { margin: 1rem 0; }
+  .rico :not(pre) > code, .pontos code, .gabarito p code { font-family: var(--mono); font-size: .86em; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: 6px; padding: .08em .35em; }
   .pontos { list-style: none; padding: 0; }
   .pontos label { display: flex; gap: .7rem; align-items: flex-start; padding: .5rem 0; border-bottom: 1px solid var(--border); cursor: pointer; }
   .pontos input { margin-top: .4rem; flex: none; accent-color: var(--primary); }

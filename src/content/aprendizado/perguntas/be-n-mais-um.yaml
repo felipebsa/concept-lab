@@ -1,0 +1,37 @@
+id: be-n-mais-um
+tema: backend
+nivel: 2
+tipo: codigo
+carreiras: [backend, fullstack]
+passos:
+  - id: principal
+    pergunta: { pt: "Uma lista de 100 pedidos com o nome do cliente dispara 101 consultas. O que aconteceu e como resolver?", en: "A list of 100 orders with the customer name fires 101 queries. What happened and how do you fix it?" }
+    boa_resposta:
+      - { pt: "Uma consulta trouxe os pedidos e cada acesso ao cliente fez mais uma. É o N+1.", en: "One query fetched the orders and each access to the customer ran one more. That is N+1." }
+      - { pt: "Carregar junto: no SQLAlchemy, `selectinload` costuma servir para coleções e `joinedload` para muitos-para-um.", en: "Load them together: in SQLAlchemy, `selectinload` usually suits collections and `joinedload` suits many-to-one." }
+      - { pt: "Usar `raiseload`, ou contar consultas no teste, para o problema não voltar.", en: "Use `raiseload`, or count queries in a test, so the problem does not come back." }
+    comentada:
+      pt: |
+        O ORM busca o relacionamento só quando você o acessa. Dentro de um laço, isso vira uma consulta por linha, e o código não mostra: `pedido.cliente.nome` parece só ler um atributo.
+
+        ```python
+        pedidos = session.scalars(
+            select(Pedido).options(joinedload(Pedido.cliente))
+        ).all()
+        ```
+
+        Se os 100 pedidos forem de poucos clientes, o mapa de identidade da sessão evita repetir a busca de um cliente já carregado, e o número de consultas cai sozinho. Não conte com isso: depende dos dados.
+      en: |
+        The ORM fetches the relationship only when you access it. Inside a loop that becomes one query per row, and the code hides it: `order.customer.name` looks like reading an attribute.
+
+        ```python
+        orders = session.scalars(
+            select(Order).options(joinedload(Order.customer))
+        ).all()
+        ```
+
+        If the 100 orders belong to few customers, the session identity map avoids reloading a customer it already has, so the query count drops by itself. Do not rely on it: it depends on the data.
+    erro_comum: { pt: "Pôr cache por cima sem olhar as consultas.", en: "Adding a cache on top without looking at the queries." }
+fontes:
+  - { titulo: "SQLAlchemy 2.0: Relationship Loading Techniques", url: "https://docs.sqlalchemy.org/en/20/orm/queryguide/relationships.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

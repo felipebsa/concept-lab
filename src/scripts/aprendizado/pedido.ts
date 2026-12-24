@@ -5,6 +5,7 @@ const MODELOS = {
   pt: {
     papel: "Aja como um entrevistador técnico que também ensina.",
     anteriores: "Perguntas anteriores desta conversa",
+    contexto: "Situação",
     pergunta: "Pergunta",
     resposta: "Minha resposta",
     vazia: "Ainda não respondi. Peça a minha tentativa antes de qualquer explicação.",
@@ -19,6 +20,7 @@ const MODELOS = {
   en: {
     papel: "Act as a technical interviewer who also teaches.",
     anteriores: "Earlier questions in this conversation",
+    contexto: "Situation",
     pergunta: "Question",
     resposta: "My answer",
     vazia: "I have not answered yet. Ask for my attempt before explaining anything.",
@@ -32,10 +34,11 @@ const MODELOS = {
   },
 } satisfies Record<Lang, object>;
 
-export function montarPedido(lang: Lang, { pergunta, resposta = "", anteriores = [] }: { pergunta: string; resposta?: string; anteriores?: string[] }) {
+export function montarPedido(lang: Lang, { pergunta, resposta = "", anteriores = [], contexto = "" }: { pergunta: string; resposta?: string; anteriores?: string[]; contexto?: string }) {
   const m = MODELOS[lang];
   return [
     m.papel,
+    ...(contexto.trim() ? [`${m.contexto}:\n${contexto.trim()}`] : []),
     ...(anteriores.length ? [`${m.anteriores}:\n${anteriores.map((a) => `- ${a}`).join("\n")}`] : []),
     `${m.pergunta}: ${pergunta}`,
     resposta.trim() ? `${m.resposta}:\n${resposta.trim()}` : m.vazia,

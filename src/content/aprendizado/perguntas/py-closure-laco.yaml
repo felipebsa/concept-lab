@@ -1,0 +1,32 @@
+id: py-closure-laco
+tema: logica
+nivel: 3
+tipo: codigo
+carreiras: [backend, dados, ia]
+passos:
+  - id: principal
+    pergunta: { pt: "O que dá `[g() for g in [lambda: i for i in range(3)]]`?", en: "What does `[g() for g in [lambda: i for i in range(3)]]` give?" }
+    boa_resposta:
+      - { pt: "`[2, 2, 2]`: as funções guardam a variável, não o valor daquele momento.", en: "`[2, 2, 2]`: the functions keep the variable, not its value at that moment." }
+      - { pt: "`lambda i=i: i` guarda o valor na hora.", en: "`lambda i=i: i` captures the value right away." }
+    comentada:
+      pt: |
+        Cada `lambda` só procura `i` quando é chamada. Quando isso acontece, o laço já terminou e `i` vale 2.
+
+        ```python
+        [g() for g in [lambda i=i: i for i in range(3)]]  # [0, 1, 2]
+        ```
+
+        O valor padrão é calculado na criação da função, por isso guarda o `i` de cada volta.
+      en: |
+        Each `lambda` looks up `i` only when it is called. By then the loop has finished and `i` is 2.
+
+        ```python
+        [g() for g in [lambda i=i: i for i in range(3)]]  # [0, 1, 2]
+        ```
+
+        A default value is computed when the function is created, so it keeps the `i` of each turn.
+    erro_comum: { pt: "Responder `[0, 1, 2]`.", en: "Answering `[0, 1, 2]`." }
+fontes:
+  - { titulo: "Python FAQ: Why do lambdas defined in a loop all return the same result?", url: "https://docs.python.org/3/faq/programming.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

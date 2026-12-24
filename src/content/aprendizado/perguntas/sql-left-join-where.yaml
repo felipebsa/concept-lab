@@ -1,0 +1,35 @@
+id: sql-left-join-where
+tema: sql
+nivel: 1
+tipo: sql
+carreiras: [backend, fullstack, dados]
+passos:
+  - id: principal
+    pergunta: { pt: "Você quer todos os clientes e o número de pedidos pagos. Com `LEFT JOIN` e `WHERE p.status = 'pago'`, quem não comprou sumiu. Por quê?", en: "You want every customer and their number of paid orders. With `LEFT JOIN` and `WHERE p.status = 'paid'`, those who never bought disappeared. Why?" }
+    boa_resposta:
+      - { pt: "Sem pedido, `p.status` é `NULL`, e o `WHERE` descarta a linha.", en: "With no order, `p.status` is `NULL`, and `WHERE` discards the row." }
+      - { pt: "Passar a condição para o `ON`.", en: "Move the condition into `ON`." }
+      - { pt: "Contar `p.id`, não `*`. `count(*)` daria 1 para quem não comprou.", en: "Count `p.id`, not `*`. `count(*)` would give 1 to those who never bought." }
+    comentada:
+      pt: |
+        O `ON` decide o que casa; o `WHERE` filtra o resultado já montado. No `LEFT JOIN`, quem não casou aparece com `NULL` nas colunas da direita, e `NULL = 'pago'` não é verdadeiro.
+
+        ```sql
+        SELECT c.nome, count(p.id) AS pagos
+        FROM clientes c
+        LEFT JOIN pedidos p ON p.cliente_id = c.id AND p.status = 'pago'
+        GROUP BY c.id, c.nome;
+        ```
+      en: |
+        `ON` decides what matches; `WHERE` filters the already joined result. In a `LEFT JOIN`, unmatched rows have `NULL` in the right-hand columns, and `NULL = 'paid'` is not true.
+
+        ```sql
+        SELECT c.name, count(o.id) AS paid
+        FROM customers c
+        LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'paid'
+        GROUP BY c.id, c.name;
+        ```
+    erro_comum: { pt: "Trocar por `OR p.status IS NULL`. Quem só tem pedido cancelado continua sumindo.", en: "Adding `OR p.status IS NULL`. Customers with only cancelled orders still disappear." }
+fontes:
+  - { titulo: "PostgreSQL: Table Expressions", url: "https://www.postgresql.org/docs/current/queries-table-expressions.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

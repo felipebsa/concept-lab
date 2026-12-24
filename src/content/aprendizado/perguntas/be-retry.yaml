@@ -1,0 +1,26 @@
+id: be-retry
+tema: backend
+nivel: 3
+tipo: system-design
+carreiras: [backend, fullstack]
+passos:
+  - id: principal
+    pergunta: { pt: "O serviço de CEP ficou lento e o seu sistema caiu junto. Como impedir?", en: "The postcode service got slow and your system went down with it. How do you prevent that?" }
+    boa_resposta:
+      - { pt: "Tempo limite curto em toda chamada externa.", en: "A short timeout on every external call." }
+      - { pt: "Poucas repetições, com espera crescente e um pouco de acaso, só para erro temporário e operação segura de repetir.", en: "Few retries, with growing delays and some randomness, only for temporary errors and operations safe to repeat." }
+      - { pt: "Parar de chamar por um tempo quando a falha persiste.", en: "Stop calling for a while when the failure persists." }
+      - { pt: "Um plano B, como deixar a pessoa digitar o endereço.", en: "A fallback, such as letting the person type the address." }
+    comentada:
+      pt: |
+        Sem tempo limite, cada requisição presa segura uma thread e uma conexão. Com poucas dezenas presas, não sobra ninguém para atender o resto, inclusive o que não usa CEP.
+
+        Repetir piora quando o outro lado já está sobrecarregado. A espera crescente dá tempo para ele voltar, e o acaso evita que todos voltem no mesmo instante.
+      en: |
+        Without a timeout, every stuck request holds a thread and a connection. With a few dozen stuck, nobody is left to serve the rest, including pages that never use postcodes.
+
+        Retrying makes things worse when the other side is already overloaded. Growing delays give it time to recover, and randomness keeps everyone from coming back at the same instant.
+    erro_comum: { pt: "Repetir em todas as camadas. Três tentativas em três camadas viram 27 chamadas.", en: "Retrying at every layer. Three attempts across three layers become 27 calls." }
+fontes:
+  - { titulo: "Amazon Builders' Library: Timeouts, retries, and backoff with jitter", url: "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

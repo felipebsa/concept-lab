@@ -1,0 +1,25 @@
+id: be-metodos-http
+tema: backend
+nivel: 1
+tipo: conceito
+carreiras: [backend, frontend, fullstack]
+passos:
+  - id: principal
+    pergunta: { pt: "Por que repetir um `PUT` costuma ser seguro e repetir um `POST` não?", en: "Why is repeating a `PUT` usually safe and repeating a `POST` not?" }
+    boa_resposta:
+      - { pt: "`PUT` define o estado final. Repetir dá no mesmo resultado, então é idempotente.", en: "`PUT` sets the final state. Repeating it gives the same result, so it is idempotent." }
+      - { pt: "`POST` pode criar algo novo a cada vez.", en: "`POST` may create something new every time." }
+      - { pt: "Idempotente fala do efeito no servidor, não de resposta igual. O segundo `DELETE` pode dar 404.", en: "Idempotent is about the effect on the server, not an identical response. A second `DELETE` may return 404." }
+    comentada:
+      pt: |
+        Compare "o telefone agora é X" com "acrescente um telefone". A primeira frase pode ser dita dez vezes sem mudar nada além da primeira. A segunda cria dez telefones.
+
+        Isso importa porque rede falha: proxies e bibliotecas podem repetir sozinhos um método idempotente, mas não deveriam repetir um `POST`.
+      en: |
+        Compare "the phone number is now X" with "add a phone number". The first can be said ten times and only the first one changes anything. The second creates ten numbers.
+
+        It matters because networks fail: proxies and libraries may safely retry an idempotent method on their own, but should not retry a `POST`.
+    erro_comum: { pt: "Confundir idempotente com \"não muda nada\". Isso é método seguro, como `GET`.", en: "Confusing idempotent with \"changes nothing\". That is a safe method, like `GET`." }
+fontes:
+  - { titulo: "MDN: Idempotent", url: "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

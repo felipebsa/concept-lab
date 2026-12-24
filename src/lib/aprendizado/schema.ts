@@ -86,7 +86,13 @@ export const CARREIRAS = ["backend", "frontend", "fullstack", "ia", "dados", "de
 
 /** Um passo é uma pergunta do entrevistador. O passo seguinte aprofunda o anterior. */
 const passo = z.strictObject({
+  // Não muda depois de publicado: é a chave da resposta que a pessoa escreveu.
+  id: slug,
   pergunta: bi,
+  // Código mostrado junto da pergunta, antes de responder.
+  trecho: z.strictObject({ linguagem: z.string().min(1), codigo: z.string().min(1), legenda: bi }).optional(),
+  // Execução real que comprova a resposta. Só aparece depois de revelar.
+  prova: z.strictObject({ comando: bi, saida: z.string().min(1), legenda: bi }).optional(),
   // O que precisa aparecer numa boa resposta, para a pessoa conferir a dela item por item.
   boa_resposta: z.array(bi).min(2),
   comentada: bi,
@@ -101,7 +107,15 @@ export const pergunta_banco = z.strictObject({
   carreiras: z.array(z.enum(CARREIRAS)).default([]),
   conceitos: z.array(slug).default([]),
   codigo,
-  passos: z.array(passo).min(1),
+  titulo: bi.optional(),
+  // A situação antes da primeira pergunta.
+  abertura: bi.optional(),
+  // Sistema real de onde a sequência parte (ex.: "Nidaris").
+  sistema: z.string().min(1).optional(),
+  passos: z
+    .array(passo)
+    .min(1)
+    .refine((p) => new Set(p.map((x) => x.id)).size === p.length, "os ids dos passos precisam ser diferentes"),
   fontes,
   revisao,
 });

@@ -1,0 +1,37 @@
+id: py-lista-padrao
+tema: logica
+nivel: 2
+tipo: codigo
+carreiras: [backend, dados, ia]
+passos:
+  - id: principal
+    pergunta: { pt: "O que este código imprime?", en: "What does this code print?" }
+    trecho: { linguagem: python, codigo: "def f(x, l=[]):\n    l.append(x)\n    return l\n\nprint(f(1), f(2))", legenda: { pt: "Exemplo didático.", en: "Teaching example." } }
+    boa_resposta:
+      - { pt: "`[1, 2] [1, 2]`: o valor padrão é criado uma vez, na definição, e as duas chamadas devolvem a mesma lista.", en: "`[1, 2] [1, 2]`: the default is created once, at definition time, and both calls return the same list." }
+      - { pt: "Usar `l=None` e criar a lista dentro.", en: "Use `l=None` and create the list inside." }
+    comentada:
+      pt: |
+        A lista pertence à função, não à chamada. As duas chamadas acrescentam nela antes de o `print` mostrar qualquer coisa.
+
+        ```python
+        def f(x, l=None):
+            if l is None:
+                l = []
+            l.append(x)
+            return l
+        ```
+      en: |
+        The list belongs to the function, not to the call. Both calls append to it before `print` shows anything.
+
+        ```python
+        def f(x, l=None):
+            if l is None:
+                l = []
+            l.append(x)
+            return l
+        ```
+    erro_comum: { pt: "Responder `[1] [1, 2]`. As duas chamadas rodam antes de o `print` mostrar, e é a mesma lista.", en: "Answering `[1] [1, 2]`. Both calls run before `print` shows anything, and it is the same list." }
+fontes:
+  - { titulo: "Python FAQ: Why are default values shared between objects?", url: "https://docs.python.org/3/faq/programming.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

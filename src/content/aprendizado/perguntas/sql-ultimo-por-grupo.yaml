@@ -1,0 +1,43 @@
+id: sql-ultimo-por-grupo
+tema: sql
+nivel: 2
+tipo: sql
+carreiras: [backend, fullstack, dados]
+passos:
+  - id: principal
+    pergunta: { pt: "Traga o último pedido de cada cliente.", en: "Return each customer's latest order." }
+    boa_resposta:
+      - { pt: "`ROW_NUMBER()` com `PARTITION BY cliente_id` e `ORDER BY criado_em DESC, id DESC`, filtrando a linha 1 por fora.", en: "`ROW_NUMBER()` with `PARTITION BY customer_id` and `ORDER BY created_at DESC, id DESC`, filtering row 1 outside." }
+      - { pt: "O `id` no `ORDER BY` desempata pedidos no mesmo instante.", en: "The `id` in `ORDER BY` breaks ties between orders at the same instant." }
+      - { pt: "No PostgreSQL, `DISTINCT ON` também resolve.", en: "In PostgreSQL, `DISTINCT ON` works too." }
+    comentada:
+      pt: |
+        Diga em voz alta o que é "último" e o que acontece no empate: é o que o entrevistador está esperando ouvir.
+
+        ```sql
+        SELECT * FROM (
+          SELECT p.*, row_number() OVER (
+            PARTITION BY cliente_id ORDER BY criado_em DESC, id DESC) AS n
+          FROM pedidos p
+        ) t
+        WHERE n = 1;
+        ```
+
+        A janela não junta as linhas como o `GROUP BY`, então todas as colunas continuam disponíveis.
+      en: |
+        Say out loud what "latest" means and what happens on a tie: that is what the interviewer is waiting to hear.
+
+        ```sql
+        SELECT * FROM (
+          SELECT o.*, row_number() OVER (
+            PARTITION BY customer_id ORDER BY created_at DESC, id DESC) AS n
+          FROM orders o
+        ) t
+        WHERE n = 1;
+        ```
+
+        A window does not collapse rows like `GROUP BY`, so every column is still available.
+    erro_comum: { pt: "`MAX(criado_em)` com `GROUP BY` e tentar trazer as outras colunas da mesma linha.", en: "`MAX(created_at)` with `GROUP BY` and then trying to pull the other columns of that row." }
+fontes:
+  - { titulo: "PostgreSQL: Window Functions", url: "https://www.postgresql.org/docs/current/functions-window.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

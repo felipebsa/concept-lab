@@ -27,7 +27,7 @@ const emAulas = aulas.filter((a) => a.data.conceitos.includes(id));
       {relacionadas.length > 0 && (
         <aside class="fim" aria-labelledby="perguntas-do-conceito">
           <h2 id="perguntas-do-conceito">{t.banco.sobreConceito}</h2>
-          <ul>{relacionadas.map((p) => <li><a href={rotas.pergunta(lang, p.id)}>{p.data.passos[0]!.pergunta[lang]}</a></li>)}</ul>
+          <ul>{relacionadas.map((p) => <li><a href={rotas.pergunta(lang, p.id)}>{(p.data.titulo ?? p.data.passos[0]!.pergunta)[lang].replaceAll("`", "")}</a></li>)}</ul>
         </aside>
       )}
     </div>

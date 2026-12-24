@@ -1,0 +1,38 @@
+id: sql-fan-out
+tema: sql
+nivel: 3
+tipo: sql
+carreiras: [backend, fullstack, dados]
+passos:
+  - id: principal
+    pergunta: { pt: "Ao juntar pedidos, itens e pagamentos, a soma dos itens dobrou. O que aconteceu?", en: "After joining orders, items and payments, the items total doubled. What happened?" }
+    boa_resposta:
+      - { pt: "O pedido tem dois itens e dois pagamentos: o `JOIN` formou quatro linhas e cada valor contou duas vezes.", en: "The order has two items and two payments: the `JOIN` produced four rows and each value counted twice." }
+      - { pt: "Somar itens e pagamentos separados, por pedido, e só depois juntar.", en: "Sum items and payments separately, per order, and only then join." }
+    comentada:
+      pt: |
+        Itens e pagamentos não se relacionam entre si, só com o pedido. Juntar os dois de uma vez combina cada item com cada pagamento.
+
+        ```sql
+        WITH i AS (SELECT pedido_id, sum(valor) AS total FROM itens GROUP BY pedido_id),
+             pg AS (SELECT pedido_id, sum(valor) AS pago FROM pagamentos GROUP BY pedido_id)
+        SELECT p.id, i.total, pg.pago
+        FROM pedidos p
+        LEFT JOIN i ON i.pedido_id = p.id
+        LEFT JOIN pg ON pg.pedido_id = p.id;
+        ```
+      en: |
+        Items and payments are not related to each other, only to the order. Joining both at once pairs every item with every payment.
+
+        ```sql
+        WITH i AS (SELECT order_id, sum(amount) AS total FROM items GROUP BY order_id),
+             pm AS (SELECT order_id, sum(amount) AS paid FROM payments GROUP BY order_id)
+        SELECT o.id, i.total, pm.paid
+        FROM orders o
+        LEFT JOIN i ON i.order_id = o.id
+        LEFT JOIN pm ON pm.order_id = o.id;
+        ```
+    erro_comum: { pt: "Usar `SUM(DISTINCT valor)`. Dois itens de mesmo preço viram um.", en: "Using `SUM(DISTINCT amount)`. Two items with the same price become one." }
+fontes:
+  - { titulo: "PostgreSQL: Table Expressions", url: "https://www.postgresql.org/docs/current/queries-table-expressions.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

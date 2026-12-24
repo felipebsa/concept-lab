@@ -1,0 +1,26 @@
+id: be-webhook-pagamento
+tema: backend
+nivel: 2
+tipo: system-design
+carreiras: [backend, fullstack]
+passos:
+  - id: principal
+    pergunta: { pt: "Desenhe a rota que recebe o aviso de pagamento de um gateway. O que pode dar errado?", en: "Design the route that receives a payment notification from a gateway. What can go wrong?" }
+    boa_resposta:
+      - { pt: "Conferir a assinatura usando o corpo original, sem alteração.", en: "Verify the signature against the raw, unmodified body." }
+      - { pt: "Guardar o evento, responder 2xx rápido e processar em fila.", en: "Store the event, answer 2xx quickly and process it from a queue." }
+      - { pt: "Aceitar que o mesmo evento chegue mais de uma vez e guardar o id dos já processados.", en: "Expect the same event more than once and keep the ids already processed." }
+      - { pt: "Não depender da ordem de chegada; buscar o estado atual no gateway quando precisar.", en: "Do not rely on arrival order; fetch the current state from the gateway when needed." }
+    comentada:
+      pt: |
+        A rota é pública, então qualquer um pode chamá-la. A assinatura prova que o aviso veio do gateway, e ela é calculada sobre os bytes originais: se o framework ler o JSON e gerar de novo, a conferência falha.
+
+        Depois vem o tempo. O gateway espera pouco; se você demora, ele considera que falhou e manda de novo. Por isso a rota só confere, guarda e responde. O trabalho pesado fica para um processo à parte, que pode repetir sem duplicar porque sabe quais ids já tratou.
+      en: |
+        The route is public, so anyone can call it. The signature proves the notification came from the gateway, and it is computed over the original bytes: if your framework parses the JSON and serialises it again, verification fails.
+
+        Then there is time. The gateway does not wait long; if you are slow it assumes failure and sends again. So the route only verifies, stores and answers. The heavy work goes to a separate process, which can retry without duplicating because it knows which ids it has handled.
+    erro_comum: { pt: "Fazer todo o trabalho antes de responder. O gateway desiste de esperar e manda de novo.", en: "Doing all the work before answering. The gateway stops waiting and sends again." }
+fontes:
+  - { titulo: "Stripe: Webhooks", url: "https://docs.stripe.com/webhooks", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

@@ -16,7 +16,7 @@ if (form) {
     let visiveis = 0;
     for (const li of itens) {
       const passa =
-        selects.every((s) => !s.value || li.dataset[s.name]!.split(" ").includes(s.value)) &&
+        selects.every((s) => !s.value || (s.name === "sistema" ? li.dataset.sistema === s.value : li.dataset[s.name]!.split(" ").includes(s.value))) &&
         (!marca.checked || lista.includes(li.dataset.id!));
       li.hidden = !passa;
       if (passa) visiveis++;

@@ -39,15 +39,21 @@ tipo: trade-off        # conceito, codigo, sql, system-design, trade-off, compor
 carreiras: [backend]   # backend, frontend, fullstack, ia, dados, devops
 conceitos: []          # ids de conceitos ligados
 codigo: []             # igual ao dos conceitos
+titulo: { pt: "...", en: "..." }     # opcional; sem ele, vale a primeira pergunta
+abertura: { pt: "...", en: "..." }   # opcional, Markdown: a situação antes da primeira pergunta
+sistema: Nidaris                     # opcional, vira filtro
 passos:                # cada passo aprofunda o anterior; pergunta simples tem um só
-  - pergunta: { pt: "...", en: "..." }
+  - id: por-que-travar  # não muda depois de publicado: guarda a resposta da pessoa
+    pergunta: { pt: "...", en: "..." }
+    trecho: { linguagem: python, codigo: "...", legenda: { pt: "...", en: "..." } }   # opcional, antes de responder
+    prova: { comando: { pt: "...", en: "..." }, saida: "...", legenda: { pt: "...", en: "..." } }   # opcional, depois; saída real
     boa_resposta:      # 2 ou mais pontos que a pessoa confere na resposta dela
       - { pt: "...", en: "..." }
       - { pt: "...", en: "..." }
     comentada:
       pt: |
-        Parágrafos separados por linha em branco, `código` entre crases
-        e blocos entre ``` quando precisar.
+        Markdown: parágrafos, listas, **negrito**, links, tabelas,
+        `código` e blocos ``` com realce.
       en: |
         ...
     erro_comum: { pt: "...", en: "..." }

@@ -1,0 +1,36 @@
+id: sql-where-having
+tema: sql
+nivel: 1
+tipo: sql
+carreiras: [backend, fullstack, dados]
+passos:
+  - id: principal
+    pergunta: { pt: "Qual a diferença entre `WHERE` e `HAVING`?", en: "What is the difference between `WHERE` and `HAVING`?" }
+    boa_resposta:
+      - { pt: "`WHERE` filtra linhas antes de agrupar. `HAVING` filtra grupos depois.", en: "`WHERE` filters rows before grouping. `HAVING` filters groups after." }
+      - { pt: "Status pago vai no `WHERE`. Soma acima de 300 vai no `HAVING`.", en: "Paid status goes in `WHERE`. A sum above 300 goes in `HAVING`." }
+    comentada:
+      pt: |
+        A ordem lógica é `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`. No momento do `WHERE` ainda não existe soma nenhuma.
+
+        ```sql
+        SELECT cliente_id, sum(total)
+        FROM pedidos
+        WHERE status = 'pago'
+        GROUP BY cliente_id
+        HAVING sum(total) > 300;
+        ```
+      en: |
+        The logical order is `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`. When `WHERE` runs there is no sum yet.
+
+        ```sql
+        SELECT customer_id, sum(total)
+        FROM orders
+        WHERE status = 'paid'
+        GROUP BY customer_id
+        HAVING sum(total) > 300;
+        ```
+    erro_comum: { pt: "Pôr tudo no `HAVING`. O banco agrupa linhas que ia jogar fora.", en: "Putting everything in `HAVING`. The database groups rows it was going to throw away." }
+fontes:
+  - { titulo: "PostgreSQL: Table Expressions", url: "https://www.postgresql.org/docs/current/queries-table-expressions.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

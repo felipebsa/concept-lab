@@ -1,0 +1,41 @@
+id: alg-dois-numeros
+tema: logica
+nivel: 1
+tipo: codigo
+carreiras: [backend, frontend, fullstack, dados, ia]
+passos:
+  - id: principal
+    pergunta: { pt: "Ache dois números da lista que somam um alvo.", en: "Find two numbers in a list that add up to a target." }
+    boa_resposta:
+      - { pt: "Dizer primeiro a solução com dois laços, O(n²).", en: "State the two-loop solution first, O(n²)." }
+      - { pt: "Com um `dict` do que já passou, uma volta só: O(n) de tempo e de memória.", en: "With a `dict` of what has been seen, one pass: O(n) time and memory." }
+      - { pt: "Conferir antes de guardar, para não usar o mesmo item duas vezes.", en: "Check before storing, so the same item is not used twice." }
+    comentada:
+      pt: |
+        A pergunta muda de "quais dois?" para "o que falta para este número já passou?". Consultar um `dict` custa em média o mesmo com 10 ou com um milhão de itens.
+
+        ```python
+        def dois_numeros(nums, alvo):
+            vistos = {}
+            for i, n in enumerate(nums):
+                if alvo - n in vistos:
+                    return vistos[alvo - n], i
+                vistos[n] = i
+            return None
+        ```
+      en: |
+        The question changes from "which two?" to "has what this number is missing already gone by?". A `dict` lookup costs on average the same with 10 items or a million.
+
+        ```python
+        def two_sum(nums, target):
+            seen = {}
+            for i, n in enumerate(nums):
+                if target - n in seen:
+                    return seen[target - n], i
+                seen[n] = i
+            return None
+        ```
+    erro_comum: { pt: "Esquecer valores repetidos, como 3 + 3 = 6.", en: "Forgetting repeated values, such as 3 + 3 = 6." }
+fontes:
+  - { titulo: "Python: Mapping Types (dict)", url: "https://docs.python.org/3/library/stdtypes.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

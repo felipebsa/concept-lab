@@ -1,0 +1,47 @@
+id: be-acesso-objeto
+tema: backend
+nivel: 2
+tipo: codigo
+carreiras: [backend, fullstack]
+passos:
+  - id: principal
+    pergunta: { pt: "A rota `GET /contratos/{id}` exige login. Mesmo assim um cliente leu o contrato de outro. Por quê?", en: "The route `GET /contracts/{id}` requires login. A customer still read another customer's contract. Why?" }
+    boa_resposta:
+      - { pt: "Login prova quem é a pessoa. Faltou conferir se aquele contrato é dela.", en: "Login proves who the person is. Nothing checked that this contract is theirs." }
+      - { pt: "Filtrar por id e por empresa na mesma consulta, com a empresa vinda da sessão.", en: "Filter by id and company in the same query, with the company taken from the session." }
+      - { pt: "Deixar o filtro num lugar só e ter um teste em que a empresa A tenta ler da B.", en: "Keep the filter in one place and test that company A cannot read from company B." }
+    comentada:
+      pt: |
+        São duas perguntas diferentes: **autenticação** (quem é você) e **autorização** (o que você pode ver). A rota respondeu só a primeira.
+
+        ```python
+        contrato = db.scalar(
+            select(Contrato).where(
+                Contrato.id == contrato_id,
+                Contrato.empresa_id == usuario.empresa_id,
+            )
+        )
+        if contrato is None:
+            raise HTTPException(404)
+        ```
+
+        A empresa vem do usuário logado, nunca de um parâmetro que o cliente controla.
+      en: |
+        These are two different questions: **authentication** (who are you) and **authorisation** (what may you see). The route answered only the first.
+
+        ```python
+        contract = db.scalar(
+            select(Contract).where(
+                Contract.id == contract_id,
+                Contract.company_id == user.company_id,
+            )
+        )
+        if contract is None:
+            raise HTTPException(404)
+        ```
+
+        The company comes from the logged-in user, never from a parameter the client controls.
+    erro_comum: { pt: "Trocar o id por UUID e parar aí. Dificulta adivinhar, mas não autoriza.", en: "Switching the id to a UUID and stopping there. It is harder to guess, but it authorises nothing." }
+fontes:
+  - { titulo: "OWASP API1:2023 Broken Object Level Authorization", url: "https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

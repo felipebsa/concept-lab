@@ -5,19 +5,22 @@ import Vazio from "./Vazio.astro";
 import { ui, type Lang } from "../../i18n/aprendizado";
 import { conteudo } from "../../lib/aprendizado/conteudo";
 import { rotas, par } from "../../lib/aprendizado/rotas";
+import { linha } from "../../lib/aprendizado/markdown";
 
 const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang];
 const b = t.banco;
 const { perguntas } = await conteudo();
+const titulos = new Map(await Promise.all(perguntas.map(async (p) => [p.id, await linha((p.data.titulo ?? p.data.passos[0]!.pergunta)[lang])] as const)));
 // Só oferece no filtro o que existe no banco.
 const usados = <T,>(valores: T[]) => [...new Set(valores)];
 const filtros = [
   { nome: "tema", rotulo: b.tema, opcoes: usados(perguntas.map((p) => p.data.tema)).map((v) => [v, b.temas[v]]) },
   { nome: "nivel", rotulo: b.nivel, opcoes: usados(perguntas.map((p) => p.data.nivel)).sort().map((v) => [String(v), t.niveis[v]]) },
   { nome: "tipo", rotulo: b.tipo, opcoes: usados(perguntas.map((p) => p.data.tipo)).map((v) => [v, b.tipos[v]]) },
+  { nome: "sistema", rotulo: b.sistema, opcoes: usados(perguntas.flatMap((p) => (p.data.sistema ? [p.data.sistema] : []))).map((v) => [v, v]) },
   { nome: "carreira", rotulo: b.carreira, opcoes: usados(perguntas.flatMap((p) => p.data.carreiras)).map((v) => [v, b.carreiras[v]]) },
-].filter((f) => f.opcoes.length > 1);
+].filter((f) => f.opcoes.length > (f.nome === "sistema" ? 0 : 1));
 ---
 <Aprendizado titulo={b.titulo} descricao={b.resumo} lang={lang} enderecos={par(rotas.perguntas)}>
   <div class="banco" data-banco data-um={b.um} data-varias={b.varias} data-vazio-filtro={b.vazioFiltro} data-vazio-lista={b.vazioLista}>
@@ -43,9 +46,9 @@ const filtros = [
         <p class="banco-contagem" role="status">{perguntas.length === 1 ? b.um : b.varias.replace("{n}", String(perguntas.length))}</p>
         <ul class="banco-lista">
           {perguntas.map(({ id, data: p }) => (
-            <li data-id={id} data-tema={p.tema} data-nivel={p.nivel} data-tipo={p.tipo} data-carreira={p.carreiras.join(" ")}>
-              <p class="banco-meta">{[b.temas[p.tema], t.niveis[p.nivel], b.tipos[p.tipo]].join(" · ")}</p>
-              <h2><a href={rotas.pergunta(lang, id)}>{p.passos[0]!.pergunta[lang]}</a></h2>
+            <li data-id={id} data-tema={p.tema} data-nivel={p.nivel} data-tipo={p.tipo} data-carreira={p.carreiras.join(" ")} data-sistema={p.sistema ?? ""}>
+              <p class="banco-meta">{[b.temas[p.tema], t.niveis[p.nivel], b.tipos[p.tipo], p.sistema].filter(Boolean).join(" · ")}</p>
+              <h2><a href={rotas.pergunta(lang, id)} set:html={titulos.get(id)} /></h2>
               <div class="banco-pe">
                 <span>{b.sequencia(p.passos.length)}</span>
                 <button type="button" class="botao" hidden data-por={b.por} data-tirar={b.tirar} data-lista={id} aria-pressed="false">{b.por}</button>
