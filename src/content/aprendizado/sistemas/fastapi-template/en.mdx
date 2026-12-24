@@ -1,0 +1,49 @@
+## The problem it solves
+
+Every new web project repeats the same week: login, database, screens, email, tests, deployment. This repository hands you all of that, put together by the FastAPI team. It is good for starting, and even better for **reading**: each file is their answer to a question you will have too.
+
+We picked one of those questions, because it shows up in any system with more than one user. Ana has an item. Bia finds its address and asks for it. Now what?
+
+## What we ran
+
+The same route written three ways, with a real database behind it. The program is [`experimentos/fastapi_dono.py`](https://github.com/felipebsa/concept-lab/blob/main/experimentos/fastapi_dono.py):
+
+```text
+bia asks for      her own (2)  ana's (1)  missing (9)
+check-after       200          403        404
+in-the-query      200          404        404
+forgot-to-check   200          200        404
+
+with response_model    {"id":2,"title":"bicycle"}
+without response_model {"id":2,"owner":"bia","title":"bicycle","internal_note":"paid 300"}
+```
+
+The first line is the template's way. The second is Nidaris's. Both protect the item. The difference shows when you compare the second column with the third: in the first way, whoever asks can tell "someone else's" from "doesn't exist".
+
+The third line is the mistake. Look at its first column: **200, same as the others**. A test that only asks for the person's own items passes. The test that counts is the middle column.
+
+The end of the output shows another quiet protection. Without `response_model`, the internal note went out too.
+
+<Palpite pergunta="Is it a problem to reveal that an item exists?">
+
+It depends on what the address gives away. In `/items/8f3c...`, with a random id, nobody gets there by guessing, and the 403 helps someone who opened a link without access. That is the template's case, which uses UUIDs.
+
+In `/clinic/patients/maria@example.com`, a 403 has already told everything. And with sequential ids, 403 and 404 let people count how many records the system has.
+
+GitHub picked 404 for private repositories for the same reason: [the docs](https://docs.github.com/en/rest/using-the-rest-api/troubleshooting-the-rest-api) say it is to avoid confirming that they exist.
+
+</Palpite>
+
+## Side by side with Nidaris
+
+Nidaris puts the question inside the query, in a single function, [`in_use`](https://github.com/felipebsa/Nidaris/blob/aa5384ab89ee70c95060e2b6d914a9c3b5404ca1/backend/app/core/tenant.py#L18-L20), that the routes reuse. It checks the owner and that the record is neither archived nor in the trash.
+
+In our opinion, with many tables and many accounts this path is safer: a missing well-known function is easier to notice than a missing `if`. The template isn't wrong. It is a starting point with one sample table.
+
+There is a third place: the database itself, with row-level rules in PostgreSQL. Then not even a forgotten route leaks, but the rule leaves Python and gets harder to test and explain.
+
+## When not to copy it
+
+- **Your system already has ten tables.** One `crud.py` and one `models.py` for everything are great with two. After that, split by subject.
+- **You want to learn from scratch.** It brings a lot of finished parts at once. Build a small API first, then come back and compare.
+- **Accounts belong to companies, with several users.** "The owner is the person" stops working, and the change goes through every query. Decide that early.
