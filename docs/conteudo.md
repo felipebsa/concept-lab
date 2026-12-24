@@ -107,6 +107,11 @@ Uma escolha real por pasta, em `src/content/aprendizado/trade-offs/<id>/`: `dado
 
 `/aprendizado/revisar` usa as perguntas do `quiz` dos conceitos; não há nada extra a escrever. Cada pergunta é reconhecida pelo enunciado em português: mudar a ordem não perde o histórico, mudar o texto faz ela contar como nova.
 
+
+## Terminal simulado
+
+Um arquivo por sequência em `src/content/aprendizado/terminais/<id>.yaml` e, no `.mdx`, `<Terminal lang="pt" id="<id>" />`. A `saida` vem de uma execução real: rode os comandos numa pasta temporária, cole o que saiu e anote em `gravado` a data, o ambiente e qualquer troca feita (como o caminho da pasta). Em cada passo, `pede` diz o objetivo sem dar o comando, e `aceita` lista outros comandos com a mesma saída.
+
 ## Sistemas reais
 
 Um sistema por pasta, em `src/content/aprendizado/sistemas/<id>/`: `dados.yaml`, `pt.mdx` e `en.mdx`. Copie `procrastinate`.
@@ -122,3 +127,4 @@ Um sistema por pasta, em `src/content/aprendizado/sistemas/<id>/`: `dados.yaml`,
 ## Terminal simulado
 
 Um arquivo por sequência em `src/content/aprendizado/terminais/<id>.yaml` e, no `.mdx`, `<Terminal lang="pt" id="<id>" />`. A `saida` vem de uma execução real: rode os comandos numa pasta temporária, cole o que saiu e anote em `gravado` a data, o ambiente e qualquer troca feita (como o caminho da pasta). Em cada passo, `pede` diz o objetivo sem dar o comando, e `aceita` lista outros comandos com a mesma saída.
+
