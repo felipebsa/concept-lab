@@ -138,3 +138,7 @@ Notícias: `npm run noticias` cria rascunhos em `noticias/` a partir dos feeds d
 Simulado: um arquivo em `simulados/<id>.yaml` (o conteúdo é JSON, que é YAML válido). Cada item é `{ pergunta: id-do-banco }` ou `{ id, enunciado, pontos }`. Pergunta citada que não existe para o build.
 
 Gráfico de mercado: um arquivo em `mercado/<id>.yaml`. `fonte`, `url`, `licenca`, `acessado`, `amostra` e `nao_diz` são obrigatórios; sem eles o build para. `medida` separa uso de vagas.
+
+## Tela que muda por camadas
+
+`<Camadas lang="pt" html={...} base={...} passos={[{ nome, motivo, css }]} />` mostra uma tela de exemplo e liga uma mudança por vez. O CSS de cada passo se soma aos anteriores e vale só dentro da tela (use classes e `&`). Cores pelos tokens, para os dois temas. Sem JavaScript aparece o resultado final com a lista dos motivos. `html` é texto fixo da aula: não ponha nada digitado por alguém.

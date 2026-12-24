@@ -1,0 +1,55 @@
+The detailing shop's confirmation now has groups. The customer opens it on the bus, looks for two seconds and wants one answer: what day and what time?
+
+## The problem
+
+With everything at the same size and weight, the eye starts at the top and reads in order. The first thing it meets is "Booking confirmed", which the customer already knows, having just booked.
+
+<Palpite pergunta="If only one piece of information could be caught at a glance, which one? And what would you turn down?">
+
+The time and the day. The confirmation notice becomes a detail, and price, car and address stay there for whoever looks for them.
+
+</Palpite>
+
+<Camadas lang="en" base={`
+  & p, & a { display: block; margin-bottom: 4px; }
+  & p:first-child, & .fim { margin-bottom: 24px; }
+  & a { color: var(--primary); }
+`} html={`
+  <p class="aviso">Booking confirmed</p>
+  <p class="dia">Saturday, December 26</p>
+  <p class="hora fim">09:30</p>
+  <p class="servico">Full detail wash</p>
+  <p class="resto">Silver Civic</p>
+  <p class="resto fim">R$ 180.00</p>
+  <p class="resto">40 Palmeiras Street</p>
+  <a href="#map">See on map</a>
+`} passos={[
+  { nome: "A first place", motivo: "The time gets big and heavy. It is the strongest size difference on screen, and only it has it.", css: "& .hora { font-size: 3.5rem; font-weight: 700; line-height: 1; }" },
+  { nome: "A second level", motivo: "Day and service gain weight without growing. Whoever wants to check finds them on a second look.", css: "& .dia, & .servico { font-weight: 700; }" },
+  { nome: "Turn the rest down", motivo: "Notice and details move to a softer tone and a slightly smaller size. Emphasizing also means de-emphasizing.", css: "& .aviso, & .resto { color: var(--ink-muted); font-size: .9rem; }" },
+]} legenda="Teaching example. The soft tone is the one this site uses for secondary text." />
+
+Look at the last step. The time was already the biggest, and it still gets clearer when its neighbours step back.
+
+## Three levels are enough
+
+This is **visual hierarchy**: arranging the screen so the eye takes the elements in order of importance. [Nielsen Norman Group](https://www.nngroup.com/articles/visual-hierarchy-ux-definition/) recommends, as a starting point, no more than three text sizes and few large elements, two at most.
+
+The tools, from strongest to subtlest in most cases:
+
+1. **Size.** Big is seen first.
+2. **Contrast.** Dark on light shows up before gray. What counts is the difference from the surroundings more than the hue.
+3. **Weight.** Bold separates without taking more height.
+4. **Position and space.** What sits high with air around it is seen early.
+
+One way to check: blur the screen (or squint) and see what still shows. The article runs that test on a Spotify screenshot at three blur levels. If what remains is not what matters, go back.
+
+It is like speaking in a room. Raising your voice on one word highlights it; shouting the whole sentence just tires people. The comparison breaks because speech has a fixed order and on a screen the eye jumps around. Hierarchy is an invitation, and people may not take it.
+
+## When not to
+
+Do not invent a winner where there is a real tie. On a screen comparing three plans or two photos, highlighting one is a sales choice and should be owned as such. In a data table, rows of equal importance deserve equal weight: the hierarchy lives in the header.
+
+The most common mistake is solving it with color. If color is the only signal, people who cannot tell it apart lose the order. Combine it with size or weight.
+
+<ExpliqueVoce conceito="hierarquia-visual" lang="en" pergunta="Pick an app you use. What does it want you to see first, and which tool gets that done?" />

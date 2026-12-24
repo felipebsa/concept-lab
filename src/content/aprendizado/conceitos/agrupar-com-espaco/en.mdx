@@ -1,0 +1,63 @@
+A car detailing shop sends a booking confirmation. Everything the customer needs is there, and they still phone to ask whether it is 9:30 and where the shop is.
+
+## The problem
+
+Before reading a single word, the eye has already split the screen into blocks. It does that by distance: things that sit close look like a group. The confirmation below has eight pieces of information with the same gap between them, so the eye sees one group of eight.
+
+<Palpite pergunta="Without changing text, color or size: what would you do to give the screen three groups?">
+
+Only move the distances: pull together what answers the same question and push the rest apart. There are three questions: **when**, **what** and **where**. Try the buttons.
+
+</Palpite>
+
+<Camadas lang="en" base={`
+  & p, & a { display: block; margin-bottom: 14px; }
+  & a { color: var(--primary); }
+`} html={`
+  <p>Booking confirmed</p>
+  <p class="quando">Saturday, December 26</p>
+  <p class="quando fim">09:30</p>
+  <p class="oque">Full detail wash</p>
+  <p class="oque">Silver Civic</p>
+  <p class="oque fim">R$ 180.00</p>
+  <p class="onde">40 Palmeiras Street</p>
+  <a class="onde" href="#map">See on map</a>
+`} passos={[
+  { nome: "Tighten everything", motivo: "First the gap drops to 4px. On its own this is worse: now it is one solid block. It is only the starting point for the groups.", css: "& p, & a { margin-bottom: 4px; }" },
+  { nome: "Separate the groups", motivo: "24px after each group against 4px inside it. Four blocks appear: the notice, when, what and where.", css: "& p:first-child, & .fim { margin-bottom: 24px; }" },
+]} legenda="Teaching example. The link goes nowhere." />
+
+The difference between the two distances does the work. 4px inside and 24px between groups reads from across the room. 14px inside and 18px between does not, even though a ruler says they differ.
+
+## The name for this
+
+It is the **law of proximity**, one of the Gestalt principles, from the school of psychology that studied how perception joins parts into shapes. [Nielsen Norman Group](https://www.nngroup.com/articles/gestalt-proximity/) sums up its use on screens: items close together are perceived as part of the same group. The most common example is a form, with each label stuck to its own field and a bigger gap before the next one.
+
+Think of people at a bus stop. Those talking stand close, and you spot the little groups without hearing a thing. The comparison breaks in one place: on the street you also use gestures and glances to tell who is together. On a screen, if distance does not say it, usually nothing does.
+
+## In real code
+
+The home page of [Felipe's site](https://github.com/felipebsa/felipebsa-site/blob/876fe3d6d4528f19415e563acf4def3e3b7c9fff/src/pages/index.astro#L38-L39) uses the same idea with `gap`, the property that sets the space between the children of a flex or grid layout:
+
+```css
+main { display: flex; flex-direction: column;
+  gap: clamp(1rem, 2.4svh, 1.75rem); }
+header { display: flex; flex-direction: column;
+  gap: 0.7rem; }
+```
+
+Inside the header, the name and the question sit 0.7rem apart. Between the header and the three panels the gap goes from 1rem to 1.75rem, depending on screen height. Name and question are one group, the panels are another.
+
+In practice, write the space on the element that contains the group (`gap`) instead of a margin on each child. A group becomes a `div`, and the distance between groups lives in the outer `div`.
+
+## When space is not enough
+
+The common mistake is answering every muddle with a border, a background and a line. Each one adds a drawing the eye has to process. Try distance first.
+
+It loses when the screen is dense. In a table with 40 rows, separating groups by 24px pushes half of them off screen. A thin line or an alternating background costs less height there. Same on a small screen: space means scrolling.
+
+<ExpliqueVoce conceito="agrupar-com-espaco" lang="en" pergunta="A teammate put a border around every field to 'organize' the form. Explain what you would try first and why." />
+
+## Going further
+
+Sajid, in [The 80% of UI Design: Typography](https://www.youtube.com/watch?v=9-oefwZ6Z74), uses circles to show that space groups better than size or color.

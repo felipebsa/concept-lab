@@ -1,0 +1,55 @@
+A confirmação da estética já tem grupos. Agora o cliente abre no ônibus, olha por dois segundos e quer uma resposta: que dia e que hora?
+
+## O problema
+
+Com tudo no mesmo tamanho e peso, o olho começa no alto e lê em ordem. A primeira coisa que ele encontra é "Agendamento confirmado", que o cliente já sabe, porque acabou de agendar.
+
+<Palpite pergunta="Se só uma informação pudesse ser vista de relance, qual seria? E o que você apagaria?">
+
+O horário e o dia. O aviso de confirmação vira um detalhe, e o preço, o carro e o endereço ficam disponíveis para quem procurar.
+
+</Palpite>
+
+<Camadas lang="pt" base={`
+  & p, & a { display: block; margin-bottom: 4px; }
+  & p:first-child, & .fim { margin-bottom: 24px; }
+  & a { color: var(--primary); }
+`} html={`
+  <p class="aviso">Agendamento confirmado</p>
+  <p class="dia">Sábado, 26 de dezembro</p>
+  <p class="hora fim">09:30</p>
+  <p class="servico">Lavagem detalhada</p>
+  <p class="resto">Civic prata</p>
+  <p class="resto fim">R$ 180,00</p>
+  <p class="resto">Rua das Palmeiras, 40</p>
+  <a href="#mapa">Ver no mapa</a>
+`} passos={[
+  { nome: "Um primeiro lugar", motivo: "A hora fica grande e pesada. É a diferença de tamanho mais forte da tela, e só ela tem.", css: "& .hora { font-size: 3.5rem; font-weight: 700; line-height: 1; }" },
+  { nome: "Um segundo nível", motivo: "Dia e serviço ganham peso, sem crescer. Quem quer conferir acha na segunda olhada.", css: "& .dia, & .servico { font-weight: 700; }" },
+  { nome: "Apagar o resto", motivo: "O aviso e os detalhes vão para um tom mais fraco e um pouco menor. Destacar é também tirar destaque.", css: "& .aviso, & .resto { color: var(--ink-muted); font-size: .9rem; }" },
+]} legenda="Exemplo didático. O tom fraco é o mesmo que este site usa em texto secundário." />
+
+Repare no último passo. A hora já era a maior, e mesmo assim fica ainda mais evidente quando os vizinhos recuam.
+
+## Três níveis bastam
+
+Isso é **hierarquia visual**: organizar a tela para o olho passar pelos elementos na ordem de importância. O [Nielsen Norman Group](https://www.nngroup.com/articles/visual-hierarchy-ux-definition/) recomenda, como ponto de partida, no máximo três tamanhos de texto e poucos elementos grandes, no máximo dois.
+
+As ferramentas, da mais forte para a mais sutil na maioria dos casos:
+
+1. **Tamanho.** Grande aparece antes.
+2. **Contraste.** Escuro no claro aparece antes de cinza. O que conta é a diferença com o entorno, mais que o matiz.
+3. **Peso.** Negrito separa sem ocupar mais largura em altura.
+4. **Posição e espaço.** O que está no alto e tem ar em volta é visto cedo.
+
+Um jeito de conferir: borre a tela (ou aperte os olhos) e veja o que ainda se nota. O artigo mostra o teste com uma tela do Spotify borrada em três níveis. Se o que sobra não é o que importa, volte.
+
+É como falar numa sala. Levantar a voz numa palavra destaca a palavra; gritar a frase inteira só cansa. A comparação falha porque na fala a ordem é fixa, e na tela o olho pula. A hierarquia é o convite, e a pessoa pode não aceitar.
+
+## Quando não fazer
+
+Não invente um campeão onde há empate de verdade. Numa tela que compara três planos ou duas fotos, destacar um é uma escolha de venda e deve ser assumida como tal. Numa tabela de dados, linhas com a mesma importância pedem o mesmo peso: a hierarquia fica no cabeçalho.
+
+O erro mais comum é resolver com cor. Se o único sinal é a cor, quem não a distingue perde a ordem. Combine com tamanho ou peso.
+
+<ExpliqueVoce conceito="hierarquia-visual" lang="pt" pergunta="Escolha um aplicativo que você usa. O que ele quer que você veja primeiro, e com que ferramenta consegue isso?" />
