@@ -1,0 +1,52 @@
+id: busca-por-similaridade
+trilha: ia
+nivel: 2
+pergunta:
+  pt: "Como buscar o trecho certo entre muitos?"
+  en: "How do you find the right passage among many?"
+resposta:
+  pt: "Calcule o embedding de cada trecho uma vez e guarde. Na pergunta, calcule o dela, ordene por proximidade e pegue os primeiros. Sempre há um primeiro, mesmo sem resposta no acervo, então é preciso um corte."
+  en: "Compute each passage's embedding once and store it. For a question, compute its own, sort by closeness and take the top ones. There is always a first place, even with no answer in the collection, so you need a cut-off."
+cobrado: [entrevista]
+cobrado_porque:
+  pt: "É a etapa de recuperação de um RAG."
+  en: "It is the retrieval step of a RAG system."
+prerequisitos: [embeddings]
+relacionados: [prompt-rag-ou-ajuste]
+fontes:
+  - { titulo: "OpenAI: Embeddings", url: "https://developers.openai.com/api/docs/guides/embeddings", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "A pergunta é sobre garantia e o acervo só fala de troca e entrega. O que a ordenação devolve?"
+      en: "The question is about warranty and the collection only covers returns and delivery. What does ranking give?"
+    alternativas:
+      - correta: true
+        texto: { pt: "O trecho menos distante, mesmo que irrelevante", en: "The least distant passage, even if irrelevant" }
+        explica: { pt: "Por isso se usa um corte e se aceita não achar.", en: "Hence the cut-off and accepting no result." }
+      - texto: { pt: "Nada", en: "Nothing" }
+        explica: { pt: "Ordenar sempre devolve alguém.", en: "Sorting always returns someone." }
+      - texto: { pt: "Um erro", en: "An error" }
+        explica: { pt: "A conta funciona igual.", en: "The maths works the same." }
+  - pergunta:
+      pt: "Quando calcular o embedding dos documentos?"
+      en: "When to compute the documents' embeddings?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Uma vez, e de novo quando mudarem", en: "Once, and again when they change" }
+        explica: { pt: "Recalcular a cada pergunta custa à toa.", en: "Recomputing every question wastes money." }
+      - texto: { pt: "A cada pergunta", en: "On every question" }
+        explica: { pt: "Só a pergunta é nova.", en: "Only the question is new." }
+      - texto: { pt: "Nunca", en: "Never" }
+        explica: { pt: "Sem eles não há o que comparar.", en: "Without them there is nothing to compare." }
+  - pergunta:
+      pt: "Mudou o modelo de embedding. O que fazer com os vetores guardados?"
+      en: "You changed the embedding model. What about stored vectors?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Recalcular todos", en: "Recompute them all" }
+        explica: { pt: "Espaços diferentes não se comparam.", en: "Different spaces cannot be compared." }
+      - texto: { pt: "Manter", en: "Keep them" }
+        explica: { pt: "As proximidades ficariam sem sentido.", en: "Closeness would be meaningless." }
+      - texto: { pt: "Somar os dois", en: "Add the two" }
+        explica: { pt: "Não há sentido nisso.", en: "That makes no sense." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

@@ -1,0 +1,48 @@
+id: filtro-no-on-ou-no-where
+trilha: sql
+nivel: 2
+apelidos: { pt: ["ON ou WHERE", "LEFT JOIN virou INNER"], en: ["ON vs WHERE"] }
+pergunta:
+  pt: "Por que o meu LEFT JOIN virou um INNER JOIN?"
+  en: "Why did my LEFT JOIN turn into an INNER JOIN?"
+resposta:
+  pt: "Porque um WHERE sobre a tabela da direita roda depois da junção e descarta as linhas com NULL que o LEFT tinha criado. Condição que escolhe o par vai no ON; condição que escolhe o que sobra vai no WHERE."
+  en: "Because a WHERE on the right table runs after the join and throws away the NULL rows LEFT had created. A condition that picks the match goes in ON; one that picks what survives goes in WHERE."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "É um bug comum em relatório: a contagem de clientes cai quando se filtra uma coluna do outro lado."
+  en: "A common report bug: the customer count drops once you filter a column from the other side."
+portas: [banco]
+prerequisitos: [inner-e-left-join]
+relacionados: [ordem-logica-do-select]
+fontes:
+  - { titulo: "PostgreSQL 19: Table Expressions", url: "https://www.postgresql.org/docs/current/queries-table-expressions.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "vehicles LEFT JOIN services ON ... WHERE s.value > 100. O que acontece com um carro sem serviço?", en: "vehicles LEFT JOIN services ON ... WHERE s.value > 100. What happens to a car with no service?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Some: s.value é NULL e o WHERE descarta", en: "It disappears: s.value is NULL and WHERE drops it" }
+        explica: { pt: "NULL > 100 não é verdadeiro. O WHERE só mantém o verdadeiro.", en: "NULL > 100 is not true. WHERE keeps only what is true." }
+      - texto: { pt: "Aparece com NULL, porque o JOIN é LEFT", en: "It shows with NULL, since the join is LEFT" }
+        explica: { pt: "O LEFT cria a linha, mas o WHERE vem depois e a remove.", en: "LEFT creates the row, but WHERE comes afterwards and removes it." }
+      - texto: { pt: "Dá erro por comparar NULL", en: "It errors because it compares NULL" }
+        explica: { pt: "Comparar com NULL não é erro; o resultado é desconhecido.", en: "Comparing with NULL is not an error; the result is unknown." }
+  - pergunta: { pt: "Quero todos os carros, e só os serviços caros ao lado. Onde vai value > 100?", en: "I want every car, with only the expensive services beside it. Where does value > 100 go?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "No ON", en: "In ON" }
+        explica: { pt: "Ela decide quais serviços contam como par, sem tirar carro nenhum.", en: "It decides which services count as a match, without removing any car." }
+      - texto: { pt: "No WHERE", en: "In WHERE" }
+        explica: { pt: "Isso tira os carros que não têm serviço caro.", en: "That removes the cars with no expensive service." }
+      - texto: { pt: "Tanto faz", en: "Either one" }
+        explica: { pt: "Só tanto faz no INNER JOIN.", en: "It only makes no difference with INNER JOIN." }
+  - pergunta: { pt: "Num INNER JOIN, mover a condição do ON para o WHERE muda o resultado?", en: "In an INNER JOIN, does moving the condition from ON to WHERE change the result?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não", en: "No" }
+        explica: { pt: "No INNER não há linhas criadas com NULL, então filtrar antes ou depois dá no mesmo.", en: "INNER creates no NULL rows, so filtering before or after gives the same." }
+      - texto: { pt: "Sim, sempre", en: "Yes, always" }
+        explica: { pt: "Só muda nas junções externas.", en: "It only changes in outer joins." }
+      - texto: { pt: "Só quando há NULL na tabela", en: "Only when the table has NULLs" }
+        explica: { pt: "O que importa é o tipo de JOIN, que decide se há linhas completadas.", en: "What matters is the join type, which decides whether rows get filled in." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

@@ -1,0 +1,111 @@
+The shop registers cars. The code checks whether the plate exists before saving, and one day there are two records with the same plate. The `if` was right; the problem is that two requests went through it at once.
+
+## The problem
+
+```sql roda
+create table clients (
+  client_id int primary key,
+  name text not null,
+  cpf text unique
+);
+create table vehicles (
+  vehicle_id int primary key,
+  client_id int not null
+    references clients on delete restrict,
+  plate text not null unique,
+  year int check (year between 1950 and 2100)
+);
+insert into clients values (1,'Ana','11111111111');
+insert into vehicles values (10,1,'ABC1D23',2020);
+```
+
+```sql roda
+insert into vehicles values (11,99,'XYZ0A00',2020);
+```
+
+<Palpite pergunta="Customer 99 does not exist. What does the database do?">
+
+```text saida
+ERROR: insert or update on table "vehicles" violates foreign key constraint "vehicles_client_id_fkey"
+DETAIL: Key (client_id)=(99) is not present in table "clients".
+```
+
+It refuses. The row never gets in.
+
+</Palpite>
+
+## Five rules the database can enforce
+
+| Rule | What it guarantees |
+| --- | --- |
+| `primary key` | identifies the row: unique and never null |
+| `references` (foreign key) | what points to another table exists there |
+| `unique` | no two are equal |
+| `not null` | the field always has a value |
+| `check` | the condition is true (or unknown) |
+
+```sql roda
+insert into vehicles values (11,1,'ABC1D23',2020);
+```
+
+```text saida
+ERROR: duplicate key value violates unique constraint "vehicles_plate_key"
+DETAIL: Key (plate)=(ABC1D23) already exists.
+```
+
+```sql roda
+insert into vehicles values (11,1,'DEF2G34',20);
+```
+
+```text saida
+ERROR: new row for relation "vehicles" violates check constraint "vehicles_year_check"
+DETAIL: Failing row contains (11, 1, DEF2G34, 20).
+```
+
+And the other side of the foreign key: deleting a customer who still has a car.
+
+```sql roda
+delete from clients where client_id = 1;
+```
+
+```text saida
+ERROR: update or delete on table "clients" violates RESTRICT setting of foreign key constraint "vehicles_client_id_fkey" on table "vehicles"
+DETAIL: Key (client_id)=(1) is referenced from table "vehicles".
+```
+
+With `on delete cascade`, the cars would go too. Choose by the data: a draft item can fall with its parent; service history cannot.
+
+One detail that bites: `unique` accepts several `NULL`s, because one `NULL` does not equal another.
+
+```sql roda
+insert into clients values
+  (2,'Bruno',null), (3,'Carla',null);
+select client_id, name, cpf from clients order by 1;
+```
+
+```text saida
+client_id | name  | cpf
+----------+-------+------------
+1         | Ana   | 11111111111
+2         | Bruno | NULL
+3         | Carla | NULL
+(3 rows)
+```
+
+And `check` passes when the result is unknown: a null `year` is accepted. If it is mandatory, add `not null`.
+
+Think of a building's doorman. Residents also check who comes up, but only the doorman is at every entrance. The analogy fails because a doorman can look the other way; a constraint cannot.
+
+<Bancada lang="en" linguagem="sql" preparo={`create table vehicles (plate text not null unique,
+  year int check (year between 1950 and 2100));
+insert into vehicles values ('ABC1D23', 2020);`} codigo={`insert into vehicles values ('ABC1D23', 2021);`} />
+
+## Where code is still better
+
+Friendly messages, rules that depend on outside services and validations that change every week fit better in code. The common mistake is picking only one side. Validate in code to be kind and in the database to be safe. See also the trade-off on [where to enforce a rule](/en/aprendizado/trade-offs/onde-garantir-uma-regra).
+
+## How it gets asked
+
+**Common question:** "How do you guarantee there will not be two records with the same CPF?" A good answer mentions `unique`, explains the race between "check" and "insert" and how to handle the violation error in the API.
+
+<ExpliqueVoce conceito="chaves-e-restricoes" lang="en" pergunta="Explain why an if in code does not replace a UNIQUE constraint." />
