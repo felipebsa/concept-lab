@@ -1,0 +1,65 @@
+{
+ "id": "sql-saldo-concorrente",
+ "tema": "sql",
+ "nivel": 3,
+ "tipo": "sql",
+ "carreiras": [
+  "backend",
+  "fullstack",
+  "dados"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Duas pessoas sacam 7 de um saldo de 10 no mesmo instante. Como garantir que só uma consiga?",
+    "en": "Two people withdraw 7 from a balance of 10 at the same moment. How do you make sure only one succeeds?"
+   },
+   "prova": {
+    "comando": {
+     "pt": "Duas conexões ao mesmo tempo, PostgreSQL 16, 24/12/2026",
+     "en": "Two concurrent connections, PostgreSQL 16, 24 Dec 2026"
+    },
+    "saida": "ler e depois escrever:\n  A leu 10, B leu 10\n  A sacou, B sacou      saldo final 3\n\nUPDATE com condição:\n  uma sacou (ficou 3)\n  a outra mudou 0 linhas  saldo final 3",
+    "legenda": {
+     "pt": "Na primeira, saíram 14 e o banco registra só 7.",
+     "en": "In the first run, 14 went out and the database recorded only 7."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "`UPDATE` com a condição junto (`saldo >= 7`) e conferir quantas linhas mudaram.",
+     "en": "An `UPDATE` carrying the condition (`saldo >= 7`), then check how many rows changed."
+    },
+    {
+     "pt": "Ou `SELECT ... FOR UPDATE` antes de decidir, na mesma transação.",
+     "en": "Or `SELECT ... FOR UPDATE` before deciding, in the same transaction."
+    },
+    {
+     "pt": "`CHECK (saldo >= 0)` como última proteção.",
+     "en": "`CHECK (saldo >= 0)` as a last line of defence."
+    }
+   ],
+   "comentada": {
+    "pt": "No nível padrão, Read Committed, ler o saldo e depois escrever um valor calculado no código deixa as duas transações decidirem com o mesmo 10.\n\n```sql\nUPDATE conta SET saldo = saldo - 7\nWHERE id = 1 AND saldo >= 7\nRETURNING saldo;\n```\n\nO segundo `UPDATE` espera o primeiro terminar, confere a condição de novo na linha nova e não muda nada.\n",
+    "en": "At the default level, Read Committed, reading the balance and then writing a value computed in code lets both transactions decide using the same 10.\n\n```sql\nUPDATE conta SET saldo = saldo - 7\nWHERE id = 1 AND saldo >= 7\nRETURNING saldo;\n```\n\nThe second `UPDATE` waits for the first, re-checks the condition against the new row and changes nothing.\n"
+   },
+   "erro_comum": {
+    "pt": "Achar que `BEGIN` e `COMMIT` bastam.",
+    "en": "Believing `BEGIN` and `COMMIT` are enough."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "PostgreSQL: Transaction Isolation",
+   "url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

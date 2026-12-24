@@ -16,7 +16,10 @@ const numero = new Intl.NumberFormat(ui[lang].htmlLang, { maximumFractionDigits:
 const todas = (await getCollection("carreiras")).sort((a, b) => a.data.ordem - b.data.ordem);
 const c = todas.find((x) => x.id === id)!.data;
 // Só aparece trilha que existe: nada de link para página vazia.
-const { trilhas } = await conteudo();
+const { trilhas, perguntas } = await conteudo();
+// Os ids do banco de perguntas não têm hífen; só algumas carreiras têm perguntas.
+const noBanco = ({ "back-end": "backend", "front-end": "frontend", "full-stack": "fullstack" } as Record<string, string>)[id] ?? id;
+const quantas = perguntas.filter((p) => (p.data.carreiras as string[]).includes(noBanco)).length;
 const daqui = c.trilhas.flatMap((x) => trilhas.filter((y) => y.id === x && y.data.aulas.length > 0));
 ---
 <Aprendizado titulo={c.nome[lang]} descricao={c.dia[lang]} lang={lang} enderecos={par((l) => rotasCarreira.carreira(l, id))}>
@@ -44,6 +47,7 @@ const daqui = c.trilhas.flatMap((x) => trilhas.filter((y) => y.id === x && y.dat
       <ul class="pontos">{daqui.map((x) => <li><a href={rotas.trilha(lang, x.id)}>{traduz(x.data, lang).nome}</a></li>)}</ul>
     ) : <p>{t.semTrilha}</p>}
     {c.falta && <p class="nota">{c.falta[lang]}</p>}
+    {quantas > 0 && <p class="saltos"><a class="botao botao-forte" href={`${rotas.perguntas(lang)}?carreira=${noBanco}`}>{t.treinar(quantas)}</a></p>}
 
     <h2 class="secao">{t.vagas}</h2>
     {c.vagas ? (

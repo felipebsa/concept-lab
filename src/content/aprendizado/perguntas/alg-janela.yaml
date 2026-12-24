@@ -1,0 +1,65 @@
+{
+ "id": "alg-janela",
+ "tema": "logica",
+ "nivel": 2,
+ "tipo": "codigo",
+ "carreiras": [
+  "backend",
+  "dados",
+  "ia"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Qual o tamanho do maior trecho de um texto sem letra repetida?",
+    "en": "What is the length of the longest substring without a repeated character?"
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Python 3.13 em 24/12/2026",
+     "en": "Run on Python 3.13 on 24 Dec 2026"
+    },
+    "saida": "texto        certa   sem o '>= inicio'\n'abba'         2          3\n''             0          0\n'aaa'          1          1\n'abcabcbb'     3          3",
+    "legenda": {
+     "pt": "Só o primeiro caso denuncia o erro.",
+     "en": "Only the first case catches the bug."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "Janela com começo e fim, guardando a última posição de cada letra.",
+     "en": "A window with a start and an end, remembering each character's last position."
+    },
+    {
+     "pt": "Ao repetir, o começo pula para depois da anterior e nunca volta.",
+     "en": "On a repeat, the start jumps past the earlier one and never moves back."
+    },
+    {
+     "pt": "O(n).",
+     "en": "O(n)."
+    }
+   ],
+   "comentada": {
+    "pt": "```python\ndef janela(s):\n    ultima = {}\n    inicio = melhor = 0\n    for i, c in enumerate(s):\n        if c in ultima and ultima[c] >= inicio:\n            inicio = ultima[c] + 1\n        ultima[c] = i\n        melhor = max(melhor, i - inicio + 1)\n    return melhor\n```\n\nO `>= inicio` é o detalhe: uma letra vista antes da janela não conta.\n",
+    "en": "```python\ndef longest(s):\n    last = {}\n    start = best = 0\n    for i, c in enumerate(s):\n        if c in last and last[c] >= start:\n            start = last[c] + 1\n        last[c] = i\n        best = max(best, i - start + 1)\n    return best\n```\n\n`>= start` is the key detail: a character seen before the window does not count.\n"
+   },
+   "erro_comum": {
+    "pt": "Deixar o começo andar para trás. O caso `\"abba\"` mostra o defeito.",
+    "en": "Letting the start move backwards. The case `\"abba\"` exposes it."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Python tutorial: data structures",
+   "url": "https://docs.python.org/3/tutorial/datastructures.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

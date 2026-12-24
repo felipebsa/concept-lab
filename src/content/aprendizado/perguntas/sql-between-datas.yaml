@@ -1,0 +1,69 @@
+{
+ "id": "sql-between-datas",
+ "tema": "sql",
+ "nivel": 2,
+ "tipo": "sql",
+ "carreiras": [
+  "backend",
+  "fullstack",
+  "dados"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O relatório de janeiro perdeu pedidos do dia 31. O que há de errado no filtro?",
+    "en": "The January report lost orders from the 31st. What is wrong with the filter?"
+   },
+   "trecho": {
+    "linguagem": "sql",
+    "codigo": "-- pedidos: 1 = 01/01 10h, 2 = 31/01 00h, 3 = 31/01 15h\nSELECT id FROM v WHERE em BETWEEN '2026-01-01' AND '2026-01-31';",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no PostgreSQL 16 em 24/12/2026",
+     "en": "Run on PostgreSQL 16 on 24 Dec 2026"
+    },
+    "saida": "com BETWEEN:            1, 2\ncom >= e < '2026-02-01': 1, 2, 3",
+    "legenda": {
+     "pt": "O pedido das 15h some com o BETWEEN.",
+     "en": "The 3 pm order vanishes with BETWEEN."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "`'2026-01-31'` vira meia-noite do começo do dia 31, e `BETWEEN` para ali.",
+     "en": "`'2026-01-31'` becomes midnight at the start of the 31st, and `BETWEEN` stops there."
+    },
+    {
+     "pt": "Usar `>= início` e `< primeiro dia do mês seguinte`.",
+     "en": "Use `>= start` and `< first day of the next month`."
+    }
+   ],
+   "comentada": {
+    "pt": "`BETWEEN` inclui as duas pontas. Com data e hora, a ponta final é o instante `00:00`, então tudo depois dele fica de fora. O intervalo aberto no fim funciona para qualquer precisão e não conta a meia-noite duas vezes entre meses vizinhos.\n",
+    "en": "`BETWEEN` includes both ends. With timestamps, the upper end is the instant `00:00`, so everything after it is left out. A half-open range works at any precision and never counts midnight twice across adjacent months.\n"
+   },
+   "erro_comum": {
+    "pt": "Escrever `'2026-01-31 23:59:59'`: ainda perde as frações de segundo.",
+    "en": "Writing `'2026-01-31 23:59:59'`: it still loses fractions of a second."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "PostgreSQL Wiki: Don't Do This",
+   "url": "https://wiki.postgresql.org/wiki/Don%27t_Do_This",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

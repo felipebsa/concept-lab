@@ -1,0 +1,54 @@
+{
+ "id": "be-cors",
+ "tema": "backend",
+ "nivel": 2,
+ "tipo": "conceito",
+ "carreiras": [
+  "backend",
+  "frontend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "A API responde no curl, mas o navegador bloqueia com erro de CORS. O que está acontecendo, e isso protege a API?",
+    "en": "The API answers curl but the browser blocks it with a CORS error. What is going on, and does CORS protect the API?"
+   },
+   "boa_resposta": [
+    {
+     "pt": "Quem aplica a regra é o navegador, para pedidos de script a outra origem.",
+     "en": "The browser enforces it, for script requests to another origin."
+    },
+    {
+     "pt": "O servidor precisa dizer quais origens podem, inclusive na checagem prévia (`OPTIONS`).",
+     "en": "The server must say which origins are allowed, including on the preflight (`OPTIONS`)."
+    },
+    {
+     "pt": "Não protege contra curl ou outro servidor: autenticação e permissão continuam obrigatórias.",
+     "en": "It does not protect against curl or another server: authentication and authorisation are still required."
+    }
+   ],
+   "comentada": {
+    "pt": "Origem é esquema, domínio e porta. Um script de `app.exemplo` chamando `api.exemplo` é outra origem, e o navegador só entrega a resposta se o servidor permitir com os cabeçalhos certos. Para alguns métodos e tipos de conteúdo, ele pergunta antes com `OPTIONS`.\n",
+    "en": "An origin is scheme, domain and port. A script on `app.example` calling `api.example` is cross-origin, and the browser hands over the response only if the server allows it with the right headers. For some methods and content types it asks first with `OPTIONS`.\n"
+   },
+   "erro_comum": {
+    "pt": "Liberar `*` e tratar CORS como controle de acesso.",
+    "en": "Allowing `*` and treating CORS as access control."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "MDN: CORS",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

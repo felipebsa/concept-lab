@@ -1,0 +1,69 @@
+{
+ "id": "sql-count-coluna",
+ "tema": "sql",
+ "nivel": 1,
+ "tipo": "sql",
+ "carreiras": [
+  "backend",
+  "fullstack",
+  "dados"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Um cliente sem pedidos aparece com 1 pedido no relatório. Por quê?",
+    "en": "A customer with no orders shows 1 order in the report. Why?"
+   },
+   "trecho": {
+    "linguagem": "sql",
+    "codigo": "SELECT c.id, count(*) AS estrela, count(p.id) AS coluna\nFROM c LEFT JOIN p ON p.c = c.id\nGROUP BY c.id ORDER BY c.id;",
+    "legenda": {
+     "pt": "O cliente 2 não tem pedidos.",
+     "en": "Customer 2 has no orders."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no PostgreSQL 16 em 24/12/2026",
+     "en": "Run on PostgreSQL 16 on 24 Dec 2026"
+    },
+    "saida": " id | estrela | coluna\n----+---------+--------\n  1 |       2 |      2\n  2 |       1 |      0",
+    "legenda": {
+     "pt": "As duas contagens lado a lado.",
+     "en": "Both counts side by side."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "No `LEFT JOIN`, o cliente sem pedido gera uma linha com os campos do pedido em `NULL`.",
+     "en": "With `LEFT JOIN`, a customer without orders still produces one row, with the order fields `NULL`."
+    },
+    {
+     "pt": "`COUNT(*)` conta linhas; `COUNT(p.id)` conta só valores que não são `NULL`.",
+     "en": "`COUNT(*)` counts rows; `COUNT(p.id)` counts only non-`NULL` values."
+    }
+   ],
+   "comentada": {
+    "pt": "O `LEFT JOIN` mantém o cliente, e para isso precisa de uma linha. `COUNT(*)` conta essa linha. Conte uma coluna do lado direito que nunca é nula, como a chave primária.\n",
+    "en": "`LEFT JOIN` keeps the customer, and to do that it needs a row. `COUNT(*)` counts that row. Count a right-side column that is never null, such as the primary key.\n"
+   },
+   "erro_comum": {
+    "pt": "Trocar para `JOIN`: o número some, mas o cliente sem pedido também.",
+    "en": "Switching to `JOIN`: the wrong number goes away, and so does the customer."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "PostgreSQL: Aggregate Functions",
+   "url": "https://www.postgresql.org/docs/current/functions-aggregate.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

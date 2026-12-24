@@ -1,0 +1,79 @@
+{
+ "id": "sql-indice-producao",
+ "tema": "sql",
+ "nivel": 3,
+ "tipo": "sql",
+ "carreiras": [
+  "backend",
+  "fullstack",
+  "dados",
+  "devops"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Você precisa criar um índice numa tabela grande, em produção, no meio do dia. Como faz?",
+    "en": "You need to add an index to a large production table in the middle of the day. How?"
+   },
+   "trecho": {
+    "linguagem": "sql",
+    "codigo": "BEGIN;\nCREATE INDEX CONCURRENTLY ON g (x);",
+    "legenda": {
+     "pt": "O que o banco responde?",
+     "en": "What does the database answer?"
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no PostgreSQL 16 em 24/12/2026",
+     "en": "Run on PostgreSQL 16 on 24 Dec 2026"
+    },
+    "saida": "ERROR:  CREATE INDEX CONCURRENTLY cannot run inside a transaction block",
+    "legenda": {
+     "pt": "A mensagem real.",
+     "en": "The actual message."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "`CREATE INDEX CONCURRENTLY`, que não bloqueia a escrita. O comando comum bloqueia.",
+     "en": "`CREATE INDEX CONCURRENTLY`, which does not block writes. The plain command does."
+    },
+    {
+     "pt": "Demora mais e não roda dentro de um bloco de transação.",
+     "en": "It takes longer and cannot run inside a transaction block."
+    },
+    {
+     "pt": "Se falhar, sobra um índice inválido para apagar ou refazer.",
+     "en": "On failure it leaves an invalid index to drop or rebuild."
+    }
+   ],
+   "comentada": {
+    "pt": "A versão concorrente varre a tabela duas vezes e espera transações abertas terminarem. Em ferramentas de migração, ela precisa ficar fora da transação que a ferramenta abre por padrão; no Alembic, há o `autocommit_block()`.\n",
+    "en": "The concurrent build scans the table twice and waits for open transactions to finish. In migration tools it must sit outside the transaction the tool opens by default; Alembic has `autocommit_block()`.\n"
+   },
+   "erro_comum": {
+    "pt": "Deixar a migração rodar o comando dentro da transação dela.",
+    "en": "Letting the migration run the command inside its own transaction."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "PostgreSQL: CREATE INDEX",
+   "url": "https://www.postgresql.org/docs/current/sql-createindex.html",
+   "acessado": "2026-12-24"
+  },
+  {
+   "titulo": "Alembic: autocommit_block",
+   "url": "https://alembic.sqlalchemy.org/en/latest/api/runtime.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

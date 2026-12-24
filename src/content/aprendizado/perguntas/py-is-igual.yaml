@@ -1,0 +1,69 @@
+{
+ "id": "py-is-igual",
+ "tema": "logica",
+ "nivel": 1,
+ "tipo": "codigo",
+ "carreiras": [
+  "backend",
+  "dados",
+  "ia"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Qual a diferença entre `==` e `is`? O que isto imprime?",
+    "en": "What is the difference between `==` and `is`? What does this print?"
+   },
+   "trecho": {
+    "linguagem": "python",
+    "codigo": "x = [1]\ny = [1]\nprint(x == y, x is y)",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Python 3.13 em 24/12/2026",
+     "en": "Run on Python 3.13 on 24 Dec 2026"
+    },
+    "saida": "True False",
+    "legenda": {
+     "pt": "Saída real.",
+     "en": "Actual output."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "`True False`: mesmo valor, objetos diferentes.",
+     "en": "`True False`: same value, different objects."
+    },
+    {
+     "pt": "`is` compara identidade; use com `None`.",
+     "en": "`is` compares identity; use it with `None`."
+    }
+   ],
+   "comentada": {
+    "pt": "`==` pergunta se os valores são iguais. `is` pergunta se é o mesmo objeto. Duas listas escritas separadas são dois objetos.\n",
+    "en": "`==` asks whether the values are equal. `is` asks whether it is the same object. Two lists written separately are two objects.\n"
+   },
+   "erro_comum": {
+    "pt": "Usar `is` para comparar textos ou números. Às vezes parece funcionar e depois falha.",
+    "en": "Using `is` to compare strings or numbers. It sometimes seems to work, then fails."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Python: comparisons",
+   "url": "https://docs.python.org/3/reference/expressions.html#comparisons",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

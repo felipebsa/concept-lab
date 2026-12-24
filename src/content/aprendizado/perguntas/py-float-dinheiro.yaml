@@ -1,0 +1,73 @@
+{
+ "id": "py-float-dinheiro",
+ "tema": "logica",
+ "nivel": 1,
+ "tipo": "codigo",
+ "carreiras": [
+  "backend",
+  "dados",
+  "ia"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Por que `0.1 + 0.2 == 0.3` dá `False`, e o que usar com dinheiro?",
+    "en": "Why is `0.1 + 0.2 == 0.3` `False`, and what do you use for money?"
+   },
+   "trecho": {
+    "linguagem": "python",
+    "codigo": "from decimal import Decimal\nprint(0.1 + 0.2)\nprint(Decimal(\"0.1\") + Decimal(\"0.2\") == Decimal(\"0.3\"))",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Python 3.13 em 24/12/2026",
+     "en": "Run on Python 3.13 on 24 Dec 2026"
+    },
+    "saida": "0.30000000000000004\nTrue",
+    "legenda": {
+     "pt": "Saída real.",
+     "en": "Actual output."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "Binário não representa 0,1 exatamente.",
+     "en": "Binary cannot represent 0.1 exactly."
+    },
+    {
+     "pt": "Dinheiro: `Decimal` criado a partir de texto, ou inteiros em centavos.",
+     "en": "Money: `Decimal` built from strings, or integer cents."
+    },
+    {
+     "pt": "Comparar aproximados com `math.isclose`.",
+     "en": "Compare approximations with `math.isclose`."
+    }
+   ],
+   "comentada": {
+    "pt": "O `float` guarda uma aproximação em binário, e a soma das aproximações não é a aproximação de 0,3. `Decimal(\"0.1\")` guarda o decimal que você escreveu; `Decimal(0.1)` herda o erro do float.\n",
+    "en": "A `float` stores a binary approximation, and the sum of approximations is not the approximation of 0.3. `Decimal(\"0.1\")` keeps the decimal you wrote; `Decimal(0.1)` inherits the float's error.\n"
+   },
+   "erro_comum": {
+    "pt": "Arredondar no fim e achar que resolveu o acúmulo.",
+    "en": "Rounding at the end and believing accumulated error is solved."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Python tutorial: floating point",
+   "url": "https://docs.python.org/3/tutorial/floatingpoint.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

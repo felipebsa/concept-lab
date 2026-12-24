@@ -1,0 +1,69 @@
+{
+ "id": "sql-rank",
+ "tema": "sql",
+ "nivel": 2,
+ "tipo": "sql",
+ "carreiras": [
+  "backend",
+  "fullstack",
+  "dados"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Com os valores 250, 250 e 100, o que dão ROW_NUMBER, RANK e DENSE_RANK?",
+    "en": "With values 250, 250 and 100, what do ROW_NUMBER, RANK and DENSE_RANK return?"
+   },
+   "trecho": {
+    "linguagem": "sql",
+    "codigo": "SELECT v,\n  row_number() OVER (ORDER BY v DESC) AS rn,\n  rank()       OVER (ORDER BY v DESC) AS rk,\n  dense_rank() OVER (ORDER BY v DESC) AS dr\nFROM (VALUES (250), (250), (100)) t(v);",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no PostgreSQL 16 em 24/12/2026",
+     "en": "Run on PostgreSQL 16 on 24 Dec 2026"
+    },
+    "saida": " v  | rn | rk | dr\n-----+----+----+----\n 250 |  1 |  1 |  1\n 250 |  2 |  1 |  1\n 100 |  3 |  3 |  2",
+    "legenda": {
+     "pt": "Saída da consulta acima.",
+     "en": "Output of the query above."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "`ROW_NUMBER`: 1, 2, 3.",
+     "en": "`ROW_NUMBER`: 1, 2, 3."
+    },
+    {
+     "pt": "`RANK`: 1, 1, 3, com buraco. `DENSE_RANK`: 1, 1, 2, sem buraco.",
+     "en": "`RANK`: 1, 1, 3, with a gap. `DENSE_RANK`: 1, 1, 2, without one."
+    }
+   ],
+   "comentada": {
+    "pt": "As três numeram dentro de uma ordem. A diferença está no empate: `ROW_NUMBER` desempata de qualquer jeito, `RANK` dá a mesma posição e pula as seguintes, `DENSE_RANK` dá a mesma posição e não pula.\n\nSem uma coluna de desempate no `ORDER BY`, não conte com qual dos dois 250 fica com o 1 no `ROW_NUMBER`.\n",
+    "en": "All three number rows within an order. They differ on ties: `ROW_NUMBER` breaks them arbitrarily, `RANK` gives the same position and skips the next ones, `DENSE_RANK` gives the same position without skipping.\n\nWithout a tiebreaker column in `ORDER BY`, do not rely on which 250 gets 1 in `ROW_NUMBER`.\n"
+   },
+   "erro_comum": {
+    "pt": "Usar `RANK = 2` para achar o segundo maior valor. Aqui ele não existe.",
+    "en": "Using `RANK = 2` to find the second highest value. Here it does not exist."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "PostgreSQL: Window Functions",
+   "url": "https://www.postgresql.org/docs/current/functions-window.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

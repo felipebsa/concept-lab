@@ -1,0 +1,69 @@
+{
+ "id": "sql-fuso",
+ "tema": "sql",
+ "nivel": 2,
+ "tipo": "sql",
+ "carreiras": [
+  "backend",
+  "fullstack",
+  "dados"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Um pedido de 31 de janeiro às 23h30, em São Paulo, apareceu no relatório de fevereiro. Por quê?",
+    "en": "An order from 31 January at 23:30 in São Paulo showed up in February's report. Why?"
+   },
+   "trecho": {
+    "linguagem": "sql",
+    "codigo": "SELECT\n  date_trunc('month', timestamptz '2026-01-31 23:30-03' AT TIME ZONE 'UTC') AS utc,\n  date_trunc('month', timestamptz '2026-01-31 23:30-03' AT TIME ZONE 'America/Sao_Paulo') AS sp;",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no PostgreSQL 16 em 24/12/2026",
+     "en": "Run on PostgreSQL 16 on 24 Dec 2026"
+    },
+    "saida": "         utc         |         sp\n---------------------+---------------------\n 2026-02-01 00:00:00 | 2026-01-01 00:00:00",
+    "legenda": {
+     "pt": "O mesmo instante em dois meses.",
+     "en": "The same instant in two months."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "Em UTC já era 1º de fevereiro, 2h30, e o mês foi cortado em UTC.",
+     "en": "In UTC it was already 1 February, 02:30, and the month was cut in UTC."
+    },
+    {
+     "pt": "Guardar em `timestamptz` e converter para o fuso do negócio antes de cortar o mês.",
+     "en": "Store `timestamptz` and convert to the business time zone before truncating to month."
+    }
+   ],
+   "comentada": {
+    "pt": "O instante é um só; o mês a que ele pertence depende do fuso. Decida qual é o fuso do negócio e aplique com `AT TIME ZONE` antes de `date_trunc`.\n",
+    "en": "The instant is one; which month it belongs to depends on the time zone. Decide the business time zone and apply it with `AT TIME ZONE` before `date_trunc`.\n"
+   },
+   "erro_comum": {
+    "pt": "Somar ou subtrair 3 horas na mão.",
+    "en": "Adding or subtracting 3 hours by hand."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "PostgreSQL: Date/Time Types",
+   "url": "https://www.postgresql.org/docs/current/datatype-datetime.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

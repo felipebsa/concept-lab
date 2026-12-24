@@ -1,0 +1,69 @@
+{
+ "id": "py-chave-dict",
+ "tema": "logica",
+ "nivel": 2,
+ "tipo": "conceito",
+ "carreiras": [
+  "backend",
+  "dados",
+  "ia"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Por que uma lista não pode ser chave de dicionário, e uma tupla pode?",
+    "en": "Why can't a list be a dictionary key, while a tuple can?"
+   },
+   "trecho": {
+    "linguagem": "python",
+    "codigo": "{[1, 2]: 1}",
+    "legenda": {
+     "pt": "O que acontece?",
+     "en": "What happens?"
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Python 3.13 em 24/12/2026",
+     "en": "Run on Python 3.13 on 24 Dec 2026"
+    },
+    "saida": "TypeError: unhashable type: 'list'",
+    "legenda": {
+     "pt": "Erro real.",
+     "en": "Actual error."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "A chave precisa de um hash que não muda, e lista é mutável.",
+     "en": "A key needs a hash that never changes, and a list is mutable."
+    },
+    {
+     "pt": "A tupla só serve se tudo dentro dela também for hashable.",
+     "en": "A tuple only works if everything inside it is hashable too."
+    }
+   ],
+   "comentada": {
+    "pt": "O dicionário usa o hash para saber onde procurar. Se a chave mudasse depois de guardada, ele procuraria no lugar errado. Por isso os contêineres mutáveis do Python não têm hash.\n",
+    "en": "The dictionary uses the hash to know where to look. If a key changed after being stored, it would look in the wrong place. That is why Python's mutable containers are not hashable.\n"
+   },
+   "erro_comum": {
+    "pt": "Dizer que toda tupla serve: `([1], 2)` falha.",
+    "en": "Saying any tuple works: `([1], 2)` fails."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Python glossary: hashable",
+   "url": "https://docs.python.org/3/glossary.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

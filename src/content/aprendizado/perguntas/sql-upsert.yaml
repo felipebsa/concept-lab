@@ -1,0 +1,69 @@
+{
+ "id": "sql-upsert",
+ "tema": "sql",
+ "nivel": 2,
+ "tipo": "sql",
+ "carreiras": [
+  "backend",
+  "fullstack",
+  "dados"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Cada usuário tem uma linha de preferências. Como salvar sem perguntar antes se ela existe?",
+    "en": "Each user has one preferences row. How do you save it without first checking whether it exists?"
+   },
+   "trecho": {
+    "linguagem": "sql",
+    "codigo": "INSERT INTO pref VALUES (1, 'escuro')\nON CONFLICT (usuario) DO UPDATE SET tema = excluded.tema;",
+    "legenda": {
+     "pt": "Já existe a linha (1, 'claro').",
+     "en": "Row (1, 'claro') already exists."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no PostgreSQL 16 em 24/12/2026",
+     "en": "Run on PostgreSQL 16 on 24 Dec 2026"
+    },
+    "saida": " usuario |  tema\n---------+--------\n       1 | escuro",
+    "legenda": {
+     "pt": "Uma linha só, atualizada.",
+     "en": "A single row, updated."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "`INSERT ... ON CONFLICT (usuario) DO UPDATE`, com chave única em `usuario`.",
+     "en": "`INSERT ... ON CONFLICT (usuario) DO UPDATE`, with a unique key on `usuario`."
+    },
+    {
+     "pt": "Consultar e depois inserir tem uma corrida: dois pedidos não acham a linha e os dois inserem.",
+     "en": "Check-then-insert has a race: two requests find no row and both insert."
+    }
+   ],
+   "comentada": {
+    "pt": "Um comando só decide entre inserir e atualizar, apoiado na chave única. `excluded` é a linha que você tentou inserir.\n",
+    "en": "A single statement decides between insert and update, relying on the unique key. `excluded` is the row you tried to insert.\n"
+   },
+   "erro_comum": {
+    "pt": "Fazer `SELECT`, decidir no código e confiar que ninguém entra no meio.",
+    "en": "Running `SELECT`, deciding in code and trusting nobody gets in between."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "PostgreSQL: INSERT",
+   "url": "https://www.postgresql.org/docs/current/sql-insert.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

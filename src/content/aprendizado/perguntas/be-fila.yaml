@@ -1,0 +1,78 @@
+{
+ "id": "be-fila",
+ "tema": "backend",
+ "nivel": 2,
+ "tipo": "trade-off",
+ "carreiras": [
+  "backend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Gerar um PDF leva 20 segundos dentro da requisição. O que você faria?",
+    "en": "Generating a PDF takes 20 seconds inside the request. What would you do?"
+   },
+   "boa_resposta": [
+    {
+     "pt": "Medir antes: às vezes os 20 segundos são uma consulta ruim.",
+     "en": "Measure first: sometimes the 20 seconds are one bad query."
+    },
+    {
+     "pt": "Responder 202 com um id, gerar em segundo plano e deixar a tela consultar o estado.",
+     "en": "Answer 202 with an id, generate in the background, let the screen poll the status."
+    },
+    {
+     "pt": "Definir repetição, limite de tentativas e o que fazer com a falha definitiva.",
+     "en": "Define retries, an attempt limit and what happens on permanent failure."
+    }
+   ],
+   "comentada": {
+    "pt": "`202 Accepted` diz que o pedido foi aceito e ainda não terminou. A fila traz trabalho novo: um processo a mais para manter, repetição que precisa ser segura e um estado para mostrar na tela. Só vale se a espera for um problema real.\n",
+    "en": "`202 Accepted` says the request was accepted and is not done. A queue brings new work: one more process to run, retries that must be safe and a status to show. It is only worth it if the wait is a real problem.\n"
+   },
+   "erro_comum": {
+    "pt": "Aumentar o tempo limite do servidor.",
+    "en": "Raising the server timeout."
+   }
+  },
+  {
+   "id": "acompanhamento",
+   "pergunta": {
+    "pt": "Como evitar que a tarefa se perca entre salvar no banco e entrar na fila?",
+    "en": "How do you avoid losing the job between saving to the database and enqueuing it?"
+   },
+   "boa_resposta": [
+    {
+     "pt": "Gravar o pedido e a tarefa na mesma transação (caixa de saída) e outro processo publica.",
+     "en": "Write the record and the job in one transaction (outbox) and have another process publish it."
+    },
+    {
+     "pt": "O consumidor aceita receber a mesma tarefa duas vezes.",
+     "en": "The consumer tolerates getting the same job twice."
+    }
+   ],
+   "comentada": {
+    "pt": "Banco e fila são dois sistemas; um pode confirmar e o outro falhar. A caixa de saída faz a tarefa nascer junto com o dado. Como o publicador pode repetir, o consumidor precisa ser idempotente.\n",
+    "en": "Database and queue are two systems; one can commit while the other fails. The outbox makes the job exist together with the data. Since the publisher may repeat, the consumer must be idempotent.\n"
+   },
+   "erro_comum": {
+    "pt": "Publicar na fila antes de confirmar a transação.",
+    "en": "Publishing before the transaction commits."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "MDN: 202 Accepted",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/202",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}
