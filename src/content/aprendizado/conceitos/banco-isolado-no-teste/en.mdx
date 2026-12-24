@@ -1,0 +1,69 @@
+`test_empty` passes on its own and fails after `test_sum`. Nothing changed in the code.
+
+## Leaking between tests
+
+```python roda
+import sqlite3
+
+def new_db():
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE orders (total INT)")
+    return db
+
+def total(db):
+    q = "SELECT COALESCE(SUM(total), 0) FROM orders"
+    return db.execute(q).fetchone()[0]
+
+shared = new_db()
+def check_sum(db):
+    db.execute("INSERT INTO orders VALUES (50)")
+    return total(db) == 50
+
+def check_empty(db):
+    return total(db) == 0
+```
+
+<Palpite pergunta="Running sum then empty on one database, what comes out? And with one each?">
+
+```python roda
+print(check_sum(shared), check_empty(shared))
+print(check_sum(new_db()), check_empty(new_db()))
+```
+
+```text saida
+True False
+True True
+```
+
+</Palpite>
+
+## The fixture
+
+```python
+import pytest
+
+@pytest.fixture
+def database():
+    db = new_db()    # set up
+    yield db         # the test uses it
+    db.close()       # clean up
+
+def test_empty(database):
+    assert total(database) == 0
+```
+
+pytest sees the parameter `database` and calls the fixture. A file like this ran here with pytest 9.2.0: `1 passed`. The [documentation](https://docs.pytest.org/en/stable/how-to/fixtures.html) (read on 2026-12-24) explains the default is one instance per test, and fixtures in `conftest.py` are available without importing.
+
+## With PostgreSQL
+
+Creating a database per test is slow. The common way is to create the schema once, open a transaction before each test and roll back after. Beware: if the code under test commits, the setup must handle it, and how depends on the library.
+
+## Where the analogy fails
+
+It is washing the plate between courses. It fails because the database is not the only leftover: files, globals, caches and the clock also pass from test to test.
+
+## When to share
+
+An expensive read-only resource may have session scope. The most common mistake is widening the scope to save time and creating order-dependent tests.
+
+<ExpliqueVoce conceito="banco-isolado-no-teste" lang="en" pergunta="What besides the database can pass from one test to another in your project?" />

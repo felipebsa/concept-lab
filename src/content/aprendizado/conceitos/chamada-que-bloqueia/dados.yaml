@@ -1,0 +1,41 @@
+id: chamada-que-bloqueia
+trilha: backend
+nivel: 3
+pergunta: { pt: "O que acontece com uma chamada lenta dentro de async def?", en: "What happens with a slow call inside async def?" }
+resposta:
+  pt: "Se ela não usa await, segura o laço de eventos e todos os pedidos esperam. No FastAPI, use def quando a biblioteca não tem await: a rota roda numa thread à parte."
+  en: "If it does not use await, it holds the event loop and every request waits. In FastAPI, use def when the library has no await: the route runs in a separate thread."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "É o erro de async mais caro em produção.", en: "It is the costliest async mistake in production." }
+prerequisitos: [quando-async-ajuda]
+fontes:
+  - { titulo: "FastAPI: Concurrency and async / await", url: "https://fastapi.tiangolo.com/async/", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Rota async def chama time.sleep(1). Cinco pedidos juntos levam cerca de...", en: "An async def route calls time.sleep(1). Five simultaneous requests take about..." }
+    alternativas:
+      - correta: true
+        texto: { pt: "5 s", en: "5 s" }
+        explica: { pt: "Um de cada vez.", en: "One at a time." }
+      - texto: { pt: "1 s", en: "1 s" }
+        explica: { pt: "Seria com await ou def.", en: "That is with await or def." }
+      - texto: { pt: "0,2 s", en: "0.2 s" }
+        explica: { pt: "Impossível aqui.", en: "Impossible here." }
+  - pergunta: { pt: "A biblioteca do banco não tem await. A rota deve ser...", en: "The database library has no await. The route should be..." }
+    alternativas:
+      - correta: true
+        texto: { pt: "def", en: "def" }
+        explica: { pt: "O FastAPI a roda numa thread.", en: "FastAPI runs it in a thread." }
+      - texto: { pt: "async def", en: "async def" }
+        explica: { pt: "Bloquearia o laço.", en: "It would block the loop." }
+      - texto: { pt: "Tanto faz", en: "Either" }
+        explica: { pt: "Faz muita diferença.", en: "It matters a lot." }
+  - pergunta: { pt: "Uma função comum chamada de dentro de uma rota async vai para thread?", en: "A plain function called from inside an async route goes to a thread?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não; é chamada direto", en: "No; it is called directly" }
+        explica: { pt: "Só rotas e dependências def ganham a thread.", en: "Only def routes and dependencies get the thread." }
+      - texto: { pt: "Sim, sempre", en: "Yes, always" }
+        explica: { pt: "A documentação diz o contrário.", en: "The documentation says otherwise." }
+      - texto: { pt: "Só se for lenta", en: "Only if slow" }
+        explica: { pt: "Não há detecção.", en: "There is no detection." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

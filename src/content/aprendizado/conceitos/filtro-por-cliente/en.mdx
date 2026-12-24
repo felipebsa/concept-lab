@@ -1,0 +1,73 @@
+Two shops use the same order system. Shop A's revenue screen shows a total that is too high: it is adding B in.
+
+## Make it leak
+
+```python roda
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE orders (shop TEXT, total INT)")
+db.executemany("INSERT INTO orders VALUES (?, ?)",
+               [("a", 50), ("a", 30), ("b", 900)])
+
+def revenue(shop):
+    return db.execute(
+        "SELECT SUM(total) FROM orders").fetchone()[0]
+
+print(revenue("a"))
+```
+
+```text saida
+980
+```
+
+The function receives the shop and does not use it. No error, just a wrong number.
+
+<Palpite pergunta="Does a test with a single shop in the database catch this?">
+
+No. With one shop, summing everything and summing yours give the same. An isolation test needs **two** customers with different values.
+
+</Palpite>
+
+## One gateway
+
+```python roda
+class Repository:
+    def __init__(self, db, shop):
+        self.db, self.shop = db, shop
+
+    def revenue(self):
+        return self.db.execute(
+            "SELECT SUM(total) FROM orders "
+            "WHERE shop = ?", (self.shop,)).fetchone()[0]
+
+print(Repository(db, "a").revenue())
+print(Repository(db, "b").revenue())
+```
+
+```text saida
+80
+900
+```
+
+The shop enters at construction, from the session. Whoever uses the repository cannot forget, as long as they write no SQL around it.
+
+## Three ways to separate
+
+| Way | Gains | Pays |
+| :- | :- | :- |
+| `shop` column | simple, cheap | a forgotten filter leaks |
+| schema per shop | separate tables | repeated migrations |
+| database per shop | backup and limits per shop | cost and operations |
+
+A separate schema does not prevent access by itself: the database user's permission does.
+
+## Where the analogy fails
+
+They are flats in a building. It fails because a wall stands by itself; here it is a `WHERE` someone has to write.
+
+## When not to use it
+
+If each customer runs their own installation there is nothing to separate. The most common mistake is filtering the list and forgetting reports, exports and background jobs.
+
+<ExpliqueVoce conceito="filtro-por-cliente" lang="en" pergunta="Where in a system of yours could a query run without the customer filter?" />

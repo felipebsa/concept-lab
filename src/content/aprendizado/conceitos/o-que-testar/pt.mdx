@@ -1,0 +1,60 @@
+A regra: o cupom desconta dos produtos, nunca do frete, e o total não fica negativo. A suíte tem um teste, com 100 e cupom 20. Verde.
+
+## Um código com defeito que passa
+
+```python roda
+def total(produtos, cupom, frete):
+    return max(produtos + frete - cupom, 0)
+
+def testa(f, casos):
+    return [c for c, esperado in casos if f(*c) != esperado]
+
+fraco = [((100, 20, 0), 80)]
+print(testa(total, fraco))
+```
+
+```text saida
+[]
+```
+
+<Palpite pergunta="Que caso revela que o cupom está descontando o frete?">
+
+Precisa de frete e de cupom maior que os produtos:
+
+```python roda
+forte = fraco + [((50, 80, 15), 15), ((0, 0, 15), 15)]
+print(testa(total, forte))
+```
+
+```text saida
+[(50, 80, 15)]
+```
+
+</Palpite>
+
+## Como escolher casos
+
+Pergunte o que mais pode entrar: zero, limite exato, acima do limite, vazio, repetido, outra pessoa, o serviço fora do ar. Cada resposta vira um caso.
+
+```python
+def test_cupom_nao_paga_frete():
+    carrinho = Carrinho(produtos=50, frete=15)  # prepara
+    carrinho.aplicar(80)                        # age
+    assert carrinho.total == 15                 # afirma
+```
+
+O nome diz a regra. Quando falhar, você sabe o que quebrou sem abrir o teste.
+
+## Quebre de propósito
+
+Mude o código, rode e veja o teste ficar vermelho. Se continuar verde, ele não guarda nada.
+
+## Onde a analogia falha
+
+Teste é como alarme de incêndio. Falha porque o alarme cobre a casa toda; o teste só ouve o cômodo onde você o pôs.
+
+## Quando não testar
+
+Código que só repassa dados para o framework rende pouco. O erro mais comum é medir linhas cobertas e não regras protegidas: a primeira função acima tem 100% das linhas executadas.
+
+<ExpliqueVoce conceito="o-que-testar" lang="pt" pergunta="Escolha uma regra de um sistema seu e liste cinco casos, um deles que quebraria o código ingênuo." />
