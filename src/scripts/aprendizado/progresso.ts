@@ -3,6 +3,8 @@
  * quando houver contas, só ele muda de destino.
  * Se o navegador bloquear o localStorage, o progresso vale só enquanto a página está aberta.
  */
+import { anotar, type Agenda } from "./revisao.ts";
+
 export interface Registro {
   estudado: boolean;
   acertos: number;
@@ -15,6 +17,7 @@ export interface Registro {
 type Armazem = Pick<Storage, "getItem" | "setItem">;
 
 export const CHAVE = "aprendizado:progresso:v1";
+export const CHAVE_AGENDA = "aprendizado:revisao:v1";
 export const CHAVE_LISTA = "aprendizado:lista:v1";
 export const CHAVE_RESPOSTAS = "aprendizado:respostas:v1";
 
@@ -89,9 +92,22 @@ export function criarProgresso(obterArmazem: () => Armazem, agora: () => number 
     return r && typeof r === "object" && !Array.isArray(r) ? (r as Record<string, string>) : {};
   };
 
+  const agenda = (): Agenda => {
+    const a = obter(CHAVE_AGENDA);
+    return a && typeof a === "object" && !Array.isArray(a) ? (a as Agenda) : {};
+  };
+
   return {
     ler,
     todos,
+    agenda,
+    /** Agenda a revisão de uma pergunta. Chame só na primeira tentativa: a de depois da explicação não mede memória. */
+    revisar(chave: string, certo: boolean) {
+      const atual = agenda();
+      const cartao = anotar(atual[chave], certo, agora());
+      guardar(CHAVE_AGENDA, { ...atual, [chave]: cartao });
+      return cartao;
+    },
     lista,
     /** Põe ou tira da lista própria. Devolve se ficou na lista. */
     alternarNaLista(id: string) {

@@ -73,12 +73,6 @@ Num `.mdx` de conceito:
 
 `preparo` roda antes, num banco vazio, a cada execução. É PostgreSQL de verdade (PGlite) no navegador. Rode o exemplo antes de publicar.
 
-## Código que roda na tela
+## Revisão
 
-Num `.mdx` de conceito:
-
-```mdx
-<Bancada lang="pt" linguagem="sql" preparo={`create table t (n int); insert into t values (1), (2);`} codigo={`select sum(n) from t;`} />
-```
-
-`preparo` roda antes, num banco vazio, a cada execução. É PostgreSQL de verdade (PGlite) no navegador. Rode o exemplo antes de publicar.
+`/aprendizado/revisar` usa as perguntas do `quiz` dos conceitos; não há nada extra a escrever. Cada pergunta é reconhecida pelo enunciado em português: mudar a ordem não perde o histórico, mudar o texto faz ela contar como nova.

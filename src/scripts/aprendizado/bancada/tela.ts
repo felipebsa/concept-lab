@@ -6,6 +6,12 @@ const motores: Record<string, () => Worker> = {
   sql: () => new Worker(new URL("./sql.worker.ts", import.meta.url), { type: "module" }),
 };
 
+type Motor = { worker: Worker };
+/** Motores parados, prontos para a próxima execução: a página inteira divide o mesmo em vez de abrir um por bancada. */
+const livres: Record<string, Motor[]> = {};
+/** Linguagens cujo motor já abriu nesta página: daí em diante ele vem do cache do navegador. */
+const baixados = new Set<string>();
+
 const preencher = (m: string, v: Record<string, string | number>) => m.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k]));
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, texto = "") {
@@ -18,14 +24,15 @@ function desenhar(saida: Saida, textos: Record<string, string>) {
   if (saida.tipo === "texto") {
     const pre = el("pre", saida.texto);
     pre.className = "codigo";
-    pre.tabIndex = 0;
     return pre;
   }
   const rolagem = el("div");
   rolagem.className = "bancada-tabela";
   rolagem.tabIndex = 0;
+  rolagem.setAttribute("role", "region");
+  rolagem.setAttribute("aria-label", textos.resultado!);
   const tabela = el("table");
-  tabela.append(el("caption", preencher(textos[saida.total === 1 ? "umaLinha" : "linhas"]!, { n: saida.total })));
+  tabela.append(el("caption", preencher(textos[saida.total === 1 ? "umaLinha" : saida.total > saida.linhas.length ? "linhasCortadas" : "linhas"]!, { n: saida.total, m: saida.linhas.length })));
   const cabeca = tabela.createTHead().insertRow();
   for (const c of saida.colunas) {
     const th = el("th", c);
@@ -59,12 +66,15 @@ document.querySelectorAll<HTMLElement>("[data-bancada]").forEach((bancada) => {
   const preparo = template("antes");
 
   let editor: Promise<EditorView> | undefined;
-  let motor: { worker: Worker; pronto: boolean } | undefined;
+  let motor: Motor | undefined;
+  /** Muda a cada execução e a cada parada: o que volta de uma execução antiga é ignorado. */
+  let vez = 0;
   let rodando = false;
 
   const ocupado = (sim: boolean) => {
     rodando = sim;
     testar.setAttribute("aria-disabled", String(sim));
+    if (!sim && document.activeElement === parar) testar.focus();
     parar.hidden = !sim;
   };
   const desligar = () => {
@@ -72,6 +82,7 @@ document.querySelectorAll<HTMLElement>("[data-bancada]").forEach((bancada) => {
     motor = undefined;
   };
   const falhar = (texto: string) => {
+    vez++;
     desligar();
     ocupado(false);
     estado.textContent = texto;
@@ -91,49 +102,52 @@ document.querySelectorAll<HTMLElement>("[data-bancada]").forEach((bancada) => {
 
   async function rodar() {
     if (rodando) return;
+    const minha = ++vez;
     ocupado(true);
     saida.replaceChildren();
-    estado.textContent = motor?.pronto ? textos.rodando! : textos[`baixando_${linguagem}`]!;
+    motor = livres[linguagem]?.pop();
+    estado.textContent = motor ? textos.rodando! : textos[baixados.has(linguagem) ? "preparando" : `baixando_${linguagem}`]!;
     let view: EditorView;
     try {
       view = await abrirEditor();
     } catch {
       editor = undefined;
-      return falhar(textos.erroCarregar!);
+      if (minha === vez) falhar(textos.erroCarregar!);
+      return;
     }
-    if (!rodando) return; // a pessoa parou enquanto o editor baixava
-    if (!motor) {
-      motor = { worker: motores[linguagem]!(), pronto: false };
-      motor.worker.onerror = () => falhar(textos.erroCarregar!);
-      motor.worker.onmessage = ({ data }: MessageEvent<Resposta>) => {
-        if (data.tipo === "pronto") {
-          motor!.pronto = true;
-          if (rodando) estado.textContent = textos.rodando!;
-          return;
-        }
-        ocupado(false);
-        estado.textContent = data.erro ? textos.deuErro! : textos.feito!;
-        saida.replaceChildren(...data.saidas.map((s) => desenhar(s, textos)));
-        if (data.erro) {
-          const pre = el("pre", data.erro);
-          pre.className = "codigo bancada-erro";
-          pre.tabIndex = 0;
-          saida.append(pre);
-        }
-      };
-    }
-    motor.worker.postMessage({ codigo: view.state.doc.toString(), preparo, semLinhas: textos.alteradas });
+    if (minha !== vez) return; // a pessoa parou enquanto o editor baixava
+    const atual = (motor ??= { worker: motores[linguagem]!() });
+    atual.worker.onerror = () => falhar(textos.erroCarregar!);
+    atual.worker.onmessage = ({ data }: MessageEvent<Resposta>) => {
+      if (minha !== vez) return;
+      if (data.tipo === "falhou") return falhar(textos.erroCarregar!);
+      if (data.tipo === "pronto") {
+        baixados.add(linguagem);
+        estado.textContent = textos.rodando!;
+        return;
+      }
+      motor = undefined;
+      (livres[linguagem] ??= []).push(atual);
+      ocupado(false);
+      estado.textContent = data.erro ? textos.deuErro! : textos.feito!;
+      saida.replaceChildren(...data.saidas.map((s) => desenhar(s, textos)));
+      if (data.erro) {
+        const pre = el("pre", data.erro);
+        pre.className = "codigo bancada-erro";
+        pre.setAttribute("role", "alert");
+        saida.append(pre);
+      }
+    };
+    atual.worker.postMessage({ codigo: view.state.doc.toString(), preparo, semLinhas: textos.alteradas });
   }
 
   testar.hidden = false;
   testar.addEventListener("click", () => void rodar());
-  parar.addEventListener("click", () => {
-    falhar(textos.parado!);
-    testar.focus();
-  });
+  parar.addEventListener("click", () => falhar(textos.parado!));
   voltar.addEventListener("click", async () => {
     const view = await abrirEditor();
     view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: original } });
+    if (rodando) return;
     saida.replaceChildren();
     estado.textContent = "";
   });
