@@ -1,0 +1,46 @@
+---
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { rotas, par } from "../../lib/aprendizado/rotas";
+import { tradeOffs } from "../../lib/aprendizado/trade-offs";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang].tradeOff;
+const lista = await tradeOffs();
+const temas = [...new Set(lista.map((x) => x.data.tema))];
+---
+<Aprendizado titulo={t.titulo} descricao={t.resumo} lang={lang} enderecos={par(rotas.tradeOffs)}>
+  <div class="estudo">
+    <div class="leitura">
+      <p class="migalhas"><a href={rotas.inicio(lang)}>{ui[lang].nome}</a></p>
+      <h1 class="titulo-pagina">{t.titulo}</h1>
+      <p class="resumo">{t.resumo}</p>
+
+      {temas.map((tema) => (
+        <section class="to-tema" aria-labelledby={`tema-${tema}`}>
+          <h2 id={`tema-${tema}`}>{t.temas[tema]}</h2>
+          <ul>
+            {lista.filter((x) => x.data.tema === tema).map((x) => (
+              <li>
+                <h3><a href={rotas.tradeOff(lang, x.id)}>{x.data.pergunta[lang]}</a></h3>
+                <p class="to-versus">{x.data.opcoes.map((o) => <span>{o.nome[lang]}</span>)}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <section class="to-metodo" aria-labelledby="metodo">
+        <h2 id="metodo">{t.metodoTitulo}</h2>
+        <ol>{t.metodo.map(([nome, texto]) => <li><b>{nome}.</b> {texto}</li>)}</ol>
+      </section>
+    </div>
+    <nav class="lateral" aria-label={t.titulo}>
+      <h2>{t.titulo}</h2>
+      <ul>
+        {temas.map((tema) => <li><a href={`#tema-${tema}`}>{t.temas[tema]}</a></li>)}
+        <li><a href="#metodo">{t.metodoTitulo}</a></li>
+      </ul>
+    </nav>
+  </div>
+</Aprendizado>

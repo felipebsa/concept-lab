@@ -1,0 +1,79 @@
+## The gap nobody sees
+
+Almost every system has a piece of code shaped like this:
+
+```python
+if has_conflict(db, property, start, end):
+    raise HTTPException(409)
+db.add(Contract(...))
+db.commit()
+```
+
+Read top to bottom, it is correct. The trouble is that it doesn't run alone. The server handles many requests at once, and the database interleaves their queries:
+
+| Moment | Request A | Request B |
+| --- | --- | --- |
+| 1 | Any conflict? No | |
+| 2 | | Any conflict? No |
+| 3 | Writes the contract | |
+| 4 | | Writes the contract |
+
+At moment 2, B can't see A's contract, because A hasn't written it yet. Both answers were right when they were given. The outcome is wrong.
+
+This defect is called a **race condition**, and this shape, check then act, is the most common one. Faster code makes the gap smaller. It doesn't remove it.
+
+## What we measured
+
+We used the Nidaris code with PostgreSQL 16. A test holds both requests exactly between the check and the write. The middle column shows the two HTTP codes we got back.
+
+| Protection | Responses | Contracts stored |
+| --- | --- | --- |
+| None, just the check | 201 and 201 | 2 |
+| Lock with `FOR UPDATE` | 201 and 409 | 1 |
+| Only the `EXCLUDE` constraint | 201 and 400 | 1 |
+| Lock and constraint together | 201 and 409 | 1 |
+| `SERIALIZABLE`, no lock | 201 and 500 | 1 |
+
+All three protections save the data. They differ in what the second person gets.
+
+- With the lock, the second request waits, checks again and returns the **409** the programmer wrote: "this property already has a contract in this period".
+- With the constraint alone, the database refuses and the code falls into generic error handling. In the Nidaris route, that handling talks about invalid dates. The data is safe and the message is misleading. Whoever adds the constraint also has to translate its error.
+- With `SERIALIZABLE`, the database cancels one transaction and expects you to try again. Without that retry, you are left with a **500**.
+
+One detail showed up only because we ran it: in one of the runs with the constraint alone, the database answered with a deadlock. Each transaction had written its row and was waiting for the other to finish. PostgreSQL cancelled one of them, so the data was still right. It is one more error to handle.
+
+## A lock is an agreement, a constraint is the law
+
+`FOR UPDATE` only holds back those who also ask for the lock, or who try to change that row. A new route that forgets to ask will insert the contract without waiting for anyone. The lock lives in the code, and it protects you for as long as all the code remembers it.
+
+The constraint lives in the table. It doesn't know who is writing, and it makes no exceptions.
+
+That is why the two work well together: the lock organises the queue and gives the good message, and the constraint covers what everyone forgot.
+
+## The constraint that refuses ranges
+
+`UNIQUE` can't handle periods, because two different ranges can still overlap. PostgreSQL has the exclusion constraint:
+
+```sql
+CREATE EXTENSION btree_gist;
+
+ALTER TABLE contracts ADD CONSTRAINT ex_contract_overlap
+EXCLUDE USING gist (
+  property_id WITH =,
+  tsrange(start_date, end_date) WITH &&
+) WHERE (status = 'ACTIVE' AND shelf IS NULL);
+```
+
+In plain words: no two rows may have the same property **and** overlapping periods, among contracts that are active and in use. The range includes its start and excludes its end, so a contract that ends on the 10th and another that starts on the 10th can coexist. We ran this constraint on the Nidaris schema, and a renewal starting on the end date went through.
+
+The project doesn't have it today. It is a possible improvement, shown here as a study.
+
+## When each one lets you down
+
+- A **constraint** lets you down when the rule needs a calculation or another table. "Total contracts can't exceed the plan's limit" doesn't fit.
+- A **lock** lets you down when the transaction is long. If you lock the row and then call a payment gateway that takes 8 seconds, everyone waits 8 seconds.
+- **`SERIALIZABLE`** lets you down when someone turns the level on and never writes the retry.
+
+## One question to always ask
+
+Whenever you see code shaped like "check, then write", ask: **what happens if someone else writes right here?** Put your finger on the gap. If the answer is "wrong data and no warning", you found a defect before it showed up.

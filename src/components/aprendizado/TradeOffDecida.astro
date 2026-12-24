@@ -1,0 +1,49 @@
+---
+/** Situações para decidir. A análise mostra o veredito de todas as opções, não só da escolhida. Sem JavaScript, ela abre pelo <details>. */
+import type { CollectionEntry } from "astro:content";
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { inline } from "../../lib/aprendizado/inline";
+
+interface Props { id: string; dados: CollectionEntry<"tradeOffs">["data"]; lang: Lang }
+const { id, dados, lang } = Astro.props;
+const t = ui[lang].tradeOff;
+const NOTAS = ["melhor", "serve", "evite"] as const;
+const ICONES = { melhor: "M4 12l5 5L20 6", serve: "M5 9h14M5 15h14", evite: "M6 6l12 12M18 6L6 18" };
+---
+<section class="to-decida" aria-labelledby="decida" data-decida data-aviso={t.escolhaAntes} data-sua={t.suaEscolha}>
+  <h2 class="to-secao" id="decida">{t.decida}</h2>
+  <p class="to-dica">{t.decidaResumo}</p>
+  {dados.situacoes.map((s, i) => (
+    <fieldset class="to-situacao">
+      <legend><small>{t.situacao(i + 1, dados.situacoes.length)}</small> <span set:html={inline(s.caso[lang])} /></legend>
+      <div class="to-escolhas">
+        {dados.opcoes.map((o) => (
+          <label><input type="radio" name={`${id}-${i}`} value={o.id} /><span>{o.nome[lang]}</span></label>
+        ))}
+      </div>
+      <button type="button" class="botao" hidden>{t.decidir}</button>
+      <p class="to-dica" role="status"></p>
+      <details class="to-analise">
+        <summary>{t.analise}</summary>
+        <ul>
+          {NOTAS.flatMap((nota) => dados.opcoes.filter((o) => s.vereditos[o.id]!.nota === nota).map((o) => (
+            <li data-opcao={o.id} data-nota={nota}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICONES[nota]} /></svg>
+              <div>
+                <p><b>{o.nome[lang]}</b> <small>{t.notas[nota]}</small></p>
+                <p set:html={inline(s.vereditos[o.id]!.porque[lang])} />
+              </div>
+            </li>
+          )))}
+        </ul>
+        <div class="to-muda">
+          <h3>{t.seMudar}</h3>
+          <p><b set:html={inline(s.muda.se[lang])} /> <span set:html={inline(s.muda.entao[lang])} /></p>
+        </div>
+      </details>
+    </fieldset>
+  ))}
+</section>
+<script>
+  import "../../scripts/aprendizado/trade-off";
+</script>

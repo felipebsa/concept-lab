@@ -1,0 +1,131 @@
+id: astro-ou-react
+ordem: 10
+tema: front-end
+nivel: 1
+pergunta: { pt: "Astro ou React?", en: "Astro or React?" }
+resposta:
+  pt: "Pergunte quanto da tela muda enquanto a pessoa usa. Ela veio ler? Astro. Ela veio trabalhar numa tela que reage a cada clique? React. Veio ler, mas um pedaço reage? Astro com esse pedaço em React."
+  en: "Ask how much of the screen changes while someone uses it. They came to read? Astro. They came to work on a screen that reacts to every click? React. Mostly reading, with one part that reacts? Astro with that part in React."
+opcoes:
+  - id: astro
+    nome: { pt: "Astro", en: "Astro" }
+    resumo:
+      pt: "Framework de sites. A página é montada antes, e o navegador recebe HTML pronto."
+      en: "A website framework. The page is built ahead of time, and the browser gets finished HTML."
+    ganha:
+      - { pt: "O texto aparece sem esperar JavaScript.", en: "Text shows up without waiting for JavaScript." }
+      - { pt: "Zero JavaScript no navegador, até você pedir.", en: "Zero JavaScript in the browser until you ask for some." }
+      - { pt: "Hospedar é copiar arquivos para um servidor simples.", en: "Hosting means copying files to a simple server." }
+    paga:
+      - { pt: "Cada interação é código seu, mexendo na página à mão.", en: "Every interaction is your own code, changing the page by hand." }
+      - { pt: "Quando várias partes dependem do mesmo dado, manter tudo igual vira trabalho seu.", en: "When several parts depend on the same data, keeping them in sync is your job." }
+    escolha: { pt: "a página é lida mais do que é usada: portfólio, blog, documentação, site de empresa.", en: "the page is read more than it is used: portfolio, blog, docs, company site." }
+  - id: ilhas
+    nome: { pt: "Astro com ilhas de React", en: "Astro with React islands" }
+    resumo:
+      pt: "A página é HTML pronto, e só os pedaços marcados com `client:` ganham vida."
+      en: "The page is finished HTML, and only the parts marked with `client:` come alive."
+    ganha:
+      - { pt: "O texto chega na hora e a parte interativa carrega depois, ou só quando aparece na tela.", en: "Text arrives right away and the interactive part loads later, or only when it scrolls into view." }
+      - { pt: "Você usa componentes React sem transformar a página inteira em aplicativo.", en: "You use React components without turning the whole page into an app." }
+    paga:
+      - { pt: "A primeira ilha traz o React inteiro. O peso é quase igual, o que muda é a hora de pagar.", en: "The first island brings all of React. The weight is almost the same; what changes is when you pay it." }
+      - { pt: "Ilhas são isoladas. Para dividir dados entre elas, você precisa de um lugar comum fora do React.", en: "Islands are isolated. To share data between them you need a common place outside React." }
+    escolha: { pt: "quase tudo é leitura, e um ou dois pedaços precisam reagir de verdade.", en: "almost everything is reading, and one or two parts really need to react." }
+  - id: react
+    nome: { pt: "React na tela inteira", en: "React for the whole screen" }
+    resumo:
+      pt: "Biblioteca de interface. Você descreve a tela a partir dos dados, e ela se atualiza quando eles mudam. Em projeto novo costuma vir dentro de um framework, como o Next.js."
+      en: "A UI library. You describe the screen from the data, and it updates when the data changes. New projects usually get it inside a framework such as Next.js."
+    ganha:
+      - { pt: "Mudou o dado, todas as partes que dependem dele mudam juntas.", en: "The data changes and every part that depends on it changes together." }
+      - { pt: "Muita coisa difícil já existe pronta: arrastar e soltar, tabelas, janelas acessíveis.", en: "Many hard things already exist: drag and drop, tables, accessible dialogs." }
+    paga:
+      - { pt: "O navegador baixa e executa o React antes de a tela responder.", en: "The browser downloads and runs React before the screen responds." }
+      - { pt: "Mais conceitos para errar: estado, efeito, nova renderização, o que roda no servidor e o que roda no navegador.", en: "More concepts to get wrong: state, effects, re-renders, what runs on the server and what runs in the browser." }
+      - { pt: "Sem renderizar no servidor ou no build, o HTML chega vazio.", en: "Without rendering on the server or at build time, the HTML arrives empty." }
+    escolha: { pt: "a tela é uma ferramenta: painel, editor, quadro, chat.", en: "the screen is a tool: dashboard, editor, board, chat." }
+situacoes:
+  - caso:
+      pt: "Um portfólio com textos, fotos e animações ligadas à rolagem. O conteúdo muda uma vez por mês."
+      en: "A portfolio with text, photos and scroll animations. Content changes once a month."
+    vereditos:
+      astro: { nota: melhor, porque: { pt: "Ninguém muda dados ali. As animações só mexem no que já está na página.", en: "Nobody changes data there. The animations only act on what is already on the page." } }
+      ilhas: { nota: serve, porque: { pt: "Funciona, mas não há pedaço com estado que justifique trazer o React.", en: "It works, but no part has state that would justify bringing React in." } }
+      react: { nota: serve, porque: { pt: "Um framework de React também gera páginas estáticas. Você só leva para o navegador uma biblioteca que quase não trabalha.", en: "A React framework can also generate static pages. You just ship the browser a library that hardly does any work." } }
+    muda:
+      se: { pt: "O portfólio ganha um editor em que o visitante monta um orçamento com 30 opções.", en: "The portfolio gains an editor where visitors build a quote from 30 options." }
+      entao: { pt: "O editor vira uma ilha de React. O resto continua como está.", en: "The editor becomes a React island. Everything else stays as it is." }
+  - caso:
+      pt: "Um painel de aluguéis: quadro de cartões que se arrastam, filtros, janelas e números que mudam em três lugares quando um pagamento entra."
+      en: "A rentals dashboard: draggable cards, filters, dialogs, and numbers that change in three places when a payment comes in."
+    vereditos:
+      react: { nota: melhor, porque: { pt: "O mesmo dado aparece em vários lugares e muda o tempo todo. É o problema que o React resolve. O painel do Nidaris é assim.", en: "The same data shows up in several places and changes all the time. That is the problem React solves. The Nidaris dashboard works this way." } }
+      ilhas: { nota: evite, porque: { pt: "A tela inteira viraria uma ilha só. O Astro ficaria em volta, sem função.", en: "The whole screen would become one island, with Astro around it doing nothing." } }
+      astro: { nota: evite, porque: { pt: "Você acabaria escrevendo o seu próprio React, sem testes e sem documentação.", en: "You would end up writing your own React, with no tests and no docs." } }
+    muda:
+      se: { pt: "O painel vira um relatório mensal que a pessoa só abre e imprime.", en: "The dashboard becomes a monthly report that people just open and print." }
+      entao: { pt: "Não há mais o que sincronizar. HTML pronto resolve, com Astro ou direto do back-end.", en: "There is nothing left to keep in sync. Finished HTML is enough, from Astro or straight from the back end." }
+  - caso:
+      pt: "Uma loja com 500 páginas de produto que precisam aparecer no Google, mais um carrinho e um filtro de tamanhos."
+      en: "A shop with 500 product pages that need to show up on Google, plus a cart and a size filter."
+    vereditos:
+      ilhas: { nota: melhor, porque: { pt: "Produto é leitura e sai em HTML. Carrinho e filtro são os dois pedaços que reagem.", en: "Products are reading and come out as HTML. The cart and the filter are the two parts that react." } }
+      react: { nota: serve, porque: { pt: "Com um framework que gera o HTML no servidor ou no build, é uma escolha comum. Faz mais sentido se a loja caminha para virar aplicativo.", en: "With a framework that renders HTML on the server or at build time, it is a common choice. It makes more sense if the shop is heading towards an app." } }
+      astro: { nota: serve, porque: { pt: "Dá para fazer o carrinho com um script. Começa simples e aperta quando entram cupom, frete e estoque na mesma tela.", en: "You can build the cart with a script. It starts simple and gets tight once coupons, shipping and stock share the screen." } }
+    muda:
+      se: { pt: "O produto vira um configurador: 40 opções que mudam foto, preço e prazo juntos.", en: "The product becomes a configurator: 40 options changing photo, price and delivery together." }
+      entao: { pt: "A página deixou de ser leitura. React na página de produto inteira passa a valer o peso.", en: "The page is no longer reading. React for the whole product page is now worth its weight." }
+  - caso:
+      pt: "Três pessoas que só trabalham com React precisam entregar um site institucional de 8 páginas em duas semanas."
+      en: "Three people who only work with React must deliver an 8-page company site in two weeks."
+    vereditos:
+      react: { nota: melhor, porque: { pt: "O prazo é a restrição mais forte. Um framework de React gerando páginas estáticas entrega HTML pronto, sem ninguém aprender ferramenta no meio.", en: "The deadline is the strongest constraint. A React framework generating static pages delivers finished HTML, and nobody has to learn a tool midway." } }
+      ilhas: { nota: melhor, porque: { pt: "Os componentes continuam em React, e o Astro é a única novidade. Vale se alguém testar um dia antes de decidir.", en: "Components stay in React, and Astro is the only new thing. Worth it if someone tries it for a day before deciding." } }
+      astro: { nota: serve, porque: { pt: "É o que combina melhor com o site e o que combina pior com o prazo.", en: "It fits the site best and the deadline worst." } }
+    muda:
+      se: { pt: "O prazo passa para dois meses, e o site vai receber 200 artigos.", en: "The deadline becomes two months, and the site will hold 200 articles." }
+      entao: { pt: "Há tempo de aprender, e o conteúdo virou o centro. Astro passa à frente.", en: "There is time to learn, and content is now the centre. Astro moves ahead." }
+fala:
+  pergunta: { pt: "Por que você não usou React no seu site?", en: "Why didn't you use React on your site?" }
+  resposta:
+    pt: "O site é para ler, e quase nada muda depois que ele abre. Com Astro o texto chega pronto em HTML, e as animações são scripts que não guardam dados. React me daria estado sincronizado entre partes da tela, mas eu não tenho esse problema ali, então pagaria JavaScript por nada. Se aparecer um pedaço com muito estado, como um editor, coloco só ele como ilha. E no painel, onde o mesmo dado aparece em vários lugares, eu escolheria React."
+    en: "The site is for reading, and almost nothing changes after it opens. With Astro the text arrives as finished HTML, and the animations are scripts that hold no data. React would give me state kept in sync across the screen, but I don't have that problem there, so I would be paying JavaScript for nothing. If a stateful part shows up, like an editor, I'd add just that as an island. And for the dashboard, where the same data appears in several places, I'd pick React."
+pedido:
+  pt: |
+    Preciso escolher a base de front-end para [o que é o projeto].
+
+    Quem usa: [quem] e o que faz na página: [lê, preenche, arrasta, edita].
+    O que muda na tela sem recarregar: [liste].
+    De onde vêm os dados e com que frequência mudam: [responda].
+    Precisa aparecer em buscadores: [sim ou não].
+    Equipe, o que ela já domina e prazo: [responda].
+
+    Antes de escrever código:
+    1. Diga quais partes são leitura e quais têm estado.
+    2. Compare HTML pronto com um script pequeno, Astro com ilhas e React na tela inteira. Para cada um, diga o que eu ganho e o que eu pago neste projeto.
+    3. Recomende um e diga o que faria você mudar de ideia.
+    4. Se faltar uma informação que muda a resposta, pergunte em vez de supor.
+  en: |
+    I need to choose the front-end base for [what the project is].
+
+    Who uses it: [who] and what they do on the page: [read, fill in, drag, edit].
+    What changes on screen without a reload: [list].
+    Where the data comes from and how often it changes: [answer].
+    Does it need to show up in search engines: [yes or no].
+    Team, what they already know, and deadline: [answer].
+
+    Before writing any code:
+    1. Say which parts are reading and which have state.
+    2. Compare finished HTML with a small script, Astro with islands, and React for the whole screen. For each one, say what I gain and what I pay in this project.
+    3. Recommend one and say what would change your mind.
+    4. If a missing detail would change the answer, ask instead of assuming.
+codigo:
+  - { repo: felipebsa-site, caminho: package.json, commit: 876fe3d6d4528f19415e563acf4def3e3b7c9fff, linhas: "11-17" }
+  - { repo: Nidaris, caminho: frontend/package.json, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "10-22" }
+  - { repo: Nidaris, caminho: landing/app/page.tsx, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "9-16" }
+fontes:
+  - { titulo: "Astro: Why Astro?", url: "https://docs.astro.build/en/concepts/why-astro/", acessado: 2026-12-24 }
+  - { titulo: "Astro: Islands architecture", url: "https://docs.astro.build/en/concepts/islands/", acessado: 2026-12-24 }
+  - { titulo: "React: Creating a React App", url: "https://react.dev/learn/creating-a-react-app", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

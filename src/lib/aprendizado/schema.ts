@@ -75,3 +75,49 @@ export const aula = z.strictObject({
   video: video.optional(),
   en: z.strictObject({ titulo: z.string().min(1), resumo: z.string().min(1) }),
 });
+
+/** Uma escolha entre opções: o que cada uma dá, o que cobra e em que situação ela ganha. */
+const partes = conceito.shape;
+export const tradeOff = z
+  .strictObject({
+    id: slug,
+    ordem: z.number().int(),
+    tema: z.enum(["front-end", "arquitetura", "padroes", "dados", "api"]),
+    nivel: partes.nivel,
+    pergunta: bi,
+    /** A regra de bolso. */
+    resposta: partes.resposta,
+    opcoes: z
+      .array(z.strictObject({ id: slug, nome: bi, resumo: bi, ganha: z.array(bi).min(1), paga: z.array(bi).min(1), escolha: bi }))
+      .min(2)
+      .max(4),
+    situacoes: z
+      .array(
+        z.strictObject({
+          caso: bi,
+          /** Um veredito para cada opção, na mesma chave. */
+          vereditos: z.record(slug, z.strictObject({ nota: z.enum(["melhor", "serve", "evite"]), porque: bi })),
+          /** Uma mudança no caso que vira a decisão. */
+          muda: z.strictObject({ se: bi, entao: bi }),
+        }),
+      )
+      .min(3),
+    /** Como defender a escolha em voz alta. */
+    fala: z.strictObject({ pergunta: bi, resposta: bi }),
+    /** Pedido para a IA, com as restrições no lugar de "faça o melhor". */
+    pedido: bi,
+    conceitos: z.array(slug).default([]),
+    codigo: partes.codigo,
+    fontes: partes.fontes,
+    revisao: partes.revisao,
+  })
+  .superRefine((t, ctx) => {
+    const ids = t.opcoes.map((o) => o.id);
+    t.situacoes.forEach((s, i) => {
+      const path = ["situacoes", i, "vereditos"];
+      const dados = Object.keys(s.vereditos);
+      for (const id of ids) if (!dados.includes(id)) ctx.addIssue({ code: "custom", path, message: `falta o veredito de "${id}"` });
+      for (const id of dados) if (!ids.includes(id)) ctx.addIssue({ code: "custom", path, message: `"${id}" não é uma opção` });
+      if (!Object.values(s.vereditos).some((v) => v.nota === "melhor")) ctx.addIssue({ code: "custom", path, message: "marque ao menos uma opção como melhor" });
+    });
+  });

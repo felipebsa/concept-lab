@@ -9,6 +9,8 @@ export const rotas = {
   /** `id` da aula é "<trilha>/<aula>". */
   aula: (lang: Lang, id: string) => `${raiz(lang)}/aula/${id}`,
   conceito: (lang: Lang, id: string) => `${raiz(lang)}/conceito/${id}`,
+  tradeOffs: (lang: Lang) => `${raiz(lang)}/trade-offs`,
+  tradeOff: (lang: Lang, id: string) => `${raiz(lang)}/trade-offs/${id}`,
 };
 
 /** O mesmo endereço nos dois idiomas, para o hreflang e o botão PT/EN. */
