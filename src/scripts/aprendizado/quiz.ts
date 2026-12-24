@@ -8,6 +8,7 @@ document.querySelectorAll<HTMLElement>("[data-quiz]").forEach((quiz) => {
     const botao = grupo.querySelector("button")!;
     const retorno = grupo.querySelector<HTMLElement>(".retorno")!;
     botao.hidden = false;
+    let respondida = false;
 
     const limpar = () => {
       retorno.textContent = "";
@@ -38,7 +39,8 @@ document.querySelectorAll<HTMLElement>("[data-quiz]").forEach((quiz) => {
       retorno.replaceChildren(titulo, escolhida.dataset.explica!);
       if (certo) botao.setAttribute("aria-disabled", "true");
       else botao.textContent = textos.refazer!;
-      quiz.dispatchEvent(new CustomEvent("resposta", { bubbles: true, detail: { conceito: textos.quiz, certo } }));
+      quiz.dispatchEvent(new CustomEvent("resposta", { bubbles: true, detail: { conceito: textos.quiz, certo, chave: grupo.dataset.chave, primeira: !respondida } }));
+      respondida = true;
     });
   });
 });
