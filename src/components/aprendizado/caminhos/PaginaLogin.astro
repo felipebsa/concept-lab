@@ -19,6 +19,9 @@ const assinatura = createHmac("sha256", "chave de exemplo, sem uso em lugar nenh
 const hora = new Intl.DateTimeFormat(lang === "pt" ? "pt-BR" : "en-US", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" }).format(conteudoToken.exp * 1000);
 const fontes = [
   { nome: lang === "pt" ? "Nidaris: segurança do login" : "Nidaris: login security", url: `https://github.com/felipebsa/Nidaris/blob/${codigo.login.senha.commit}/backend/app/core/security.py` },
+  { nome: "RFC 7519: JSON Web Token", url: "https://www.rfc-editor.org/rfc/rfc7519" },
+  { nome: "OWASP: Authentication Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html" },
+  { nome: "OWASP: Password Storage Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" },
 ];
 ---
 <Caminho lang={lang} t={t} caminho={loginCaminho} rota={rotas.caminhoLogin} codigo={codigo.login} fontes={fontes} porLinha={4}>
