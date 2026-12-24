@@ -1,0 +1,68 @@
+{
+ "id": "be-injecao-sql",
+ "tema": "backend",
+ "nivel": 1,
+ "tipo": "codigo",
+ "carreiras": [
+  "backend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O que um usuário consegue fazer se digitar `' or '1'='1` neste campo?",
+    "en": "What can a user do by typing `' or '1'='1` into this field?"
+   },
+   "trecho": {
+    "linguagem": "python",
+    "codigo": "db.execute(f\"SELECT email FROM u WHERE email = '{email}'\")",
+    "legenda": {
+     "pt": "Exemplo didático, errado de propósito.",
+     "en": "Teaching example, wrong on purpose."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado com sqlite3 no Python 3.13, 24/12/2026",
+     "en": "Run with sqlite3 on Python 3.13, 24 Dec 2026"
+    },
+    "saida": "colado no texto: [('ana@x.com',), ('bia@x.com',)]\ncom parâmetro:   []",
+    "legenda": {
+     "pt": "A tabela tem duas contas.",
+     "en": "The table holds two accounts."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "Muda o sentido da consulta e recebe todas as linhas.",
+     "en": "It changes the query's meaning and returns every row."
+    },
+    {
+     "pt": "Usar consulta parametrizada; para nome de coluna ou ordem, lista permitida.",
+     "en": "Use parameterised queries; for column names or sort order, an allow-list."
+    }
+   ],
+   "comentada": {
+    "pt": "O texto digitado virou parte do comando. Com parâmetro, o banco recebe o comando e o valor separados, e o valor nunca é interpretado como SQL.\n\n```python\ndb.execute(\"SELECT email FROM u WHERE email = ?\", (email,))\n```\n",
+    "en": "The typed text became part of the command. With a parameter, the database gets command and value separately, and the value is never read as SQL.\n\n```python\ndb.execute(\"SELECT email FROM u WHERE email = ?\", (email,))\n```\n"
+   },
+   "erro_comum": {
+    "pt": "Trocar as aspas na mão. Sempre sobra um caso.",
+    "en": "Escaping quotes by hand. There is always a case left over."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "OWASP: SQL Injection Prevention",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

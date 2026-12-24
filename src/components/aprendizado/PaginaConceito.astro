@@ -1,7 +1,6 @@
 ---
 import Aprendizado from "../../layouts/Aprendizado.astro";
 import Conceito from "./Conceito.astro";
-import Explique from "./Explique.astro";
 import { ui, type Lang } from "../../i18n/aprendizado";
 import { conteudo } from "../../lib/aprendizado/conteudo";
 import { rotas, par } from "../../lib/aprendizado/rotas";
@@ -25,7 +24,6 @@ const emAulas = aulas.filter((a) => a.data.conceitos.includes(id));
       <div data-pagefind-body data-pagefind-filter="tipo:conceito" data-pagefind-meta="tipo[data-tipo], trilha[data-trilha]" data-tipo="conceito" data-trilha={traduz(trilha.data, lang).nome}>
         <Conceito conceito={conceito} lang={lang} nivel={1} />
       </div>
-      <Explique lang={lang} id={id} pergunta={conceito.data.pergunta[lang]} />
       {relacionadas.length > 0 && (
         <aside class="fim" aria-labelledby="perguntas-do-conceito">
           <h2 id="perguntas-do-conceito">{t.banco.sobreConceito}</h2>

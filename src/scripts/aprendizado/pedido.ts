@@ -59,7 +59,6 @@ const ESTUDO = {
       codigo: ["Aja como um revisor de código que ensina. O tema é: {assunto}. Vou colar o meu código na próxima mensagem.", "Não reescreva o código. Aponte um problema por vez, do mais grave ao menor, e pergunte como eu resolveria."],
       entrevista: ["Aja como um entrevistador técnico. O tema é: {assunto}.", "Faça uma pergunta por vez e aprofunde a partir do que eu responder.", "Só no fim, diga o que foi bem, o que faltou e o que estudar."],
     },
-    explique: ["Aja como um tutor. Vou explicar com as minhas palavras a pergunta abaixo, para você conferir.", "Pergunta", "Minha explicação", "Ainda não escrevi. Peça a minha explicação antes de qualquer outra coisa.", "Diga o que está certo, sem elogio vazio.", "Aponte a falha mais importante com uma pista ou uma pergunta, sem corrigir por mim."],
   },
   en: {
     assunto: "[write the topic]",
@@ -70,7 +69,6 @@ const ESTUDO = {
       codigo: ["Act as a code reviewer who teaches. The topic is: {assunto}. I will paste my code in the next message.", "Do not rewrite the code. Point out one problem at a time, worst first, and ask how I would fix it."],
       entrevista: ["Act as a technical interviewer. The topic is: {assunto}.", "Ask one question at a time and go deeper from my answers.", "Only at the end, say what went well, what was missing and what to study."],
     },
-    explique: ["Act as a tutor. I will explain the question below in my own words so you can check it.", "Question", "My explanation", "I have not written it yet. Ask for my explanation before anything else.", "Say what is right, with no empty praise.", "Point out the most important gap with a hint or a question, without fixing it for me."],
   },
 } satisfies Record<Lang, object>;
 
@@ -81,11 +79,4 @@ export function montarEstudo(lang: Lang, modo: Modo, assunto = "") {
   const e = ESTUDO[lang];
   const [abertura, ...regras] = e.modos[modo];
   return `${abertura!.replace("{assunto}", () => assunto.trim() || e.assunto)}\n\n${numerar([...regras, ...e.base])}`;
-}
-
-/** "Explique você": a pessoa escreve e a IA confere, sem corrigir por ela. */
-export function montarExplicacao(lang: Lang, pergunta: string, explicacao = "") {
-  const e = ESTUDO[lang];
-  const [papel, rotuloPergunta, rotuloExplicacao, vazia, ...regras] = e.explique;
-  return [papel, `${rotuloPergunta}: ${pergunta}`, explicacao.trim() ? `${rotuloExplicacao}:\n${explicacao.trim()}` : vazia, numerar([...regras, ...e.base])].join("\n\n");
 }

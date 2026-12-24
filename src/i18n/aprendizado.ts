@@ -58,11 +58,6 @@ export const ui = {
       copiado: "Copiado. Cole na sua IA.",
       naoCopiou: "Não deu para copiar sozinho. O texto está selecionado: copie com Ctrl+C.",
       cuidado: "Não cole senhas, chaves, dados de clientes nem código que você não pode compartilhar.",
-      explique: "Explique você",
-      expliqueCampo: "Com as suas palavras, responda à pergunta do topo",
-      expliqueDica: "Fica salvo só neste navegador.",
-      comoEstudar: "Como estudar com IA",
-      copiarExplicacao: "Copiar pedido para a IA conferir",
     },
     bancada: {
       testar: "Testar",
@@ -336,11 +331,6 @@ export const ui = {
       copiado: "Copied. Paste it into your AI.",
       naoCopiou: "Could not copy automatically. The text is selected: copy it with Ctrl+C.",
       cuidado: "Do not paste passwords, keys, client data or code you are not allowed to share.",
-      explique: "Explain it yourself",
-      expliqueCampo: "In your own words, answer the question at the top",
-      expliqueDica: "Saved only in this browser.",
-      comoEstudar: "How to study with AI",
-      copiarExplicacao: "Copy a prompt for AI to check it",
     },
     bancada: {
       testar: "Try it",

@@ -1,0 +1,65 @@
+{
+ "id": "alg-parenteses",
+ "tema": "logica",
+ "nivel": 1,
+ "tipo": "codigo",
+ "carreiras": [
+  "backend",
+  "dados",
+  "ia"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Como saber se `([)]` está bem fechado? Escreva a ideia.",
+    "en": "How do you know whether `([)]` is properly closed? Describe the idea."
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Python 3.13 em 24/12/2026",
+     "en": "Run on Python 3.13 on 24 Dec 2026"
+    },
+    "saida": "'([]{})' True\n'([)]'   False\n'('      False\n''       True\n')'      False",
+    "legenda": {
+     "pt": "Saída real.",
+     "en": "Actual output."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "Pilha: abre empilha, fecha confere o topo.",
+     "en": "A stack: push on open, check the top on close."
+    },
+    {
+     "pt": "No fim a pilha precisa estar vazia.",
+     "en": "At the end the stack must be empty."
+    },
+    {
+     "pt": "Fechar com a pilha vazia é erro.",
+     "en": "Closing on an empty stack is an error."
+    }
+   ],
+   "comentada": {
+    "pt": "```python\ndef valido(s):\n    pares = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    pilha = []\n    for c in s:\n        if c in \"([{\":\n            pilha.append(c)\n        elif c in pares:\n            if not pilha or pilha.pop() != pares[c]:\n                return False\n    return not pilha\n```\n\nContar aberturas e fechamentos não basta: `([)]` tem as contas certas e a ordem errada.\n",
+    "en": "```python\ndef valid(s):\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for c in s:\n        if c in \"([{\":\n            stack.append(c)\n        elif c in pairs:\n            if not stack or stack.pop() != pairs[c]:\n                return False\n    return not stack\n```\n\nCounting opens and closes is not enough: `([)]` has the right counts in the wrong order.\n"
+   },
+   "erro_comum": {
+    "pt": "Esquecer o `not pilha` no fim e aceitar `(`.",
+    "en": "Forgetting `not stack` at the end and accepting `(`."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Python tutorial: lists as stacks",
+   "url": "https://docs.python.org/3/tutorial/datastructures.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}
