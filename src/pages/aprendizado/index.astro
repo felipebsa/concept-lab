@@ -1,4 +1,6 @@
 ---
+import { conteudo } from "../../lib/aprendizado/conteudo";
+const { trilhas } = await conteudo();
 ---
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8" /><title>Aprendizado</title></head><body><h1>Aprendizado</h1></body></html>
+<html lang="pt-BR"><head><meta charset="utf-8" /><title>Aprendizado</title></head><body><h1>Aprendizado</h1><ul>{trilhas.map((t) => <li>{t.data.nome}</li>)}</ul></body></html>

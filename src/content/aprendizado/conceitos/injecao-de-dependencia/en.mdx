@@ -1,0 +1,75 @@
+## The problem without it
+
+Picture a route that opens its own connection:
+
+```python
+@app.get("/contracts")
+def list_contracts():
+    db = SessionLocal()  # the route decides which database to use
+    try:
+        return db.execute(select(Contract)).scalars().all()
+    finally:
+        db.close()
+```
+
+It works. The trouble shows up later. To test this route without touching the real database, you have to edit the function or swap `SessionLocal` behind its back. And with thirty routes, the four lines that open and close are copied thirty times.
+
+## An analogy
+
+Think of a drill and a wall socket. The drill does not make electricity: it receives it through the plug, so it works at home, in a workshop or on a generator.
+
+The analogy breaks in one place. A socket has a standard shape, which is an abstraction. Dependency injection guarantees nothing of the kind: you can hand over a concrete object, welded to that one supplier.
+
+## How it works
+
+1. Something declares what it needs instead of building it.
+2. Another part of the program builds the object.
+3. That part hands the object over, through a constructor or an argument.
+4. If something needs cleaning up afterwards, whoever built it cleans it.
+
+In FastAPI, step 1 is `Depends`, and the framework takes care of steps 2 to 4.
+
+## In real code
+
+In Nidaris, only one function knows how to open and close a session, in `database.py`:
+
+```python
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+```
+
+The route that creates a contract only states that it needs a session:
+
+```python
+def contract_create(contract: SchemaContractCreate, db: Session = Depends(get_db), cl=Depends(get_current_user)):
+```
+
+`yield` hands over the session and leaves the function paused. After the route has done its work, `finally` closes the session, also when there is an error.
+
+Notice that `get_current_user` asks for `Depends(get_db)` too. A dependency can have its own, and FastAPI assembles the chain.
+
+This is what lets the Nidaris tests swap the database without touching any route:
+
+```python
+app.dependency_overrides[get_db] = override_get_db
+```
+
+## When not to use it
+
+Do not inject what will never be swapped and has no effect outside the program. A function that formats money can simply be called.
+
+The most common mistake is thinking that injecting already decouples. If the service declares `SMTPSender`, it is still tied to SMTP; it just receives the object from outside now. Where the dependency points is what DIP is about.
+
+## How it gets asked
+
+**Typical question:** "What is the difference between dependency injection and dependency inversion?"
+
+A good answer says three things: DI is a technique for delivering the object; DIP is a principle about who depends on whom; and you can have the first without the second. One example of each side closes the answer.
+
+## Explain it yourself
+
+Without looking above: why can a test swap the Nidaris database without changing the contracts route?
