@@ -1,0 +1,23 @@
+---
+import type { Lang } from "../../../i18n/aprendizado";
+import { gradeBfsDfs } from "../../../lib/aprendizado/algoritmos/grade-bfs-dfs.ts";
+import Palco from "./Palco.astro";
+
+const { lang } = Astro.props as { lang: Lang };
+const campos = gradeBfsDfs.campos(gradeBfsDfs.cenarios[0]!.entrada);
+const t = {
+  pt: { a: "Mapa", dica: "6 linhas de 9 casas, separadas por /. Ponto é livre, # é parede, S é o começo e G o destino.", desafio: "Desafio: desenhe um mapa em que a DFS ache o caminho mais curto e outro em que ela erre feio.", versao: "Busca", v: ["Em largura (BFS)", "Em profundidade (DFS)"] },
+  en: { a: "Map", dica: "6 rows of 9 cells, separated by /. A dot is free, # is a wall, S is the start and G the goal.", desafio: "Challenge: draw a map where DFS finds the shortest path and another where it misses badly.", versao: "Search", v: ["Breadth-first (BFS)", "Depth-first (DFS)"] },
+}[lang];
+---
+<Palco peca={gradeBfsDfs} lang={lang}>
+  <p class="algo-desafio">{t.desafio}</p>
+  <div class="algo-campos">
+    <label class="largo">{t.a}<input name="mapa" type="text" value={campos.mapa} autocomplete="off" spellcheck="false" aria-describedby="grade-bfs-dfs-dica" /></label>
+    <label>{t.versao}<select name="versao"><option value="bfs">{t.v[0]}</option><option value="dfs">{t.v[1]}</option></select></label>
+  </div>
+  <p class="algo-dica" id="grade-bfs-dfs-dica">{t.dica}</p>
+</Palco>
+<script>
+  import "../../../scripts/aprendizado/algoritmos/grade-bfs-dfs";
+</script>

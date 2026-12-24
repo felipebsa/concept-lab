@@ -67,7 +67,11 @@ function ligarUma<E, Entrada>(raiz: HTMLElement, peca: Peca<E, Entrada>, montar:
     if (mostrado !== s.indice) {
       linhas.forEach((l, i) => l.classList.toggle("acesa", passo.linhas.includes(i + 1)));
       um("[data-valores]").querySelectorAll("div").forEach((d, i) => {
-        const [nome, valor] = passo.variaveis[i]!;
+        // Uma versão do código pode ter uma variável a menos que a primeira.
+        const variavel = passo.variaveis[i];
+        d.hidden = !variavel;
+        if (!variavel) return;
+        const [nome, valor] = variavel;
         const dd = d.querySelector("dd")!;
         d.querySelector("dt")!.textContent = nome;
         d.classList.toggle("mudou", mostrado >= 0 && dd.textContent !== valor);

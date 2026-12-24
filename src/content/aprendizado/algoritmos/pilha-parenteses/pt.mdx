@@ -1,0 +1,20 @@
+## Pilha e fila
+
+- **Pilha:** o último a entrar é o primeiro a sair. No Python, `append` e `pop` numa lista.
+- **Fila:** o primeiro a entrar é o primeiro a sair. No Python, use `collections.deque` com `append` e `popleft`. O `pop(0)` de uma lista funciona, mas anda com todos os outros itens e custa `O(n)`.
+
+Parênteses pedem pilha porque fecham de dentro para fora: o último aberto é o primeiro a fechar.
+
+## Onde se erra
+
+- **Tirar de uma pilha vazia.** Um texto que começa com `)` quebra o programa se faltar o `not stack`.
+- **Esquecer o que sobrou.** `((` nunca devolve `False` dentro do laço. Quem decide é a última linha.
+- **Só contar.** Contar quantos abrem e fecham aceita `([)]`, que está cruzado.
+
+## Onde aparece
+
+A pilha de chamadas de uma função, o desfazer de um editor e o caminho de volta numa busca em profundidade funcionam assim. A fila aparece em trabalhos esperando para rodar e na busca em largura.
+
+## Explique você
+
+Por que `([)]` tem a mesma quantidade de cada sinal e mesmo assim é inválido?

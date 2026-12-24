@@ -1,0 +1,22 @@
+## Uma palavra muda tudo
+
+`popleft` tira quem espera há mais tempo: é uma fila, e a busca fecha todas as casas a 1 passo, depois todas a 2. Por isso a primeira vez que ela chega ao destino é pelo caminho mais curto, **quando todo passo custa o mesmo**.
+
+`pop` tira quem entrou por último: é uma pilha, e a busca segue um corredor até o fim antes de voltar.
+
+## Quando usar cada uma
+
+- **BFS:** menor número de passos, quem é alcançado em cada rodada.
+- **DFS:** saber se há caminho, contar regiões, achar ciclos, percorrer todas as possibilidades.
+
+## Onde se erra
+
+- **Marcar como vista só quando sai da fila.** A mesma casa entra várias vezes. Marque na entrada.
+- **Usar lista com `pop(0)`.** Funciona, mas cada saída custa `O(n)`. Use `deque`.
+- **DFS recursiva em mapa grande.** O limite de recursão do Python pode estourar. A versão com pilha, como esta, não tem esse limite.
+
+Quando os passos têm custos diferentes, a BFS não serve: é a vez do [Dijkstra](/aprendizado/algoritmos/dijkstra).
+
+## Explique você
+
+Por que a BFS garante o caminho mais curto e a DFS não?
