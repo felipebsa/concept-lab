@@ -1,0 +1,53 @@
+{
+ "id": "be-timeout-externo",
+ "tema": "backend",
+ "nivel": 2,
+ "tipo": "conceito",
+ "carreiras": [
+  "backend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Sua rota chama a API de um parceiro e, num dia ruim, o sistema inteiro para de responder. Por quê?",
+    "en": "Your route calls a partner's API and, on a bad day, the whole system stops responding. Why?"
+   },
+   "boa_resposta": [
+    {
+     "pt": "Sem tempo limite, cada pedido fica preso esperando e ocupa um trabalhador.",
+     "en": "With no timeout, each request hangs and occupies a worker."
+    },
+    {
+     "pt": "Definir tempo limite em toda chamada externa.",
+     "en": "Set a timeout on every external call."
+    },
+    {
+     "pt": "Decidir o que responder quando estoura.",
+     "en": "Decide what to answer when it fires."
+    }
+   ],
+   "comentada": {
+    "pt": "A biblioteca `requests`, do Python, não tem tempo limite por padrão. Poucas chamadas presas já esgotam os trabalhadores ou as conexões, e rotas que nem usam o parceiro param junto.\n\n```python\nrequests.get(url, timeout=(3, 10))  # conectar, ler\n```\n",
+    "en": "Python's `requests` library has no timeout by default. A few hung calls exhaust workers or connections, and routes that never touch the partner stall too.\n\n```python\nrequests.get(url, timeout=(3, 10))  # connect, read\n```\n"
+   },
+   "erro_comum": {
+    "pt": "Achar que `timeout` limita o download inteiro: ele limita o tempo sem receber dados.",
+    "en": "Thinking `timeout` bounds the whole download: it bounds time without receiving data."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Requests: quickstart, timeouts",
+   "url": "https://requests.readthedocs.io/en/latest/user/quickstart/",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

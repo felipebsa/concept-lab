@@ -1,0 +1,53 @@
+{
+ "id": "be-csrf",
+ "tema": "backend",
+ "nivel": 3,
+ "tipo": "conceito",
+ "carreiras": [
+  "backend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O login usa cookie. Outro site consegue fazer o navegador da pessoa apagar algo na sua API?",
+    "en": "Login uses a cookie. Can another site make the person's browser delete something on your API?"
+   },
+   "boa_resposta": [
+    {
+     "pt": "Sim, se não houver defesa: o navegador manda o cookie sozinho (CSRF).",
+     "en": "Yes, without a defence: the browser sends the cookie on its own (CSRF)."
+    },
+    {
+     "pt": "Token anti-CSRF, com `SameSite` como defesa a mais.",
+     "en": "An anti-CSRF token, with `SameSite` as an extra layer."
+    },
+    {
+     "pt": "Nada de mudar estado em `GET`.",
+     "en": "No state changes on `GET`."
+    }
+   ],
+   "comentada": {
+    "pt": "A origem do ataque não precisa ler a resposta, só fazer o pedido sair. `SameSite=Lax` barra muita coisa, mas não vale sozinho: subdomínios contam como o mesmo site e há diferenças entre navegadores.\n",
+    "en": "The attacking page does not need to read the response, only to send the request. `SameSite=Lax` stops a lot, but not on its own: subdomains count as the same site and browsers differ.\n"
+   },
+   "erro_comum": {
+    "pt": "Achar que CORS já protege.",
+    "en": "Assuming CORS already protects you."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "OWASP: CSRF Prevention",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}
