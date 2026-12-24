@@ -2,11 +2,6 @@
 @layer components {
   .bancada { margin: 2rem 0; min-width: 0; }
   .bancada-codigo pre, .bancada-codigo .cm-editor { margin: 0; }
-  .bancada .cm-editor { background: var(--surface-sunken); color: var(--ink); font-size: .925rem; }
-  .bancada .cm-editor.cm-focused { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .bancada .cm-scroller { font-family: var(--mono); line-height: 1.75; max-height: 28rem; }
-  .bancada .cm-content { padding: 1rem 0; caret-color: var(--ink); }
-  .bancada .cm-editor .cm-gutters { background: var(--surface-sunken); color: var(--ink-muted); border: 0; padding-left: .5rem; }
   .bancada .tok-keyword { color: var(--primary); font-weight: 600; }
   .bancada .tok-string { color: var(--astro-code-token-string); }
   .bancada .tok-number, .bancada .tok-bool { color: var(--primary); }
@@ -29,3 +24,10 @@
   .bancada-tabela th { background: var(--surface-sunken); font-weight: 600; }
   .bancada-nulo { color: var(--ink-muted); font-style: italic; }
 }
+
+/* O CodeMirror põe o próprio CSS fora de camadas, e isso vence qualquer @layer: por isso estas ficam fora, com uma classe a mais. */
+.bancada .cm-editor { background: var(--surface-sunken); color: var(--ink); font-size: .925rem; }
+.bancada .cm-editor.cm-editor.cm-focused { outline: 2px solid var(--focus); outline-offset: 2px; }
+.bancada .cm-editor .cm-scroller { font-family: var(--mono); line-height: 1.75; max-height: 28rem; }
+.bancada .cm-editor .cm-content { padding: 1rem 0; caret-color: var(--ink); }
+.bancada .cm-editor .cm-gutters { background: var(--surface-sunken); color: var(--ink-muted); border: 0; padding-left: .5rem; }
