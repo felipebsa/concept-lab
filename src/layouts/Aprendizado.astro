@@ -1,8 +1,9 @@
 ---
-/** Layout da plataforma: <head> (SEO, hreflang, tema) e cabeçalho. */
+/** Layout da plataforma: <head> (SEO, hreflang, tema), cabeçalho e rodapé. */
 import "../styles/aprendizado/aprendizado.css";
 import { outro, ui, type Lang } from "../i18n/aprendizado";
 import { rotas } from "../lib/aprendizado/rotas";
+import Marca from "../components/aprendizado/Marca.astro";
 import Busca from "../components/aprendizado/Busca.astro";
 import { menu, grupoDe } from "../lib/aprendizado/menu";
 
@@ -17,7 +18,7 @@ interface Props {
 const { titulo, descricao, lang, enderecos, indexar = true } = Astro.props;
 const t = ui[lang];
 const grupo = grupoDe(Astro.url.pathname);
-const tituloCompleto = titulo ? `${titulo} | ${t.nome}` : `${t.nome} | Felipe Barbosa`;
+const tituloCompleto = titulo ? `${titulo} | ${t.nome}` : `${t.nome}: ${t.lema.toLowerCase()}`;
 // hreflang precisa de endereço completo, então só entra quando o domínio está definido no build.
 const alternativas = Astro.site && indexar
   ? (["pt", "en"] as const).map((l) => ({ hreflang: ui[l].htmlLang, href: new URL(enderecos[l], Astro.site).href }))
@@ -33,6 +34,7 @@ const alternativas = Astro.site && indexar
     <meta name="description" content={descricao ?? t.descricao} />
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={descricao ?? t.descricao} />
+    <meta property="og:site_name" content={t.nome} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={t.ogLocale} />
     {!indexar && <meta name="robots" content="noindex" />}
@@ -55,7 +57,7 @@ const alternativas = Astro.site && indexar
   <body>
     <a href="#conteudo" class="pular">{t.pular}</a>
     <header class="topo">
-      <a class="marca" href={rotas.inicio(lang)}><span>Felipe Barbosa</span> <b>{t.nome}</b></a>
+      <a class="marca" href={rotas.inicio(lang)} aria-label={t.nome}><Marca /></a>
       <nav aria-label={t.navegacao}>
         <button class="botao-topo botao-busca" type="button" data-abrir-busca hidden aria-haspopup="dialog" aria-keyshortcuts="Control+K /">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.8-3.8" /></svg>
@@ -75,6 +77,13 @@ const alternativas = Astro.site && indexar
     <main id="conteudo" tabindex="-1">
       <slot />
     </main>
+    <footer class="rodape">
+      <div>
+        <Marca />
+        <p>{t.lema}</p>
+        <a href="https://felipebsa.com.br"><img src="/favicon.png" alt="" width="44" height="44" loading="lazy" />{t.assinatura}</a>
+      </div>
+    </footer>
     <Busca lang={lang} />
     <script>
       import "../scripts/aprendizado/tema";
