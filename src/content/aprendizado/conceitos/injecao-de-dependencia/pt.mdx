@@ -1,79 +1,151 @@
+Quase todo mundo faz essa pergunta quando vê o código pela primeira vez, e ela é boa. A mecânica é essa mesmo: um argumento. O que muda é quem toma uma decisão. Para enxergar isso, vamos seguir um caso até ele incomodar.
+
 ## O problema sem ela
 
-Imagine uma rota que abre a própria conexão (exemplo didático):
+A pessoa esqueceu a senha e pede um link por e-mail. A resposta na tela precisa ser igual com ou sem conta, para ninguém usar esse formulário para descobrir quem está cadastrado. Essa é a regra.
 
-```python
-@app.get("/contratos")
-def listar():
-    db = SessionLocal()  # a rota decide qual banco usar
-    try:
-        return db.execute(select(Contract)).scalars().all()
-    finally:
-        db.close()
+O exemplo é didático e roda como está. O serviço de e-mail só imprime:
+
+```python roda
+CONTAS = {"ana@exemplo.com"}
+LINK = "https://app.exemplo.com/senha/abc"
+RESPOSTA = "Se a conta existir, o link chega em instantes."
+
+class CorreioResend:
+    def __init__(self, chave):
+        self.chave = chave
+
+    def enviar_link(self, email, link):
+        print(f"[e-mail de verdade] {email}")
+
+def pedir_nova_senha(email):
+    if email in CONTAS:
+        correio = CorreioResend(chave="chave-de-producao")
+        correio.enviar_link(email, LINK)
+    return RESPOSTA
+
+pedir_nova_senha("ana@exemplo.com")
 ```
 
-Funciona. O incômodo aparece depois. Para testar essa rota sem encostar no banco de verdade, você precisa editar a função ou trocar `SessionLocal` por baixo dos panos. E com trinta rotas, as quatro linhas de abrir e fechar estão copiadas trinta vezes.
+```text saida
+[e-mail de verdade] ana@exemplo.com
+```
 
-## Uma analogia
+Funciona. Agora você quer rodar no seu computador sem mandar e-mail para ninguém, e depois quer testar. A saída que aparece primeiro é um `if`:
 
-Pense numa furadeira e numa tomada. A furadeira não fabrica energia: ela recebe pelo plugue, e por isso funciona na sua casa, na oficina ou num gerador.
+```python
+def pedir_nova_senha(email, ambiente):
+    if email in CONTAS:
+        if ambiente == "producao":
+            CorreioResend(chave="chave-de-producao").enviar_link(email, LINK)
+        elif ambiente == "meu-computador":
+            print(LINK)
+        elif ambiente == "teste":
+            ENVIADOS.append(email)
+    return RESPOSTA
+```
 
-A analogia falha num ponto. A tomada tem um formato padronizado, que é uma abstração. Na injeção de dependência nada garante isso: você pode entregar um objeto concreto, soldado naquele fornecedor.
+A regra tinha duas linhas. Agora ela conhece três ambientes, uma chave e uma lista que só existe para o teste. O quarto ambiente também vai entrar aqui, no meio da parte que você menos quer quebrar.
 
-## Como funciona
+## O que muda
 
-1. Alguém declara o que precisa, em vez de criar.
-2. Outra parte do programa cria o objeto.
-3. Essa parte entrega o objeto pronto, pelo construtor ou como argumento.
-4. Se precisar limpar algo depois, quem criou é quem limpa.
+A função para de escolher e passa a receber:
 
-No FastAPI, o passo 1 é o `Depends`, e os passos 2 a 4 ficam com o framework.
+```python roda
+def pedir_nova_senha(email, correio):
+    if email in CONTAS:
+        correio.enviar_link(email, LINK)
+    return RESPOSTA
+```
+
+O `if` sumiu, porque a escolha foi para fora. Quem liga o programa em produção entrega o `CorreioResend`. O teste entrega um caderno que só anota:
+
+```python roda
+class CorreioDeTeste:
+    def __init__(self):
+        self.enviados = []
+
+    def enviar_link(self, email, link):
+        self.enviados.append(email)
+
+correio = CorreioDeTeste()
+com_conta = pedir_nova_senha("ana@exemplo.com", correio)
+sem_conta = pedir_nova_senha("ninguem@exemplo.com", correio)
+
+print("mesma resposta:", com_conta == sem_conta)
+print("enviados:", correio.enviados)
+```
+
+<Palpite pergunta="O que esse teste imprime? Quantos e-mails ficam anotados?">
+
+```text saida
+mesma resposta: True
+enviados: ['ana@exemplo.com']
+```
+
+A resposta é igual nos dois casos e só a conta que existe recebe o link. Você acabou de testar a regra inteira sem internet, sem chave e sem enviar nada.
+
+</Palpite>
 
 <Troca lang="pt" />
 
+## Então é só um argumento?
+
+Compare os dois argumentos de `pedir_nova_senha`. O `email` é um **dado**: muda a cada pedido, e quem pede é quem sabe. O `correio` é uma **peça**: alguém escolheu qual usar, normalmente uma vez, quando o programa ligou.
+
+Se cada lugar que chama a função tivesse que escolher o correio, a decisão só teria mudado de endereço e se espalhado. Por isso a peça costuma entrar pelo construtor, e o dado, pelo método:
+
+```python roda
+class RecuperarSenha:
+    def __init__(self, correio):
+        self.correio = correio
+
+    def pedir(self, email):
+        return pedir_nova_senha(email, self.correio)
+
+recuperar = RecuperarSenha(CorreioResend(chave="chave-de-producao"))  # uma vez, ao ligar
+recuperar.pedir("ana@exemplo.com")                             # a cada pedido
+```
+
+```text saida
+[e-mail de verdade] ana@exemplo.com
+```
+
+O lugar que cria e encaixa as peças fica perto do início do programa, em geral no `main.py`. É o único que precisa conhecer todas.
+
+## Uma analogia
+
+Pense num carro na linha de montagem. O carro não fabrica o próprio motor: a linha escolhe um e instala. Trocar o motor é decisão da linha.
+
+A comparação falha num ponto. O motor costuma ficar no carro a vida toda, e uma peça de software pode durar um pedido só. É o caso da sessão do banco, logo abaixo.
+
 ## No código real
 
-No Nidaris, quem sabe abrir e fechar a sessão é uma função só, em `database.py`:
+No Nidaris, a rota de recuperar senha não abre a conexão com o banco. Ela declara que precisa de uma:
 
 ```python
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+@router.post("/forgot", status_code=202)
+def forgot_password(request: Request, body: SchemaPasswordForgot, tasks: BackgroundTasks, db: Session = Depends(get_db)):
 ```
 
-A rota de criar contrato só declara que precisa de uma sessão:
-
-```python
-def contract_create(contract: SchemaContractCreate, db: Session = Depends(get_db), cl=Depends(get_current_user)):
-```
-
-O `yield` entrega a sessão e deixa a função parada. Depois que a rota termina o trabalho, o `finally` fecha a sessão, inclusive quando dá erro.
-
-Repare que `get_current_user` também pede `Depends(get_db)`. Uma dependência pode ter as suas, e o FastAPI monta a cadeia.
-
-<Palpite pergunta="O teste precisa de outro banco, e a rota não pode mudar. O que você trocaria?">
-Quem entrega. A rota só pede `get_db`, então basta avisar o FastAPI que, no teste, outra função responde por esse nome. Os testes do Nidaris fazem isso em uma linha:
+`Depends(get_db)` pede ao FastAPI: chame `get_db` e me entregue o resultado. Quem abre e fecha a sessão é uma função só. Por isso os testes trocam o banco em uma linha, sem mexer em rota nenhuma:
 
 ```python
 app.dependency_overrides[get_db] = override_get_db
 ```
-</Palpite>
+
+O FastAPI automatiza a entrega, mas a técnica não precisa dele. O exemplo do correio usou só Python.
 
 ## Quando não usar
 
-Não injete o que nunca vai ser trocado e não tem efeito fora do programa. Uma função que formata dinheiro pode ser chamada direto.
+Não injete o que nunca vai ser trocado e não toca em nada fora do programa. Uma função que formata dinheiro pode ser chamada direto. Injetar tudo tem preço: quem lê `correio.enviar_link` não sabe, só por aquela linha, qual correio está rodando. Precisa ir até a montagem.
 
-O erro mais comum é achar que injetar já é desacoplar. Se o serviço declara `EnviadorSMTP`, ele continua preso ao SMTP, só que agora recebe o objeto de fora. Quem trata de para onde a dependência aponta é o DIP.
+O erro mais comum é achar que injetar já desacopla. Se a regra recebe a peça pronta, mas continua montando os campos que só o Resend entende, ela segue presa a ele. Quem trata disso é a [inversão de dependência](/aprendizado/conceito/inversao-de-dependencia).
 
 ## Como cobram isso
 
-**Pergunta típica:** "Qual a diferença entre injeção de dependência e inversão de dependência?"
+**Pergunta comum:** "O que é injeção de dependência e o que você ganha com ela?"
 
-Uma boa resposta diz três coisas: DI é uma técnica para entregar o objeto; DIP é um princípio sobre quem depende de quem; e dá para ter a primeira sem a segunda. Um exemplo de cada lado fecha a resposta.
+Uma boa resposta diz que o objeto recebe a peça em vez de criá-la, mostra um exemplo pequeno e cita um ganho concreto, como testar a regra sem enviar e-mail. Fica melhor ainda se você disser que não precisa de framework e contar um caso em que não usaria.
 
-## Explique você
-
-Sem olhar acima: por que o teste consegue trocar o banco do Nidaris sem mudar a rota de contratos?
+<ExpliqueVoce conceito="injecao-de-dependencia" lang="pt" pergunta="Um colega diz que injeção de dependência é só um nome chique para passar argumento. Em que ele está certo e o que está faltando?" />

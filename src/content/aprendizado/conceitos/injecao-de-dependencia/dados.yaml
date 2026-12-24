@@ -1,79 +1,101 @@
 id: injecao-de-dependencia
 trilha: arquitetura
 nivel: 1
-apelidos: { pt: [DI, dependency injection], en: [DI] }
+apelidos: { pt: ["DI", "dependency injection"], en: ["DI"] }
 pergunta:
-  pt: O que é injeção de dependência?
-  en: What is dependency injection?
+  pt: "Injeção de dependência é só passar um argumento?"
+  en: "Is dependency injection just passing an argument?"
 resposta:
-  pt: É entregar pronto a uma função ou classe aquilo de que ela precisa, em vez de deixar que ela mesma crie. Quem usa deixa de decidir como criar, e por isso dá para trocar a peça num teste.
-  en: It means handing a function or class what it needs, ready to use, instead of letting it build it. The user no longer decides how to build it, so you can swap the piece in a test.
-cobrado: [dia-a-dia]
+  pt: "Quase. A técnica é essa: o código recebe pronta a peça de que precisa, em vez de criá-la. O que muda é quem escolhe a peça. Como a escolha sai de dentro da regra, você troca a peça no teste ou em produção sem mexer nela."
+  en: "Almost. That is the technique: code receives the part it needs ready-made instead of creating it. What changes is who picks the part. With that choice outside the rule, you can swap the part in a test or in production without touching the rule."
+cobrado: [entrevista, dia-a-dia]
 cobrado_porque:
-  pt: Toda rota de FastAPI que usa Depends para pegar o banco ou o usuário logado já faz isso.
-  en: Every FastAPI route that uses Depends to get the database or the logged-in user already does this.
+  pt: "No dia a dia, toda rota de FastAPI com Depends usa isso. Em entrevista, é uma pergunta comum junto com SOLID, porque muita gente confunde com o DIP."
+  en: "At work, every FastAPI route with Depends uses it. In interviews it is a common question alongside SOLID, because many people mix it up with DIP."
 portas: [login, banco]
+prerequisitos: []
+relacionados: [fluxo-de-dependencia, inversao-de-dependencia, inversao-de-controle]
 codigo:
   - { repo: LocTis, caminho: backend/app/database.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "21-26" }
-  - { repo: LocTis, caminho: backend/app/routes/contract.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "34" }
+  - { repo: LocTis, caminho: backend/app/routes/landlord.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "68-78" }
+  - { repo: LocTis, caminho: backend/tests/conftest.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "18-35" }
 fontes:
-  - { titulo: "FastAPI: Dependencies", url: "https://fastapi.tiangolo.com/tutorial/dependencies/", acessado: 2026-12-23 }
-  - { titulo: "FastAPI: Sub-dependencies", url: "https://fastapi.tiangolo.com/tutorial/dependencies/sub-dependencies/", acessado: 2026-12-23 }
-  - { titulo: "FastAPI: Testing Dependencies with Overrides", url: "https://fastapi.tiangolo.com/advanced/testing-dependencies/", acessado: 2026-12-23 }
-  - { titulo: "Martin Fowler: Inversion of Control Containers and the Dependency Injection pattern", url: "https://martinfowler.com/articles/injection.html", acessado: 2026-12-23 }
+  - { titulo: "Martin Fowler: Inversion of Control Containers and the Dependency Injection pattern", url: "https://martinfowler.com/articles/injection.html", acessado: 2026-12-24 }
+  - { titulo: "FastAPI: Dependencies", url: "https://fastapi.tiangolo.com/tutorial/dependencies/", acessado: 2026-12-24 }
+  - { titulo: "FastAPI: Testing Dependencies with Overrides", url: "https://fastapi.tiangolo.com/advanced/testing-dependencies/", acessado: 2026-12-24 }
+videos:
+  - { titulo: "Dependency Injection, The Best Pattern", canal: "CodeAesthetic", url: "https://www.youtube.com/watch?v=J1f5b4vcxCQ" }
 quiz:
   - pergunta:
-      pt: Uma rota cria a própria sessão com SessionLocal() dentro da função. O que fica difícil?
-      en: A route creates its own session with SessionLocal() inside the function. What gets hard?
+      pt: "Uma função cria o próprio cliente de e-mail lá dentro. O que fica difícil?"
+      en: "A function creates its own email client inside. What gets hard?"
     alternativas:
       - correta: true
-        texto: { pt: "Usar outro banco no teste sem editar a rota", en: "Using another database in a test without editing the route" }
+        texto:
+          pt: "Testar a regra sem enviar um e-mail de verdade"
+          en: "Testing the rule without sending a real email"
         explica:
-          pt: A rota decidiu sozinha de onde vem o banco. Para mudar isso, você mexe nela ou remenda o módulo no teste.
-          en: The route decided on its own where the database comes from. To change that, you edit it or patch the module in the test.
-      - texto: { pt: "Fazer consultas com select()", en: "Running queries with select()" }
+          pt: "A escolha está presa lá dentro. Para mudar, você edita a função ou troca o cliente às escondidas no teste."
+          en: "The choice is locked inside. To change it you edit the function or swap the client behind its back in the test."
+      - texto:
+          pt: "Enviar o e-mail em produção"
+          en: "Sending the email in production"
         explica:
-          pt: A consulta funciona igual, porque a sessão é do mesmo tipo. O problema é quem a criou.
-          en: Queries work the same, because the session has the same type. The problem is who created it.
-      - texto: { pt: "Devolver a resposta em JSON", en: "Returning a JSON response" }
+          pt: "Em produção funciona. Por isso o problema demora a aparecer."
+          en: "It works in production. That is why the problem takes a while to show."
+      - texto:
+          pt: "Usar a função em mais de um lugar"
+          en: "Using the function in more than one place"
         explica:
-          pt: A resposta não depende de como a sessão foi criada.
-          en: The response does not depend on how the session was created.
+          pt: "Dá para chamar de onde quiser. O que não dá é usar outro cliente sem abrir a função."
+          en: "You can call it from anywhere. What you cannot do is use another client without opening the function."
   - pergunta:
-      pt: get_current_user e a rota pedem Depends(get_db). Quantas vezes get_db roda num pedido?
-      en: get_current_user and the route both ask for Depends(get_db). How many times does get_db run in one request?
+      pt: "Em pedir_nova_senha(email, correio), por que só o correio costuma ir para o construtor?"
+      en: "In request_new_password(email, mailer), why does only the mailer usually go into the constructor?"
     alternativas:
       - correta: true
-        texto: { pt: "Uma, e as duas recebem a mesma sessão", en: "Once, and both receive the same session" }
+        texto:
+          pt: "Porque ele é escolhido uma vez, e o e-mail muda a cada pedido"
+          en: "Because it is picked once, while the email changes on every request"
         explica:
-          pt: O FastAPI guarda o resultado de uma dependência durante o pedido. Para chamar de novo, existe use_cache=False.
-          en: FastAPI caches a dependency's result for the duration of the request. To call it again there is use_cache=False.
-      - texto: { pt: "Duas, uma para cada Depends", en: "Twice, one per Depends" }
+          pt: "O correio é uma peça da montagem. O e-mail é um dado que só quem faz o pedido conhece."
+          en: "The mailer is a part chosen at assembly. The email is data only the person making the request knows."
+      - texto:
+          pt: "Porque objetos não podem ser argumento de função"
+          en: "Because objects cannot be function arguments"
         explica:
-          pt: Parece natural, porque Depends aparece duas vezes, mas o resultado é reaproveitado no mesmo pedido.
-          en: It looks that way because Depends appears twice, but the result is reused within the same request.
-      - texto: { pt: "Uma só enquanto o servidor estiver ligado", en: "Only once for as long as the server is up" }
+          pt: "Podem, e o primeiro exemplo da aula faz isso. O construtor evita que cada chamada tenha que escolher o correio."
+          en: "They can, and the first example does exactly that. The constructor saves every caller from having to pick the mailer."
+      - texto:
+          pt: "Porque só o construtor conta como injeção"
+          en: "Because only the constructor counts as injection"
         explica:
-          pt: O cache vale para um pedido. O pedido seguinte chama get_db de novo.
-          en: The cache lasts for one request. The next request calls get_db again.
+          pt: "Receber por argumento, por método ou por propriedade também é injeção. O construtor só é o jeito mais comum."
+          en: "Receiving through an argument, a method or a property is injection too. The constructor is just the most common way."
   - pergunta:
-      pt: Você injeta um EnviadorSMTP concreto no serviço, pelo construtor. O que se pode afirmar?
-      en: You inject a concrete SMTPSender into the service through the constructor. What can you say?
+      pt: "Você injetou tudo, até a função que formata dinheiro. Qual é o custo?"
+      en: "You injected everything, even the function that formats money. What does it cost?"
     alternativas:
       - correta: true
-        texto: { pt: "Há injeção, mas o serviço ainda depende do detalhe", en: "There is injection, but the service still depends on the detail" }
+        texto:
+          pt: "Quem lê precisa ir até a montagem para saber o que roda"
+          en: "Readers have to go to the assembly to find out what runs"
         explica:
-          pt: Injetar é o jeito de entregar. Inverter a dependência (DIP) exige que o serviço dependa de uma abstração que ele mesmo define.
-          en: Injection is how you deliver. Inverting the dependency (DIP) requires the service to depend on an abstraction it defines.
-      - texto: { pt: "O DIP está atendido, porque nada é criado dentro do serviço", en: "DIP is satisfied, because nothing is created inside the service" }
+          pt: "É o preço da injeção. Vale quando a peça toca algo de fora ou tem outra versão no teste. Formatar dinheiro não precisa disso."
+          en: "That is the price of injection. It is worth it when the part touches the outside or has another version in tests. Formatting money needs neither."
+      - texto:
+          pt: "O programa fica bem mais lento"
+          en: "The program gets much slower"
         explica:
-          pt: Essa é a confusão mais comum. O tipo que o serviço declara continua sendo a classe concreta.
-          en: This is the most common mix-up. The type the service declares is still the concrete class.
-      - texto: { pt: "Não há injeção, porque falta um framework", en: "There is no injection, because a framework is missing" }
+          pt: "Passar uma referência custa quase nada. O custo é de leitura."
+          en: "Passing a reference costs almost nothing. The cost is in reading."
+      - texto:
+          pt: "Nenhum, porque mais injeção é sempre melhor"
+          en: "None, because more injection is always better"
         explica:
-          pt: Passar um argumento no construtor já é injeção. Framework só automatiza.
-          en: Passing an argument to the constructor is already injection. A framework only automates it.
+          pt: "Cada peça injetada é uma pergunta a mais para quem lê: qual delas está aqui?"
+          en: "Every injected part is one more question for the reader: which one is in here?"
 revisao:
   escrito_por: ia
-  revisado_por_ia: false
+  revisado_por_ia: true
   revisado_por_felipe: false
