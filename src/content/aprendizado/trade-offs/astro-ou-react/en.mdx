@@ -1,0 +1,64 @@
+## Responsive and interactive are different things
+
+People often say "I didn't use React because my site isn't that responsive". The two words sound close and describe different problems.
+
+- **Responsive** means the page adapts to the screen size. CSS does that. A site without a single line of JavaScript can be fully responsive.
+- **Interactive** means the screen changes when someone acts. JavaScript does that, by hand or with a library.
+
+React belongs to the second one. It does little for a small phone and a lot for a screen where one click changes five places.
+
+## The problem React solves
+
+Picture a "Received" button next to a rent. Click it and the row changes colour, the month's total goes up, the late counter goes down and the chart adjusts.
+
+By hand, that is four updates. Months later someone adds another button that also records a payment and forgets one of them. Now the screen shows a total that doesn't match the list. Nothing crashed, and the number is wrong.
+
+In React you don't update the four places. You describe how each one is computed from the data, and you change only the data:
+
+```tsx
+const [paid, setPaid] = useState<number[]>([]);
+const late = rents.filter((r) => r.overdue && !paid.includes(r.id));
+```
+
+`late` is never stored. It is computed again on every change, so it can't go stale. If your page doesn't have this problem, React has no job to do there.
+
+## What it weighs, measured
+
+We built the same page four ways, with a title, a paragraph and, in all but the first, a button that counts clicks. Measured on 24 December 2026 with Astro 7.5, React 19.3 and Vite 8.4.
+
+| Version | JavaScript downloaded, compressed | Does the HTML already contain the text? |
+| --- | --- | --- |
+| Astro, no button | 0 | Yes |
+| Astro, with a small script | Under 0.2 kB, inside the page | Yes |
+| Astro, with the button as a React island | 69 kB | Yes |
+| Plain React with Vite | 68 kB | No: it is an empty `<div id="root">` |
+
+Two things are surprising.
+
+**An island doesn't make React lighter.** The weight is practically the same. What changes is the order: the text is already on screen, and with `client:visible` React is only downloaded if the person gets as far as the button.
+
+**Weight isn't the only problem with plain React.** The other one is the empty HTML. Until the JavaScript runs there is nothing to read. Frameworks such as Next.js fix this by generating the HTML first, on the server or at build time. So "React" and "empty page" are not synonyms.
+
+On a large project, 68 kB can vanish next to the photos. The better question is whether that code works for the reader or just sits there.
+
+## Two real cases, same person
+
+**Felipe's portfolio uses Astro.** Its dependencies are Astro, Tailwind, GSAP and Lenis. There is no UI library, because nothing on the page holds complicated state.
+
+**The Nidaris dashboard uses React, inside Next.js.** It has draggable cards, blocks that move around, dialogs, and numbers computed from the same set of rents.
+
+A third case is more interesting because you can argue about it. The Nidaris landing page is also a Next.js project, and this is the entire page:
+
+```tsx
+export default function Page() {
+  return <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: html }} />
+}
+```
+
+The content lives in an HTML file and the animations in ordinary scripts. React is wrapped around it and controls nothing. Our reading: today that page would fit in Astro. The case for leaving it alone is good too: the dashboard and the landing page share the same tools, and switching costs work no visitor would notice. That is a real decision, with a price on both sides.
+
+## The most common mistake
+
+Choosing by fame. "Everyone uses React" answers a different question, which is what tool shows up most in job ads. That matters for your career, and learning React is still worth it. It just doesn't tell you what this page needs.
+
+The opposite mistake exists too: starting with a small script and, six months later, maintaining 2,000 lines that imitate React. The sign that you waited too long is easy to spot: you fix one part of the screen and another goes out of date.

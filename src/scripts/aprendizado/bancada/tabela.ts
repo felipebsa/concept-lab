@@ -7,12 +7,28 @@ export interface ResultadoSql {
   affectedRows?: number;
 }
 
-function texto(v: unknown): string | null {
-  if (v === null || v === undefined) return null;
-  if (v instanceof Date) return v.toISOString().replace("T", " ").replace(".000Z", "");
-  if (typeof v === "object") return JSON.stringify(v, (_, x) => (typeof x === "bigint" ? String(x) : x));
-  return String(v);
+export interface ErroSql {
+  message: string;
+  position?: string;
+  detail?: string;
+  hint?: string;
+  /** O comando em que `position` foi contada. */
+  query?: string;
 }
+
+/** Mensagem no formato do psql: o erro, a linha onde parou, o detalhe e a dica. */
+export function erroSql(e: ErroSql, codigo: string): string {
+  const partes = [`ERROR: ${e.message}`];
+  if (e.position && e.query === codigo) {
+    const antes = codigo.slice(0, Number(e.position) - 1).split("\n");
+    partes.push(`LINE ${antes.length}: ${codigo.split("\n")[antes.length - 1]!.trim()}`);
+  }
+  if (e.detail) partes.push(`DETAIL: ${e.detail}`);
+  if (e.hint) partes.push(`HINT: ${e.hint}`);
+  return partes.join("\n");
+}
+
+const texto = (v: unknown) => (v === null || v === undefined ? null : String(v));
 
 /** Só os comandos que devolvem colunas viram tabela; se nenhum devolver, diz quantas linhas mudaram. */
 export function saidasSql(resultados: ResultadoSql[], semLinhas: (n: number) => string): Saida[] {

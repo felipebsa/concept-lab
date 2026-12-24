@@ -23,20 +23,21 @@ const aviso = t.aviso.replace("{ambiente}", d.gravado.ambiente).replace("{data}"
   </figcaption>
   <ol class="terminal-tela" translate="no" tabindex="0" aria-live="polite">
     {d.passos.map((p) => (
-      <li>
+      <li data-aceita={JSON.stringify([p.comando, ...p.aceita])}>
+        <p class="terminal-pede" translate="yes">{p.pede[lang]}</p>
         <code class="terminal-comando">{p.comando}</code>
         {p.saida ? <pre>{p.saida.trimEnd()}</pre> : <span class="terminal-vazio">{t.semSaida}</span>}
-        <p translate="yes">{p.explica[lang]}</p>
+        <p class="terminal-explica" translate="yes">{p.explica[lang]}</p>
       </li>
     ))}
   </ol>
+  <p class="terminal-estado" role="status"></p>
   <form class="terminal-entrada" hidden>
     <label><span class="so-leitor">{t.campo}</span><span aria-hidden="true">$</span><input type="text" name="comando" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder={`${t.campo}…`} /></label>
     <button type="submit" class="botao">{t.enviar}</button>
   </form>
-  <p class="terminal-estado" role="status"></p>
   <div class="terminal-ajuda" hidden>
-    <span>{t.usar}</span> <button type="button" class="botao" data-usar translate="no"></button>
+    <button type="button" class="botao" data-usar>{t.usar}</button>
     <button type="button" class="botao" data-recomecar hidden>{t.recomecar}</button>
   </div>
   <p class="terminal-aviso">{aviso} {d.gravado.ajustes?.[lang]}</p>

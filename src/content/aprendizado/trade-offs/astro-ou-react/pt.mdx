@@ -1,0 +1,64 @@
+## Responsivo e interativo são coisas diferentes
+
+É comum ouvir "não usei React porque meu site não é tão responsivo". As duas palavras se parecem e falam de problemas diferentes.
+
+- **Responsivo** é a página se ajustar ao tamanho da tela. Quem resolve é o CSS. Um site sem uma linha de JavaScript pode ser totalmente responsivo.
+- **Interativo** é a tela mudar quando a pessoa age. Quem resolve é o JavaScript, escrito à mão ou com uma biblioteca.
+
+O React entra na segunda. Ele ajuda pouco no celular pequeno e muito na tela em que um clique muda cinco lugares.
+
+## O problema que o React resolve
+
+Pense em um botão "Recebido" ao lado de um aluguel. Ao clicar, a linha muda de cor, o total do mês sobe, o contador de atrasados cai e o gráfico se ajeita.
+
+À mão, você escreve quatro atualizações. Meses depois alguém cria outro botão que também marca pagamento e esquece uma delas. A tela passa a mostrar um total que não bate com a lista. Nada quebrou, e o número está errado.
+
+No React você não atualiza os quatro lugares. Você descreve como cada um se calcula a partir dos dados e muda só os dados:
+
+```tsx
+const [pagos, setPagos] = useState<number[]>([]);
+const atrasados = alugueis.filter((a) => a.vencido && !pagos.includes(a.id));
+```
+
+`atrasados` não é guardado. Ele é calculado de novo a cada mudança, então não tem como ficar velho. Se a sua página não tem esse problema, o React não tem o que fazer nela.
+
+## Quanto pesa, medido
+
+Fizemos a mesma página de quatro jeitos, com um título, um parágrafo e, menos na primeira, um botão que conta cliques. Medida em 24/12/2026, com Astro 7.5, React 19.3 e Vite 8.4.
+
+| Versão | JavaScript baixado, comprimido | O HTML já traz o texto? |
+| --- | --- | --- |
+| Astro, sem botão | 0 | Sim |
+| Astro, com um script pequeno | Menos de 0,2 kB, dentro da página | Sim |
+| Astro, com o botão em uma ilha de React | 69 kB | Sim |
+| React puro com Vite | 68 kB | Não: vem um `<div id="root">` vazio |
+
+Duas coisas surpreendem.
+
+**A ilha não deixa o React mais leve.** O peso é praticamente o mesmo. O que ela muda é a ordem: o texto já está na tela, e com `client:visible` o React só é baixado se a pessoa chegar até o botão.
+
+**O problema do React puro não é só o peso.** É o HTML vazio. Até o JavaScript rodar, não há o que ler. Frameworks como o Next.js resolvem isso gerando o HTML antes, no servidor ou no build. Por isso "React" e "página vazia" não são sinônimos.
+
+Em um projeto grande, 68 kB podem sumir perto das fotos. A conta é outra: esse código trabalha para a pessoa ou só está ali?
+
+## Dois casos reais, da mesma pessoa
+
+**O portfólio do Felipe usa Astro.** As dependências são Astro, Tailwind, GSAP e Lenis. Nenhuma biblioteca de interface, porque nada na página guarda estado complicado.
+
+**O painel do Nidaris usa React, dentro do Next.js.** Lá existem cartões que se arrastam, blocos que mudam de lugar, janelas e números calculados do mesmo conjunto de aluguéis.
+
+Um terceiro caso é mais interessante, por ser discutível. A página de apresentação do Nidaris também é um projeto Next.js, e a página inteira é isto:
+
+```tsx
+export default function Page() {
+  return <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: html }} />
+}
+```
+
+O conteúdo mora em um arquivo HTML, e as animações em scripts comuns. O React está em volta e não controla nada. Nossa leitura: hoje essa página caberia em Astro. O argumento para deixar assim também é bom: painel e apresentação usam as mesmas ferramentas, e trocar custa trabalho sem o visitante notar. É uma decisão de verdade, com preço dos dois lados.
+
+## O erro mais comum
+
+É escolher pela fama. "Todo mundo usa React" responde outra pergunta, que é qual ferramenta aparece mais nas vagas. Ela importa para a sua carreira, e aprender React continua valendo. Só não diz o que esta página precisa.
+
+O erro oposto também existe: começar com um script pequeno e, seis meses depois, manter 2.000 linhas que imitam o React. O sinal de que passou da hora é repetido e fácil de ver: você corrige um lugar da tela e outro fica desatualizado.

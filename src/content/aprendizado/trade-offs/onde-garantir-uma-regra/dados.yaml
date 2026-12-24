@@ -1,0 +1,137 @@
+id: onde-garantir-uma-regra
+ordem: 20
+tema: dados
+nivel: 2
+pergunta: { pt: "Duas pessoas ao mesmo tempo: onde garantir a regra?", en: "Two people at once: where do you enforce the rule?" }
+resposta:
+  pt: "Conferir no código e depois gravar não garante nada com duas requisições juntas. Se a regra cabe em uma constraint, ponha no banco. Se ela mexe em várias tabelas, trave uma linha. Se não há linha para travar, use SERIALIZABLE e repita."
+  en: "Checking in code and then writing guarantees nothing when two requests overlap. If the rule fits in a constraint, put it in the database. If it touches several tables, lock a row. If there is no row to lock, use SERIALIZABLE and retry."
+opcoes:
+  - id: conferir
+    nome: { pt: "Só conferir no código", en: "Only check in code" }
+    resumo: { pt: "`SELECT` para ver se pode, depois `INSERT`.", en: "`SELECT` to see if it's allowed, then `INSERT`." }
+    ganha:
+      - { pt: "É o mais simples de escrever e de ler.", en: "The simplest to write and to read." }
+      - { pt: "A mensagem de erro é sua, clara para quem usa.", en: "The error message is yours, clear for the user." }
+    paga:
+      - { pt: "Entre o `SELECT` e o `INSERT` existe um intervalo, e outra requisição cabe nele.", en: "There is a gap between the `SELECT` and the `INSERT`, and another request fits in it." }
+      - { pt: "Falha sem erro: o dado inválido fica gravado, e ninguém é avisado.", en: "It fails silently: the invalid data gets stored and nobody is told." }
+    escolha: { pt: "só existe um processo gravando, ou um dado repetido não faz mal.", en: "a single process writes, or a duplicate does no harm." }
+  - id: constraint
+    nome: { pt: "Constraint no banco", en: "Database constraint" }
+    resumo: { pt: "`UNIQUE`, `CHECK`, chave estrangeira ou `EXCLUDE`. O banco recusa a gravação.", en: "`UNIQUE`, `CHECK`, foreign key or `EXCLUDE`. The database refuses the write." }
+    ganha:
+      - { pt: "Vale para qualquer caminho: outra rota, um script, alguém no terminal do banco.", en: "It covers every path: another route, a script, someone at the database prompt." }
+      - { pt: "Quem usa a tabela enxerga a regra no desenho dela.", en: "Anyone using the table can see the rule in its definition." }
+    paga:
+      - { pt: "Não expressa uma regra que soma valores ou junta várias tabelas.", en: "It can't express a rule that adds up values or combines several tables." }
+      - { pt: "O erro chega técnico. Você precisa traduzir cada constraint para a mensagem certa.", en: "The error arrives in technical form. You have to translate each constraint into the right message." }
+      - { pt: "Criar em uma tabela que já tem dados ruins falha até alguém arrumar os dados.", en: "Adding it to a table that already has bad data fails until someone fixes the data." }
+    escolha: { pt: "a regra cabe em uma frase sobre as linhas: não repete, não cruza, não fica negativo.", en: "the rule fits in one sentence about the rows: no repeats, no overlaps, never negative." }
+  - id: trava
+    nome: { pt: "Travar uma linha", en: "Lock a row" }
+    resumo: { pt: "`SELECT ... FOR UPDATE` em uma linha combinada. Quem chega depois espera.", en: "`SELECT ... FOR UPDATE` on an agreed row. Whoever comes second waits." }
+    ganha:
+      - { pt: "Conferir e gravar viram uma coisa só, mesmo com várias tabelas e contas no meio.", en: "Check and write become one step, even with several tables and calculations in between." }
+      - { pt: "Quem espera vê o que o primeiro gravou e recebe a sua mensagem de erro normal.", en: "Whoever waits sees what the first one wrote and gets your normal error message." }
+    paga:
+      - { pt: "É um acordo. Um caminho que esquece a trava passa direto.", en: "It is an agreement. A path that forgets the lock walks right through." }
+      - { pt: "Enquanto a trava dura, os outros esperam. Chamar uma API lenta ali dentro para todo mundo.", en: "While the lock is held, others wait. Calling a slow API in there stops everyone." }
+      - { pt: "Travar várias linhas em ordens diferentes causa deadlock.", en: "Locking several rows in different orders causes deadlocks." }
+    escolha: { pt: "a regra junta leitura, conta e escrita em mais de uma tabela, e há uma linha dona do assunto.", en: "the rule combines reads, calculations and writes across tables, and one row owns the subject." }
+  - id: serializavel
+    nome: { pt: "Isolamento SERIALIZABLE", en: "SERIALIZABLE isolation" }
+    resumo: { pt: "O banco garante um resultado igual ao de uma transação por vez, ou cancela uma delas.", en: "The database guarantees a result equal to one transaction at a time, or cancels one of them." }
+    ganha:
+      - { pt: "Protege regras em que não há uma linha óbvia para travar.", en: "Protects rules where there is no obvious row to lock." }
+      - { pt: "Você escreve a conferência como se estivesse sozinho.", en: "You write the check as if you were alone." }
+    paga:
+      - { pt: "Uma transação pode falhar com o erro 40001 sem ter feito nada errado. Repetir é obrigação sua.", en: "A transaction can fail with error 40001 without doing anything wrong. Retrying is your job." }
+      - { pt: "Todas as transações que participam da regra precisam usar o mesmo nível.", en: "Every transaction that takes part in the rule has to use the same level." }
+      - { pt: "Repetir uma transação que mandou e-mail manda dois e-mails.", en: "Retrying a transaction that sent an email sends two emails." }
+    escolha: { pt: "a regra depende de um conjunto de linhas, a transação é curta e você já tem repetição automática.", en: "the rule depends on a set of rows, the transaction is short, and you already have automatic retries." }
+situacoes:
+  - caso:
+      pt: "Cadastro de conta: o e-mail não pode se repetir. Duas pessoas clicam em \"Criar conta\" com o mesmo e-mail no mesmo instante."
+      en: "Sign-up: an email can't repeat. Two people click \"Create account\" with the same email at the same instant."
+    vereditos:
+      constraint: { nota: melhor, porque: { pt: "É a regra mais simples que existe sobre linhas: não repete. O Nidaris confere antes, para dar uma mensagem boa, e tem `unique=True` para o caso em que os dois passam na conferência.", en: "It is the simplest rule about rows: no repeats. Nidaris checks first, to give a good message, and has `unique=True` for the case where both get past the check." } }
+      trava: { nota: evite, porque: { pt: "Travar qual linha? A conta ainda não existe. Você teria que inventar uma linha só para isso.", en: "Lock which row? The account doesn't exist yet. You would have to invent a row just for that." } }
+      serializavel: { nota: serve, porque: { pt: "Protege, mas só enquanto todo cadastro usar esse nível. Uma linha no modelo faz melhor.", en: "It protects you, but only while every sign-up uses that level. One line in the model does it better." } }
+      conferir: { nota: evite, porque: { pt: "Os dois `SELECT` rodam antes dos dois `INSERT`. Sobram duas contas com o mesmo e-mail.", en: "Both `SELECT`s run before both `INSERT`s. You end up with two accounts for one email." } }
+    muda:
+      se: { pt: "O e-mail pode se repetir, desde que só uma das contas esteja ativa.", en: "The email may repeat, as long as only one of the accounts is active." }
+      entao: { pt: "Ainda é constraint: um índice único parcial, `UNIQUE (email) WHERE ativa`.", en: "Still a constraint: a partial unique index, `UNIQUE (email) WHERE active`." }
+  - caso:
+      pt: "Um imóvel não pode ter dois contratos ativos no mesmo período. Criar um contrato também muda o status do imóvel."
+      en: "A property can't have two active contracts in the same period. Creating a contract also changes the property's status."
+    vereditos:
+      trava: { nota: melhor, porque: { pt: "O imóvel é o dono do assunto. Travando a linha dele, conferir o período, criar o contrato e mudar o status acontecem sem ninguém no meio. É o que o Nidaris faz.", en: "The property owns the subject. With its row locked, checking the period, creating the contract and changing the status happen with nobody in between. That is what Nidaris does." } }
+      constraint: { nota: melhor, porque: { pt: "`EXCLUDE` com intervalo de datas recusa o cruzamento por qualquer caminho. Não cuida do status, então combina bem com a trava: uma dá a mensagem, a outra é a rede de segurança.", en: "`EXCLUDE` with a date range refuses overlaps from any path. It doesn't handle the status, so it pairs well with the lock: one gives the message, the other is the safety net." } }
+      serializavel: { nota: serve, porque: { pt: "Funciona. No nosso teste, a segunda requisição foi cancelada pelo banco. Sem repetição, a pessoa vê erro 500.", en: "It works. In our test the database cancelled the second request. Without a retry, the user sees a 500." } }
+      conferir: { nota: evite, porque: { pt: "Rodamos o código sem as travas, com duas requisições juntas, 100 vezes. Em 83, os dois contratos entraram.", en: "We ran the code without the locks, two requests at a time, 100 times. In 83 of them both contracts got in." } }
+    muda:
+      se: { pt: "Um script de importação passa a gravar contratos direto no banco.", en: "An import script starts writing contracts straight to the database." }
+      entao: { pt: "O script não conhece a trava. A constraint deixa de ser um extra e vira obrigatória.", en: "The script doesn't know about the lock. The constraint stops being a bonus and becomes mandatory." }
+  - caso:
+      pt: "Um plantão precisa de pelo menos um médico ativo. Ana e Beto, os dois últimos, pedem para sair no mesmo segundo."
+      en: "A shift needs at least one doctor on duty. Ana and Beto, the last two, ask to leave in the same second."
+    vereditos:
+      serializavel: { nota: melhor, porque: { pt: "Cada um muda só a própria linha, então não há conflito visível. O `SERIALIZABLE` percebe que um leu o que o outro mudou e cancela um dos dois.", en: "Each one changes only their own row, so there is no visible conflict. `SERIALIZABLE` notices that one read what the other changed, and cancels one of them." } }
+      trava: { nota: melhor, porque: { pt: "Se existe uma linha do plantão, trave essa linha antes de contar. No nosso teste, o segundo pedido foi recusado com a regra normal, sem erro do banco.", en: "If the shift has its own row, lock that row before counting. In our test the second request was refused by the normal rule, with no database error." } }
+      constraint: { nota: evite, porque: { pt: "`CHECK` olha uma linha por vez. \"Pelo menos uma entre todas\" não cabe nele.", en: "`CHECK` looks at one row at a time. \"At least one among all\" doesn't fit in it." } }
+      conferir: { nota: evite, porque: { pt: "Os dois contam 2, os dois saem, e o plantão fica vazio.", en: "Both count 2, both leave, and the shift is empty." } }
+    muda:
+      se: { pt: "Sair do plantão passa a disparar um SMS para o substituto.", en: "Leaving the shift now sends a text message to the replacement." }
+      entao: { pt: "Com `SERIALIZABLE`, o SMS só pode sair depois do commit, ou cada repetição manda outro. A trava fica mais fácil de acertar.", en: "With `SERIALIZABLE`, the message can only go out after the commit, or every retry sends another. The lock becomes easier to get right." }
+  - caso:
+      pt: "Um script seu lê uma planilha uma vez por mês, no seu computador, e não pode cadastrar o mesmo cliente duas vezes."
+      en: "A script of yours reads a spreadsheet once a month, on your computer, and must not add the same client twice."
+    vereditos:
+      conferir: { nota: melhor, porque: { pt: "Só existe um processo gravando. Não há intervalo para ninguém ocupar.", en: "Only one process writes. There is no gap for anyone to slip into." } }
+      constraint: { nota: melhor, porque: { pt: "Custa uma linha e protege do dia em que o script rodar duas vezes sem querer.", en: "It costs one line and protects you on the day the script runs twice by accident." } }
+      trava: { nota: evite, porque: { pt: "Trava existe para organizar quem disputa. Aqui ninguém disputa.", en: "A lock exists to organise people who compete. Here nobody competes." } }
+      serializavel: { nota: evite, porque: { pt: "Você ganharia o trabalho de repetir transações para um conflito que não acontece.", en: "You would take on the work of retrying transactions for a conflict that never happens." } }
+    muda:
+      se: { pt: "O script vira um botão que qualquer funcionário pode apertar.", en: "The script becomes a button any employee can press." }
+      entao: { pt: "Agora duas execuções podem se cruzar. A constraint passa de recomendada a necessária.", en: "Now two runs can overlap. The constraint goes from recommended to necessary." }
+fala:
+  pergunta: { pt: "Como você impede que dois usuários reservem o mesmo horário?", en: "How do you stop two users from booking the same slot?" }
+  resposta:
+    pt: "Conferir antes de gravar não basta, porque as duas requisições podem conferir ao mesmo tempo. Eu poria a garantia no banco: uma constraint de exclusão, que recusa intervalos cruzados para a mesma sala. Ela vale até para um script que não passa pela minha API. Se reservar também muda outras tabelas, eu travo a linha da sala no começo da transação, para tudo acontecer em ordem e a pessoa receber uma mensagem clara. O custo é que reservas da mesma sala entram uma por vez, e para esse volume isso é aceitável. E eu provaria com um teste que segura as duas requisições entre a conferência e a gravação."
+    en: "Checking before writing isn't enough, because both requests can check at the same time. I would put the guarantee in the database: an exclusion constraint that refuses overlapping ranges for the same room. It holds even for a script that bypasses my API. If booking also changes other tables, I lock the room's row at the start of the transaction, so everything happens in order and the user gets a clear message. The cost is that bookings for the same room go in one at a time, which is fine at this volume. And I would prove it with a test that holds both requests between the check and the write."
+pedido:
+  pt: |
+    Vou implementar esta regra: [a regra em uma frase].
+
+    Banco: [PostgreSQL 16, por exemplo]. Nível de isolamento em uso: [READ COMMITTED, se você nunca mudou].
+    Tabelas que a operação lê: [liste]. Tabelas que ela grava: [liste].
+    Outros caminhos que gravam nelas: [rotas, scripts, importações].
+    Quantas pessoas disputam o mesmo registro ao mesmo tempo: [estimativa].
+
+    Antes de escrever código:
+    1. Mostre, passo a passo, como duas requisições simultâneas quebram a versão que só confere e grava.
+    2. Compare constraint, SELECT FOR UPDATE e SERIALIZABLE para este caso: o que cada um garante, o que não garante e que erro a pessoa vê.
+    3. Recomende um, diga qual linha travar, se for trava, e em que ordem.
+    4. Escreva primeiro um teste que falha sem a proteção, segurando as duas transações entre a leitura e a gravação. Só depois escreva a proteção.
+  en: |
+    I'm going to implement this rule: [the rule in one sentence].
+
+    Database: [PostgreSQL 16, for example]. Isolation level in use: [READ COMMITTED, if you never changed it].
+    Tables the operation reads: [list]. Tables it writes: [list].
+    Other paths that write to them: [routes, scripts, imports].
+    How many people compete for the same record at once: [estimate].
+
+    Before writing any code:
+    1. Show, step by step, how two simultaneous requests break the version that only checks and writes.
+    2. Compare a constraint, SELECT FOR UPDATE and SERIALIZABLE for this case: what each one guarantees, what it doesn't, and what error the user sees.
+    3. Recommend one, say which row to lock, if it is a lock, and in what order.
+    4. First write a test that fails without the protection, holding both transactions between the read and the write. Only then write the protection.
+codigo:
+  - { repo: Nidaris, caminho: backend/app/routes/contract.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "23-31" }
+  - { repo: Nidaris, caminho: backend/app/routes/landlord.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "45-66" }
+fontes:
+  - { titulo: "PostgreSQL 16: Explicit Locking", url: "https://www.postgresql.org/docs/16/explicit-locking.html", acessado: 2026-12-24 }
+  - { titulo: "PostgreSQL 16: Transaction Isolation", url: "https://www.postgresql.org/docs/16/transaction-iso.html", acessado: 2026-12-24 }
+  - { titulo: "PostgreSQL 16: Range Types, Constraints on Ranges", url: "https://www.postgresql.org/docs/16/rangetypes.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
