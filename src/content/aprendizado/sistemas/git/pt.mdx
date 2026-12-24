@@ -1,0 +1,64 @@
+## O problema que ele resolve
+
+Duas pessoas editam o mesmo projeto em computadores diferentes, às vezes sem internet. Não dá para pôr uma trava em um arquivo que está em outra casa. O Git aceita que as duas vão andar em paralelo e resolve na hora de juntar.
+
+Para isso ele separa o mundo em dois. De um lado, objetos que **nunca mudam** depois de criados: o conteúdo dos arquivos, as pastas e os commits. Do outro, poucos nomes que **mudam o tempo todo**: as branches. O [documento do modelo de dados](https://github.com/git/git/blob/dec13ab65fd1479d0d70a320aeac692fd289dcf2/Documentation/gitdatamodel.adoc?plain=1#L15-L32) explica isso em poucas páginas e é a melhor porta de entrada.
+
+Isso já responde uma dúvida comum: `git commit --amend` não corrige o commit. Ele cria outro e move a branch. O antigo continua lá, solto.
+
+## O que rodamos
+
+As três tentativas do desenho, com um servidor e dois clones em uma pasta temporária. O programa é [`experimentos/git_push.py`](https://github.com/felipebsa/concept-lab/blob/main/experimentos/git_push.py):
+
+```text
+ana  git push origin main
+     8372e99..4e42eb4  main -> main
+     server: start <- ana
+bia  git push origin main
+     [rejected]        main -> main (fetch first)
+     server: start <- ana
+bia  git push --force-with-lease origin main
+     [rejected]        main -> main (stale info)
+     server: start <- ana
+bia  git push --force origin main
+     4e42eb4...a68a7cb main -> main (forced update)
+     server: start <- bia
+
+same content, two files
+     587be6b4c3f93f93c489c0111bba5596147a26cb copy.txt
+     587be6b4c3f93f93c489c0111bba5596147a26cb x.txt
+```
+
+O fim da saída mostra a outra metade da ideia: dois arquivos com o mesmo conteúdo têm o mesmo nome, então o Git guarda um só.
+
+<Palpite pergunta="Você enviou uma senha por engano, apagou o arquivo e fez outro commit. Ela saiu do repositório?">
+
+Não. O commit novo só diz que o arquivo não existe mais **a partir dali**. O antigo nunca muda, e quem tiver o repositório chega à senha com dois comandos.
+
+O conserto que conta é trocar a senha. Reescrever o histórico ajuda na limpeza, mas não alcança quem já clonou. O que é qualidade para um histórico, não perder nada, é defeito quando algo precisava sumir.
+
+</Palpite>
+
+## A mesma ideia em três sistemas
+
+"Só mude se ainda estiver como eu vi" tem nome: *compare-and-swap*. Depois de reconhecer uma vez, você acha em todo lugar.
+
+| Onde | O que confere | O que diz quando recusa |
+| --- | --- | --- |
+| `--force-with-lease` | A branch ainda está no commit que eu vi? | `stale info` |
+| SQLite em modo WAL | Alguém gravou desde que eu li? | `SQLITE_BUSY_SNAPSHOT` |
+| Uma tabela sua | `UPDATE ... WHERE id = 7 AND versao = 5` | 0 linhas alteradas |
+
+O primeiro tem uma pegadinha. "O commit que eu vi" é o do último `git fetch`, e há editores que buscam sozinhos em segundo plano. Aí o Git acha que você viu algo que nunca leu. A [documentação](https://git-scm.com/docs/git-push) avisa disso e sugere juntar `--force-if-includes`.
+
+Nenhum deles faz alguém esperar. Quem perde descobre na hora, busca o valor novo e tenta de novo. É bom quando a disputa é rara. Quando todo mundo mexe na mesma coisa o tempo todo, as pessoas passam o dia tentando de novo, e uma trava sai mais barata.
+
+## Lado a lado com o Nidaris
+
+A lixeira do Nidaris segue um princípio parecido: tirar de uso é diferente de apagar. No Git, o que ficou solto [só some depois de um prazo](https://github.com/git/git/blob/dec13ab65fd1479d0d70a320aeac692fd289dcf2/Documentation/gitdatamodel.adoc?plain=1#L243-L253), e até lá o `git reflog` ajuda a achar um commit que saiu da sua branch.
+
+## Quando não copiar
+
+- **Dado pessoal.** Um histórico que nunca muda briga com o pedido de alguém para ser apagado.
+- **Dados que mudam a cada segundo.** Guardar cada versão de um contador enche o disco com valores que ninguém vai ler.
+- **Arquivos grandes que não se parecem.** Cada versão de um vídeo é quase um vídeo inteiro.

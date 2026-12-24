@@ -1,0 +1,46 @@
+## The problem it solves
+
+Your shop's home page runs the same heavy query for every visitor. Keeping the result in memory for a minute fixes it, but your program's memory disappears on restart and isn't shared with its second copy. Redis is that memory, put somewhere everyone can reach.
+
+The curious part is how it serves so many people. The answer you'd expect is "with lots of threads". The code shows [a `while`](https://github.com/redis/redis/blob/a4bb3543834eb6a0625fb77f182d424a7a05c1c0/src/ae.c#L499-L506).
+
+It works because nearly all of a request's time is spent on the network, waiting. The work itself, finding a value in memory, is tiny. Think of an express checkout: one person can serve a huge line, as long as nobody shows up with a full cart.
+
+## What we ran
+
+Three million keys and a second client sending `PING` non-stop, to feel what everyone else feels. The program is [`experimentos/redis_keys_scan.py`](https://github.com/felipebsa/concept-lab/blob/main/experimentos/redis_keys_scan.py), run on Redis 7.0.15, which is not the version of the code we read:
+
+```text
+KEYS  total   289 ms  calls     1  worst PING  287.8 ms
+SCAN  total  1984 ms  calls  2999  worst PING    2.7 ms
+KEYS  total   347 ms  calls     1  worst PING  346.8 ms
+SCAN  total  1895 ms  calls  2999  worst PING    0.9 ms
+```
+
+If you only measure the total, you pick `KEYS`. The column that matters is the last one. The worst `PING` waited for the entire `KEYS`.
+
+`SCAN` has a cost too: the [docs](https://redis.io/docs/latest/commands/scan/) warn that it may return the same key more than once, and handling the repeats is up to you.
+
+<Palpite pergunta="The same mistake shows up in Node.js and in FastAPI with async def. Which code of yours would play the part of KEYS there?">
+
+Any long computation, or any wait that doesn't hand control back: parsing a huge JSON, resizing an image, hashing a password, or a synchronous database library inside an `async def`. While it runs, no other request in that process moves.
+
+The ways out are the same as Redis's: split it into pieces, or send it out of the loop, to a thread, a process or a queue.
+
+</Palpite>
+
+## "But doesn't Redis have threads?"
+
+It does. The [configuration file](https://github.com/redis/redis/blob/a4bb3543834eb6a0625fb77f182d424a7a05c1c0/redis.conf#L1442-L1455) says it is "mostly single threaded": some slow jobs go to side threads, and network reads and writes can too, but that is off by default.
+
+For an interview, the full answer fits in one sentence: **commands run in order, on one thread; networking and slow work may use others.**
+
+## Side by side with Nidaris
+
+Nidaris doesn't use Redis. In our opinion, with a single server and fast queries it would be one more piece to keep running. Nidaris's cap on simultaneous requests tackles a neighbouring problem from the other side: instead of one at a time, 15 at a time, which is how many connections the database has.
+
+## When not to copy it
+
+- **You haven't measured yet.** A database index often fixes the slow query without adding a second place where data can be stale.
+- **The data can't be lost.** When memory is full, the default is to [refuse writes](https://github.com/redis/redis/blob/a4bb3543834eb6a0625fb77f182d424a7a05c1c0/redis.conf#L1297-L1299). For a cache, pick a policy that drops old data. For a queue, refusing beats losing a job.
+- **The work is heavy by nature.** A single loop is great for many small requests and terrible for a few big ones.

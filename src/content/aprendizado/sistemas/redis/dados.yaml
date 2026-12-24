@@ -1,0 +1,102 @@
+id: redis
+ordem: 8
+nome: Redis
+origem: aberto
+oque: { pt: "Dados em memória, para cache e fila", en: "In-memory data, for caches and queues" }
+pergunta:
+  pt: "Como uma thread só atende milhares de pessoas, e o que faz ela parar?"
+  en: "How does a single thread serve thousands of people, and what brings it to a halt?"
+resposta:
+  pt: "Um laço executa um comando por vez, e cada comando leva muito pouco. Ninguém precisa de trava. O preço: um comando lento, como `KEYS`, faz todos os outros esperarem."
+  en: "One loop runs one command at a time, and each command takes very little. Nobody needs a lock. The price: one slow command, such as `KEYS`, makes everyone else wait."
+ensina:
+  pt: "Event loop, por que dividir trabalho grande e a diferença entre rápido e gentil."
+  en: "The event loop, why big work gets split, and the difference between fast and polite."
+repo: redis/redis
+commit: a4bb3543834eb6a0625fb77f182d424a7a05c1c0
+linguagem: C
+licenca: { pt: "três opções desde a versão 8, entre elas AGPLv3", en: "three options since version 8, AGPLv3 among them" }
+simulacao:
+  titulo: { pt: "Um comando grande no meio de pedidos pequenos", en: "One big command among small requests" }
+  grupo: { pt: "Como procurar entre 3 milhões de chaves", en: "How to search 3 million keys" }
+  lugares:
+    - { id: fila, nome: { pt: "Pedidos esperando", en: "Requests waiting" }, largo: true }
+    - { id: laco, nome: { pt: "O laço, um por vez", en: "The loop, one at a time" } }
+    - { id: pronto, nome: { pt: "Respondidos", en: "Answered" } }
+  pecas:
+    get1: "GET a"
+    get2: "GET b"
+    get3: "INCR c"
+    keys: "KEYS *"
+    s1: "SCAN 1"
+    s2: "SCAN 2"
+    s3: "SCAN 3"
+  modos:
+    - id: keys
+      nome: { pt: "KEYS", en: "KEYS" }
+      falhou: true
+      fim: { pt: "KEYS terminou em cerca de 0,3 s, e todos os outros ficaram 0,3 s sem resposta.", en: "KEYS finished in about 0.3 s, and everyone else went 0.3 s without an answer." }
+      quadros:
+        - diz: { pt: "Chegam quatro pedidos. O KEYS é o segundo.", en: "Four requests arrive. KEYS is second." }
+          em: { fila: [get1, keys, get2, get3] }
+        - diz: { pt: "O primeiro leva um instante.", en: "The first takes an instant." }
+          em: { fila: [keys, get2, get3], laco: ["get1!agora"] }
+          pergunta: { pt: "O KEYS vai olhar 3 milhões de chaves. Os outros dois podem passar na frente?", en: "KEYS will look at 3 million keys. Can the other two go ahead?" }
+        - diz: { pt: "Não. O laço só pega outro comando quando este acabar.", en: "No. The loop only takes another command when this one is done." }
+          em: { fila: ["get2!espera", "get3!espera"], laco: ["keys!agora"], pronto: [get1] }
+          notas: { laco: { pt: "olhando 3.000.000 de chaves", en: "looking at 3,000,000 keys" } }
+        - diz: { pt: "Só depois os outros são atendidos, em um piscar.", en: "Only then are the others served, in a blink." }
+          em: { fila: [], laco: [], pronto: [get1, "keys!feito", "get2!feito", "get3!feito"] }
+    - id: scan
+      nome: { pt: "SCAN em pedaços", en: "SCAN in pieces" }
+      fim: { pt: "A busca toda levou uns 2 s, seis vezes mais. Ninguém percebeu.", en: "The whole search took about 2 s, six times longer. Nobody noticed." }
+      quadros:
+        - diz: { pt: "A mesma busca, dividida: cada SCAN olha um pedaço e devolve onde parou.", en: "The same search, split up: each SCAN looks at one piece and returns where it stopped." }
+          em: { fila: [get1, s1, get2, get3] }
+        - diz: { pt: "Um pedaço, menos de 1 ms, e o laço está livre de novo.", en: "One piece, under 1 ms, and the loop is free again." }
+          em: { fila: [get2, get3], laco: ["s1!agora"], pronto: [get1] }
+          pergunta: { pt: "O próximo pedaço passa na frente de quem já esperava?", en: "Does the next piece jump ahead of those already waiting?" }
+        - diz: { pt: "Não. O cliente pede o pedaço 2, que entra no fim da fila.", en: "No. The client asks for piece 2, which joins the end of the queue." }
+          em: { fila: [get3, s2], laco: ["get2!agora"], pronto: [get1, s1] }
+        - diz: { pt: "Os pedidos pequenos cabem entre um pedaço e outro.", en: "The small requests fit between one piece and the next." }
+          em: { fila: [s3], laco: ["s2!agora"], pronto: [get1, s1, get2, get3] }
+        - diz: { pt: "E assim até o fim: foram 2.999 pedaços.", en: "And so on to the end: it took 2,999 pieces." }
+          em: { fila: [], laco: [], pronto: [get1, s1, get2, get3, s2, "s3!feito"] }
+caminho:
+  - quem: { pt: "O laço", en: "The loop" }
+    faz: { pt: "Um `while` que chama a mesma função até alguém mandar parar. É o coração do programa.", en: "A `while` that calls the same function until told to stop. It is the heart of the program." }
+    codigo: { caminho: src/ae.c, linhas: "499-506" }
+  - quem: { pt: "Antes de dormir", en: "Before sleeping" }
+    faz: { pt: "Grava o que ficou pendente em disco e envia respostas.", en: "Writes pending data to disk and sends replies." }
+    codigo: { caminho: src/server.c, linhas: "2102-2106" }
+  - quem: { pt: "O sistema operacional", en: "The operating system" }
+    faz: { pt: "Diz quais conexões têm algo novo. Milhares paradas não custam quase nada; o laço dorme até alguma falar.", en: "Says which connections have something new. Thousands of idle ones cost almost nothing; the loop sleeps until one speaks." }
+    codigo: { caminho: src/ae.c, linhas: "395-405" }
+  - quem: { pt: "O comando", en: "The command" }
+    faz: { pt: "Lê e executa cada pedido, um depois do outro.", en: "Each request is read and run, one after the other." }
+    codigo: { caminho: src/ae.c, linhas: "416-445" }
+  - quem: { pt: "As tarefas por tempo", en: "Timed tasks" }
+    faz: { pt: "Rodam no fim da volta, como a limpeza de chaves vencidas. Também em pedaços.", en: "Run at the end of the lap, such as cleaning up expired keys. In pieces too." }
+    codigo: { caminho: src/ae.c, linhas: "470-472" }
+decisoes:
+  - nome: { pt: "Executar comandos em uma thread", en: "Running commands on one thread" }
+    ganha: { pt: "Entre ler e gravar não entra ninguém. `INCR` está certo sem trava nenhuma.", en: "Nobody gets in between a read and a write. `INCR` is correct with no lock at all." }
+    paga: { pt: "Um comando lento para todo mundo, e um núcleo a mais no servidor não acelera os comandos.", en: "One slow command stops everyone, and an extra core on the server doesn't speed commands up." }
+    codigo: { caminho: src/ae.c, linhas: "499-506" }
+  - nome: { pt: "Crescer a tabela aos poucos", en: "Growing the table bit by bit" }
+    ganha: { pt: "Quando a tabela de chaves enche, a mudança para uma maior anda um pedaço a cada uso. Nenhum comando paga tudo.", en: "When the key table fills up, the move to a bigger one advances one piece per use. No single command pays for it all." }
+    paga: { pt: "Durante a mudança há duas tabelas na memória, e cada busca pode precisar olhar as duas.", en: "During the move there are two tables in memory, and a lookup may have to check both." }
+    codigo: { caminho: src/dict.c, linhas: "905-915" }
+  - nome: { pt: "Vencer chaves de dois jeitos", en: "Expiring keys two ways" }
+    ganha: { pt: "Quem toca em uma chave vencida a apaga, e uma limpeza por amostras cuida das esquecidas. Não é preciso um relógio por chave.", en: "Whoever touches an expired key removes it, and a sampling cleanup handles the forgotten ones. No clock per key is needed." }
+    paga: { pt: "Uma chave que venceu e ninguém leu pode ocupar memória por mais um tempo.", en: "A key that expired and nobody read may take up memory for a while longer." }
+    codigo: { caminho: src/expire.c, linhas: "17-23" }
+  - nome: { pt: "Gravar em disco a cada segundo", en: "Writing to disk every second" }
+    ganha: { pt: "Quando o registro em disco está ligado, o padrão é `appendfsync everysec`: quase a velocidade da memória.", en: "When the on-disk log is enabled, the default is `appendfsync everysec`: close to memory speed." }
+    paga: { pt: "Uma queda de energia pode levar cerca de um segundo de gravações que já tinham recebido \"ok\".", en: "A power cut can take about one second of writes that had already been answered with \"ok\"." }
+    codigo: { caminho: redis.conf, linhas: "1609-1629" }
+fontes:
+  - { titulo: "Redis: redis.conf, threads", url: "https://github.com/redis/redis/blob/a4bb3543834eb6a0625fb77f182d424a7a05c1c0/redis.conf#L1442-L1455", acessado: 2026-12-24 }
+  - { titulo: "Redis: KEYS", url: "https://redis.io/docs/latest/commands/keys/", acessado: 2026-12-24 }
+  - { titulo: "Redis: SCAN", url: "https://redis.io/docs/latest/commands/scan/", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

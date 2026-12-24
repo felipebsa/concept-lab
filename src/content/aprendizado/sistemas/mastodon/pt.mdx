@@ -1,0 +1,46 @@
+## O problema que ele resolve
+
+Você segue 200 pessoas e abre o aplicativo. A tela precisa das últimas publicações dessas 200, na ordem, sem quem você silenciou. E você vai puxar para atualizar de novo daqui a um minuto.
+
+Só existem dois momentos para fazer esse trabalho: quando alguém publica ou quando alguém lê. O Mastodon escolheu o primeiro. O nome dessa escolha é *fan-out on write*, algo como "espalhar na escrita", e está até no nome do arquivo: [`fan_out_on_write_service.rb`](https://github.com/mastodon/mastodon/blob/aa681189f3ef03f319cdb8674c3bdb623f6da4f1/app/services/fan_out_on_write_service.rb#L101-L107).
+
+## O que rodamos, e o que nos surpreendeu
+
+Medimos os dois jeitos no PostgreSQL 16, com 2 milhões de publicações e 20 mil autores ([`experimentos/postgres_pagina_inicial.py`](https://github.com/felipebsa/concept-lab/blob/main/experimentos/postgres_pagina_inicial.py)):
+
+```text
+read the 40 newest posts
+  follows    20   join    0.9 ms   ready list  0.1 ms
+  follows   200   join    2.7 ms   ready list  0.1 ms
+  follows  2000   join    0.4 ms   ready list  0.1 ms
+publish one post
+  followers       100        1.0 ms
+  followers    10,000       10.0 ms
+  followers 1,000,000     1268.9 ms
+```
+
+A lista pronta ganha sempre. Mas olhe a outra coluna: com o índice certo, juntar na hora levou **menos de 3 ms**. Ninguém percebe 3 ms.
+
+Seguir 2.000 pessoas foi mais rápido que seguir 200. Nossa explicação, que não conferimos no plano da consulta: quando você segue muita gente, basta o banco andar das publicações mais novas para trás, e logo acha 40 que servem.
+
+O teste é gentil. Está tudo na mesma máquina, sem filtros de silenciados e com um leitor por vez. Com milhares de pessoas atualizando ao mesmo tempo a conta muda, e é aí que a escolha do Mastodon se paga.
+
+<Palpite pergunta="Uma conta com 5 milhões de seguidores ativos publica. O que você mudaria no desenho?">
+
+Uma publicação viraria 5 milhões de tarefas, e a de uma pessoa comum esperaria atrás delas.
+
+O caminho conhecido é misturar: contas comuns entregam na escrita, e as gigantes ficam de fora. Na hora de ler, o sistema pega a sua lista pronta e junta as publicações das poucas contas enormes que você segue. Fica mais rápido e mais difícil de explicar, porque agora existem dois caminhos para testar.
+
+No código que lemos, o Mastodon não faz essa mistura.
+
+</Palpite>
+
+## Um detalhe para roubar: o número que já diz a data
+
+O id de cada publicação [começa pela hora em que foi criada](https://github.com/mastodon/mastodon/blob/aa681189f3ef03f319cdb8674c3bdb623f6da4f1/lib/mastodon/snowflake.rb#L31-L37): 48 bits de tempo e 16 de sequência. Por isso as listas guardam só o número. Ordenar por id é ordenar por data, e "me dê as anteriores a esta" vira uma comparação entre números.
+
+## Quando não copiar
+
+- **Sua rede tem centenas ou milhares de pessoas.** A tabela acima diz o que fazer: um índice e uma consulta. Sem Redis, sem fila e sem lista para refazer.
+- **As regras mudam muito.** Se quem pode ver uma publicação muda o tempo todo, a lista pronta fica errada, e corrigir milhares delas é pior do que calcular na hora.
+- **Quase ninguém lê.** Preparar listas que ninguém abre é trabalho perdido. É por isso que o corte de 7 dias existe.
