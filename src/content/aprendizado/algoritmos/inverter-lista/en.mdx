@@ -1,0 +1,20 @@
+## What a linked list is
+
+Each node holds a value and a reference to the next one. There are no positions: to reach the fifth, you walk past the first four. In exchange, adding or removing at the start only means changing references.
+
+## The order of the four lines
+
+1. Save the next one.
+2. Turn the arrow.
+3. Move `prev`.
+4. Move `head`.
+
+Changing the order usually loses the rest of the list. If you get stuck in an interview, draw three nodes and follow the lines with your finger.
+
+## In real life
+
+In Python you almost never write a linked list: `list.reverse()` and `reversed()` do the job. The exercise matters because it trains you to handle references without getting lost, which shows up in trees, graphs and caches.
+
+## Explain it yourself
+
+Why does the function return `prev` and not `head`?

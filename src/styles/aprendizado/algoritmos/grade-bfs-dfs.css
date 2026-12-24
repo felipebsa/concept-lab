@@ -1,0 +1,14 @@
+/* Grade: paredes, casas vistas com a distância, as que esperam e o caminho no fim. */
+@layer components {
+  .gr { font-family: var(--mono); max-width: 32rem; margin-inline: auto; }
+  .gr-mapa { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px; }
+  .gr-mapa i { display: grid; place-items: center; aspect-ratio: 1; font-style: normal; font-size: clamp(.75rem, 2.8vw, 1.05rem); font-weight: 600; box-shadow: inset 0 0 0 1px var(--border); cursor: pointer; transition: background-color .25s, box-shadow .25s; }
+  .gr-mapa i.parede { background: var(--border-strong); box-shadow: none; }
+  .gr-mapa i.vista { background: var(--surface-sunken); box-shadow: none; }
+  .gr-mapa i.espera { background: var(--primary-soft); box-shadow: inset 0 0 0 2px var(--primary); }
+  .gr-mapa i.atual, .gr-mapa i.caminho-final { background: var(--primary); color: var(--on-primary); box-shadow: none; }
+  .gr-mapa i[data-marca="S"], .gr-mapa i[data-marca="G"] { box-shadow: inset 0 0 0 3px var(--ink); font-size: 1.1rem; font-weight: 700; }
+  .gr-mapa.fechada i.atual { outline: 3px solid var(--ink); outline-offset: 1px; }
+  .gr-pe { display: flex; justify-content: space-between; gap: 1rem; margin-top: .6rem; font-size: .85rem; color: var(--ink-muted); }
+  .gr-pe b { flex: none; color: var(--ink); }
+}

@@ -1,0 +1,24 @@
+---
+import type { Lang } from "../../../i18n/aprendizado";
+import { troco } from "../../../lib/aprendizado/algoritmos/troco.ts";
+import Palco from "./Palco.astro";
+
+const { lang } = Astro.props as { lang: Lang };
+const campos = troco.campos(troco.cenarios[0]!.entrada);
+const t = {
+  pt: { moedas: "Moedas", valor: "Valor", versao: "Código", dica: "Até 5 moedas de 1 a 99, separadas por vírgula, e um valor de 1 a 15.", desafio: "Desafio: ache moedas em que pegar sempre a maior trava, mesmo existindo troco. Depois, um valor em que as duas ideias empatam.", opcoes: { tabela: "Com a tabela", gulosa: "Sempre a maior", "sem-base": "Sem o zero" } },
+  en: { moedas: "Coins", valor: "Amount", versao: "Code", dica: "Up to 5 coins from 1 to 99, separated by commas, and an amount from 1 to 15.", desafio: "Challenge: find coins where always taking the biggest gets stuck, even though there is an answer. Then find an amount where both ideas tie.", opcoes: { tabela: "With the table", gulosa: "Always the biggest", "sem-base": "Without the zero" } },
+}[lang];
+---
+<Palco peca={troco} lang={lang}>
+  <p class="algo-desafio">{t.desafio}</p>
+  <div class="algo-campos">
+    <label class="largo">{t.moedas}<input name="moedas" type="text" value={campos.moedas} autocomplete="off" spellcheck="false" aria-describedby="tr-dica" /></label>
+    <label>{t.valor}<input name="valor" type="text" inputmode="numeric" value={campos.valor} autocomplete="off" size="4" aria-describedby="tr-dica" /></label>
+    <label>{t.versao}<select name="versao">{Object.entries(t.opcoes).map(([v, nome]) => <option value={v}>{nome}</option>)}</select></label>
+  </div>
+  <p class="algo-dica" id="tr-dica">{t.dica}</p>
+</Palco>
+<script>
+  import "../../../scripts/aprendizado/algoritmos/troco";
+</script>

@@ -1,0 +1,32 @@
+---
+/** Barras dentro de uma tabela: a tabela é o gráfico, então quem usa leitor de tela lê os mesmos números. */
+import type { CollectionEntry } from "astro:content";
+import { ui, type Lang } from "../../i18n/aprendizado";
+
+interface Props { grafico: CollectionEntry<"mercado">; lang: Lang; textos: { item: string; parte: string; respostas: string; semTotal: string; fonte: string; licenca: string; naoDiz: string; consultado: string } }
+const { grafico, lang, textos: t } = Astro.props;
+const g = grafico.data;
+const locale = ui[lang].htmlLang;
+const numero = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+const data = new Intl.DateTimeFormat(locale, { timeZone: "UTC" });
+const recorte = [g.regiao[lang], g.periodo?.[lang], g.amostra === null ? t.semTotal : t.respostas.replace("{n}", numero.format(g.amostra))].filter(Boolean).join(" · ");
+---
+<figure class="grafico" id={grafico.id}>
+  <table>
+    <caption><b>{g.titulo[lang]}</b><span>{recorte}</span></caption>
+    <colgroup><col /><col /></colgroup>
+    <thead class="sr-only"><tr><th scope="col">{t.item}</th><th scope="col">{t.parte}</th></tr></thead>
+    <tbody>
+      {g.dados.map((d) => (
+        <tr>
+          <th scope="row">{typeof d.rotulo === "string" ? d.rotulo : d.rotulo[lang]}</th>
+          <td><div><i aria-hidden="true" style={`--v:${d.valor}`}></i><span>{numero.format(d.valor)}%</span></div></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <figcaption>
+    <p><b>{t.naoDiz}</b> {g.nao_diz[lang]}</p>
+    <p>{t.fonte}: <a href={g.url}>{g.fonte}</a> ({t.consultado.replace("{d}", data.format(g.acessado))}). {t.licenca}: {g.licenca[lang]}.</p>
+  </figcaption>
+</figure>

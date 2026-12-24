@@ -1,0 +1,22 @@
+/* Parênteses: o texto, um arco embaixo de cada par casado e o tubo da pilha (ou da fila). */
+@layer components {
+  .pp { --passo: calc(100% / var(--n)); font-family: var(--mono); max-width: 34rem; margin-inline: auto; }
+  .pp-texto { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; }
+  .pp-texto b { display: grid; place-items: center; height: 3rem; font-size: clamp(1.2rem, 5vw, 1.9rem); font-weight: 650; background: var(--surface-sunken); transition: background-color .16s, color .16s; }
+  .pp-texto b.lido { background: none; box-shadow: inset 0 0 0 1px var(--border); color: var(--ink-muted); }
+  .pp-texto b.casado { background: var(--primary-soft); box-shadow: none; color: var(--ink); }
+  .pp-texto b.atual { background: var(--primary); color: var(--on-primary); box-shadow: none; }
+  .pp-texto b.errado { background: var(--peach); color: var(--on-peach); box-shadow: none; }
+  .pp-arcos { position: relative; height: 3.4rem; margin-top: 4px; }
+  /* Quanto mais por fora o par, mais fundo o arco: o aninhamento aparece. */
+  .pp-arcos i { position: absolute; top: 0; left: calc((var(--de, 0) + .5) * var(--passo)); width: calc((var(--ate, 1) - var(--de, 0)) * var(--passo)); height: calc(3.2rem - var(--nivel, 0) * .55rem); min-height: .6rem; border: 2px solid var(--primary); border-top: 0; opacity: 0; clip-path: inset(0 100% 0 0); transition: clip-path .6s var(--porta), opacity .16s; }
+  .pp-arcos i.visto { opacity: 1; clip-path: inset(0 -2px -2px -2px); }
+  .pp-porta { text-align: center; font-size: .8rem; color: var(--ink-muted); margin-block: .35rem; }
+  .pp-tubo { position: relative; display: flex; flex-direction: column-reverse; gap: 3px; width: 7rem; margin-inline: auto; padding: 0 6px 6px; border: 3px solid var(--border-strong); border-top: 0; }
+  .pp-fila { border-bottom: 0; padding-bottom: 0; }
+  .pp-tubo span { display: grid; place-items: center; height: clamp(1.5rem, 3.4svh, 2rem); font-size: 1.3rem; font-weight: 650; transition: background-color .16s, transform .5s var(--porta), opacity .16s; opacity: 0; transform: translateY(-.9rem); }
+  .pp-tubo span.cheia { opacity: 1; transform: none; background: var(--surface-sunken); }
+  .pp-tubo span.proximo { background: var(--primary); color: var(--on-primary); }
+  .pp-tubo::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgb(255 255 255 / .16) 0 2px, transparent 2px 6px), var(--border-strong); clip-path: inset(0 0 100% 0); opacity: 0; transition: clip-path .5s var(--porta), opacity .16s .3s; pointer-events: none; }
+  .pp-tubo.fechada::after { opacity: 1; clip-path: inset(0); transition: clip-path .5s var(--porta); }
+}

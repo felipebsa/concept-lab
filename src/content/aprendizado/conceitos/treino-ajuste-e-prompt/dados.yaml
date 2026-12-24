@@ -1,0 +1,53 @@
+id: treino-ajuste-e-prompt
+trilha: ia
+nivel: 1
+pergunta:
+  pt: "Quando eu escrevo um prompt, o modelo aprende?"
+  en: "When I write a prompt, does the model learn?"
+resposta:
+  pt: "Não. O prompt entra no contexto daquele pedido e influencia a resposta, sem mudar o modelo. Quem muda o modelo é o treino, e o ajuste fino é um treino menor em cima de um modelo pronto."
+  en: "No. The prompt goes into that request's context and shapes the answer without changing the model. Training changes the model, and fine-tuning is a smaller round of training on top of a ready model."
+cobrado: [entrevista]
+cobrado_porque:
+  pt: "Confundir prompt com treino leva a decisões erradas em projetos com IA."
+  en: "Mixing up prompting and training leads to wrong decisions in AI projects."
+apelidos: { pt: ["fine-tuning", "pré-treino"], en: ["fine-tuning", "pretraining"] }
+prerequisitos: [prever-a-proxima]
+relacionados: [prompt-rag-ou-ajuste, janela-de-contexto]
+fontes:
+  - { titulo: "OpenAI: Optimizing LLM accuracy", url: "https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Você corrigiu o assistente numa conversa. Amanhã, em outra conversa, ele lembra?"
+      en: "You corrected the assistant in one chat. Tomorrow, in another chat, will it remember?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Não, a menos que o programa guarde e reenvie a correção", en: "No, unless the program stores and resends the correction" }
+        explica: { pt: "A correção vivia no contexto. Um produto pode ter memória, que é o programa reenviando.", en: "The correction lived in the context. A product may have memory, which is the program resending it." }
+      - texto: { pt: "Sim, ele foi treinado com a correção", en: "Yes, it was trained on the correction" }
+        explica: { pt: "Uma mensagem não treina o modelo.", en: "A message does not train the model." }
+      - texto: { pt: "Sim, se você repetir bastante", en: "Yes, if you repeat it enough" }
+        explica: { pt: "Repetir só enche o mesmo contexto.", en: "Repeating only fills the same context." }
+  - pergunta:
+      pt: "No brinquedo, o que muda as contagens?"
+      en: "In the toy, what changes the counts?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Treinar com mais texto", en: "Training on more text" }
+        explica: { pt: "Só treinar chama a função que soma.", en: "Only training calls the function that adds." }
+      - texto: { pt: "Pedir uma previsão", en: "Asking for a prediction" }
+        explica: { pt: "Prever só lê.", en: "Predicting only reads." }
+      - texto: { pt: "Começar a frase com outra palavra", en: "Starting the sentence with another word" }
+        explica: { pt: "Muda de onde se lê, e não o que está guardado.", en: "It changes where you read, not what is stored." }
+  - pergunta:
+      pt: "O que é ajuste fino?"
+      en: "What is fine-tuning?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Continuar o treino de um modelo pronto com exemplos da sua tarefa", en: "Continuing the training of a ready model on examples of your task" }
+        explica: { pt: "O modelo sai alterado.", en: "The model comes out changed." }
+      - texto: { pt: "Escrever um prompt muito detalhado", en: "Writing a very detailed prompt" }
+        explica: { pt: "Isso fica no contexto.", en: "That stays in the context." }
+      - texto: { pt: "Buscar documentos antes de responder", en: "Searching documents before answering" }
+        explica: { pt: "Isso é RAG: muda o pedido, não o modelo.", en: "That is RAG: it changes the request, not the model." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

@@ -1,0 +1,26 @@
+---
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import type { Lang } from "../../i18n/aprendizado";
+import { uiSimulado } from "../../i18n/aprendizado-simulado";
+import { itensDoSimulado, rotaSimulados, simulados } from "../../lib/aprendizado/dadosSimulado";
+import { par } from "../../lib/aprendizado/rotas";
+
+const { lang } = Astro.props as { lang: Lang };
+const s = uiSimulado[lang];
+const lista = await Promise.all((await simulados()).map(async (x) => ({ ...x, n: (await itensDoSimulado(x.id, lang)).itens.length })));
+---
+<Aprendizado titulo={s.titulo} descricao={s.resumo} lang={lang} enderecos={par((l) => rotaSimulados(l))}>
+  <div class="banco">
+    <h1 class="titulo-pagina">{s.titulo}</h1>
+    <p>{s.resumo}</p>
+    <ul class="banco-lista">
+      {lista.map((x) => (
+        <li>
+          <p class="banco-meta">{s.minutos.replace("{n}", String(x.data.minutos))} · {s.itens.replace("{n}", String(x.n))}</p>
+          <h2><a href={rotaSimulados(lang, x.id)}>{x.data.titulo[lang]}</a></h2>
+          <p>{x.data.resumo[lang]}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Aprendizado>
