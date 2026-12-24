@@ -1,0 +1,90 @@
+HTTP não lembra de nada. Depois do login, cada pedido precisa levar algo que prove quem é.
+
+## Sessão: o servidor guarda
+
+```python roda
+import secrets
+
+sessoes = {}
+
+def entrar(usuario):
+    sid = secrets.token_urlsafe(32)
+    sessoes[sid] = usuario
+    return sid
+
+sid = entrar("ana")
+print(sessoes.get(sid))
+del sessoes[sid]
+print(sessoes.get(sid))
+```
+
+```text saida
+ana
+None
+```
+
+Sair é apagar uma linha. O preço é consultar o armazenamento a cada pedido.
+
+## Token assinado: o pedido carrega
+
+Um JWT são três partes em base64url: cabeçalho, conteúdo e assinatura. Este é um HS256 feito à mão para você ver por dentro:
+
+```python roda
+import base64, hashlib, hmac, json
+
+SEGREDO = b"so-para-estudo"
+
+def b64(b):
+    return base64.urlsafe_b64encode(b).rstrip(b"=")
+
+def assinar(dados):
+    cab = b64(b'{"alg":"HS256"}')
+    corpo = b64(json.dumps(dados).encode())
+    mac = hmac.new(SEGREDO, cab + b"." + corpo,
+                   hashlib.sha256).digest()
+    return b".".join([cab, corpo, b64(mac)]).decode()
+
+token = assinar({"sub": "ana", "papel": "cliente"})
+corpo = token.split(".")[1]
+```
+
+<Palpite pergunta="Sem o segredo, dá para ler o conteúdo? E trocar 'cliente' por 'admin'?">
+
+```python roda
+def ler(p):
+    return base64.urlsafe_b64decode(p + "=" * (-len(p) % 4))
+
+def valido(t):
+    cab, c, mac = t.split(".")
+    ok = hmac.new(SEGREDO, f"{cab}.{c}".encode(),
+                  hashlib.sha256).digest()
+    return hmac.compare_digest(b64(ok).decode(), mac)
+
+print(ler(corpo).decode())
+falso = token.replace(corpo, b64(
+    b'{"sub": "ana", "papel": "admin"}').decode())
+print(valido(token), valido(falso))
+```
+
+```text saida
+{"sub": "ana", "papel": "cliente"}
+True False
+```
+
+Ler é livre. Alterar quebra a assinatura.
+
+</Palpite>
+
+Este código omite `exp` e a conferência de `alg`. Em produção use uma biblioteca e passe a lista de algoritmos aceitos, como recomenda a [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html) (lida em 24/12/2026).
+
+## Escolher
+
+A mesma página lembra que sessões sem estado tornam difícil revogar, sair e mudar permissão. Token curto e lista de bloqueio ajudam, e a lista devolve a consulta que você queria evitar. A comparação completa está em [sessão ou JWT](/aprendizado/trade-offs/sessao-ou-jwt).
+
+## Onde a analogia falha
+
+O JWT lembra um crachá com carimbo. Falha porque um crachá é olhado por uma pessoa que pode desconfiar; o servidor aceita qualquer cópia válida.
+
+O erro mais comum é pôr dado sensível no conteúdo achando que está cifrado.
+
+<ExpliqueVoce conceito="sessao-e-token" lang="pt" pergunta="Para um painel interno com dez usuários, qual você usaria e por quê?" />

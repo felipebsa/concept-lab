@@ -1,0 +1,81 @@
+A report route takes one second. While it runs, `/health` does not answer either.
+
+## Watch the loop freeze
+
+```python roda
+import asyncio, time
+
+async def clock():
+    for i in range(3):
+        print("tick", i)
+        await asyncio.sleep(0.01)
+
+async def blocks():
+    print("report starts")
+    time.sleep(0.05)
+    print("report ends")
+```
+
+<Palpite pergunta="Running both together, how many ticks appear during the report?">
+
+```python roda
+async def main(task):
+    await asyncio.gather(clock(), task())
+
+asyncio.run(main(blocks))
+```
+
+```text saida
+tick 0
+report starts
+report ends
+tick 1
+tick 2
+```
+
+None. `time.sleep` does not hand control back.
+
+</Palpite>
+
+## Send it to another thread
+
+```python roda
+async def threaded():
+    print("report starts")
+    await asyncio.to_thread(time.sleep, 0.05)
+    print("report ends")
+
+asyncio.run(main(threaded))
+```
+
+```text saida
+tick 0
+report starts
+tick 1
+tick 2
+report ends
+```
+
+## In FastAPI, measured
+
+We ran five simultaneous requests, each waiting 1 s, with FastAPI 0.168.4:
+
+| Route | Time |
+| :- | :- |
+| `async def` with `time.sleep` | 5.0 s |
+| `async def` with `await asyncio.sleep` | 1.0 s |
+| `def` with `time.sleep` | 1.0 s |
+
+The [documentation](https://fastapi.tiangolo.com/async/) (read on 2026-12-24) explains the last row: `def` routes run in a thread pool. And it advises: if in doubt, `def`.
+
+## Where the analogy fails
+
+It is a single cashier who leaves to fetch something from the storeroom. It fails because in life the queue complains; here the only symptom is general slowness, with no error.
+
+## Limit
+
+The thread pool has a finite size, and heavy computation in Python still competes for the processor. For that, another process or a task queue.
+
+The most common mistake is switching `def` to `async def` "to make it faster".
+
+<ExpliqueVoce conceito="chamada-que-bloqueia" lang="en" pergunta="Find an async route in your code and say whether everything it calls has await." />

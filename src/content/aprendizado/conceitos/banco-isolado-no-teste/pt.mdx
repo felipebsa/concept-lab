@@ -1,0 +1,69 @@
+`test_vazio` passa quando roda sozinho e falha quando roda depois de `test_soma`. Nada mudou no código.
+
+## O vazamento entre testes
+
+```python roda
+import sqlite3
+
+def novo():
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE pedidos (total INT)")
+    return db
+
+def total(db):
+    q = "SELECT COALESCE(SUM(total), 0) FROM pedidos"
+    return db.execute(q).fetchone()[0]
+
+compartilhado = novo()
+def confere_soma(db):
+    db.execute("INSERT INTO pedidos VALUES (50)")
+    return total(db) == 50
+
+def confere_vazio(db):
+    return total(db) == 0
+```
+
+<Palpite pergunta="Rodando soma e depois vazio no mesmo banco, o que sai? E com um banco para cada?">
+
+```python roda
+print(confere_soma(compartilhado), confere_vazio(compartilhado))
+print(confere_soma(novo()), confere_vazio(novo()))
+```
+
+```text saida
+True False
+True True
+```
+
+</Palpite>
+
+## A fixture
+
+```python
+import pytest
+
+@pytest.fixture
+def banco():
+    db = novo()      # prepara
+    yield db         # o teste usa
+    db.close()       # limpa
+
+def test_vazio(banco):
+    assert total(banco) == 0
+```
+
+O pytest vê o parâmetro `banco` e chama a fixture. Com as mesmas funções, um arquivo assim rodou aqui com o pytest 9.2.0: `1 passed`. A [documentação](https://docs.pytest.org/en/stable/how-to/fixtures.html) (lida em 24/12/2026) explica que o padrão é uma instância por teste, e que fixtures em `conftest.py` ficam disponíveis sem importar.
+
+## Com PostgreSQL
+
+Criar um banco por teste é lento. O comum é criar o esquema uma vez, abrir uma transação antes de cada teste e desfazer depois. Atenção: se o código testado faz `commit`, o arranjo precisa dar conta disso, e a solução depende da biblioteca.
+
+## Onde a analogia falha
+
+É lavar a louça entre um prato e outro. Falha porque o banco não é a única sobra: arquivo, variável global, cache e relógio também passam de um teste a outro.
+
+## Quando compartilhar
+
+Recurso caro e só de leitura pode ter escopo de sessão. O erro mais comum é alargar o escopo para ganhar tempo e criar testes que dependem da ordem.
+
+<ExpliqueVoce conceito="banco-isolado-no-teste" lang="pt" pergunta="O que, além do banco, pode passar de um teste para outro no seu projeto?" />

@@ -1,0 +1,60 @@
+The rule: the coupon discounts products, never shipping, and the total is never negative. The suite has one test, with 100 and coupon 20. Green.
+
+## Defective code that passes
+
+```python roda
+def total(products, coupon, shipping):
+    return max(products + shipping - coupon, 0)
+
+def check(f, cases):
+    return [c for c, expected in cases if f(*c) != expected]
+
+weak = [((100, 20, 0), 80)]
+print(check(total, weak))
+```
+
+```text saida
+[]
+```
+
+<Palpite pergunta="Which case reveals the coupon is discounting shipping?">
+
+It needs shipping and a coupon larger than the products:
+
+```python roda
+strong = weak + [((50, 80, 15), 15), ((0, 0, 15), 15)]
+print(check(total, strong))
+```
+
+```text saida
+[(50, 80, 15)]
+```
+
+</Palpite>
+
+## How to choose cases
+
+Ask what else can come in: zero, the exact limit, over the limit, empty, repeated, another person, the service down. Each answer is a case.
+
+```python
+def test_coupon_does_not_pay_shipping():
+    cart = Cart(products=50, shipping=15)  # arrange
+    cart.apply(80)                         # act
+    assert cart.total == 15                # assert
+```
+
+The name states the rule. When it fails you know what broke without opening it.
+
+## Break it on purpose
+
+Change the code, run, and watch the test turn red. If it stays green it guards nothing.
+
+## Where the analogy fails
+
+A test is like a fire alarm. It fails because an alarm covers the whole house; a test only hears the room you put it in.
+
+## When not to test
+
+Code that only passes data to the framework pays little. The most common mistake is measuring covered lines instead of protected rules: the first function above has 100% of its lines executed.
+
+<ExpliqueVoce conceito="o-que-testar" lang="en" pergunta="Pick a rule in a system of yours and list five cases, one of which would break the naive code." />

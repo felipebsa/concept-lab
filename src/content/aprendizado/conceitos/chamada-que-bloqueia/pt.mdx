@@ -1,0 +1,81 @@
+Uma rota de relatório demora um segundo. Enquanto ela roda, o `/health` também não responde.
+
+## Veja o laço travar
+
+```python roda
+import asyncio, time
+
+async def relogio():
+    for i in range(3):
+        print("tique", i)
+        await asyncio.sleep(0.01)
+
+async def bloqueia():
+    print("relatório começa")
+    time.sleep(0.05)
+    print("relatório termina")
+```
+
+<Palpite pergunta="Rodando os dois juntos, quantos tiques aparecem durante o relatório?">
+
+```python roda
+async def main(tarefa):
+    await asyncio.gather(relogio(), tarefa())
+
+asyncio.run(main(bloqueia))
+```
+
+```text saida
+tique 0
+relatório começa
+relatório termina
+tique 1
+tique 2
+```
+
+Nenhum. `time.sleep` não devolve o controle.
+
+</Palpite>
+
+## Mandar para outra thread
+
+```python roda
+async def em_thread():
+    print("relatório começa")
+    await asyncio.to_thread(time.sleep, 0.05)
+    print("relatório termina")
+
+asyncio.run(main(em_thread))
+```
+
+```text saida
+tique 0
+relatório começa
+tique 1
+tique 2
+relatório termina
+```
+
+## No FastAPI, medido
+
+Rodamos cinco pedidos simultâneos, cada um esperando 1 s, com FastAPI 0.168.4:
+
+| Rota | Tempo |
+| :- | :- |
+| `async def` com `time.sleep` | 5,0 s |
+| `async def` com `await asyncio.sleep` | 1,0 s |
+| `def` com `time.sleep` | 1,0 s |
+
+A [documentação](https://fastapi.tiangolo.com/async/) (lida em 24/12/2026) explica a última linha: rotas `def` rodam num grupo de threads. E aconselha: na dúvida, `def`.
+
+## Onde a analogia falha
+
+É um caixa único que sai para buscar algo no estoque. Falha porque na vida a fila reclama; aqui o sintoma é só lentidão geral, sem erro.
+
+## Limite
+
+O grupo de threads tem tamanho finito, e conta pesada em Python continua disputando o processador. Para isso, outro processo ou uma fila de tarefas.
+
+O erro mais comum é trocar `def` por `async def` "para ficar mais rápido".
+
+<ExpliqueVoce conceito="chamada-que-bloqueia" lang="pt" pergunta="Procure uma rota async no seu código e diga se tudo que ela chama tem await." />
