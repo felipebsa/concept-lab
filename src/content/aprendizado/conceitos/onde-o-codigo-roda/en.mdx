@@ -1,0 +1,72 @@
+The screen code and the API code may sit in the same repository. They run on different computers, and only one of them is yours.
+
+## The problem
+
+You write the rule "the property type must be house or apartment" as a list on the screen. In your test it works: there is no way to pick anything else. But the screen runs on someone else's computer, and they can send the request without using your screen.
+
+## How it works
+
+| Part | Runs where | Who can tamper |
+| --- | --- | --- |
+| Screen (HTML, CSS, JavaScript) | The person's browser | The person |
+| API | Your server | You |
+| Database | The database server | You |
+
+The question for every rule is: **if someone skips the screen, what happens?**
+
+```python roda
+def api(request):
+    if request["kind"] not in {"house", "apartment"}:
+        return 422
+    return 201
+
+def screen(choice):
+    options = ["house", "apartment"]   # only these show up
+    return api({"kind": options[choice]})
+
+print(screen(0))
+print(api({"kind": "castle"}))
+```
+
+<Palpite pergunta="Does the list on the screen stop the castle? What shows on the second line?">
+
+```text saida
+201
+422
+```
+
+The screen stopped nothing in the second case: it was not even used. The API did the refusing.
+
+</Palpite>
+
+## An analogy
+
+The screen is a printed form with tick boxes. It guides, but the clerk who receives it does the checking. The comparison breaks because copying and altering a form takes work, while sending a different HTTP request takes one terminal line.
+
+## In real code
+
+In Nidaris the accepted types are declared on the server:
+
+```python
+class SchemaPropertyCreate(BaseModel):
+    address: text(300, min_length=1)
+    cep: text(20)
+    kind: PropertyKind
+    status: PropertyStatus
+```
+
+In the local test, a `POST` from outside the screen with `kind: "castelo"` came back `422` and listed the four accepted types. The screen only translates the refusal for the person.
+
+## When to repeat it on the screen
+
+Repeating is worth it when an instant warning saves a frequent mistake: a required field, a date format. The cost is keeping two copies that will one day disagree. A rare or complicated rule can live only on the server, with a good message.
+
+The most common mistake is the reverse: writing only the screen copy and calling it done.
+
+## How it gets asked
+
+**Common question:** "Validation on the frontend or the backend?"
+
+A good answer says "always on the backend, on the frontend for the experience", explains why and gives an example only the server can decide, such as two requests at once. That case has [its own sequence](/en/aprendizado/perguntas/nidaris-contratos-simultaneos).
+
+<ExpliqueVoce conceito="onde-o-codigo-roda" lang="en" pergunta="Pick three rules from a system you built. For each: if someone skips the screen, what happens?" />

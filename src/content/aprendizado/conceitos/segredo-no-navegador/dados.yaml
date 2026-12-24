@@ -1,0 +1,96 @@
+id: segredo-no-navegador
+trilha: fundamentos
+nivel: 2
+apelidos: { pt: ["variável de ambiente", "NEXT_PUBLIC", "chave de API"], en: ["environment variable", "NEXT_PUBLIC", "API key"] }
+pergunta:
+  pt: "Dá para esconder uma chave no código da tela?"
+  en: "Can you hide a key in the screen code?"
+resposta:
+  pt: "Não. Tudo que o navegador recebe pode ser lido pela pessoa. Chave que não pode vazar fica no servidor, e a tela pede ao servidor que a use. No Next.js, o prefixo NEXT_PUBLIC_ copia o valor para dentro do JavaScript entregue a todos."
+  en: "No. Everything the browser receives can be read by the person. A key that must not leak stays on the server, and the screen asks the server to use it. In Next.js, the NEXT_PUBLIC_ prefix copies the value into the JavaScript delivered to everyone."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "Integrar pagamento, e-mail ou IA passa por essa decisão. Chave no front-end é um erro que revisão de código procura."
+  en: "Integrating payments, email or AI goes through this decision. A key in the frontend is something code review looks for."
+portas: [tela, login]
+prerequisitos: [onde-o-codigo-roda]
+relacionados: [cliente-e-servidor]
+codigo:
+  - { repo: LocTis, caminho: frontend/lib/api.ts, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "4" }
+  - { repo: LocTis, caminho: backend/app/database.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "9" }
+fontes:
+  - { titulo: "Next.js: Environment variables", url: "https://nextjs.org/docs/app/guides/environment-variables", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Você põe NEXT_PUBLIC_CHAVE_DE_PAGAMENTO no .env e o .env está no .gitignore. A chave está protegida?"
+      en: "You put NEXT_PUBLIC_PAYMENT_KEY in .env and .env is in .gitignore. Is the key protected?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "Não. Ela vai para o JavaScript que o navegador baixa"
+          en: "No. It goes into the JavaScript the browser downloads"
+        explica:
+          pt: "O .gitignore protege o repositório. O prefixo publica o valor no site."
+          en: "The .gitignore protects the repository. The prefix publishes the value on the site."
+      - texto:
+          pt: "Sim, porque o arquivo não foi para o GitHub"
+          en: "Yes, because the file never reached GitHub"
+        explica:
+          pt: "São dois vazamentos diferentes. Este acontece no build."
+          en: "These are two different leaks. This one happens at build time."
+      - texto:
+          pt: "Sim, porque o build minifica o código"
+          en: "Yes, because the build minifies the code"
+        explica:
+          pt: "Minificar muda nomes e espaços. O texto da chave continua lá."
+          en: "Minifying changes names and spaces. The key text is still there."
+  - pergunta:
+      pt: "Trocou o valor de uma NEXT_PUBLIC_ no servidor, sem refazer o build. O site usa o novo?"
+      en: "You changed a NEXT_PUBLIC_ value on the server without rebuilding. Does the site use the new one?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "Não, o valor antigo foi escrito dentro dos arquivos no build"
+          en: "No, the old value was written into the files at build time"
+        explica:
+          pt: "A documentação do Next.js diz que o valor fica congelado no build."
+          en: "The Next.js docs say the value is frozen at build time."
+      - texto:
+          pt: "Sim, o navegador lê a variável do servidor"
+          en: "Yes, the browser reads the server variable"
+        explica:
+          pt: "O navegador não tem acesso ao ambiente do servidor."
+          en: "The browser has no access to the server environment."
+      - texto:
+          pt: "Sim, depois de atualizar a página"
+          en: "Yes, after refreshing the page"
+        explica:
+          pt: "Atualizar baixa os mesmos arquivos."
+          en: "Refreshing downloads the same files."
+  - pergunta:
+      pt: "A tela precisa chamar um serviço de IA pago. Qual é o desenho certo?"
+      en: "The screen needs to call a paid AI service. What is the right design?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "A tela chama a sua API, e a API chama o serviço com a chave"
+          en: "The screen calls your API, and the API calls the service with the key"
+        explica:
+          pt: "A chave não sai do servidor, e você ainda pode limitar quem usa."
+          en: "The key never leaves the server, and you can also limit who uses it."
+      - texto:
+          pt: "A tela chama o serviço com a chave codificada em base64"
+          en: "The screen calls the service with the key encoded in base64"
+        explica:
+          pt: "Codificar não esconde: qualquer um decodifica."
+          en: "Encoding does not hide: anyone can decode it."
+      - texto:
+          pt: "A tela busca a chave na sua API e então chama o serviço"
+          en: "The screen fetches the key from your API and then calls the service"
+        explica:
+          pt: "Ao chegar no navegador, a chave já é da pessoa."
+          en: "Once it reaches the browser, the key belongs to the person."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

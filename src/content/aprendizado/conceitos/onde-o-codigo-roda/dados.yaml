@@ -1,0 +1,96 @@
+id: onde-o-codigo-roda
+trilha: fundamentos
+nivel: 1
+apelidos: { pt: ["front-end e back-end", "client-side", "server-side"], en: ["frontend and backend", "client-side", "server-side"] }
+pergunta:
+  pt: "Onde cada parte do código roda, e onde a regra deve ficar?"
+  en: "Where does each part of the code run, and where should a rule live?"
+resposta:
+  pt: "A tela roda no computador da pessoa; a API, no seu servidor; o banco, no dele. Regra que protege dado fica onde a pessoa não mexe: na API ou no banco. A tela pode repetir a regra para avisar mais cedo, mas nunca ser a única."
+  en: "The screen runs on the person's computer; the API on your server; the database on its own. A rule that protects data lives where the person cannot touch it: in the API or the database. The screen may repeat it to warn sooner, but must never be the only one."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "Toda funcionalidade nova pede essa decisão. Revisão de código costuma barrar regra que só existe na tela."
+  en: "Every new feature asks for this decision. Code review tends to reject a rule that exists only on the screen."
+portas: [tela, dados, banco]
+prerequisitos: [cliente-e-servidor]
+relacionados: [segredo-no-navegador, do-pedido-ao-banco]
+codigo:
+  - { repo: LocTis, caminho: backend/app/schemas/property.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "14-21" }
+  - { repo: LocTis, caminho: frontend/lib/api.ts, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "96-141" }
+fontes:
+  - { titulo: "MDN: Introduction to the server side", url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Introduction", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "O botão Salvar fica desativado até o CEP ser preenchido. Onde essa regra está?"
+      en: "The Save button stays disabled until the postcode is filled in. Where is that rule?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "No navegador, e serve para ajudar a pessoa"
+          en: "In the browser, and it is there to help the person"
+        explica:
+          pt: "Quem chama a API por fora não vê botão nenhum. A API precisa conferir também."
+          en: "Whoever calls the API from outside sees no button. The API has to check too."
+      - texto:
+          pt: "No servidor, porque o site veio dele"
+          en: "On the server, because the site came from it"
+        explica:
+          pt: "O código veio do servidor, mas roda no computador da pessoa."
+          en: "The code came from the server, but it runs on the person's computer."
+      - texto:
+          pt: "No banco, que recusa o CEP vazio"
+          en: "In the database, which refuses the empty postcode"
+        explica:
+          pt: "O botão não consulta o banco para ficar desativado."
+          en: "The button does not query the database to stay disabled."
+  - pergunta:
+      pt: "Dois pedidos ao mesmo tempo não podem alugar o mesmo imóvel. Onde essa regra precisa valer?"
+      en: "Two requests at the same time must not rent the same property. Where does that rule have to hold?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "No servidor junto do banco, que vê os dois"
+          en: "On the server side next to the database, which sees both"
+        explica:
+          pt: "Cada navegador só conhece a própria tela."
+          en: "Each browser only knows its own screen."
+      - texto:
+          pt: "Na tela, escondendo o imóvel já alugado"
+          en: "On the screen, by hiding the rented property"
+        explica:
+          pt: "As duas telas podem ter carregado antes de o outro salvar."
+          en: "Both screens may have loaded before the other saved."
+      - texto:
+          pt: "No navegador de quem salvou primeiro"
+          en: "In the browser of whoever saved first"
+        explica:
+          pt: "Um navegador não controla o outro."
+          en: "One browser does not control the other."
+  - pergunta:
+      pt: "Somar os aluguéis já recebidos na tela para mostrar um total. É um problema?"
+      en: "Adding up the received rents on screen to show a total. Is that a problem?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "Depende: para mostrar, serve; para gravar ou cobrar, o servidor calcula"
+          en: "It depends: to display, fine; to save or charge, the server computes"
+        explica:
+          pt: "Se o número decide alguma coisa, ele não pode vir de quem pode alterá-lo."
+          en: "If the number decides something, it cannot come from someone who can change it."
+      - texto:
+          pt: "Sim, a tela nunca pode calcular nada"
+          en: "Yes, the screen must never compute anything"
+        explica:
+          pt: "Calcular para exibir é normal."
+          en: "Computing for display is normal."
+      - texto:
+          pt: "Não, e pode gravar o total enviado pela tela"
+          en: "No, and you can save the total the screen sends"
+        explica:
+          pt: "Quem envia pode trocar o número."
+          en: "Whoever sends it can change the number."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

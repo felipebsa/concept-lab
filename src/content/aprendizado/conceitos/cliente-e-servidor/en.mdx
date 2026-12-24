@@ -1,0 +1,71 @@
+"Put it on the server" makes a server sound like a big computer in a closet. It helps more to think about who asks and who answers.
+
+## The problem without the distinction
+
+You save a property and nothing shows up. Where do you look? If "the system" is one thing, everywhere. If you know it is three programs talking, the question becomes: who asked, who received and who did not answer?
+
+Nidaris has three: the screen in the browser, the API in Python and the PostgreSQL database.
+
+## How it works
+
+A **client** starts the conversation. A **server** waits and answers. In HTTP the server does not speak first.
+
+```python roda
+def database_server(query):
+    return ["Rua A, 1"]
+
+def api_server(request):
+    print("API got:", request)
+    properties = database_server("select ...")   # here it is a client
+    return properties
+
+def screen():
+    response = api_server("GET /property")
+    print("screen shows:", response)
+
+screen()
+```
+
+```text saida
+API got: GET /property
+screen shows: ['Rua A, 1']
+```
+
+These are functions so it fits on a page. In the real system each one is a separate program, and the calls cross the network.
+
+<Palpite pergunta="If the database is off, which of the three shows the error to the person? And which one knows why?">
+
+The screen shows the error, but all it gets is a 500. The API knows why: the connection attempt failed there, and the detail is in the server log. In the local test the screen got only `Internal Server Error`.
+
+</Palpite>
+
+## An analogy
+
+In a restaurant you order and the kitchen answers. The kitchen in turn orders from a supplier: it answers in one conversation and asks in the other. The comparison breaks because a restaurant may offer you something unasked. In plain HTTP a server only speaks when asked.
+
+## In real code
+
+When someone forgets their password, the Nidaris API becomes a client of another server, the email service:
+
+```python
+httpx.post(
+    "https://api.resend.com/emails",
+    headers={"Authorization": f"Bearer {...}"},
+    json={"to": [email], ...},
+    timeout=10,
+).raise_for_status()
+```
+
+Notice `timeout=10`. A client has to decide how long it waits. The other side may be slow or never answer.
+
+## When not to split
+
+A program only you use, on your computer, can be a single one: read a file, compute, show. Splitting into client and server brings a network, a port, authentication and two places to deploy. The most common mistake is the opposite of what you might expect: thinking "local" has no server. When you open `localhost:3000`, there is a program on your machine waiting for requests.
+
+## How it gets asked
+
+**Common question:** "Explain the client-server model."
+
+A good answer says they are roles, shows who starts the conversation and gives an example where one program plays both.
+
+<ExpliqueVoce conceito="cliente-e-servidor" lang="en" pergunta="Draw from memory the programs of a system you use every day and say, on each arrow, who the client is." />

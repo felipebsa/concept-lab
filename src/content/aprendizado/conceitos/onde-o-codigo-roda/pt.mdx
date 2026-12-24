@@ -1,0 +1,72 @@
+O código da tela e o da API podem estar no mesmo repositório. Rodam em computadores diferentes, e só um deles é seu.
+
+## O problema
+
+Você escreve a regra "o tipo do imóvel precisa ser casa ou apartamento" como uma lista na tela. No seu teste, funciona: não há como escolher outra coisa. Só que a tela roda no computador de outra pessoa, e ela pode mandar o pedido sem usar a sua tela.
+
+## Como funciona
+
+| Parte | Roda onde | Quem pode mexer |
+| --- | --- | --- |
+| Tela (HTML, CSS, JavaScript) | Navegador da pessoa | A pessoa |
+| API | Seu servidor | Você |
+| Banco | Servidor do banco | Você |
+
+A pergunta para cada regra é: **se alguém pular a tela, o que acontece?**
+
+```python roda
+def api(pedido):
+    if pedido["kind"] not in {"house", "apartment"}:
+        return 422
+    return 201
+
+def tela(escolha):
+    opcoes = ["house", "apartment"]   # só estas aparecem
+    return api({"kind": opcoes[escolha]})
+
+print(tela(0))
+print(api({"kind": "castelo"}))
+```
+
+<Palpite pergunta="A lista da tela impede o castelo? O que aparece na segunda linha?">
+
+```text saida
+201
+422
+```
+
+A tela não impediu nada no segundo caso: ela nem foi usada. Quem recusou foi a API.
+
+</Palpite>
+
+## Uma analogia
+
+A tela é o formulário impresso com caixinhas. Ele orienta, mas quem confere é o funcionário que recebe. A comparação falha porque copiar um formulário e alterá-lo dá trabalho, e mandar um pedido HTTP diferente leva uma linha de terminal.
+
+## No código real
+
+No Nidaris, os tipos aceitos estão declarados no servidor:
+
+```python
+class SchemaPropertyCreate(BaseModel):
+    address: text(300, min_length=1)
+    cep: text(20)
+    kind: PropertyKind
+    status: PropertyStatus
+```
+
+No teste local, um `POST` por fora da tela com `kind: "castelo"` voltou `422` e listou os quatro tipos aceitos. A tela só traduz a recusa para a pessoa.
+
+## Quando repetir na tela
+
+Vale a pena repetir quando o aviso imediato poupa um erro frequente: campo obrigatório, formato de data. O custo é manter duas cópias, que um dia discordam. Regra rara ou complicada pode ficar só no servidor, com uma boa mensagem.
+
+O erro mais comum é o inverso: fazer só a cópia da tela e achar que acabou.
+
+## Como cobram isso
+
+**Pergunta comum:** "Validação no front-end ou no back-end?"
+
+Uma boa resposta diz "no back-end sempre, no front-end para a experiência", explica por quê e dá um exemplo em que só o servidor consegue decidir, como dois pedidos ao mesmo tempo. Esse caso tem uma [sequência própria](/aprendizado/perguntas/nidaris-contratos-simultaneos).
+
+<ExpliqueVoce conceito="onde-o-codigo-roda" lang="pt" pergunta="Escolha três regras de um sistema que você fez. Para cada uma: se alguém pular a tela, o que acontece?" />

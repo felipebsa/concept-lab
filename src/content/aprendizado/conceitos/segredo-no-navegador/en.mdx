@@ -1,0 +1,80 @@
+Your screen needs a paid service that asks for a key. The temptation is to write it into the screen and be done.
+
+## The problem
+
+A browser can only run what it downloaded. If the key is in the JavaScript, it was downloaded with it, by every visitor. Anyone can open the browser tools and look.
+
+```python roda
+import base64
+
+bundle = 'fetch(url, {headers: {key: "c2stMTIzNDU="}})'
+hidden = bundle.split('"')[1]
+print(hidden)
+print(base64.b64decode(hidden).decode())
+```
+
+<Palpite pergunta="The key was 'hidden' in base64. How much work does it take to get it back?">
+
+```text saida
+c2stMTIzNDU=
+sk-12345
+```
+
+One line. Encoding changes the format and protects nothing.
+
+</Palpite>
+
+## How it works
+
+The key stays on the server, in an **environment variable**: a value handed to the program when it starts, outside the code. The screen asks your API, and the API uses the key.
+
+Next.js has a rule worth knowing. A normal variable only exists on the server. A variable starting with `NEXT_PUBLIC_` is **copied into the JavaScript** during the build.
+
+I tested it on the Nidaris frontend. I added a line that reads both and ran the build:
+
+```ts
+console.log(process.env.SEGREDO_DA_AULA,
+            process.env.NEXT_PUBLIC_API_URL)
+```
+
+The file generated for the browser had:
+
+```text
+.log("AULA1",b.default.env.SEGREDO_DA_AULA,
+     "AULA2","https://api.exemplo.test")
+```
+
+The public one became the text itself. The other stayed a lookup, and its value (`nao-deve-aparecer-123`) was in none of the files delivered to the browser.
+
+## An analogy
+
+A note taped in a shop window is in the window, folded or not. The comparison breaks because here every visitor takes a copy home, and swapping the note does not erase the ones already gone. A leaked key has to be replaced at the service.
+
+## In real code
+
+The Nidaris screen uses the public variable for something that really can be public, the API address:
+
+```ts
+export const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000'
+```
+
+The database password stays in the backend only:
+
+```python
+DATABASE_URL = os.environ["DATABASE_URL"]...
+```
+
+## When it can go to the screen
+
+Some services have a key made to live in the browser, with limited power: it identifies the site and does not authorise spending. The service's documentation says which is which. Putting a server in between has a real cost: more code and one more thing running. For a secret key there is no alternative.
+
+The most common mistake is trusting `.gitignore`. It keeps the key out of the repository, not out of the site.
+
+## How it gets asked
+
+**Common question:** "Where do you keep API keys?"
+
+A good answer separates what runs on the server from what runs in the browser, mentions environment variables and says what you would do if a key leaked: replace it first, investigate after.
+
+<ExpliqueVoce conceito="segredo-no-navegador" lang="en" pergunta="A colleague put the AI service key in a NEXT_PUBLIC_ variable. Explain the problem and what they should do now, in order." />
