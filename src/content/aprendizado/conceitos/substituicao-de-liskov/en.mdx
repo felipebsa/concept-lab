@@ -63,6 +63,30 @@ The most common sign in code is scattered `isinstance` treating one child specia
 
 **Common mistake:** emptying the method in the child with `pass` so that "it does not fail". The program goes on and the charge silently never happens, which is worse than the exception.
 
+## What goes wrong and the fix
+
+The fix is for the ended one not to promise `charge`:
+
+```python roda
+class Active:
+    def charge(self):
+        return 1000
+
+class Ended:
+    pass
+
+every = [Active(), Ended()]
+billable = [c for c in every
+            if isinstance(c, Active)]
+print(sum(c.charge() for c in billable))
+```
+
+```text saida
+1000
+```
+
+The split happens once, at the entrance. Whoever sums receives only those who can charge, and needs no `try`.
+
 ## How it gets asked
 
 **Common question:** "Can Square inherit from Rectangle?"

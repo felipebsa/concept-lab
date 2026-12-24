@@ -62,6 +62,34 @@ Subscription order should not matter. If one listener depends on another having 
 
 **Common mistake:** subscribing the same function twice, by running the setup again, and sending two receipts.
 
+## What goes wrong and the fix
+
+In the first example, one broken listener silenced the next ones. Isolating each:
+
+```python roda
+def receipt(v):
+    raise RuntimeError("no network")
+
+def dashboard(v):
+    print("dashboard", v)
+
+def pay(v, listeners):
+    for notify in listeners:
+        try:
+            notify(v)
+        except Exception as error:
+            print("failed:", error)
+
+pay(1500, [receipt, dashboard])
+```
+
+```text saida
+failed: no network
+dashboard 1500
+```
+
+The `print` stands in for the log. Swallowing the error without logging would trade a visible failure for a receipt that vanishes.
+
 ## How it gets asked
 
 **Common question:** "Observer or queue?"

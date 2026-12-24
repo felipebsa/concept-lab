@@ -54,6 +54,31 @@ The catalogue's Factory Method is something else: the base class defines the pro
 
 **Common mistake:** a factory that reads environment variables, opens a connection and also sends. It stops building and starts doing.
 
+## What goes wrong and the fix
+
+The first factory accepted any name. This one fails loudly:
+
+```python roda
+SENDERS = {"production": "network",
+           "test": "log"}
+
+def make_sender(env):
+    if env not in SENDERS:
+        raise ValueError(env)
+    return SENDERS[env]
+
+try:
+    make_sender("producton")
+except ValueError as error:
+    print("invalid env:", error)
+```
+
+```text saida
+invalid env: producton
+```
+
+The typo shows up when the program starts, not weeks later as email that never arrived.
+
 ## How it gets asked
 
 **Common question:** "Where do you decide which implementation to use?"

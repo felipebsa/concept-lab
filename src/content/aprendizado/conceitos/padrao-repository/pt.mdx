@@ -58,6 +58,35 @@ Desempenho é outro ponto. Uma interface que devolve um objeto por vez convida a
 
 **Erro comum:** um repository genérico com `get`, `list`, `create`, `update` e `delete` para toda tabela. Ele repete o ORM com menos recursos.
 
+## O que dá errado e o conserto
+
+Devolver a lista interna deixa quem chama furar o repository:
+
+```python roda
+class Contratos:
+    def __init__(self):
+        self._itens = [1, 2]
+
+    def todos_furado(self):
+        return self._itens
+
+    def todos(self):
+        return list(self._itens)
+
+repo = Contratos()
+repo.todos().clear()
+print(len(repo.todos()))
+repo.todos_furado().clear()
+print(len(repo.todos()))
+```
+
+```text saida
+2
+0
+```
+
+A cópia protege a coleção. Guardar e apagar passam a acontecer só pelos métodos.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Repository ou ORM direto?"

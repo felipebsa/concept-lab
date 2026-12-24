@@ -1,0 +1,71 @@
+An AI designs what you did not say with what it has seen most.
+
+## The problem
+
+"Make a nice page for my rental system." Out comes a big heading, three cards and a gradient. It could be any product.
+
+## How it works
+
+A short brief answers six questions. You can even check whether one is missing:
+
+```python roda
+fields = ["who", "task", "content",
+          "limits", "reference", "done"]
+request = {"who": "property owner",
+           "task": "see who is late"}
+
+missing = [f for f in fields
+           if f not in request]
+print(missing)
+```
+
+<Palpite pergunta="With only audience and task, what is still missing?">
+
+```text saida
+['content', 'limits', 'reference', 'done']
+```
+
+Four fields. Each one left blank is a decision handed to the model.
+
+</Palpite>
+
+## An analogy
+
+Hiring an architect and saying only "I want a good house". The comparison breaks because an AI delivers in seconds and does not come back to ask unless you tell it to.
+
+## When not to use it
+
+To explore ideas, an open request is fine, as long as you know it is a draft. The most common mistake is adding adjectives instead of facts.
+
+## Going deeper
+
+A brief template:
+
+```text
+Who: owner of a few properties, on a phone.
+Task: know who has not paid this month.
+Content: name, property, amount, due date.
+Limits: 375px, light and dark theme,
+        AA contrast, no new library.
+Reference: the density of a spreadsheet;
+           no charts.
+Done: the late one is found without scroll.
+```
+
+The **done** field is the one most often missing and the most useful: it turns taste into something you can check. Also ask the model to ask questions first if information is missing, and to show two different directions rather than three colour variations.
+
+Then criticise precisely. "I did not like it" gives no path. "The amount weighs the same as the name, and the amount is what decides" does.
+
+**After the first result.** Open it at 375 pixels before looking on the big monitor, because that is where problems show. Swap the content for worst cases: a huge name, a six-digit amount, an empty list, a server error. Ask to fix one problem at a time, saying what you saw and what you expected.
+
+Keep what worked. Accepted decisions (fonts, colours, spacing, tone of the text) become a short file that goes into every later request. Without it, each new conversation starts from zero and screens stop looking like one product.
+
+Do not send real customer data in the brief. Make up plausible names and amounts and mark them as examples.
+
+## How it gets asked
+
+**Common question:** "How do you use AI for design?"
+
+Show the brief, what came out wrong and how you checked: phone width, contrast, keyboard.
+
+<ExpliqueVoce conceito="briefing-de-design-para-ia" lang="en" pergunta="Write the six fields for a screen you need to build." />

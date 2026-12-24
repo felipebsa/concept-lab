@@ -54,6 +54,33 @@ How to choose the cut? Look at the callers. If one group of functions always use
 
 **Common mistake:** creating an interface per method before a second use exists, and spending more lines declaring than doing.
 
+## What goes wrong and the fix
+
+With the big interface, a provider that only sends is forced to pretend:
+
+```python roda
+class SendOnly:
+    def send(self, to):
+        return "ok"
+
+    def delete(self, ident):
+        raise NotImplementedError
+
+def clean(mailbox):
+    try:
+        mailbox.delete(1)
+    except NotImplementedError:
+        print("promised, cannot do")
+
+clean(SendOnly())
+```
+
+```text saida
+promised, cannot do
+```
+
+The fix is for `clean` to ask for a role `SendOnly` never declares, so the mistake shows before running, in the type checker.
+
 ## How it gets asked
 
 **Common question:** "What is interface segregation?"

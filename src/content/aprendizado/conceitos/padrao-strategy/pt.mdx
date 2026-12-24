@@ -54,6 +54,30 @@ Cuidado com valores em dinheiro. Os exemplos usam inteiros e divisão inteira, q
 
 **Erro comum:** passar para a estratégia o objeto inteiro que a usa. Ela começa a ler e alterar campos, e trocar uma por outra deixa de ser seguro.
 
+## O que dá errado e o conserto
+
+O caso que dá errado é o nome gravado sem regra correspondente. Vale conferir todos de uma vez:
+
+```python roda
+REGRAS = {"fixo": lambda v: v + 100}
+gravados = ["fixo", "percentual"]
+
+sem_regra = [n for n in gravados
+             if n not in REGRAS]
+print(sem_regra)
+
+REGRAS["percentual"] = (
+    lambda v: v * 105 // 100)
+print(REGRAS["percentual"](2000))
+```
+
+```text saida
+['percentual']
+2100
+```
+
+Como teste automático, essa lista tem de ser vazia. Ele falha antes de um contrato ficar sem reajuste.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Como evitar um if que cresce?"

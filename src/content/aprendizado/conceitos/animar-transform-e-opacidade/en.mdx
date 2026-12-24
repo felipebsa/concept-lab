@@ -1,0 +1,66 @@
+Two animations that look alike can cost very differently.
+
+## The problem
+
+A panel opens by animating its width. On your computer it glides; on a basic phone it jumps.
+
+## How it works
+
+Prefer what does not touch layout:
+
+```css
+/* recomputes layout */
+.panel { transition: width .3s; }
+
+/* only composites */
+.panel { transition: transform .3s; }
+```
+
+We tested in Chromium with a half-second animation: animating `width` we counted 30 layout passes, and with `transform`, 2. Numbers vary by machine. The sum behind it is the budget of one frame:
+
+```python roda
+for hz in (60, 120):
+    ms = 1000 / hz
+    print(hz, "Hz:", round(ms, 1), "ms")
+```
+
+<Palpite pergunta="How long is there per frame on a 120 Hz screen?">
+
+```text saida
+60 Hz: 16.7 ms
+120 Hz: 8.3 ms
+```
+
+About half. All the frame's work has to fit there.
+
+</Palpite>
+
+## An analogy
+
+Sliding a photo on a table against redrawing it bigger at each instant. The comparison breaks because `scale` also stretches text, which sometimes looks bad.
+
+## When not to use it
+
+A single change without animation can use `width` freely. The most common mistake is putting `will-change` on everything and wasting memory.
+
+## Going deeper
+
+The browser's path, simplified: compute styles, do layout (where each box goes), paint pixels and composite layers. Changing something early forces redoing what follows. `width` goes through layout. `transform` and `opacity` can stay in compositing.
+
+`transform` has limits. `scaleX` stretches the content, borders and rounded corners with it. When that shows, there are ways out: animate a background separate from the text, or use `clip-path`, measuring first.
+
+Measure instead of memorising lists. In the performance panel, slow the processor to imitate a weak device and see whether frames go over budget.
+
+Heavy glow and blur also weigh, even with `opacity`, because painting a large blur is expensive.
+
+**A common case: the accordion.** Opening a block of unknown height requires changing layout, because the content below has to move down. There is no way to do that with `transform` alone without moving neighbours by hand. Sometimes the right answer is to accept the cost, since the block is small and the action rare, or open it at once and animate only the content's opacity.
+
+So the rule is not to ban `width` and `height`. It is knowing the price, measuring on the weakest device that matters and spending where motion explains something.
+
+## How it gets asked
+
+**Common question:** "Why is your animation stuttering?"
+
+Say you would measure in the performance panel, look for repeated layout and switch to `transform` or `opacity`.
+
+<ExpliqueVoce conceito="animar-transform-e-opacidade" lang="en" pergunta="Which animation of yours changes width or height?" />

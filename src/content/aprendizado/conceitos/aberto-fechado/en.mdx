@@ -56,6 +56,32 @@ A good moment to apply it is the **third** similar case. With one there is no pa
 
 **Common mistake:** replacing a clear `if` with automatic class registration, so nobody can find which rules exist without running the program.
 
+## What goes wrong and the fix
+
+The table has one way to break: a status with no rule. The fix is refusing clearly:
+
+```python roda
+RULES = {"on time": lambda v: v}
+
+def charge(value, status):
+    rule = RULES.get(status)
+    if rule is None:
+        raise ValueError(
+            f"no rule: {status}")
+    return rule(value)
+
+try:
+    charge(1000, "exempt")
+except ValueError as error:
+    print(error)
+```
+
+```text saida
+no rule: exempt
+```
+
+The message says what is missing. Silently falling back to a default rule would charge someone exempt.
+
 ## How it gets asked
 
 **Common question:** "Give an example of open-closed."

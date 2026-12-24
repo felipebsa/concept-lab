@@ -57,6 +57,28 @@ O adaptador falso não substitui o teste do real. Ele prova que a regra chama o 
 
 **Erro comum:** desenhar portas para tudo no primeiro dia. Comece por onde dói: o que é lento, custa dinheiro, depende da hora ou sai da sua máquina.
 
+## O que dá errado e o conserto
+
+Uma regra que pergunta a data sozinha muda de resultado a cada dia. Recebendo a data, ela se testa:
+
+```python roda
+from datetime import date
+
+def atrasado(vence, hoje):
+    return hoje > vence
+
+vence = date(2026, 3, 10)
+print(atrasado(vence, date(2026, 3, 10)))
+print(atrasado(vence, date(2026, 3, 11)))
+```
+
+```text saida
+False
+True
+```
+
+O dia do vencimento ainda não é atraso, e o teste diz isso em qualquer época do ano.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Qual a diferença para camadas?"

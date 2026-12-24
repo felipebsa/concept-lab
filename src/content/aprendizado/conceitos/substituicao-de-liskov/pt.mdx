@@ -63,6 +63,30 @@ O sinal mais comum no código é `isinstance` espalhado para tratar um filho de 
 
 **Erro comum:** esvaziar o método no filho, com `pass`, para "não dar erro". O programa segue, e a cobrança simplesmente não acontece, que é pior que a exceção.
 
+## O que dá errado e o conserto
+
+O conserto é o encerrado não prometer `cobrar`:
+
+```python roda
+class Ativo:
+    def cobrar(self):
+        return 1000
+
+class Encerrado:
+    pass
+
+todos = [Ativo(), Encerrado()]
+cobraveis = [c for c in todos
+             if isinstance(c, Ativo)]
+print(sum(c.cobrar() for c in cobraveis))
+```
+
+```text saida
+1000
+```
+
+A separação acontece uma vez, na entrada. Quem soma recebe só quem sabe cobrar, e não precisa de `try`.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Quadrado pode herdar de Retângulo?"

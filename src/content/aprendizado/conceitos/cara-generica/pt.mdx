@@ -1,0 +1,63 @@
+Há um visual que a gente reconhece antes de ler: tudo centralizado, cartões iguais, um brilho roxo.
+
+## O problema
+
+A tela funciona e não diz nada. Trocando o logotipo, serve para qualquer empresa.
+
+## Como funciona
+
+Antes de aceitar uma tela, procure os sinais de que ninguém decidiu nada:
+
+```python roda
+sinais = {"tres_cartoes_iguais": True,
+          "gradiente_sem_motivo": True,
+          "texto_vago": True,
+          "dado_inventado": False}
+
+achados = [k for k, v in sinais.items()
+           if v]
+print(len(achados))
+```
+
+<Palpite pergunta="Quantos sinais esta tela tem?">
+
+```text saida
+3
+```
+
+Três. A lista é um lembrete para olhar, não uma nota: nenhum sinal é proibido quando há motivo.
+
+</Palpite>
+
+## Uma analogia
+
+Móvel de catálogo em todo apartamento: serve, e ninguém lembra. A comparação falha porque o padrão conhecido ajuda o uso, e ser diferente no botão de salvar atrapalha.
+
+## Quando não usar
+
+Em formulários e painéis internos, o comum é uma virtude. Guarde a ousadia para o que apresenta o produto. O erro mais comum é trocar um clichê por outro que está na moda.
+
+## Indo mais fundo
+
+Perguntas que tiram a tela do automático:
+
+- Qual é o **objeto** do produto? Um sistema de aluguel tem contratos, chaves, um calendário de vencimentos. A forma pode vir daí.
+- O que a pessoa precisa ver primeiro? Dê a isso muito mais peso, e não um pouco mais.
+- Que texto só este produto poderia escrever? "Soluções inteligentes" qualquer um escreve. "Veja quem não pagou em dezembro" não.
+- O que some se eu cortar metade?
+
+Fixe um sistema antes de pedir telas: duas fontes no máximo, poucos tamanhos, uma escala de espaço, cores com função. Passe-o no pedido, senão cada tela nasce diferente.
+
+E não invente prova. Depoimento, número de usuários e logotipo de cliente só entram se forem verdadeiros.
+
+**Um exercício.** Pegue a tela gerada e apague o logotipo e o nome. Mostre a alguém e pergunte do que é o produto. Se a pessoa não souber, o conteúdo está genérico, e nenhuma troca de cor resolve. Comece pelo texto: troque cada frase vaga por um fato do produto. Depois escolha um único elemento para ser memorável, ligado ao objeto do sistema, e deixe o resto quieto. Várias ideias fortes na mesma tela se anulam.
+
+Por último, compare com o que já existe na área. Não para copiar, mas para saber o que todos fazem e decidir onde vale seguir e onde vale sair.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você evita design genérico?"
+
+Diga de onde veio a ideia (o objeto, o conteúdo, a tarefa), o que cortou e o que manteve comum de propósito.
+
+<ExpliqueVoce conceito="cara-generica" lang="pt" pergunta="Olhe uma tela sua. O que nela só faria sentido para este produto?" />
