@@ -1,4 +1,4 @@
-/** Desenho das raízes da página de linguagem: quanto mais fundo, mais a linguagem é usada para aquilo. */
+/** Desenho das raízes da página de linguagem: quanto mais fundo, mais cedo pensaríamos nela para aquilo (opinião nossa, e a página diz isso). */
 export const LARGURA = 1200;
 export const FUNDO = { 1: 130, 2: 215, 3: 300 } as const;
 export type Forca = keyof typeof FUNDO;
