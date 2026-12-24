@@ -1,0 +1,142 @@
+---
+/**
+ * O sistema aberto, caminho 1: criar um contrato no Nidaris.
+ * Regras e textos em lib/aprendizado/sistema-contrato/; a tela é ligada por scripts/aprendizado/sistema-contrato.ts.
+ */
+import { Code } from "astro:components";
+import Aprendizado from "../../../layouts/Aprendizado.astro";
+import AvisoIA from "../AvisoIA.astro";
+import Corrida from "./Corrida.astro";
+import type { Lang } from "../../../i18n/aprendizado";
+import { comCodigo } from "../../../lib/aprendizado/algoritmos/textos.ts";
+import { conteudo } from "../../../lib/aprendizado/conteudo";
+import { rotas, par } from "../../../lib/aprendizado/rotas";
+import { contrato } from "../../../lib/aprendizado/sistema-contrato/textos.ts";
+import { finais, opcoes, pedidoInicial, portas, type Pedido, type Porta } from "../../../lib/aprendizado/sistema-contrato/regras.ts";
+import nidaris from "../../../lib/aprendizado/sistema-contrato/codigo.json";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = contrato[lang];
+const { conceitos } = await conteudo();
+/** Conceitos que declaram esta porta em `portas`. A abertura tem seis portas; as outras quatro ficam sem link. */
+const ligados = (porta: Porta) => conceitos.filter((c) => (c.data.portas as readonly string[] | undefined)?.includes(porta));
+const codigoDe = (porta: Porta) => (nidaris.trechos as Record<string, { caminho: string; linhas: string; codigo: string }>)[porta];
+const partes = t.frase.split(/(\{\w+\})/).filter(Boolean);
+const status: Record<(typeof finais)[number], number> = { gravado: 201, "sem-identidade": 401, "dado-invalido": 422, "imovel-nao-existe": 404, "inquilino-nao-existe": 404, "ja-terminou": 400, "periodo-ocupado": 409, "banco-recusou": 400 };
+const fontes = [
+  { nome: "Nidaris: rota de contratos", url: `https://github.com/felipebsa/Nidaris/blob/${nidaris.commit}/backend/app/routes/contract.py` },
+  { nome: "PostgreSQL: Explicit Locking", url: "https://www.postgresql.org/docs/current/explicit-locking.html" },
+  { nome: "PostgreSQL: Range Types, Constraints on Ranges", url: "https://www.postgresql.org/docs/current/rangetypes.html" },
+];
+---
+<Aprendizado titulo={t.titulo} descricao={t.resumo} lang={lang} enderecos={par(rotas.sistema)}>
+  <div class="ct" data-contrato data-lang={lang}>
+    <header class="ct-topo">
+      <h1 class="titulo-pagina">{t.titulo}</h1>
+      <p class="resumo">{t.resumo}</p>
+    </header>
+
+    <form class="ct-pedido" data-pedido>
+      <p>
+        {partes.map((parte) => {
+          const campo = parte.match(/^\{(\w+)\}$/)?.[1] as keyof Pedido | undefined;
+          if (!campo) return parte;
+          return (
+            <select name={campo} aria-label={t.rotulos[campo]} autocomplete="off">
+              {opcoes[campo].map((v) => <option value={v} selected={v === pedidoInicial[campo]}>{(t.opcoes[campo] as Record<string, string>)[v]}</option>)}
+            </select>
+          );
+        })}
+      </p>
+      <button type="submit" class="botao ct-enviar">{t.enviar}</button>
+    </form>
+    <noscript><p class="ct-sem">{t.semScript}</p></noscript>
+
+    <section aria-label={t.caminho}>
+      <ol class="ct-portas" data-portas>
+        {portas.map((p, i) => (
+          <li>
+            <button type="button" class="ct-porta" data-porta={p} aria-pressed="false" aria-label={`${t.portaDe.replace("{i}", String(i + 1))}: ${t.portas[p].nome}`}>
+              <i class="vidro" /><i class="vidro-aceso" /><b>{t.portas[p].nome}</b>
+            </button>
+          </li>
+        ))}
+      </ol>
+
+      <div class="ct-saida" data-saida hidden>
+        <div class="ct-resposta" role="status">
+          <h2 class="so-leitor">{t.resultado}</h2>
+          <p class="ct-numero" data-numero></p>
+          <p class="ct-titulo" data-titulo></p>
+          <p data-explica></p>
+          <pre class="ct-corpo" translate="no" data-corpo></pre>
+        </div>
+        <div class="ct-banco">
+          <h2>{t.ouviu}</h2>
+          <ol translate="no" data-sql></ol>
+          <p data-nada hidden>{t.nadaOuviu}</p>
+          <small>{t.encurtado}</small>
+        </div>
+      </div>
+
+      <div class="ct-detalhes" data-detalhes>
+        {portas.map((p, i) => {
+          const d = t.portas[p];
+          const k = codigoDe(p);
+          return (
+            <article class="ct-detalhe" data-detalhe={p}>
+              <div class="ct-conta">
+                <p class="ct-estado"><span>{t.portaDe.replace("{i}", String(i + 1))}</span> <b data-estado></b></p>
+                <h2>{d.nome}</h2>
+                <p set:html={comCodigo(d.faz)} />
+                <h3>{t.sem}</h3>
+                <p set:html={comCodigo(d.sem)} />
+              </div>
+              <div class="ct-ideia">
+                {k ? <Code lang="python" theme="css-variables" code={k.codigo} /> : <pre class="codigo" translate="no" data-http></pre>}
+                <p class="ct-fonte">{k ? <a href={`https://github.com/felipebsa/Nidaris/blob/${nidaris.commit}/${k.caminho}#L${k.linhas.replace("-", "-L")}`}><span translate="no">{k.caminho}</span>, {k.linhas}</a> : t.pedido}</p>
+                <h3>{d.ideia}</h3>
+                <p set:html={comCodigo(d.explica)} />
+                {ligados(p).length > 0 && <p class="ct-links">{t.aprenda} {ligados(p).map((c) => <a href={rotas.conceito(lang, c.id)}>{c.data.pergunta[lang]}</a>)}</p>}
+              </div>
+            </article>
+          );
+        })}
+        <div class="ct-andar" data-andar hidden>
+          <button type="button" class="botao" data-anda="-1">{t.anterior}</button>
+          <button type="button" class="botao" data-anda="1">{t.proxima}</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="ct-metas" aria-labelledby="ct-metas" data-metas hidden>
+      <div class="ct-metas-topo">
+        <h2 id="ct-metas">{t.metas}</h2>
+        <p>{t.metasTexto}</p>
+      </div>
+      <ul>
+        {finais.map((f) => (
+          <li>
+            <button type="button" class="ct-meta" data-meta={f} aria-expanded="false">
+              <i class="vidro" /><i class="vidro-aceso" />
+              <b translate="no">{status[f]}</b>
+              <span data-legenda></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p class="ct-placar" role="status" data-placar></p>
+    </section>
+
+    <Corrida lang={lang} />
+
+    <footer class="ct-fim fim">
+      <h2>{t.fontes}</h2>
+      <ul>{fontes.map((f) => <li><a href={f.url}>{f.nome}</a> ({t.lidoEm})</li>)}</ul>
+      <AvisoIA lang={lang} />
+    </footer>
+  </div>
+</Aprendizado>
+<script>
+  import "../../../scripts/aprendizado/sistema-contrato";
+</script>
