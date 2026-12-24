@@ -4,12 +4,16 @@ import Aprendizado from "../../layouts/Aprendizado.astro";
 import type { Lang } from "../../i18n/aprendizado";
 import { rotas, par } from "../../lib/aprendizado/rotas";
 import { BIBLIOTECA, VISTO_EM } from "../../lib/aprendizado/biblioteca";
+import { SKILLS, SKILLS_REPO, SKILLS_COMMIT, SKILLS_LIDO_EM } from "../../lib/aprendizado/skills";
 import "../../styles/aprendizado/biblioteca.css";
 
 const { lang } = Astro.props as { lang: Lang };
+const s = lang === "pt"
+  ? { titulo: "Skills para IA", resumo: "Uma skill é uma pasta de instruções, às vezes com scripts, que o agente carrega quando precisa. Instalar uma é deixar outra pessoa instruir o seu agente, e rodar o código dela. Leia antes.", origem: "Fonte", licenca: "Licença", executa: "O que executa", aviso: "Cuidado", lido: "O que foi lido", nota: `Lidas em ${SKILLS_LIDO_EM.split("-").reverse().join("/")}, no commit ${SKILLS_COMMIT.slice(0, 7)}. Nenhum script foi rodado. O repositório avisa que elas servem de demonstração e estudo.` }
+  : { titulo: "Skills for AI", resumo: "A skill is a folder of instructions, sometimes with scripts, that the agent loads when needed. Installing one lets someone else instruct your agent, and run their code. Read first.", origem: "Source", licenca: "License", executa: "What it runs", aviso: "Careful", lido: "What was read", nota: `Read on ${SKILLS_LIDO_EM}, at commit ${SKILLS_COMMIT.slice(0, 7)}. No script was run. The repository says they are for demonstration and study.` };
 const t = lang === "pt"
-  ? { titulo: "Biblioteca", resumo: "Referências de design e de layout. Pegue a ideia, nunca o desenho.", pegar: "Pegue", deixar: "Deixe", aviso: `Links abertos em ${VISTO_EM.split("-").reverse().join("/")}. Sites mudam: abra e confira antes de se apoiar numa nota.`, aula: "Como usar uma referência sem copiar" }
-  : { titulo: "Library", resumo: "Design and layout references. Take the idea, never the drawing.", pegar: "Take", deixar: "Leave", aviso: `Links opened on ${VISTO_EM}. Sites change: open and check before relying on a note.`, aula: "How to use a reference without copying" };
+  ? { titulo: "Biblioteca", resumo: "Referências de design e de layout, e skills de IA lidas antes de entrar. Pegue a ideia, nunca o desenho.", pegar: "Pegue", deixar: "Deixe", aviso: `Links abertos em ${VISTO_EM.split("-").reverse().join("/")}. Sites mudam: abra e confira antes de se apoiar numa nota.`, aula: "Como usar uma referência sem copiar" }
+  : { titulo: "Library", resumo: "Design and layout references, and AI skills read before listing. Take the idea, never the drawing.", pegar: "Take", deixar: "Leave", aviso: `Links opened on ${VISTO_EM}. Sites change: open and check before relying on a note.`, aula: "How to use a reference without copying" };
 ---
 <Aprendizado titulo={t.titulo} descricao={t.resumo} lang={lang} enderecos={par(rotas.biblioteca)}>
   <article class="banco biblioteca">
@@ -31,5 +35,23 @@ const t = lang === "pt"
       </section>
     ))}
     <p class="biblioteca-deixar">{t.aviso}</p>
+    <section aria-labelledby="bib-skills">
+      <h2 class="to-secao" id="bib-skills">{s.titulo}</h2>
+      <p>{s.resumo}</p>
+      <ul>
+        {SKILLS.map((k) => (
+          <li>
+            <h3>{k.nome}</h3>
+            <p>{k.faz[lang]}</p>
+            <p><b>{s.executa}:</b> {k.executa[lang]}</p>
+            <p><b>{s.aviso}:</b> {k.aviso[lang]}</p>
+            <p class="biblioteca-deixar"><b>{s.licenca}:</b> {k.licenca[lang]}</p>
+            <p class="biblioteca-deixar"><b>{s.lido}:</b> {k.lido[lang]}</p>
+            <p><a href={`${SKILLS_REPO}/tree/${SKILLS_COMMIT}/skills/${k.nome}`} rel="noopener">{s.origem}: anthropics/skills/{k.nome}</a></p>
+          </li>
+        ))}
+      </ul>
+      <p class="biblioteca-deixar">{s.nota}</p>
+    </section>
   </article>
 </Aprendizado>
