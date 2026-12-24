@@ -1,0 +1,119 @@
+Duas retiradas da conta da Ana chegam juntas: R$ 100 e R$ 200. O saldo deveria ir de 500 para 200. Vai para 300, e nada dá erro.
+
+## O problema
+
+O código lê o saldo, faz a conta e grava o resultado. Gravamos em um PostgreSQL 16, com duas conexões (**A** e **B**):
+
+<Palpite pergunta="As duas leem 500. A grava 500 - 100 e B grava 500 - 200. Que saldo fica?">
+
+```text
+A> begin;
+A> select balance from accounts where id = 1;
+     500
+B> begin;
+B> select balance from accounts where id = 1;
+     500
+A> update accounts set balance = 500 - 100
+   where id = 1;
+B> update accounts set balance = 500 - 200
+   where id = 1;          -- fica esperando A
+A> commit;
+B> commit;                -- o UPDATE de B rodou
+A> select balance from accounts where id = 1;
+     300
+```
+
+300. A retirada de R$ 100 desapareceu. É a **atualização perdida**.
+
+</Palpite>
+
+B esperou a A para gravar, mas o número que ela gravou foi calculado **antes**, com um saldo que já não existia.
+
+## Três saídas
+
+**1. Faça a conta no banco, com a condição junto.** Ler e gravar viram um comando só:
+
+```sql roda
+create table accounts (
+  id int primary key,
+  owner text not null,
+  balance int not null check (balance >= 0)
+);
+insert into accounts values
+  (1,'Ana',500), (2,'Bruno',300);
+update accounts set balance = balance - 100
+where id = 1 and balance >= 100
+returning balance;
+```
+
+```text saida
+balance
+-------
+400
+(1 linha)
+```
+
+Se o `update` não devolver linha, não havia saldo.
+
+**2. Trave a linha antes de ler**, quando a decisão precisa de código entre ler e gravar:
+
+```text
+A> begin;
+A> select balance from accounts
+   where id = 1 for update;
+     500
+B> begin;
+B> select balance from accounts
+   where id = 1 for update;  -- espera
+A> update accounts set balance = 500 - 100
+   where id = 1;
+A> commit;
+     400                     -- agora B recebe
+B> update accounts set balance = 400 - 200
+   where id = 1;
+B> commit;                   -- saldo final: 200
+```
+
+`for update` faz a segunda transação esperar. Quando ela lê, já vê o saldo novo. `select` comum não é bloqueado.
+
+**3. Use um nível de isolamento mais alto** e repita quando abortar, como no conceito anterior.
+
+## Deadlock
+
+Travar em ordens opostas cria uma espera circular:
+
+```text
+A> update accounts set balance = balance - 10
+   where id = 1;
+B> update accounts set balance = balance - 10
+   where id = 2;
+A> update accounts set balance = balance + 10
+   where id = 2;             -- espera B
+B> update accounts set balance = balance + 10
+   where id = 1;             -- espera A
+ERROR:  deadlock detected    -- na sessão A
+```
+
+O PostgreSQL detecta e aborta uma das duas. Qual delas é difícil de prever. A defesa é **travar sempre na mesma ordem** (pelo `id`, por exemplo) e, se abortar, repetir.
+
+Pense no provador de uma loja: enquanto a porta está trancada, o próximo espera. A analogia falha no deadlock: duas pessoas, cada uma dentro de um provador esperando a outra sair, ninguém resolve sozinho. O banco é o gerente que abre uma porta.
+
+<Bancada lang="pt" linguagem="sql" preparo={`create table accounts (
+  id int primary key,
+  owner text not null,
+  balance int not null check (balance >= 0)
+);
+insert into accounts values
+  (1,'Ana',500), (2,'Bruno',300);`} codigo={`update accounts set balance = balance - 600
+where id = 1 and balance >= 600
+returning balance;`} />
+
+## Quando não travar
+
+Trava segurada enquanto o programa chama uma API ou espera a pessoa vira fila para todos. Se a operação cabe num `update` condicional, prefira-o. Há também o trade-off sobre [onde garantir uma regra](/aprendizado/trade-offs/onde-garantir-uma-regra).
+
+## Como cobram isso
+
+**Pergunta comum:** "Como impedir que dois pedidos vendam o último item?" Uma boa resposta mostra o `update ... where estoque > 0`, o `for update` e o que fazer quando há disputa, e não confia num `if` antes de gravar.
+
+<ExpliqueVoce conceito="lock" lang="pt" pergunta="Explique a atualização perdida e escolha uma das três saídas para um saque, justificando." />

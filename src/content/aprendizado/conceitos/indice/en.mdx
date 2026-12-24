@@ -1,0 +1,141 @@
+A customer's history screen is slow. The table has 50,000 services, and without help the database looks at them one by one to find that customer's 50.
+
+## The problem
+
+```sql roda
+create table services (
+  service_id int primary key,
+  client_id int not null,
+  status text not null,
+  value int not null
+);
+insert into services
+select g, g % 1000,
+  case when g % 100 = 0 then 'open' else 'done' end,
+  g % 500
+from generate_series(1, 50000) g;
+analyze services;
+```
+
+```sql roda
+explain (costs off)
+select * from services where client_id = 42;
+```
+
+```text saida
+QUERY PLAN
+--------------------------
+Seq Scan on services
+  Filter: (client_id = 42)
+(2 rows)
+```
+
+`Seq Scan` is a sequential read: the whole table, row by row, discarding what fails the filter. With 50,000 rows you can live with it; with 50 million you cannot.
+
+## The index
+
+An index is a separate, sorted structure that keeps the column value and where the row is. PostgreSQL's default is the **B-tree**: like the index at the back of a book, but in several levels, so finding a value takes few steps even with millions of entries.
+
+```sql roda
+create index services_client on services (client_id);
+explain (costs off)
+select * from services where client_id = 42;
+```
+
+<Palpite pergunta="What changes in the plan after creating the index?">
+
+```text saida
+QUERY PLAN
+------------------------------------------
+Bitmap Heap Scan on services
+  Recheck Cond: (client_id = 42)
+  ->  Bitmap Index Scan on services_client
+        Index Cond: (client_id = 42)
+(4 rows)
+```
+
+The database looks in the index (`Bitmap Index Scan`), notes which pages hold the rows and only then reads those pages (`Bitmap Heap Scan`).
+
+</Palpite>
+
+## When it is ignored
+
+An index is not an order the database has to obey. The planner compares costs. Here 99% of services are `done` and 1% `open`:
+
+```sql roda
+create index services_status on services (status);
+analyze services;
+explain (costs off)
+select * from services where status = 'open';
+```
+
+```text saida
+QUERY PLAN
+--------------------------------------------
+Index Scan using services_status on services
+  Index Cond: (status = 'open'::text)
+(2 rows)
+```
+
+```sql roda
+explain (costs off)
+select * from services where status = 'done';
+```
+
+```text saida
+QUERY PLAN
+---------------------------------
+Seq Scan on services
+  Filter: (status = 'done'::text)
+(2 rows)
+```
+
+Same index, two decisions. For almost the whole table, hopping between the index and rows costs more than reading straight through.
+
+Another way to lose the index is to hide the column inside arithmetic:
+
+```sql roda
+explain (costs off)
+select * from services where client_id + 0 = 42;
+```
+
+```text saida
+QUERY PLAN
+--------------------------------
+Seq Scan on services
+  Filter: ((client_id + 0) = 42)
+(2 rows)
+```
+
+Keep the column alone on its side, or build an index on the expression.
+
+Think of a book's index: great for a rare word, useless for "every page with the letter a". The analogy fails because a book does not reorganize when someone writes in it, and a database index has to follow every write.
+
+<Bancada lang="en" linguagem="sql" preparo={`create table services (
+  service_id int primary key,
+  client_id int not null,
+  status text not null,
+  value int not null
+);
+insert into services
+select g, g % 1000,
+  case when g % 100 = 0 then 'open' else 'done' end,
+  g % 500
+from generate_series(1, 50000) g;
+analyze services;`} codigo={`create index services_client on services (client_id);
+explain (costs off)
+select * from services where client_id = 42;`} />
+
+## When not to create one
+
+Each index takes space and has to be updated on every `insert`, `update` and `delete`. On a small table, or a rarely filtered column, it only costs. The common mistake is indexing every column "just in case". Create after reading the plan, and drop what nobody uses.
+
+## How it gets asked
+
+**Common question:** "Why did the database not use my index?" A good answer considers selectivity, a small table, a function or arithmetic on the column, a mismatched type and stale statistics, and says it would confirm with `EXPLAIN`.
+
+<ExpliqueVoce conceito="indice" lang="en" pergunta="Explain to a colleague why the same index serves the open ones and not the done ones." />
+
+## Going further
+
+[Understanding B-Trees](https://www.youtube.com/watch?v=K1a2Bk8NrYQ), by Spanning Tree, builds the B-tree step by step.

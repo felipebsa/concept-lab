@@ -1,0 +1,88 @@
+A soma de mil serviços de R$ 0,10 deveria dar R$ 100. Dá R$ 99,9999999999986.
+
+## O problema
+
+```sql roda
+select 0.1::float8 + 0.2::float8 as com_float,
+       0.1::numeric + 0.2::numeric as com_numeric;
+```
+
+<Palpite pergunta="Os dois dão 0,3?">
+
+```text saida
+com_float           | com_numeric
+--------------------+------------
+0.30000000000000004 | 0.3
+(1 linha)
+```
+
+Não. O `float` deixa uma sobra lá no fim.
+
+</Palpite>
+
+## Por que
+
+`float8` (o `double precision`) guarda o número em base 2 com uma quantidade fixa de bits. Assim como 1/3 não cabe em casas decimais, 0,1 não cabe em casas binárias: o que fica é o vizinho mais próximo. Numa conta, a sobra é invisível; somada mil vezes, aparece:
+
+```sql roda
+select sum(0.1::float8) as com_float,
+       sum(0.1::numeric) as com_numeric
+from generate_series(1, 1000);
+```
+
+```text saida
+com_float        | com_numeric
+-----------------+------------
+99.9999999999986 | 100.0
+(1 linha)
+```
+
+`numeric` faz contas em decimal, exatas. A documentação do PostgreSQL o recomenda para valores em dinheiro. A outra saída comum é um inteiro de **centavos**: `1050` para R$ 10,50.
+
+## Arredondar é uma decisão
+
+O meio não arredonda igual nos dois tipos:
+
+```sql roda
+select round(2.5::float8) as com_float,
+       round(2.5::numeric) as com_numeric;
+```
+
+```text saida
+com_float | com_numeric
+----------+------------
+2         | 3
+(1 linha)
+```
+
+E dividir deixa resto. Três parcelas iguais de R$ 100:
+
+```sql roda
+select round(100.00 / 3, 2) as parcela,
+       round(100.00 / 3, 2) * 3 as soma;
+```
+
+```text saida
+parcela | soma
+--------+------
+33.33   | 99.99
+(1 linha)
+```
+
+Falta um centavo, e o banco não sabe de quem é. A regra é do negócio: a primeira parcela leva o resto, por exemplo. Escreva a regra num lugar só, para o total e as partes usarem a mesma.
+
+Pense numa fita métrica marcada só em meios, quartos e oitavos: um décimo fica sempre entre duas marcas. A analogia falha porque na fita você vê o erro; no float, o número impresso costuma parecer certo.
+
+<Bancada lang="pt" linguagem="sql" codigo={`select sum(0.1::float8) as com_float,
+       sum(0.1::numeric) as com_numeric
+from generate_series(1, 1000);`} />
+
+## Quando o float serve
+
+Medidas físicas, estatísticas e gráficos aceitam erro minúsculo e ganham velocidade; aí `float8` é a escolha certa. O erro comum é usar `numeric` no banco e converter para float no código, perdendo tudo no caminho: leia como `Decimal` em Python.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você guarda dinheiro?" Uma boa resposta diz `numeric` ou centavos, explica o porquê em uma frase e lembra a regra de arredondamento e o centavo que sobra.
+
+<ExpliqueVoce conceito="dinheiro-exato" lang="pt" pergunta="Explique a um colega por que o total deu 99,9999999999986 e o que você mudaria na tabela." />
