@@ -1,0 +1,77 @@
+A tarefa é pequena: mostrar numa tela quanto cada cliente já gastou. Você está aprendendo Python, abre a IA, cola o problema e recebe isto. O exemplo é didático e roda como está:
+
+```python roda
+pedidos = [("Ana", 50), ("Bia", 30), ("Ana", 20)]
+
+def total_por_cliente(pedidos):
+    totais = {}
+    for cliente, valor in pedidos:
+        totais[cliente] = totais.get(cliente, 0) + valor
+    return totais
+
+print(total_por_cliente(pedidos))
+```
+
+```text saida
+{'Ana': 70, 'Bia': 30}
+```
+
+Certo de primeira. Você lê, parece óbvio, cola no projeto e segue.
+
+## O problema aparece depois
+
+No dia seguinte pedem outra tela: quantos pedidos cada cliente fez. É quase o mesmo problema. Sem a IA, você escreve de memória o que lembra:
+
+```python roda
+def pedidos_por_cliente(pedidos):
+    quantos = {}
+    for cliente, valor in pedidos:
+        quantos[cliente] = 1
+    return quantos
+```
+
+<Palpite pergunta="O que sai para Ana, que fez dois pedidos?">
+
+```python roda
+print(pedidos_por_cliente(pedidos))
+```
+
+```text saida
+{'Ana': 1, 'Bia': 1}
+```
+
+Sai 1. Cada volta do laço escreve por cima da anterior. O código roda sem erro nenhum e mostra um número errado.
+
+</Palpite>
+
+A linha certa é `quantos[cliente] = quantos.get(cliente, 0) + 1`. Ela já estava na primeira solução, no trecho `.get(cliente, 0)`. Você leu aquilo e concordou. Só que concordar com um código é bem mais fácil do que produzi-lo.
+
+## O que se perdeu
+
+Para escrever a primeira função sozinho, você precisaria ter decidido três coisas: onde guardar os totais, o que fazer quando o cliente ainda não está lá e como acumular. Talvez errasse a segunda, visse um `KeyError` e procurasse por que ele aparece. Esse caminho é o treino. Com a resposta pronta, as três decisões chegaram tomadas.
+
+A IA não fez nada de errado. O código é bom. O que mudou foi quem fez o esforço, e a pergunta que vale antes de pedir é: **agora eu quero o resultado ou a habilidade?**
+
+## Uma analogia
+
+É como chegar sempre de GPS. Você chega todo dia e, sem o aparelho, não sabe o caminho, porque nunca precisou escolher uma rua.
+
+A comparação falha num ponto. Uma rota continua a mesma amanhã. Problema de programação volta mudado, como o total que virou contagem, e por isso só decorar o caminho também não resolveria.
+
+## Como perceber antes
+
+Feche a conversa e tente uma destas:
+
+- reescrever a função num arquivo vazio;
+- dizer em voz alta por que o `0` está no `.get`;
+- resolver uma variação: o maior pedido de cada cliente.
+
+Se travar, você achou o que falta, e achou a tempo, sem ninguém olhando.
+
+## Quando não usar esta ideia
+
+Não transforme tudo em aula. Um script que renomeia arquivos uma vez, a configuração que você vai escrever a cada dois anos ou a correção urgente com o sistema fora do ar pedem a resposta direta. Insistir em aprender ali custa horas e atrasa quem espera.
+
+O erro mais comum é o contrário: decidir que é urgente todas as vezes. Para as coisas que você faz toda semana, o tempo gasto entendendo uma vez volta.
+
+<ExpliqueVoce conceito="resposta-pronta" lang="pt" pergunta="Um colega diz: li o código que a IA fez e entendi tudo, então aprendi. Como você mostraria a ele, sem discutir, se aprendeu ou não?" />

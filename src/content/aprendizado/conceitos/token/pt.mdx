@@ -1,0 +1,53 @@
+Imagine um assistente de atendimento de uma loja. No começo da conversa o cliente diz "Meu nome é Ana". Muitas mensagens depois, o assistente pergunta o nome de novo. O caso é didático. Para entender o que houve, comece pelo que o modelo recebe.
+
+## Ele não recebe palavras
+
+O texto é cortado em **tokens**, pedaços de um vocabulário fixo. Cortamos algumas frases com o vocabulário `o200k_base`, usado pelo [GPT-4o e GPT-5 segundo o tiktoken](https://raw.githubusercontent.com/openai/tiktoken/main/tiktoken/model.py), na biblioteca `gpt-tokenizer` 4.1.2 (24/12/2026):
+
+<Palpite pergunta="Em quantos pedaços entram 'O gato sentou no tapete.' e a palavra 'morango'?">
+
+| Texto | Tokens |
+| --- | --- |
+| The cat sat on the mat. | 7 |
+| O gato sentou no tapete. | 8 |
+| I will send the report tomorrow. | 7 |
+| Vou enviar o relatório amanhã. | 6 |
+| morango | 2: `mor` `ango` |
+| unbelievably | 3: `un` `bel` `ievably` |
+| inacreditavelmente | 4: `in` `ac` `redit` `avelmente` |
+
+O corte não segue sílabas, e o português não sai sempre mais caro: depende da frase. Os pedaços muitas vezes levam o espaço junto, como ` gato`.
+
+</Palpite>
+
+## Por que isso importa para você
+
+- **Limite:** a janela do modelo, o quanto ele enxerga de uma vez, é medida em tokens.
+- **Preço:** APIs cobram por token de entrada e de saída.
+- **Letras:** quem recebe `mor` e `ango` não vê sete letras separadas, e por isso perguntas sobre letras podem falhar.
+
+Modelos diferentes cortam diferente. A [documentação do Claude](https://platform.claude.com/docs/en/build-with-claude/token-counting) diz que modelos a partir do Claude 4.7 usam um tokenizador que gera cerca de 30% mais tokens que os anteriores para o mesmo texto. Então conte com o modelo que vai usar:
+
+```python
+r = client.messages.count_tokens(
+    model="claude-opus-5-6",
+    messages=[{"role": "user", "content": "Oi"}],
+)
+print(r.input_tokens)
+```
+
+O trecho não roda aqui, pois precisa de chave. O resultado é uma estimativa, que pode diferir um pouco do cobrado.
+
+## Uma analogia
+
+É como montar palavras com peças de um jogo que já vêm com algumas sílabas coladas. Uma palavra comum pode ser uma peça só, uma rara pede várias.
+
+A comparação falha num ponto: as peças não são sílabas. São pedaços escolhidos por frequência em muito texto, e às vezes cortam onde nenhuma pessoa cortaria.
+
+## Quando não precisa ligar
+
+Numa conversa curta num aplicativo, ignore tokens. Eles passam a importar quando há texto longo, custo por uso ou repetição em escala.
+
+O erro mais comum é estimar pelo número de palavras e estourar o limite.
+
+<ExpliqueVoce conceito="token" lang="pt" pergunta="Explique a alguém por que um modelo pode errar quantas letras há numa palavra, usando a ideia de token." />

@@ -1,0 +1,50 @@
+id: resposta-pronta
+trilha: estudar-com-ia
+nivel: 1
+pergunta:
+  pt: "Se a IA resolveu e o código funciona, o que eu perdi?"
+  en: "If the AI solved it and the code works, what did I lose?"
+resposta:
+  pt: "Talvez nada, se você só queria o resultado. Se queria a habilidade, perdeu o treino: decidir o que guardar, errar e achar o erro. Código funcionando mostra que o problema foi resolvido, e não que você saberia resolver o próximo."
+  en: "Maybe nothing, if you only wanted the result. If you wanted the skill, you lost the practice: deciding what to keep, getting it wrong and finding the bug. Working code shows the problem got solved, not that you could solve the next one."
+cobrado: []
+apelidos: { pt: ["aprender com IA", "vibe coding"], en: ["learning with AI", "vibe coding"] }
+relacionados: [pesquisas-ia-aprendizado, como-pedir-para-a-ia]
+fontes:
+  - { titulo: "Anthropic: How AI assistance impacts the formation of coding skills", url: "https://www.anthropic.com/research/AI-assistance-coding-skills", acessado: 2026-12-24 }
+  - { titulo: "Bastani e outros, PNAS 122(26), 2025: Generative AI without guardrails can harm learning", url: "https://ideas.repec.org/a/nas/journl/v122y2025pe2422633122.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Você pediu o código, ele passou nos seus testes e você entregou. O que isso prova?"
+      en: "You asked for the code, it passed your tests and you shipped it. What does that prove?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Que o código atende aos casos que você testou", en: "That the code handles the cases you tested" }
+        explica: { pt: "É só isso. Sobre o que você aprendeu, o teste não diz nada.", en: "Only that. A test says nothing about what you learned." }
+      - texto: { pt: "Que você entendeu a solução", en: "That you understood the solution" }
+        explica: { pt: "Quem passou no teste foi o código. Para saber de você, teste você: explique ou refaça sem olhar.", en: "The code passed, not you. To find out about yourself, test yourself: explain it or rewrite it without looking." }
+      - texto: { pt: "Que o código não tem erro", en: "That the code has no bugs" }
+        explica: { pt: "Um teste só cobre o que ele testa. Um cliente com um pedido só esconde o erro do exemplo da aula.", en: "A test only covers what it tests. A customer with a single order hides the bug in the lesson's example." }
+  - pergunta:
+      pt: "Em total_por_cliente, alguém troca a soma por totais[cliente] = valor. Com os pedidos Ana 50, Bia 30, Ana 20, o que sai para Ana?"
+      en: "In total_per_customer, someone replaces the sum with totals[customer] = amount. With the orders Ana 50, Bia 30, Ana 20, what does Ana get?"
+    alternativas:
+      - correta: true
+        texto: { pt: "20", en: "20" }
+        explica: { pt: "Cada pedido sobrescreve o anterior, e sobra o último.", en: "Each order overwrites the previous one, so the last one stays." }
+      - texto: { pt: "70", en: "70" }
+        explica: { pt: "Para dar 70 é preciso somar com o que já estava guardado.", en: "Getting 70 requires adding to what was already stored." }
+      - texto: { pt: "50", en: "50" }
+        explica: { pt: "50 seria o maior. Atribuir não compara nada.", en: "50 would be the largest. Assignment compares nothing." }
+  - pergunta:
+      pt: "Em qual situação pedir a resposta pronta faz mais sentido?"
+      en: "When does asking for the finished answer make the most sense?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Um script que converte um arquivo uma vez e vai para o lixo", en: "A script that converts a file once and gets thrown away" }
+        explica: { pt: "Você quer o arquivo convertido. Não há habilidade que você pretenda usar de novo.", en: "You want the converted file. There is no skill you plan to use again." }
+      - texto: { pt: "O assunto da entrevista da semana que vem", en: "The topic of next week's interview" }
+        explica: { pt: "Ali o objetivo é a habilidade, e ela precisa estar em você.", en: "There the goal is the skill, and it has to be in you." }
+      - texto: { pt: "A parte do sistema que você vai manter", en: "The part of the system you will maintain" }
+        explica: { pt: "Quem mantém precisa mudar e depurar. Entender é parte da entrega.", en: "Maintaining means changing and debugging. Understanding is part of the job." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
