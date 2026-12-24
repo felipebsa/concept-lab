@@ -1,0 +1,39 @@
+---
+/** O método de estudar com IA e os pedidos prontos. Sem JavaScript, os pedidos continuam legíveis. */
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { rotas, par } from "../../lib/aprendizado/rotas";
+import { MODOS, montarEstudo } from "../../scripts/aprendizado/pedido";
+
+const { lang } = Astro.props as { lang: Lang };
+const e = ui[lang].estudarIA;
+---
+<Aprendizado titulo={e.titulo} descricao={e.resumo} lang={lang} enderecos={par(rotas.estudarIA)}>
+  <article class="banco estudar" data-estudar data-lang={lang} data-feito={e.copiado} data-falhou={e.naoCopiou}>
+    <h1 class="titulo-pagina">{e.titulo}</h1>
+    <p class="estudar-resumo">{e.resumo}</p>
+
+    <h2 class="to-secao">{e.metodo}</h2>
+    <ol class="estudar-passos">
+      {e.passos.map(([nome, texto]) => <li><b>{nome}</b> <span>{texto}</span></li>)}
+    </ol>
+    <p><a href={rotas.revisar(lang)}>{e.irRevisar}</a></p>
+
+    <h2 class="to-secao">{e.pedidos}</h2>
+    <p class="estudar-dica">{e.pedidosDica}</p>
+    <label class="estudar-assunto">{e.assunto}<input type="text" data-campo autocomplete="off" placeholder={e.assuntoExemplo} /></label>
+    {MODOS.map((modo) => (
+      <section class="estudar-modo" data-bloco aria-labelledby={`modo-${modo}`}>
+        <h3 id={`modo-${modo}`}>{e.modos[modo][0]}</h3>
+        <p class="estudar-dica">{e.modos[modo][1]}</p>
+        <pre class="codigo pedido" tabindex="0" aria-labelledby={`modo-${modo}`} data-modo={modo}>{montarEstudo(lang, modo)}</pre>
+        <button type="button" class="botao-secundario botao" data-copiar hidden>{e.copiar}</button>
+        <p class="estudar-dica" role="status"></p>
+      </section>
+    ))}
+    <p class="estudar-dica">{e.cuidado}</p>
+  </article>
+</Aprendizado>
+<script>
+  import "../../scripts/aprendizado/estudar";
+</script>

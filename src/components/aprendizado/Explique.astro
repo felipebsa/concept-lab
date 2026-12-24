@@ -1,0 +1,23 @@
+---
+/** "Explique você": escrever antes de perguntar à IA. Precisa de JavaScript, então nasce escondido. */
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { rotas } from "../../lib/aprendizado/rotas";
+
+const { lang, id, pergunta } = Astro.props as { lang: Lang; id: string; pergunta: string };
+const e = ui[lang].estudarIA;
+---
+<section class="explique" aria-labelledby="explique-titulo" data-estudar data-lang={lang} data-chave={`explique:${id}`} data-pergunta={pergunta} data-feito={e.copiado} data-falhou={e.naoCopiou} data-pagefind-ignore hidden>
+  <h2 id="explique-titulo">{e.explique}</h2>
+  <div data-bloco>
+    <label for="explique-texto">{e.expliqueCampo}</label>
+    <textarea id="explique-texto" rows="5" data-campo></textarea>
+    <p class="explique-dica">{e.expliqueDica} <a href={rotas.estudarIA(lang)}>{e.comoEstudar}</a></p>
+    <button type="button" class="botao" data-copiar hidden>{e.copiarExplicacao}</button>
+    <p class="explique-dica" role="status"></p>
+    <pre class="codigo pedido" tabindex="0" hidden></pre>
+  </div>
+</section>
+<script>
+  import "../../scripts/aprendizado/estudar";
+  document.querySelectorAll<HTMLElement>(".explique").forEach((s) => (s.hidden = false));
+</script>

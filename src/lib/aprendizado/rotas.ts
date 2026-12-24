@@ -6,6 +6,7 @@ const raiz = (lang: Lang) => (lang === "en" ? "/en/aprendizado" : "/aprendizado"
 export const rotas = {
   inicio: (lang: Lang) => raiz(lang),
   revisar: (lang: Lang) => `${raiz(lang)}/revisar`,
+  estudarIA: (lang: Lang) => `${raiz(lang)}/estudar-com-ia`,
   cobrados: (lang: Lang) => `${raiz(lang)}/cobrados`,
   trilha: (lang: Lang, id: string) => `${raiz(lang)}/trilhas/${id}`,
   /** `id` da aula é "<trilha>/<aula>". */
