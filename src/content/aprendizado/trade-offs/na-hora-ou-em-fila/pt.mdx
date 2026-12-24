@@ -6,7 +6,7 @@ Pense em um balcão. O atendente pode resolver o seu pedido na sua frente. Pode 
 
 ## Derrubamos o processo para ver
 
-Montamos uma rota que envia um e-mail falso, que leva 2 segundos, de três jeitos. Depois repetimos matando o servidor com `kill` durante o envio e subindo de novo. Rodado com FastAPI e PostgreSQL 16, em 24 de dezembro de 2026.
+Montamos uma rota que envia um e-mail falso, que leva 2 segundos, de três jeitos. Depois repetimos matando o servidor com `kill -9` durante o envio e subindo de novo. Rodado com FastAPI e PostgreSQL 16, em 24 de dezembro de 2026.
 
 | Jeito | A resposta levou | Tudo normal | Servidor morto no meio |
 | --- | --- | --- | --- |
@@ -15,6 +15,8 @@ Montamos uma rota que envia um e-mail falso, que leva 2 segundos, de três jeito
 | Fila em uma tabela | 41 ms | 1 enviado | 1 enviado, quando voltou |
 
 Compare as duas primeiras linhas na última coluna. As duas perderam o e-mail. A diferença é quem sabe disso. Na hora, a pessoa recebeu um erro e pode tentar de novo. Depois da resposta, ela leu "ok" e foi embora.
+
+Há um meio-termo que vale conhecer. No encerramento educado, o sinal `SIGTERM`, o Uvicorn esperou o e-mail sair antes de fechar. Com `--timeout-graceful-shutdown 1`, ele desistiu depois de 1 segundo, e o e-mail se perdeu. Ou seja, uma tarefa curta costuma sobreviver a uma atualização normal. Uma tarefa longa depende da paciência de quem encerra o processo.
 
 Isso não faz do `BackgroundTasks` uma escolha ruim. Faz dele uma escolha para tarefas que alguém vai notar que faltaram.
 

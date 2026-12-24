@@ -6,7 +6,7 @@ Picture a counter. The attendant can handle your order in front of you. They can
 
 ## We killed the process to find out
 
-We built a route that sends a fake email, which takes 2 seconds, in three ways. Then we did it again, killing the server during the send and starting it back up. Run with FastAPI and PostgreSQL 16 on 24 December 2026.
+We built a route that sends a fake email, which takes 2 seconds, in three ways. Then we did it again, killing the server with `kill -9` during the send and starting it back up. Run with FastAPI and PostgreSQL 16 on 24 December 2026.
 
 | Approach | Response took | All normal | Server killed halfway |
 | --- | --- | --- | --- |
@@ -15,6 +15,8 @@ We built a route that sends a fake email, which takes 2 seconds, in three ways. 
 | Queue in a table | 41 ms | 1 sent | 1 sent, once it was back |
 
 Compare the first two rows in the last column. Both lost the email. The difference is who knows. When it's done now, the person got an error and can retry. After the response, they read "ok" and left.
+
+There's a middle ground worth knowing. On a polite shutdown, the `SIGTERM` signal, Uvicorn waited for the email to go out before closing. With `--timeout-graceful-shutdown 1`, it gave up after 1 second and the email was lost. So a short task usually survives a normal deployment. A long one depends on the patience of whatever stops the process.
 
 That doesn't make `BackgroundTasks` a bad choice. It makes it a choice for tasks somebody will miss.
 

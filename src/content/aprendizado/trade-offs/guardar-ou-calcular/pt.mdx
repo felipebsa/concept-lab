@@ -29,14 +29,14 @@ Parece repetição de dado. Não é: o contrato diz quanto se cobra **hoje**, e 
 
 ## Quanto custa calcular
 
-Montamos uma tabela com 2 milhões de pagamentos de 5 mil donos, com um índice por dono, em PostgreSQL 16.
+Montamos uma tabela com 2 milhões de pagamentos de 5 mil donos, com índice por dono, em PostgreSQL 16.
 
 | Pergunta | Calcular | Ler o valor guardado |
 | --- | --- | --- |
 | Total de um dono (400 linhas) | 0,18 ms | 0,09 ms |
 | Os 10 donos com maior total (2 milhões de linhas) | 358 ms | 0,9 ms |
 
-Na primeira linha, guardar economiza um décimo de milésimo de segundo. Ninguém percebe, e você ganhou um total para manter certo para sempre. Na segunda, a diferença é de quase 400 vezes.
+Na primeira linha, guardar economiza um décimo de milissegundo. Ninguém percebe, e você ganhou um total para manter certo para sempre. Na segunda, a diferença é de quase 400 vezes.
 
 O que manda é **quantas linhas a conta precisa ler**. O tamanho da tabela importa pouco quando um índice leva direto ao dono certo.
 

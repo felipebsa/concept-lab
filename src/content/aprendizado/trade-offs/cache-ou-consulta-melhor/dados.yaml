@@ -1,0 +1,120 @@
+id: cache-ou-consulta-melhor
+ordem: 50
+tema: arquitetura
+nivel: 2
+pergunta: { pt: "A tela está lenta: cache ou consulta melhor?", en: "The page is slow: cache or a better query?" }
+resposta:
+  pt: "Primeiro descubra por que a consulta é lenta. Um índice costuma resolver sem deixar nenhum dado velho. Use cache quando a consulta já está boa e o mesmo resultado é pedido muitas vezes, e decida antes quanto atraso é aceitável."
+  en: "First find out why the query is slow. An index often fixes it with no stale data at all. Use a cache when the query is already good and the same result is requested many times, and decide up front how much delay is acceptable."
+opcoes:
+  - id: consulta
+    nome: { pt: "Melhorar a consulta", en: "Improve the query" }
+    resumo: { pt: "Ler o `EXPLAIN`, criar o índice que falta, buscar só o necessário.", en: "Read the `EXPLAIN`, add the missing index, fetch only what's needed." }
+    ganha:
+      - { pt: "O dado é sempre o atual. Não existe versão velha para explicar.", en: "The data is always current. There's no old version to explain." }
+      - { pt: "Vale para todas as pessoas e filtros, inclusive na primeira visita.", en: "It works for every person and filter, including the first visit." }
+    paga:
+      - { pt: "Cada índice ocupa espaço e é atualizado em toda gravação.", en: "Each index takes space and is updated on every write." }
+      - { pt: "Pede que você entenda o plano de execução.", en: "It asks you to understand the execution plan." }
+    escolha: { pt: "ninguém olhou o `EXPLAIN` ainda, ou cada pessoa vê um resultado diferente.", en: "nobody has looked at the `EXPLAIN` yet, or each person sees a different result." }
+  - id: prazo
+    nome: { pt: "Cache com prazo", en: "Cache with an expiry" }
+    resumo: { pt: "Guardar o resultado pronto por um tempo, como 60 segundos.", en: "Keep the finished result for a while, such as 60 seconds." }
+    ganha:
+      - { pt: "Mil pedidos iguais viram uma consulta por minuto.", en: "A thousand identical requests become one query a minute." }
+      - { pt: "Simples: ninguém precisa avisar o cache de nada.", en: "Simple: nobody has to tell the cache anything." }
+    paga:
+      - { pt: "Durante o prazo, a tela pode mostrar um valor que já mudou.", en: "Until it expires, the page may show a value that has changed." }
+      - { pt: "Quando vence, vários pedidos podem refazer a conta juntos.", en: "When it expires, many requests may redo the work together." }
+    escolha: { pt: "muita gente pede a mesma coisa, e um atraso de tamanho conhecido não incomoda.", en: "many people ask for the same thing, and a known delay bothers nobody." }
+  - id: apagar
+    nome: { pt: "Cache apagado na gravação", en: "Cache cleared on write" }
+    resumo: { pt: "O resultado fica guardado até alguém mudar o dado, e a gravação apaga o cache.", en: "The result stays until someone changes the data, and the write clears the cache." }
+    ganha:
+      - { pt: "Leitura rápida com um dado quase sempre atual.", en: "Fast reads with data that is almost always current." }
+      - { pt: "Quem gravou vê a própria mudança.", en: "Whoever wrote sees their own change." }
+    paga:
+      - { pt: "Toda gravação precisa saber quais caches ela afeta. Esquecer um deixa o dado velho para sempre.", en: "Every write must know which caches it affects. Miss one and the data is stale forever." }
+      - { pt: "Uma leitura lenta pode regravar o valor antigo logo depois da limpeza.", en: "A slow read can write the old value back right after the clearing." }
+    escolha: { pt: "lê-se muito mais do que se grava, e há poucos pontos de gravação, todos no seu controle.", en: "reads far outnumber writes, and there are few write paths, all under your control." }
+situacoes:
+  - caso:
+      pt: "O extrato de cada cliente leva 2 segundos. A tabela tem milhões de linhas, e cada cliente vê só as próprias."
+      en: "Each customer's statement takes 2 seconds. The table has millions of rows, and each customer sees only their own."
+    vereditos:
+      consulta: { nota: melhor, porque: { pt: "Isso cheira a leitura da tabela inteira para achar algumas linhas. No nosso teste, um índice levou de 111 ms para 0,09 ms.", en: "This smells like reading the whole table to find a few rows. In our test, an index took it from 111 ms to 0.09 ms." } }
+      prazo: { nota: evite, porque: { pt: "Cada cliente tem o próprio resultado, então quase todo pedido é o primeiro. O cache fica cheio e quase nunca acerta.", en: "Each customer has their own result, so nearly every request is the first. The cache fills up and almost never hits." } }
+      apagar: { nota: evite, porque: { pt: "Mesmo problema, com mais código. E a primeira visita do dia continua em 2 segundos.", en: "Same problem, with more code. And the first visit of the day still takes 2 seconds." } }
+    muda:
+      se: { pt: "O índice já existe, a consulta leva 5 ms, e um aplicativo pergunta o extrato a cada segundo.", en: "The index exists, the query takes 5 ms, and an app asks for the statement every second." }
+      entao: { pt: "Agora são pedidos repetidos. Antes do cache, pergunte por que o aplicativo insiste. Reduzir os pedidos sai mais barato.", en: "Now these are repeated requests. Before caching, ask why the app insists. Reducing the requests is cheaper." }
+  - caso:
+      pt: "A página inicial de um jornal mostra as 10 matérias mais lidas. São 5 mil visitas por minuto, todas com a mesma lista."
+      en: "A newspaper's home page shows the 10 most read stories. It gets 5,000 visits a minute, all with the same list."
+    vereditos:
+      prazo: { nota: melhor, porque: { pt: "Um resultado só para todo mundo. Com prazo de 60 segundos, 5 mil contas viram uma, e ninguém repara em um ranking de um minuto atrás.", en: "One result for everyone. With a 60 second expiry, 5,000 calculations become one, and nobody notices a ranking from a minute ago." } }
+      apagar: { nota: evite, porque: { pt: "Cada leitura de matéria muda o ranking. O cache seria apagado o tempo todo.", en: "Every story view changes the ranking. The cache would be cleared constantly." } }
+      consulta: { nota: serve, porque: { pt: "Faça também, porque alguém paga a conta quando o prazo vence. Sozinha, ela ainda repete 5 mil vezes o mesmo trabalho.", en: "Do this too, because someone pays for the calculation when it expires. On its own, it still repeats the same work 5,000 times." } }
+    muda:
+      se: { pt: "A lista passa a ser escolhida por um editor, que muda três vezes por dia e quer ver na hora.", en: "The list is now picked by an editor, who changes it three times a day and wants to see it at once." }
+      entao: { pt: "Um só ponto de gravação, muita leitura: apague o cache quando o editor salvar, e mantenha um prazo como rede de segurança.", en: "One write path, many reads: clear the cache when the editor saves, and keep an expiry as a safety net." }
+  - caso:
+      pt: "Antes de confirmar um saque, o sistema confere o saldo da conta."
+      en: "Before confirming a withdrawal, the system checks the account balance."
+    vereditos:
+      consulta: { nota: melhor, porque: { pt: "Esse número decide se o dinheiro sai. Leia do banco, dentro da transação e com a linha travada.", en: "This number decides whether money leaves. Read it from the database, inside the transaction, with the row locked." } }
+      prazo: { nota: evite, porque: { pt: "Dois saques em 60 segundos veriam o mesmo saldo antigo, e os dois passariam.", en: "Two withdrawals within 60 seconds would see the same old balance, and both would go through." } }
+      apagar: { nota: evite, porque: { pt: "Entre gravar e apagar existe um intervalo. Para mostrar um número, tudo bem. Para liberar dinheiro, não.", en: "There is a gap between writing and clearing. For showing a number, that's fine. For releasing money, it isn't." } }
+    muda:
+      se: { pt: "É só o saldo mostrado no topo do aplicativo.", en: "It's only the balance shown at the top of the app." }
+      entao: { pt: "Um cache curto serve para **mostrar**. A decisão do saque continua lendo o banco.", en: "A short cache is fine for **showing** it. The withdrawal decision still reads the database." }
+  - caso:
+      pt: "Uma loja lê as configurações (nome, frete, cores) em toda requisição. Elas mudam uma vez por mês, em uma única tela."
+      en: "A store reads its settings (name, shipping, colours) on every request. They change once a month, on a single screen."
+    vereditos:
+      apagar: { nota: melhor, porque: { pt: "Muita leitura, quase nenhuma gravação e um lugar só para lembrar de limpar.", en: "Many reads, almost no writes, and only one place that has to remember to clear it." } }
+      prazo: { nota: serve, porque: { pt: "Também funciona. Quem trocou o frete e não viu mudar vai achar que não salvou, a não ser que a tela avise.", en: "It works too. Whoever changed the shipping and didn't see it change will think it didn't save, unless the screen says so." } }
+      consulta: { nota: serve, porque: { pt: "Buscar uma linha pela chave é muito rápido. Em uma loja pequena, talvez não precise de cache nenhum.", en: "Fetching one row by its key is very fast. A small store may need no cache at all." } }
+    muda:
+      se: { pt: "O programa passa a rodar em quatro servidores, cada um com o cache na própria memória.", en: "The program now runs on four servers, each with the cache in its own memory." }
+      entao: { pt: "Apagar em um não apaga nos outros três. Use um cache compartilhado, ou volte para um prazo curto.", en: "Clearing one doesn't clear the other three. Use a shared cache, or go back to a short expiry." }
+fala:
+  pergunta: { pt: "Uma tela está lenta. Você colocaria um cache?", en: "A page is slow. Would you add a cache?" }
+  resposta:
+    pt: "Não como primeiro passo. Eu começaria medindo onde o tempo vai, e, se for no banco, olharia o EXPLAIN ANALYZE. Se ele lê milhões de linhas para devolver cinquenta, falta um índice, e aí eu resolvo para todo mundo sem criar dado velho. O cache entra quando a consulta já está boa e o mesmo resultado é pedido muitas vezes. Aí eu preciso responder duas perguntas: quanto atraso é aceitável, e quem apaga o valor quando o dado muda. Eu também evitaria que todos refizessem a conta juntos quando o prazo vence. E nunca usaria o valor do cache para decidir algo crítico, como liberar um saque."
+    en: "Not as a first step. I'd start by measuring where the time goes, and if it's the database, I'd look at EXPLAIN ANALYZE. If it reads millions of rows to return fifty, an index is missing, and I can fix that for everyone without creating stale data. A cache comes in when the query is already good and the same result is requested many times. Then I have to answer two questions: how much delay is acceptable, and who clears the value when the data changes. I'd also keep everyone from redoing the work at once when it expires. And I'd never use a cached value for a critical decision, such as releasing a withdrawal."
+pedido:
+  pt: |
+    Esta tela ou rota está lenta: [qual]. Hoje leva [tempo], e eu preciso de [tempo].
+
+    Consulta: [cole o SQL]. Saída do EXPLAIN (ANALYZE, BUFFERS): [cole].
+    Tamanho das tabelas e índices que existem: [cole].
+    O resultado é igual para todos ou muda por pessoa: [qual]. Pedidos por minuto: [estimativa].
+    Quanto tempo o dado pode ficar desatualizado: [zero, segundos, minutos]. Lugares que gravam: [liste].
+
+    Antes de escrever código:
+    1. Diga, lendo o plano, onde o tempo é gasto. Compare linhas lidas com linhas devolvidas.
+    2. Proponha primeiro a melhoria sem cache: índice, menos colunas, menos consultas. Diga o custo dela na gravação.
+    3. Só proponha cache se isso não bastar. Nesse caso, diga a chave, o prazo, quem apaga e o que acontece quando ele vence com muitos pedidos juntos.
+    4. Liste as decisões do sistema que não podem usar o valor do cache.
+    5. Mostre como medir antes e depois, com o mesmo volume de dados.
+  en: |
+    This page or route is slow: [which]. It takes [time] today, and I need [time].
+
+    Query: [paste the SQL]. Output of EXPLAIN (ANALYZE, BUFFERS): [paste].
+    Table sizes and existing indexes: [paste].
+    Is the result the same for everyone or per person: [which]. Requests per minute: [estimate].
+    How out of date can the data be: [zero, seconds, minutes]. Places that write it: [list].
+
+    Before writing any code:
+    1. Read the plan and say where the time goes. Compare rows read with rows returned.
+    2. First propose the improvement without a cache: index, fewer columns, fewer queries. State what it costs on writes.
+    3. Only propose a cache if that isn't enough. If so, give the key, the expiry, who clears it, and what happens when it expires with many requests at once.
+    4. List the decisions in the system that must not use the cached value.
+    5. Show how to measure before and after, with the same amount of data.
+codigo:
+  - { repo: Nidaris, caminho: backend/app/models/contract.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "15-17" }
+fontes:
+  - { titulo: "PostgreSQL 16: Index-Only Scans and Covering Indexes", url: "https://www.postgresql.org/docs/16/indexes-index-only-scans.html", acessado: 2026-12-24 }
+  - { titulo: "Redis: Key eviction", url: "https://redis.io/docs/latest/develop/reference/eviction/", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

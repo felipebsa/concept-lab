@@ -24,7 +24,7 @@ opcoes:
       - { pt: "Resposta rápida com uma linha de código.", en: "A fast response with one line of code." }
       - { pt: "Usa as funções e a configuração que o programa já tem.", en: "It uses the functions and settings the program already has." }
     paga:
-      - { pt: "Se o processo cair ou for reiniciado, a tarefa some sem deixar rastro.", en: "If the process crashes or restarts, the task vanishes without a trace." }
+      - { pt: "Se o processo cair ou for encerrado à força, a tarefa some sem deixar rastro.", en: "If the process crashes or is force-stopped, the task vanishes without a trace." }
       - { pt: "Não há nova tentativa. Se o serviço de e-mail falhar, falhou.", en: "There is no retry. If the email service fails, that's it." }
       - { pt: "Trabalho pesado aqui disputa a máquina com as requisições.", en: "Heavy work here competes with requests for the machine." }
     escolha: { pt: "a tarefa é curta e, se ela sumir, alguém percebe e pede de novo.", en: "the task is short and, if it vanishes, someone notices and asks again." }
@@ -56,7 +56,7 @@ situacoes:
       en: "On the 1st of every month, the system reminds 3,000 tenants that rent is due."
     vereditos:
       fila: { nota: melhor, porque: { pt: "Ninguém está olhando. Se o processo cair no aviso 1.200, os outros 1.800 continuam gravados, esperando.", en: "Nobody is watching. If the process crashes at reminder 1,200, the other 1,800 are still stored, waiting." } }
-      depois: { nota: evite, porque: { pt: "A lista está na memória. Uma nova versão no ar no meio do envio apaga o resto, e ninguém fica sabendo quem não recebeu.", en: "The list is in memory. A deployment halfway through wipes the rest, and nobody knows who was missed." } }
+      depois: { nota: evite, porque: { pt: "A lista está na memória. São 50 minutos de envio. Uma queda ou uma nova versão no ar apaga o resto, e ninguém fica sabendo quem não recebeu.", en: "The list is in memory. It takes 50 minutes to send. A crash or a deployment wipes the rest, and nobody knows who was missed." } }
       na-hora: { nota: evite, porque: { pt: "A 1 segundo por e-mail, são 50 minutos dentro de uma requisição. Algum tempo limite no caminho corta antes.", en: "At 1 second per email, that's 50 minutes inside one request. Some timeout along the way will cut it off first." } }
     muda:
       se: { pt: "São 12 inquilinos, e o dono aperta um botão e fica olhando.", en: "There are 12 tenants, and the owner presses a button and watches." }
