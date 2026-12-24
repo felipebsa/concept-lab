@@ -14,6 +14,7 @@ const recorte = [g.regiao[lang], g.periodo?.[lang], g.amostra === null ? t.semTo
 <figure class="grafico" id={grafico.id}>
   <table>
     <caption><b>{g.titulo[lang]}</b><span>{recorte}</span></caption>
+    <colgroup><col /><col /></colgroup>
     <thead class="sr-only"><tr><th scope="col">{t.item}</th><th scope="col">{t.parte}</th></tr></thead>
     <tbody>
       {g.dados.map((d) => (

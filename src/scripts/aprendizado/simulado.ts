@@ -22,8 +22,9 @@ const minutos = (ate: number) => Math.round((ate - t!.inicio) / 60_000);
 
 function relogio() {
   tempo.hidden = !t || (!t.fim && !t.relogio);
+  tempo.classList.toggle("correndo", !!t && !t.fim);
   if (!t) return;
-  if (t.fim) tempo.textContent = textos.levou!.replace("{n}", String(minutos(t.fim)));
+  if (t.fim) tempo.textContent = textos.levou!.replace("{n}", String(Math.max(1, minutos(t.fim))));
   else {
     const restam = Number(pagina.dataset.minutos) - minutos(Date.now());
     tempo.textContent = restam > 0 ? textos.restam!.replace("{n}", String(restam)) : textos.passou!;
