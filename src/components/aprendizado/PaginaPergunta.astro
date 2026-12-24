@@ -50,7 +50,7 @@ const passos = await Promise.all(
     <ol class="passos">
       {passos.map((s, i) => (
         <li class="passo" data-passo={s.id}>
-          <p class="banco-meta">{b.passo.replace("{i}", String(i + 1)).replace("{n}", String(n))}</p>
+          {n > 1 && <p class="banco-meta">{b.passo.replace("{i}", String(i + 1)).replace("{n}", String(n))}</p>}
           {/* Sem título próprio, a primeira pergunta já é o título da página. */}
           <h2 class:list={[i === 0 && !p.titulo && "sr-only"]} tabindex="-1" set:html={s.perguntaHtml} />
           {s.trecho && (

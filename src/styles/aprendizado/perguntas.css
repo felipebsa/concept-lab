@@ -1,14 +1,14 @@
 /* Banco de perguntas e sequência. */
 @layer components {
   .banco { max-width: 46rem; margin: 0 auto; padding: 1.5rem var(--m) 6rem; font-size: 1.0625rem; line-height: 1.65; overflow-wrap: break-word; }
-  .banco-filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; margin-top: 2rem; }
+  .banco-filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin-top: 2rem; }
   .banco-filtros[hidden] { display: none; }
-  .banco-filtros label > span { display: block; font: 500 .8rem var(--mono); color: var(--ink-muted); margin-bottom: .25rem; }
+  .banco-filtros label > span { display: block; font-size: .9rem; color: var(--ink-muted); margin-bottom: .25rem; }
   .banco-filtros select { width: 100%; min-height: 2.75rem; padding: 0 .6rem; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: .95rem; }
   .banco-filtros .banco-marca { grid-column: 1 / -1; display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; cursor: pointer; }
   .banco-marca input { width: 1.1rem; height: 1.1rem; accent-color: var(--primary); }
-  .banco-filtros .banco-marca > span { margin: 0; font: 600 .95rem/1.4 inherit; color: var(--ink); }
-  .banco-contagem { margin-top: 1.5rem; font: 500 .8rem var(--mono); color: var(--ink-muted); }
+  .banco-filtros .banco-marca > span { margin: 0; font: 600 .95rem/1.4 "Inter Variable", system-ui, sans-serif; color: var(--ink); }
+  .banco-contagem { margin-top: 1.5rem; font-size: .9rem; color: var(--ink-muted); }
   .banco-lista { list-style: none; margin: .5rem 0 0; padding: 0; }
   .banco-lista > li { border-top: 1px solid var(--border); padding: 1.25rem 0; }
   .banco-meta { font: 500 .8rem var(--mono); color: var(--primary); }
@@ -17,7 +17,7 @@
   .banco-lista h2 a:hover { color: var(--primary); text-decoration: underline; }
   .banco-pe { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; font-size: .9rem; color: var(--ink-muted); }
   .banco-pe .botao[hidden], .sequencia .botao[hidden] { display: none; }
-  .banco-vazio { border: 1px dashed var(--border-strong); border-radius: 14px; padding: 2rem 1.25rem; text-align: center; }
+  .banco-vazio { border: 1px dashed var(--border-strong); padding: 2rem 1.25rem; text-align: center; }
   .banco-vazio p { margin-bottom: 1rem; color: var(--ink-muted); }
 
   .banco h1 code, .banco h2 code { font-family: var(--mono); font-size: .88em; }

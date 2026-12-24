@@ -37,7 +37,7 @@ export const ui = {
     },
     banco: {
       titulo: "Banco de perguntas",
-      resumo: "Perguntas de entrevista e de revisão, muitas em sequência: você responde, confere e o entrevistador aprofunda.",
+      resumo: "Escreva sua resposta, compare com uma boa e veja o que faltou. Nas sequências, o entrevistador aprofunda a cada passo.",
       filtros: "Filtrar perguntas",
       tema: "Tema",
       nivel: "Nível",
@@ -74,6 +74,20 @@ export const ui = {
       temas: { fundamentos: "Fundamentos", arquitetura: "Arquitetura", backend: "Back-end", sql: "SQL e banco de dados", logica: "Lógica e algoritmos", javascript: "JavaScript", frontend: "Front-end", design: "Design", web3d: "Web 3D", ia: "Como a IA funciona", "estudar-com-ia": "Estudar com IA", "dev-com-ia": "Desenvolver com IA", entrega: "Git, entrega e segurança", negocio: "Sites como negócio", "c-cpp": "C e C++", comportamental: "Comportamental" },
       tipos: { conceito: "Conceito", codigo: "Código", sql: "SQL", "system-design": "System design", "trade-off": "Trade-off", comportamental: "Comportamental" },
       carreiras: { backend: "Back-end", frontend: "Front-end", fullstack: "Full stack", ia: "Engenharia de IA", dados: "Dados", devops: "DevOps" },
+    },
+    escrevaPalpite: "Escreva seu palpite",
+    abrirPalpite: "Abrir e comparar",
+    fecharPalpite: "Esconder a resposta",
+    sistema: {
+      ondeFica: "No sistema aberto, aparece em",
+      portas: {
+        tela: { nome: "Tela", faz: "Alguém aperta “criar contrato” e a tela envia este pedido." },
+        login: { nome: "Login", faz: "O token diz quem está pedindo. Sem ele, ninguém passa." },
+        dados: { nome: "Dados", faz: "Cada campo precisa existir e ter o tipo certo." },
+        imovel: { nome: "Imóvel", faz: "O imóvel é de quem está pedindo?" },
+        inquilino: { nome: "Inquilino", faz: "O inquilino é de quem está pedindo?" },
+        banco: { nome: "Banco", faz: "O PostgreSQL faz a última conferência e grava." },
+      },
     },
     tambemChamado: "Também chamado de",
     busca: {
@@ -168,7 +182,7 @@ export const ui = {
     },
     banco: {
       titulo: "Question bank",
-      resumo: "Interview and review questions, many in sequence: you answer, check, and the interviewer digs deeper.",
+      resumo: "Write your answer, compare it with a good one and see what was missing. In sequences, the interviewer digs deeper at each step.",
       filtros: "Filter questions",
       tema: "Topic",
       nivel: "Level",
@@ -205,6 +219,20 @@ export const ui = {
       temas: { fundamentos: "Fundamentals", arquitetura: "Architecture", backend: "Back end", sql: "SQL and databases", logica: "Logic and algorithms", javascript: "JavaScript", frontend: "Front end", design: "Design", web3d: "Web 3D", ia: "How AI works", "estudar-com-ia": "Studying with AI", "dev-com-ia": "Building with AI", entrega: "Git, delivery and security", negocio: "Websites as a business", "c-cpp": "C and C++", comportamental: "Behavioural" },
       tipos: { conceito: "Concept", codigo: "Code", sql: "SQL", "system-design": "System design", "trade-off": "Trade-off", comportamental: "Behavioural" },
       carreiras: { backend: "Back end", frontend: "Front end", fullstack: "Full stack", ia: "AI engineering", dados: "Data", devops: "DevOps" },
+    },
+    escrevaPalpite: "Write your guess",
+    abrirPalpite: "Open and compare",
+    fecharPalpite: "Hide the answer",
+    sistema: {
+      ondeFica: "In the open system, it shows up in",
+      portas: {
+        tela: { nome: "Screen", faz: "Someone presses “create contract” and the screen sends this request." },
+        login: { nome: "Login", faz: "The token says who is asking. Without it, nobody gets through." },
+        dados: { nome: "Data", faz: "Every field has to be there, with the right type." },
+        imovel: { nome: "Property", faz: "Does the property belong to whoever is asking?" },
+        inquilino: { nome: "Tenant", faz: "Does the tenant belong to whoever is asking?" },
+        banco: { nome: "Database", faz: "PostgreSQL makes the last check and saves it." },
+      },
     },
     tambemChamado: "Also called",
     busca: {

@@ -23,7 +23,7 @@ passos:
         RETURNING chave;
         ```
 
-        Se nada voltar, a operação já existe: devolva o resultado guardado.
+        Se nada voltar, a operação já existe: devolva o resultado guardado. Com um gateway externo, a primeira tentativa pode ainda estar em andamento e não ter resultado: responda isso ao cliente em vez de cobrar de novo.
       en: |
         The client cannot know whether the first request arrived. It only knows no response came back. So a retry will happen, and the server has to recognise **the same intention**.
 
@@ -35,8 +35,8 @@ passos:
         RETURNING key;
         ```
 
-        If nothing comes back, the operation already exists: return the stored result.
+        If nothing comes back, the operation already exists: return the stored result. With an external gateway, the first attempt may still be in progress and have no result yet: tell the client so instead of charging again.
     erro_comum: { pt: "Checar se existe e depois inserir. Duas requisições ao mesmo tempo passam na checagem.", en: "Checking whether it exists and then inserting. Two concurrent requests both pass the check." }
 fontes:
   - { titulo: "Stripe: Idempotent requests", url: "https://docs.stripe.com/api/idempotent_requests", acessado: 2026-12-24 }
-revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
