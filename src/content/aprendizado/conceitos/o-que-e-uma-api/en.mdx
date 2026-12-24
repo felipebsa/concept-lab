@@ -1,0 +1,112 @@
+People often say "API" and "backend" as if they were one word. The difference shows up when a second program needs to do what your screen does.
+
+## The problem without it
+
+You are building a rental system. Someone types an address, picks a type and clicks "Save property". The most direct way is for the screen to write to the database.
+
+It works with one screen. Then a script shows up that imports properties from a spreadsheet. It needs the same rules, so somebody copies them:
+
+```python roda
+DATABASE = []
+KINDS = {"apartment", "house"}
+
+def save_from_screen(address, kind):
+    if kind not in KINDS:
+        return "invalid kind"
+    DATABASE.append({"address": address, "kind": kind})
+    return "saved"
+
+def save_from_spreadsheet(address, kind):
+    DATABASE.append({"address": address, "kind": kind})
+    return "saved"
+
+print(save_from_screen("Rua A, 1", "castle"))
+print(save_from_spreadsheet("Rua B, 2", "castle"))
+```
+
+```text saida
+invalid kind
+saved
+```
+
+The copy forgot the rule, and now there is a castle in the database. Also, whoever writes directly needs the database password. If the screen runs in the browser, the password travels to every person's computer.
+
+## What changes
+
+Only one program touches the database from now on. The others ask it, always in the same way:
+
+```python roda
+def register_property(request):
+    if request.get("kind") not in KINDS:
+        return 422, {"error": "invalid kind"}
+    prop = {"id": len(DATABASE) + 1, **request}
+    DATABASE.append(prop)
+    return 201, prop
+```
+
+This already has the shape of an API. There is a request with a format, and a response for each situation. The number states the result: 201 means "created", 422 means "I understood the request and I do not accept the data".
+
+<Palpite pergunta="The screen and the spreadsheet both send a castle. How many properties reach the database?">
+
+```python roda
+DATABASE.clear()
+for source in ["screen", "spreadsheet"]:
+    request = {"address": "Rua C, 3", "kind": "castle"}
+    status, _ = register_property(request)
+    print(source, status)
+print("in the database:", len(DATABASE))
+```
+
+```text saida
+screen 422
+spreadsheet 422
+in the database: 0
+```
+
+None. The rule lives in one place and everyone goes through it.
+
+</Palpite>
+
+## Where the internet comes in
+
+In the example, asking means calling a function. In a web API the request becomes text, crosses the network over HTTP and the response comes back the same way. The agreement is unchanged: what to send and what to expect. The shape of that text is in [the HTTP request](/en/aprendizado/conceito/pedido-http).
+
+"API" does not only mean web. The functions of a library are an API too: the agreement on how to use it. In this lesson we mean the web API.
+
+## An analogy
+
+Think of a form at a service desk. You fill in the required fields, hand it in and get a receipt or the reason it was refused. You do not need to know which drawer the paper ends up in.
+
+The comparison breaks in one place. A clerk may understand a badly filled field and work around it. An API only accepts what the agreement says.
+
+## In real code
+
+In Nidaris, the screen talks to the server through a single function, in `frontend/lib/api.ts`. Its core is one line:
+
+```ts
+res = await fetch(url, { method, headers, body })
+```
+
+On the other side, the route receives the request and is the one that saves it:
+
+```python
+@router.post("/register", status_code=201,
+             response_model=SchemaPropertyResponse)
+def property_create(property: SchemaPropertyCreate, ...):
+```
+
+The screen imports nothing from Python. It knows the path, the fields and the responses. That is also why you can register a property from a terminal with `curl`, without opening the site.
+
+## When not to use it
+
+If both parts run in the same program, call the function. A network API between them adds conversion to text, round-trip time and a new way to fail: the other side may not answer.
+
+The most common mistake is trusting the screen. A list of valid types helps whoever uses the site, but the rule that protects the database has to be on the server.
+
+## How it gets asked
+
+**Common question:** "What is an API?"
+
+A good answer talks about an agreement of requests and responses, gives a concrete example and says what you gain: the caller does not know what is inside. Telling an API apart from a backend and from HTTP is even better.
+
+<ExpliqueVoce conceito="o-que-e-uma-api" lang="en" pergunta="Explain to someone who has never programmed why the banking app on their phone does not talk straight to the database." />

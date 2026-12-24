@@ -1,0 +1,97 @@
+id: o-que-e-uma-api
+trilha: fundamentos
+nivel: 1
+apelidos: { pt: ["interface de programação", "back-end"], en: ["application programming interface", "backend"] }
+pergunta:
+  pt: "API é o mesmo que back-end?"
+  en: "Is an API the same thing as the backend?"
+resposta:
+  pt: "Não. A API é o combinado: quais pedidos um programa aceita e o que ele responde a cada um. O back-end é o programa que cumpre esse combinado. Com ele no meio, a tela não precisa conhecer o banco, e outro programa pode pedir as mesmas coisas."
+  en: "No. The API is the agreement: which requests a program accepts and what it answers to each one. The backend is the program that keeps that agreement. With it in the middle, the screen does not need to know the database, and another program can ask for the same things."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "Todo sistema web com tela e servidor tem uma. Em entrevista para júnior, é uma pergunta comum de abertura, antes de HTTP."
+  en: "Every web system with a screen and a server has one. In junior interviews it is a common opening question, before HTTP."
+portas: [tela, dados, banco]
+prerequisitos: []
+relacionados: [pedido-http, codigos-de-status, do-pedido-ao-banco]
+codigo:
+  - { repo: LocTis, caminho: frontend/lib/api.ts, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "96-141" }
+  - { repo: LocTis, caminho: backend/app/routes/property.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "16-32" }
+fontes:
+  - { titulo: "MDN: API (glossary)", url: "https://developer.mozilla.org/en-US/docs/Glossary/API", acessado: 2026-12-24 }
+  - { titulo: "MDN: Overview of HTTP", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "A tela só deixa escolher tipos válidos de imóvel. A API ainda precisa conferir o tipo?"
+      en: "The screen only lets you pick valid property types. Does the API still need to check the type?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "Precisa, porque dá para chamar a API sem passar pela tela"
+          en: "Yes, because you can call the API without going through the screen"
+        explica:
+          pt: "Um terminal, um script ou outro aplicativo fazem o mesmo pedido. A lista da tela ajuda a pessoa e não protege o dado."
+          en: "A terminal, a script or another app can send the same request. The list on the screen helps the person and does not protect the data."
+      - texto:
+          pt: "Não, a tela já garante"
+          en: "No, the screen already guarantees it"
+        explica:
+          pt: "Ela garante só para quem usa aquela tela, naquela versão."
+          en: "It only guarantees it for whoever uses that screen, in that version."
+      - texto:
+          pt: "Só se o banco estiver em outra máquina"
+          en: "Only if the database is on another machine"
+        explica:
+          pt: "Onde o banco fica não muda quem pode mandar pedidos para a API."
+          en: "Where the database lives does not change who can send requests to the API."
+  - pergunta:
+      pt: "O back-end troca o banco de dados e mantém os mesmos pedidos e respostas. O que muda na tela?"
+      en: "The backend swaps its database and keeps the same requests and responses. What changes on the screen?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "Nada, porque ela só conhece o combinado"
+          en: "Nothing, because it only knows the agreement"
+        explica:
+          pt: "É o que se ganha com a API no meio. Se a resposta mudasse de formato, aí a tela mudaria."
+          en: "That is what the API in the middle buys you. If the response changed shape, then the screen would change."
+      - texto:
+          pt: "Precisa da senha do banco novo"
+          en: "It needs the new database password"
+        explica:
+          pt: "A tela nunca teve a senha. Quem fala com o banco é o servidor."
+          en: "The screen never had the password. The server is the one talking to the database."
+      - texto:
+          pt: "Precisa escrever as consultas de outro jeito"
+          en: "It has to write its queries differently"
+        explica:
+          pt: "A tela não escreve consulta. Ela pede um cadastro ou uma lista."
+          en: "The screen writes no queries. It asks for a record or a list."
+  - pergunta:
+      pt: "Duas funções do mesmo programa precisam trocar dados. Vale criar uma API HTTP entre elas?"
+      en: "Two functions in the same program need to exchange data. Is an HTTP API between them worth it?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "Não. Chame a função"
+          en: "No. Call the function"
+        explica:
+          pt: "A rede traz conversão para texto, espera e falhas que uma chamada de função não tem."
+          en: "A network adds text conversion, waiting and failures that a function call does not have."
+      - texto:
+          pt: "Sim, porque fica mais organizado"
+          en: "Yes, because it is better organized"
+        explica:
+          pt: "Organização se consegue separando funções e módulos, sem rede."
+          en: "You get organization by separating functions and modules, with no network."
+      - texto:
+          pt: "Sim, porque toda função deveria ser uma API"
+          en: "Yes, because every function should be an API"
+        explica:
+          pt: "Uma função já tem um combinado, com nome e argumentos. Ele só não precisa viajar."
+          en: "A function already has an agreement, its name and arguments. It just does not need to travel."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false
