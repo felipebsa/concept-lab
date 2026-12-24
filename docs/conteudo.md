@@ -66,3 +66,7 @@ Não diga que uma empresa fez a pergunta sem fonte que mostre isso.
 ## Entrevistas e carreiras
 
 Um arquivo por etapa, dica e empresa em `content/aprendizado/entrevistas/`, e um por carreira em `content/aprendizado/carreiras/`. O formato está em `src/lib/aprendizado/schema-carreira.ts`. Ficha de empresa só com página da própria empresa, aberta e datada. Porcentagem só com a fonte na mesma tela.
+
+## Revisão
+
+`/aprendizado/revisar` usa as perguntas do `quiz` dos conceitos; não há nada extra a escrever. Cada pergunta é reconhecida pelo enunciado em português: mudar a ordem não perde o histórico, mudar o texto faz ela contar como nova.
