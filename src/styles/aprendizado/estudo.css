@@ -47,6 +47,9 @@
   }
   :root[data-theme="dark"] { --astro-code-token-string: var(--amber); --astro-code-token-string-expression: var(--amber); }
   pre.astro-code, pre.codigo { font-family: var(--mono); font-variant-ligatures: none; font-size: .925rem; line-height: 1.75; padding: 1.2rem 1.3rem; overflow-x: auto; tab-size: 4; }
+  pre.codigo code { font: inherit; }
+  pre.prova { background: var(--surface-sunken); }
+  @media (max-width: 559px) { pre.astro-code, pre.codigo { font-size: .8rem; padding: 1rem; } }
   pre.astro-code code { font-family: inherit; }
   .astro-code .line span[style*="token-keyword"] { font-weight: 600; }
   .astro-code .line span[style*="token-comment"] { font-style: italic; }
