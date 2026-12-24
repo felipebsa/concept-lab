@@ -1,0 +1,58 @@
+---
+/**
+ * Peças que mudam de lugar, um passo por toque. Todos os quadros já vêm no HTML, um sobre o outro,
+ * então a altura não muda. Sem JavaScript, aparecem os passos escritos e o quadro final de cada modo.
+ */
+import type { CollectionEntry } from "astro:content";
+import { ui, type Lang } from "../../../i18n/aprendizado";
+import { montar } from "../../../lib/aprendizado/simulacao";
+interface Props { dados: CollectionEntry<"sistemas">["data"]["simulacao"]; lang: Lang }
+const { dados: s, lang } = Astro.props;
+const t = ui[lang].sistemas;
+const nome = (id: string) => { const n = s.pecas[id]!; return typeof n === "string" ? n : n[lang]; };
+const modos = s.modos.map((m) => ({ ...m, desenhos: montar(s.lugares.map((l) => l.id), m.quadros) }));
+const estreitos = s.lugares.filter((l) => !l.largo).length;
+---
+<figure class="sim" data-sim data-passo={t.passo} data-proximo={t.proximo} data-ver={t.ver} data-recomecar={t.recomecar} aria-labelledby="sim-titulo">
+  <h2 id="sim-titulo">{s.titulo[lang]}</h2>
+  {modos.length > 1 && (
+    <div class="sim-modos" role="group" aria-label={s.grupo[lang]} hidden>
+      {modos.map((m, i) => <button type="button" class="botao" aria-pressed={i === 0 ? "true" : "false"} data-modo={m.id}>{m.nome[lang]}</button>)}
+    </div>
+  )}
+  <div class="sim-palco">
+    {modos.map((m) => (
+      <section class="sim-modo" data-de={m.id} aria-label={m.nome[lang]}>
+        {modos.length > 1 && <h3 class="sim-nome">{m.nome[lang]}</h3>}
+        <ol class="sim-passos">{m.quadros.map((q) => <li data-pergunta={q.pergunta?.[lang]}>{q.diz[lang]}</li>)}</ol>
+        <div class="sim-quadros">
+          {m.desenhos.map((d, i) => (
+            <div class="sim-quadro" data-ultimo={i === m.desenhos.length - 1 ? "" : undefined} style={`--colunas:${estreitos > 4 ? 3 : estreitos}`}>
+              {s.lugares.map((l) => (
+                <div class:list={["sim-lugar", l.largo && "sim-largo"]}>
+                  <p class="sim-rotulo">{l.nome[lang]}</p>
+                  <ul>
+                    {d[l.id]!.map((p) => (
+                      <li class="sim-peca" data-chave={p.chave} data-estado={p.estado} translate="no">{nome(p.id)}{p.estado && <span class="sr-only"> ({t.estados[p.estado]})</span>}</li>
+                    ))}
+                    {d[l.id]!.length === 0 && <li class="sim-vazio">{t.vazio}</li>}
+                  </ul>
+                  {m.quadros[i]!.notas[l.id] && <p class="sim-nota">{m.quadros[i]!.notas[l.id]![lang]}</p>}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+        <p class="sim-fim" data-falhou={m.falhou ? "" : undefined}>{m.fim[lang]}</p>
+      </section>
+    ))}
+  </div>
+  <div class="sim-pe" hidden>
+    <button type="button" class="botao" data-voltar>{t.voltar}</button>
+    <span class="sim-conta"></span>
+    <button type="button" class="botao sim-avancar" data-avancar>{t.proximo}</button>
+  </div>
+</figure>
+<script>
+  import "../../../scripts/aprendizado/simulacao";
+</script>

@@ -120,6 +120,7 @@ export const ui = {
       aulas: "Aulas",
       perguntas: "Perguntas",
       tipoPergunta: "Pergunta",
+      tipoSistema: "Sistema real",
       tipoConceito: "Conceito",
       tipoAula: "Aula",
       dica: "Digite um nome, uma sigla ou o problema que você tem. As setas andam pela lista e Enter abre.",
@@ -130,6 +131,49 @@ export const ui = {
       nada: "Nada com “{q}”. Tente outra palavra ou escolha uma trilha.",
       erro: "A busca não carregou. Confira a conexão e tente de novo.",
       verTrilhas: "Ver as trilhas",
+    },
+    sistemas: {
+      titulo: "Sistemas reais",
+      resumo: "Sistemas de verdade abertos por dentro: o que acontece em um pedido, o que cada decisão dá e o que ela cobra.",
+      grupos: { aberto: "Código aberto que o mundo usa", felipe: "Sistemas do Felipe" },
+      outros: "Outros sistemas",
+      codigo: "Código lido",
+      licenca: "Licença",
+      caminho: "O caminho de um pedido",
+      verCodigo: "ver no código",
+      decisoes: "As decisões e o preço de cada uma",
+      decisoesDica: "Antes de abrir, diga qual seria o preço.",
+      ganha: "O que dá",
+      preco: "Ver o preço",
+      abrirPrecos: "Abrir todos os preços",
+      sequencias: "Perguntas em sequência sobre este sistema",
+      passo: "Passo {i} de {n}",
+      proximo: "Próximo passo",
+      ver: "Ver o que acontece",
+      voltar: "Voltar um passo",
+      recomecar: "Recomeçar",
+      vazio: "vazio",
+      estados: { agora: "agora", espera: "esperando", feito: "pronto", erro: "problema" },
+      metodoTitulo: "Como ler um sistema que você não conhece",
+      metodo: [
+        ["Escolha um pedido", "Uma ação de uma pessoa, do toque até a resposta. Ler o repositório de cima a baixo não funciona."],
+        ["Ache onde o dado mora", "As tabelas ou os arquivos contam mais sobre o sistema do que o nome das pastas."],
+        ["Procure o que pode dar errado", "Duas pessoas ao mesmo tempo, queda no meio, pedido repetido. As melhores decisões costumam estar aí."],
+        ["Pergunte o preço", "Toda decisão cobra algo. Se você só achou vantagens, ainda não terminou de ler."],
+        ["Compare com um sistema seu", "O que você copiaria? O que seria exagero no seu tamanho?"],
+      ],
+      pedidoTitulo: "Faça o mesmo com outro repositório",
+      pedido: `Quero entender este repositório: [link]
+Escolha comigo um pedido de uma pessoa e siga esse caminho no código.
+
+Regras:
+- Para cada afirmação, mostre o arquivo e as linhas. Se não achou no código, diga que é suposição.
+- Antes de explicar cada decisão, pergunte o que eu faria e espere minha resposta.
+- Para cada decisão, diga o que ela dá e o que ela cobra.
+- No fim, pergunte o que eu copiaria para o meu sistema e aponte se for exagero para o meu tamanho.
+
+Meu sistema: [o que faz, quantas pessoas usam, com o que foi feito]`,
+      copiar: "Copiar o pedido para a IA",
     },
     trilhas: "Trilhas",
     alemDasAulas: "Além das aulas",
@@ -285,6 +329,7 @@ export const ui = {
       aulas: "Lessons",
       perguntas: "Questions",
       tipoPergunta: "Question",
+      tipoSistema: "Real system",
       tipoConceito: "Concept",
       tipoAula: "Lesson",
       dica: "Type a name, an acronym or the problem you have. Arrow keys move through the list, Enter opens.",
@@ -295,6 +340,49 @@ export const ui = {
       nada: "Nothing for “{q}”. Try another word or pick a track.",
       erro: "Search did not load. Check your connection and try again.",
       verTrilhas: "See the tracks",
+    },
+    sistemas: {
+      titulo: "Real systems",
+      resumo: "Real systems opened up: what happens in one request, what each decision gives and what it costs.",
+      grupos: { aberto: "Open source the world runs on", felipe: "Felipe's systems" },
+      outros: "Other systems",
+      codigo: "Code read",
+      licenca: "License",
+      caminho: "The path of one request",
+      verCodigo: "see the code",
+      decisoes: "The decisions and what each one costs",
+      decisoesDica: "Before you open each one, say what you think the cost is.",
+      ganha: "What it gives",
+      preco: "See the cost",
+      abrirPrecos: "Open every cost",
+      sequencias: "Question sequences about this system",
+      passo: "Step {i} of {n}",
+      proximo: "Next step",
+      ver: "See what happens",
+      voltar: "Back one step",
+      recomecar: "Start over",
+      vazio: "empty",
+      estados: { agora: "now", espera: "waiting", feito: "done", erro: "problem" },
+      metodoTitulo: "How to read a system you don't know",
+      metodo: [
+        ["Pick one request", "One action by one person, from the tap to the response. Reading the repository top to bottom doesn't work."],
+        ["Find where the data lives", "The tables or files tell you more about a system than its folder names."],
+        ["Look for what can go wrong", "Two people at once, a crash halfway, a repeated request. The best decisions tend to be there."],
+        ["Ask for the price", "Every decision costs something. If you only found benefits, you haven't finished reading."],
+        ["Compare it with a system of yours", "What would you copy? What would be overkill at your size?"],
+      ],
+      pedidoTitulo: "Do the same with another repository",
+      pedido: `I want to understand this repository: [link]
+Pick one user request with me and follow that path through the code.
+
+Rules:
+- For every claim, show the file and the lines. If it isn't in the code, say it's a guess.
+- Before explaining each decision, ask what I would do and wait for my answer.
+- For each decision, say what it gives and what it costs.
+- At the end, ask what I would copy into my own system and tell me if it's overkill for my size.
+
+My system: [what it does, how many people use it, what it's built with]`,
+      copiar: "Copy the prompt for the AI",
     },
     trilhas: "Tracks",
     alemDasAulas: "Beyond the lessons",
