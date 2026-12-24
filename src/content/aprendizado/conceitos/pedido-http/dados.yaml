@@ -1,0 +1,96 @@
+id: pedido-http
+trilha: fundamentos
+nivel: 1
+apelidos: { pt: ["requisição", "request", "cabeçalho", "header"], en: ["headers", "HTTP message"] }
+pergunta:
+  pt: "O que vai dentro de um pedido HTTP?"
+  en: "What goes inside an HTTP request?"
+resposta:
+  pt: "Quatro coisas: o método (o que fazer), o caminho (com o quê), os cabeçalhos (informações sobre o pedido, como o formato e quem pede) e, quando há dados para enviar, o corpo. É texto, e dá para ler."
+  en: "Four things: the method (what to do), the path (to what), the headers (information about the request, such as its format and who is asking) and, when there is data to send, the body. It is text, and you can read it."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "Você lê um pedido desses toda vez que depura na aba de rede do navegador. Em entrevista, método, cabeçalho e corpo são base para as perguntas sobre REST."
+  en: "You read one every time you debug in the browser's network tab. In interviews, method, header and body are the ground for questions about REST."
+portas: [tela, login, dados]
+prerequisitos: [o-que-e-uma-api]
+relacionados: [codigos-de-status, do-pedido-ao-banco]
+codigo:
+  - { repo: LocTis, caminho: frontend/lib/api.ts, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "103-115" }
+fontes:
+  - { titulo: "MDN: Overview of HTTP", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview", acessado: 2026-12-24 }
+  - { titulo: "FastAPI: Request Body", url: "https://fastapi.tiangolo.com/tutorial/body/", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Você manda o JSON certo, mas com Content-Type: text/plain. O que a rota do Nidaris respondeu no teste?"
+      en: "You send the right JSON but with Content-Type: text/plain. What did the Nidaris route answer in the test?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "422, porque ela não leu o texto como um objeto"
+          en: "422, because it did not read the text as an object"
+        explica:
+          pt: "O cabeçalho diz como ler o corpo. Sem ele, o mesmo texto é só texto."
+          en: "The header says how to read the body. Without it, the same text is just text."
+      - texto:
+          pt: "201, porque o conteúdo é o mesmo"
+          en: "201, because the content is the same"
+        explica:
+          pt: "Os bytes são os mesmos, mas quem lê não foi avisado de que são JSON."
+          en: "The bytes are the same, but the reader was not told they are JSON."
+      - texto:
+          pt: "404, porque a rota não existe para texto"
+          en: "404, because the route does not exist for text"
+        explica:
+          pt: "A rota é escolhida por método e caminho. O formato do corpo é conferido depois."
+          en: "The route is chosen by method and path. The body format is checked afterwards."
+  - pergunta:
+      pt: "Você manda GET para /property/register, que só aceita POST. O que volta?"
+      en: "You send GET to /property/register, which only accepts POST. What comes back?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "405, com um cabeçalho dizendo que aceita POST"
+          en: "405, with a header saying it accepts POST"
+        explica:
+          pt: "O caminho existe, o método não. A resposta real trouxe allow: POST."
+          en: "The path exists, the method does not. The real response carried allow: POST."
+      - texto:
+          pt: "404, porque a combinação não existe"
+          en: "404, because the combination does not exist"
+        explica:
+          pt: "404 é caminho ou recurso que não existe. Aqui o caminho existe."
+          en: "404 is a path or resource that does not exist. Here the path exists."
+      - texto:
+          pt: "200, com a lista de imóveis"
+          en: "200, with the list of properties"
+        explica:
+          pt: "A lista fica em outro caminho. O servidor não adivinha a intenção."
+          en: "The list lives at another path. The server does not guess your intent."
+  - pergunta:
+      pt: "Onde o Nidaris manda o token de quem está logado?"
+      en: "Where does Nidaris send the token of the signed-in person?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "No cabeçalho Authorization"
+          en: "In the Authorization header"
+        explica:
+          pt: "É informação sobre quem pede, e não sobre o imóvel. Por isso fica fora do corpo."
+          en: "It is information about who is asking, not about the property. So it stays out of the body."
+      - texto:
+          pt: "Dentro do JSON do imóvel"
+          en: "Inside the property JSON"
+        explica:
+          pt: "Um GET nem costuma ter corpo, e o token precisa ir em todo pedido."
+          en: "A GET usually has no body, and the token has to go with every request."
+      - texto:
+          pt: "No caminho, depois de /register"
+          en: "In the path, after /register"
+        explica:
+          pt: "Endereços aparecem em histórico e em log. Um token ali ficaria exposto."
+          en: "Addresses show up in history and logs. A token there would be exposed."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

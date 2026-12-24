@@ -1,0 +1,120 @@
+"The request failed" helps nobody. Once you can read a request, an error gets an address: was it the method, the path, a header or the body?
+
+## The problem without it
+
+The property form sends data and the server needs to know four things. What to do? Create, read, delete? To what? Who is asking? What is the data?
+
+If every program invented its own way to say this, no server would understand another company's browser. HTTP is the agreed format.
+
+## How it works
+
+This is the request that created a property in Nidaris, running locally, with the token cut:
+
+```text
+POST /property/register HTTP/1.1
+Host: localhost:8765
+User-Agent: curl/8.5.0
+Accept: */*
+Authorization: Bearer eyJhbGciOiJI…
+Content-Type: application/json
+Content-Length: 91
+
+{"address":"Rua das Flores, 123","cep":"01001-000",...}
+```
+
+1. **Method** (`POST`): the intent. `GET` reads, `POST` creates or triggers an action, `PUT` and `PATCH` change, `DELETE` removes. It is a convention: the server decides what it does.
+2. **Path** (`/property/register`): about what.
+3. **Headers**: one per line, `Name: value`. `Content-Type` gives the body format and `Authorization` says who is asking.
+4. A **blank line**, then the **body**: the data. A `GET` usually has none.
+
+Build one yourself. The program joins the parts as text:
+
+```python roda
+import json
+
+body = json.dumps({"kind": "house", "cep": "01001-000"})
+request = "\r\n".join([
+    "POST /property/register HTTP/1.1",
+    "Content-Type: application/json",
+    f"Content-Length: {len(body.encode())}",
+    "",
+    body,
+])
+print(request.replace("\r\n", "\n"))
+```
+
+```text saida
+POST /property/register HTTP/1.1
+Content-Type: application/json
+Content-Length: 37
+
+{"kind": "house", "cep": "01001-000"}
+```
+
+The other side goes the opposite way, cutting at the blank line:
+
+```python roda
+head, read_body = request.split("\r\n\r\n", 1)
+lines = head.split("\r\n")
+method, path, _ = lines[0].split(" ")
+headers = dict(line.split(": ", 1) for line in lines[1:])
+
+print(method, path)
+print(headers["Content-Type"])
+print(json.loads(read_body)["kind"])
+```
+
+<Palpite pergunta="If the address were 'São Paulo', would Content-Length count letters or bytes?">
+
+```text saida
+POST /property/register
+application/json
+house
+```
+
+It counts **bytes**, which is why the example uses `body.encode()`. In UTF-8, `ã` takes two bytes. Here `json.dumps` would write `\u00e3` and everything would become ASCII, but do not count on it.
+
+</Palpite>
+
+A real server handles many cases this slice ignores. Do not write your own parser in production.
+
+## An analogy
+
+It is like an envelope. Outside go the destination and what you want done. Inside goes the content. The comparison breaks because nothing here is sealed: without HTTPS, anyone on the way reads everything, the token included.
+
+## In real code
+
+The Nidaris screen assembles these parts in `frontend/lib/api.ts`:
+
+```ts
+const headers: Record<string, string> = {}
+const jwt = token.get()
+if (auth && jwt) headers.Authorization = `Bearer ${jwt}`
+
+let body: BodyInit | undefined
+...
+} else if (json !== undefined) {
+  headers['Content-Type'] = 'application/json'
+  body = JSON.stringify(json)
+}
+```
+
+In the local test, the same JSON sent as `text/plain` came back like this:
+
+```text
+422 {"detail":[{"type":"model_attributes_type",
+"loc":["body"],"msg":"Input should be a valid dictionary
+or object to extract fields from"}]}
+```
+
+## When not to worry
+
+Day to day you do not write this text by hand: `fetch`, `httpx` and `curl` build it, and getting a line break wrong is nearly impossible. Reading it is what matters. The most common mistake is blaming the backend without opening the request that went out: often a field had the wrong name, or `Content-Type` was missing.
+
+## How it gets asked
+
+**Common question:** "What is the difference between GET and POST?"
+
+A good answer goes beyond "one fetches, one sends": by convention GET only reads and can be repeated with no effect, POST may create something on every call. In the Nidaris test, two identical POSTs created two properties.
+
+<ExpliqueVoce conceito="pedido-http" lang="en" pergunta="Open the network tab on any site, pick a request and explain each part of it out loud." />
