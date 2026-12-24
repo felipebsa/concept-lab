@@ -2,11 +2,11 @@ O assistente da loja erra o prazo de troca. Alguém da equipe propõe: "vamos fa
 
 ## Diagnóstico antes do remédio
 
-O [guia da OpenAI](https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy.md) separa dois eixos:
+O [guia da OpenAI](https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy) separa dois eixos:
 
 | O que está errado | Exemplo | Caminho |
 | --- | --- | --- |
-| Falta informação | Prazo, preço, estoque | Levar o dado no pedido (RAG) |
+| Falta informação | Prazo, preço, estoque | Buscar o dado e pôr no pedido (isso é RAG) |
 | Comportamento instável | Formato e tom mudam | Instruções, exemplos, depois ajuste fino |
 
 As duas coisas podem se somar. O guia recomenda começar pelo prompt e montar um conjunto de perguntas com resposta certa para medir.

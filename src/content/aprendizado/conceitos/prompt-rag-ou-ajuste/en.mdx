@@ -2,11 +2,11 @@ The shop's assistant gets the return period wrong. Someone on the team suggests:
 
 ## Diagnosis before cure
 
-[OpenAI's guide](https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy.md) separates two axes:
+[OpenAI's guide](https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy) separates two axes:
 
 | What is wrong | Example | Path |
 | --- | --- | --- |
-| Missing information | Period, price, stock | Put the data in the request (RAG) |
+| Missing information | Period, price, stock | Fetch the data and put it in the request (that is RAG) |
 | Unstable behaviour | Format and tone change | Instructions, examples, then fine-tuning |
 
 The two can be combined. The guide recommends starting with the prompt and building a set of questions with right answers to measure with.
