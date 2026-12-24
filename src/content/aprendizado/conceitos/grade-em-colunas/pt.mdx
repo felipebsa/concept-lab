@@ -1,0 +1,54 @@
+A estética tem três serviços para mostrar. Empilhados, o cliente rola para comparar. Alguém tenta colocá-los lado a lado com `float` e margem em porcentagem, e o terceiro cai para baixo.
+
+## O problema
+
+Três cartões lado a lado precisam de duas coisas: dividir a largura sem sobrar nem faltar, e ficar com a mesma altura mesmo com textos de tamanhos diferentes. Fazer isso na mão significa fazer contas de porcentagem e intervalo, e refazê-las a cada mudança.
+
+<Palpite pergunta="Três colunas de 33% com intervalo de 8px cabem em uma linha?">
+
+Não. 99% mais dois intervalos passam de 100%, e a última cai. A grade faz a conta do intervalo antes de dividir.
+
+</Palpite>
+
+<Camadas lang="pt" base={`
+  max-width: 40rem;
+  & h3 { font-size: 20px; margin-bottom: 12px; }
+  & .g { display: block; }
+  & .c { background: var(--surface-sunken); padding: 12px; margin-bottom: 8px; }
+`} html={`
+  <h3>Serviços</h3>
+  <div class="g"><div class="c"><b>Simples</b><p>Lavagem externa e rodas. R$ 80.</p></div><div class="c"><b>Detalhado</b><p>Lavagem, cera e aspiração. R$ 180.</p></div><div class="c"><b>Vitrificação</b><p>Proteção de pintura. R$ 900.</p></div></div>
+`} passos={[
+  { nome: "Ligar a grade", motivo: "display: grid com três colunas 1fr. Os cartões passam a ficar lado a lado e com a mesma altura.", css: "& .g { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; } & .c { margin: 0; }" },
+  { nome: "Dar mais lugar a um", motivo: "1.6fr para o detalhado, o plano que a loja quer mostrar. A grade diz o que importa sem trocar de cor.", css: "& .g { grid-template-columns: 1fr 1.6fr 1fr; }" }
+]} legenda="Exemplo didático. Na tela estreita os cartões ficam apertados: a próxima página resolve." />
+
+## Grid, flex e a unidade fr
+
+O **grid** organiza em duas direções, linhas e colunas. O **flex** distribui numa direção só. A unidade `fr` é uma fração do espaço que sobra, segundo a [MDN](https://developer.mozilla.org/docs/Web/CSS/CSS_grid_layout/Basic_concepts_of_grid_layout). Primeiro saem os tamanhos fixos e os intervalos, depois o resto é dividido.
+
+```css
+.g { display: grid; gap: 8px;
+  grid-template-columns: 1fr 1.6fr 1fr; }
+```
+
+Uma regra prática: se as coisas precisam se alinhar **entre linhas**, é grid. Se é uma fileira que só precisa se distribuir, como um menu ou um par de botões, flex.
+
+É como a divisão de uma conta: primeiro tira o que é fixo, depois reparte o resto. A comparação falha porque uma coluna com `fr` não fica menor que o seu conteúdo: uma palavra longa pode alargar a coluna.
+
+## No código real
+
+A [home do Felipe](https://github.com/felipebsa/felipebsa-site/blob/876fe3d6d4528f19415e563acf4def3e3b7c9fff/src/pages/index.astro#L92-L93) usa três colunas iguais a partir de 700px:
+
+```css
+nav { grid-template-columns: repeat(3, 1fr); }
+#clientes { grid-column: auto; }
+```
+
+No celular, o quadro de clientes ocupa a linha inteira e os outros dois dividem a de baixo. É a mesma grade, descrita de outro jeito.
+
+## Quando não usar
+
+Para uma fila de etiquetas que quebra conforme o texto, o grid força todas à mesma largura; `flex-wrap` serve melhor. E não transforme uma lista simples em grade só porque dá: duas colunas de texto corrido fazem o olho subir e descer.
+
+<ExpliqueVoce conceito="grade-em-colunas" lang="pt" pergunta="Explique para um colega por que três colunas de 33% com intervalo quebram e 1fr não." />
