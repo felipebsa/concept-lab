@@ -9,7 +9,7 @@ export default defineConfig({
   // Este repositório só tem a plataforma, então a raiz leva para ela.
   redirects: { "/": "/aprendizado" },
   integrations: [mdx()],
-  // As cores do código vêm dos tokens (styles/aprendizado/codigo.css), nos dois temas.
+  // As cores do código vêm dos tokens (styles/aprendizado/estudo.css), nos dois temas.
   markdown: { shikiConfig: { theme: "css-variables" } },
   vite: { plugins: [tailwindcss()] },
 });

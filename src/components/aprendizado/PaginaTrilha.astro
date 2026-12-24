@@ -15,10 +15,6 @@ const lista = trilha.data.aulas.map((a) => aulas.find((x) => x.id === `${id}/${a
 ---
 <Aprendizado titulo={dados.nome} descricao={dados.resumo} lang={lang} enderecos={par((l) => rotas.trilha(l, id))}>
   <div class="estudo">
-    <nav class="lateral" aria-label={t.trilhas}>
-      <h2>{t.trilhas}</h2>
-      <ul>{trilhas.map((x) => <li><a href={rotas.trilha(lang, x.id)} aria-current={x.id === id ? "page" : undefined}>{traduz(x.data, lang).nome}</a></li>)}</ul>
-    </nav>
     <div class="leitura">
       <p class="migalhas"><a href={rotas.inicio(lang)}>{t.nome}</a> <span>{t.trilha}</span></p>
       <h1 class="titulo-pagina">{dados.nome}</h1>
@@ -39,5 +35,9 @@ const lista = trilha.data.aulas.map((a) => aulas.find((x) => x.id === `${id}/${a
         </ol>
       )}
     </div>
+    <nav class="lateral" aria-label={t.trilhas}>
+      <h2>{t.trilhas}</h2>
+      <ul>{trilhas.map((x) => <li><a href={rotas.trilha(lang, x.id)} aria-current={x.id === id ? "page" : undefined}>{traduz(x.data, lang).nome}</a></li>)}</ul>
+    </nav>
   </div>
 </Aprendizado>

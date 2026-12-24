@@ -2,6 +2,7 @@
 /** Perguntas com explicação por alternativa. Sem JavaScript, as respostas ficam num bloco que abre. */
 import { ui, type Lang } from "../../i18n/aprendizado";
 import type { CollectionEntry } from "astro:content";
+import { embaralhar } from "../../lib/aprendizado/embaralhar";
 interface Props { id: string; perguntas: CollectionEntry<"conceitos">["data"]["quiz"]; lang: Lang; nivel: 2 | 3 }
 const { id, perguntas, lang, nivel } = Astro.props;
 const t = ui[lang];
@@ -13,7 +14,7 @@ const Titulo = `h${nivel + 1}` as "h3" | "h4";
     <fieldset>
       <legend>{p.pergunta[lang]}</legend>
       <div>
-        {p.alternativas.map((a, j) => (
+        {embaralhar(p.alternativas, `${id}-${i}`).map((a, j) => (
           <label>
             <input type="radio" name={`${id}-${i}`} value={j} data-correta={a.correta ? "" : undefined} data-explica={a.explica[lang]} />
             <span>{a.texto[lang]}</span>
