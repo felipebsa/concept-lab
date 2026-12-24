@@ -6,3 +6,8 @@
   .algo-codigo pre.astro-code { font-size: .8rem; }
   @media (max-width: 420px) { .algo-codigo pre.astro-code { font-size: .74rem; } .algo-codigo .line { padding: 0 .35rem; } }
 }
+
+/* Em tela larga a coluna do código ganha espaço para a linha de 40 caracteres com o recuo. */
+@layer components {
+  @media (min-width: 1280px) { .algo-bancada, .algo-embaixo { grid-template-columns: minmax(0, 1fr) 27rem; } }
+}
