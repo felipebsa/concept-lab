@@ -1,0 +1,69 @@
+{
+ "id": "py-copia-rasa",
+ "tema": "logica",
+ "nivel": 2,
+ "tipo": "codigo",
+ "carreiras": [
+  "backend",
+  "dados",
+  "ia"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O que este código imprime?",
+    "en": "What does this code print?"
+   },
+   "trecho": {
+    "linguagem": "python",
+    "codigo": "a = [[1], [2]]\nr = a.copy()\nr[0].append(9)\nr.append([3])\nprint(a)",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Python 3.13 em 24/12/2026",
+     "en": "Run on Python 3.13 on 24 Dec 2026"
+    },
+    "saida": "[[1, 9], [2]]",
+    "legenda": {
+     "pt": "Saída real.",
+     "en": "Actual output."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "`[[1, 9], [2]]`: a lista de fora é nova, as de dentro são as mesmas.",
+     "en": "`[[1, 9], [2]]`: the outer list is new, the inner ones are shared."
+    },
+    {
+     "pt": "`copy.deepcopy` copia também o que está dentro.",
+     "en": "`copy.deepcopy` also copies what is inside."
+    }
+   ],
+   "comentada": {
+    "pt": "`a.copy()` cria uma lista nova com as mesmas referências. Acrescentar em `r[0]` altera a lista que `a[0]` também aponta; o `r.append([3])` só muda a lista de fora de `r`.\n",
+    "en": "`a.copy()` creates a new list holding the same references. Appending to `r[0]` changes the list `a[0]` also points to; `r.append([3])` only changes `r`'s outer list.\n"
+   },
+   "erro_comum": {
+    "pt": "Responder `[[1], [2]]`, achando que copiar copia tudo.",
+    "en": "Answering `[[1], [2]]`, assuming copy copies everything."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Python: copy",
+   "url": "https://docs.python.org/3/library/copy.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}
