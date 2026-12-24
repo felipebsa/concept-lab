@@ -1,0 +1,54 @@
+id: achar-o-gargalo
+trilha: arquitetura
+nivel: 2
+pergunta: {pt: 'O sistema está lento. Onde mexer primeiro?', en: 'The system is slow. Where do you change first?'}
+resposta: {pt: 'No recurso que enche primeiro. Meça onde o tempo é gasto e o que está no limite: banco, conexões, CPU, rede. Melhorar outra parte não muda nada. Muitas vezes o conserto é uma consulta ou um índice, antes de mais máquinas.', en: 'At the resource that fills up first. Measure where the time goes and what is at its limit: database, connections, CPU, network. Improving anything else changes nothing. Often the fix is a query or an index, before more machines.'}
+cobrado:
+- entrevista
+- dia-a-dia
+cobrado_porque: {pt: 'Perguntas de escala começam por achar o gargalo, e quem pula direto para mais servidores costuma ser questionado.', en: 'Scaling questions start by finding the bottleneck, and jumping straight to more servers gets challenged.'}
+portas: []
+prerequisitos: []
+relacionados: []
+fontes:
+- titulo: 'PostgreSQL: Using EXPLAIN'
+  url: https://www.postgresql.org/docs/current/using-explain.html
+  acessado: &id001 2026-12-24
+- titulo: 'OpenAI: Scaling PostgreSQL'
+  url: https://openai.com/index/scaling-postgresql/
+  acessado: *id001
+codigo:
+- {repo: LocTis, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, caminho: backend/app/database.py, linhas: 11-14}
+- {repo: LocTis, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, caminho: backend/app/core/request_queue.py, linhas: 22-35}
+quiz:
+- pergunta: {pt: 'O banco está a 95% de CPU e o servidor web a 10%. Dobrar os servidores web:', en: 'Database at 95% CPU, web server at 10%. Doubling web servers:'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'não ajuda, e pode piorar o banco', en: does not help and may hurt the database}
+    explica: {pt: Mais gente batendo no recurso que já está cheio., en: More callers on the resource that is already full.}
+  - texto: {pt: dobra a capacidade, en: doubles capacity}
+    explica: {pt: A capacidade é a do recurso mais apertado., en: Capacity is that of the tightest resource.}
+  - texto: {pt: reduz o CPU do banco, en: lowers database CPU}
+    explica: {pt: Não há motivo para isso., en: Nothing would cause that.}
+- pergunta: {pt: '15 conexões, cada pedido segura uma por 100 ms. Teto aproximado:', en: '15 connections, each request holds one for 100 ms. Rough ceiling:'}
+  alternativas:
+  - correta: true
+    texto: {pt: 150 pedidos por segundo, en: 150 requests per second}
+    explica: {pt: Cada conexão faz 10 por segundo., en: Each connection serves 10 per second.}
+  - texto: {pt: 15 pedidos por segundo, en: 15 per second}
+    explica: {pt: Cada conexão é reaproveitada várias vezes por segundo., en: Each connection is reused several times a second.}
+  - texto: {pt: 1.500 por segundo, en: '1,500 per second'}
+    explica: {pt: Seria com 10 ms por pedido., en: That would take 10 ms per request.}
+- pergunta: {pt: 'Antes de adicionar máquinas, vale:', en: 'Before adding machines, it is worth:'}
+  alternativas:
+  - correta: true
+    texto: {pt: olhar as consultas mais caras e seus planos, en: looking at the costliest queries and plans}
+    explica: {pt: Um índice pode custar muito menos., en: An index may cost far less.}
+  - texto: {pt: reescrever em microsserviços, en: rewriting as microservices}
+    explica: {pt: Não ataca o gargalo e adiciona rede., en: It misses the bottleneck and adds network.}
+  - texto: {pt: desligar os logs, en: turning off logs}
+    explica: {pt: 'Raramente é o problema, e perde a visão.', en: 'Rarely the problem, and you lose sight.'}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

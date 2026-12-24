@@ -1,0 +1,69 @@
+One server became two, to survive the 5th and to publish a new version without taking the system down. Then the complaints start: "I got logged out for no reason".
+
+## What stayed in just one
+
+```python roda
+class Server:
+    def __init__(self):
+        self.sessions = {}
+
+a, b = Server(), Server()
+a.sessions["token1"] = "ana"
+
+for name, s in (("A", a), ("B", b), ("A", a)):
+    print(name, s.sessions.get("token1", "who?"))
+```
+
+<Palpite pergunta="Requests alternate between A and B. What does Ana see?">
+
+```text saida
+A ana
+B who?
+A ana
+```
+
+Logged in, logged out, logged in.
+
+</Palpite>
+
+## What usually lives in memory
+
+| What | Where it goes |
+| --- | --- |
+| session | database, or a signed token ([comparison](/en/aprendizado/trade-offs/sessao-ou-jwt)) |
+| attempt counter | database or shared service |
+| uploaded file | file storage |
+| background task | [queue](/en/aprendizado/conceito/fila-no-banco) |
+| cache | one each, or a shared one |
+
+"Sticky sessions", where the balancer always sends a person to the same copy, hide the problem until that copy falls.
+
+## And the database?
+
+Each instance opens its own connections. Two instances with 15 make 30, and the database has a ceiling. When that pinches, a connection pooler comes in, such as PgBouncer, which OpenAI puts in front of PostgreSQL.
+
+## An analogy
+
+Two clerks at one counter, each with their own notebook. The customer comes back, gets the other one, and nobody remembers them. It fails because clerks talk, and processes share only what you tell them to.
+
+## Publishing without downtime
+
+With two instances you can swap versions one at a time. Meanwhile **old and new run together** on the same database. That calls for care a single instance did not.
+
+Renaming a column in one go breaks the old version, which still looks for the old name. The [safe path](/en/aprendizado/conceito/migracao-sem-perder-dados) has steps: create the new column, write to both, copy what already existed, start reading the new one, and only in a later release drop the old one.
+
+Two things help the balancer: a health route saying whether the instance is ready, and a shutdown that finishes in-flight requests before leaving.
+
+Then there is scheduled work. If each instance has its own clock for "send charges at 8", charges go out twice. Keep scheduling in one place, or have the task enter a queue with a unique key per day.
+
+## When not to use it
+
+One well kept instance serves many small systems. Two cost money, more careful deployment and all of the above. The most common mistake is starting the second without hunting for what was global.
+
+## How it gets asked
+
+**Common question:** "What must change to run three instances?"
+
+A good answer lists the in-memory state and says where each item goes.
+
+<ExpliqueVoce conceito="varias-instancias" lang="en" pergunta="Find a mutable global variable in a project of yours. What happens with two copies?" />

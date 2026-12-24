@@ -66,8 +66,6 @@ charged 450
 
 The second call did not charge: it returned the stored response. The client creates the key when the person **decides** to pay and reuses it on every retry.
 
-Here is what this example does not show. If the first request is still running, the response is empty: answer "in progress" (a 409 is common). If the process dies after claiming, the key is stuck: store the time and handle old ones. And if the charge is at an outside service, send the key **to it too**.
-
 Think of a queue ticket: whoever takes the number is served; whoever tries to take the same number cannot. The analogy fails because a queue does not hand back the result of the earlier visit.
 
 <Bancada lang="en" linguagem="python" codigo={`import sqlite3
@@ -79,9 +77,31 @@ try:
 except sqlite3.IntegrityError as e:
     print(e)`} />
 
+## While the first is still running
+
+There is an in-between case: the key is reserved, the charge is under way and the repeat arrives. In the code above, the repeat would get an empty response.
+
+Keep a state next to the key: `running`, `done` with the result, or `failed`. The repeat reads the state and answers accordingly. Running, ask to try again shortly. Done, return the same result.
+
+If the process dies after claiming, the key is stuck as running: store the time as well and handle old ones.
+
+Also keep a summary of what was requested. If the same key arrives with another amount, the client has a bug, and the right move is to refuse.
+
+Decide how long a key lasts. It must exceed the time during which the client may still retry, including an app that was offline all night.
+
+Webhooks are the same problem seen from the other side: the sender repeats until it gets a success. Store the event identifier under a unique constraint before applying the effect.
+
+## When there is an outside service
+
+If the charge happens at another company, store the key first and send them the same key. Stripe accepts an `Idempotency-Key` header: in API v1 it saves the result of the first execution and returns it on repeats, rejects different parameters under the same key, and removes keys after at least 24 hours.
+
+## In real code
+
+Nidaris does not use a request key to mark a rent as paid: it uses a unique constraint on the payments table itself, so the same month is not stored twice. When the business rule already says what is unique, it serves as the key. The link is at the end.
+
 ## When it is not needed
 
-Operations that are already [idempotent](/en/aprendizado/conceito/metodos-http), such as setting the price to 450, need no key. The common mistake is using the content as the key: two identical towels bought thirty seconds apart may be intentional.
+Operations that are already [idempotent](/en/aprendizado/conceito/metodos-http), such as setting the price to 450, need no key. The common mistake is using the content as the key: two identical towels bought thirty seconds apart may be intentional. The other common mistake is generating a new key on each attempt, which undoes everything.
 
 ## How it gets asked
 

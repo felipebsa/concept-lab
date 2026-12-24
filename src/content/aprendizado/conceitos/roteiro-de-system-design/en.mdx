@@ -1,0 +1,63 @@
+"Design a rental system for a thousand agencies." The page is blank and the temptation is to draw boxes.
+
+## The routine
+
+| Step | Question | Output |
+| --- | --- | --- |
+| 1. Problem | who uses it and for what? | 3 or 4 actions |
+| 2. Requirements | how fast, how much downtime, what must not fail? | a few numbers |
+| 3. Estimate | how many requests, how much data? | [order of magnitude](/en/aprendizado/conceito/conta-de-guardanapo) |
+| 4. API and data | which requests, which tables? | contracts |
+| 5. Drawing | the smallest that works | boxes with reasons |
+| 6. Failures | what falls, what repeats? | protections |
+| 7. Trade-offs | what was left out? | the closing sentence |
+
+## A passage out loud
+
+"Actions: add a property, create a charge, pay, see the dashboard. A payment must not be duplicated or lost. The dashboard may lag a minute. I start with one server and one PostgreSQL. Receipts go to a queue in that database. If the dashboard gets heavy, I keep the total for a minute."
+
+<Palpite pergunta="Which requirement brought in the queue, and which one allowed the cache?">
+
+The queue came from "the receipt must not vanish or delay the payment". The cache came from "the dashboard may lag a minute".
+
+</Palpite>
+
+Each part has a sentence that justifies it. That separates reasoning from memorized boxes.
+
+## Practice backwards
+
+Take a finished drawing, from the internet or yours, and for each box answer: which problem does it solve and what happens if I remove it?
+
+## An analogy
+
+A doctor's visit: questions first, exams next, medicine last. It fails because a patient knows what they feel, while an interviewer sometimes leaves the prompt vague on purpose.
+
+## Requirements that change the drawing
+
+At step 2, ask questions whose answer changes some box.
+
+| Question | If the answer is "a lot" |
+| --- | --- |
+| reads far more than writes? | index, cache, replica |
+| may it lag? | queue, eventual consistency |
+| may it be lost? | if not, store before answering |
+| how long may it be down? | second instance, standby database |
+| data from several companies? | owner in every query, from the start |
+
+The last is the most forgotten and the costliest to fix later.
+
+Questions whose answer would change nothing, such as the screen color, spend your time.
+
+If the interviewer says "you choose", choose, note it in a corner as an assumption and go on. Returning to it at the end ("with a hundred times more agencies I would revisit this") shows you know where the design breaks.
+
+## When not to use it
+
+At work there is an existing system, people to ask and time to measure. The routine is a summary of that for 45 minutes. The most common mistake is spending half the time on a detail nobody asked for.
+
+## How it gets asked
+
+**Common question:** "Design a system for X."
+
+A good answer asks questions, states assumptions aloud, takes the interviewer's hint and ends with the risks.
+
+<ExpliqueVoce conceito="roteiro-de-system-design" lang="en" pergunta="Do steps 1 and 2 for a booking system of a car detailing shop." />
