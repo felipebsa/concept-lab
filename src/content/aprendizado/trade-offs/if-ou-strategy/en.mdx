@@ -1,0 +1,97 @@
+## `if` isn't the villain
+
+There's a common belief that good code has no `if`s. It came from a real problem: the same ladder of conditions copied into many places. Removing an `if` from a single place where it reads clearly solves nothing.
+
+The useful question is a different one: **when a new case appears, what will I have to change, and who tells me if I forget?**
+
+## The forgotten case, tested
+
+A late fee can be fixed, a percentage, or none. We wrote the rule in three ways. Then we added a new kind, `DAILY`, and pretended to forget to handle it.
+
+```python
+def with_if(t, amount):
+    if t is Fee.FIXED: return 5000
+    elif t is Fee.PERCENT: return amount * 2 // 100
+    else: return 0            # "no fee"... and anything that comes later
+
+def with_match(t, amount):
+    match t:
+        case Fee.FIXED: return 5000
+        case Fee.PERCENT: return amount * 2 // 100
+        case Fee.NONE: return 0
+        case _: assert_never(t)
+
+TABLE = {
+    Fee.FIXED: lambda amount: 5000,
+    Fee.PERCENT: lambda amount: amount * 2 // 100,
+    Fee.NONE: lambda amount: 0,
+}
+```
+
+| Form | What it did with `DAILY` | When you find out |
+| --- | --- | --- |
+| `if` with `else` | Returned 0 | When someone notices nothing was charged |
+| Table | `KeyError` | The first time someone uses it |
+| `match` with `assert_never` | `AssertionError` | **Before running**, in the type checker |
+
+`mypy` pointed at the exact line. The names below come from our original test, which was written in Portuguese:
+
+```text
+regra.py:14: error: Argument 1 to "assert_never" has incompatible type
+"Literal[Multa.DIARIA]"; expected "Never"
+```
+
+The danger was never the `if`. It was the `else` answering for cases it doesn't know.
+
+## One file, two choices
+
+The tax calculation in Nidaris uses both simple forms, each where it fits. The rate brackets are a table keyed by year:
+
+```python
+TABLES = {
+    2026: [
+        (D("2428.80"), D("0"), D("0")),
+        (D("2826.65"), D("0.075"), D("182.16")),
+        # ...
+    ],
+}
+```
+
+When the brackets change, the new year goes in as data, and past years still calculate correctly. The reduction, with three situations, is a plain `if`:
+
+```python
+if income <= 5000:
+    reduction = D("312.89")
+elif income <= 7350:
+    reduction = cents(D("978.62") - D("0.133145") * income)
+else:
+    reduction = D(0)
+```
+
+Here the `else` is right, because it describes something definite: above 7,350 the reduction is zero. Number ranges cover every case. A growing list of kinds doesn't.
+
+## When objects come in
+
+Suppose each payment method must charge, look up and refund. With `if`, that's three identical ladders. With objects, each provider keeps its own three operations together:
+
+```python
+class Payment(Protocol):
+    def charge(self, order: Order) -> Charge: ...
+    def look_up(self, id: str) -> Status: ...
+    def refund(self, id: str) -> None: ...
+
+METHODS: dict[str, Payment] = {"pix": Pix(key), "card": Card(token)}
+METHODS[order.method].charge(order)
+```
+
+Notice the table is still there, making the choice. Strategy doesn't erase the decision. It makes sure the decision happens once.
+
+In Python, a function is already an object you can store and pass around. If each case has a single operation, a dictionary of functions is the same idea as Strategy, without the classes.
+
+## The sign to change form
+
+You don't have to get it right the first time. Start with the `if` and change when you notice one of these:
+
+- The same ladder has appeared in a second place.
+- The cases no longer fit on one screen.
+- Testing one case means setting up things only another case uses.

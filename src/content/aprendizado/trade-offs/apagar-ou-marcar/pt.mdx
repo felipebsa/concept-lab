@@ -1,0 +1,52 @@
+## A linha que não foi embora
+
+Marcar como apagado parece a escolha segura: nada se perde e dá para voltar atrás. E é barato de começar, com uma coluna e um `WHERE`. O custo aparece depois, porque o resto do banco continua achando que a linha existe. Para ele, ela existe mesmo.
+
+## Rodamos o passo a passo
+
+Uma tabela de clientes com CPF único, e contratos que apontam para ela. PostgreSQL 16.
+
+| O que tentamos | Resultado |
+| --- | --- |
+| `DELETE` no cliente que tem contrato | Recusado: `ForeignKeyViolation` |
+| Marcar com `apagado_em` | Aceito |
+| Cadastrar de novo o mesmo CPF | **Recusado: `UniqueViolation`** |
+| Criar contrato para o cliente marcado | **Aceito** |
+| Contar clientes sem lembrar do filtro | **Vieram 2, o certo era 1** |
+
+As três linhas em destaque são três surpresas diferentes.
+
+**A unicidade enxerga o apagado.** Quem usa a tela não vê a Ana em lugar nenhum e recebe "CPF já cadastrado". Há duas saídas. A primeira é um índice que ignora os marcados:
+
+```sql
+CREATE UNIQUE INDEX ON cliente (cpf) WHERE apagado_em IS NULL;
+```
+
+Com ele, o novo cadastro entrou. Só que restaurar a Ana antiga passou a falhar, porque agora existem duas. Alguém precisa decidir qual fica.
+
+A segunda saída é manter a regra e explicar. O Nidaris faz assim: se o CPF pertence a um cliente guardado, a mensagem diz se ele está no arquivo ou na lixeira. A pessoa entende e vai lá restaurar.
+
+**A chave estrangeira não protege mais.** Ela garante que o cliente existe, e ele existe. Conferir se está em uso virou trabalho do seu código.
+
+**O filtro precisa estar em todo lugar.** Uma contagem, um relatório, uma exportação: basta uma consulta esquecida. Dê um nome ao filtro e use só ele. Em [Repository ou ORM direto](/aprendizado/trade-offs/repository-ou-orm-direto) mostramos como.
+
+## Restaurar é a parte difícil
+
+Quase todo tutorial de *soft delete* termina na marca. O arrependimento, que é o motivo de tudo, fica sem resposta. Quando um imóvel volta, o contrato dele volta também? E se, nesse meio-tempo, o imóvel foi alugado para outra pessoa?
+
+O Nidaris responde com duas decisões que valem copiar:
+
+- **O que saiu junto volta junto.** Cada exclusão recebe um código de grupo, gravado em todos os registros afetados. Restaurar procura o grupo.
+- **A regra é conferida de novo na volta.** Se o contrato restaurado bate com um que está ativo, ele volta como encerrado.
+
+Escreva esses testes antes de escrever a marca.
+
+## Marcar não atende a um pedido de exclusão
+
+Se uma pessoa pede para apagar os dados dela, uma coluna preenchida não cumpre o pedido. O nome e o CPF continuam ali. As leis de proteção de dados, como a LGPD, preveem exceções para o que você é obrigado a guardar. Para saber quais valem no seu caso, pergunte a alguém da área jurídica.
+
+Apagar da tabela também não alcança o backup, que sai no ritmo dele. Documente o prazo.
+
+## Uma pergunta que resolve metade dos casos
+
+**Quem vai querer isto de volta, e até quando?** Se você consegue dizer um nome e um prazo, marque e agende a limpeza. Se não consegue, apague.

@@ -1,0 +1,22 @@
+## One word changes everything
+
+`popleft` takes whoever has waited longest: it is a queue, and the search closes every cell 1 step away, then every cell 2 away. So the first time it reaches the goal is by the shortest path, **when every step costs the same**.
+
+`pop` takes whoever came in last: it is a stack, and the search follows a corridor to the end before coming back.
+
+## When to use each
+
+- **BFS:** fewest steps, who gets reached in each round.
+- **DFS:** whether a path exists, counting regions, finding cycles, exploring every possibility.
+
+## Common mistakes
+
+- **Marking a cell only when it leaves the queue.** The same cell goes in several times. Mark it on the way in.
+- **Using a list with `pop(0)`.** It works, but each removal costs `O(n)`. Use `deque`.
+- **Recursive DFS on a big map.** Python's recursion limit can blow up. The stack version, like this one, has no such limit.
+
+When steps have different costs, BFS is not enough: that is a job for [Dijkstra](/en/aprendizado/algoritmos/dijkstra).
+
+## Explain it yourself
+
+Why does BFS guarantee the shortest path while DFS does not?

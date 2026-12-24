@@ -1,0 +1,24 @@
+---
+import type { Lang } from "../../../i18n/aprendizado";
+import { rainhas } from "../../../lib/aprendizado/algoritmos/rainhas.ts";
+import Palco from "./Palco.astro";
+
+const { lang } = Astro.props as { lang: Lang };
+const campos = rainhas.campos(rainhas.cenarios[0]!.entrada);
+const t = {
+  pt: { n: "Tamanho", comeco: "Começar com (colunas)", versao: "Código", dica: "Tamanho de 1 a 5. No começo, escreva a coluna de cada rainha já posta, da linha 0 para baixo. Pode ficar vazio.", desafio: "Desafio: no tabuleiro de 4, ache uma primeira rainha que não leva a nenhuma solução. Depois, uma que chega lá sem voltar nenhuma vez.", opcoes: { certa: "Certo", "sem-pop": "Sem o pop" } },
+  en: { n: "Size", comeco: "Start with (columns)", versao: "Code", dica: "Size from 1 to 5. To start, write the column of each queen already placed, from row 0 down. It can be empty.", desafio: "Challenge: on the size 4 board, find a first queen that leads to no solution. Then find one that gets there without going back even once.", opcoes: { certa: "Correct", "sem-pop": "Without the pop" } },
+}[lang];
+---
+<Palco peca={rainhas} lang={lang}>
+  <p class="algo-desafio">{t.desafio}</p>
+  <div class="algo-campos">
+    <label>{t.n}<input name="n" type="text" inputmode="numeric" value={campos.n} autocomplete="off" size="4" aria-describedby="rq-dica" /></label>
+    <label class="largo">{t.comeco}<input name="comeco" type="text" value={campos.comeco} autocomplete="off" spellcheck="false" aria-describedby="rq-dica" /></label>
+    <label>{t.versao}<select name="versao">{Object.entries(t.opcoes).map(([v, nome]) => <option value={v}>{nome}</option>)}</select></label>
+  </div>
+  <p class="algo-dica" id="rq-dica">{t.dica}</p>
+</Palco>
+<script>
+  import "../../../scripts/aprendizado/algoritmos/rainhas";
+</script>

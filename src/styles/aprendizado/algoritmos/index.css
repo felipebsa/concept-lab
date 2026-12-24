@@ -1,5 +1,16 @@
+@import "./grade-bfs-dfs.css";
+@import "./dijkstra.css";
+@import "./arvore.css";
+@import "./ciclo-na-lista.css";
+@import "./inverter-lista.css";
+@import "./pilha-parenteses.css";
+@import "./soma-de-prefixo.css";
+@import "./hash-map.css";
 @import "./janela-deslizante.css";
 @import "./dois-ponteiros.css";
+@import "./ordenacoes.css";
+@import "./troco.css";
+@import "./rainhas.css";
 
 /* Linhas de até 40 caracteres cabem na coluna do código sem rolar. */
 @layer components {
@@ -10,4 +21,10 @@
 /* Em tela larga a coluna do código ganha espaço para a linha de 40 caracteres com o recuo. */
 @layer components {
   @media (min-width: 1280px) { .algo-bancada, .algo-embaixo { grid-template-columns: minmax(0, 1fr) 27rem; } }
+}
+@layer components {
+  .algo:is([data-algo="dijkstra"], [data-algo="grade-bfs-dfs"], [data-algo="pilha-parenteses"], [data-algo="rainhas"]) .algo-codigo pre.astro-code { font-size: .73rem; line-height: 1.85; }
+  /* Lista inteira como valor: ocupa o resto da linha e quebra em vez de empurrar a página. */
+  .algo:is([data-algo="percursos-arvore"], [data-algo="pilha-parenteses"]) .algo-valores { grid-template-columns: 3.5rem minmax(0, 1fr); }
+  .algo:is([data-algo="percursos-arvore"], [data-algo="pilha-parenteses"]) .algo-valores dd { width: fit-content; font-size: 1.05rem; overflow-wrap: anywhere; }
 }

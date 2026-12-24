@@ -1,0 +1,19 @@
+## Por que eles sempre se encontram
+
+Depois que os dois entram no ciclo, olhe a distância que o rápido precisa andar para alcançar o lento. A cada volta ele anda dois e o lento anda um, então a distância diminui exatamente um. Diminuindo de um em um, ela chega a zero.
+
+Se o rápido andasse três, a distância diminuiria de dois em dois e poderia passar do zero em alguns ciclos.
+
+## A outra solução
+
+Guardar cada nó visitado num `set` e parar ao ver um repetido também funciona, e é mais fácil de explicar. Custa `O(n)` de memória. Os dois ponteiros usam memória constante.
+
+## Onde se erra
+
+- **Comparar valores.** Dois nós diferentes podem guardar o mesmo número. Compare os nós.
+- **Comparar antes de andar.** Os dois começam juntos.
+- **Testar só `fast`.** `fast.next.next` quebra quando `fast.next` é `None`.
+
+## Explique você
+
+A lista tem um milhão de nós e nenhum ciclo. Quantas voltas o laço dá, mais ou menos?

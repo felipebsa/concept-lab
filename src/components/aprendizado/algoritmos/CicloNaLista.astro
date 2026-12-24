@@ -1,0 +1,24 @@
+---
+import type { Lang } from "../../../i18n/aprendizado";
+import { cicloNaLista } from "../../../lib/aprendizado/algoritmos/ciclo-na-lista.ts";
+import Palco from "./Palco.astro";
+
+const { lang } = Astro.props as { lang: Lang };
+const campos = cicloNaLista.campos(cicloNaLista.cenarios[0]!.entrada);
+const t = {
+  pt: { a: "Lista", dica: "Até 10 números. Em Volta, a posição para onde o último aponta, ou -1 para terminar.", desafio: "Desafio: ache o ciclo que faz os dois demorarem mais voltas para se encontrar.", versao: "Código", certa: "Certo", v1: "Compara valores", v2: "Compara antes de andar", v3: "", volta: "Volta" },
+  en: { a: "List", dica: "Up to 10 numbers. Under Loop to, the position the last one points to, or -1 to end.", desafio: "Challenge: find the cycle that makes them take the most rounds to meet.", versao: "Code", certa: "Correct", v1: "Compares values", v2: "Compares before moving", v3: "", volta: "Loop to" },
+}[lang];
+---
+<Palco peca={cicloNaLista} lang={lang}>
+  <p class="algo-desafio">{t.desafio}</p>
+  <div class="algo-campos">
+    <label class="largo">{t.a}<input name="nums" type="text" value={campos.nums} autocomplete="off" spellcheck="false" aria-describedby="ciclo-na-lista-dica" /></label>
+    <label>{t.volta}<input name="volta" type="text" value={campos.volta} autocomplete="off" size="4" /></label>
+    <label>{t.versao}<select name="versao"><option value="certa">{t.certa}</option><option value="compara-valor">{t.v1}</option><option value="compara-antes">{t.v2}</option></select></label>
+  </div>
+  <p class="algo-dica" id="ciclo-na-lista-dica">{t.dica}</p>
+</Palco>
+<script>
+  import "../../../scripts/aprendizado/algoritmos/ciclo-na-lista";
+</script>
