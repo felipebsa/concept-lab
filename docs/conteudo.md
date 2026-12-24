@@ -76,3 +76,7 @@ Num `.mdx` de conceito:
 ## Revisão
 
 `/aprendizado/revisar` usa as perguntas do `quiz` dos conceitos; não há nada extra a escrever. Cada pergunta é reconhecida pelo enunciado em português: mudar a ordem não perde o histórico, mudar o texto faz ela contar como nova.
+
+## Terminal simulado
+
+Um arquivo por sequência em `src/content/aprendizado/terminais/<id>.yaml` e, no `.mdx`, `<Terminal lang="pt" id="<id>" />`. A `saida` vem de uma execução real: rode os comandos numa pasta temporária, cole o que saiu e anote em `gravado` a data, o ambiente e qualquer troca feita (como o caminho da pasta).

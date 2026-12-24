@@ -122,3 +122,11 @@ export const pergunta_banco = z.strictObject({
   fontes,
   revisao,
 });
+
+/** Terminal simulado: comandos em ordem, com a saída gravada de uma execução real. */
+export const terminal = z.strictObject({
+  titulo: bi,
+  situacao: bi,
+  gravado: z.strictObject({ em: z.coerce.date(), ambiente: z.string().min(1), ajustes: bi.optional() }),
+  passos: z.array(z.strictObject({ comando: z.string().min(1), saida: z.string(), explica: bi })).min(2),
+});

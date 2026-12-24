@@ -1,0 +1,43 @@
+titulo: { pt: "O primeiro commit", en: "The first commit" }
+situacao:
+  pt: Há um arquivo app.py numa pasta que ainda não é um repositório.
+  en: There is an app.py file in a folder that is not a repository yet.
+gravado: { em: 2026-12-24, ambiente: "git 2.43.0 no Linux", ajustes: { pt: "O caminho da pasta foi trocado por /home/aluno/projeto.", en: "The folder path was replaced with /home/aluno/projeto." } }
+passos:
+  - comando: git init
+    saida: "Initialized empty Git repository in /home/aluno/projeto/.git/"
+    explica: { pt: "Cria a pasta .git, onde fica todo o histórico. Nada do seu código mudou.", en: "Creates the .git folder, where the whole history lives. Your code did not change." }
+  - comando: git status
+    saida: |
+      On branch main
+
+      No commits yet
+
+      Untracked files:
+        (use "git add <file>..." to include in what will be committed)
+          app.py
+
+      nothing added to commit but untracked files present (use "git add" to track)
+    explica: { pt: "O Git vê o arquivo, mas ainda não o acompanha.", en: "Git sees the file but is not tracking it yet." }
+  - comando: git add app.py
+    saida: ""
+    explica: { pt: "Não imprime nada. O arquivo entrou na área de preparação, a lista do que vai no próximo commit.", en: "Prints nothing. The file is now staged, on the list of what goes into the next commit." }
+  - comando: git status
+    saida: |
+      On branch main
+
+      No commits yet
+
+      Changes to be committed:
+        (use "git rm --cached <file>..." to unstage)
+          new file:   app.py
+    explica: { pt: "O mesmo comando de antes, com outra resposta: agora há algo preparado.", en: "Same command as before, different answer: something is staged now." }
+  - comando: git commit -m "primeiro commit"
+    saida: |
+      [main (root-commit) 9494d98] primeiro commit
+       1 file changed, 1 insertion(+)
+       create mode 100644 app.py
+    explica: { pt: "Grava o que estava preparado. 9494d98 é o começo do identificador deste commit.", en: "Records what was staged. 9494d98 is the start of this commit's identifier." }
+  - comando: git log --oneline
+    saida: "9494d98 primeiro commit"
+    explica: { pt: "O histórico, um commit por linha.", en: "The history, one commit per line." }
