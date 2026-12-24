@@ -60,6 +60,10 @@ function item(a: Achado) {
 }
 
 let vez = 0;
+/** Consulta e filtro que a lista mostra agora. */
+let mostrada = "";
+const pedida = () => `${new FormData(form).get("tipo")}|${campo.value.trim()}`;
+let abrirPrimeiro = false;
 async function buscar() {
   const minha = ++vez;
   const q = campo.value.trim();
@@ -79,6 +83,9 @@ async function buscar() {
     const achados = await Promise.all(busca.results.slice(0, MAXIMO).map((r) => r.data()));
     if (minha !== vez) return;
     lista.replaceChildren(...achados.map(item));
+    mostrada = pedida();
+    if (abrirPrimeiro) lista.querySelector("a")?.click();
+    abrirPrimeiro = false;
     const n = busca.results.length;
     trilhas.hidden = n > 0;
     estado.textContent =
@@ -117,11 +124,19 @@ janela.querySelector("[data-fechar]")!.addEventListener("click", () => janela.cl
 janela.addEventListener("click", (e) => {
   if (e.target === janela) janela.close(); // toque fora da caixa
 });
-janela.addEventListener("close", () => guardarNoEndereco(""));
-form.addEventListener("input", () => void buscar());
+janela.addEventListener("close", () => {
+  abrirPrimeiro = false;
+  guardarNoEndereco("");
+});
+form.addEventListener("input", () => {
+  abrirPrimeiro = false;
+  void buscar();
+});
 form.addEventListener("submit", (e) => {
   e.preventDefault();
-  lista.querySelector("a")?.click();
+  // Enter antes de a lista chegar: espera por ela, para não abrir o resultado da consulta anterior.
+  if (mostrada === pedida()) lista.querySelector("a")?.click();
+  else if (campo.value.trim()) abrirPrimeiro = true;
 });
 
 // Setas andam entre o campo e os resultados.
