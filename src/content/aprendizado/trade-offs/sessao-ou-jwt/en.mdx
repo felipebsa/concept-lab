@@ -1,0 +1,58 @@
+## Cloakroom ticket or badge
+
+A session is like a cloakroom ticket. Number 47 says nothing by itself. The person working there looks at hanger 47 and knows what's yours. If the coat is taken off the hanger, the ticket is worthless.
+
+A JWT is a signed badge: "account 7, administration, valid until 6 pm". Any guard in the building checks the signature and lets you through without calling anyone. If the person is dismissed at 10 am, the badge still says 6 pm.
+
+Almost everything that separates the two comes from that difference: **who knows about the login, the server or the token?**
+
+## What we measured
+
+| | Session in the database | JWT |
+| --- | --- | --- |
+| Checking | 0.065 ms | 0.03 ms |
+| Size sent with every request | 43 characters | 151 characters |
+| After logging out | Refused | **Still accepted** |
+
+The test ran with PostgreSQL on the same machine. Over a network, the query rises to about the round-trip time to the database. Even so, "JWT is faster" rarely decides anything on a site that already runs several queries per page.
+
+The last row does. We deleted the session and the next request was refused. With the JWT there's nothing to delete: it was still accepted, still saying `admin`.
+
+## Signed isn't secret
+
+We took the token and read its content with no key at all (`papel` means role):
+
+```text
+{"sub":"7","papel":"admin","exp":...
+```
+
+The content is just base64-encoded text. The signature prevents **changing** it: we swapped four letters at the end and verification failed. It doesn't prevent **reading** it. Tax IDs, addresses and internal notes don't belong in a JWT.
+
+## The Nidaris middle ground
+
+Nidaris uses a JWT, with a detail inside:
+
+```python
+payload = {"sub": str(landlord.id), "use": use, "pwd": password_mark(landlord), "exp": expire}
+```
+
+`password_mark` is a short digest of the already hashed password. On every request, the server loads the account and compares the mark. Changing the password changes the mark, and every old login drops.
+
+The same trick makes the recovery link work only once. Use the link, the password changes, and the link's mark no longer matches. And the `use` field stops a token from an email being used as a login.
+
+**Our reading:** it's a clever solution that avoids a table. It also shows the limit of the original idea: by loading the account on every request, the system already pays the cost of a session. What a session would still add is disconnecting a single device.
+
+OWASP, a reference in web security, points the same way: if you're going to need a list of revoked tokens, consider an ordinary server-side session.
+
+## The most common arrangement with JWT
+
+When a JWT really is needed, the usual path is two codes:
+
+1. An **access token**, a JWT that lasts a few minutes and is checked by signature alone.
+2. A **refresh token**, stored on the server, that requests a new access token and can be revoked.
+
+Cancelling takes at most the life of the access token. You choose that delay, instead of discovering it on the day someone is dismissed.
+
+## Where to keep it in the browser
+
+Session versus JWT is one choice. Where the code lives is another, and it applies to both. In an `HttpOnly`, `Secure` cookie with `SameSite`, the page's scripts can't read the code. In `localStorage`, any script running on the page can. With cookies, remember to protect yourself from requests forged by other sites. That's the subject of CSRF.

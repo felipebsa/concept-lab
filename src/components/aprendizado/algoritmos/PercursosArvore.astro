@@ -1,0 +1,23 @@
+---
+import type { Lang } from "../../../i18n/aprendizado";
+import { percursosArvore } from "../../../lib/aprendizado/algoritmos/percursos-arvore.ts";
+import Palco from "./Palco.astro";
+
+const { lang } = Astro.props as { lang: Lang };
+const campos = percursosArvore.campos(percursosArvore.cenarios[0]!.entrada);
+const t = {
+  pt: { a: "Valores, na ordem de inserção", dica: "Até 10 números diferentes. O primeiro vira a raiz.", desafio: "Desafio: antes de trocar para pós-ordem, escreva a saída no papel. Depois confira.", versao: "Percurso", v: ["Em ordem", "Pré-ordem", "Pós-ordem", "Sem o if"] },
+  en: { a: "Values, in insertion order", dica: "Up to 10 different numbers. The first becomes the root.", desafio: "Challenge: before switching to post-order, write the output on paper. Then check it.", versao: "Traversal", v: ["In order", "Pre-order", "Post-order", "Without the if"] },
+}[lang];
+---
+<Palco peca={percursosArvore} lang={lang}>
+  <p class="algo-desafio">{t.desafio}</p>
+  <div class="algo-campos">
+    <label class="largo">{t.a}<input name="nums" type="text" value={campos.nums} autocomplete="off" spellcheck="false" aria-describedby="percursos-arvore-dica" /></label>
+    <label>{t.versao}<select name="versao"><option value="em-ordem">{t.v[0]}</option><option value="pre-ordem">{t.v[1]}</option><option value="pos-ordem">{t.v[2]}</option><option value="sem-caso-base">{t.v[3]}</option></select></label>
+  </div>
+  <p class="algo-dica" id="percursos-arvore-dica">{t.dica}</p>
+</Palco>
+<script>
+  import "../../../scripts/aprendizado/algoritmos/percursos-arvore";
+</script>

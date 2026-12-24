@@ -1,0 +1,23 @@
+## Three things that make it work
+
+1. **A sum takes the key to a drawer.** Instead of searching everything, you search one corner.
+2. **Two keys can land in the same drawer.** So the whole key is stored and compared.
+3. **The table grows as it fills.** With more drawers than items, each drawer stays short. The animation does not show this growth.
+
+The average `O(1)` depends on the sum spreading keys well. With everything in one drawer, the hash map becomes a list.
+
+## What Python really does
+
+The animation uses **chaining**: each drawer holds a chain. CPython's `dict` uses another technique, open addressing: if the slot is taken, it tries another one inside the table itself. The idea of sum, collision and comparison is the same.
+
+Adding up letter codes is weak on purpose: anagrams always collide. Python's string `hash` mixes far better and, by default, changes on every run, to make it hard for someone to force collisions.
+
+## Day to day
+
+- `x in a_list` checks one by one. `x in a_set` checks, on average, one drawer.
+- A key must be immutable so the sum does not change after it is stored. A list cannot be a key; a tuple of immutable values can.
+- In your own class, if you change `__eq__`, define `__hash__` too: equal objects need the same hash.
+
+## Explain it yourself
+
+Why does a hash map have to store the key, and not only the value, inside the drawer?

@@ -1,0 +1,23 @@
+---
+import type { Lang } from "../../../i18n/aprendizado";
+import { dijkstra } from "../../../lib/aprendizado/algoritmos/dijkstra.ts";
+import Palco from "./Palco.astro";
+
+const { lang } = Astro.props as { lang: Lang };
+const campos = dijkstra.campos(dijkstra.cenarios[0]!.entrada);
+const t = {
+  pt: { a: "Arestas", dica: "AB4 quer dizer: de A para B custa 4. Nós de A a F, até 10 arestas, custo de -9 a 99.", desafio: "Desafio: use um custo negativo em que o Dijkstra ainda acerte.", versao: "Código", v: ["Certo", "Ignora os custos"] },
+  en: { a: "Edges", dica: "AB4 means: from A to B costs 4. Nodes A to F, up to 10 edges, costs from -9 to 99.", desafio: "Challenge: use a negative cost where Dijkstra still gets it right.", versao: "Code", v: ["Correct", "Ignores costs"] },
+}[lang];
+---
+<Palco peca={dijkstra} lang={lang}>
+  <p class="algo-desafio">{t.desafio}</p>
+  <div class="algo-campos">
+    <label class="largo">{t.a}<input name="arestas" type="text" value={campos.arestas} autocomplete="off" spellcheck="false" aria-describedby="dijkstra-dica" /></label>
+    <label>{t.versao}<select name="versao"><option value="certa">{t.v[0]}</option><option value="sem-peso">{t.v[1]}</option></select></label>
+  </div>
+  <p class="algo-dica" id="dijkstra-dica">{t.dica}</p>
+</Palco>
+<script>
+  import "../../../scripts/aprendizado/algoritmos/dijkstra";
+</script>

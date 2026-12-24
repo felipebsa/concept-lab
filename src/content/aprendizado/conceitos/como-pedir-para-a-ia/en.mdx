@@ -1,0 +1,55 @@
+Go back to the order count that returns 1 for everyone. You know it is wrong and the AI is open. What you type now decides who does the work.
+
+## Three requests for the same bug
+
+**Delegate:** "Fix this function." Correct code arrives. You paste it and move on.
+
+**Ask:** "Why does a dictionary always hold 1 when I assign inside the loop?" An explanation arrives. The fix is yours.
+
+**Try first:** "I think the assignment erases the previous value and I need to add to what is there. Is that right? Do not write the code." You get a confirmation or the flaw in your reasoning. The diagnosis and the code are yours.
+
+<Palpite pergunta="In which of the three do you find out most clearly what you still do not know?">
+
+In the third, because it is the only one that puts your own reasoning on the table. If it is wrong, the answer points to where.
+
+</Palpite>
+
+## What the study observed
+
+In the [Anthropic study](https://www.anthropic.com/research/AI-assistance-coding-skills), not everyone who used AI did badly. The researchers looked at how each person talked to the assistant and at the score they got:
+
+| Way of using it | People | Average |
+| --- | --- | --- |
+| Generate the code, then ask until it makes sense | 2 | 86% |
+| Ask for code together with an explanation | 3 | 68% |
+| Ask only about concepts | 7 | 65% |
+| Delegate everything | 4 | 39% |
+| Delegate more and more | 4 | 35% |
+| Ask the AI to debug, again and again | 4 | 24% |
+
+The groups are tiny, and nobody was assigned to one style or another. This shows what went together, not what caused what. It works as a hint about what to try. In the other experiment in this lesson, the [tutor was set up to give hints](https://knowledge.wharton.upenn.edu/article/without-guardrails-generative-ai-can-harm-education/), and there the setup was part of the test.
+
+## A request to copy
+
+```text
+I am studying. Do not give me the answer.
+1. Before explaining, ask what I
+   have tried.
+2. Give one small hint at a time.
+3. Only show code if I write
+   "show me".
+4. At the end, point out my mistakes.
+
+Problem: <paste it here>
+My attempt: <paste it here>
+```
+
+The rules come before the problem so that they apply from the first reply. They are a request, and the model can slip. If the whole solution shows up, stop reading and repeat the rule.
+
+## When not to use it
+
+This request is slow on purpose. For a typo, a bit of syntax you simply forgot or a tight deadline, just ask. And if you know nothing about the subject, hints turn into guessing: ask for an explanation with an example first, then close it and try a similar problem.
+
+The most common mistake is pasting the rules and, at the first difficulty, typing "just tell me". Decide beforehand how long you will try, say fifteen minutes, and only then ask to see it.
+
+<ExpliqueVoce conceito="como-pedir-para-a-ia" lang="en" pergunta="Think of the last thing you asked an AI for. Rewrite the request so that the work you wanted to learn stays with you." />

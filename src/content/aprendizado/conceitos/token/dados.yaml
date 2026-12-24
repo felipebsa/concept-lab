@@ -1,0 +1,53 @@
+id: token
+trilha: ia
+nivel: 1
+pergunta:
+  pt: "O que o modelo lê, se não são palavras?"
+  en: "What does the model read, if not words?"
+resposta:
+  pt: "Tokens: pedaços de texto de um vocabulário fixo, que podem ser uma palavra, parte dela, um espaço ou pontuação. Cada modelo tem o seu jeito de cortar, e é em tokens que se mede o limite e se cobra o uso."
+  en: "Tokens: chunks of text from a fixed vocabulary, which may be a word, part of one, a space or punctuation. Each model cuts differently, and limits and billing are measured in tokens."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "Quem usa um modelo por API paga e esbarra em limite por token."
+  en: "Anyone calling a model through an API pays and hits limits per token."
+apelidos: { pt: ["tokenização"], en: ["tokenization"] }
+relacionados: [prever-a-proxima, janela-de-contexto]
+fontes:
+  - { titulo: "tiktoken (OpenAI): model.py, qual vocabulário cada modelo usa", url: "https://raw.githubusercontent.com/openai/tiktoken/main/tiktoken/model.py", acessado: 2026-12-24 }
+  - { titulo: "Claude: Token counting", url: "https://platform.claude.com/docs/en/build-with-claude/token-counting", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "A mesma frase tem sempre o mesmo número de tokens em qualquer modelo?"
+      en: "Does the same sentence always have the same token count in any model?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Não, cada vocabulário corta de um jeito", en: "No, each vocabulary cuts differently" }
+        explica: { pt: "A documentação do Claude avisa que modelos mais novos contam cerca de 30% mais tokens que os antigos para o mesmo texto.", en: "Claude's docs say newer models count about 30% more tokens than older ones for the same text." }
+      - texto: { pt: "Sim, um token é uma palavra", en: "Yes, a token is a word" }
+        explica: { pt: "Palavras longas ou raras viram vários tokens.", en: "Long or rare words become several tokens." }
+      - texto: { pt: "Sim, um token é uma letra", en: "Yes, a token is a letter" }
+        explica: { pt: "Um token costuma juntar várias letras.", en: "A token usually joins several letters." }
+  - pergunta:
+      pt: "Qual é a melhor forma de saber quantos tokens seu pedido tem?"
+      en: "What is the best way to know how many tokens your request has?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Contar com a ferramenta do modelo que vai usar", en: "Count with the tool for the model you will use" }
+        explica: { pt: "A API do Claude tem um contador, e ele pede o nome do modelo.", en: "Claude's API has a counter, and it takes the model name." }
+      - texto: { pt: "Dividir as letras por quatro", en: "Divide the letters by four" }
+        explica: { pt: "Serve de estimativa grosseira, e erra conforme a língua e o código.", en: "Fine for a rough guess, and off depending on language and code." }
+      - texto: { pt: "Contar as palavras", en: "Count the words" }
+        explica: { pt: "Palavras e tokens não batem.", en: "Words and tokens do not match." }
+  - pergunta:
+      pt: "Por que um modelo pode errar ao contar letras de uma palavra?"
+      en: "Why might a model fail at counting the letters in a word?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Ele recebe pedaços, e não letras separadas", en: "It receives chunks, not separate letters" }
+        explica: { pt: "Em o200k_base, morango chega como mor e ango.", en: "In o200k_base, morango arrives as mor and ango." }
+      - texto: { pt: "Porque não sabe contar nada", en: "Because it cannot count anything" }
+        explica: { pt: "O problema aqui é o que entra, não a contagem em si.", en: "The issue here is what goes in, not counting as such." }
+      - texto: { pt: "Porque o texto é apagado", en: "Because the text is deleted" }
+        explica: { pt: "O texto está lá, só em outra forma.", en: "The text is there, just in another form." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

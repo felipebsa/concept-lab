@@ -1,0 +1,77 @@
+## Alike by chance or alike by rule
+
+"Don't repeat yourself" is among the first advice we hear, and among the most misused. It's about repeated **knowledge**. Similar lines are only a clue.
+
+The test fits in one question: *if one of these pieces changes tomorrow, is the other one wrong?*
+
+- If so, it's one rule written in two places. Merge it.
+- If not, they're two rules that look alike today. Merging ties them together.
+
+The same project gives us an example of each.
+
+## Looks different, same rule
+
+Nidaris rounds money in two files. For tax:
+
+```python
+def cents(value: D) -> D:
+    return value.quantize(D("0.01"), ROUND_HALF_UP)
+```
+
+And for the owner's costs, inside a larger calculation:
+
+```python
+(rent * fee / 100).quantize(Decimal("0.01"))
+```
+
+Both "round to cents". We ran a 5% fee on a rent of R$ 1,250.50:
+
+```text
+exact 62.525 | Python default 62.52 | ROUND_HALF_UP 62.53
+```
+
+When you don't name a mode, Python's `Decimal` sends an exact half to the even neighbour. The other one rounds up. We tried every amount from R$ 500 to R$ 5,000, cent by cent, with that fee: in 11,250 out of 450,001 the two disagree by one cent.
+
+That's small, and it may not even be a mistake, since the calculations serve different purposes. The point is that today nobody can tell whether it was a decision. A single function, or two whose names explain the difference, would answer that.
+
+## Looks the same, two rules
+
+The same project has two dictionaries with the same keys:
+
+```python
+# short name, inside a condominium
+UNIT_PREFIX = {APARTMENT: "Apto", HOUSE: "Casa", COMMERCIAL_UNIT: "Sala", WAREHOUSE: "Galpão"}
+
+# column in the exported spreadsheet
+KIND_LABEL = {APARTMENT: "Apartamento", HOUSE: "Casa", COMMERCIAL_UNIT: "Sala comercial", WAREHOUSE: "Galpão"}
+```
+
+Two of the four texts match, and it's tempting to merge them. But one has to fit in "Apto 101, bloco A" (Apt 101, block A), and the other is read by a person in a spreadsheet. If someone asks for "Residence" in the spreadsheet, the short name shouldn't change. Here, the repetition is right.
+
+## How the wrong abstraction is born
+
+Sandi Metz described the path in 2016, and it's easy to recognise:
+
+1. Someone sees two identical pieces and creates a function.
+2. An almost identical case arrives. A parameter goes in.
+3. Another arrives. One more parameter and one more `if`.
+4. The function becomes this:
+
+```python
+def listing(items, *, with_total=False, archived=False,
+            by_month=False, csv=False, hide_amount=False): ...
+```
+
+Five boolean parameters make 32 combinations. Almost none were tested, and nobody dares touch it.
+
+Her advice is to go back: copy the function's body into each caller, delete what that caller doesn't use, and look again. Whatever is still the same is the real abstraction. It feels like a step backwards, and it's usually the shortest way.
+
+## What about the rule of three?
+
+Waiting for a third example is a good habit when you **don't know** whether the pieces will change together. Any line passes through two points. The third starts to show the shape.
+
+Don't use the rule as an excuse in two areas: money and permissions. There, two copies that disagree are already a problem, and usually a silent one.
+
+## With AI, be twice as careful
+
+A coding assistant writes the second copy in seconds, without mentioning that the first exists. It also loves creating a base class for a single case. Ask for both checks: that it looks for similar code before writing, and that it builds no structure for cases that don't exist yet.

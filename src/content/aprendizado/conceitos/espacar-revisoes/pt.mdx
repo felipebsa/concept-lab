@@ -1,0 +1,55 @@
+Você acertou hoje o que `sort()` devolve. Revisar amanhã de novo, daqui a uma semana ou nunca?
+
+## O que se sabe
+
+Uma [revisão de 2013](https://www.psychologicalscience.org/journals/pspi/1529100612453266/) deu utilidade alta a espalhar o estudo no tempo. E um [experimento de 2008](https://pubmed.ncbi.nlm.nih.gov/19076480/), com mais de 1.350 pessoas aprendendo fatos, mostrou que o intervalo ideal **depende de por quanto tempo você quer lembrar**. Para um teste em uma semana, o melhor intervalo ficou em torno de 20% a 40% do prazo. Para um ano, caiu para 5% a 10%, o que ainda são semanas.
+
+Então desconfie de quem promete a tabela perfeita de dias.
+
+## Como esta plataforma faz
+
+A página [Revisar](/aprendizado/revisar) usa caixas, no estilo Leitner. Cada acerto sobe a pergunta de caixa e o intervalo cresce. Um erro a devolve ao começo. Uma versão simplificada da regra:
+
+```python roda
+DIAS = [0, 1, 3, 7, 21, 60]
+
+def proxima(caixa, acertou):
+    if not acertou:
+        return 0
+    return min(caixa + 1, len(DIAS) - 1)
+
+caixa = 0
+for acertou in [True, True, True, False, True]:
+    caixa = proxima(caixa, acertou)
+    print(f"volta em {DIAS[caixa]} dia(s)")
+```
+
+<Palpite pergunta="Depois de três acertos, um erro e um acerto, em quantos dias a pergunta volta?">
+
+```text saida
+volta em 1 dia(s)
+volta em 3 dia(s)
+volta em 7 dia(s)
+volta em 0 dia(s)
+volta em 1 dia(s)
+```
+
+Um erro zera o caminho. O que estava em 7 dias volta a valer 1 depois do próximo acerto.
+
+</Palpite>
+
+Os números 1, 3, 7, 21 e 60 são uma escolha prática nossa, e não saíram do estudo. A regra da plataforma também ignora um acerto repetido antes da hora, porque ele não mostra que você lembra depois de um intervalo.
+
+## Uma analogia
+
+É como regar planta: um balde num domingo não vale por um copo a cada poucos dias.
+
+A comparação falha num ponto. A planta não avisa que já aguenta mais tempo. Você avisa, ao acertar.
+
+## Quando não usar
+
+Revisão espaçada é para o que você precisa ter na cabeça. O que se consulta em segundos pode ficar na documentação. E uma fila enorme vira obrigação que você abandona: poucas perguntas boas valem mais que cem.
+
+O erro mais comum é juntar as revisões atrasadas e fazer tudo num dia. Comece pelas erradas e pare.
+
+<ExpliqueVoce conceito="espacar-revisoes" lang="pt" pergunta="Monte o seu plano de revisão para três coisas que aprendeu esta semana e diga por que escolheu esses dias." />

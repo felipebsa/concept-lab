@@ -1,0 +1,21 @@
+/* Dijkstra: nós com o custo conhecido, arestas com peso e a fila em fichas. */
+@layer components {
+  .dj { font-family: var(--mono); max-width: 38rem; margin-inline: auto; }
+  .dj svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .dj-aresta path { fill: none; stroke: var(--border-strong); stroke-width: 1.5; transition: stroke .25s; }
+  .dj marker path { fill: var(--border-strong); }
+  .dj-aresta rect { fill: var(--surface); }
+  .dj-aresta text, .dj-no text { text-anchor: middle; font: 600 12px var(--mono); fill: var(--ink); }
+  .dj-aresta.caminho-final path { stroke: var(--primary); stroke-width: 3.5; }
+  .dj-aresta.atual path { stroke: var(--ink); stroke-width: 3.5; stroke-dasharray: 7 4; }
+  .dj-no circle { fill: var(--surface); stroke: var(--border-strong); stroke-width: 2; transition: fill .25s, stroke .25s; }
+  .dj-no.feito circle { fill: var(--primary-soft); stroke: var(--primary); }
+  .dj-no.olhado circle { stroke: var(--ink); stroke-width: 3; stroke-dasharray: 5 3; }
+  .dj-no.atual circle { fill: var(--primary); stroke: var(--primary); }
+  .dj-no.atual text:not(.dj-custo) { fill: var(--on-primary); }
+  .dj-no .dj-custo { font-size: 14px; fill: var(--ink); }
+  .dj-fila { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; min-height: 2rem; margin-top: .5rem; font-size: .85rem; color: var(--ink-muted); }
+  .dj-fila span { display: contents; }
+  .dj-fila i { padding: .15rem .55rem; font-style: normal; font-weight: 600; background: var(--surface-sunken); color: var(--ink); }
+  .dj-fila i.velha { background: none; box-shadow: inset 0 0 0 1px var(--border); color: var(--ink-muted); text-decoration: line-through; }
+}

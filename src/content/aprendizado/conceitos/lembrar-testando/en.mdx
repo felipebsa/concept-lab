@@ -1,0 +1,54 @@
+You wrote `numbers = numbers.sort()`, the list became `None` and the program broke two screens later. You read about it, understood and moved on. How do you make it stick?
+
+## Answer before rereading
+
+<Palpite pergunta="What does this code print?">
+
+```python roda
+numbers = [3, 1, 2]
+result = numbers.sort()
+print(result, numbers)
+```
+
+```text saida
+None [1, 2, 3]
+```
+
+`sort()` orders the list itself and returns `None`. The one that returns a new list is `sorted()`.
+
+</Palpite>
+
+If you tried to answer before opening, you just did what this concept argues for. If you opened straight away, notice how "obvious" the result feels now.
+
+## What the experiment saw
+
+In 2006, [Roediger and Karpicke](https://pubmed.ncbi.nlm.nih.gov/16507066/) compared students who reread passages with students who tested themselves by writing down what they remembered. Five minutes later, rereading did better. Two days and a week later, those who had tested themselves remembered much more. And those who only reread felt more confident.
+
+A [2013 review](https://www.psychologicalscience.org/journals/pspi/1529100612453266/) rated testing yourself highly useful and rereading low. The passages in the experiment were not about programming. Applying it to code is our extrapolation.
+
+## How to do it with AI
+
+Ask for questions, not summaries:
+
+```text
+Ask me 3 questions about sort and
+sorted in Python. One at a time. Wait
+for my answer. Correct me only then,
+and ask me to run code to check.
+```
+
+Asking for a summary gives you one more thing to reread. And since the model can be wrong, the final check is running the code.
+
+## An analogy
+
+It is like learning a route. Looking at the map several times helps less than trying the route and opening the map only when you go wrong.
+
+The comparison breaks at one point: on the road, a mistake costs time. In studying, getting it wrong and checking is cheap.
+
+## When not to use it
+
+There is nothing to retrieve from what you have not yet understood. Understand first, then test yourself. And do not memorise what takes seconds to look up and rarely shows up.
+
+The most common mistake is testing only what you already know, because being right feels good. Go back to what you got wrong.
+
+<ExpliqueVoce conceito="lembrar-testando" lang="en" pergunta="Without scrolling: what does sort() return, what does sorted() return and why would rereading not be enough?" />

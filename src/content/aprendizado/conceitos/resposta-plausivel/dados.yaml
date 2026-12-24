@@ -1,0 +1,49 @@
+id: resposta-plausivel
+trilha: estudar-com-ia
+nivel: 1
+pergunta:
+  pt: "Se a resposta parece certa e o teste passou, por que conferir?"
+  en: "If the answer looks right and the test passed, why check?"
+resposta:
+  pt: "Porque o texto de um modelo soa igualmente seguro quando acerta e quando erra, e um teste só cobre a entrada que você deu. Teste um caso que poderia quebrar a afirmação, não um que a confirma."
+  en: "Because a model's text sounds just as sure when right as when wrong, and a test only covers the input you gave. Test a case that could break the claim, not one that confirms it."
+cobrado: []
+apelidos: { pt: ["alucinação", "rstrip"], en: ["hallucination", "rstrip"] }
+relacionados: [conferir-a-fonte, ia-revisora]
+fontes:
+  - { titulo: "PEP 616: String methods to remove prefixes and suffixes", url: "https://peps.python.org/pep-0616/", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "O que 'report.txt'.rstrip('.txt') devolve?"
+      en: "What does 'report.txt'.rstrip('.txt') return?"
+    alternativas:
+      - correta: true
+        texto: { pt: "repor", en: "repor" }
+        explica: { pt: "rstrip tira do fim qualquer caractere do conjunto: t, x, t, . e o t de report.", en: "rstrip removes from the end any character in the set: t, x, t, . and the t of report." }
+      - texto: { pt: "report", en: "report" }
+        explica: { pt: "Isso é o removesuffix. rstrip não lê '.txt' como um bloco.", en: "That is removesuffix. rstrip does not read '.txt' as one block." }
+      - texto: { pt: "Dá erro", en: "It raises an error" }
+        explica: { pt: "Roda sem aviso, e é isso que o torna perigoso.", en: "It runs silently, which is what makes it dangerous." }
+  - pergunta:
+      pt: "Qual teste tem mais chance de achar o erro?"
+      en: "Which test is most likely to find the bug?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Um nome que termina com t antes da extensão", en: "A name ending in t before the extension" }
+        explica: { pt: "Ele ataca a suposição de que o argumento é um bloco.", en: "It attacks the assumption that the argument is one block." }
+      - texto: { pt: "Outro nome que termina em a", en: "Another name ending in g" }
+        explica: { pt: "Vai passar de novo e não diz nada novo.", en: "It passes again and says nothing new." }
+      - texto: { pt: "O mesmo nome, rodado duas vezes", en: "The same name, run twice" }
+        explica: { pt: "Repetir não testa mais nada.", en: "Repeating tests nothing more." }
+  - pergunta:
+      pt: "Uma IA pediu desculpas e mudou a resposta quando você duvidou. O que isso mostra sobre a nova resposta?"
+      en: "An AI apologised and changed its answer when you doubted it. What does that say about the new answer?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Nada ainda: é preciso conferir", en: "Nothing yet: it has to be checked" }
+        explica: { pt: "Mudar de ideia sob pressão não é evidência.", en: "Changing its mind under pressure is not evidence." }
+      - texto: { pt: "Que agora está certa", en: "That it is now right" }
+        explica: { pt: "Pode ter trocado um erro por outro.", en: "It may have swapped one error for another." }
+      - texto: { pt: "Que a primeira estava certa", en: "That the first one was right" }
+        explica: { pt: "Também não se sabe sem testar.", en: "That is not known without testing either." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

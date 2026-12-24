@@ -1,0 +1,107 @@
+id: colunas-ou-documento
+ordem: 140
+tema: dados
+nivel: 2
+pergunta: { pt: "Tabelas com colunas ou documentos JSON?", en: "Tables with columns or JSON documents?" }
+resposta:
+  pt: "Use colunas para o que tem regra, ligação ou soma. Use documento para o que chega e sai inteiro, ou para campos que mudam de um registro para outro. No PostgreSQL você não precisa escolher um lado: uma coluna `jsonb` convive com as outras."
+  en: "Use columns for anything with a rule, a link or a sum. Use a document for what goes in and out whole, or for fields that vary from record to record. In PostgreSQL you don't have to pick a side: a `jsonb` column lives alongside the others."
+opcoes:
+  - id: colunas
+    nome: { pt: "Tabelas e colunas", en: "Tables and columns" }
+    resumo: { pt: "Cada dado em um lugar, com tipo, ligado aos outros por chave.", en: "Each piece of data in one place, typed, linked to others by keys." }
+    ganha:
+      - { pt: "O banco recusa valor errado, campo faltando e ligação quebrada.", en: "The database refuses wrong values, missing fields and broken links." }
+      - { pt: "Responde perguntas que ninguém previu no começo.", en: "It answers questions nobody foresaw at the start." }
+    paga:
+      - { pt: "Mudar a forma pede uma migração.", en: "Changing the shape requires a migration." }
+      - { pt: "Montar uma tela pode juntar várias tabelas.", en: "Building one screen may join several tables." }
+    escolha: { pt: "os dados se relacionam, e errar um valor tem consequência.", en: "the data is related, and a wrong value has consequences." }
+  - id: misto
+    nome: { pt: "Colunas com um campo jsonb", en: "Columns plus a jsonb field" }
+    resumo: { pt: "O essencial em colunas, e o que varia em um documento ao lado.", en: "The essentials in columns, and what varies in a document next to them." }
+    ganha:
+      - { pt: "As regras importantes continuam no banco, com liberdade no resto.", en: "The important rules stay in the database, with freedom for the rest." }
+      - { pt: "Um só banco para cuidar e uma só transação.", en: "A single database to look after and a single transaction." }
+    paga:
+      - { pt: "O que está no documento só tem as regras que você escrever.", en: "What's inside the document only has the rules you write." }
+      - { pt: "Um campo que ganha importância precisa ser promovido a coluna, e dá trabalho.", en: "A field that becomes important must be promoted to a column, which takes work." }
+    escolha: { pt: "a maior parte é fixa, e uma parte muda conforme o tipo do registro.", en: "most of it is fixed, and part varies with the kind of record." }
+  - id: documento
+    nome: { pt: "Banco de documentos", en: "Document database" }
+    resumo: { pt: "Cada registro é um documento completo, com as partes dentro, como no MongoDB.", en: "Each record is a complete document with its parts inside, as in MongoDB." }
+    ganha:
+      - { pt: "Uma leitura traz tudo o que a tela precisa.", en: "One read brings everything the screen needs." }
+      - { pt: "Cada documento pode ter a própria forma.", en: "Each document can have its own shape." }
+    paga:
+      - { pt: "Um dado copiado em muitos documentos precisa ser corrigido em todos.", en: "Data copied into many documents has to be corrected in all of them." }
+      - { pt: "As regras de forma são opcionais. Se ninguém as escreve, ficam no código.", en: "Shape rules are optional. If nobody writes them, they live in the code." }
+    escolha: { pt: "o documento é a unidade de tudo: lido, gravado e versionado inteiro.", en: "the document is the unit of everything: read, saved and versioned whole." }
+situacoes:
+  - caso:
+      pt: "Contratos, pagamentos e clientes de um sistema de aluguéis, com relatórios por mês."
+      en: "Contracts, payments and clients of a rental system, with monthly reports."
+    vereditos:
+      colunas: { nota: melhor, porque: { pt: "Tudo se liga e tudo se soma. Um pagamento sem contrato não pode existir, e o banco garante isso.", en: "Everything links and everything adds up. A payment without a contract can't exist, and the database guarantees it." } }
+      misto: { nota: serve, porque: { pt: "Bom para as observações do contrato. Valor, data e cliente precisam continuar em colunas.", en: "Good for the contract's extra notes. Amount, date and client must stay in columns." } }
+      documento: { nota: evite, porque: { pt: "Onde mora o pagamento: dentro do contrato ou do cliente? Cada relatório vai querer uma resposta diferente.", en: "Where does a payment live: inside the contract or the client? Each report will want a different answer." } }
+    muda:
+      se: { pt: "O sistema precisa guardar o contrato exatamente como foi assinado.", en: "The system must keep the contract exactly as it was signed." }
+      entao: { pt: "Isso é um documento: uma foto que não muda. Guarde ao lado das colunas.", en: "That is a document: a snapshot that doesn't change. Store it next to the columns." }
+  - caso:
+      pt: "Apartamento tem número e bloco, galpão tem altura e número de docas, casa tem quintal. Os campos mudam por tipo."
+      en: "A flat has a number and a block, a warehouse has a height and loading docks, a house has a yard. Fields vary by kind."
+    vereditos:
+      misto: { nota: melhor, porque: { pt: "Endereço, tipo e situação em colunas, e o resto em `extra_data`. O Nidaris faz assim.", en: "Address, kind and status in columns, and the rest in `extra_data`. Nidaris does this." } }
+      colunas: { nota: serve, porque: { pt: "Com três tipos e poucos campos, colunas que aceitam vazio resolvem. Com quinze tipos, a tabela vira um queijo.", en: "With three kinds and few fields, nullable columns are fine. With fifteen kinds, the table is full of holes." } }
+      documento: { nota: evite, porque: { pt: "Só uma parte do registro varia. Você abriria mão das ligações com contrato e dono por causa dela.", en: "Only part of the record varies. You'd give up the links to contract and owner because of it." } }
+    muda:
+      se: { pt: "As pessoas começam a filtrar por número de quartos, e o preço médio por quarto vira relatório.", en: "People start filtering by number of bedrooms, and average price per bedroom becomes a report." }
+      entao: { pt: "O campo ganhou regra e conta. Promova a coluna.", en: "The field now has a rule and a calculation. Promote it to a column." }
+  - caso:
+      pt: "Um editor de páginas guarda cada página como uma árvore de blocos. Ela abre e salva inteira, e os tipos de bloco mudam todo mês."
+      en: "A page editor stores each page as a tree of blocks. It opens and saves whole, and block types change every month."
+    vereditos:
+      documento: { nota: melhor, porque: { pt: "A página é a unidade. Ninguém pergunta \"a soma dos títulos\", e cada versão pode ser guardada inteira.", en: "The page is the unit. Nobody asks for \"the sum of the headings\", and each version can be stored whole." } }
+      misto: { nota: melhor, porque: { pt: "Autor, data e endereço em colunas, e a árvore em `jsonb`. Se já existe um PostgreSQL, comece por aqui.", en: "Author, date and address in columns, and the tree in `jsonb`. If there's already a PostgreSQL, start here." } }
+      colunas: { nota: evite, porque: { pt: "Uma linha por bloco e uma tabela por tipo. Abrir uma página vira uma montagem.", en: "One row per block and one table per type. Opening a page becomes an assembly job." } }
+    muda:
+      se: { pt: "Duas pessoas editam blocos diferentes da mesma página ao mesmo tempo.", en: "Two people edit different blocks of the same page at the same time." }
+      entao: { pt: "Salvar a árvore inteira faz uma apagar o trabalho da outra. Grave por bloco ou use uma estrutura feita para edição em grupo.", en: "Saving the whole tree makes one erase the other's work. Save per block, or use a structure built for group editing." }
+fala:
+  pergunta: { pt: "Quando você usaria um banco NoSQL?", en: "When would you use a NoSQL database?" }
+  resposta:
+    pt: "NoSQL é uma família, então eu pergunto qual: documento, chave e valor, colunas largas ou grafo. Pensando em documento, eu usaria quando o registro é lido e gravado inteiro e a forma muda muito, como páginas de um editor. Para dados que se ligam e se somam, fico no relacional, porque ele recusa dado inválido. E, antes de trazer um segundo banco, eu testaria uma coluna jsonb no PostgreSQL, que cobre muitos desses casos com a mesma transação. O erro que eu evito é escolher documento para não pensar no modelo. O modelo continua existindo, só que espalhado no código."
+    en: "NoSQL is a family, so I ask which one: document, key-value, wide-column or graph. For documents, I'd use one when the record is read and saved whole and its shape changes a lot, like pages in an editor. For data that links and adds up, I stay relational, because it refuses invalid data. And before bringing in a second database, I'd try a jsonb column in PostgreSQL, which covers many of these cases within the same transaction. The mistake I avoid is choosing documents to get out of thinking about the model. The model still exists, only scattered through the code."
+pedido:
+  pt: |
+    Quero modelar estes dados: [descreva com um exemplo real de registro].
+
+    Banco que já uso: [qual]. Perguntas que preciso responder: [liste 5, com filtros e somas].
+    O que é sempre igual e o que muda por registro: [separe].
+    O que é lido ou gravado junto: [liste]. Regras que não podem falhar: [liste].
+
+    Antes de escrever código:
+    1. Para cada campo, diga se ele tem regra, ligação, filtro ou soma. Esses vão para colunas.
+    2. Para o que sobrar, compare uma coluna jsonb com um banco de documentos. Só proponha um banco novo se disser o que o atual não consegue.
+    3. Mostre a consulta das 5 perguntas no modelo proposto.
+    4. Mostre o que acontece ao gravar um valor com tipo errado, um campo com nome trocado e uma ligação inexistente.
+    5. Diga que sinal me faria promover um campo do documento a coluna.
+  en: |
+    I want to model this data: [describe it with a real example record].
+
+    Database I already use: [which]. Questions I need answered: [list 5, with filters and sums].
+    What is always the same and what varies per record: [separate them].
+    What is read or saved together: [list]. Rules that must not fail: [list].
+
+    Before writing any code:
+    1. For each field, say whether it has a rule, a link, a filter or a sum. Those go into columns.
+    2. For the rest, compare a jsonb column with a document database. Only propose a new database if you can say what the current one can't do.
+    3. Show the query for the 5 questions in the proposed model.
+    4. Show what happens when saving a value of the wrong type, a misspelled field and a link that doesn't exist.
+    5. Say which sign would make me promote a field from the document to a column.
+codigo:
+  - { repo: Nidaris, caminho: backend/app/models/property.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "21-29" }
+fontes:
+  - { titulo: "PostgreSQL 16: JSON Types, Designing JSON Documents", url: "https://www.postgresql.org/docs/16/datatype-json.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

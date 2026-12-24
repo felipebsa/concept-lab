@@ -1,0 +1,20 @@
+## O que é uma lista ligada
+
+Cada nó guarda um valor e uma referência para o próximo. Não há posições: para chegar ao quinto, passa-se pelos quatro primeiros. Em troca, inserir ou tirar no começo é só trocar referências.
+
+## A ordem das quatro linhas
+
+1. Guardar o próximo.
+2. Virar a seta.
+3. Andar o `prev`.
+4. Andar o `head`.
+
+Trocar a ordem costuma perder o resto da lista. Se travar numa entrevista, desenhe três nós e siga as linhas com o dedo.
+
+## Na vida real
+
+Em Python você quase nunca escreve uma lista ligada: `list.reverse()` e `reversed()` resolvem. O exercício vale porque treina mexer em referências sem se perder, o que aparece em árvores, grafos e caches.
+
+## Explique você
+
+Por que a função devolve `prev`, e não `head`?
