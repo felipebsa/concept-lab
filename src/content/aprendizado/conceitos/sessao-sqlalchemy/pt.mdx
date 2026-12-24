@@ -102,7 +102,7 @@ db.refresh(db_property)
 return db_property
 ```
 
-Pense num rascunho de e-mail: `add` é escrever, `flush` é salvar no servidor, `commit` é enviar. A analogia falha porque um e-mail enviado não se desfaz e uma transação não confirmada, sim.
+Pense num rascunho de e-mail: `add` é escrever, `flush` é salvar no servidor, `commit` é enviar. A analogia falha porque o rascunho salvo continua lá se você fechar o programa, e o que só passou por `flush` some se a conexão cair antes do `commit`.
 
 ## Cuidados
 
