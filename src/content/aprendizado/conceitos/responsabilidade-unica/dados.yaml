@@ -1,0 +1,31 @@
+id: responsabilidade-unica
+trilha: arquitetura
+nivel: 2
+apelidos: {"pt": ["SRP", "single responsibility"], "en": ["SRP", "single responsibility principle"]}
+pergunta: {"pt": "Responsabilidade única quer dizer fazer uma coisa só?", "en": "Does single responsibility mean doing only one thing?"}
+resposta: {"pt": "Não. Quer dizer ter um motivo para mudar: um grupo de pessoas que pede as mudanças. Se o financeiro e quem cuida do texto do e-mail mexem na mesma função, ela tem dois motivos.", "en": "No. It means having one reason to change: one group of people asking for changes. If finance and whoever writes the email both edit one function, it has two reasons."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "É o S do SOLID, e a definição errada é muito comum.", "en": "It is the S of SOLID, and the wrong definition is very common."}
+portas: []
+prerequisitos: []
+relacionados: ["separacao-de-assuntos", "inversao-de-dependencia"]
+codigo: [{"repo": "LocTis", "caminho": "backend/app/core/rent.py", "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1", "linhas": "1"}]
+fontes:
+  - {"titulo": "Robert C. Martin: The Single Responsibility Principle", "url": "https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Uma função calcula a multa e monta o texto do aviso. Quantos motivos para mudar?", "en": "A function computes the fine and builds the notice text. How many reasons to change?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Dois: a regra da multa e a redação", "en": "Two: the fine rule and the wording"}, "explica": {"pt": "São pedidos de pessoas diferentes.", "en": "They come from different people."}}
+      - {"texto": {"pt": "Um, porque é um aviso", "en": "One, because it is a notice"}, "explica": {"pt": "O resultado é um, os motivos não.", "en": "The output is one, the reasons are not."}}
+      - {"texto": {"pt": "Nenhum", "en": "None"}, "explica": {"pt": "Todo código de regra muda.", "en": "All rule code changes."}}
+  - pergunta: {"pt": "Dividir cada linha em uma função cumpre o princípio?", "en": "Does splitting each line into a function satisfy the principle?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, pode espalhar um motivo por vários lugares", "en": "No, it can scatter one reason across places"}, "explica": {"pt": "O que muda junto deve ficar junto.", "en": "What changes together should stay together."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "Tamanho não é o critério.", "en": "Size is not the criterion."}}
+      - {"texto": {"pt": "Só com classes", "en": "Only with classes"}, "explica": {"pt": "Vale para funções e módulos.", "en": "It applies to functions and modules."}}
+  - pergunta: {"pt": "Qual sintoma indica responsabilidade misturada?", "en": "Which symptom signals mixed responsibilities?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Mudar o texto quebra o teste do cálculo", "en": "Changing the text breaks the calculation test"}, "explica": {"pt": "Coisas sem relação estão presas juntas.", "en": "Unrelated things are tied together."}}
+      - {"texto": {"pt": "A função tem dez linhas", "en": "The function has ten lines"}, "explica": {"pt": "Pode ter um motivo só.", "en": "It may have one reason."}}
+      - {"texto": {"pt": "Há um comentário", "en": "There is a comment"}, "explica": {"pt": "Comentário não diz nada sobre isso.", "en": "A comment says nothing about it."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

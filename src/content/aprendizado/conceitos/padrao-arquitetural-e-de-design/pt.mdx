@@ -1,0 +1,58 @@
+Os dois se chamam "padrão", e por isso se confundem. A diferença é o tamanho do problema que resolvem.
+
+## O problema
+
+Alguém diz "usamos o padrão repository" e outro responde "nossa arquitetura é em camadas". Falam de coisas em escalas diferentes.
+
+## Como funciona
+
+| | Padrão de arquitetura | Design pattern |
+| --- | --- | --- |
+| Alcance | o sistema | um ponto do código |
+| Exemplo | camadas, cliente e servidor | strategy, adapter |
+| Trocar custa | muito | pouco |
+
+Um **strategy** em Python pode ser só passar uma função:
+
+```python roda
+def frete_normal(peso):
+    return 10 + peso
+
+def frete_gratis(peso):
+    return 0
+
+def total(preco, peso, frete):
+    return preco + frete(peso)
+
+print(total(100, 2, frete_normal))
+print(total(100, 2, frete_gratis))
+```
+
+<Palpite pergunta="Sem nenhum if, o que muda entre as duas chamadas?">
+
+```text saida
+112
+100
+```
+
+Só a função entregue. `total` não sabe qual regra usa.
+
+</Palpite>
+
+Um design pattern é uma ideia de solução, não um trecho para copiar. O mesmo padrão tem formas diferentes em cada linguagem.
+
+## Uma analogia
+
+Urbanismo e marcenaria: o plano do bairro e o encaixe de uma gaveta. A comparação falha porque, em código, um encaixe repetido em todo lugar acaba virando o desenho do bairro.
+
+## Quando não usar um padrão
+
+Se há uma regra de frete e não há segunda à vista, um cálculo direto vence. O erro mais comum é escolher o padrão antes de ter o problema, só para usar o nome.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença entre padrão arquitetural e de projeto?"
+
+Uma boa resposta fala de alcance e custo de troca, e dá um exemplo de cada. Camadas e strategy servem bem.
+
+<ExpliqueVoce conceito="padrao-arquitetural-e-de-design" lang="pt" pergunta="Classifique: MVC, factory, filas entre serviços, adapter. Justifique cada um." />

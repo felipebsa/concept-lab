@@ -1,0 +1,31 @@
+id: decisao-dificil-de-desfazer
+trilha: arquitetura
+nivel: 2
+apelidos: {"pt": ["reversibilidade", "porta de mão única"], "en": ["reversibility", "one-way door"]}
+pergunta: {"pt": "Como saber se uma decisão é difícil de desfazer?", "en": "How do you know a decision is hard to undo?"}
+resposta: {"pt": "Pergunte o que teria de mudar para voltar atrás: quantos arquivos, quais dados já gravados, quem já depende. Decisão fácil de reverter, decida rápido. Difícil, pense mais ou adie.", "en": "Ask what would have to change to go back: how many files, what stored data, who already depends on it. Easy to reverse, decide fast. Hard, think longer or postpone."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Aparece ao defender a escolha de banco, linguagem ou formato de API.", "en": "It comes up when defending a database, language or API format choice."}
+portas: ["banco"]
+prerequisitos: ["o-que-e-arquitetura"]
+relacionados: ["monolito-e-microsservicos"]
+codigo: [{"repo": "LocTis", "caminho": "backend/app/core/rent.py", "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1", "linhas": "1"}]
+fontes:
+  - {"titulo": "Martin Fowler: Who Needs an Architect?", "url": "https://martinfowler.com/ieeeSoftware/whoNeedsArchitect.pdf", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Qual é mais difícil de reverter depois de um ano no ar?", "en": "Which is harder to reverse after a year live?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "O formato dos dados já gravados", "en": "The shape of stored data"}, "explica": {"pt": "Exige migrar o que existe sem perder nada.", "en": "You must migrate what exists without losing anything."}}
+      - {"texto": {"pt": "A biblioteca de ícones", "en": "The icon library"}, "explica": {"pt": "É troca localizada.", "en": "It is a local swap."}}
+      - {"texto": {"pt": "A ordem dos imports", "en": "Import order"}, "explica": {"pt": "Não muda o comportamento.", "en": "It changes no behaviour."}}
+  - pergunta: {"pt": "Como deixar uma escolha mais fácil de desfazer?", "en": "How do you make a choice easier to undo?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Reduzir quantos lugares conhecem o detalhe", "en": "Reduce how many places know the detail"}, "explica": {"pt": "Trocar passa a tocar um lugar só.", "en": "Swapping then touches one place."}}
+      - {"texto": {"pt": "Escrever mais comentários", "en": "Write more comments"}, "explica": {"pt": "Ajudam a ler, não a trocar.", "en": "They help reading, not swapping."}}
+      - {"texto": {"pt": "Abstrair tudo desde o começo", "en": "Abstract everything from the start"}, "explica": {"pt": "Custa agora por uma troca que talvez não venha.", "en": "It costs now for a swap that may never come."}}
+  - pergunta: {"pt": "Há duas opções e você não sabe qual vence. A decisão é reversível. O que fazer?", "en": "Two options, you do not know which wins, and it is reversible. What do you do?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Escolher a mais simples e rever com dados", "en": "Pick the simpler one and revisit with data"}, "explica": {"pt": "Errar custa pouco e ensina.", "en": "Being wrong is cheap and teaches."}}
+      - {"texto": {"pt": "Esperar até ter certeza", "en": "Wait until certain"}, "explica": {"pt": "A certeza costuma vir do uso.", "en": "Certainty usually comes from use."}}
+      - {"texto": {"pt": "Fazer as duas", "en": "Build both"}, "explica": {"pt": "Dobra o custo.", "en": "It doubles the cost."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

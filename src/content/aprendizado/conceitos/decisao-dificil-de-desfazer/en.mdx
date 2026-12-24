@@ -1,0 +1,66 @@
+Not every choice deserves a meeting. Knowing which one does saves more time than any pattern.
+
+## The problem
+
+A team spends a week debating the date library and decides in five minutes the format money will be stored in. That is backwards.
+
+## The question that separates them
+
+**To go back, what would have to change?**
+
+- How many places in the code know the detail?
+- Is there data already stored in this shape?
+- Does anyone outside depend on it?
+
+See how the number of places changes the cost:
+
+```python roda
+scattered = {
+    "screen": True, "api": True,
+    "report": True, "export": True,
+}
+isolated = {
+    "format_money": True,
+    "screen": False, "api": False,
+    "report": False, "export": False,
+}
+for name, places in [
+    ("scattered", scattered),
+    ("isolated", isolated),
+]:
+    touch = [k for k in places if places[k]]
+    print(name, len(touch))
+```
+
+<Palpite pergunta="To change the currency, how many places change in each case?">
+
+```text saida
+scattered 4
+isolated 1
+```
+
+Gathering the detail in one place makes the decision cheaper to undo.
+
+</Palpite>
+
+The example is a count, not a system. But it is the sum worth doing.
+
+## An analogy
+
+A door that swings both ways against one that locks behind you. The comparison breaks because almost everything in software can be undone, only at a price, and the price grows with time.
+
+## What to do with each kind
+
+Reversible: decide fast and measure. Expensive to reverse: write the options down, think about the data, run a small experiment. If you can **postpone** without blocking the work, wait until you know more.
+
+## When not to isolate
+
+Adding a layer "to be able to swap" something that will never be swapped is paying in advance. The most common mistake is abstracting the whole database and ignoring the data format, which is what actually binds you.
+
+## How it gets asked
+
+**Common question:** "Which decision here would you worry most about getting wrong?"
+
+A good answer points at data and public contracts, and says how it would reduce the risk.
+
+<ExpliqueVoce conceito="decisao-dificil-de-desfazer" lang="en" pergunta="List two choices from a project of yours, one easy and one expensive to reverse, and say what separates them." />

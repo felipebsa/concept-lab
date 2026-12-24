@@ -1,0 +1,64 @@
+"Each function does one thing" is the version everyone repeats. It does not help, because "one thing" has no size.
+
+## The problem
+
+A function computes the fine and also builds the notice text:
+
+```python roda
+def notice(value, days):
+    fine = value * .02 if days else 0
+    return f"Total: {value + fine:.2f}"
+
+print(notice(1000, 3))
+```
+
+```text saida
+Total: 1020.00
+```
+
+Finance changes the fine. Whoever writes to customers changes the sentence. Both changes land in one function, and a test comparing text breaks when only the rule changed.
+
+## The definition that works
+
+Robert Martin: a module should have **one reason to change**, and the reasons are people. Split by what each group asks for:
+
+```python roda
+def total_with_fine(value, days):
+    return value * 1.02 if days else value
+
+def notice_text(total):
+    return f"Total: {total:.2f}"
+
+total = total_with_fine(1000, 3)
+print(notice_text(total))
+```
+
+<Palpite pergunta="The fine and the sentence are now apart. Does the output change?">
+
+```text saida
+Total: 1020.00
+```
+
+No. Only where each change lands, and what each test protects.
+
+</Palpite>
+
+## In real code
+
+Nidaris gathers the rent **rules** in `core/rent.py`: due date, next month, anniversary. They change for the same reason, and the screen lives elsewhere.
+
+## An analogy
+
+One drawer for bills and one for recipes: whoever handles one does not mess the other. The comparison breaks because in code the two must talk, and the talking needs design too.
+
+## When not to split
+
+If two things always change together, splitting only adds jumps in reading. The most common mistake is one class per method and calling it SRP.
+
+## How it gets asked
+
+**Common question:** "What is the single responsibility principle?"
+
+A good answer talks about reason to change and who asks for the change, with an example.
+
+<ExpliqueVoce conceito="responsabilidade-unica" lang="en" pergunta="Find a function of yours that two different people would ask to change. How do you split it?" />

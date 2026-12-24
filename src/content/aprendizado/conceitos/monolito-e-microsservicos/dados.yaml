@@ -1,0 +1,32 @@
+id: monolito-e-microsservicos
+trilha: arquitetura
+nivel: 2
+apelidos: {"pt": ["monólito", "microsserviços"], "en": ["monolith", "microservices"]}
+pergunta: {"pt": "Quando dividir um sistema em serviços?", "en": "When should a system be split into services?"}
+resposta: {"pt": "Quando um motivo concreto paga o preço: times que publicam em ritmos diferentes, partes com carga muito diferente ou falha que precisa ficar isolada. Sem isso, um programa só é mais simples e mais rápido de mudar.", "en": "When a concrete reason pays the price: teams releasing at different paces, parts with very different load, or failure that must be contained. Without that, one program is simpler and quicker to change."}
+cobrado: ["entrevista"]
+cobrado_porque: {"pt": "É das perguntas mais comuns de system design.", "en": "One of the most common system design questions."}
+portas: ["banco"]
+prerequisitos: ["decisao-dificil-de-desfazer"]
+relacionados: ["monolito-modular"]
+codigo: []
+fontes:
+  - {"titulo": "Martin Fowler: MonolithFirst", "url": "https://martinfowler.com/bliki/MonolithFirst.html", "acessado": "2026-12-24"}
+  - {"titulo": "Martin Fowler e James Lewis: Microservices", "url": "https://martinfowler.com/articles/microservices.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Dois serviços que só podem ser publicados juntos. São independentes?", "en": "Two services that can only be released together. Are they independent?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, o acoplamento continua, agora pela rede", "en": "No, the coupling remains, now over the network"}, "explica": {"pt": "Ganhou-se o custo sem o benefício.", "en": "You pay the cost without the benefit."}}
+      - {"texto": {"pt": "Sim, são processos separados", "en": "Yes, separate processes"}, "explica": {"pt": "Processo separado não é independência.", "en": "A separate process is not independence."}}
+      - {"texto": {"pt": "Sim, se usarem HTTP", "en": "Yes, if they use HTTP"}, "explica": {"pt": "O protocolo não separa o que muda junto.", "en": "The protocol does not separate what changes together."}}
+  - pergunta: {"pt": "O que aparece de novo quando uma chamada de função vira chamada de rede?", "en": "What is new when a function call becomes a network call?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Falha parcial, demora e versões diferentes no ar", "en": "Partial failure, latency and different versions live"}, "explica": {"pt": "O outro lado pode não responder.", "en": "The other side may not answer."}}
+      - {"texto": {"pt": "Nada, só muda o endereço", "en": "Nothing, only the address changes"}, "explica": {"pt": "Muda o que pode dar errado.", "en": "What can go wrong changes."}}
+      - {"texto": {"pt": "O código fica menor", "en": "The code gets smaller"}, "explica": {"pt": "Cresce, com tratamento de erro.", "en": "It grows, with error handling."}}
+  - pergunta: {"pt": "Um desenvolvedor, produto novo, sem usuários. Como começar?", "en": "One developer, new product, no users. How to start?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Um monólito organizado", "en": "A tidy monolith"}, "explica": {"pt": "Os limites certos aparecem com o uso.", "en": "The right boundaries appear with use."}}
+      - {"texto": {"pt": "Um serviço por tabela", "en": "One service per table"}, "explica": {"pt": "Operação demais para ninguém usar.", "en": "Too much operation for no users."}}
+      - {"texto": {"pt": "Microsserviços, para já nascer escalável", "en": "Microservices, to be born scalable"}, "explica": {"pt": "Paga o preço antes de ter o problema.", "en": "It pays the price before having the problem."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

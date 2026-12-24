@@ -1,0 +1,66 @@
+Two words sum up most discussions about code organisation: cohesion, inside a module, and coupling, between them.
+
+## The problem
+
+A list screen needs page, limit and total. If each route computes this, there are ten similar sums, and one day one of them rounds wrong.
+
+## How it works
+
+Put together what belongs to one subject and expose little:
+
+```python roda
+from math import ceil
+
+def paginate(items, page, limit):
+    start = (page - 1) * limit
+    total = len(items)
+    return {
+        "items": items[start:][:limit],
+        "pages": max(1, ceil(total / limit)),
+    }
+
+print(paginate(list(range(7)), 3, 3))
+```
+
+<Palpite pergunta="7 items, 3 per page, page 3. What comes out?">
+
+```text saida
+{'items': [6], 'pages': 3}
+```
+
+The caller does not know the sum. It only knows how to ask for page and limit.
+
+</Palpite>
+
+**Cohesion:** everything here is about paging. **Coupling:** callers depend only on the two arguments and the shape of the answer.
+
+## In real code
+
+Nidaris has this in `core/pagination.py`, with one function to count and slice:
+
+```python
+def paginate(db, query, pagination):
+    total = db.execute(
+        select(func.count())...
+    ).scalar_one()
+    items = db.execute(
+        query.limit(...).offset(...))
+```
+
+The limits (24 by default, 100 at most) live in the same file.
+
+## An analogy
+
+A power socket: the appliance depends on the shape of the pins, not on the power station. The comparison breaks because a socket shape does not change, and your function's will if you let it.
+
+## When not to split
+
+Two lines used in one place need no module. The most common mistake is creating `utils`, which gathers unrelated things: coupled to everything and cohesive in nothing.
+
+## How it gets asked
+
+**Common question:** "What are high cohesion and low coupling?"
+
+A good answer defines both, shows a before and after, and admits zero coupling does not exist.
+
+<ExpliqueVoce conceito="separacao-de-assuntos" lang="en" pergunta="Take a utils file of yours and propose how to split it by subject." />

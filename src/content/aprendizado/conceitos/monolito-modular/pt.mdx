@@ -1,0 +1,68 @@
+Entre "um bolo só" e "vinte serviços" há um meio que resolve muito: um programa, várias partes com fronteira.
+
+## O problema
+
+A regra "um imóvel não pode ter dois contratos no mesmo período" é escrita na rota de criar contrato. Depois alguém precisa dela na edição e na importação de planilha, e copia a consulta. Uma das cópias fica para trás.
+
+## Como funciona
+
+A regra ganha um dono e uma porta de entrada:
+
+```python roda
+CONTRATOS = [(1, 10, 20)]  # imóvel,de,até
+
+def periodo_ocupado(imovel, de, ate):
+    return any(
+        i == imovel and a < ate and b > de
+        for i, a, b in CONTRATOS)
+
+print(periodo_ocupado(1, 15, 30))
+print(periodo_ocupado(1, 20, 30))
+```
+
+<Palpite pergunta="Já há um contrato de 10 a 20. E um novo que começa em 20?">
+
+```text saida
+True
+False
+```
+
+De 15 a 30 cruza. Começar no dia 20 não cruza, porque as comparações são estritas. Essa decisão agora mora num lugar só.
+
+</Palpite>
+
+O resto do programa **chama** a função e não reescreve a consulta. Essa é a fronteira.
+
+## No código real
+
+O Nidaris tem essa porta em `core/contracts.py`:
+
+```python
+def overlapping_contract(db, ...):
+    """Outro contrato ativo do mesmo
+    imóvel que divide algum dia com
+    este período."""
+    query = select(Contract.id).where(
+        ...
+        Contract.start_date < end_date,
+        Contract.end_date > start_date,
+    )
+```
+
+(Reduzido.) Sobre concorrência, a consulta sozinha não basta: veja a [sequência](/aprendizado/perguntas/nidaris-contratos-simultaneos).
+
+## Uma analogia
+
+Departamentos com um balcão cada. Você pede no balcão e não mexe no arquivo dos outros. A comparação falha porque no código nada impede fisicamente de abrir o arquivo: é preciso disciplina ou uma checagem automática.
+
+## Quando não vale
+
+Num script pequeno, fronteiras são cerimônia. Elas custam arquivos e saltos na leitura. O erro mais comum é achar que pasta é módulo: se qualquer um importa qualquer coisa, não há fronteira.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você organizaria um monólito para poder separar depois?"
+
+Uma boa resposta fala de módulos por assunto, porta de entrada, dados com um dono e uma verificação automática dos imports.
+
+<ExpliqueVoce conceito="monolito-modular" lang="pt" pergunta="No seu projeto, escolha uma regra usada em mais de um lugar. Onde ficaria a porta dela?" />

@@ -1,0 +1,66 @@
+Nem toda escolha merece uma reunião. Saber qual merece economiza mais tempo que qualquer padrão.
+
+## O problema
+
+Uma equipe passa uma semana discutindo a biblioteca de datas e decide em cinco minutos o formato em que o dinheiro será gravado. Está invertido.
+
+## A pergunta que separa
+
+**Para voltar atrás, o que teria de mudar?**
+
+- Quantos lugares no código conhecem o detalhe?
+- Há dado já gravado nesse formato?
+- Alguém de fora depende dele?
+
+Veja como o número de lugares muda o custo:
+
+```python roda
+espalhado = {
+    "tela": True, "api": True,
+    "relatorio": True, "exportar": True,
+}
+isolado = {
+    "formatar_dinheiro": True,
+    "tela": False, "api": False,
+    "relatorio": False, "exportar": False,
+}
+for nome, lugares in [
+    ("espalhado", espalhado),
+    ("isolado", isolado),
+]:
+    toca = [k for k in lugares if lugares[k]]
+    print(nome, len(toca))
+```
+
+<Palpite pergunta="Para trocar a moeda, quantos lugares mudam em cada caso?">
+
+```text saida
+espalhado 4
+isolado 1
+```
+
+Reunir o detalhe num lugar torna a decisão mais barata de desfazer.
+
+</Palpite>
+
+O exemplo é uma contagem, não um sistema. Mas é a conta que vale fazer.
+
+## Uma analogia
+
+Porta que abre para os dois lados contra porta que tranca ao passar. A comparação falha porque em software quase tudo se desfaz, só que a um preço, e o preço sobe com o tempo.
+
+## O que fazer com cada tipo
+
+Reversível: decida rápido e meça. Cara de reverter: escreva as opções, pense no dado, faça um experimento pequeno. Se puder **adiar** sem travar o trabalho, adie até ter informação.
+
+## Quando não isolar
+
+Criar uma camada "para poder trocar" o que nunca vai trocar é pagar adiantado. O erro mais comum é abstrair o banco inteiro e não cuidar do formato dos dados, que é o que de fato prende.
+
+## Como cobram isso
+
+**Pergunta comum:** "Que decisão você mais se preocuparia em errar aqui?"
+
+Uma boa resposta aponta dados e contratos públicos, e diz como reduziria o risco.
+
+<ExpliqueVoce conceito="decisao-dificil-de-desfazer" lang="pt" pergunta="Liste duas escolhas de um projeto seu, uma fácil e uma cara de reverter, e diga o que as separa." />

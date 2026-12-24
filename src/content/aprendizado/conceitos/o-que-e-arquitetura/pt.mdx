@@ -1,0 +1,46 @@
+Pergunte a três pessoas o que é arquitetura e sairão três desenhos. O desenho ajuda, mas o que interessa são as decisões por trás dele.
+
+## O problema
+
+Um sistema de aluguel precisa saber quem deve quanto este mês. Há dois caminhos: **gravar** uma cobrança por mês no banco, ou **calcular** a partir do contrato e gravar só o pagamento.
+
+Os dois funcionam na primeira semana. A diferença aparece quando o contrato muda no meio do ano. Com cobranças gravadas, é preciso decidir o que fazer com as que já existem. Calculando, elas simplesmente saem diferentes, inclusive as passadas, o que também pode ser um problema.
+
+## O que conta como arquitetura
+
+Ralph Johnson, citado por Martin Fowler, resume como o entendimento que as pessoas experientes do projeto compartilham sobre o desenho. Na prática, são as escolhas que custam caro mudar:
+
+- onde o dado mora e que forma tem;
+- quem pode chamar quem;
+- o que roda junto e o que roda separado.
+
+Nome de pasta, cor e estilo de código importam, mas se trocam num dia.
+
+## No código real
+
+O Nidaris registra essa escolha na primeira linha de `core/rent.py`:
+
+```python
+"""Regras do aluguel do mês. A cobrança
+não fica no banco: ela é calculada do
+contrato, e só o pagamento é
+guardado."""
+```
+
+Três linhas que dizem a decisão. Quem chega depois sabe onde procurar a cobrança e, principalmente, que ela não está numa tabela.
+
+## Uma analogia
+
+A planta de uma casa: mudar a cor da parede é barato, mudar o encanamento de lugar não. A comparação falha porque software muda o tempo todo, e uma boa arquitetura é a que mantém muitas paredes fáceis de mover.
+
+## Quando não se preocupar
+
+Num protótipo para testar uma ideia, decidir devagar custa mais que errar. O erro mais comum é copiar a estrutura de uma empresa grande para um problema pequeno.
+
+## Como cobram isso
+
+**Pergunta comum:** "Fale de uma decisão de arquitetura que você tomou."
+
+Uma boa resposta diz o problema, as opções, a escolha, o que ela custa e o que faria você mudar. Conte só o que aconteceu.
+
+<ExpliqueVoce conceito="o-que-e-arquitetura" lang="pt" pergunta="Escolha um projeto seu e diga três decisões que seriam caras de mudar." />

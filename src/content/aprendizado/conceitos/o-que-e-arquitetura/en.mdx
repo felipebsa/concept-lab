@@ -1,0 +1,46 @@
+Ask three people what architecture is and you get three diagrams. Diagrams help, but what matters is the decisions behind them.
+
+## The problem
+
+A rental system needs to know who owes what this month. There are two ways: **store** one charge per month in the database, or **compute** it from the contract and store only the payment.
+
+Both work in the first week. The difference shows when the contract changes mid-year. With stored charges you must decide what to do with the existing ones. Computing them, they simply come out different, past ones included, which can also be a problem.
+
+## What counts as architecture
+
+Ralph Johnson, quoted by Martin Fowler, sums it up as the understanding the experienced people on a project share about the design. In practice, it is the choices that are expensive to change:
+
+- where data lives and what shape it has;
+- who may call whom;
+- what runs together and what runs apart.
+
+Folder names, colours and code style matter, but you can change them in a day.
+
+## In real code
+
+Nidaris records this choice in the first line of `core/rent.py`:
+
+```python
+"""Regras do aluguel do mês. A cobrança
+não fica no banco: ela é calculada do
+contrato, e só o pagamento é
+guardado."""
+```
+
+In English: the charge is not stored; it is computed from the contract and only the payment is saved. Whoever comes later knows where to look, and that there is no charges table.
+
+## An analogy
+
+A house plan: repainting a wall is cheap, moving the plumbing is not. The comparison breaks because software changes all the time, and good architecture keeps many walls easy to move.
+
+## When not to worry
+
+In a prototype to test an idea, deciding slowly costs more than being wrong. The most common mistake is copying a big company's structure for a small problem.
+
+## How it gets asked
+
+**Common question:** "Tell me about an architecture decision you made."
+
+A good answer states the problem, the options, the choice, what it costs and what would make you change it. Only tell what happened.
+
+<ExpliqueVoce conceito="o-que-e-arquitetura" lang="en" pergunta="Pick a project of yours and name three decisions that would be expensive to change." />

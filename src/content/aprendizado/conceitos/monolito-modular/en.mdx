@@ -1,0 +1,68 @@
+Between "one lump" and "twenty services" there is a middle that solves a lot: one program, several parts with boundaries.
+
+## The problem
+
+The rule "a property cannot have two contracts in the same period" is written in the create-contract route. Later someone needs it for editing and for spreadsheet import, and copies the query. One copy falls behind.
+
+## How it works
+
+The rule gets an owner and a front door:
+
+```python roda
+CONTRACTS = [(1, 10, 20)]  # prop,from,to
+
+def period_taken(prop, start, end):
+    return any(
+        p == prop and a < end and b > start
+        for p, a, b in CONTRACTS)
+
+print(period_taken(1, 15, 30))
+print(period_taken(1, 20, 30))
+```
+
+<Palpite pergunta="There is a contract from 10 to 20. What about a new one starting at 20?">
+
+```text saida
+True
+False
+```
+
+15 to 30 overlaps. Starting on day 20 does not, because the comparisons are strict. That decision now lives in one place.
+
+</Palpite>
+
+The rest of the program **calls** the function and does not rewrite the query. That is the boundary.
+
+## In real code
+
+Nidaris has this door in `core/contracts.py`:
+
+```python
+def overlapping_contract(db, ...):
+    """Outro contrato ativo do mesmo
+    imóvel que divide algum dia com
+    este período."""
+    query = select(Contract.id).where(
+        ...
+        Contract.start_date < end_date,
+        Contract.end_date > start_date,
+    )
+```
+
+(Trimmed.) The docstring says: another active contract of the same property that shares some day with this period. For concurrency the query alone is not enough: see the [sequence](/en/aprendizado/perguntas/nidaris-contratos-simultaneos).
+
+## An analogy
+
+Departments with one counter each. You ask at the counter and do not rummage in others' files. The comparison breaks because in code nothing physically stops you opening the file: it takes discipline or an automatic check.
+
+## When it does not pay
+
+In a small script, boundaries are ceremony. They cost files and jumps while reading. The most common mistake is thinking a folder is a module: if anyone imports anything, there is no boundary.
+
+## How it gets asked
+
+**Common question:** "How would you organise a monolith so you could split it later?"
+
+A good answer talks about modules by subject, a front door, data with one owner and an automatic check on imports.
+
+<ExpliqueVoce conceito="monolito-modular" lang="en" pergunta="In your project, pick a rule used in more than one place. Where would its front door be?" />

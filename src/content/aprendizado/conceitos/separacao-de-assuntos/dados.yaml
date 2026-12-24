@@ -1,0 +1,31 @@
+id: separacao-de-assuntos
+trilha: arquitetura
+nivel: 2
+apelidos: {"pt": ["separation of concerns", "coesão", "acoplamento"], "en": ["separation of concerns", "cohesion", "coupling"]}
+pergunta: {"pt": "O que são coesão e acoplamento?", "en": "What are cohesion and coupling?"}
+resposta: {"pt": "Coesão é o quanto as coisas de um módulo pertencem umas às outras. Acoplamento é o quanto um módulo depende dos detalhes de outro. Busca-se muita coesão e pouco acoplamento.", "en": "Cohesion is how much the things in a module belong together. Coupling is how much a module depends on another's details. You want high cohesion and low coupling."}
+cobrado: ["entrevista", "prova"]
+cobrado_porque: {"pt": "Par clássico em prova e em entrevista de design.", "en": "A classic pair in exams and design interviews."}
+portas: []
+prerequisitos: ["responsabilidade-unica"]
+relacionados: ["fluxo-de-dependencia", "monolito-modular"]
+codigo: [{"repo": "LocTis", "caminho": "backend/app/core/pagination.py", "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1", "linhas": "35-45"}]
+fontes:
+  - {"titulo": "Robert C. Martin: The Single Responsibility Principle", "url": "https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Um módulo utils com data, e-mail e frete. O que é?", "en": "A utils module with dates, email and shipping. What is it?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Pouca coesão", "en": "Low cohesion"}, "explica": {"pt": "As coisas não têm relação entre si.", "en": "The things are unrelated."}}
+      - {"texto": {"pt": "Pouco acoplamento", "en": "Low coupling"}, "explica": {"pt": "Isso é sobre dependência entre módulos.", "en": "That is about dependencies between modules."}}
+      - {"texto": {"pt": "Muita coesão", "en": "High cohesion"}, "explica": {"pt": "Estar no mesmo arquivo não é pertencer.", "en": "Sharing a file is not belonging."}}
+  - pergunta: {"pt": "A tela monta SQL. O que acontece ao renomear uma coluna?", "en": "The screen builds SQL. What happens when a column is renamed?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "A tela também quebra", "en": "The screen breaks too"}, "explica": {"pt": "Ela depende de um detalhe do banco.", "en": "It depends on a database detail."}}
+      - {"texto": {"pt": "Nada", "en": "Nothing"}, "explica": {"pt": "O SQL usa o nome antigo.", "en": "The SQL uses the old name."}}
+      - {"texto": {"pt": "Só o banco quebra", "en": "Only the database breaks"}, "explica": {"pt": "Quem consulta é quem falha.", "en": "The one querying is who fails."}}
+  - pergunta: {"pt": "Acoplamento zero é possível?", "en": "Is zero coupling possible?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, partes que colaboram dependem de algo", "en": "No, collaborating parts depend on something"}, "explica": {"pt": "O objetivo é depender de pouco e do que é estável.", "en": "The goal is to depend on little, and on what is stable."}}
+      - {"texto": {"pt": "Sim, com interfaces", "en": "Yes, with interfaces"}, "explica": {"pt": "A interface também é dependência.", "en": "An interface is a dependency too."}}
+      - {"texto": {"pt": "Sim, com microsserviços", "en": "Yes, with microservices"}, "explica": {"pt": "Há acoplamento pelo contrato.", "en": "There is coupling through the contract."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
