@@ -1,0 +1,35 @@
+---
+/** Referências de design: o que pegar e o que deixar em cada uma. */
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import type { Lang } from "../../i18n/aprendizado";
+import { rotas, par } from "../../lib/aprendizado/rotas";
+import { BIBLIOTECA, VISTO_EM } from "../../lib/aprendizado/biblioteca";
+import "../../styles/aprendizado/biblioteca.css";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = lang === "pt"
+  ? { titulo: "Biblioteca", resumo: "Referências de design e de layout. Pegue a ideia, nunca o desenho.", pegar: "Pegue", deixar: "Deixe", aviso: `Links abertos em ${VISTO_EM.split("-").reverse().join("/")}. Sites mudam: abra e confira antes de se apoiar numa nota.`, aula: "Como usar uma referência sem copiar" }
+  : { titulo: "Library", resumo: "Design and layout references. Take the idea, never the drawing.", pegar: "Take", deixar: "Leave", aviso: `Links opened on ${VISTO_EM}. Sites change: open and check before relying on a note.`, aula: "How to use a reference without copying" };
+---
+<Aprendizado titulo={t.titulo} descricao={t.resumo} lang={lang} enderecos={par(rotas.biblioteca)}>
+  <article class="banco biblioteca">
+    <h1 class="titulo-pagina">{t.titulo}</h1>
+    <p>{t.resumo}</p>
+    <p><a href={rotas.conceito(lang, "referencia-sem-copia")}>{t.aula}</a></p>
+    {BIBLIOTECA.map((secao) => (
+      <section aria-labelledby={`bib-${secao.id}`}>
+        <h2 class="to-secao" id={`bib-${secao.id}`}>{secao.nome[lang]}</h2>
+        <ul>
+          {secao.itens.map((r) => (
+            <li>
+              <h3><a href={r.url} rel="noopener">{r.nome}</a></h3>
+              <p><b>{t.pegar}:</b> {r.pegar[lang]}</p>
+              <p class="biblioteca-deixar"><b>{t.deixar}:</b> {r.deixar[lang]}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <p class="biblioteca-deixar">{t.aviso}</p>
+  </article>
+</Aprendizado>
