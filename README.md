@@ -1,4 +1,4 @@
-# concept-lab
+# Radicis (concept-lab)
 
 [Português](README.pt-BR.md)
 
