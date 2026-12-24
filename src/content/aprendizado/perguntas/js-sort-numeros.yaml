@@ -1,0 +1,68 @@
+{
+ "id": "js-sort-numeros",
+ "tema": "javascript",
+ "nivel": 1,
+ "tipo": "codigo",
+ "carreiras": [
+  "frontend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O que este código imprime?",
+    "en": "What does this code print?"
+   },
+   "trecho": {
+    "linguagem": "javascript",
+    "codigo": "console.log([10, 9, 1].sort());",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Node em 24/12/2026",
+     "en": "Run on Node on 24 Dec 2026"
+    },
+    "saida": "[ 1, 10, 9 ]",
+    "legenda": {
+     "pt": "Resultado real.",
+     "en": "Actual result."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "`[1, 10, 9]`: sem função, `sort` compara como texto.",
+     "en": "`[1, 10, 9]`: without a function `sort` compares as strings."
+    },
+    {
+     "pt": "Passar `(a, b) => a - b`. `sort` altera a própria lista; `toSorted` não.",
+     "en": "Pass `(a, b) => a - b`. `sort` mutates the array; `toSorted` does not."
+    }
+   ],
+   "comentada": {
+    "pt": "Os números são convertidos em texto, e \"10\" vem antes de \"9\". O defeito passa despercebido enquanto todos têm a mesma quantidade de dígitos.\n",
+    "en": "Numbers are converted to strings, and \"10\" sorts before \"9\". The bug hides while every number has the same digit count.\n"
+   },
+   "erro_comum": {
+    "pt": "Testar só com números de um dígito.",
+    "en": "Testing only with single-digit numbers."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "MDN: Array.prototype.sort",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

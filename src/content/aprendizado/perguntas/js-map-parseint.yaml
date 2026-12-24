@@ -1,0 +1,72 @@
+{
+ "id": "js-map-parseint",
+ "tema": "javascript",
+ "nivel": 2,
+ "tipo": "codigo",
+ "carreiras": [
+  "frontend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O que este código imprime?",
+    "en": "What does this code print?"
+   },
+   "trecho": {
+    "linguagem": "javascript",
+    "codigo": "console.log(['10', '10', '10'].map(parseInt));",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Node em 24/12/2026",
+     "en": "Run on Node on 24 Dec 2026"
+    },
+    "saida": "[ 10, NaN, 2 ]",
+    "legenda": {
+     "pt": "Resultado real.",
+     "en": "Actual result."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "`[10, NaN, 2]`.",
+     "en": "`[10, NaN, 2]`."
+    },
+    {
+     "pt": "`map` passa o índice, e `parseInt` o usa como base.",
+     "en": "`map` passes the index and `parseInt` reads it as the radix."
+    },
+    {
+     "pt": "Usar `map(Number)` ou `map(s => parseInt(s, 10))`.",
+     "en": "Use `map(Number)` or `map(s => parseInt(s, 10))`."
+    }
+   ],
+   "comentada": {
+    "pt": "As chamadas viram `parseInt('10', 0)`, `parseInt('10', 1)` e `parseInt('10', 2)`. Base 0 é tratada como 10, base 1 não existe, e \"10\" em base 2 é 2.\n",
+    "en": "The calls become `parseInt('10', 0)`, `parseInt('10', 1)` and `parseInt('10', 2)`. Radix 0 is treated as 10, radix 1 does not exist, and \"10\" in base 2 is 2.\n"
+   },
+   "erro_comum": {
+    "pt": "Responder `[10, 10, 10]`.",
+    "en": "Answering `[10, 10, 10]`."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "MDN: Array.prototype.map, com parseInt",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

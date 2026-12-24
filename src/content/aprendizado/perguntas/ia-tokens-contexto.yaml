@@ -1,0 +1,53 @@
+{
+ "id": "ia-tokens-contexto",
+ "tema": "ia",
+ "nivel": 1,
+ "tipo": "conceito",
+ "carreiras": [
+  "ia",
+  "backend"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O que são tokens e janela de contexto, e por que uma conversa longa fica cara?",
+    "en": "What are tokens and the context window, and why does a long conversation get expensive?"
+   },
+   "boa_resposta": [
+    {
+     "pt": "Token é o pedaço de texto que o modelo processa, não necessariamente uma palavra.",
+     "en": "A token is the piece of text the model processes, not necessarily a word."
+    },
+    {
+     "pt": "A janela é o que ele consegue considerar de uma vez.",
+     "en": "The window is what it can consider at once."
+    },
+    {
+     "pt": "Em API sem estado, o histórico é reenviado e cobrado a cada pedido.",
+     "en": "With a stateless API, history is resent and billed on each request."
+    }
+   ],
+   "comentada": {
+    "pt": "O modelo não lembra do pedido anterior por conta própria: a aplicação manda a conversa de novo. Para conter o custo, resume, corta o que não serve ou usa cache de prompt. A contagem muda de um modelo para outro, então conte com a ferramenta do próprio provedor.\n",
+    "en": "The model does not remember the previous request on its own: the application sends the conversation again. To contain cost, summarise, drop what is not needed or use prompt caching. Counts differ between models, so count with the provider's own tool.\n"
+   },
+   "erro_comum": {
+    "pt": "Assumir que um token é uma palavra.",
+    "en": "Assuming one token is one word."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Claude Docs: Glossary",
+   "url": "https://platform.claude.com/docs/en/about-claude/glossary",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}
