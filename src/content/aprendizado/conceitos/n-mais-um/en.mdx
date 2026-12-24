@@ -1,0 +1,105 @@
+The list of customers with their cars works on your computer, with three customers. In production, with three hundred, it runs three hundred and one queries.
+
+## The problem
+
+```python
+from sqlalchemy import create_engine, event, ForeignKey, select
+from sqlalchemy.orm import (DeclarativeBase, Mapped, Session,
+    mapped_column, relationship, selectinload)
+
+class Base(DeclarativeBase):
+    pass
+
+class Client(Base):
+    __tablename__ = "clients"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str]
+    cars: Mapped[list["Car"]] = relationship()
+
+class Car(Base):
+    __tablename__ = "cars"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    model: Mapped[str]
+    client_id: Mapped[int] = mapped_column(ForeignKey("clients.id"))
+
+engine = create_engine("sqlite://")
+
+@event.listens_for(engine, "before_cursor_execute")
+def count(conn, cur, sql, params, ctx, many):
+    if sql.startswith("SELECT"):
+        print("SELECT on", sql.split("FROM ")[1].split()[0])
+
+Base.metadata.create_all(engine)
+
+with Session(engine) as s:
+    s.add_all([Client(name=n, cars=[Car(model=m)])
+               for n, m in [("Ana", "Civic"),
+                            ("Bruno", "HB20"),
+                            ("Carla", "Onix")]])
+    s.commit()
+```
+
+```python
+with Session(engine) as s:
+    for c in s.scalars(select(Client)).all():
+        print(c.name, [x.model for x in c.cars])
+```
+
+<Palpite pergunta="There are three customers. How many SELECTs show up?">
+
+```text
+SELECT on clients
+SELECT on cars
+Ana ['Civic']
+SELECT on cars
+Bruno ['HB20']
+SELECT on cars
+Carla ['Onix']
+```
+
+Four: one for the customers and one per customer, inside the loop. That is **N+1**.
+
+</Palpite>
+
+## Why it happens
+
+By default the relationship is fetched **only when someone accesses it** (lazy). The first line of the loop looks like reading an attribute, but it goes to the database.
+
+## Load together
+
+```python
+with Session(engine) as s:
+    query = select(Client).options(selectinload(Client.cars))
+    for c in s.scalars(query).all():
+        print(c.name, len(c.cars))
+```
+
+```text
+SELECT on clients
+SELECT on cars
+Ana 1
+Bruno 1
+Carla 1
+```
+
+Two queries, for three or three hundred customers (for huge lists `selectinload` splits the keys into batches).
+
+| Strategy | How it fetches | Good for |
+| --- | --- | --- |
+| `selectinload` | second query with `IN` | collections |
+| `joinedload` | a `JOIN` in the same query | the "one" side |
+| `raiseload` | does not fetch, raises | catching N+1 in tests |
+
+`joinedload` on a collection repeats the parent row per child, as in the [JOIN that multiplies](/en/aprendizado/conceito/join-que-multiplica).
+
+Think of going to the market once per item on the list. The analogy fails because a huge trip is heavy too: loading everything at once is not free.
+
+## When not to load together
+
+If the screen only shows the customer's name, do not bring the cars. The common mistake is turning `joinedload` on everywhere out of fear, and paying for data nobody uses.
+
+## How it gets asked
+
+**Common question:** "What is N+1 and how do you fix it?" A good answer shows the loop, says how to find it (counting queries or in the log) and picks a strategy by the side of the relationship.
+
+<ExpliqueVoce conceito="n-mais-um" lang="en" pergunta="Explain where the four queries come from and choose how to get down to two." />

@@ -1,0 +1,115 @@
+Um objeto em Python, uma linha no banco. Entre os dois, a `Session` decide quando o SQL é enviado. Quem não sabe isso se espanta com um `id` que é `None`.
+
+## O problema
+
+Exemplo didático com SQLite em memória, testado com SQLAlchemy 2.1. Um contador imprime cada `SELECT`:
+
+```python
+from sqlalchemy import create_engine, event, ForeignKey, select
+from sqlalchemy.orm import (DeclarativeBase, Mapped, Session,
+    mapped_column, relationship, selectinload)
+
+class Base(DeclarativeBase):
+    pass
+
+class Cliente(Base):
+    __tablename__ = "clientes"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    nome: Mapped[str]
+    carros: Mapped[list["Carro"]] = relationship()
+
+class Carro(Base):
+    __tablename__ = "carros"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    modelo: Mapped[str]
+    client_id: Mapped[int] = mapped_column(ForeignKey("clientes.id"))
+
+engine = create_engine("sqlite://")
+
+@event.listens_for(engine, "before_cursor_execute")
+def contar(conn, cur, sql, params, ctx, many):
+    if sql.startswith("SELECT"):
+        print("SELECT em", sql.split("FROM ")[1].split()[0])
+
+Base.metadata.create_all(engine)
+```
+
+```python
+with Session(engine) as s:
+    ana = Cliente(nome="Ana")
+    s.add(ana)
+    print("depois do add:", ana.id)
+    s.flush()
+    print("depois do flush:", ana.id)
+    s.rollback()
+    print(s.scalars(select(Cliente)).all())
+```
+
+<Palpite pergunta="Quando o id aparece, e a Ana fica no banco depois do rollback?">
+
+```text
+depois do add: None
+depois do flush: 1
+SELECT em clientes
+[]
+```
+
+O `add` não envia nada. O `flush` manda o `INSERT` e o banco devolve o id. O `rollback` desfaz, e a lista vem vazia.
+
+</Palpite>
+
+## A unidade de trabalho
+
+| Passo | O que faz |
+| --- | --- |
+| `add` | marca o objeto para ser inserido |
+| `flush` | envia o SQL, **sem** confirmar |
+| `commit` | faz flush e confirma a transação |
+| `rollback` | desfaz tudo desde o último commit |
+
+Antes de uma consulta, a sessão costuma fazer `flush` sozinha (autoflush), para a consulta enxergar as mudanças.
+
+Ela também mantém um **mapa de identidade**: a mesma linha é o mesmo objeto.
+
+```python
+with Session(engine) as s:
+    s.add(Cliente(nome="Bruno"))
+    s.commit()
+    a = s.get(Cliente, 1)
+    b = s.get(Cliente, 1)
+    print("mesmo objeto:", a is b)
+    s.commit()
+    print(a.nome)
+```
+
+```text
+SELECT em clientes
+mesmo objeto: True
+SELECT em clientes
+Bruno
+```
+
+A segunda busca não consultou. Depois do `commit`, por padrão os objetos ficam vencidos (`expire_on_commit`), então ler `a.nome` consulta de novo.
+
+## No código real
+
+No Nidaris, criar um imóvel é o ciclo inteiro numa rota:
+
+```py
+db.add(db_property)
+db.commit()
+db.refresh(db_property)
+return db_property
+```
+
+Pense num rascunho de e-mail: `add` é escrever, `flush` é salvar no servidor, `commit` é enviar. A analogia falha porque um e-mail enviado não se desfaz e uma transação não confirmada, sim.
+
+## Cuidados
+
+Uma sessão por pedido, fechada no fim: compartilhar entre pedidos mistura transações. O erro comum é chamar `commit` no meio de uma operação em várias etapas e perder a atomicidade da [transação](/aprendizado/conceito/transacao).
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença entre `flush` e `commit`?" Uma boa resposta explica envio contra confirmação, o id gerado no flush e o que o rollback desfaz.
+
+<ExpliqueVoce conceito="sessao-sqlalchemy" lang="pt" pergunta="Explique por que o id era None depois do add." />

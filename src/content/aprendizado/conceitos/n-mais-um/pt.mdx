@@ -1,0 +1,105 @@
+A lista de clientes com os carros funciona no seu computador, com três clientes. Em produção, com trezentos, ela faz trezentas e uma consultas.
+
+## O problema
+
+```python
+from sqlalchemy import create_engine, event, ForeignKey, select
+from sqlalchemy.orm import (DeclarativeBase, Mapped, Session,
+    mapped_column, relationship, selectinload)
+
+class Base(DeclarativeBase):
+    pass
+
+class Cliente(Base):
+    __tablename__ = "clientes"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    nome: Mapped[str]
+    carros: Mapped[list["Carro"]] = relationship()
+
+class Carro(Base):
+    __tablename__ = "carros"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    modelo: Mapped[str]
+    client_id: Mapped[int] = mapped_column(ForeignKey("clientes.id"))
+
+engine = create_engine("sqlite://")
+
+@event.listens_for(engine, "before_cursor_execute")
+def contar(conn, cur, sql, params, ctx, many):
+    if sql.startswith("SELECT"):
+        print("SELECT em", sql.split("FROM ")[1].split()[0])
+
+Base.metadata.create_all(engine)
+
+with Session(engine) as s:
+    s.add_all([Cliente(nome=n, carros=[Carro(modelo=m)])
+               for n, m in [("Ana", "Civic"),
+                            ("Bruno", "HB20"),
+                            ("Carla", "Onix")]])
+    s.commit()
+```
+
+```python
+with Session(engine) as s:
+    for c in s.scalars(select(Cliente)).all():
+        print(c.nome, [x.modelo for x in c.carros])
+```
+
+<Palpite pergunta="São três clientes. Quantos SELECTs aparecem?">
+
+```text
+SELECT em clientes
+SELECT em carros
+Ana ['Civic']
+SELECT em carros
+Bruno ['HB20']
+SELECT em carros
+Carla ['Onix']
+```
+
+Quatro: um dos clientes e um por cliente, dentro do laço. É o **N+1**.
+
+</Palpite>
+
+## Por que acontece
+
+Por padrão, o relacionamento é buscado **só quando alguém o acessa** (lazy). A primeira linha do laço parece só ler um atributo, mas vai ao banco.
+
+## Carregar junto
+
+```python
+with Session(engine) as s:
+    query = select(Cliente).options(selectinload(Cliente.carros))
+    for c in s.scalars(query).all():
+        print(c.nome, len(c.carros))
+```
+
+```text
+SELECT em clientes
+SELECT em carros
+Ana 1
+Bruno 1
+Carla 1
+```
+
+Duas consultas, para três ou trezentos clientes (para listas enormes o `selectinload` divide em lotes de chaves).
+
+| Estratégia | Como busca | Bom para |
+| --- | --- | --- |
+| `selectinload` | segunda consulta com `IN` | coleções |
+| `joinedload` | um `JOIN` na mesma consulta | o lado "um" |
+| `raiseload` | não busca, levanta erro | pegar N+1 em testes |
+
+O `joinedload` numa coleção repete a linha do pai para cada filho, como no [JOIN que multiplica](/aprendizado/conceito/join-que-multiplica).
+
+Pense em ir ao mercado uma vez para cada item da lista. A analogia falha porque uma compra enorme também pesa: carregar tudo de uma vez não é de graça.
+
+## Quando não carregar junto
+
+Se a tela só mostra o nome do cliente, não traga os carros. O erro comum é ligar `joinedload` em tudo por medo, e pagar por dados que ninguém usa.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que é N+1 e como você resolve?" Uma boa resposta mostra o laço, diz como descobrir (contando consultas ou no log) e escolhe entre as estratégias pelo lado da relação.
+
+<ExpliqueVoce conceito="n-mais-um" lang="pt" pergunta="Explique de onde vêm as quatro consultas e escolha como reduzir para duas." />

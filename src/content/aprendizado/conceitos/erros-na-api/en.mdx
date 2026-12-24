@@ -1,0 +1,85 @@
+A client of your API gets `500 Internal Server Error` when asking for a service that does not exist. It cannot tell whether the id was wrong or the system is down, and it will try again.
+
+## The problem
+
+A teaching example, tested with FastAPI 0.168. Two routes, one that knows what to do and one that blows up:
+
+```python
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/services/{id}")
+def show(id: int):
+    if id != 1:
+        raise HTTPException(404, "Service not found")
+    return {"id": 1}
+
+@app.get("/broken")
+def broken():
+    return 1 / 0
+
+client = TestClient(app, raise_server_exceptions=False)
+
+def ask(path):
+    r = client.get(path)
+    print(r.status_code, r.text)
+```
+
+```python
+ask("/services/1")
+ask("/services/9")
+ask("/services/abc")
+ask("/broken")
+```
+
+<Palpite pergunta="Which status shows up for each of the four?">
+
+```text
+200 {"id":1}
+404 {"detail":"Service not found"}
+422 {"detail":[{"type":"int_parsing","loc":["path","id"],"msg":"Input should be a valid integer, unable to parse string as an integer","input":"abc"}]}
+500 Internal Server Error
+```
+
+200, 404, 422 and 500. The 500 body does not say what broke.
+
+</Palpite>
+
+## Two kinds of error
+
+**Errors the client can fix** (does not exist, no permission, conflict): you know them and raise `HTTPException` with the right status. **Unexpected errors** (a bug, the database down): the framework answers a generic 500, and the detail goes to the **server log**, not the response.
+
+| Situation | Status |
+| --- | --- |
+| Not authenticated | 401 |
+| Not allowed | 403 (or 404) |
+| Does not exist | 404 |
+| State or uniqueness conflict | 409 |
+| Data in the wrong shape | 422 |
+
+A detail: when the record belongs to someone else, many APIs return **404** instead of 403, so as not to confirm it exists.
+
+## In real code
+
+In Nidaris, the lookup by id already filters by owner, so someone else's record and a missing one end in the same `404`:
+
+```py
+query = select(Property).where(and_(Property.id == id, in_use(Property, cl.id)))
+db_property = db.execute(query).scalar_one_or_none()
+if not db_property:
+    raise HTTPException(status_code=404, detail="Property not found")
+```
+
+Think of a counter that answers "we do not have that order" without saying whether it belongs to someone else. The analogy fails because the clerk knows your face; an API only has the token.
+
+## When not to hide
+
+In an internal tool, a detailed message saves hours. The common mistake is returning the database message to the client: it reveals table and column names. Log it and answer with a useful sentence.
+
+## How it gets asked
+
+**Common question:** "How do you handle errors in an API?" A good answer separates expected from unexpected, uses coherent statuses, logs the detail on the server and never returns a traceback.
+
+<ExpliqueVoce conceito="erros-na-api" lang="en" pergunta="Explain why someone else's record returns 404 and not 403 in the example." />
