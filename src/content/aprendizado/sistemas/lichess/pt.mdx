@@ -1,0 +1,52 @@
+## O problema que ele resolve
+
+Em uma partida rápida, alguém joga a cada poucos segundos, e o adversário precisa ver na hora. Agora multiplique por todas as partidas abertas ao mesmo tempo. O [README](https://github.com/lichess-org/lila/blob/ab2dba6d0846475e49b0a401fee1cc9136a070ed/README.md?plain=1#L37-L40) conta que o banco do Lichess guarda mais de 12 bilhões de partidas.
+
+O caminho óbvio é gravar cada lance e só então mostrar. O Lichess inverte: mostra já e grava depois. A partida em andamento é um objeto na memória, e o banco é a cópia.
+
+## O que rodamos
+
+Refizemos a regra de espera com um relógio simulado, para comparar os números sem subir o Lichess. O programa é [`experimentos/gravar_depois.py`](https://github.com/felipebsa/concept-lab/blob/main/experimentos/gravar_depois.py):
+
+```text
+fast game, 3 s per move
+  save every move           80 writes   crash after move 60 loses  0
+  wait for 30 s of silence   1 writes   crash after move 60 loses 60
+slow game, 45 s per move
+  save every move           80 writes   crash after move 60 loses  0
+  wait for 30 s of silence  80 writes   crash after move 60 loses  1
+```
+
+Nós esperávamos "perde os últimos 30 segundos". Não é isso. Como cada lance **adia** a gravação, em um jogo sem pausas longas ela nunca chega, e o que está em risco é a partida inteira. Na partida lenta, a mesma regra quase não muda nada: grava 80 vezes e arrisca um lance.
+
+Isso vale para a regra sozinha, que é o que o programa imita. No sistema completo há outros momentos em que a partida é gravada, como uma mudança de estado.
+
+<Palpite pergunta="Como você mudaria a regra para nunca perder mais de 30 segundos, ainda gravando pouco?">
+
+Não cancele a gravação que já está marcada. O primeiro lance marca; os seguintes só mudam a memória; quando o tempo chega, grava o que houver e a próxima marcação recomeça.
+
+Uma partida rápida de quatro minutos passaria de 1 gravação para umas 8, e a perda máxima cairia para 30 segundos.
+
+É a diferença entre dois nomes que aparecem muito no front-end: *debounce*, que espera o silêncio, e *throttle*, que age em intervalos. A busca que só consulta quando você para de digitar é um *debounce*.
+
+</Palpite>
+
+## Por que dá para aceitar
+
+A pergunta certa é o que acontece com quem perde. Uma partida de xadrez interrompida é chata, e dá para jogar outra. Um pagamento que sumiu depois do "recebido" é outra história.
+
+E eles diminuem o risco no caso comum. Quase todo desligamento é planejado, por causa de uma versão nova. Nesse caso, [cada partida é gravada e os relógios ganham tempo](https://github.com/lichess-org/lila/blob/ab2dba6d0846475e49b0a401fee1cc9136a070ed/modules/round/src/main/RoundAsyncActor.scala#L322-L334). Na volta, o programa [recarrega as partidas em lotes](https://github.com/lichess-org/lila/blob/ab2dba6d0846475e49b0a401fee1cc9136a070ed/modules/round/src/main/RoundSocket.scala#L238-L268).
+
+## Lado a lado com o Nidaris
+
+Os dois são um programa só, e os dois precisam pôr em ordem duas mudanças simultâneas na mesma coisa. O Nidaris usa [uma trava no banco](https://github.com/felipebsa/Nidaris/blob/aa5384ab89ee70c95060e2b6d914a9c3b5404ca1/backend/app/core/board.py#L32-L37): custa uma ida ao banco e continua valendo com duas cópias do programa. O Lichess usa uma fila na memória: é mais rápida e só vale dentro de uma máquina.
+
+Para contratos e cobranças, a trava é a escolha certa. Na nossa opinião, nem com o volume do Lichess valeria trocar.
+
+## Quando não copiar
+
+- **Você disse "salvo" para a pessoa.** Se ela confia nisso, grave antes de responder.
+- **O banco aguenta.** Adiar gravação só se paga quando escrever é o gargalo, e você mediu.
+- **Há mais de uma cópia do programa.** Estado na memória exige que os pedidos da mesma partida caiam sempre na mesma máquina.
+
+Não lemos o código do servidor de conexões nem o da biblioteca de atores, que ficam em outros repositórios. "Um pedido por vez" vem de como o Lichess a usa.

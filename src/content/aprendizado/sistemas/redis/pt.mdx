@@ -1,0 +1,46 @@
+## O problema que ele resolve
+
+A página inicial da sua loja faz a mesma consulta pesada para cada visitante. Guardar o resultado na memória por um minuto resolve, mas a memória do seu programa some quando ele reinicia e não é dividida com a segunda cópia dele. O Redis é essa memória, posta em um lugar que todos alcançam.
+
+O curioso é como ele atende tanta gente. A resposta que se espera é "com muitas threads". O código mostra [um `while`](https://github.com/redis/redis/blob/a4bb3543834eb6a0625fb77f182d424a7a05c1c0/src/ae.c#L499-L506).
+
+Dá certo porque quase todo o tempo de um pedido é gasto na rede, esperando. O trabalho em si, achar um valor na memória, é minúsculo. É a ideia do caixa rápido: uma pessoa atende uma fila enorme, desde que ninguém chegue com o carrinho cheio.
+
+## O que rodamos
+
+Três milhões de chaves e um segundo cliente mandando `PING` sem parar, para sentir o que os outros sentem. O programa é [`experimentos/redis_keys_scan.py`](https://github.com/felipebsa/concept-lab/blob/main/experimentos/redis_keys_scan.py), rodado no Redis 7.0.15, que não é a versão do código que lemos:
+
+```text
+KEYS  total   289 ms  calls     1  worst PING  287.8 ms
+SCAN  total  1984 ms  calls  2999  worst PING    2.7 ms
+KEYS  total   347 ms  calls     1  worst PING  346.8 ms
+SCAN  total  1895 ms  calls  2999  worst PING    0.9 ms
+```
+
+Se você medir só a coluna do total, escolhe o `KEYS`. A coluna que importa é a última. O pior `PING` esperou o `KEYS` inteiro.
+
+O `SCAN` também cobra algo: a [documentação](https://redis.io/docs/latest/commands/scan/) avisa que ele pode devolver a mesma chave mais de uma vez, e quem trata a repetição é você.
+
+<Palpite pergunta="O mesmo erro aparece no Node.js e no FastAPI com async def. Que código seu faria o papel do KEYS ali?">
+
+Qualquer conta longa ou espera que não devolve o controle: ler um JSON enorme, redimensionar uma imagem, calcular o hash de uma senha, ou uma biblioteca de banco síncrona dentro de um `async def`. Enquanto aquilo roda, nenhum outro pedido daquele processo anda.
+
+As saídas são as do Redis: dividir em pedaços ou mandar para fora do laço, em uma thread, um processo ou uma fila.
+
+</Palpite>
+
+## "Mas o Redis não tem threads?"
+
+Tem. O [arquivo de configuração](https://github.com/redis/redis/blob/a4bb3543834eb6a0625fb77f182d424a7a05c1c0/redis.conf#L1442-L1455) diz que ele é "mostly single threaded": alguns trabalhos lentos vão para threads ao lado, e a leitura e escrita na rede podem ir também, mas isso vem desligado.
+
+Para uma entrevista, a resposta completa cabe em uma frase: **os comandos rodam em ordem, em uma thread; rede e trabalho lento podem usar outras.**
+
+## Lado a lado com o Nidaris
+
+O Nidaris não usa Redis. Na nossa opinião, com um servidor só e consultas rápidas ele seria mais uma peça para manter no ar. O limite de pedidos simultâneos do Nidaris resolve um problema vizinho por outro lado: em vez de um por vez, 15 por vez, que é quantas conexões o banco tem.
+
+## Quando não copiar
+
+- **Você ainda não mediu.** Um índice no banco costuma resolver a consulta lenta sem um segundo lugar onde o dado pode estar velho.
+- **O dado não pode se perder.** Memória cheia, por padrão, [recusa gravações](https://github.com/redis/redis/blob/a4bb3543834eb6a0625fb77f182d424a7a05c1c0/redis.conf#L1297-L1299). Para cache, escolha uma regra que descarte o antigo. Para fila, recusar é melhor que sumir com tarefa.
+- **O trabalho é pesado por natureza.** Um laço único é ótimo para muitos pedidos pequenos e péssimo para poucos pedidos grandes.
