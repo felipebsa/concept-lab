@@ -11,5 +11,6 @@ export default defineConfig({
   integrations: [mdx()],
   // As cores do código vêm dos tokens (styles/aprendizado/estudo.css), nos dois temas.
   markdown: { shikiConfig: { theme: "css-variables" } },
-  vite: { plugins: [tailwindcss()] },
+  // O PGlite carrega o próprio .wasm por caminho relativo: fica fora do pré-empacotamento do Vite.
+  vite: { plugins: [tailwindcss()], optimizeDeps: { exclude: ["@electric-sql/pglite"] }, worker: { format: "es" } },
 });

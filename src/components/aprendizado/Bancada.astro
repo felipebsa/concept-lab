@@ -1,0 +1,42 @@
+---
+/**
+ * Código que a pessoa pode mudar e rodar no navegador. Antes de tocar em "Testar" é só um bloco de código:
+ * o editor e o motor (PostgreSQL ou Python) só baixam depois.
+ *
+ *   <Bancada linguagem="sql" preparo={`create table ...`} codigo={`select ...`} />
+ */
+import { Code } from "astro:components";
+import { ui, type Lang } from "../../i18n/aprendizado";
+
+interface Props {
+  linguagem: "sql";
+  codigo: string;
+  /** Roda antes do código, a cada vez: tabelas, dados, funções de apoio. A pessoa pode abrir e ler. */
+  preparo?: string;
+  lang: Lang;
+}
+const { linguagem, codigo, preparo = "", lang } = Astro.props;
+const t = ui[lang].bancada;
+---
+<div class="bancada" data-pagefind-ignore data-bancada={linguagem} data-textos={JSON.stringify(t)}>
+  <div class="bancada-codigo"><Code code={codigo.trim()} lang={linguagem} theme="css-variables" /></div>
+  {preparo && (
+    <details class="bancada-preparo">
+      <summary>{t.preparo}</summary>
+      <Code code={preparo.trim()} lang={linguagem} theme="css-variables" />
+    </details>
+  )}
+  <div class="bancada-botoes">
+    <button type="button" class="botao botao-forte" hidden data-testar>{t.testar}</button>
+    <button type="button" class="botao" hidden data-parar>{t.parar}</button>
+    <button type="button" class="botao" hidden data-voltar>{t.voltar}</button>
+  </div>
+  <p class="bancada-estado" role="status"></p>
+  <div class="bancada-saida" aria-live="polite"></div>
+  <noscript><p class="bancada-estado">{t.semScript}</p></noscript>
+  <template data-original>{codigo.trim()}</template>
+  <template data-antes>{preparo.trim()}</template>
+</div>
+<script>
+  import "../../scripts/aprendizado/bancada/tela";
+</script>
