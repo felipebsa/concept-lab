@@ -1,0 +1,51 @@
+id: prova-de-programacao
+trilha: logica
+nivel: 1
+apelidos: {pt: [OBI, maratona de programação], en: [competitive programming, OBI]}
+pergunta: {pt: 'Como ler a entrada e pontuar numa prova como a OBI?', en: 'How do you read input and score points in a contest like the OBI?'}
+resposta: {pt: 'Leia exatamente o formato pedido, imprima só a resposta e olhe as subtarefas: cada uma tem restrições mais fáceis e vale pontos sozinha. Uma solução lenta e correta já marca parte dos pontos. Depois melhore.', en: 'Read exactly the format asked, print only the answer and look at the subtasks: each has easier constraints and is worth points on its own. A slow, correct solution already scores part of them. Then improve.'}
+cobrado:
+- prova
+cobrado_porque: {pt: O caderno de tarefas da OBI divide a pontuação em subtarefas com restrições próprias., en: The OBI task booklet splits the score into subtasks with their own constraints.}
+portas: []
+prerequisitos: []
+relacionados: []
+fontes:
+- titulo: 'OBI 2026, fase 1, Programação nível 2: caderno de tarefas'
+  url: https://olimpiada.ic.unicamp.br/static/extras/obi2026/provas/ProvaOBI2026_f1p2.pdf
+  acessado: &id001 2026-12-24
+- titulo: 'Python: sys.stdin'
+  url: https://docs.python.org/3/library/sys.html
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'Imprimir ''A resposta é 7'' quando se pede só o número:', en: 'Printing ''The answer is 7'' when only the number is asked:'}
+  alternativas:
+  - correta: true
+    texto: {pt: tende a ser julgado errado, en: is likely judged wrong}
+    explica: {pt: O avaliador compara a saída., en: The judge compares the output.}
+  - texto: {pt: é mais educado e vale igual, en: is politer and counts the same}
+    explica: {pt: O corretor é um programa., en: The grader is a program.}
+  - texto: {pt: vale pontos extras, en: earns extra points}
+    explica: {pt: Não há nota por estilo de saída., en: There are no style points for output.}
+- pergunta: {pt: 'Há uma subtarefa de 40 pontos com N ≤ 1000. Você só tem a ideia O(n²). O que fazer?', en: 'There is a 40 point subtask with N ≤ 1000. You only have the O(n²) idea. What now?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'Enviar, para garantir esses pontos', en: Submit it to secure those points}
+    explica: {pt: n² com mil dá um milhão de passos., en: n² with a thousand is a million steps.}
+  - texto: {pt: Não enviar até ter a solução ótima, en: Submit nothing until optimal}
+    explica: {pt: Perde pontos fáceis., en: You lose easy points.}
+  - texto: {pt: Pular o problema, en: Skip the problem}
+    explica: {pt: Há pontos ao alcance., en: There are points within reach.}
+- pergunta: {pt: 'Como ler ''N'' e depois N números, um por linha?', en: 'How do you read N and then N numbers, one per line?'}
+  alternativas:
+  - correta: true
+    texto: {pt: int(input()) e um laço com int(input()), en: int(input()) then a loop of int(input())}
+    explica: {pt: Segue o formato., en: It follows the format.}
+  - texto: {pt: input() uma vez só, en: a single input()}
+    explica: {pt: Lê só a primeira linha., en: It reads only the first line.}
+  - texto: {pt: 'Perguntar ''digite N:''', en: 'Prompt ''enter N:'''}
+    explica: {pt: O texto do prompt iria para a saída., en: The prompt text would go to the output.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

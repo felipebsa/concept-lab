@@ -1,0 +1,61 @@
+id: guardar-subproblemas
+trilha: logica
+nivel: 2
+apelidos: {pt: [memoização, programação dinâmica], en: [memoization, dynamic programming]}
+pergunta: {pt: 'Por que guardar respostas acelera tanto?', en: 'Why does storing answers speed things up so much?'}
+resposta: {pt: 'Porque a recursão simples resolve o mesmo pedaço muitas vezes. Se cada pedaço é calculado uma vez e guardado, o custo passa a ser o número de pedaços diferentes vezes o trabalho de cada um. Isso se chama memoização.', en: 'Because plain recursion solves the same piece many times. If each piece is computed once and stored, the cost becomes the number of different pieces times the work on each. This is called memoization.'}
+cobrado:
+- entrevista
+- prova
+cobrado_porque: {pt: 'É a porta de entrada da programação dinâmica, um tema frequente em entrevistas e competições.', en: 'It is the doorway to dynamic programming, a frequent topic in interviews and contests.'}
+portas: []
+prerequisitos:
+- pilha-de-chamadas
+- dict-e-set-por-dentro
+relacionados: []
+fontes:
+- titulo: 'Python: functools.cache e lru_cache'
+  url: https://docs.python.org/3/library/functools.html
+  acessado: &id001 2026-12-24
+- titulo: 'LeetCode 70: Climbing Stairs'
+  url: https://leetcode.com/problems/climbing-stairs/
+  acessado: *id001
+- titulo: 'Python: sys.setrecursionlimit'
+  url: https://docs.python.org/3/library/sys.html
+  acessado: *id001
+videos:
+- titulo: Mastering Dynamic Programming
+  canal: Tech With Nikola
+  url: https://www.youtube.com/watch?v=Hdr64lKQ3e4
+quiz:
+- pergunta: {pt: 'Quando guardar respostas ajuda?', en: 'When does storing answers help?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Quando os mesmos subproblemas aparecem várias vezes, en: When the same subproblems appear many times}
+    explica: {pt: Sem repetição não há o que reaproveitar., en: Without repeats there is nothing to reuse.}
+  - texto: {pt: Em qualquer recursão, en: In any recursion}
+    explica: {pt: No merge sort cada pedaço é diferente., en: In merge sort every piece is different.}
+  - texto: {pt: Só com números grandes, en: Only with large numbers}
+    explica: {pt: O que importa é a repetição., en: What matters is repetition.}
+- pergunta: {pt: '@cache numa função exige que os argumentos sejam:', en: '@cache on a function requires arguments to be:'}
+  alternativas:
+  - correta: true
+    texto: {pt: usáveis como chave de dict, en: usable as dict keys}
+    explica: {pt: O cache é um dict por baixo. Lista não serve., en: The cache is a dict underneath. A list will not do.}
+  - texto: {pt: números, en: numbers}
+    explica: {pt: Textos e tuplas também servem., en: Strings and tuples work too.}
+  - texto: {pt: ordenados, en: sorted}
+    explica: {pt: Não há exigência de ordem., en: No ordering is required.}
+- pergunta: {pt: 'fib(n) com memória faz quantos cálculos diferentes?', en: 'How many different computations does memoized fib(n) make?'}
+  alternativas:
+  - correta: true
+    texto: {pt: n + 1, en: n + 1}
+    explica: {pt: Um por valor de 0 até n., en: One per value from 0 to n.}
+  - texto: {pt: 2 elevado a n, en: 2 to the n}
+    explica: {pt: É a ordem de grandeza sem memória., en: That is the order without memory.}
+  - texto: {pt: n ao quadrado, en: n squared}
+    explica: {pt: Cada valor é calculado uma vez só., en: Each value is computed once.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

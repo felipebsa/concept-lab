@@ -1,0 +1,95 @@
+O enunciado está na tela, o relógio anda e nada vem à cabeça. O travamento costuma ser falta de um próximo passo pequeno.
+
+## O roteiro
+
+1. **Reescreva** o pedido em uma frase. Diga o que entra e o que sai.
+2. **Faça um exemplo à mão** e observe o que você fez.
+3. **Leia o limite** e calcule que [custo cabe](/aprendizado/conceito/limite-de-n).
+4. **Escreva a força bruta**, mesmo lenta.
+5. **Ache o trabalho repetido** nela.
+6. **Escolha a ferramenta** que tira a repetição.
+7. **Teste os extremos.**
+
+## Um exemplo
+
+"Numa fila de caixa, qual o maior trecho de clientes com compras somando no máximo 20?" Os valores são positivos. A força bruta tenta todo começo e todo fim:
+
+```python roda
+def bruta(v, teto):
+    melhor = 0
+    for i in range(len(v)):
+        for j in range(i, len(v)):
+            if sum(v[i:j + 1]) <= teto:
+                melhor = max(melhor, j - i + 1)
+    return melhor
+
+print(bruta([8, 5, 4, 9, 3, 2, 6], 20))
+```
+
+```text saida
+4
+```
+
+Onde repete? `sum` refaz a conta, e cada começo recomeça do zero. Trecho, positivos, limite: é [janela deslizante](/aprendizado/conceito/janela-deslizante).
+
+```python roda
+def janela(v, teto):
+    melhor = soma = e = 0
+    for d, x in enumerate(v):
+        soma += x
+        while soma > teto:
+            soma -= v[e]
+            e += 1
+        melhor = max(melhor, d - e + 1)
+    return melhor
+```
+
+## Conferir uma contra a outra
+
+```python roda
+import random
+
+random.seed(1)
+erros = 0
+for _ in range(500):
+    v = [random.randint(1, 9)
+         for _ in range(random.randint(0, 8))]
+    t = random.randint(0, 20)
+    erros += bruta(v, t) != janela(v, t)
+print("diferenças:", erros)
+```
+
+<Palpite pergunta="A lista vazia e o teto zero estão nesse teste. A janela aguenta?">
+
+```text saida
+diferenças: 0
+```
+
+Aguenta. Quando um só item passa do teto, o `while` esvazia a janela e o tamanho vira zero.
+
+</Palpite>
+
+## Pistas que o enunciado dá
+
+| Se aparece | Pense em |
+| --- | --- |
+| "já apareceu", "quantas vezes" | dict ou set |
+| lista ordenada, par | dois ponteiros |
+| trecho contínuo | janela ou prefixo |
+| "o menor sempre", chegadas | heap |
+| menor número de passos | BFS |
+| "de quantas maneiras", mínimo | programação dinâmica |
+
+É uma lista de suspeitos, não uma regra.
+
+## Quando não usar
+
+Num trabalho real, o primeiro passo é perguntar a quem pediu, e a solução simples que já existe vence. O erro mais comum é forçar a técnica que você acabou de estudar.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você pensaria nisso?"
+
+Uma boa resposta fala cada passo em voz alta, inclusive o que descartou.
+
+<ExpliqueVoce conceito="atacar-um-problema-novo" lang="pt" pergunta="Pegue um problema que travou você e diga em qual dos sete passos parou." />

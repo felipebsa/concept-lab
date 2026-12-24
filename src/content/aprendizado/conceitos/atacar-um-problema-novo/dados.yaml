@@ -1,0 +1,53 @@
+id: atacar-um-problema-novo
+trilha: logica
+nivel: 2
+pergunta: {pt: 'O que fazer diante de um problema que você nunca viu?', en: 'What do you do facing a problem you have never seen?'}
+resposta: {pt: 'Siga uma ordem: reescreva o pedido com suas palavras, resolva um exemplo à mão, faça a solução óbvia, calcule o custo, ache o trabalho repetido e só então escolha a técnica. Teste os extremos antes de dizer que acabou.', en: 'Follow an order: restate the request in your words, solve an example by hand, write the obvious solution, compute its cost, find the repeated work and only then pick the technique. Test the edges before saying you are done.'}
+cobrado:
+- entrevista
+- prova
+cobrado_porque: {pt: 'Entrevistas e provas cobram o raciocínio em um problema novo, mais do que lembrar de uma solução.', en: Interviews and exams test reasoning on a new problem more than recalling a solution.}
+portas: []
+prerequisitos:
+- o-que-e-big-o
+- janela-deslizante
+relacionados: []
+fontes:
+- titulo: 'OBI 2026, fase 1, Programação nível 2: caderno de tarefas'
+  url: https://olimpiada.ic.unicamp.br/static/extras/obi2026/provas/ProvaOBI2026_f1p2.pdf
+  acessado: &id001 2026-12-24
+- titulo: 'Python: itertools'
+  url: https://docs.python.org/3/library/itertools.html
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'Qual é o primeiro passo diante do enunciado?', en: 'What is the first step when you read the statement?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Dizer o pedido com suas palavras e fazer um exemplo à mão, en: Restate the request and work an example by hand}
+    explica: {pt: É o que revela mal-entendidos cedo., en: It exposes misunderstandings early.}
+  - texto: {pt: Escolher a estrutura de dados, en: Pick the data structure}
+    explica: {pt: Ainda não se sabe o que precisa ser rápido., en: You do not yet know what must be fast.}
+  - texto: {pt: Começar a digitar, en: Start typing}
+    explica: {pt: Código escrito cedo prende a uma ideia., en: Early code locks you into an idea.}
+- pergunta: {pt: 'Para que serve a solução força bruta?', en: 'What is the brute force solution for?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Ter algo correto e conferir a solução rápida contra ela, en: To have something correct and check the fast one against it}
+    explica: {pt: Compare as duas em entradas pequenas aleatórias., en: Compare both on small random inputs.}
+  - texto: {pt: 'Nada, é perda de tempo', en: 'Nothing, it wastes time'}
+    explica: {pt: Ela mostra o trabalho repetido., en: It shows the repeated work.}
+  - texto: {pt: Ser enviada sempre, en: To always be submitted}
+    explica: {pt: Pode não passar no limite., en: It may not fit the limit.}
+- pergunta: {pt: 'Qual destes é um caso extremo?', en: 'Which of these is an edge case?'}
+  alternativas:
+  - correta: true
+    texto: {pt: lista com um item só, en: a list with a single item}
+    explica: {pt: Laços e índices costumam falhar aqui., en: Loops and indexes often break here.}
+  - texto: {pt: o exemplo do enunciado, en: the sample from the statement}
+    explica: {pt: É o caso que o autor quis mostrar., en: It is the case the author wanted to show.}
+  - texto: {pt: uma lista mediana aleatória, en: a random medium list}
+    explica: {pt: Raramente toca as bordas., en: It rarely touches the boundaries.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

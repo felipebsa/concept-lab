@@ -1,0 +1,76 @@
+A staircase with 30 steps. You climb 1 or 2 at a time. In how many different ways can you reach the top?
+
+## The problem
+
+The last move came from step 29 or 28. So `ways(30) = ways(29) + ways(28)`. It turns straight into code:
+
+```python roda
+calls = 0
+
+def ways(n):
+    global calls
+    calls += 1
+    if n <= 1:
+        return 1
+    return ways(n - 1) + ways(n - 2)
+
+for n in (10, 20, 25):
+    calls = 0
+    print(n, ways(n), "calls:", calls)
+```
+
+<Palpite pergunta="From 20 to 25 steps, how many times more calls?">
+
+```text saida
+10 89 calls: 177
+20 10946 calls: 21891
+25 121393 calls: 242785
+```
+
+About eleven times more, for just 5 extra steps.
+
+</Palpite>
+
+## Where the waste is
+
+To compute `ways(25)`, the program computes `ways(23)` twice, `ways(22)` three times, and so on. There are few different values, asked for many times.
+
+## Write the answer down
+
+```python roda
+from functools import cache
+
+computed = 0
+
+@cache
+def memo_ways(n):
+    global computed
+    computed += 1
+    if n <= 1:
+        return 1
+    return memo_ways(n - 1) + memo_ways(n - 2)
+
+print(memo_ways(25), "computed:", computed)
+```
+
+```text saida
+121393 computed: 26
+```
+
+From 242,785 calls to 26 computations. `@cache` stores the result for each argument in a dict. The cost goes from exponential to O(n), with O(n) memory.
+
+## An analogy
+
+Doing a hard sum and leaving the result on a note stuck to the desk. It fails if the sum depends on something that changes, such as the time: the note goes wrong.
+
+## When not to use it
+
+If the function has effects (writes, sends) or depends on outside data, caching hides changes. If subproblems do not repeat, the cache just takes memory. The most common mistake is a large `n` overflowing the stack: memory does not reduce recursion depth. Then fill a table in a loop, the next concept.
+
+## How it gets asked
+
+**Common question:** "Your solution is exponential. Can you improve it?"
+
+A good answer points out which call repeats before mentioning a cache.
+
+<ExpliqueVoce conceito="guardar-subproblemas" lang="en" pergunta="Draw the calls of ways(5) and mark the repeated ones." />

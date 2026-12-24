@@ -1,0 +1,95 @@
+The statement is on screen, the clock is running and nothing comes to mind. Being stuck is often just lacking a next small step.
+
+## The routine
+
+1. **Restate** the request in one sentence. Say what goes in and what comes out.
+2. **Work an example by hand** and watch what you did.
+3. **Read the limit** and work out which [cost fits](/en/aprendizado/conceito/limite-de-n).
+4. **Write the brute force**, even if slow.
+5. **Find the repeated work** in it.
+6. **Pick the tool** that removes the repetition.
+7. **Test the edges.**
+
+## An example
+
+"In a checkout line, what is the longest run of customers whose purchases add up to at most 20?" Values are positive. Brute force tries every start and end:
+
+```python roda
+def brute(v, cap):
+    best = 0
+    for i in range(len(v)):
+        for j in range(i, len(v)):
+            if sum(v[i:j + 1]) <= cap:
+                best = max(best, j - i + 1)
+    return best
+
+print(brute([8, 5, 4, 9, 3, 2, 6], 20))
+```
+
+```text saida
+4
+```
+
+Where is the repetition? `sum` redoes the math, and every start begins from zero. A run, positive values, a cap: it is a [sliding window](/en/aprendizado/conceito/janela-deslizante).
+
+```python roda
+def window(v, cap):
+    best = total = l = 0
+    for r, x in enumerate(v):
+        total += x
+        while total > cap:
+            total -= v[l]
+            l += 1
+        best = max(best, r - l + 1)
+    return best
+```
+
+## Checking one against the other
+
+```python roda
+import random
+
+random.seed(1)
+errors = 0
+for _ in range(500):
+    v = [random.randint(1, 9)
+         for _ in range(random.randint(0, 8))]
+    cap = random.randint(0, 20)
+    errors += brute(v, cap) != window(v, cap)
+print("differences:", errors)
+```
+
+<Palpite pergunta="The empty list and a cap of zero are in this test. Does the window cope?">
+
+```text saida
+differences: 0
+```
+
+It does. When a single item exceeds the cap, the `while` empties the window and the size becomes zero.
+
+</Palpite>
+
+## Clues in the statement
+
+| If you see | Think of |
+| --- | --- |
+| "seen before", "how many times" | dict or set |
+| sorted list, a pair | two pointers |
+| contiguous run | window or prefix |
+| "always the smallest", arrivals | heap |
+| fewest steps | BFS |
+| "in how many ways", minimum | dynamic programming |
+
+It is a list of suspects, not a rule.
+
+## When not to use it
+
+In real work the first step is asking whoever requested it, and an existing simple solution wins. The most common mistake is forcing the technique you have just studied.
+
+## How it gets asked
+
+**Common question:** "How would you think about this?"
+
+A good answer says each step out loud, including what was ruled out.
+
+<ExpliqueVoce conceito="atacar-um-problema-novo" lang="en" pergunta="Take a problem that stuck you and say at which of the seven steps you stopped." />
