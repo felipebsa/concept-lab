@@ -1,0 +1,153 @@
+`async` e `await` são a mesma promise, escrita como código de cima para baixo.
+
+## O problema
+
+Cadeias com `then`, `if` e valores de passos anteriores ficam difíceis de ler.
+
+## Pausar sem travar
+
+```js roda
+const esperar = (ms) =>
+  new Promise((ok) => setTimeout(ok, ms));
+
+async function carregar() {
+  console.log("A: começou");
+  await esperar(20);
+  console.log("C: voltou");
+}
+carregar();
+console.log("B: segue o resto");
+```
+
+<Palpite pergunta="B sai antes ou depois de C?">
+
+```text saida
+A: começou
+B: segue o resto
+C: voltou
+```
+
+Até o primeiro `await`, a função roda normalmente. Ali ela pausa e quem chamou continua.
+
+</Palpite>
+
+## Erro com try
+
+```js roda
+async function buscar() {
+  throw new Error("sem rede");
+}
+try {
+  await buscar();
+} catch (e) {
+  console.log("tratado:", e.message);
+}
+```
+
+```text saida
+tratado: sem rede
+```
+
+Sem o `await`, o `try` não pegaria nada: a função só devolveria uma promise rejeitada.
+
+## Em série ou junto
+
+```js roda
+const log = [];
+const tarefa = async (nome) => {
+  log.push(`início ${nome}`);
+  await null;
+  log.push(`fim ${nome}`);
+};
+
+await tarefa("a");
+await tarefa("b");
+console.log(log.join(", "));
+log.length = 0;
+await Promise.all([tarefa("a"), tarefa("b")]);
+console.log(log.join(", "));
+```
+
+```text saida
+início a, fim a, início b, fim b
+início a, início b, fim a, fim b
+```
+
+Na primeira forma, `b` só começa quando `a` termina. Se uma não depende da outra, comece as duas.
+
+## No código de verdade
+
+[Este exercício](https://github.com/felipebsa/JS-Studies/blob/20f34cdcd0d872cbf01160ddc727e1127a810576/practice/DOM/04/script.js) busca cinco itens dentro de um `try`:
+
+```js
+async function loadLanterns() {
+  try {
+    const response = await fetch(url);
+    const data = await response.json();
+    // desenha cada item
+  } catch (error) {
+    console.log("something went wrong", error);
+  }
+}
+```
+
+Um detalhe: `fetch` não rejeita quando o servidor responde 404 ou 500. Para isso é preciso olhar `response.ok`.
+
+## Uma analogia
+
+Você põe a roupa na máquina e vai fazer outra coisa, voltando quando apita. Falha porque aqui ninguém faz duas coisas ao mesmo tempo no seu código: enquanto você trata um clique, o apito espera.
+
+## Laço em série e em lote
+
+```js roda
+const dobrar = async (n) => n * 2;
+
+for (const n of [1, 2]) {
+  console.log(await dobrar(n));
+}
+const todos = await Promise.all(
+  [3, 4].map(dobrar)
+);
+console.log(todos);
+```
+
+```text saida
+2
+4
+[ 6, 8 ]
+```
+
+O `for...of` espera cada um. O `map` cria todas as promises de uma vez, e `Promise.all` devolve os resultados na ordem da lista, não na ordem em que terminaram.
+
+## finally para desligar o carregando
+
+```js roda
+let carregando = true;
+try {
+  await Promise.reject(new Error("falhou"));
+} catch (e) {
+  console.log(e.message);
+} finally {
+  carregando = false;
+}
+console.log(carregando);
+```
+
+```text saida
+falhou
+false
+```
+
+`finally` roda com ou sem erro. É o lugar de esconder o indicador e reativar o botão.
+
+## Quando não usar
+
+Dentro de `forEach`, `await` não é esperado por quem chamou. Use `for...of` para série, ou `map` com `Promise.all` para juntar. Disparar milhares de pedidos de uma vez derruba o servidor: faça em lotes. O erro mais comum é esquecer o `await` e testar a promise num `if`, que sempre dá verdadeiro.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença para `then`?"
+
+É o mesmo mecanismo. Muda a escrita e o erro, que vira exceção.
+
+<ExpliqueVoce conceito="async-await" lang="pt" pergunta="Quem continua rodando enquanto a função está no await?" />

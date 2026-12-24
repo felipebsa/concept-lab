@@ -1,0 +1,66 @@
+id: valor-e-referencia
+trilha: javascript
+nivel: 1
+apelidos: {pt: [passagem por referência, cópia rasa, mutabilidade], en: [pass by reference, shallow copy, mutability]}
+pergunta: {pt: 'Por que mudar uma cópia mudou também o original?', en: 'Why did changing a copy also change the original?'}
+resposta: {pt: 'Uma variável com objeto guarda uma referência, não o objeto. Atribuir ou passar para uma função copia a referência, e as duas apontam para o mesmo. Primitivos, como número e texto, não mudam por dentro.', en: 'A variable holding an object stores a reference, not the object. Assigning it or passing it to a function copies the reference, so both point to the same one. Primitives, like numbers and strings, never change inside.'}
+cobrado:
+- entrevista
+- dia-a-dia
+cobrado_porque: {pt: É a origem de bugs em que um dado muda sem que ninguém tenha tocado nele., en: It is the source of bugs where data changes although nobody seemed to touch it.}
+portas: []
+prerequisitos: []
+relacionados: []
+fontes:
+- titulo: 'MDN: JavaScript data types and data structures'
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures
+  acessado: &id001 2026-12-24
+- titulo: 'MDN: const'
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/const
+  acessado: *id001
+- titulo: 'MDN: Spread syntax'
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax
+  acessado: *id001
+- titulo: 'MDN: Array.prototype.indexOf()'
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/indexOf
+  acessado: *id001
+- titulo: 'MDN: structuredClone()'
+  url: https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone
+  acessado: *id001
+- titulo: 'MDN: Array.prototype.toSorted()'
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted
+  acessado: *id001
+codigo:
+- {repo: JS-Studies, caminho: practice/DOM/03/script.js, commit: 20f34cdcd0d872cbf01160ddc727e1127a810576, linhas: 49-54}
+quiz:
+- pergunta: {pt: 'O que imprime: const a = [1]; const b = a; b.push(2); console.log(a.length)?', en: 'What does it print: const a = [1]; const b = a; b.push(2); console.log(a.length)?'}
+  alternativas:
+  - correta: true
+    texto: {pt: '2', en: '2'}
+    explica: {pt: a e b apontam para o mesmo array., en: a and b point to the same array.}
+  - texto: {pt: '1', en: '1'}
+    explica: {pt: 'b não recebeu uma cópia, recebeu a mesma referência.', en: 'b did not get a copy, it got the same reference.'}
+  - texto: {pt: 'Erro, porque a é const', en: 'An error, because a is const'}
+    explica: {pt: 'const impede reatribuir a variável, não mudar o conteúdo.', en: 'const stops reassigning the variable, not changing the contents.'}
+- pergunta: {pt: 'O que o { ...obj } copia?', en: 'What does { ...obj } copy?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Só o primeiro nível; objetos de dentro continuam os mesmos, en: Only the first level; nested objects stay the same ones}
+    explica: {pt: É uma cópia rasa., en: It is a shallow copy.}
+  - texto: {pt: 'Tudo, em qualquer profundidade', en: 'Everything, at any depth'}
+    explica: {pt: Para isso existe structuredClone., en: That is what structuredClone is for.}
+  - texto: {pt: 'Nada, só cria outro nome', en: 'Nothing, it only creates another name'}
+    explica: {pt: Cria um objeto novo com as mesmas propriedades., en: It creates a new object with the same properties.}
+- pergunta: {pt: 'lista.indexOf({id: 1}) numa lista que tem um objeto {id: 1} devolve o quê?', en: 'What does list.indexOf({id: 1}) return for a list holding an object {id: 1}?'}
+  alternativas:
+  - correta: true
+    texto: {pt: '-1', en: '-1'}
+    explica: {pt: 'São dois objetos diferentes, e a comparação é por identidade.', en: 'They are two different objects, and the comparison is by identity.'}
+  - texto: {pt: '0', en: '0'}
+    explica: {pt: Ter o mesmo conteúdo não faz dois objetos serem iguais., en: Having the same contents does not make two objects equal.}
+  - texto: {pt: undefined, en: undefined}
+    explica: {pt: indexOf sempre devolve um número., en: indexOf always returns a number.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

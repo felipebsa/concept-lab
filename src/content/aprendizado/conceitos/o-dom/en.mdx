@@ -1,0 +1,114 @@
+You change the title with JavaScript, open the page source, and the old title is still there.
+
+## The problem
+
+HTML is the text that arrived. The screen shows something else: a live structure the browser built from it.
+
+## The tree
+
+Each tag becomes a **node**, with a parent and children. That tree is the DOM. You reach it with selectors:
+
+```js
+const title = document.querySelector("#title");
+title.textContent = "Democrapsules";
+title.classList.add("highlight");
+```
+
+`querySelector` returns the first match, or `null`. Reading a property of `null` is the classic error of a mistyped id, or a script that ran before the element existed.
+
+## Text or HTML
+
+```js
+const t = document.querySelector("#t");
+const name = "<b>Ana</b>";
+
+t.textContent = name;
+console.log(t.children.length, t.textContent);
+
+t.innerHTML = name;
+console.log(t.children.length, t.textContent);
+```
+
+<Palpite pergunta="How many child elements are there after each assignment?">
+
+```text saida
+0 <b>Ana</b>
+1 Ana
+```
+
+With `textContent` the angle brackets show on screen. With `innerHTML` the browser created a `<b>` element.
+
+</Palpite>
+
+If `name` comes from a person or an API, `innerHTML` lets whoever wrote it inject markup into your page. That attack is called XSS.
+
+## Creating and removing
+
+```js
+const li = document.createElement("li");
+li.textContent = "My dog";
+document.querySelector("ul").append(li);
+li.remove();
+```
+
+## Live list and snapshot
+
+```js
+const ul = document.querySelector("ul");
+const live = ul.children;
+const snapshot = ul.querySelectorAll("li");
+ul.append(document.createElement("li"));
+console.log(live.length, snapshot.length);
+```
+
+```text saida
+1 0
+```
+
+`children` follows the tree. `querySelectorAll` keeps what was there at that moment.
+
+## An analogy
+
+HTML is the blueprint, the DOM is the built house. Changing the house does not redraw the blueprint. The picture fails because the browser fixes faulty blueprints while building: the house may have walls you never wrote, such as a table's `tbody`.
+
+## Where it shows up
+
+In the [lantern exercise](https://github.com/felipebsa/JS-Studies/blob/20f34cdcd0d872cbf01160ddc727e1127a810576/practice/DOM/03/script.js), each item is made with `createElement`, gets `textContent` and goes in with `append`. The counter is just another node whose text is swapped.
+
+## Why it costs
+
+Each change may force the browser to recompute positions and repaint. Alternating reads of sizes and writes of styles in a loop forces that work over and over. Group the reads, then the writes.
+
+## When the script runs too early
+
+The browser builds the tree from top to bottom. A plain script in `head` runs before `body` exists, and `querySelector` returns `null`. Three ways out:
+
+```html
+<script src="app.js" defer></script>
+<script type="module" src="app.js"></script>
+```
+
+`defer` and modules wait until the HTML has been read. The third way is putting the `script` at the end of `body`.
+
+## Classes instead of loose styles
+
+To change the look, toggle a class and let CSS decide:
+
+```js
+document.body.classList.toggle("dark");
+document.body.classList.contains("dark");
+```
+
+`toggle` adds it if missing and removes it if present. JavaScript states the **state**, CSS states how it looks. An [exercise](https://github.com/felipebsa/JS-Studies/blob/20f34cdcd0d872cbf01160ddc727e1127a810576/practice/DOM/02/script.js) uses that pair for the dark theme.
+
+## When not to use it
+
+When the whole screen depends on lots of data that changes together, updating node by node by hand breeds mismatched state, and a library such as React earns its weight. For a page with two buttons it does not. The most common mistake is building HTML by adding text to `innerHTML` in a loop, which rebuilds the content every turn.
+
+## How it gets asked
+
+**Common question:** "Difference between `textContent` and `innerHTML`?"
+
+Say what each one parses and mention the risk.
+
+<ExpliqueVoce conceito="o-dom" lang="en" pergunta="Why does the page source not show the change?" />

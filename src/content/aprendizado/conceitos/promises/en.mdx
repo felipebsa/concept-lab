@@ -1,0 +1,130 @@
+You call a search and, instead of the data, you get `Promise { <pending> }`.
+
+## The problem
+
+The result does not exist yet when the function returns. Passing a callback for each step turns into a staircase, and each step handles errors on its own.
+
+## A result still on its way
+
+```js roda
+const wait = (ms, value) =>
+  new Promise((ok) => {
+    setTimeout(() => ok(value), ms);
+  });
+
+const p = wait(20, "data");
+console.log(p instanceof Promise);
+p.then((v) => console.log(v));
+console.log("code goes on");
+```
+
+<Palpite pergunta="What shows up first after true?">
+
+```text saida
+true
+code goes on
+data
+```
+
+`then` only registers what to do. The function never runs at once, not even when the promise is already done.
+
+</Palpite>
+
+## Chaining
+
+```js roda
+Promise.resolve(2)
+  .then((n) => n * 10)
+  .then((n) => {
+    throw new Error(`failed at ${n}`);
+  })
+  .then(() => console.log("never runs"))
+  .catch((e) => console.log(e.message))
+  .finally(() => console.log("end"));
+```
+
+```text saida
+failed at 20
+end
+```
+
+The error skips the `then`s until it finds a `catch`.
+
+## The forgotten return
+
+```js roda
+const save = () =>
+  new Promise((ok) => setTimeout(ok, 20))
+    .then(() => console.log("saved"));
+
+Promise.resolve()
+  .then(() => {
+    save();
+  })
+  .then(() => console.log("notified"));
+```
+
+```text saida
+notified
+saved
+```
+
+It notified before saving. With `return save();` the order flips, and an error from `save` would reach the `catch`.
+
+## Several at once
+
+```js roda
+const r = await Promise.allSettled([
+  Promise.resolve(1),
+  Promise.reject(new Error("x")),
+]);
+console.log(r.map((i) => i.status));
+```
+
+```text saida
+[ 'fulfilled', 'rejected' ]
+```
+
+`Promise.all` rejects on the first failure and suits cases where you need everything. `allSettled` waits for all and tells you what happened to each.
+
+## An analogy
+
+The ticket at a snack bar: you get the slip at once and the food later, or word that it ran out. It fails because several people can wait on the same promise, and all of them get the result.
+
+## Creating one properly
+
+`new Promise` is for wrapping an old callback API. The function you pass runs **right away**:
+
+```js roda
+console.log("before");
+new Promise((ok) => {
+  console.log("inside");
+  ok();
+}).then(() => console.log("then"));
+console.log("after");
+```
+
+```text saida
+before
+inside
+after
+then
+```
+
+Only `then` is deferred. And a promise settles once: calling `ok` and then `fail` does not change the result. If neither is called, whoever waits stays pending forever, with no error at all. For calls that may never answer, set a time limit.
+
+## The common mistake of testing a promise
+
+`if (save())` is always true, because a promise is an object. The same goes for showing the result straight on screen: you get `[object Promise]`. If a value came out like that, a `then` or an `await` is missing before it.
+
+## When not to use it
+
+For something that happens many times, such as clicks, use events: a promise settles once. Do not wrap in `new Promise` what already returns one. The most common mistake is the floating promise, with no `await`, `return` or `catch`.
+
+## How it gets asked
+
+**Common question:** "What are the states of a promise and how do you handle errors?"
+
+Three states, the change happens once, and the error travels down the chain to a `catch`.
+
+<ExpliqueVoce conceito="promises" lang="en" pergunta="Why does a missing return make the notice come first?" />

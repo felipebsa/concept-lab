@@ -1,0 +1,54 @@
+id: promises
+trilha: javascript
+nivel: 2
+apelidos: {pt: [promise, then catch, Promise.all], en: [promise, then catch, Promise.all]}
+pergunta: {pt: 'O que é uma promise e por que meu erro sumiu?', en: 'What is a promise, and why did my error vanish?'}
+resposta: {pt: 'Promise é um objeto que representa um resultado que ainda vai chegar: pendente, cumprida ou rejeitada. then devolve uma nova promise, então dá para encadear. Sem return no meio da cadeia, o passo seguinte não espera.', en: 'A promise is an object standing for a result still to come: pending, fulfilled or rejected. then returns a new promise, so you can chain. Without return in the middle of the chain, the next step does not wait.'}
+cobrado:
+- entrevista
+- dia-a-dia
+cobrado_porque: {pt: Toda chamada de rede no navegador devolve promise., en: Every network call in the browser returns a promise.}
+portas: []
+prerequisitos:
+- event-loop
+relacionados:
+- async-await
+fontes:
+- titulo: 'MDN: Using promises'
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises
+  acessado: &id001 2026-12-24
+- titulo: 'MDN: async function'
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'then devolve o quê?', en: 'What does then return?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Uma nova promise, en: A new promise}
+    explica: {pt: É isso que permite encadear., en: That is what allows chaining.}
+  - texto: {pt: A mesma promise, en: The same promise}
+    explica: {pt: É um objeto diferente., en: It is a different object.}
+  - texto: {pt: O valor direto, en: The value itself}
+    explica: {pt: O valor só chega depois., en: The value only arrives later.}
+- pergunta: {pt: 'Dentro de um then você chama outra função assíncrona sem return. O que acontece?', en: 'Inside a then you call another async function without return. What happens?'}
+  alternativas:
+  - correta: true
+    texto: {pt: O próximo passo não espera por ela, en: The next step does not wait for it}
+    explica: {pt: E o erro dela não chega ao catch da cadeia., en: And its error never reaches the chain's catch.}
+  - texto: {pt: A cadeia espera mesmo assim, en: The chain waits anyway}
+    explica: {pt: Ela só espera o que você devolve., en: It only waits for what you return.}
+  - texto: {pt: Erro de sintaxe, en: A syntax error}
+    explica: {pt: 'É código válido, por isso é perigoso.', en: 'It is valid code, hence the danger.'}
+- pergunta: {pt: 'Promise.all com uma rejeitada faz o quê?', en: 'What does Promise.all do with one rejection?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'Rejeita logo, e as outras continuam rodando', en: 'Rejects right away, and the others keep running'}
+    explica: {pt: Elas não são canceladas., en: They are not cancelled.}
+  - texto: {pt: Cancela as outras, en: Cancels the others}
+    explica: {pt: Promise não tem cancelamento., en: Promises have no cancellation.}
+  - texto: {pt: Devolve só as que deram certo, en: Returns only the successful ones}
+    explica: {pt: Para ver todas use allSettled., en: To see them all use allSettled.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

@@ -1,0 +1,117 @@
+Você cria `{ titulo: "x" }` e chama `toString` nele. Você não escreveu esse método, e ele responde.
+
+## O problema
+
+Mil lanternas com o mesmo método `descrever`. Copiar a função em cada uma gasta memória, e corrigir depois exigiria mexer em todas.
+
+## A cadeia
+
+```js roda
+const base = {
+  descrever() {
+    return `${this.titulo} (${this.votos})`;
+  },
+};
+const l = Object.create(base);
+l.titulo = "My dog";
+l.votos = 3;
+
+console.log(l.descrever());
+console.log(Object.hasOwn(l, "descrever"));
+console.log(Object.getPrototypeOf(l) === base);
+```
+
+<Palpite pergunta="descrever é propriedade do próprio l?">
+
+```text saida
+My dog (3)
+false
+true
+```
+
+Não. Ele não achou em `l`, subiu para `base` e chamou a função de lá, com `this` valendo `l`.
+
+</Palpite>
+
+## Achar e encobrir
+
+```js roda
+const pai = { a: 1, b: 2 };
+const filho = Object.create(pai);
+filho.b = 20;
+console.log(filho.a, filho.b, filho.c);
+
+pai.a = 100;
+console.log(filho.a);
+```
+
+```text saida
+1 20 undefined
+100
+```
+
+Escrever cria a propriedade **no próprio objeto** e encobre a de cima. Ler sobe a cadeia. E como é uma ligação, não uma cópia, mudar o protótipo aparece no filho.
+
+## Você já usa
+
+```js roda
+const lista = [1, 2];
+const p = Array.prototype;
+console.log(Object.hasOwn(lista, "map"));
+console.log(Object.hasOwn(p, "map"));
+```
+
+```text saida
+false
+true
+```
+
+Todo array sobe até `Array.prototype` para achar `map`, `filter` e `push`.
+
+## Uma analogia
+
+Uma dúvida que você não sabe responder vai para quem te ensinou, e assim por diante. A imagem falha porque a função emprestada roda com os **seus** dados, pelo `this`.
+
+## Onde termina
+
+A cadeia acaba em `null`. Um objeto literal sobe para `Object.prototype` e dali para `null`. Ler algo que não existe em lugar nenhum dá `undefined`, sem erro, e por isso um nome digitado errado passa calado.
+
+## O que new faz
+
+Antes das classes, e ainda por baixo delas, uma função chamada com `new` cria um objeto ligado a `Funcao.prototype`:
+
+```js roda
+function Voto(autor) {
+  this.autor = autor;
+}
+Voto.prototype.texto = function () {
+  return `voto de ${this.autor}`;
+};
+const v = new Voto("Ana");
+console.log(v.texto());
+const proto = Object.getPrototypeOf(v);
+console.log(proto === Voto.prototype);
+```
+
+```text saida
+voto de Ana
+true
+```
+
+São quatro passos: cria um objeto vazio, liga ao protótipo, roda a função com `this` sendo ele e o devolve. Esquecer o `new` em código estrito dá erro, porque `this` fica `undefined`.
+
+## Próprio ou herdado
+
+`Object.keys` lista só as propriedades do próprio objeto. O laço `for...in` também passa pelas herdadas que são enumeráveis, e por isso surpreende. Para perguntar se o dado é do objeto, use `Object.hasOwn`.
+
+## Quando não usar
+
+Não altere os protótipos da própria linguagem, como `Array.prototype`: um método seu pode colidir com um que a linguagem venha a ter. E cadeias longas custam na leitura do código. Para juntar comportamentos, muitas vezes basta uma função que recebe o objeto. O erro mais comum é confundir `prototype`, que é propriedade de funções e classes, com o protótipo de um objeto.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que é a cadeia de protótipos?"
+
+Descreva a busca: objeto, protótipo, até `null`. Diga que `class` usa o mesmo mecanismo.
+
+<ExpliqueVoce conceito="prototipos" lang="pt" pergunta="Como l chama um método que não tem?" />

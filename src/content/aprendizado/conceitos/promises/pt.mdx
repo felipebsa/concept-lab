@@ -1,0 +1,130 @@
+Você chama uma busca e, no lugar dos dados, recebe `Promise { <pending> }`.
+
+## O problema
+
+O resultado ainda não existe quando a função volta. Passar uma função de retorno para cada passo vira uma escada, e cada degrau trata erro sozinho.
+
+## Um resultado que ainda vem
+
+```js roda
+const esperar = (ms, valor) =>
+  new Promise((ok) => {
+    setTimeout(() => ok(valor), ms);
+  });
+
+const p = esperar(20, "dados");
+console.log(p instanceof Promise);
+p.then((v) => console.log(v));
+console.log("segue o código");
+```
+
+<Palpite pergunta="O que aparece primeiro depois de true?">
+
+```text saida
+true
+segue o código
+dados
+```
+
+`then` só registra o que fazer. A função nunca roda na mesma hora, nem com a promise já pronta.
+
+</Palpite>
+
+## Encadear
+
+```js roda
+Promise.resolve(2)
+  .then((n) => n * 10)
+  .then((n) => {
+    throw new Error(`falhou em ${n}`);
+  })
+  .then(() => console.log("não roda"))
+  .catch((e) => console.log(e.message))
+  .finally(() => console.log("fim"));
+```
+
+```text saida
+falhou em 20
+fim
+```
+
+O erro pula os `then` até achar um `catch`.
+
+## O return esquecido
+
+```js roda
+const salvar = () =>
+  new Promise((ok) => setTimeout(ok, 20))
+    .then(() => console.log("salvou"));
+
+Promise.resolve()
+  .then(() => {
+    salvar();
+  })
+  .then(() => console.log("avisou"));
+```
+
+```text saida
+avisou
+salvou
+```
+
+Avisou antes de salvar. Com `return salvar();` a ordem se inverte, e um erro de `salvar` chegaria ao `catch`.
+
+## Várias de uma vez
+
+```js roda
+const r = await Promise.allSettled([
+  Promise.resolve(1),
+  Promise.reject(new Error("x")),
+]);
+console.log(r.map((i) => i.status));
+```
+
+```text saida
+[ 'fulfilled', 'rejected' ]
+```
+
+`Promise.all` rejeita na primeira falha e serve quando você precisa de tudo. `allSettled` espera todas e conta o que houve com cada uma.
+
+## Uma analogia
+
+A senha da lanchonete: você recebe o papel na hora e o lanche depois, ou um aviso de que acabou. Falha porque várias pessoas podem esperar pela mesma promise, e todas recebem o resultado.
+
+## Criar uma do jeito certo
+
+`new Promise` serve para embrulhar uma API antiga, de função de retorno. A função que você passa roda **na hora**:
+
+```js roda
+console.log("antes");
+new Promise((ok) => {
+  console.log("dentro");
+  ok();
+}).then(() => console.log("then"));
+console.log("depois");
+```
+
+```text saida
+antes
+dentro
+depois
+then
+```
+
+Só o `then` é adiado. E a promise decide uma vez: chamar `ok` e depois `erro` não muda o resultado. Se dentro dela nada for chamado, quem espera fica pendente para sempre, sem erro nenhum. Para chamadas que podem não responder, ponha um prazo.
+
+## O erro comum do await esquecido no teste
+
+`if (salvar())` é sempre verdadeiro, porque uma promise é um objeto. O mesmo vale para mostrar o resultado direto na tela: aparece `[object Promise]`. Se um valor veio assim, falta um `then` ou um `await` antes dele.
+
+## Quando não usar
+
+Para algo que acontece várias vezes, como cliques, use eventos: uma promise resolve uma vez só. Não embrulhe em `new Promise` o que já devolve promise. O erro mais comum é a promise solta, sem `await`, `return` nem `catch`.
+
+## Como cobram isso
+
+**Pergunta comum:** "Quais os estados de uma promise e como tratar erro?"
+
+Três estados, a mudança é única, e o erro desce a cadeia até um `catch`.
+
+<ExpliqueVoce conceito="promises" lang="pt" pergunta="Por que faltar um return faz o aviso sair antes?" />

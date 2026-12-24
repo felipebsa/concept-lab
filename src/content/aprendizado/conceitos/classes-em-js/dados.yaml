@@ -1,0 +1,54 @@
+id: classes-em-js
+trilha: javascript
+nivel: 1
+apelidos: {pt: [class, extends, campos privados], en: [class, extends, private fields]}
+pergunta: {pt: 'class em JavaScript é igual à de outras linguagens?', en: 'Is a JavaScript class the same as in other languages?'}
+resposta: {pt: 'É uma forma de escrever o mesmo mecanismo de protótipos. Os métodos ficam num lugar só, em Classe.prototype, e cada objeto criado com new aponta para lá. Campos com # são privados de verdade.', en: 'It is a way of writing the same prototype mechanism. Methods live in one place, Class.prototype, and each object created with new points there. Fields with # are truly private.'}
+cobrado:
+- dia-a-dia
+cobrado_porque: {pt: 'Código de biblioteca e de back-end usa classes, inclusive erros próprios.', en: 'Library and back-end code uses classes, custom errors included.'}
+portas: []
+prerequisitos:
+- prototipos
+relacionados:
+- this-quem-chamou
+- closures
+fontes:
+- titulo: 'MDN: Using classes'
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_classes
+  acessado: &id001 2026-12-24
+- titulo: 'MDN: Inheritance and the prototype chain'
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'Onde fica um método declarado no corpo da classe?', en: 'Where does a method declared in a class body live?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'Em Classe.prototype, compartilhado', en: 'In Class.prototype, shared'}
+    explica: {pt: Um só para todas as instâncias., en: One for all instances.}
+  - texto: {pt: Copiado em cada instância, en: Copied into each instance}
+    explica: {pt: Isso acontece com funções atribuídas no constructor., en: That happens with functions assigned in the constructor.}
+  - texto: {pt: Numa variável global, en: In a global variable}
+    explica: {pt: Não., en: No.}
+- pergunta: {pt: 'Como se lê um campo #saldo de fora da classe?', en: 'How do you read a #balance field from outside the class?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Só por um método ou getter que a classe ofereça, en: Only through a method or getter the class offers}
+    explica: {pt: Acesso direto é erro de sintaxe., en: Direct access is a syntax error.}
+  - texto: {pt: objeto.#saldo, en: object.#balance}
+    explica: {pt: Fora da classe isso não compila., en: Outside the class this does not parse.}
+  - texto: {pt: 'objeto["#saldo"]', en: 'object["#balance"]'}
+    explica: {pt: 'Isso procura outra propriedade, comum.', en: 'That looks up a different, ordinary property.'}
+- pergunta: {pt: 'Usar uma classe antes da sua declaração causa o quê?', en: 'Using a class before its declaration causes what?'}
+  alternativas:
+  - correta: true
+    texto: {pt: ReferenceError, en: ReferenceError}
+    explica: {pt: Ela se comporta como let e const., en: It behaves like let and const.}
+  - texto: {pt: 'Funciona, como uma function', en: 'It works, like a function declaration'}
+    explica: {pt: Classes não são içadas assim., en: Classes are not hoisted that way.}
+  - texto: {pt: Cria um objeto vazio, en: It creates an empty object}
+    explica: {pt: Nada é criado., en: Nothing is created.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

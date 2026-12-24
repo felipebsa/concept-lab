@@ -1,0 +1,128 @@
+Uma lista na tela, um botão "remover" em cada linha. Nenhum botão guarda um número, e cada um apaga o item certo.
+
+## O problema
+
+Com uma variável só para "o item atual", o último criado vence, e todo botão apagaria o mesmo. Cada botão precisa lembrar o seu.
+
+## O que é closure
+
+Uma função leva consigo o acesso às variáveis do lugar onde foi criada.
+
+```js roda
+function criarContador() {
+  let total = 0;
+  return () => {
+    total += 1;
+    return total;
+  };
+}
+const a = criarContador();
+const b = criarContador();
+console.log(a(), a(), b());
+```
+
+<Palpite pergunta="b() responde 3 ou 1?">
+
+```text saida
+1 2 1
+```
+
+Cada chamada de `criarContador` criou um `total` novo. `a` e `b` não dividem nada. E ninguém de fora consegue mudar `total`.
+
+</Palpite>
+
+## No código de verdade
+
+Do [exercício de lanternas](https://github.com/felipebsa/JS-Studies/blob/20f34cdcd0d872cbf01160ddc727e1127a810576/practice/DOM/03/script.js), resumido:
+
+```js
+function renderLantern(l) {
+  const li = document.createElement("li");
+  const rBtn = document.createElement("button");
+  // ...
+  rBtn.addEventListener("click", () => {
+    li.remove();
+    // tira l da lista e atualiza o contador
+  });
+}
+```
+
+A função do clique roda muito depois de `renderLantern` ter terminado. Ainda assim ela enxerga `li` e `l` daquela chamada. Sete lanternas, sete chamadas, sete pares.
+
+## É a variável, não uma foto
+
+```js roda
+let preco = 10;
+const ler = () => preco;
+preco = 25;
+console.log(ler());
+```
+
+```text saida
+25
+```
+
+## Uma analogia
+
+Uma mochila que a função leva quando sai de casa. A imagem falha no detalhe acima: dentro da mochila não há cópias, há ligação com as variáveis. Se mudarem, a função vê o valor novo.
+
+## Para que serve
+
+- guardar estado escondido, como o contador;
+- configurar uma função uma vez e usar várias;
+- ligar um evento ao dado dele, como no botão.
+
+## Uma vez só
+
+Um botão de pagamento não pode disparar duas vezes. A closure guarda a memória sem variável global:
+
+```js roda
+function umaVez(fn) {
+  let feito = false;
+  return (...args) => {
+    if (feito) return "ignorado";
+    feito = true;
+    return fn(...args);
+  };
+}
+const pagar = umaVez((v) => `pago ${v}`);
+console.log(pagar(30));
+console.log(pagar(30));
+```
+
+```text saida
+pago 30
+ignorado
+```
+
+`feito` e `fn` vivem enquanto `pagar` existir. Isso só protege a tela: o servidor continua precisando tratar [pedido repetido](/aprendizado/conceito/idempotencia).
+
+## O erro comum do valor velho
+
+Uma closure lê a variável que capturou, e não outra parecida criada depois:
+
+```js roda
+let lista = ["a"];
+const contar = () => lista.length;
+const antiga = lista;
+lista = ["a", "b"];
+console.log(contar(), antiga.length);
+```
+
+```text saida
+2 1
+```
+
+`contar` acompanha a variável `lista`. `antiga` guardou a referência do primeiro array. Quando um ouvinte mostra um dado desatualizado, pergunte qual das duas coisas ele segurou.
+
+## Quando não usar
+
+Se muitos objetos precisam do mesmo comportamento, um método de [classe](/aprendizado/conceito/classes-em-js) é criado uma vez só, e a closure cria uma função por objeto. O erro mais comum é deixar um ouvinte ou um `setInterval` ligado para sempre, segurando na memória tudo que ele enxerga.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que é closure? Dê um uso real."
+
+Defina em uma frase, mostre o contador e cite um evento. Diga que é a variável que é lembrada, não o valor.
+
+<ExpliqueVoce conceito="closures" lang="pt" pergunta="Como cada botão apaga só a própria linha?" />

@@ -1,0 +1,54 @@
+id: this-quem-chamou
+trilha: javascript
+nivel: 2
+apelidos: {pt: [this, bind call apply, arrow function], en: [this, bind call apply, arrow function]}
+pergunta: {pt: 'Por que o this some quando passo o método como callback?', en: 'Why does this disappear when I pass a method as a callback?'}
+resposta: {pt: 'Numa função comum, this é decidido na hora da chamada: é o objeto antes do ponto. Sem objeto, em modo estrito, é undefined. A arrow function não tem this próprio e usa o do lugar onde foi escrita.', en: 'In a regular function, this is decided at call time: it is the object before the dot. With no object, in strict mode, it is undefined. An arrow function has no this of its own and uses the one from where it was written.'}
+cobrado:
+- entrevista
+- dia-a-dia
+cobrado_porque: {pt: 'Aparece ao ligar métodos a eventos e timers, e é pergunta de entrevista muito conhecida.', en: 'It shows up when wiring methods to events and timers, and it is a well-known interview question.'}
+portas: []
+prerequisitos: []
+relacionados:
+- closures
+- classes-em-js
+fontes:
+- titulo: 'MDN: this'
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this
+  acessado: &id001 2026-12-24
+- titulo: 'MDN: Function.prototype.bind()'
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/bind
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'const f = obj.metodo; f(); em modo estrito, quanto vale this dentro de metodo?', en: 'const f = obj.method; f(); in strict mode, what is this inside method?'}
+  alternativas:
+  - correta: true
+    texto: {pt: undefined, en: undefined}
+    explica: {pt: A chamada não tem objeto antes do ponto., en: The call has no object before the dot.}
+  - texto: {pt: obj, en: obj}
+    explica: {pt: Guardar a função numa variável solta o objeto., en: Storing the function in a variable drops the object.}
+  - texto: {pt: A própria função f, en: The function f itself}
+    explica: {pt: this não aponta para a função chamada., en: this does not point to the called function.}
+- pergunta: {pt: 'De onde a arrow function tira o this?', en: 'Where does an arrow function get this from?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Do lugar onde foi escrita, en: From where it was written}
+    explica: {pt: Ela não tem this próprio., en: It has no this of its own.}
+  - texto: {pt: Do objeto antes do ponto, en: From the object before the dot}
+    explica: {pt: Isso vale para funções comuns., en: That is true of regular functions.}
+  - texto: {pt: Do argumento de bind, en: From the argument of bind}
+    explica: {pt: bind não muda o this de uma arrow., en: bind does not change an arrow's this.}
+- pergunta: {pt: 'O que bind devolve?', en: 'What does bind return?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Uma função nova com o this fixado, en: A new function with this fixed}
+    explica: {pt: Ela pode ser chamada depois., en: It can be called later.}
+  - texto: {pt: O resultado da função, en: The result of the function}
+    explica: {pt: Quem chama na hora é call ou apply., en: call and apply are the ones that call right away.}
+  - texto: {pt: 'A mesma função, alterada', en: 'The same function, modified'}
+    explica: {pt: A original continua como era., en: The original stays as it was.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false
