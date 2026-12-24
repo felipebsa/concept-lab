@@ -1,0 +1,49 @@
+id: escada-de-pistas
+trilha: estudar-com-ia
+nivel: 1
+pergunta:
+  pt: "Como pedir uma pista sem receber a resposta?"
+  en: "How do I ask for a hint without getting the answer?"
+resposta:
+  pt: "Diga até onde a ajuda pode ir. Comece pela menor: uma pergunta. Se não bastar, peça onde olhar, depois o conceito, depois os passos. Código só no fim. Suba um degrau por vez e tente de novo antes do próximo."
+  en: "Say how far the help may go. Start with the smallest: a question. If that is not enough, ask where to look, then the concept, then the steps. Code comes last. Climb one rung at a time and try again before the next."
+cobrado: []
+prerequisitos: [tentar-antes]
+relacionados: [explicar-e-corrigir, como-pedir-para-a-ia]
+fontes:
+  - { titulo: "Knowledge at Wharton: Without guardrails, generative AI can harm education", url: "https://knowledge.wharton.upenn.edu/article/without-guardrails-generative-ai-can-harm-education/", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Qual destes pedidos fica no primeiro degrau?"
+      en: "Which of these requests stays on the first rung?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Me faça uma pergunta sobre por que Ana aparece duas vezes", en: "Ask me one question about why Ana shows up twice" }
+        explica: { pt: "Você recebe uma direção para pensar, sem informação nova sobre a solução.", en: "You get a direction to think in, with no new information about the solution." }
+      - texto: { pt: "Qual método do Python resolve isso?", en: "Which Python method solves this?" }
+        explica: { pt: "Entrega a ferramenta. É um degrau bem acima.", en: "It hands you the tool. That is a much higher rung." }
+      - texto: { pt: "Escreva só a linha que falta", en: "Write only the missing line" }
+        explica: { pt: "Uma linha de código é código. É o último degrau.", en: "A line of code is code. That is the last rung." }
+  - pergunta:
+      pt: "Depois de receber uma pista, qual é o próximo passo?"
+      en: "After getting a hint, what is the next step?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Tentar de novo e rodar", en: "Try again and run it" }
+        explica: { pt: "A pista só vale se virar uma tentativa nova.", en: "A hint only counts once it becomes a new attempt." }
+      - texto: { pt: "Pedir a próxima pista para juntar contexto", en: "Ask for the next hint to gather context" }
+        explica: { pt: "Três pistas seguidas sem tentar são a resposta em parcelas.", en: "Three hints in a row without trying are the answer in instalments." }
+      - texto: { pt: "Pedir o código para conferir se entendeu", en: "Ask for the code to check you understood" }
+        explica: { pt: "Você confere rodando a sua versão, não lendo a dela.", en: "You check by running your version, not by reading the AI's." }
+  - pergunta:
+      pt: "Você normaliza com strip().lower() na comparação e guarda o e-mail original. Ana@exemplo.com chega primeiro e ana@exemplo.com depois. O que acontece?"
+      en: "You normalise with strip().lower() in the comparison and store the original email. Ana@example.com arrives first and ana@example.com second. What happens?"
+    alternativas:
+      - correta: true
+        texto: { pt: "As duas entram", en: "Both get in" }
+        explica: { pt: "A lista guarda Ana@, e a busca procura ana@. Os dois lados da comparação precisam passar pela mesma limpeza.", en: "The list stores Ana@ while the lookup searches for ana@. Both sides of the comparison need the same clean-up." }
+      - texto: { pt: "Só a primeira entra", en: "Only the first gets in" }
+        explica: { pt: "Seria assim se a lista guardasse a forma limpa.", en: "That would happen if the list stored the cleaned form." }
+      - texto: { pt: "Dá erro", en: "It raises an error" }
+        explica: { pt: "Roda normalmente, e é por isso que o erro passa despercebido.", en: "It runs normally, which is why the bug goes unnoticed." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

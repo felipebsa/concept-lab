@@ -1,0 +1,50 @@
+id: explicar-e-corrigir
+trilha: estudar-com-ia
+nivel: 1
+pergunta:
+  pt: "Como saber se entendi ou só reconheci?"
+  en: "How do I know whether I understood or just recognised it?"
+resposta:
+  pt: "Explique sem olhar, como se a outra pessoa não soubesse, e preveja o que acontece com uma entrada nova. Depois peça à IA para apontar o que ficou errado ou vago, sem reescrever por você. Corrija e teste rodando."
+  en: "Explain it without looking, as if the other person did not know it, and predict what happens with a new input. Then ask the AI to point out what is wrong or vague, without rewriting it for you. Fix it and test by running it."
+cobrado: []
+apelidos: { pt: ["técnica Feynman", "autoexplicação"], en: ["Feynman technique", "self-explanation"] }
+prerequisitos: [tentar-antes]
+relacionados: [escada-de-pistas, resposta-pronta]
+fontes:
+  - { titulo: "Dunlosky e outros, Psychological Science in the Public Interest, 2013 (resumo)", url: "https://www.psychologicalscience.org/journals/pspi/1529100612453266/", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Qual é a prova mais forte de que você entendeu a função?"
+      en: "What is the strongest sign that you understood the function?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Prever o resultado para uma entrada que você ainda não viu e acertar", en: "Predicting the result for an input you have not seen and being right" }
+        explica: { pt: "Entrada nova não se responde de memória.", en: "A new input cannot be answered from memory." }
+      - texto: { pt: "Ler o código e tudo fazer sentido", en: "Reading the code and finding it all makes sense" }
+        explica: { pt: "Reconhecer é fácil e engana: o texto está ali ajudando.", en: "Recognising is easy and misleading: the text is right there helping." }
+      - texto: { pt: "A IA dizer que sua explicação está ótima", en: "The AI saying your explanation is great" }
+        explica: { pt: "Elogio não é teste. Só rodar mostra se o que você disse vale.", en: "Praise is not a test. Only running it shows whether what you said holds." }
+  - pergunta:
+      pt: "Com strip().lower(), o que acontece com 'ana @exemplo.com' (espaço antes do @)?"
+      en: "With strip().lower(), what happens to 'ana @example.com' (space before the @)?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Conta como outro e-mail", en: "It counts as a different email" }
+        explica: { pt: "strip só tira espaços das pontas.", en: "strip only removes spaces at the ends." }
+      - texto: { pt: "É juntado com ana@exemplo.com", en: "It merges with ana@example.com" }
+        explica: { pt: "Seria preciso remover o espaço do meio, e strip não faz isso.", en: "That needs removing the middle space, which strip does not do." }
+      - texto: { pt: "strip gera um erro", en: "strip raises an error" }
+        explica: { pt: "Ele devolve o texto como está quando não há o que tirar nas pontas.", en: "It returns the text as is when there is nothing to remove at the ends." }
+  - pergunta:
+      pt: "No pedido de correção, por que dizer: não reescreva minha explicação?"
+      en: "In the correction request, why say: do not rewrite my explanation?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Para que o conserto da ideia seja feito por você", en: "So that you are the one who repairs the idea" }
+        explica: { pt: "Um texto reescrito é mais uma coisa para reconhecer e concordar.", en: "A rewritten text is one more thing to recognise and agree with." }
+      - texto: { pt: "Para economizar tokens", en: "To save tokens" }
+        explica: { pt: "Economiza um pouco, mas não é o motivo.", en: "It saves a little, but that is not the reason." }
+      - texto: { pt: "Porque a IA escreve mal", en: "Because the AI writes badly" }
+        explica: { pt: "Ela pode escrever muito bem, e é isso que faz a reescrita parecer sua.", en: "It can write very well, which is what makes the rewrite feel like yours." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
