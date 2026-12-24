@@ -1,0 +1,51 @@
+id: inner-e-left-join
+trilha: sql
+nivel: 1
+apelidos: { pt: ["JOIN", "LEFT JOIN", "junção"], en: ["JOIN", "LEFT JOIN", "outer join"] }
+pergunta:
+  pt: "O que some em cada JOIN?"
+  en: "What disappears with each JOIN?"
+resposta:
+  pt: "INNER JOIN só mantém linhas que acharam par nas duas tabelas. LEFT JOIN mantém todas as da esquerda e preenche com NULL o que não achou. Pergunte quem não pode sumir: essa tabela vai à esquerda."
+  en: "INNER JOIN keeps only rows that found a match on both sides. LEFT JOIN keeps every row from the left and fills the missing side with NULL. Ask who must not disappear: that table goes on the left."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "Quase toda tela junta tabelas, e a diferença entre INNER e LEFT é pergunta clássica de entrevista de SQL."
+  en: "Almost every screen joins tables, and INNER versus LEFT is a classic SQL interview question."
+portas: [banco]
+relacionados: [filtro-no-on-ou-no-where, join-que-multiplica]
+codigo:
+  - { repo: sql-study, caminho: 02-joins.sql, commit: 39b4fc5414b27645085928b7f327ed4c548373e9, linhas: "1-14" }
+fontes:
+  - { titulo: "PostgreSQL 19: Table Expressions, Joined Tables", url: "https://www.postgresql.org/docs/current/queries-table-expressions.html", acessado: 2026-12-24 }
+videos:
+  - { titulo: "6 SQL Joins you MUST know! (Animated + Practice)", canal: "Anton Putra", url: "https://www.youtube.com/watch?v=Yh4CrPHVBdE" }
+quiz:
+  - pergunta: { pt: "3 clientes; Ana tem 2 carros, Bruno 1, Carla nenhum. Quantas linhas sai de clients LEFT JOIN vehicles?", en: "3 customers; Ana has 2 cars, Bruno 1, Carla none. How many rows come out of clients LEFT JOIN vehicles?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "4", en: "4" }
+        explica: { pt: "Uma por par (2 da Ana, 1 do Bruno) mais a Carla, com NULL no carro.", en: "One per match (2 for Ana, 1 for Bruno) plus Carla, with NULL for the car." }
+      - texto: { pt: "3, uma por cliente", en: "3, one per customer" }
+        explica: { pt: "O JOIN devolve uma linha por par, e não por cliente. Ana aparece duas vezes.", en: "A join returns one row per match, not per customer. Ana shows up twice." }
+      - texto: { pt: "3, uma por carro", en: "3, one per car" }
+        explica: { pt: "Isso é o INNER JOIN. O LEFT mantém a Carla.", en: "That is the INNER JOIN. LEFT keeps Carla." }
+  - pergunta: { pt: "Como achar clientes sem nenhum carro?", en: "How do you find customers with no car?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "LEFT JOIN e WHERE v.vehicle_id IS NULL", en: "LEFT JOIN and WHERE v.vehicle_id IS NULL" }
+        explica: { pt: "A linha sem par é a única em que a chave do carro fica NULL.", en: "The unmatched row is the only one where the car key is NULL." }
+      - texto: { pt: "INNER JOIN e WHERE v.vehicle_id IS NULL", en: "INNER JOIN and WHERE v.vehicle_id IS NULL" }
+        explica: { pt: "O INNER já descartou quem não tem par, então não sobra ninguém.", en: "INNER already dropped the unmatched, so nobody is left." }
+      - texto: { pt: "LEFT JOIN e WHERE v.vehicle_id = NULL", en: "LEFT JOIN and WHERE v.vehicle_id = NULL" }
+        explica: { pt: "Comparar com NULL dá resultado desconhecido, e o WHERE descarta. Use IS NULL.", en: "Comparing with NULL yields unknown, and WHERE drops it. Use IS NULL." }
+  - pergunta: { pt: "Por que não usar LEFT JOIN em tudo, por segurança?", en: "Why not use LEFT JOIN everywhere, to be safe?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Ele esconde dado quebrado e deixa NULL entrar em contas", en: "It hides broken data and lets NULL into your math" }
+        explica: { pt: "Se todo serviço precisa de um carro, o INNER diz isso a quem lê.", en: "If every service needs a car, INNER says so to the reader." }
+      - texto: { pt: "LEFT JOIN não funciona com chave estrangeira", en: "LEFT JOIN does not work with foreign keys" }
+        explica: { pt: "Funciona. A questão é o que a consulta promete.", en: "It does. The question is what the query promises." }
+      - texto: { pt: "Ele sempre devolve mais linhas repetidas", en: "It always returns more duplicated rows" }
+        explica: { pt: "A repetição vem de haver vários pares, o que vale para os dois.", en: "Repetition comes from having several matches, and that holds for both." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

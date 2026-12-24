@@ -1,0 +1,148 @@
+The shop now records payments too. You want, for the Civic, how much was billed and how much was paid. The query is simple, raises no error, and says R$ 4,950 where the services add up to R$ 1,650.
+
+## The problem
+
+A car has two services and three payments. The payments table is a teaching addition to the schema.
+
+```sql roda
+create table clients (
+  client_id int primary key, name text not null
+);
+create table vehicles (
+  vehicle_id int primary key,
+  client_id int not null references clients,
+  model text not null
+);
+create table services (
+  service_id int primary key,
+  vehicle_id int not null references vehicles,
+  title text not null,
+  value numeric(10,2) not null
+);
+insert into clients values (1,'Ana'), (2,'Bruno'), (3,'Carla');
+insert into vehicles values
+  (10,1,'Civic'), (11,1,'Corolla'), (12,2,'HB20');
+insert into services values
+  (101,10,'Polishing',450),
+  (102,10,'Ceramic coating',1200),
+  (103,12,'Wash',80);
+create table payments (
+  payment_id int primary key,
+  vehicle_id int not null references vehicles,
+  amount numeric(10,2) not null
+);
+insert into payments values
+  (1,10,500), (2,10,500), (3,10,650);
+
+select sum(s.value) as services, sum(p.amount) as paid
+from vehicles v
+join services s using (vehicle_id)
+join payments p using (vehicle_id)
+where v.vehicle_id = 10;
+```
+
+<Palpite pergunta="How much is billed and how much is paid?">
+
+```text saida
+services | paid
+---------+--------
+4950.00  | 3300.00
+(1 row)
+```
+
+Both are wrong. The services add up to R$ 1,650, and so do the payments.
+
+</Palpite>
+
+## What the JOIN did
+
+Look at the rows before adding:
+
+```sql roda
+select s.title, p.payment_id
+from services s
+join payments p using (vehicle_id)
+order by 1, 2;
+```
+
+```text saida
+title           | payment_id
+----------------+-----------
+Ceramic coating | 1
+Ceramic coating | 2
+Ceramic coating | 3
+Polishing       | 1
+Polishing       | 2
+Polishing       | 3
+(6 rows)
+```
+
+Nothing links a service to a specific payment, only the car. The database paired **every service with every payment**: 2 × 3 = 6 rows. Each service got added three times and each payment twice.
+
+Think of two lists for a party, one of guests and one of gifts, linked only by the party's name. Crossing them creates "a guest and a gift" for every combination. The analogy fails because in real life you would notice the nonsense; in a report, the number looks plausible.
+
+## The fix
+
+Sum each table on its own until one row is left, and only then combine the results:
+
+```sql roda
+select
+  (select sum(value) from services
+    where vehicle_id = 10) as services,
+  (select sum(amount) from payments
+    where vehicle_id = 10) as paid;
+```
+
+```text saida
+services | paid
+---------+--------
+1650.00  | 1650.00
+(1 row)
+```
+
+For many cars at once, the same principle: a `group by vehicle_id` on each table, inside a subquery or a `with`, and the `JOIN` between the two summaries.
+
+<Bancada lang="en" linguagem="sql" preparo={`create table clients (
+  client_id int primary key, name text not null
+);
+create table vehicles (
+  vehicle_id int primary key,
+  client_id int not null references clients,
+  model text not null
+);
+create table services (
+  service_id int primary key,
+  vehicle_id int not null references vehicles,
+  title text not null,
+  value numeric(10,2) not null
+);
+insert into clients values (1,'Ana'), (2,'Bruno'), (3,'Carla');
+insert into vehicles values
+  (10,1,'Civic'), (11,1,'Corolla'), (12,2,'HB20');
+insert into services values
+  (101,10,'Polishing',450),
+  (102,10,'Ceramic coating',1200),
+  (103,12,'Wash',80);
+create table payments (
+  payment_id int primary key,
+  vehicle_id int not null references vehicles,
+  amount numeric(10,2) not null
+);
+insert into payments values
+  (1,10,500), (2,10,500), (3,10,650);`} codigo={`select sum(s.value) as services, sum(p.amount) as paid
+from vehicles v
+join services s using (vehicle_id)
+join payments p using (vehicle_id)
+where v.vehicle_id = 10;`} />
+
+## What does not fix it
+
+`sum(distinct s.value)` seems to solve it and gives the right answer here, because the prices differ. With two R$ 450 services, one of them vanishes. That mistake is silent too.
+
+The habit that protects you: before summing after a `JOIN`, ask **how many rows each side has for the same key**. If both sides can have several, summarize first.
+
+## How it gets asked
+
+**Common question:** "The report total doubled after someone added a `JOIN`. What happened?" A good answer talks about cardinality, shows how to check (count rows before and after) and proposes summarizing before joining.
+
+<ExpliqueVoce conceito="join-que-multiplica" lang="en" pergunta="Explain why the R$ 4,950 total appeared and how you would have noticed without knowing the right value." />

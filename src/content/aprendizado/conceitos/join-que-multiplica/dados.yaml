@@ -1,0 +1,48 @@
+id: join-que-multiplica
+trilha: sql
+nivel: 2
+apelidos: { pt: ["fan-out", "soma duplicada", "SUM errado"], en: ["fan-out", "double counting"] }
+pergunta:
+  pt: "Por que a soma ficou maior que o valor real depois do JOIN?"
+  en: "Why is the sum bigger than the real value after the JOIN?"
+resposta:
+  pt: "Porque juntar duas tabelas que têm várias linhas para a mesma chave cruza todas com todas. Cada valor é somado mais de uma vez. Some cada tabela separada, antes de juntar."
+  en: "Because joining two tables that each have several rows for the same key pairs every one with every other. Each value gets added more than once. Sum each table on its own before joining."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "É a causa clássica de relatório financeiro errado que não dá erro nenhum."
+  en: "It is the classic cause of a wrong financial report that raises no error."
+portas: [banco]
+prerequisitos: [inner-e-left-join]
+relacionados: [filtro-no-on-ou-no-where]
+fontes:
+  - { titulo: "PostgreSQL 19: Table Expressions", url: "https://www.postgresql.org/docs/current/queries-table-expressions.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Um carro tem 2 serviços e 3 pagamentos. services JOIN payments por carro gera quantas linhas?", en: "A car has 2 services and 3 payments. How many rows does services JOIN payments by car give?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "6", en: "6" }
+        explica: { pt: "Cada serviço casa com cada pagamento: 2 × 3.", en: "Each service matches each payment: 2 × 3." }
+      - texto: { pt: "3", en: "3" }
+        explica: { pt: "Não existe ligação entre um serviço e um pagamento específico, só o carro em comum.", en: "Nothing links a service to a specific payment, only the shared car." }
+      - texto: { pt: "5", en: "5" }
+        explica: { pt: "Seria empilhar (UNION), e o JOIN combina colunas.", en: "That would be stacking them (UNION); a join combines columns." }
+  - pergunta: { pt: "SUM(DISTINCT s.value) conserta o problema?", en: "Does SUM(DISTINCT s.value) fix it?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não: dois serviços com o mesmo preço viram um só", en: "No: two services with the same price become one" }
+        explica: { pt: "DISTINCT olha o valor, e não a linha de origem.", en: "DISTINCT looks at the value, not at the source row." }
+      - texto: { pt: "Sim, sempre", en: "Yes, always" }
+        explica: { pt: "Funciona por acaso quando os preços são todos diferentes.", en: "It works by luck when all prices differ." }
+      - texto: { pt: "Só com LEFT JOIN", en: "Only with LEFT JOIN" }
+        explica: { pt: "O tipo de junção não desfaz a multiplicação.", en: "The join type does not undo the multiplication." }
+  - pergunta: { pt: "Qual é o conserto confiável?", en: "What is the reliable fix?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Somar cada tabela separada e só depois juntar os totais", en: "Sum each table separately and only then combine the totals" }
+        explica: { pt: "Com uma linha por carro de cada lado, nada se multiplica.", en: "With one row per car on each side, nothing multiplies." }
+      - texto: { pt: "Dividir a soma por três", en: "Divide the sum by three" }
+        explica: { pt: "O número de pagamentos muda de carro para carro.", en: "The number of payments differs from car to car." }
+      - texto: { pt: "Adicionar GROUP BY", en: "Add GROUP BY" }
+        explica: { pt: "O GROUP BY soma as linhas que o JOIN já multiplicou.", en: "GROUP BY adds up the rows the join already multiplied." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

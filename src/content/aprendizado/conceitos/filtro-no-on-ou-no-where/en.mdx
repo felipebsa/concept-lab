@@ -1,0 +1,111 @@
+The report has to show every car in the shop and, next to it, the services above R$ 100. You write a `LEFT JOIN`, add the filter, and half the cars disappear.
+
+## The problem
+
+```sql roda
+create table clients (
+  client_id int primary key, name text not null
+);
+create table vehicles (
+  vehicle_id int primary key,
+  client_id int not null references clients,
+  model text not null
+);
+create table services (
+  service_id int primary key,
+  vehicle_id int not null references vehicles,
+  title text not null,
+  value numeric(10,2) not null
+);
+insert into clients values (1,'Ana'), (2,'Bruno'), (3,'Carla');
+insert into vehicles values
+  (10,1,'Civic'), (11,1,'Corolla'), (12,2,'HB20');
+insert into services values
+  (101,10,'Polishing',450),
+  (102,10,'Ceramic coating',1200),
+  (103,12,'Wash',80);
+
+select v.model, s.title
+from vehicles v
+left join services s on s.vehicle_id = v.vehicle_id
+where s.value > 100
+order by v.model, s.title;
+```
+
+<Palpite pergunta="Do the Corolla (no service) and the HB20 (only an R$ 80 wash) show up?">
+
+```text saida
+model | title
+------+----------------
+Civic | Ceramic coating
+Civic | Polishing
+(2 rows)
+```
+
+Both are gone, despite the `LEFT JOIN`.
+
+</Palpite>
+
+## Where the condition runs
+
+The query is understood in order: first the join (with `ON`), then `WHERE`. The `LEFT JOIN` did create a row for the Corolla, with `NULL` in `s.value`. Then `WHERE` asked "`NULL > 100`?". The answer is unknown, and `WHERE` keeps only what is true.
+
+Move the condition into `ON`:
+
+```sql roda
+select v.model, s.title
+from vehicles v
+left join services s
+  on s.vehicle_id = v.vehicle_id and s.value > 100
+order by v.model, s.title;
+```
+
+```text saida
+model   | title
+--------+----------------
+Civic   | Ceramic coating
+Civic   | Polishing
+Corolla | NULL
+HB20    | NULL
+(4 rows)
+```
+
+Now the condition takes part in choosing the match. The HB20 has no service that passes, so it gets `NULL` and stays on the list.
+
+A line to keep: **`ON` picks the match, `WHERE` picks what survives**. It is like forming pairs and then calling the roll: the pairing rule throws nobody out of the room, the roll call does. The comparison fails because in an `INNER JOIN` both rules have the same effect.
+
+<Bancada lang="en" linguagem="sql" preparo={`create table clients (
+  client_id int primary key, name text not null
+);
+create table vehicles (
+  vehicle_id int primary key,
+  client_id int not null references clients,
+  model text not null
+);
+create table services (
+  service_id int primary key,
+  vehicle_id int not null references vehicles,
+  title text not null,
+  value numeric(10,2) not null
+);
+insert into clients values (1,'Ana'), (2,'Bruno'), (3,'Carla');
+insert into vehicles values
+  (10,1,'Civic'), (11,1,'Corolla'), (12,2,'HB20');
+insert into services values
+  (101,10,'Polishing',450),
+  (102,10,'Ceramic coating',1200),
+  (103,12,'Wash',80);`} codigo={`select v.model, s.title
+from vehicles v
+left join services s
+  on s.vehicle_id = v.vehicle_id and s.value > 100
+order by v.model, s.title;`} />
+
+## When WHERE is right
+
+If you really want only the cars with an expensive service, `WHERE` is correct, but write `JOIN` instead of `LEFT JOIN`: the reader gets your intent. The most common mistake is filtering the right table in `WHERE` by accident, copying a filter from another screen. `WHERE s.vehicle_id is null` is the deliberate exception, to find who has no match.
+
+## How it gets asked
+
+**Common question:** "This `LEFT JOIN` returns fewer rows than the left table. Why?" A good answer points at the filter in `WHERE`, explains the `NULL` and moves the condition into `ON`, warning that this changes the meaning.
+
+<ExpliqueVoce conceito="filtro-no-on-ou-no-where" lang="en" pergunta="Explain the difference between filtering in ON and in WHERE using the Corolla and the HB20." />
