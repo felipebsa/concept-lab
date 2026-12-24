@@ -1,0 +1,56 @@
+ordem: 5
+nome: Java
+frase: { pt: "Sistema grande, time grande e muitos anos pela frente.", en: "Big systems, big teams and many years ahead." }
+oque:
+  pt: "Java obriga a declarar as coisas, e isso ajuda quando centenas de pessoas mexem no mesmo código. O programa roda numa máquina virtual, a JVM, igual no Windows, no Linux e no servidor. É escolha comum em banco, governo e empresa que não pode parar."
+  en: "Java makes you declare things, which helps when hundreds of people touch the same code. Programs run on a virtual machine, the JVM, the same on Windows, Linux and servers. It is a common choice in banking, government and companies that can't stop."
+ficha:
+  desde: { pt: "1995", en: "1995" }
+  roda: { pt: "Compila para um formato próprio, que a JVM executa e acelera enquanto roda.", en: "Compiles to its own format, which the JVM runs and speeds up as it goes." }
+  tipos: { pt: "Conferidos antes de rodar.", en: "Checked before running." }
+areas:
+  - nome: { pt: "Sistemas de empresa", en: "Company systems" }
+    forca: 3
+    faz: { pt: "Pagamento, estoque, seguro, cadastro e integração entre setores.", en: "Payments, stock, insurance, records and links between departments." }
+    projeto: { pt: "Uma API de contas em que o mesmo pagamento enviado duas vezes só vale uma.", en: "An accounts API where the same payment sent twice only counts once." }
+    com: [spring, postgresql, kafka]
+    carreira: back-end
+  - nome: { pt: "Ferramentas de dados", en: "Data tools" }
+    forca: 3
+    faz: { pt: "Peças que movem e buscam muito dado são escritas nela.", en: "Tools that move and search lots of data are written in it." }
+    projeto: { pt: "Leia um arquivo de um milhão de linhas sem carregar tudo na memória.", en: "Read a million-line file without loading it all into memory." }
+    com: [kafka, elasticsearch]
+    carreira: dados
+  - nome: { pt: "Android", en: "Android" }
+    forca: 2
+    faz: { pt: "Muito app existente é Java. Projeto novo costuma nascer em Kotlin.", en: "Many existing apps are Java. New projects usually start in Kotlin." }
+    projeto: { pt: "Abra um app antigo de código aberto e passe uma tela para Kotlin.", en: "Open an older open source app and move one screen to Kotlin." }
+    com: [android]
+    carreira: mobile
+  - nome: { pt: "Testes automáticos", en: "Automated tests" }
+    forca: 2
+    faz: { pt: "Testar sistemas corporativos pela tela e pela API.", en: "Test corporate systems through the screen and the API." }
+    projeto: { pt: "Automatize o cadastro de um site de treino, do início ao fim.", en: "Automate the sign-up of a practice site from start to finish." }
+    com: [playwright]
+    carreira: qa
+limites:
+  - quando: { pt: "Script rápido e exploração de dados", en: "Quick scripts and data exploration" }
+    melhor: [python]
+    porque: { pt: "Menos linhas entre a ideia e o resultado.", en: "Fewer lines between the idea and the result." }
+  - quando: { pt: "App Android novo", en: "New Android apps" }
+    melhor: [kotlin]
+    porque: { pt: "O Google trata o Android como Kotlin primeiro desde 2019.", en: "Google has treated Android as Kotlin-first since 2019." }
+  - quando: { pt: "Ferramenta de terminal que abre na hora", en: "Terminal tools that start instantly" }
+    melhor: [go, rust]
+    porque: { pt: "Elas geram um arquivo só, sem precisar da JVM.", en: "They produce a single file and need no JVM." }
+confusao: { pt: "Java e JavaScript são linguagens diferentes, com nomes parecidos.", en: "Java and JavaScript are different languages with similar names." }
+passos:
+  - { pt: "Tipos, classes, listas e mapas.", en: "Types, classes, lists and maps." }
+  - { pt: "Interfaces, exceções e testes com JUnit.", en: "Interfaces, exceptions and tests with JUnit." }
+  - { pt: "SQL e uma API com Spring Boot.", en: "SQL and an API with Spring Boot." }
+  - { pt: "Threads, transações e o que muda sob carga.", en: "Threads, transactions and what changes under load." }
+usam:
+  - { nome: Elasticsearch, url: "https://github.com/elastic/elasticsearch", oque: { pt: "Busca de texto em muito conteúdo.", en: "Text search across lots of content." } }
+  - { nome: Apache Kafka, url: "https://github.com/apache/kafka", oque: { pt: "Fluxo de eventos entre sistemas.", en: "Event streams between systems." } }
+trilhas: [logica, arquitetura]
+oficial: https://dev.java/learn/

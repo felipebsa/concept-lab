@@ -5,12 +5,17 @@ import { ui, type Lang } from "../../i18n/aprendizado";
 import { conteudo } from "../../lib/aprendizado/conteudo";
 import { rotas, par } from "../../lib/aprendizado/rotas";
 import { traduz } from "../../lib/aprendizado/traduz";
+import "../../styles/aprendizado/stacks.css";
+import { uiStacks } from "../../i18n/aprendizado-stacks";
+import { stacks } from "../../lib/aprendizado/stacks";
+import Pecas from "./stacks/Pecas.astro";
 
 const { lang, id } = Astro.props as { lang: Lang; id: string };
 const t = ui[lang];
 const { trilhas, aulas } = await conteudo();
 const trilha = trilhas.find((x) => x.id === id)!;
 const dados = traduz(trilha.data, lang);
+const linguagem = (await stacks()).linguagens.find((l) => l.data.aulas_nela.includes(id))?.id;
 const lista = trilha.data.aulas.map((a) => aulas.find((x) => x.id === `${id}/${a}`)!);
 ---
 <Aprendizado titulo={dados.nome} descricao={dados.resumo} lang={lang} enderecos={par((l) => rotas.trilha(l, id))}>
@@ -19,6 +24,7 @@ const lista = trilha.data.aulas.map((a) => aulas.find((x) => x.id === `${id}/${a
       <p class="migalhas"><a href={rotas.inicio(lang)}>{t.nome}</a> <span>{t.trilha}</span></p>
       <h1 class="titulo-pagina">{dados.nome}</h1>
       <p class="resumo">{dados.resumo}</p>
+      {linguagem && <div class="antes-da-trilha"><span>{uiStacks[lang].antesDaTrilha}</span><Pecas lang={lang} ids={[linguagem]} /></div>}
       {lista.length === 0 ? (
         <Vazio titulo={t.semAulasTitulo} texto={t.semAulasTexto} href={rotas.inicio(lang)} acao={t.verTrilhas} />
       ) : (

@@ -1,0 +1,47 @@
+ordem: 13
+nome: Swift
+frase: { pt: "A linguagem dos apps de iPhone, iPad, Mac e Apple Watch.", en: "The language of iPhone, iPad, Mac and Apple Watch apps." }
+oque:
+  pt: "Swift foi criada pela Apple para substituir o Objective-C em apps novos. O código é curto, o compilador cobra o valor que pode faltar e o SwiftUI descreve a tela junto com os dados. Para publicar app de iPhone você também vai precisar de um Mac."
+  en: "Apple created Swift to replace Objective-C in new apps. The code is short, the compiler makes you handle missing values and SwiftUI describes the screen together with its data. To publish iPhone apps you will also need a Mac."
+ficha:
+  desde: { pt: "2014", en: "2014" }
+  roda: { pt: "Compila para um programa que o processador executa direto.", en: "Compiles to a program the processor runs directly." }
+  tipos: { pt: "Conferidos antes de rodar, inclusive o que pode faltar.", en: "Checked before running, including what may be missing." }
+areas:
+  - nome: { pt: "Apps da Apple", en: "Apple apps" }
+    forca: 3
+    faz: { pt: "iPhone, iPad, Mac e relógio, com acesso a tudo que o aparelho tem.", en: "iPhone, iPad, Mac and watch, with access to everything the device has." }
+    projeto: { pt: "Um contador de água com um widget na tela inicial.", en: "A water tracker with a Home Screen widget." }
+    com: [sqlite, figma]
+    mais: [SwiftUI, Xcode]
+    carreira: mobile
+  - nome: { pt: "Jogos simples de iPhone", en: "Simple iPhone games" }
+    forca: 2
+    faz: { pt: "Jogos 2D com as ferramentas da própria Apple.", en: "2D games with Apple's own tools." }
+    projeto: { pt: "Um jogo de um toque só, com recorde guardado.", en: "A one-tap game with a saved high score." }
+    com: []
+    mais: [SpriteKit]
+  - nome: { pt: "Servidor", en: "Servers" }
+    forca: 1
+    faz: { pt: "Dá para fazer APIs, útil para um time que já escreve o app em Swift.", en: "You can build APIs, useful for a team already writing the app in Swift." }
+    projeto: { pt: "Uma API pequena que alimenta o widget do seu app.", en: "A small API that feeds your app's widget." }
+    com: [docker, postgresql]
+    mais: [Vapor]
+limites:
+  - quando: { pt: "App que também precisa ser Android", en: "Apps that also need Android" }
+    melhor: [typescript, kotlin]
+    porque: { pt: "React Native ou Flutter usam um código só. Ou faça o Android em Kotlin.", en: "React Native or Flutter use one codebase. Or build Android in Kotlin." }
+  - quando: { pt: "Você não tem acesso a um Mac", en: "You have no access to a Mac" }
+    melhor: [kotlin]
+    porque: { pt: "O Android Studio roda em Windows, Linux e macOS.", en: "Android Studio runs on Windows, Linux and macOS." }
+passos:
+  - { pt: "Valores, opcionais, funções e structs.", en: "Values, optionals, functions and structs." }
+  - { pt: "Uma tela em SwiftUI que muda com o dado.", en: "A SwiftUI screen that changes with its data." }
+  - { pt: "Guardar no aparelho e buscar de uma API.", en: "Store on the device and fetch from an API." }
+  - { pt: "Testar num aparelho de verdade e com letra grande.", en: "Test on a real device and with large text." }
+usam:
+  - { nome: "Wikipedia (iPhone)", url: "https://github.com/wikimedia/wikipedia-ios", oque: { pt: "O app oficial.", en: "The official app." } }
+  - { nome: "Firefox (iPhone)", url: "https://github.com/mozilla-mobile/firefox-ios", oque: { pt: "O navegador da Mozilla.", en: "Mozilla's browser." } }
+trilhas: [logica, design]
+oficial: https://docs.swift.org/swift-book/
