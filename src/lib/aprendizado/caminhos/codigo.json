@@ -1,0 +1,197 @@
+{
+  "login": {
+    "limite": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/app/core/login_limit.py",
+      "linhas": "26-36",
+      "codigo": "now = time.monotonic()\nwith _lock:\n    for key in [k for k, times in _attempts.items() if times[-1] <= now - WINDOW_SECONDS]:\n        del _attempts[key]\n    recent = {key: [t for t in _attempts.get(key, []) if t > now - WINDOW_SECONDS] for key in limits}\n    blocked = [times[0] for key, times in recent.items() if len(times) >= limits[key]]\n    if blocked:\n        return int(max(blocked) + WINDOW_SECONDS - now) + 1\n    for key, times in recent.items():\n        _attempts[key] = times + [now]\n    return 0"
+    },
+    "conta": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/app/routes/landlord.py",
+      "linhas": "26-39",
+      "codigo": "email = form_data.username.strip().lower()  # emails are stored in lowercase\nif len(email) > 254 or \"\\0\" in email:  # o cadastro não aceita; não vira chave na contagem\n    raise HTTPException(status_code=401, detail=\"Invalid credentials\")\naddress = client_address(request)\npair, account = f\"login:{email}:{address}\", f\"login:{email}\"\ncheck_limit({\n    pair: login_limit.MAX_ATTEMPTS,\n    account: login_limit.MAX_ATTEMPTS_PER_ACCOUNT,\n    f\"login-address:{address}\": login_limit.MAX_ATTEMPTS_PER_ADDRESS,\n}, \"Too many login attempts\")\n\nlandlord = db.query(Landlord).filter(Landlord.email == email).first()\nif not verify_password(form_data.password, landlord):\n    raise HTTPException(status_code=401, detail=\"Invalid credentials\")"
+    },
+    "senha": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/app/core/security.py",
+      "linhas": "69-75",
+      "codigo": "# conferida quando a conta não existe, para a resposta demorar o mesmo que com uma conta de verdade\nFAKE_HASH = hash_password(\"nenhuma conta usa esta senha\")\n\ndef verify_password(plain_password: str, landlord: Landlord | None) -> bool:\n    possible = landlord is not None and len(plain_password.encode(errors=\"replace\")) <= 72 and \"\\0\" not in plain_password\n    matches = pwd_context.verify(plain_password if possible else \"x\", landlord.password_hash if possible else FAKE_HASH)\n    return possible and matches"
+    },
+    "token": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/app/core/security.py",
+      "linhas": "36-39",
+      "codigo": "def create_token(landlord: Landlord, use: str, minutes: int) -> str:\n    expire = datetime.now(timezone.utc) + timedelta(minutes=minutes)\n    payload = {\"sub\": str(landlord.id), \"use\": use, \"pwd\": password_mark(landlord), \"exp\": expire}\n    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)"
+    },
+    "assinatura": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/app/core/security.py",
+      "linhas": "47-51",
+      "codigo": "def read_token(token: str) -> dict | None:\n    try:\n        return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM], options={\"require\": [\"exp\", \"sub\"]})\n    except jwt.InvalidTokenError:\n        return None"
+    },
+    "marca": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/app/core/security.py",
+      "linhas": "57-64",
+      "codigo": "def landlord_from_token(token: str, use: str, db: Session) -> Landlord | None:\n    payload = read_token(token)\n    if payload is None or payload.get(\"use\") != use:\n        return None\n    landlord = db.get(Landlord, int(payload[\"sub\"]))\n    if landlord is None or payload.get(\"pwd\") != password_mark(landlord):\n        return None\n    return landlord"
+    },
+    "resposta": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/app/schemas/landlord.py",
+      "linhas": "51-58",
+      "codigo": "class SchemaLandlordResponse(BaseModel):\n    id: int\n    name: str\n    email: str\n    preferences: Optional[dict] = None\n    created_at: datetime\n\n    model_config = ConfigDict(from_attributes=True)"
+    }
+  },
+  "servicos": {
+    "login": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/app/core/security.py",
+      "linhas": "77-81",
+      "codigo": "def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):\n    landlord = landlord_from_token(token, \"access\", db)\n    if landlord is None:\n        raise HTTPException(status_code=401, detail=\"Token inválido\")\n    return landlord"
+    },
+    "filtros": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/app/core/pagination.py",
+      "linhas": "16-22",
+      "codigo": "def __init__(\n    self,\n    page: int = Query(1, ge=1, le=1_000_000, description=\"Página atual (começa em 1)\"),\n    limit: int = Query(DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE, description=\"Itens por página\"),\n):\n    self.page = page\n    self.limit = limit"
+    },
+    "dono": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/app/core/tenant.py",
+      "linhas": "18-25",
+      "codigo": "def in_use(model, landlord_id: int):\n    \"\"\"Registros do locador que não estão arquivados nem na lixeira. Vale para tudo que a pessoa vê, edita ou usa.\"\"\"\n    return and_(model.landlord_id == landlord_id, model.shelf.is_(None))\n\n\ndef not_in_trash(model, landlord_id: int):\n    \"\"\"Em uso ou arquivado: o que entra nas contas do que já aconteceu.\"\"\"\n    return and_(model.landlord_id == landlord_id, or_(model.shelf.is_(None), model.shelf == Shelf.ARCHIVE))"
+    },
+    "recorte": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/app/routes/service.py",
+      "linhas": "62-66",
+      "codigo": "query = select(Service).where((not_in_trash if include_archived else in_use)(Service, cl.id))\nif status is not None:\n    query = query.where(Service.status == status)\nif property_id is not None:\n    query = query.where(Service.property_id == property_id)"
+    },
+    "conta": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/app/core/pagination.py",
+      "linhas": "35-38",
+      "codigo": "def paginate(db: Session, query, pagination: Pagination) -> dict:\n    total = db.execute(\n        select(func.count()).select_from(query.order_by(None).subquery())\n    ).scalar_one()"
+    },
+    "ordem": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/app/routes/service.py",
+      "linhas": "67-68",
+      "codigo": "query = query.order_by(Service.created_at, Service.id)\nreturn paginate(db, query, pagination)"
+    },
+    "pagina": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/app/core/pagination.py",
+      "linhas": "39-45",
+      "codigo": "items = db.execute(query.limit(pagination.limit).offset(pagination.offset)).scalars().all()\nreturn {\n    \"items\": items,\n    \"page_atual\": pagination.page,\n    \"page_max\": max(1, ceil(total / pagination.limit)),\n    \"total\": total,\n}"
+    },
+    "resposta": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/app/core/pagination.py",
+      "linhas": "29-33",
+      "codigo": "class Page(BaseModel, Generic[T]):\n    items: list[T]\n    page_atual: int\n    page_max: int\n    total: int"
+    },
+    "nippon": {
+      "repo": "Nippon-System",
+      "commit": "1f92d8172c994f04743c8d36c788201f349a4657",
+      "caminho": "backend/routes/service.py",
+      "linhas": "32-35",
+      "codigo": "@router.get(\"/services/get/all\")\ndef get_all_services(db: Session = Depends(get_db), _=Depends(get_current_user)):\n    query = select(Service)\n    get_query = db.execute(query).scalars().all()"
+    },
+    "nipponTela": {
+      "repo": "Nippon-System",
+      "commit": "1f92d8172c994f04743c8d36c788201f349a4657",
+      "caminho": "frontend/js/central.js",
+      "linhas": "1066-1073",
+      "codigo": "let lista = todosServicos.filter((s) => {\n  const bateBusca = s.title.toLowerCase().includes(busca);\n  const bateStatus =\n    filtroStatusServico === \"todos\" ||\n    (filtroStatusServico === \"pendente\" && !s.finish) ||\n    (filtroStatusServico === \"concluido\" && s.finish);\n  return bateBusca && bateStatus;\n});"
+    }
+  },
+  "migracao": {
+    "comando": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/Dockerfile",
+      "linhas": "18",
+      "codigo": "CMD [\"sh\", \"-c\", \"python -m alembic upgrade head && exec python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}\"]"
+    },
+    "tabela": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/alembic/versions/a7d3e9b1f5c2_create_board_and_priorities.py",
+      "linhas": "24-32",
+      "codigo": "op.create_table(\n    'board_columns',\n    sa.Column('id', sa.Integer(), primary_key=True),\n    sa.Column('landlord_id', sa.Integer(), sa.ForeignKey('landlords.id'), nullable=False),\n    sa.Column('name', sa.String(), nullable=False),\n    sa.Column('status', STATUS, nullable=False),\n    sa.Column('position', sa.Integer(), nullable=False),\n)\nop.create_index('ix_board_columns_landlord_id', 'board_columns', ['landlord_id'])"
+    },
+    "quadro": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/alembic/versions/a7d3e9b1f5c2_create_board_and_priorities.py",
+      "linhas": "33-38",
+      "codigo": "# quem já tem conta recebe as quatro colunas que o quadro mostrava\nop.execute(\"\"\"\n    INSERT INTO board_columns (landlord_id, name, status, position)\n    SELECT l.id, c.name, c.status::servicestatus, c.position FROM landlords l\n    CROSS JOIN (VALUES ('Pendente', 'PENDING', 0), ('Em andamento', 'IN_PROGRESS', 1), ('Concluído', 'COMPLETED', 2), ('Cancelado', 'CANCELLED', 3)) AS c(name, status, position)\n\"\"\")"
+    },
+    "coluna": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/alembic/versions/a7d3e9b1f5c2_create_board_and_priorities.py",
+      "linhas": "40",
+      "codigo": "op.add_column('services', sa.Column('column_id', sa.Integer(), sa.ForeignKey('board_columns.id'), nullable=True))"
+    },
+    "preencher": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/alembic/versions/a7d3e9b1f5c2_create_board_and_priorities.py",
+      "linhas": "41-44",
+      "codigo": "op.execute(\"\"\"\n    UPDATE services s SET column_id = c.id FROM board_columns c\n    WHERE c.landlord_id = s.landlord_id AND c.status = s.status\n\"\"\")"
+    },
+    "exigir": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/alembic/versions/a7d3e9b1f5c2_create_board_and_priorities.py",
+      "linhas": "45",
+      "codigo": "op.alter_column('services', 'column_id', nullable=False)"
+    },
+    "indice": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/alembic/versions/a7d3e9b1f5c2_create_board_and_priorities.py",
+      "linhas": "46",
+      "codigo": "op.create_index('ix_services_column_id', 'services', ['column_id'])"
+    },
+    "versao": {
+      "repo": "Nidaris",
+      "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+      "caminho": "backend/alembic/versions/a7d3e9b1f5c2_create_board_and_priorities.py",
+      "linhas": "15-16",
+      "codigo": "revision: str = 'a7d3e9b1f5c2'\ndown_revision: Union[str, None] = 'f2b6d8a4c1e7'"
+    },
+    "nippon": {
+      "repo": "Nippon-System",
+      "commit": "1f92d8172c994f04743c8d36c788201f349a4657",
+      "caminho": "backend/alembic/versions/b7eb6054dc58_clients_cpf_nullable_and_drop_unique.py",
+      "linhas": "21-28",
+      "codigo": "def upgrade() -> None:\n    # ### commands auto generated by Alembic - please adjust! ###\n    op.alter_column('clients', 'cpf',\n               existing_type=sa.VARCHAR(),\n               nullable=True)\n    op.drop_constraint('clients_cpf_key', 'clients', type_='unique')\n    op.drop_constraint('clients_email_key', 'clients', type_='unique')\n    # ### end Alembic commands ###"
+    },
+    "nipponVolta": {
+      "repo": "Nippon-System",
+      "commit": "1f92d8172c994f04743c8d36c788201f349a4657",
+      "caminho": "backend/alembic/versions/b7eb6054dc58_clients_cpf_nullable_and_drop_unique.py",
+      "linhas": "32-39",
+      "codigo": "# ### commands auto generated by Alembic - please adjust! ###\nop.create_unique_constraint('clients_email_key', 'clients', ['email'], postgresql_nulls_not_distinct=False)\nop.create_unique_constraint('clients_cpf_key', 'clients', ['cpf'], postgresql_nulls_not_distinct=False)\nop.alter_column('clients', 'cpf',\n           existing_type=sa.VARCHAR(),\n           nullable=False)\n# ### end Alembic commands ###"
+    }
+  }
+}

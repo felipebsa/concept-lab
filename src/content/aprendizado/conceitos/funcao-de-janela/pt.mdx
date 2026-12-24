@@ -1,0 +1,117 @@
+O gerente quer ver cada serviço **e**, ao lado, quanto aquele cliente já gastou no total. Com `GROUP BY` você teria o total e perderia os serviços.
+
+## O problema
+
+```sql roda
+create table services (
+  service_id int primary key,
+  client text not null,
+  value numeric(10,2) not null,
+  day date not null
+);
+insert into services values
+  (101,'Ana',450,'2026-03-02'),
+  (102,'Ana',1200,'2026-05-10'),
+  (103,'Bruno',450,'2026-04-01'),
+  (104,'Bruno',80,'2026-06-15'),
+  (105,'Carla',450,'2026-02-20');
+```
+
+```sql roda
+select client, value,
+       sum(value) over (partition by client) as total_cliente
+from services
+order by client, service_id;
+```
+
+<Palpite pergunta="São cinco serviços. Quantas linhas saem, e que total aparece na linha de 80 do Bruno?">
+
+```text saida
+client | value   | total_cliente
+-------+---------+--------------
+Ana    | 450.00  | 1650.00
+Ana    | 1200.00 | 1650.00
+Bruno  | 450.00  | 530.00
+Bruno  | 80.00   | 530.00
+Carla  | 450.00  | 450.00
+(5 linhas)
+```
+
+Cinco linhas, nenhuma foi juntada. O 80 do Bruno carrega o total dele, 530.
+
+</Palpite>
+
+## A janela
+
+`sum(value) over (partition by client)` se lê "some `value` olhando para as linhas que têm o mesmo `client`". `over` diz que é uma função de janela. `partition by` divide as linhas em grupos, só para o cálculo. A linha continua lá.
+
+Com um `order by` dentro do `over`, a soma passa a ser um **acumulado**: do começo até a linha atual, na ordem pedida.
+
+```sql roda
+select client, day, value,
+       sum(value) over (
+         partition by client order by day
+       ) as acumulado
+from services
+order by client, day;
+```
+
+```text saida
+client | day        | value   | acumulado
+-------+------------+---------+----------
+Ana    | 2026-03-02 | 450.00  | 450.00
+Ana    | 2026-05-10 | 1200.00 | 1650.00
+Bruno  | 2026-04-01 | 450.00  | 450.00
+Bruno  | 2026-06-15 | 80.00   | 530.00
+Carla  | 2026-02-20 | 450.00  | 450.00
+(5 linhas)
+```
+
+Esse é o quadro padrão quando há `order by`: do início até a linha atual **e as empatadas com ela**. Duas linhas no mesmo dia receberiam o mesmo acumulado.
+
+A janela é calculada depois do `WHERE`, do `GROUP BY` e do `HAVING`. Por isso você não filtra por ela no mesmo nível:
+
+```sql roda
+select client, value from services
+where sum(value) over (partition by client) > 1000;
+```
+
+```text saida
+ERROR: window functions are not allowed in WHERE
+```
+
+Calcule numa CTE e filtre por fora.
+
+Pense numa turma em que cada aluno recebe um bilhete com a média da sala. Ninguém sai da fila; só ganha uma informação a mais. A analogia falha quando há `order by`: aí cada bilhete vê só quem veio antes.
+
+<Bancada lang="pt" linguagem="sql" preparo={`create table services (
+  service_id int primary key,
+  client text not null,
+  value numeric(10,2) not null,
+  day date not null
+);
+insert into services values
+  (101,'Ana',450,'2026-03-02'),
+  (102,'Ana',1200,'2026-05-10'),
+  (103,'Bruno',450,'2026-04-01'),
+  (104,'Bruno',80,'2026-06-15'),
+  (105,'Carla',450,'2026-02-20');`} codigo={`select client, day, value,
+       sum(value) over (
+         partition by client order by day
+       ) as acumulado
+from services
+order by client, day;`} />
+
+## Quando não usar
+
+Se você só quer o total por cliente, `GROUP BY` é mais claro e o resultado já vem do tamanho certo. O erro comum é usar janela e depois `distinct` para "tirar as repetições", que é um `GROUP BY` disfarçado. E janelas em tabelas grandes pedem ordenação, que custa memória.
+
+## Como cobram isso
+
+**Pergunta comum:** "Mostre cada venda e o percentual dela no total do cliente." Uma boa resposta usa `value / sum(value) over (partition by client)` e explica por que não serve `GROUP BY`.
+
+<ExpliqueVoce conceito="funcao-de-janela" lang="pt" pergunta="Explique a diferença entre somar com GROUP BY e somar com OVER, usando os serviços do Bruno." />
+
+## Para ir além
+
+O vídeo [SQL Window Functions, Clearly Explained](https://www.youtube.com/watch?v=rIcB4zMYMas), da Maven Analytics, monta a ideia numa tabela pequena.

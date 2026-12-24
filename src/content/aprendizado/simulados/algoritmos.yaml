@@ -1,0 +1,95 @@
+{
+ "id": "algoritmos",
+ "ordem": 3,
+ "titulo": {
+  "pt": "Algoritmos",
+  "en": "Algorithms"
+ },
+ "resumo": {
+  "pt": "Três problemas. Diga a solução simples e o custo dela antes de escrever a melhor.",
+  "en": "Three problems. State the simple solution and its cost before writing the better one."
+ },
+ "minutos": 60,
+ "partes": [
+  {
+   "nome": {
+    "pt": "Aquecimento",
+    "en": "Warm-up"
+   },
+   "minutos": 15,
+   "itens": [
+    {
+     "pergunta": "alg-dois-numeros"
+    }
+   ]
+  },
+  {
+   "nome": {
+    "pt": "Janela",
+    "en": "Window"
+   },
+   "minutos": 20,
+   "itens": [
+    {
+     "pergunta": "alg-janela"
+    }
+   ]
+  },
+  {
+   "nome": {
+    "pt": "Grade",
+    "en": "Grid"
+   },
+   "minutos": 25,
+   "itens": [
+    {
+     "id": "grade",
+     "enunciado": {
+      "pt": "Numa grade de 0 e 1, conte os grupos de casas com 1 que se encostam (sem diagonal).",
+      "en": "In a grid of 0s and 1s, count the groups of touching cells with 1 (no diagonals)."
+     },
+     "pontos": [
+      {
+       "pt": "`[[1,1,0],[0,0,1],[1,0,1]]` dá 3, grade vazia dá 0 e `[[1,0],[0,1]]` dá 2.",
+       "en": "`[[1,1,0],[0,0,1],[1,0,1]]` gives 3, an empty grid gives 0 and `[[1,0],[0,1]]` gives 2."
+      },
+      {
+       "pt": "Percorrer cada casa e, ao achar um 1 novo, visitar o grupo inteiro (busca em largura ou profundidade).",
+       "en": "Walk every cell and, on a new 1, visit the whole group (breadth-first or depth-first)."
+      },
+      {
+       "pt": "Marcar o que já foi visitado.",
+       "en": "Mark what has been visited."
+      },
+      {
+       "pt": "Custo O(linhas × colunas).",
+       "en": "Cost O(rows × columns)."
+      }
+     ]
+    },
+    {
+     "id": "grade-grande",
+     "enunciado": {
+      "pt": "Acompanhamento: a grade não cabe na memória e chega linha por linha. O que muda?",
+      "en": "Follow-up: the grid does not fit in memory and arrives row by row. What changes?"
+     },
+     "pontos": [
+      {
+       "pt": "Guardar só a linha anterior, com o grupo de cada casa.",
+       "en": "Keep only the previous row, with the group of each cell."
+      },
+      {
+       "pt": "Quando dois grupos se encontram, uni-los (estrutura de união e busca) e descontar um.",
+       "en": "When two groups meet, merge them (union-find) and subtract one."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

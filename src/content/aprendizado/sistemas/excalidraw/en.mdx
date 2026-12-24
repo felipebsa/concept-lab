@@ -1,0 +1,48 @@
+## The problem it solves
+
+You and someone else draw on the same board. If every movement waited for a server's answer, the mouse would feel stuck in glue. So each screen changes at once, on its own, and tells the others afterwards.
+
+That creates the hard question: if both changed the same box before hearing from each other, which one is real? The worst outcome isn't losing a change. It is each person looking at a different drawing without knowing it.
+
+## What we ran
+
+Excalidraw's rule, condensed and run on both screens. The program is [`experimentos/excalidraw_desempate.mjs`](https://github.com/felipebsa/concept-lab/blob/main/experimentos/excalidraw_desempate.mjs):
+
+```text
+version only     ana sees x=50 black   bia sees x=0 green    DIFFERENT
+version + nonce  ana sees x=50 black   bia sees x=50 black   same
+```
+
+The random number isn't looking for the **best** change. It only makes sure everyone picks **the same one**. Bia's colour was lost on both screens, and that counts as success: both are seeing the same thing, and Bia can paint again.
+
+The real rule has one more case, which we left out: the element you are creating or resizing right now isn't swapped under your mouse.
+
+<Palpite pergunta="Why not break the tie by the computer's clock, since the most recent change seems the fairest?">
+
+Because clocks don't agree. A computer running two minutes fast would win every dispute, and nobody would understand why.
+
+Times can tie as well, and then you'd need a tie-breaker for the tie-breaker. The random number is honest: it doesn't pretend to know who came first.
+
+</Palpite>
+
+## With a server that decides, it gets easier
+
+Figma has the same problem and chose differently. According to [their article](https://www.figma.com/blog/how-figmas-multiplayer-technology-works/), the server is the authority, and the order in which changes reach it settles the dispute. The comparison is per property: moving and painting don't clash.
+
+Excalidraw can't copy the first half, because its server doesn't read the drawing. One privacy choice decided the whole architecture.
+
+| | Excalidraw | Figma |
+| --- | --- | --- |
+| Who decides | Each browser, with the same rule | The server |
+| What is disputed | The element | The property |
+| Does the server read the content? | No | Yes |
+
+## Side by side with Nidaris
+
+On Nidaris's board the order of the cards can be disputed too, and there a server does decide: [one lock per account](https://github.com/felipebsa/Nidaris/blob/aa5384ab89ee70c95060e2b6d914a9c3b5404ca1/backend/app/core/board.py#L32-L37) lets changes through one at a time. It is simpler, and enough, because nobody there needs to move cards offline.
+
+## When not to copy it
+
+- **There is a trusted server that can read the data.** Let it decide. Merge rules in the browser only pay off with offline use, real time or secrecy.
+- **Losing a change is expensive.** In a long text or a contract amount, flag the conflict instead of choosing silently.
+- **The content has to be checked.** If you encrypt everything in the browser, you can't validate, moderate or search on the server.

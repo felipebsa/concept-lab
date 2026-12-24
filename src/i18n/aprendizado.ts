@@ -69,6 +69,7 @@ export const ui = {
       vazio: "Ainda não há conceitos marcados.",
       vazioFiltro: "Nenhum conceito marcado para esse filtro por enquanto.",
     },
+    video: { ver: "Ver o vídeo aqui", carrega: "O YouTube só carrega depois do toque.", proprio: "vídeo do Felipe" },
     terminal: {
       aviso: "Terminal simulado: só conhece esta sequência, e nada roda no seu computador. As saídas foram gravadas de uma execução real em {ambiente}, em {data}.",
       campo: "Digite o comando",
@@ -242,6 +243,7 @@ export const ui = {
       recomecar: "Recomeçar",
       vazio: "vazio",
       estados: { agora: "agora", espera: "esperando", feito: "pronto", erro: "problema" },
+      caminhos: "Caminhos do sistema aberto",
       metodoTitulo: "Como ler um sistema que você não conhece",
       metodo: [
         ["Escolha um pedido", "Uma ação de uma pessoa, do toque até a resposta. Ler o repositório de cima a baixo não funciona."],
@@ -407,6 +409,7 @@ Meu sistema: [o que faz, quantas pessoas usam, com o que foi feito]`,
       vazio: "No concepts marked yet.",
       vazioFiltro: "No concept is marked for this filter yet.",
     },
+    video: { ver: "Watch here", carrega: "YouTube loads only after you tap.", proprio: "video by Felipe" },
     terminal: {
       aviso: "Simulated terminal: it only knows this sequence, and nothing runs on your computer. The output was recorded from a real run on {ambiente}, on {data}.",
       campo: "Type the command",
@@ -580,6 +583,7 @@ Meu sistema: [o que faz, quantas pessoas usam, com o que foi feito]`,
       recomecar: "Start over",
       vazio: "empty",
       estados: { agora: "now", espera: "waiting", feito: "done", erro: "problem" },
+      caminhos: "Paths through the open system",
       metodoTitulo: "How to read a system you don't know",
       metodo: [
         ["Pick one request", "One action by one person, from the tap to the response. Reading the repository top to bottom doesn't work."],

@@ -1,0 +1,49 @@
+id: ordem-do-resultado
+trilha: sql
+nivel: 1
+apelidos: { pt: ["ORDER BY", "LIMIT", "desempate"], en: ["ORDER BY", "LIMIT", "tie breaker"] }
+pergunta:
+  pt: "Sem ORDER BY, em que ordem as linhas voltam?"
+  en: "Without ORDER BY, in what order do rows come back?"
+resposta:
+  pt: "Em nenhuma ordem garantida. O banco devolve como for mais rápido, e isso pode mudar depois de um UPDATE ou de um índice novo. Se a ordem importa, escreva ORDER BY e desempate por uma coluna única."
+  en: "In no guaranteed order. The database returns rows however is fastest, and that can change after an UPDATE or a new index. If order matters, write ORDER BY and break ties with a unique column."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "Listagens paginadas repetem ou pulam itens quando a ordem não é única."
+  en: "Paginated lists repeat or skip items when the order is not unique."
+portas: [banco]
+relacionados: [ordem-logica-do-select]
+codigo:
+  - { repo: sql-study, caminho: 06-exercicios-mistos-2.sql, commit: 39b4fc5414b27645085928b7f327ed4c548373e9, linhas: "31-34" }
+fontes:
+  - { titulo: "PostgreSQL 19: SELECT", url: "https://www.postgresql.org/docs/current/sql-select.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Uma tela lista os serviços há meses na ordem de cadastro, sem ORDER BY. Ela está certa?", en: "A screen has listed services in creation order for months, with no ORDER BY. Is it correct?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não: funcionou por coincidência e pode mudar sem aviso", en: "No: it worked by coincidence and may change without notice" }
+        explica: { pt: "O banco não promete ordem. Um UPDATE, um índice ou um plano diferente bastam para mudar.", en: "The database promises no order. An UPDATE, an index or a different plan is enough to change it." }
+      - texto: { pt: "Sim, a tabela guarda a ordem de inserção", en: "Yes, the table keeps insertion order" }
+        explica: { pt: "No PostgreSQL, atualizar uma linha grava uma versão nova, que pode aparecer em outro lugar.", en: "In PostgreSQL, updating a row writes a new version, which may show up elsewhere." }
+      - texto: { pt: "Sim, se a tabela tiver chave primária", en: "Yes, if the table has a primary key" }
+        explica: { pt: "A chave garante que não há duas linhas iguais. Não diz em que ordem elas saem.", en: "The key guarantees no duplicates. It says nothing about output order." }
+  - pergunta: { pt: "Dois serviços custam 450. ORDER BY value LIMIT 1 entre eles devolve qual?", en: "Two services cost 450. Which one does ORDER BY value LIMIT 1 return between them?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Qualquer um dos dois; falta um desempate", en: "Either one; a tie breaker is missing" }
+        explica: { pt: "Acrescente uma coluna única: ORDER BY value, service_id.", en: "Add a unique column: ORDER BY value, service_id." }
+      - texto: { pt: "O de menor id", en: "The one with the lowest id" }
+        explica: { pt: "Só se você pedir. O banco não usa o id como desempate por conta própria.", en: "Only if you ask. The database does not use the id as a tie breaker on its own." }
+      - texto: { pt: "Os dois", en: "Both" }
+        explica: { pt: "LIMIT 1 devolve uma linha. Para trazer empatados existe FETCH FIRST ... WITH TIES.", en: "LIMIT 1 returns one row. To include ties there is FETCH FIRST ... WITH TIES." }
+  - pergunta: { pt: "Qual ORDER BY torna a página 2 confiável?", en: "Which ORDER BY makes page 2 reliable?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "ORDER BY value DESC, service_id", en: "ORDER BY value DESC, service_id" }
+        explica: { pt: "A segunda coluna é única, então só existe uma ordem possível.", en: "The second column is unique, so only one order is possible." }
+      - texto: { pt: "ORDER BY value DESC", en: "ORDER BY value DESC" }
+        explica: { pt: "Empates podem trocar de lugar entre uma página e outra.", en: "Ties may swap places between one page and the next." }
+      - texto: { pt: "ORDER BY value DESC, finish", en: "ORDER BY value DESC, finish" }
+        explica: { pt: "finish só tem dois valores. Os empates continuam.", en: "finish has only two values. Ties remain." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

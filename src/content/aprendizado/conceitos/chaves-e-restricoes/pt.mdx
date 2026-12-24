@@ -1,0 +1,111 @@
+A oficina cadastra carros. O código confere se a placa já existe antes de salvar, e um dia há dois registros com a mesma placa. O `if` estava certo; o problema é que dois pedidos passaram por ele ao mesmo tempo.
+
+## O problema
+
+```sql roda
+create table clients (
+  client_id int primary key,
+  name text not null,
+  cpf text unique
+);
+create table vehicles (
+  vehicle_id int primary key,
+  client_id int not null
+    references clients on delete restrict,
+  plate text not null unique,
+  year int check (year between 1950 and 2100)
+);
+insert into clients values (1,'Ana','11111111111');
+insert into vehicles values (10,1,'ABC1D23',2020);
+```
+
+```sql roda
+insert into vehicles values (11,99,'XYZ0A00',2020);
+```
+
+<Palpite pergunta="O cliente 99 não existe. O que o banco faz?">
+
+```text saida
+ERROR: insert or update on table "vehicles" violates foreign key constraint "vehicles_client_id_fkey"
+DETAIL: Key (client_id)=(99) is not present in table "clients".
+```
+
+Recusa. A linha nunca entra.
+
+</Palpite>
+
+## Cinco regras que o banco sabe cumprir
+
+| Regra | O que garante |
+| --- | --- |
+| `primary key` | identifica a linha: único e nunca nulo |
+| `references` (chave estrangeira) | o que aponta para outra tabela existe nela |
+| `unique` | não há dois iguais |
+| `not null` | o campo sempre tem valor |
+| `check` | a condição é verdadeira (ou desconhecida) |
+
+```sql roda
+insert into vehicles values (11,1,'ABC1D23',2020);
+```
+
+```text saida
+ERROR: duplicate key value violates unique constraint "vehicles_plate_key"
+DETAIL: Key (plate)=(ABC1D23) already exists.
+```
+
+```sql roda
+insert into vehicles values (11,1,'DEF2G34',20);
+```
+
+```text saida
+ERROR: new row for relation "vehicles" violates check constraint "vehicles_year_check"
+DETAIL: Failing row contains (11, 1, DEF2G34, 20).
+```
+
+E o outro lado da chave estrangeira: apagar um cliente que ainda tem carro.
+
+```sql roda
+delete from clients where client_id = 1;
+```
+
+```text saida
+ERROR: update or delete on table "clients" violates RESTRICT setting of foreign key constraint "vehicles_client_id_fkey" on table "vehicles"
+DETAIL: Key (client_id)=(1) is referenced from table "vehicles".
+```
+
+Com `on delete cascade`, os carros iriam junto. Escolha conforme o dado: item de rascunho pode cair com o pai; histórico de serviço, não.
+
+Um detalhe que pega: `unique` aceita vários `NULL`, porque um `NULL` não é igual a outro.
+
+```sql roda
+insert into clients values
+  (2,'Bruno',null), (3,'Carla',null);
+select client_id, name, cpf from clients order by 1;
+```
+
+```text saida
+client_id | name  | cpf
+----------+-------+------------
+1         | Ana   | 11111111111
+2         | Bruno | NULL
+3         | Carla | NULL
+(3 linhas)
+```
+
+E `check` passa quando o resultado é desconhecido: `year` nulo é aceito. Se é obrigatório, some `not null`.
+
+Pense no porteiro de um prédio. Os moradores também conferem quem sobe, mas só o porteiro está em todas as entradas. A analogia falha porque o porteiro pode fazer vista grossa; a restrição, não.
+
+<Bancada lang="pt" linguagem="sql" preparo={`create table vehicles (plate text not null unique,
+  year int check (year between 1950 and 2100));
+insert into vehicles values ('ABC1D23', 2020);`} codigo={`insert into vehicles values ('ABC1D23', 2021);`} />
+
+## Onde o código ainda é melhor
+
+Mensagens claras para quem usa, regras que dependem de serviços externos e validações que mudam toda semana cabem melhor no código. O erro comum é escolher um só lado. Valide no código para ser gentil e no banco para ser seguro. Veja também o trade-off sobre [onde garantir uma regra](/aprendizado/trade-offs/onde-garantir-uma-regra).
+
+## Como cobram isso
+
+**Pergunta comum:** "Como garante que não haverá dois cadastros com o mesmo CPF?" Uma boa resposta fala em `unique`, explica a corrida entre "conferir" e "inserir" e como tratar o erro de violação na API.
+
+<ExpliqueVoce conceito="chaves-e-restricoes" lang="pt" pergunta="Explique por que um if no código não substitui uma restrição UNIQUE." />

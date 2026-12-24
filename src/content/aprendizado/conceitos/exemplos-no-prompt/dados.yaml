@@ -1,0 +1,49 @@
+id: exemplos-no-prompt
+trilha: ia
+nivel: 2
+pergunta:
+  pt: "Quando vale mostrar exemplos no pedido?"
+  en: "When is it worth showing examples in the request?"
+resposta:
+  pt: "Quando o formato ou o tom é difícil de descrever. Poucos exemplos, variados e marcados. Se todos forem parecidos, o modelo pode copiar detalhes que você não queria, como o tamanho ou o assunto."
+  en: "When the format or tone is hard to describe. A few examples, varied and tagged. If all look alike, the model may copy details you did not want, such as length or topic."
+cobrado: []
+apelidos: { pt: ["few-shot"], en: ["few-shot"] }
+prerequisitos: [prompt-claro]
+fontes:
+  - { titulo: "Claude: Prompting best practices", url: "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Todos os três exemplos são sobre trocas. O que pode acontecer com uma pergunta sobre entrega?"
+      en: "All three examples are about returns. What might happen with a delivery question?"
+    alternativas:
+      - correta: true
+        texto: { pt: "A resposta puxar para o assunto ou o molde de troca", en: "The answer drifting to the return topic or template" }
+        explica: { pt: "Por isso os exemplos precisam variar.", en: "That is why examples need to vary." }
+      - texto: { pt: "Nada, exemplos só ensinam formato", en: "Nothing, examples only teach format" }
+        explica: { pt: "Eles também passam conteúdo.", en: "They also convey content." }
+      - texto: { pt: "Dá erro na API", en: "The API errors" }
+        explica: { pt: "Não há erro, só um efeito na resposta.", en: "No error, just an effect on the answer." }
+  - pergunta:
+      pt: "Quantos exemplos a documentação do Claude sugere?"
+      en: "How many examples does Claude's docs suggest?"
+    alternativas:
+      - correta: true
+        texto: { pt: "De 3 a 5", en: "3 to 5" }
+        explica: { pt: "Relevantes, variados e em tags.", en: "Relevant, diverse and tagged." }
+      - texto: { pt: "Um só", en: "Just one" }
+        explica: { pt: "Um exemplo vira molde.", en: "One becomes a template." }
+      - texto: { pt: "50", en: "50" }
+        explica: { pt: "Isso já parece treino, e custa tokens em todo pedido.", en: "That looks like training and costs tokens every time." }
+  - pergunta:
+      pt: "Qual é o custo dos exemplos?"
+      en: "What is the cost of examples?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Tokens em cada chamada", en: "Tokens on every call" }
+        explica: { pt: "Eles vão junto sempre.", en: "They go along every time." }
+      - texto: { pt: "Nenhum", en: "None" }
+        explica: { pt: "Tudo no pedido custa.", en: "Everything in the request costs." }
+      - texto: { pt: "Mudam o modelo", en: "They change the model" }
+        explica: { pt: "Ficam no contexto.", en: "They stay in context." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

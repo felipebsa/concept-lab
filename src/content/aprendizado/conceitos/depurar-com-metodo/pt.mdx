@@ -1,0 +1,65 @@
+Mudar linhas até o erro sumir funciona de vez em quando. Quando funciona, você não sabe por quê.
+
+## O problema
+
+O total de um relatório está errado. Não há exceção. Onde olhar, se são mil linhas?
+
+## O método
+
+1. **Reproduza.** Ache uma entrada que sempre dá errado.
+2. **Reduza.** Tire o que não muda o resultado.
+3. **Levante uma hipótese** e diga o que espera ver se ela for verdadeira.
+4. **Teste uma coisa** por vez.
+5. **Escreva a causa** e deixe um teste.
+
+Reduzir pode ser automático. Se uma lista grande quebra, divida ao meio e fique com a metade que ainda quebra:
+
+```python roda
+def quebra(itens):
+    return any(i < 0 for i in itens)
+
+itens = list(range(100))
+itens[73] = -1
+passos = 0
+while len(itens) > 1:
+    meio = len(itens) // 2
+    esquerda = itens[:meio]
+    if quebra(esquerda):
+        itens = esquerda
+    else:
+        itens = itens[meio:]
+    passos += 1
+print(itens, passos)
+```
+
+<Palpite pergunta="Há 100 itens e um ruim. Quantos testes até sobrar só ele?">
+
+```text saida
+[-1] 7
+```
+
+Sete, e não 100. O `git bisect` usa a mesma ideia com commits: você diz uma versão boa e uma ruim, e ele vai cortando ao meio.
+
+</Palpite>
+
+A redução pela metade supõe um culpado só. Se o erro depende de dois itens juntos, ela pode perder o par.
+
+## Uma analogia
+
+Achar a lâmpada queimada num pisca-pisca testando metade de cada vez. A comparação falha quando há duas causas, ou quando o erro aparece só às vezes.
+
+## Atitude que ajuda
+
+Julia Evans resume em um manifesto: entenda antes de corrigir, todo bug tem causa, desconfie de tudo, mas comece pelo seu código. E o bug mostra o que você ainda não sabia.
+
+## Quando não seguir à risca
+
+Um erro óbvio de digitação não pede relatório. E num incidente em produção, primeiro estanque (voltar a versão), depois investigue. O erro mais comum é parar quando o sintoma some, sem saber a causa.
+
+## Como cobram isso
+
+**Pergunta comum:** "Conte um bug difícil."
+
+Uma boa resposta tem o sintoma, o que você achou que era, como descartou, a causa e o que mudou para não voltar. Só conte o que aconteceu de verdade.
+
+<ExpliqueVoce conceito="depurar-com-metodo" lang="pt" pergunta="Uma tela mostra o total errado só para um cliente. Quais são as suas três primeiras hipóteses e como testa cada uma?" />

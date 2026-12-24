@@ -1,0 +1,76 @@
+id: arquivo-ou-banco
+trilha: fundamentos
+nivel: 1
+apelidos: { pt: ["banco de dados", "SGBD", "SQLite"], en: ["database", "DBMS", "SQLite"] }
+pergunta:
+  pt: "Por que não guardar tudo num arquivo?"
+  en: "Why not keep everything in a file?"
+resposta:
+  pt: "Para um programa só, gravando pouco, um arquivo serve. O banco passa a valer quando há gravações ao mesmo tempo, quedas no meio, buscas em muito dado ou regras que não podem falhar: ele resolve essas quatro coisas, e você não precisa reescrevê-las."
+  en: "For a single program writing little, a file is fine. A database pays off with concurrent writes, crashes midway, searches over lots of data or rules that must not fail: it solves those four, so you do not rewrite them."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "É a primeira decisão de persistência de um projeto."
+  en: "It is the first persistence decision in a project."
+portas: [banco]
+prerequisitos: []
+relacionados: [transacao, restricoes-no-banco]
+codigo: []
+fontes:
+  - { titulo: "SQLite: Appropriate Uses", url: "https://www.sqlite.org/whentouse.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Um script seu, que roda sozinho uma vez por dia, guarda 50 configurações. O que usar?"
+      en: "A script of yours, run alone once a day, stores 50 settings. What to use?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Um arquivo já serve", en: "A file is enough" }
+        explica:
+          pt: "Não há concorrência nem volume. Um banco só somaria peça."
+          en: "No concurrency, no volume. A database would only add a moving part."
+      - texto: { pt: "PostgreSQL, porque é o certo", en: "PostgreSQL, because it is the right one" }
+        explica:
+          pt: "É um servidor a mais para manter, sem ganho aqui."
+          en: "It is one more server to run, with no gain here."
+      - texto: { pt: "Um banco na nuvem", en: "A cloud database" }
+        explica:
+          pt: "Acrescenta rede e custo."
+          en: "It adds network and cost."
+  - pergunta:
+      pt: "Dois pedidos leem o arquivo, acrescentam um item e regravam. O que sobra?"
+      en: "Two requests read the file, add an item and rewrite it. What remains?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Pode sobrar só o item de quem gravou por último", en: "Possibly only the item of whoever wrote last" }
+        explica:
+          pt: "Cada um regrava a lista inteira que leu."
+          en: "Each rewrites the whole list it read."
+      - texto: { pt: "Os dois itens, sempre", en: "Both items, always" }
+        explica:
+          pt: "O sistema de arquivos não junta as duas versões."
+          en: "The file system does not merge the two versions."
+      - texto: { pt: "Um erro na segunda gravação", en: "An error on the second write" }
+        explica:
+          pt: "Em geral não há erro, e o item some calado."
+          en: "Usually there is no error and the item vanishes silently."
+  - pergunta:
+      pt: "SQLite é um banco de verdade?"
+      en: "Is SQLite a real database?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Sim. É um banco que vive num arquivo, dentro do seu programa", en: "Yes. A database living in one file, inside your program" }
+        explica:
+          pt: "Tem SQL e transações. Não é um servidor."
+          en: "It has SQL and transactions. It is not a server."
+      - texto: { pt: "Não, é só um formato de arquivo", en: "No, just a file format" }
+        explica:
+          pt: "Ele executa consultas e garante transações."
+          en: "It runs queries and guarantees transactions."
+      - texto: { pt: "Só para testes", en: "Only for tests" }
+        explica:
+          pt: "A própria documentação lista usos em produção."
+          en: "Its own documentation lists production uses."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

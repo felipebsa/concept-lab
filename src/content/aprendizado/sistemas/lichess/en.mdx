@@ -1,0 +1,52 @@
+## The problem it solves
+
+In a fast game someone moves every few seconds, and the opponent has to see it at once. Now multiply that by every game open at the same time. The [README](https://github.com/lichess-org/lila/blob/ab2dba6d0846475e49b0a401fee1cc9136a070ed/README.md?plain=1#L37-L40) says the Lichess database stores more than 12 billion games.
+
+The obvious path is to save each move and only then show it. Lichess flips that: show now, save later. The game in progress is an object in memory, and the database is the copy.
+
+## What we ran
+
+We rebuilt the waiting rule with a simulated clock, to compare the numbers without running Lichess itself. The program is [`experimentos/gravar_depois.py`](https://github.com/felipebsa/concept-lab/blob/main/experimentos/gravar_depois.py):
+
+```text
+fast game, 3 s per move
+  save every move           80 writes   crash after move 60 loses  0
+  wait for 30 s of silence   1 writes   crash after move 60 loses 60
+slow game, 45 s per move
+  save every move           80 writes   crash after move 60 loses  0
+  wait for 30 s of silence  80 writes   crash after move 60 loses  1
+```
+
+We expected "it loses the last 30 seconds". That's not it. Since each move **postpones** the save, in a game with no long pauses it never comes, and what is at risk is the entire game. In the slow game the same rule hardly changes anything: it writes 80 times and risks one move.
+
+That holds for the rule on its own, which is what the program imitates. In the full system there are other moments when the game is saved, such as a status change.
+
+<Palpite pergunta="How would you change the rule to never lose more than 30 seconds, while still writing little?">
+
+Don't cancel a save that is already scheduled. The first move schedules it; the next ones only change memory; when the time comes, it saves whatever is there and the next move schedules again.
+
+A four-minute fast game would go from 1 write to about 8, and the worst loss would drop to 30 seconds.
+
+That is the difference between two names you see a lot in front-end work: debounce, which waits for silence, and throttle, which acts at intervals. A search box that only queries once you stop typing is a debounce.
+
+</Palpite>
+
+## Why that is acceptable
+
+The right question is what happens to whoever loses out. An interrupted chess game is annoying, and you can play another. A payment that vanished after "received" is a different story.
+
+And they lower the risk in the common case. Nearly every shutdown is planned, because of a new version. When it is, [each game is saved and the clocks get extra time](https://github.com/lichess-org/lila/blob/ab2dba6d0846475e49b0a401fee1cc9136a070ed/modules/round/src/main/RoundAsyncActor.scala#L322-L334). On the way back, the program [reloads the games in batches](https://github.com/lichess-org/lila/blob/ab2dba6d0846475e49b0a401fee1cc9136a070ed/modules/round/src/main/RoundSocket.scala#L238-L268).
+
+## Side by side with Nidaris
+
+Both are a single program, and both need to put two simultaneous changes to the same thing in order. Nidaris uses [a lock in the database](https://github.com/felipebsa/Nidaris/blob/aa5384ab89ee70c95060e2b6d914a9c3b5404ca1/backend/app/core/board.py#L32-L37): it costs a trip to the database and still works with two copies of the program. Lichess uses a queue in memory: it is faster and only works inside one machine.
+
+For contracts and charges, the lock is the right choice. In our opinion, it wouldn't be worth switching even at Lichess's volume.
+
+## When not to copy it
+
+- **You told the person "saved".** If they rely on that, write before you answer.
+- **The database can take it.** Delaying writes only pays off when writing is the bottleneck, and you measured it.
+- **There is more than one copy of the program.** State in memory requires requests for the same game to always land on the same machine.
+
+We didn't read the code of the connection server or of the actor library, which live in other repositories. "One request at a time" comes from how Lichess uses it.

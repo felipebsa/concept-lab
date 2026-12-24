@@ -1,0 +1,102 @@
+id: excalidraw
+ordem: 7
+nome: Excalidraw
+origem: aberto
+oque: { pt: "Quadro para desenhar em grupo", en: "A whiteboard for drawing together" }
+pergunta:
+  pt: "Duas pessoas mudam o mesmo desenho ao mesmo tempo. Quem ganha?"
+  en: "Two people change the same drawing at the same time. Who wins?"
+resposta:
+  pt: "A versão maior. No empate, o menor número sorteado. Cada navegador aplica a mesma regra e chega ao mesmo desenho, sem um servidor que decida. O preço: uma das mudanças some."
+  en: "The higher version. On a tie, the lowest random number. Every browser applies the same rule and ends up with the same drawing, with no server deciding. The price: one of the changes is lost."
+ensina:
+  pt: "Convergência, desempate e o que muda quando o servidor não pode ler os dados."
+  en: "Convergence, tie-breaking, and what changes when the server can't read the data."
+repo: excalidraw/excalidraw
+commit: c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c
+linguagem: TypeScript
+licenca: { pt: "MIT", en: "MIT" }
+simulacao:
+  titulo: { pt: "Ana move a caixa, Bia pinta a mesma caixa", en: "Ana moves the box, Bia paints the same box" }
+  grupo: { pt: "Como desempatar", en: "How to break the tie" }
+  lugares:
+    - { id: ana, nome: { pt: "Tela da Ana", en: "Ana's screen" } }
+    - { id: rede, nome: { pt: "A caminho", en: "On the way" } }
+    - { id: bia, nome: { pt: "Tela da Bia", en: "Bia's screen" } }
+  pecas:
+    v4: { pt: "caixa v4", en: "box v4" }
+    movida: { pt: "movida v5", en: "moved v5" }
+    pintada: { pt: "pintada v5", en: "painted v5" }
+    movida-s: { pt: "movida v5, sorteio 10", en: "moved v5, nonce 10" }
+    pintada-s: { pt: "pintada v5, sorteio 99", en: "painted v5, nonce 99" }
+    juntas: { pt: "movida e pintada", en: "moved and painted" }
+  modos:
+    - id: versao
+      nome: { pt: "Só a versão", en: "Version only" }
+      falhou: true
+      fim: { pt: "Duas telas diferentes, e nenhuma mensagem nova para corrigir.", en: "Two different screens, and no new message coming to fix it." }
+      quadros:
+        - diz: { pt: "As duas veem a mesma caixa, na versão 4.", en: "Both see the same box, at version 4." }
+          em: { ana: [v4], bia: ["v4#2"] }
+        - diz: { pt: "Cada uma muda a sua, e as duas chegam à versão 5.", en: "Each changes hers, and both reach version 5." }
+          em: { ana: ["movida!agora"], rede: ["movida#2", "pintada#2"], bia: ["pintada!agora"] }
+          pergunta: { pt: "A mensagem da outra chega, também com versão 5. Quem fica?", en: "The other's message arrives, also at version 5. Which one stays?" }
+        - diz: { pt: "Não é maior que a sua, então cada uma fica com a própria.", en: "It isn't higher than hers, so each keeps her own." }
+          em: { ana: ["movida!erro"], rede: [], bia: ["pintada!erro"] }
+    - id: sorteio
+      nome: { pt: "Versão e sorteio", en: "Version and nonce" }
+      fim: { pt: "As duas telas iguais. A cor que Bia escolheu se perdeu.", en: "Both screens match. The colour Bia picked was lost." }
+      quadros:
+        - diz: { pt: "O mesmo começo. Agora toda mudança também sorteia um número.", en: "Same start. Now every change also draws a random number." }
+          em: { ana: [v4], bia: ["v4#2"] }
+        - diz: { pt: "Ana tirou 10, Bia tirou 99.", en: "Ana drew 10, Bia drew 99." }
+          em: { ana: ["movida-s!agora"], rede: ["movida-s#2", "pintada-s#2"], bia: ["pintada-s!agora"] }
+          pergunta: { pt: "No empate ganha o menor. O que cada tela mostra?", en: "On a tie the lowest wins. What does each screen show?" }
+        - diz: { pt: "A mesma coisa, sem uma perguntar à outra.", en: "The same thing, without asking each other." }
+          em: { ana: ["movida-s!feito"], rede: [], bia: ["movida-s#2!feito"] }
+    - id: propriedade
+      nome: { pt: "Por propriedade", en: "Per property" }
+      fim: { pt: "Nada se perdeu, porque posição e cor são comparadas em separado. É o jeito da Figma.", en: "Nothing was lost, because position and colour are compared separately. That is Figma's way." }
+      quadros:
+        - diz: { pt: "Aqui viaja só a propriedade que mudou: Ana envia a posição, Bia envia a cor.", en: "Here only the changed property travels: Ana sends the position, Bia sends the colour." }
+          em: { ana: [movida], rede: ["movida#2", "pintada#2"], bia: [pintada] }
+          pergunta: { pt: "As duas mudanças disputam a mesma coisa?", en: "Are the two changes fighting over the same thing?" }
+        - diz: { pt: "Não. As duas entram. Só haveria disputa se ambas pintassem.", en: "No. Both go in. They would only clash if both had painted." }
+          em: { ana: ["juntas!feito"], rede: [], bia: ["juntas#2!feito"] }
+caminho:
+  - quem: { pt: "A mudança", en: "The change" }
+    faz: { pt: "Soma 1 à versão do elemento e sorteia um número novo.", en: "Adds 1 to the element's version and draws a new random number." }
+    codigo: { caminho: packages/element/src/mutateElement.ts, linhas: "145-147" }
+  - quem: { pt: "O navegador", en: "The browser" }
+    faz: { pt: "Separa só o que mudou desde o último envio.", en: "Picks out only what changed since the last send." }
+    codigo: { caminho: excalidraw-app/collab/Portal.tsx, linhas: "340-353" }
+  - quem: { pt: "O envio", en: "The send" }
+    faz: { pt: "Cifra e manda. O servidor repassa uma mensagem que não consegue ler.", en: "Encrypts and sends. The server passes on a message it can't read." }
+    codigo: { caminho: excalidraw-app/collab/Portal.tsx, linhas: "205-223" }
+  - quem: { pt: "Quem recebe", en: "The receiver" }
+    faz: { pt: "Decifra e compara elemento por elemento com o que tem na tela.", en: "Decrypts and compares, element by element, with what is on screen." }
+    codigo: { caminho: packages/excalidraw/data/reconcile.ts, linhas: "23-46" }
+  - quem: { pt: "A rede de segurança", en: "The safety net" }
+    faz: { pt: "No máximo a cada 20 segundos, vai a cena inteira, caso alguma mensagem tenha se perdido.", en: "At most every 20 seconds the whole scene goes out, in case a message got lost." }
+    codigo: { caminho: excalidraw-app/collab/Collab.tsx, linhas: "1343-1355" }
+decisoes:
+  - nome: { pt: "Comparar o elemento inteiro", en: "Comparing the whole element" }
+    ganha: { pt: "A regra cabe em cerca de vinte linhas, e qualquer pessoa da equipe consegue explicá-la.", en: "The rule fits in about twenty lines, and anyone on the team can explain it." }
+    paga: { pt: "Se duas pessoas mexem na mesma caixa no mesmo instante, uma das mudanças se perde.", en: "If two people touch the same box at the same instant, one of the changes is lost." }
+    codigo: { caminho: packages/excalidraw/data/reconcile.ts, linhas: "23-46" }
+  - nome: { pt: "O servidor não lê o desenho", en: "The server can't read the drawing" }
+    ganha: { pt: "Um vazamento do banco expõe só texto cifrado.", en: "A database leak exposes only encrypted text." }
+    paga: { pt: "Ele também não pode juntar versões, buscar por conteúdo nem conferir nada. Quem junta é o navegador, dentro de uma transação.", en: "It also can't merge versions, search content or validate anything. The browser does the merging, inside a transaction." }
+    codigo: { caminho: excalidraw-app/data/firebase.ts, linhas: "209-241" }
+  - nome: { pt: "A chave no fim do endereço", en: "The key at the end of the address" }
+    ganha: { pt: "O que vem depois do `#` não é enviado ao servidor pelo navegador. Compartilhar o link já compartilha a chave.", en: "The browser doesn't send what comes after the `#` to the server. Sharing the link already shares the key." }
+    paga: { pt: "Quem tem o link lê tudo, e quem perde o link perde o desenho da sala.", en: "Whoever has the link can read everything, and whoever loses it loses the room's drawing." }
+    codigo: { caminho: excalidraw-app/data/index.ts, linhas: "173-178" }
+  - nome: { pt: "Apagar é marcar por um dia", en: "Deleting is marking, for a day" }
+    ganha: { pt: "Os outros ficam sabendo que o elemento morreu. Se ele só sumisse da lista, a cópia do vizinho o traria de volta.", en: "The others learn that the element died. If it just left the list, a neighbour's copy would bring it back." }
+    paga: { pt: "Alguém desconectado por mais de um dia pode trazer de volta o que foi apagado. É dedução nossa, pelo prazo no código.", en: "Someone offline for more than a day may bring back what was deleted. That is our deduction, from the time limit in the code." }
+    codigo: { caminho: excalidraw-app/data/syncable.ts, linhas: "13-23" }
+fontes:
+  - { titulo: "MDN: URI fragment", url: "https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment", acessado: 2026-12-24 }
+  - { titulo: "Figma: How Figma's multiplayer technology works", url: "https://www.figma.com/blog/how-figmas-multiplayer-technology-works/", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

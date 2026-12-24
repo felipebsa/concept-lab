@@ -1,15 +1,12 @@
 ---
 /** Abertura: o sistema aberto na primeira tela e as trilhas logo abaixo. */
-import { uiCarreira } from "../../i18n/aprendizado-carreira";
-import { rotasCarreira } from "../../lib/aprendizado/rotas-carreira";
 import Aprendizado from "../../layouts/Aprendizado.astro";
 import Portas from "./Portas.astro";
 import { ui, type Lang } from "../../i18n/aprendizado";
 import { conteudo } from "../../lib/aprendizado/conteudo";
+import { menu } from "../../lib/aprendizado/menu";
 import { rotas, par } from "../../lib/aprendizado/rotas";
 import { traduz } from "../../lib/aprendizado/traduz";
-import { textos as algoritmos } from "../../lib/aprendizado/algoritmos/textos";
-import { contrato } from "../../lib/aprendizado/sistema-contrato/textos";
 
 const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang];
@@ -19,24 +16,15 @@ const comAula = trilhas.filter((x) => x.data.aulas.length > 0);
 // Só entra o que já existe: o link aparece sozinho quando a página for criada.
 const paginas = Object.keys(import.meta.glob("../../pages/aprendizado/*.astro"));
 const atalhos = (["revisar", "cobrados"] as const).filter((p) => paginas.some((arquivo) => arquivo.endsWith(`/${p}.astro`)));
-/** O que existe além das trilhas. Cada parte nova do site entra aqui com nome, resumo e endereço. */
-const mais = [
-  { nome: t.comecar.titulo, resumo: t.comecar.resumo, href: rotas.comecar(lang) },
-  { nome: t.estudarIA.titulo, resumo: t.estudarIA.resumo, href: rotas.estudarIA(lang) },
-  { nome: contrato[lang].titulo, resumo: contrato[lang].resumo, href: rotas.caminhoContrato(lang) },
-  { nome: uiCarreira[lang].entrevistas, resumo: uiCarreira[lang].entrevistasResumo, href: rotasCarreira.entrevistas(lang) },
-  { nome: uiCarreira[lang].carreiras, resumo: uiCarreira[lang].carreirasResumo, href: rotasCarreira.carreiras(lang) },
-  { nome: t.tradeOff.titulo, resumo: t.tradeOff.resumo, href: rotas.tradeOffs(lang) },
-  { nome: t.sistemas.titulo, resumo: t.sistemas.resumo, href: rotas.sistemas(lang) },
-  { nome: algoritmos[lang].titulo, resumo: algoritmos[lang].resumo, href: rotas.algoritmos(lang) },
-];
+/** O que existe além das trilhas, nos mesmos grupos do menu. */
+const grupos = menu(lang).map((g) => ({ ...g, itens: g.itens.filter((i) => !i.href.includes("#")) }));
 ---
 <Aprendizado lang={lang} enderecos={par(rotas.inicio)}>
   <div class="abre">
     <h1 style={`--em:${s.em}`}>{s.titulo}</h1>
     <div class="abre-linha">
       <p>{s.frase}</p>
-      <nav aria-label={t.navegacao}>
+      <nav aria-label={s.comecar}>
         {comAula[0] && <a class="botao abre-acao" href={comAula.length > 1 ? "#trilhas" : rotas.trilha(lang, comAula[0].id)}>{s.comecar}</a>}
         {atalhos.map((p) => <a href={rotas[p](lang)}>{s[p]}</a>)}
         <a href={rotas.perguntas(lang)}>{t.banco.titulo}</a>
@@ -62,15 +50,20 @@ const mais = [
 
   <section class="indice" aria-labelledby="mais-titulo">
     <h2 id="mais-titulo">{t.alemDasAulas}</h2>
-    <ul>
-      {mais.map((m) => (
-        <li>
-          <a href={m.href}>
-            <strong>{m.nome}</strong>
-            <span>{m.resumo}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
+    {grupos.map((g) => (
+      <div class="indice-grupo">
+        <h3>{g.nome}</h3>
+        <ul>
+          {g.itens.map((i) => (
+            <li>
+              <a href={i.href}>
+                <strong>{i.nome}</strong>
+                <span>{i.resumo}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
   </section>
 </Aprendizado>

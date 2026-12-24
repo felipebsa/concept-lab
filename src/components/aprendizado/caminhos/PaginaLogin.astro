@@ -1,0 +1,48 @@
+---
+/** O sistema aberto, caminho 2: entrar no Nidaris e usar o token. */
+import { createHmac } from "node:crypto";
+import Caminho from "./Caminho.astro";
+import Experimento from "./Experimento.astro";
+import type { Lang } from "../../../i18n/aprendizado";
+import { rotas } from "../../../lib/aprendizado/rotas";
+import { cabecalho, conteudoToken, loginCaminho } from "../../../lib/aprendizado/caminhos/login.ts";
+import { login } from "../../../lib/aprendizado/caminhos/textos-login.ts";
+import codigo from "../../../lib/aprendizado/caminhos/codigo.json";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = login[lang];
+const k = t.token;
+const b64 = (x: object) => Buffer.from(JSON.stringify(x)).toString("base64url");
+const [a, b] = [b64(cabecalho), b64(conteudoToken)];
+// Chave inventada só para este exemplo: a assinatura é de verdade, mas não abre nada.
+const assinatura = createHmac("sha256", "chave de exemplo, sem uso em lugar nenhum").update(`${a}.${b}`).digest("base64url");
+const hora = new Intl.DateTimeFormat(lang === "pt" ? "pt-BR" : "en-US", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" }).format(conteudoToken.exp * 1000);
+const fontes = [
+  { nome: lang === "pt" ? "Nidaris: segurança do login" : "Nidaris: login security", url: `https://github.com/felipebsa/Nidaris/blob/${codigo.login.senha.commit}/backend/app/core/security.py` },
+  { nome: "RFC 7519: JSON Web Token", url: "https://www.rfc-editor.org/rfc/rfc7519" },
+  { nome: "OWASP: Authentication Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html" },
+  { nome: "OWASP: Password Storage Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" },
+];
+---
+<Caminho lang={lang} t={t} caminho={loginCaminho} rota={rotas.caminhoLogin} codigo={codigo.login} fontes={fontes} porLinha={4}>
+  <div slot="cena" class="cena tk" data-token="fechado">
+    <div class="cena-topo"><h2>{k.titulo}</h2><p role="status" data-token-estado>{k.estados.fechado}</p></div>
+    <div class="tk-partes" translate="no">
+      <div data-parte="cabecalho"><i class="vidro" /><h3 translate="yes">{k.partes[0]}</h3><code>{a}</code>
+        <dl>{(["alg", "typ"] as const).map((c) => <div><dt>{c}</dt><dd>{cabecalho[c]}</dd><dd translate="yes">{k.campos[c]}</dd></div>)}</dl>
+      </div>
+      <div data-parte="conteudo"><i class="vidro" /><h3 translate="yes">{k.partes[1]}</h3><code><span class="tk-certo">{b}</span><span class="tk-mexido">{b64({ ...conteudoToken, sub: "8" })}</span></code>
+        <dl>
+          {(["sub", "use", "pwd", "exp"] as const).map((c) => (
+            <div data-campo={c}><dt>{c}</dt><dd>{c === "exp" ? hora : c === "sub" ? <><span class="tk-certo">7</span><span class="tk-mexido">8</span></> : conteudoToken[c]}</dd><dd translate="yes">{k.campos[c]}</dd></div>
+          ))}
+        </dl>
+      </div>
+      <div data-parte="assinatura"><i class="vidro" /><h3 translate="yes">{k.partes[2]}</h3><code>{assinatura}</code><p translate="yes">{k.assinatura}</p></div>
+    </div>
+  </div>
+  <Experimento lang={lang} t={t.experimento} />
+</Caminho>
+<script>
+  import "../../../scripts/aprendizado/caminho-login";
+</script>
