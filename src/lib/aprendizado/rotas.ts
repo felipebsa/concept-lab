@@ -9,6 +9,7 @@ export const rotas = {
   /** `id` da aula é "<trilha>/<aula>". */
   aula: (lang: Lang, id: string) => `${raiz(lang)}/aula/${id}`,
   conceito: (lang: Lang, id: string) => `${raiz(lang)}/conceito/${id}`,
+  revisar: (lang: Lang) => `${raiz(lang)}/revisar`,
   perguntas: (lang: Lang) => `${raiz(lang)}/perguntas`,
   pergunta: (lang: Lang, id: string) => `${raiz(lang)}/perguntas/${id}`,
 };
