@@ -1,0 +1,77 @@
+A lista de convidados ainda deixa a Ana entrar duas vezes, uma como `Ana@exemplo.com` e outra como `ana@exemplo.com ` (com espaço). Você tentou e não saiu. Entre continuar travado e pedir a solução há vários degraus.
+
+## A escada
+
+| Degrau | O que você pede |
+| --- | --- |
+| 1. Pergunta | Uma pergunta que me faça enxergar |
+| 2. Lugar | Em que linha está o problema |
+| 3. Conceito | A ideia que me falta, sem o meu caso |
+| 4. Passos | O plano em português, sem código |
+| 5. Código | Só a parte que travei |
+
+A ordem é uma proposta nossa, para você adaptar. O que vem de pesquisa é a ideia de o tutor ajudar sem entregar: no [experimento de matemática](https://knowledge.wharton.upenn.edu/article/without-guardrails-generative-ai-can-harm-education/), o tutor que dava pistas evitou a queda na prova que o chat comum causou.
+
+## A escada no nosso caso
+
+**Degrau 1.** Você escreve: "Minha função compara o e-mail como veio. Me faça uma pergunta, sem explicar." A resposta poderia ser: *para você, `Ana@` e `ana@` são a mesma pessoa? E para o `==`?*
+
+Isso já basta para muita gente. Você responde e tenta:
+
+```python roda
+def sem_repetidos(emails):
+    unicos = []
+    for email in emails:
+        if email.strip().lower() not in unicos:
+            unicos.append(email)
+    return unicos
+
+convidados = ["Ana@exemplo.com", "bia@exemplo.com",
+              "ana@exemplo.com "]
+```
+
+<Palpite pergunta="Agora quantos saem?">
+
+```python roda
+print(len(sem_repetidos(convidados)))
+```
+
+```text saida
+3
+```
+
+Continua 3. A pergunta é limpa antes de procurar, e a lista guarda o texto sujo.
+
+</Palpite>
+
+**Degrau 2.** "Continua 3. Em que linha está o problema? Não corrija." A resposta aponta para o `append` e o `if`: um compara a forma limpa, o outro guarda a original.
+
+**Degrau 3**, se precisar: "O que significa normalizar um dado antes de comparar?" Vem a ideia, sem o seu código. Com ela você escreve a correção. Uma delas guarda a forma limpa:
+
+```python roda
+def sem_repetidos(emails):
+    unicos = []
+    for email in emails:
+        limpo = email.strip().lower()
+        if limpo not in unicos:
+            unicos.append(limpo)
+    return unicos
+
+print(sem_repetidos(convidados))
+```
+
+```text saida
+['ana@exemplo.com', 'bia@exemplo.com']
+```
+
+## Uma decisão que continua sendo sua
+
+Passar tudo para minúsculas é uma escolha. Pelo padrão de e-mail, a parte antes do `@` [deve ser tratada como sensível a maiúsculas](https://datatracker.ietf.org/doc/html/draft-ietf-emailcore-as-07), embora a maioria dos provedores não diferencie. Para uma lista de convidados, juntar costuma ser o certo. Para entregar a mensagem, guarde o que a pessoa digitou e use a forma limpa só para comparar. Uma IA pode escrever o `lower()` sem avisar que havia uma escolha.
+
+## Quando não usar
+
+A escada custa mensagens e tempo. Num erro de sintaxe que você reconhece em cinco segundos, peça a correção. E se depois do degrau 3 a ideia ainda não fizer sentido, pare de subir: peça um exemplo resolvido de outro problema, estude e volte.
+
+O erro mais comum é subir sem tentar entre um degrau e outro. Três pistas seguidas são a solução entregue em parcelas.
+
+<ExpliqueVoce conceito="escada-de-pistas" lang="pt" pergunta="Escreva os cinco degraus com as suas palavras e diga em qual você costuma começar hoje." />

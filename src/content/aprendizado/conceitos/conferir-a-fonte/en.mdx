@@ -1,0 +1,40 @@
+After `rstrip`, you ask for a library to handle file names, and the AI suggests a package with a convincing name. Does it exist?
+
+## What was seen
+
+A [study of generated code](https://arxiv.org/abs/2406.10279), with 16 models and 576,000 samples in Python and JavaScript, counted packages the models cited that did not exist: at least 5.2% for commercial models and 21.7% for open ones, with over 200,000 distinct invented names. The models tested are from 2024, so read the figures as belonging to that time.
+
+The risk goes beyond a failed install. Someone can register a name that gets invented often and put malicious code there. The name for this trick is *slopsquatting*.
+
+<Palpite pergunta="The suggested package exists in the registry. Does that make it safe?">
+
+No. Existing only shows that someone published it. Check who publishes it, the linked repository, how long it has existed and whether the official docs of the tool you use mention it.
+
+</Palpite>
+
+## The order of checking
+
+1. **Language method:** run `help(str.rstrip)` in your Python and open the docs for your version.
+2. **Package:** search the official registry and follow the link to the repository.
+3. **Claim with a source:** open it, find the passage, compare. If you cannot find it, the source does not support it.
+4. **Number:** find where it came from, when and about what.
+
+```python
+help(str.rstrip)
+```
+
+Ask the AI for something you can open: "tell me which page of the official docs says this and which sentence". And open it anyway. The reference can be invented too.
+
+## An analogy
+
+It is like getting a message from a colleague: "the boss said it is fine". Before doing something that cannot be undone, you confirm with the boss.
+
+The comparison breaks at one point: the colleague remembers hearing it. A model can produce the sentence without ever having read the source.
+
+## When not to use it
+
+Do not open the documentation for something you just ran and saw work across varied cases, such as a sum. Checking grows with risk: installing a package, deleting data and handling payment call for more.
+
+The most common mistake is checking by asking the same chat again.
+
+<ExpliqueVoce conceito="conferir-a-fonte" lang="en" pergunta="Someone is about to install a package the AI suggested. Which three things would you look at first?" />

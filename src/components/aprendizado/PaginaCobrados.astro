@@ -1,0 +1,53 @@
+---
+/** Conceitos pelo lugar em que são cobrados, cada um com o motivo. O filtro fica no endereço. */
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import Vazio from "./Vazio.astro";
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { conteudo } from "../../lib/aprendizado/conteudo";
+import { rotas, par } from "../../lib/aprendizado/rotas";
+import { traduz } from "../../lib/aprendizado/traduz";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const k = t.cobrados;
+const { conceitos, trilhas } = await conteudo();
+const lista = trilhas.flatMap((tr) =>
+  conceitos
+    .filter((c) => c.data.trilha === tr.id && c.data.cobrado.length > 0)
+    .sort((a, b) => a.data.nivel - b.data.nivel || a.id.localeCompare(b.id))
+    .map((c) => ({ id: c.id, c: c.data, trilha: traduz(tr.data, lang).nome })),
+);
+const onde = (["entrevista", "dia-a-dia", "prova"] as const).map((v) => ({ v, nome: t.cobrado[v], n: lista.filter((x) => x.c.cobrado.includes(v)).length })).filter((o) => o.n > 0);
+---
+<Aprendizado titulo={k.titulo} descricao={k.resumo} lang={lang} enderecos={par(rotas.cobrados)}>
+  <div class="banco" data-cobrados data-um={k.um} data-varios={k.varios}>
+    <p class="migalhas"><a href={rotas.inicio(lang)}>{t.nome}</a></p>
+    <h1 class="titulo-pagina">{k.titulo}</h1>
+    <p class="resumo">{k.resumo}</p>
+    {lista.length === 0 ? (
+      <Vazio titulo={k.titulo} texto={k.vazio} href={rotas.inicio(lang)} acao={t.verTrilhas} />
+    ) : (
+      <>
+        <form class="chips" hidden aria-label={k.filtro}>
+          <label><input type="radio" name="onde" value="" checked /><span>{t.banco.todos} ({lista.length})</span></label>
+          {onde.map((o) => <label><input type="radio" name="onde" value={o.v} /><span>{o.nome} ({o.n})</span></label>)}
+        </form>
+        <p class="banco-contagem" role="status">{lista.length === 1 ? k.um : k.varios.replace("{n}", String(lista.length))}</p>
+        <ul class="banco-lista">
+          {lista.map(({ id, c, trilha }) => (
+            <li data-onde={c.cobrado.join(" ")}>
+              <p class="banco-meta">{[trilha, t.niveis[c.nivel], ...c.cobrado.map((x) => t.cobrado[x])].join(" · ")}</p>
+              <h2><a href={rotas.conceito(lang, id)}>{c.pergunta[lang]}</a></h2>
+              <p>{c.resposta[lang]}</p>
+              <p class="cobrado-porque"><b>{k.porque}</b> {c.cobrado_porque![lang]}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="banco-vazio" hidden>{k.vazioFiltro}</p>
+      </>
+    )}
+  </div>
+  <script>
+    import "../../scripts/aprendizado/cobrados";
+  </script>
+</Aprendizado>

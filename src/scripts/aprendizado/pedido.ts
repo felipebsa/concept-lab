@@ -45,3 +45,38 @@ export function montarPedido(lang: Lang, { pergunta, resposta = "", anteriores =
     m.regras.map((r, i) => `${i + 1}. ${r}`).join("\n"),
   ].join("\n\n");
 }
+
+export const MODOS = ["aprender", "perguntas", "codigo", "entrevista"] as const;
+export type Modo = (typeof MODOS)[number];
+
+const ESTUDO = {
+  pt: {
+    assunto: "[escreva o assunto]",
+    base: ["Não entregue a resposta pronta antes de eu tentar.", "Dê uma pista por vez e espere eu responder.", "Se não tiver certeza de algo, diga que não tem, e indique onde conferir na documentação oficial."],
+    modos: {
+      aprender: ["Aja como um tutor de programação. Quero aprender: {assunto}.", "Comece perguntando o que eu já sei sobre isso.", "Explique uma ideia por vez, com um exemplo pequeno, e termine cada uma com uma pergunta para eu responder."],
+      perguntas: ["Aja como um tutor e teste o que eu sei sobre: {assunto}.", "Faça uma pergunta por vez, começando pelo básico e aumentando a dificuldade.", "Prefira situações reais (o que acontece se...) a definições decoradas.", "No fim, liste o que eu errei e o que revisar."],
+      codigo: ["Aja como um revisor de código que ensina. O tema é: {assunto}. Vou colar o meu código na próxima mensagem.", "Não reescreva o código. Aponte um problema por vez, do mais grave ao menor, e pergunte como eu resolveria."],
+      entrevista: ["Aja como um entrevistador técnico. O tema é: {assunto}.", "Faça uma pergunta por vez e aprofunde a partir do que eu responder.", "Só no fim, diga o que foi bem, o que faltou e o que estudar."],
+    },
+  },
+  en: {
+    assunto: "[write the topic]",
+    base: ["Do not hand me the answer before I try.", "Give one hint at a time and wait for my reply.", "If you are not sure about something, say so, and point to where I can check it in the official documentation."],
+    modos: {
+      aprender: ["Act as a programming tutor. I want to learn: {assunto}.", "Start by asking what I already know about it.", "Explain one idea at a time, with a small example, and end each with a question for me to answer."],
+      perguntas: ["Act as a tutor and test what I know about: {assunto}.", "Ask one question at a time, starting with the basics and getting harder.", "Prefer real situations (what happens if...) over memorised definitions.", "At the end, list what I got wrong and what to review."],
+      codigo: ["Act as a code reviewer who teaches. The topic is: {assunto}. I will paste my code in the next message.", "Do not rewrite the code. Point out one problem at a time, worst first, and ask how I would fix it."],
+      entrevista: ["Act as a technical interviewer. The topic is: {assunto}.", "Ask one question at a time and go deeper from my answers.", "Only at the end, say what went well, what was missing and what to study."],
+    },
+  },
+} satisfies Record<Lang, object>;
+
+const numerar = (regras: string[]) => regras.map((r, i) => `${i + 1}. ${r}`).join("\n");
+
+/** Pedido pronto de um jeito de estudar. Sem assunto, deixa a lacuna à mostra. */
+export function montarEstudo(lang: Lang, modo: Modo, assunto = "") {
+  const e = ESTUDO[lang];
+  const [abertura, ...regras] = e.modos[modo];
+  return `${abertura!.replace("{assunto}", () => assunto.trim() || e.assunto)}\n\n${numerar([...regras, ...e.base])}`;
+}
