@@ -102,7 +102,7 @@ const linguagem = (arquivo: string) => (arquivo.endsWith(".py") ? "python" : arq
                 <p set:html={comCodigo(d.sem)} />
               </div>
               <div class="ct-ideia">
-                {k ? <Code lang={linguagem(k.caminho)} theme="css-variables" code={k.codigo} /> : <pre class="codigo" translate="no" data-http>{caminho.pedidoDe(inicial)}</pre>}
+                {k ? <Code lang={linguagem(k.caminho)} theme="css-variables" code={k.codigo} /> : <pre class="codigo" translate="no" tabindex="0" data-http>{caminho.pedidoDe(inicial)}</pre>}
                 <p class="ct-fonte">{k ? <a href={`https://github.com/felipebsa/${k.repo}/blob/${k.commit}/${k.caminho}#L${k.linhas.replace("-", "-L")}`}><span translate="no">{k.repo}/{k.caminho}</span>, {k.linhas}</a> : t.pedido}</p>
                 <h3>{d.ideia}</h3>
                 <p set:html={comCodigo(d.explica)} />
