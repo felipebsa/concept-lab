@@ -1,0 +1,109 @@
+id: heranca-ou-composicao
+ordem: 100
+tema: padroes
+nivel: 2
+pergunta: { pt: "Herdar da classe ou guardar ela dentro?", en: "Inherit from the class or keep it inside?" }
+resposta:
+  pt: "Prefira guardar o objeto dentro e expor só o que faz sentido. Herde quando a classe foi feita para isso, como os modelos do ORM, ou quando a filha pode ser usada em todo lugar que aceita a mãe, sem surpresa."
+  en: "Prefer keeping the object inside and exposing only what makes sense. Inherit when the class was designed for it, like ORM models, or when the child can be used everywhere the parent is accepted, without surprises."
+opcoes:
+  - id: heranca
+    nome: { pt: "Herança", en: "Inheritance" }
+    resumo: { pt: "`class Filha(Mae)`: recebe tudo e muda uma parte.", en: "`class Child(Parent)`: gets everything and changes a part." }
+    ganha:
+      - { pt: "Pouco código para mudar um detalhe de algo grande.", en: "Little code to change one detail of something large." }
+      - { pt: "Quem aceita a mãe aceita a filha, sem adaptação.", en: "Whatever accepts the parent accepts the child, with no adapting." }
+    paga:
+      - { pt: "Você depende de como a mãe funciona por dentro, inclusive do que não está documentado.", en: "You depend on how the parent works inside, including what isn't documented." }
+      - { pt: "Recebe todos os métodos, também os que não deveriam existir ali.", en: "You get every method, including ones that shouldn't exist there." }
+    escolha: { pt: "a biblioteca pede que você herde, ou a filha é mesmo um tipo da mãe.", en: "the library asks you to inherit, or the child truly is a kind of the parent." }
+  - id: mixin
+    nome: { pt: "Mixin", en: "Mixin" }
+    resumo: { pt: "Uma classe pequena que só acrescenta um pedaço, como \"pode ser arquivado\".", en: "A small class that only adds one piece, such as \"can be archived\"." }
+    ganha:
+      - { pt: "O mesmo pedaço entra em classes sem parentesco.", en: "The same piece goes into unrelated classes." }
+      - { pt: "A lista de mixins descreve o que a classe sabe fazer.", en: "The list of mixins describes what the class can do." }
+    paga:
+      - { pt: "Dois mixins com o mesmo nome de método disputam, e a ordem decide calada.", en: "Two mixins with the same method name compete, and their order silently decides." }
+      - { pt: "Com muitos, fica difícil saber de onde veio um atributo.", en: "With many of them, it's hard to tell where an attribute came from." }
+    escolha: { pt: "várias classes precisam dos mesmos campos ou de um comportamento pequeno e independente.", en: "several classes need the same fields or a small, independent behaviour." }
+  - id: composicao
+    nome: { pt: "Composição", en: "Composition" }
+    resumo: { pt: "O objeto recebe os outros prontos e chama quando precisa.", en: "The object receives the others ready-made and calls them when needed." }
+    ganha:
+      - { pt: "Só existe o que você expôs. Não há porta dos fundos.", en: "Only what you exposed exists. There's no back door." }
+      - { pt: "Dá para trocar uma peça em tempo de execução ou no teste.", en: "You can swap a piece at runtime or in a test." }
+    paga:
+      - { pt: "Você escreve os métodos que só repassam a chamada.", en: "You write methods that only forward the call." }
+      - { pt: "Alguém precisa montar as peças no começo.", en: "Someone has to assemble the pieces at the start." }
+    escolha: { pt: "você quer usar algo, e não ser aquilo. Ou há mais de uma característica variando.", en: "you want to use something, not be it. Or more than one trait varies." }
+situacoes:
+  - caso:
+      pt: "Você quer um dicionário de preços em que \"ABC\" e \"abc\" são a mesma chave."
+      en: "You want a price dictionary where \"ABC\" and \"abc\" are the same key."
+    vereditos:
+      composicao: { nota: melhor, porque: { pt: "Uma classe com `guardar` e `buscar` e um `dict` dentro. Só há duas portas, e as duas passam por `lower()`.", en: "A class with `put` and `get` and a `dict` inside. There are only two doors, and both go through `lower()`." } }
+      heranca: { nota: evite, porque: { pt: "Herdando de `dict`, o `update()` não chama o seu `__setitem__`. No nosso teste, \"XYZ\" entrou em maiúsculas.", en: "When you inherit from `dict`, `update()` doesn't call your `__setitem__`. In our test, \"XYZ\" went in as uppercase." } }
+      mixin: { nota: evite, porque: { pt: "Um mixin que muda como o `dict` grava tem o mesmo problema da herança, só que mais escondido.", en: "A mixin that changes how `dict` stores things has the same problem as inheritance, only better hidden." } }
+    muda:
+      se: { pt: "O objeto precisa entrar em uma função de terceiros que exige algo com cara de dicionário.", en: "The object must go into a third-party function that needs something dictionary-like." }
+      entao: { pt: "Herde de `collections.UserDict`, que passa toda gravação pelo seu método. Confira antes se a função aceita, porque ele não é um `dict`.", en: "Inherit from `collections.UserDict`, which sends every write through your method. Check first that the function accepts it, because it isn't a `dict`." }
+  - caso:
+      pt: "Imóvel, cliente, contrato, serviço e nota podem ir para o arquivo ou para a lixeira. São quatro colunas iguais em cada tabela."
+      en: "Property, client, contract, service and note can go to the archive or the trash. That's the same four columns in each table."
+    vereditos:
+      mixin: { nota: melhor, porque: { pt: "É o que o Nidaris faz com `Shelvable`. As classes não têm parentesco, só essa capacidade em comum.", en: "It's what Nidaris does with `Shelvable`. The classes aren't related, they only share this ability." } }
+      heranca: { nota: evite, porque: { pt: "Uma mãe `Entidade` com tudo dentro obrigaria a tabela que não se arquiva a carregar as colunas também.", en: "A parent `Entity` holding everything would force the table that can't be archived to carry the columns too." } }
+      composicao: { nota: serve, porque: { pt: "Uma tabela `arquivados` à parte funciona, e cada listagem passa a precisar de um `JOIN`.", en: "A separate `archived` table works, and every listing then needs a `JOIN`." } }
+    muda:
+      se: { pt: "Arquivar passa a guardar motivo, responsável e histórico de idas e voltas.", en: "Archiving now records a reason, who did it, and a history of moves." }
+      entao: { pt: "Deixou de ser um estado da linha e virou um assunto. Uma tabela própria guarda melhor.", en: "It's no longer a state of the row, it's a subject of its own. A separate table stores it better." }
+  - caso:
+      pt: "Um aviso varia no canal (e-mail, SMS, push), no formato (curto, completo) e na prioridade (normal, urgente)."
+      en: "A notification varies by channel (email, SMS, push), format (short, full) and priority (normal, urgent)."
+    vereditos:
+      composicao: { nota: melhor, porque: { pt: "Sete peças que se combinam: `Aviso(canal, formato, prioridade)`. Um canal novo é uma peça nova.", en: "Seven pieces that combine: `Notification(channel, format, priority)`. A new channel is one new piece." } }
+      heranca: { nota: evite, porque: { pt: "`EmailCurtoUrgente`, `SmsCompletoNormal`... São 12 classes, e um quarto canal acrescenta mais quatro.", en: "`ShortUrgentEmail`, `FullNormalSms`... That's 12 classes, and a fourth channel adds four more." } }
+      mixin: { nota: evite, porque: { pt: "Ainda é preciso declarar uma classe para cada combinação usada.", en: "You still have to declare a class for each combination you use." } }
+    muda:
+      se: { pt: "Só existe e-mail, em um formato, e a prioridade muda apenas o assunto.", en: "There's only email, in one format, and priority only changes the subject line." }
+      entao: { pt: "Uma função com um parâmetro. Nem herança nem composição têm trabalho aqui.", en: "A function with one parameter. Neither inheritance nor composition has a job here." }
+fala:
+  pergunta: { pt: "O que quer dizer \"prefira composição a herança\"?", en: "What does \"prefer composition over inheritance\" mean?" }
+  resposta:
+    pt: "Quer dizer que, para reaproveitar código, usar um objeto costuma ser mais seguro do que virar um tipo dele. Quem herda recebe todos os métodos e passa a depender de como a mãe funciona por dentro. Um exemplo em Python: se eu herdo de dict e mudo o __setitem__, o update não passa por ele. Com composição, só existe o que eu expus. Mas é uma preferência, não uma proibição. Eu herdo quando a ferramenta foi desenhada para isso, como modelos do SQLAlchemy, e uso mixins para campos repetidos entre tabelas. O teste que faço é: a filha funciona em todo lugar que aceita a mãe?"
+    en: "It means that, for reusing code, using an object is usually safer than becoming a kind of it. When you inherit, you get every method and start depending on how the parent works inside. A Python example: if I inherit from dict and change __setitem__, update doesn't go through it. With composition, only what I exposed exists. But it's a preference, not a ban. I inherit when the tool was designed for it, like SQLAlchemy models, and I use mixins for fields repeated across tables. The test I apply is: does the child work everywhere the parent is accepted?"
+pedido:
+  pt: |
+    Quero reaproveitar este comportamento: [o que ele faz] em [quais classes].
+
+    Linguagem e biblioteca: [quais]. A biblioteca pede herança: [sim, não, não sei].
+    O que varia entre os casos: [liste cada característica e as opções dela].
+    Quem vai receber esses objetos: [minhas funções, código de terceiros].
+
+    Antes de escrever código:
+    1. Multiplique as opções de cada característica e diga quantas classes a herança pediria.
+    2. Para herança, liste os métodos que viriam junto e não deveriam ser usados.
+    3. Se for mudar um método da mãe, mostre quais outros métodos dela o chamam e quais não chamam. Prove com um teste.
+    4. Recomende herança, mixin, composição ou uma função simples, e diga o que eu perco com a escolha.
+    5. No máximo um nível de herança criado por mim.
+  en: |
+    I want to reuse this behaviour: [what it does] in [which classes].
+
+    Language and library: [which]. Does the library ask for inheritance: [yes, no, don't know].
+    What varies between cases: [list each trait and its options].
+    Who will receive these objects: [my functions, third-party code].
+
+    Before writing any code:
+    1. Multiply the options of each trait and say how many classes inheritance would need.
+    2. For inheritance, list the methods that would come along and shouldn't be used.
+    3. If you change one of the parent's methods, show which of its other methods call it and which don't. Prove it with a test.
+    4. Recommend inheritance, a mixin, composition or a plain function, and say what I lose with that choice.
+    5. At most one level of inheritance created by me.
+codigo:
+  - { repo: Nidaris, caminho: backend/app/models/shelf.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "10-26" }
+  - { repo: Nidaris, caminho: backend/app/models/property.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "18-18" }
+fontes:
+  - { titulo: "SQLAlchemy 2.0: Composing Mapped Hierarchies with Mixins", url: "https://docs.sqlalchemy.org/en/20/orm/declarative_mixins.html", acessado: 2026-12-24 }
+  - { titulo: "Python: collections.UserDict", url: "https://docs.python.org/3/library/collections.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
