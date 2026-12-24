@@ -1,0 +1,68 @@
+The shop grew and the API became a collection of names invented in a hurry: `/getServices`, `/createService`, `/service_finish`. Every new screen has to ask someone what the route is called.
+
+## The idea
+
+Treat the things in the system as **resources**, each with an address, and leave the action to the HTTP method.
+
+| You want | Route |
+| --- | --- |
+| list services | `GET /services` |
+| create one | `POST /services` |
+| see number 42 | `GET /services/42` |
+| change part | `PATCH /services/42` |
+| delete | `DELETE /services/42` |
+| a customer's services | `GET /clients/7/services` |
+| filter | `GET /services?finished=false` |
+
+A minimal router shows the gain: two parts (method and path) describe everything, with no invented verb.
+
+```python roda
+import re
+
+routes = [
+    ("GET", r"/services", "list"),
+    ("POST", r"/services", "create"),
+    ("GET", r"/services/(\d+)", "show"),
+    ("POST", r"/services/(\d+)/completions", "finish"),
+]
+
+def route(method, path):
+    for m, pattern, action in routes:
+        found = re.fullmatch(pattern, path)
+        if m == method and found:
+            return action, found.groups()
+    return None
+
+for request in [("GET", "/services/42"),
+                ("POST", "/services/42/completions"),
+                ("GET", "/getServices")]:
+    print(*request, "->", route(*request))
+```
+
+<Palpite pergunta="What happens to /getServices?">
+
+```text saida
+GET /services/42 -> ('show', ('42',))
+POST /services/42/completions -> ('finish', ('42',))
+GET /getServices -> None
+```
+
+It does not exist. And finishing, which is not create, read, change or delete, became a resource: "a completion of service 42".
+
+</Palpite>
+
+## Actions that do not fit
+
+Not everything is a natural noun. "Finish", "resend", "calculate" can become a sub-resource, as above, or a state `PATCH`. Forcing the noun until it sounds odd makes it worse. REST's gain is **predictability**: knowing one route, you can guess the next.
+
+Think of a library's catalog: addresses by subject, and what you do with the book is up to you. The analogy fails because an API also defines who may do what at each address.
+
+## When not to use it
+
+If your API is a conversation of actions (build a report, run a command), an RPC style is more honest. Between two internal services, the [REST or GraphQL discussion](/en/aprendizado/trade-offs/rest-ou-graphql) shows when another format pays off. The common mistake is debating whether it is "RESTful enough" instead of asking whether someone else understands it without reading the code.
+
+## How it gets asked
+
+**Common question:** "Design the API of a booking system." A good answer lists resources, routes and status codes, and comments on pagination, authentication and what happens when a request is repeated.
+
+<ExpliqueVoce conceito="recursos-e-rotas" lang="en" pergunta="Turn /service_finish into a REST route and justify it." />

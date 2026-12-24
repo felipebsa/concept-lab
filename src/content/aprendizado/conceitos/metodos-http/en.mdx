@@ -1,0 +1,79 @@
+The shop's app lost signal right after sending a new service. Should it try again? It depends on the verb it used.
+
+## The problem
+
+Three operations on a toy server, standard library only. `put` saves the service under an id the client picked; `post` lets the server pick.
+
+```python roda
+services = {}
+next_id = 1
+
+def post(data):
+    global next_id
+    services[next_id] = data
+    next_id += 1
+    return 201
+
+def put(id, data):
+    new = id not in services
+    services[id] = data
+    return 201 if new else 200
+
+def delete(id):
+    return 204 if services.pop(id, None) else 404
+```
+
+The network fails and the app repeats each request:
+
+```python roda
+print("POST:", post("polishing"), post("polishing"))
+print("services:", len(services))
+
+services.clear()
+print("PUT:", put(7, "polishing"), put(7, "polishing"))
+print("services:", len(services))
+
+print("DELETE:", delete(7), delete(7))
+```
+
+<Palpite pergunta="How many services are there after the two POSTs, and after the two PUTs?">
+
+```text saida
+POST: 201 201
+services: 2
+PUT: 201 200
+services: 1
+DELETE: 204 404
+```
+
+The repeated `POST` created two. The repeated `PUT` left one.
+
+</Palpite>
+
+## What each method promises
+
+| Method | What for | Safe | Idempotent |
+| --- | --- | --- | --- |
+| `GET` | read | yes | yes |
+| `POST` | create or trigger an action | no | no |
+| `PUT` | replace the whole resource | no | yes |
+| `PATCH` | change part of it | no | not guaranteed |
+| `DELETE` | remove | no | yes |
+
+**Safe** means the request is not meant to change anything. **Idempotent** means repeating it has the same **effect** as doing it once. The response may change: the second `DELETE` returned 404 and the server stayed the same.
+
+`PATCH` may or may not be idempotent: `{"price": 450}` is; `{"price_add": 10}` adds again every time.
+
+These promises belong to the protocol, and your code has to keep them. Nothing stops a `GET` from deleting a record, but browsers, caches and crawlers trust that it does not.
+
+Think of a lift button: pressing five times calls one lift. An unprotected "buy ticket" button is the opposite. The analogy fails because the lift knows it was already called; a server only knows if you program it.
+
+## When the verb is not enough
+
+A `POST` can be made safe to repeat with an [idempotency](/en/aprendizado/conceito/idempotencia) key. The common mistake is using `POST` for everything "because it works": the client loses the information that it may retry.
+
+## How it gets asked
+
+**Common question:** "What is the difference between `PUT` and `PATCH`? What is idempotency?" A good answer talks about replacing the whole or a part, and explains idempotency is about the effect, with a retry example.
+
+<ExpliqueVoce conceito="metodos-http" lang="en" pergunta="Explain why repeating a POST may duplicate and repeating a PUT does not." />

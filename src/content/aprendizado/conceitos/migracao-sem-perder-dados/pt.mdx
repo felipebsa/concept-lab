@@ -1,0 +1,60 @@
+Você quer que todo cliente tenha telefone. Escreve a migração com `nullable=False` e roda em produção, onde há clientes sem telefone.
+
+## O problema
+
+Testei num PostgreSQL 16 com dois clientes, com Alembic 1.20:
+
+```py
+def upgrade() -> None:
+    op.add_column("clients", sa.Column(
+        "phone", sa.String(), nullable=False))
+
+def downgrade() -> None:
+    op.drop_column("clients", "phone")
+```
+
+<Palpite pergunta="As duas linhas antigas não têm telefone. O que a migração faz?">
+
+```text
+psycopg.errors.NotNullViolation: column "phone" of
+relation "clients" contains null values
+```
+
+Falha, e o banco fica como estava: no PostgreSQL essa mudança roda dentro de uma transação.
+
+</Palpite>
+
+## Em passos
+
+O padrão costuma se chamar **expandir e contrair**:
+
+| Passo | O que muda | O código antigo ainda funciona? |
+| --- | --- | --- |
+| 1. Expandir | coluna nova, aceitando nulo | sim |
+| 2. Gravar | o código novo passa a preencher | sim |
+| 3. Preencher | um script completa as antigas | sim |
+| 4. Contrair | tornar obrigatória | só se ninguém gravar sem |
+
+Com `nullable=True`, a mesma migração passa, e as linhas antigas ficam com o campo vazio. O passo 4 é outra migração:
+
+```py
+op.alter_column("clients", "phone", nullable=False)
+```
+
+Durante um deploy, **código antigo e novo rodam ao mesmo tempo**. Cada passo precisa servir aos dois. Por isso renomear vira: criar a nova, gravar nas duas, copiar, ler da nova, apagar a velha depois.
+
+Pense em trocar o piso de uma loja sem fechar: você faz um pedaço, as pessoas continuam passando, depois o outro. A analogia falha porque na loja o cliente vê a obra; no banco, o erro aparece só para quem tenta gravar.
+
+## Cuidado com tabelas grandes
+
+Um `update` de milhões de linhas numa transação trava e incha a tabela; preencha em lotes. E `ALTER TABLE` pede travas: rode fora do pico e teste numa cópia com volume parecido.
+
+## Quando não precisa de tudo isso
+
+Num projeto sem usuários, uma migração direta basta. O erro comum é aplicar a cerimônia a tudo, ou o contrário: nada, e descobrir no deploy.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como renomear uma coluna sem parar o sistema?" Uma boa resposta descreve os passos, explica as duas versões no ar e o preenchimento em lotes.
+
+<ExpliqueVoce conceito="migracao-sem-perder-dados" lang="pt" pergunta="Descreva os quatro passos para tornar phone obrigatório." />

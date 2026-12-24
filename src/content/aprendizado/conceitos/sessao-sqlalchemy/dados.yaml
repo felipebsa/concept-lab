@@ -1,0 +1,32 @@
+id: sessao-sqlalchemy
+trilha: backend
+nivel: 2
+apelidos: {"pt": ["Session", "flush", "commit", "unit of work"], "en": ["Session", "flush", "commit", "unit of work"]}
+pergunta: {"pt": "O que é a Session do SQLAlchemy?", "en": "What is the SQLAlchemy Session?"}
+resposta: {"pt": "É a área de trabalho de uma unidade de trabalho: guarda os objetos carregados, junta as mudanças e as envia ao banco dentro de uma transação. flush manda o SQL sem confirmar; commit confirma; rollback desfaz.", "en": "It is the workspace of a unit of work: it holds loaded objects, collects changes and sends them to the database inside a transaction. flush sends the SQL without committing; commit confirms; rollback undoes."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Entrevistas de back-end com Python perguntam flush contra commit.", "en": "Python back-end interviews ask flush versus commit."}
+portas: ["banco"]
+prerequisitos: ["transacao"]
+relacionados: ["n-mais-um"]
+codigo:
+  - {"repo": "LocTis", "caminho": "backend/app/routes/property.py", "commit": "f233a6f555fa0fad7066b515d72b1b6524f9493b", "linhas": "17-33"}
+fontes:
+  - {"titulo": "SQLAlchemy: Session Basics", "url": "https://docs.sqlalchemy.org/en/21/orm/session_basics.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Depois de session.add(obj), sem flush, obj.id é?", "en": "After session.add(obj), with no flush, obj.id is?"}
+    alternativas:
+      - {"texto": {"pt": "None, o banco ainda não gerou", "en": "None, the database has not generated it"}, "explica": {"pt": "add só marca o objeto.", "en": "add only marks the object."}, "correta": true}
+      - {"texto": {"pt": "1", "en": "1"}, "explica": {"pt": "Só depois do INSERT.", "en": "Only after the INSERT."}}
+      - {"texto": {"pt": "Erro", "en": "Error"}, "explica": {"pt": "É um atributo ainda vazio.", "en": "It is a still empty attribute."}}
+  - pergunta: {"pt": "Buscar duas vezes o mesmo id na mesma sessão devolve?", "en": "Fetching the same id twice in one session returns?"}
+    alternativas:
+      - {"texto": {"pt": "O mesmo objeto Python", "en": "The same Python object"}, "explica": {"pt": "É o mapa de identidade.", "en": "That is the identity map."}, "correta": true}
+      - {"texto": {"pt": "Duas cópias", "en": "Two copies"}, "explica": {"pt": "A sessão mantém uma por linha.", "en": "The session keeps one per row."}}
+      - {"texto": {"pt": "Um erro", "en": "An error"}, "explica": {"pt": "É o comportamento normal.", "en": "It is normal behaviour."}}
+  - pergunta: {"pt": "Por padrão, o que o commit faz com os objetos carregados?", "en": "By default, what does commit do to loaded objects?"}
+    alternativas:
+      - {"texto": {"pt": "Marca como vencidos; o próximo acesso consulta de novo", "en": "Marks them expired; the next access queries again"}, "explica": {"pt": "É o expire_on_commit.", "en": "That is expire_on_commit."}, "correta": true}
+      - {"texto": {"pt": "Apaga do banco", "en": "Deletes them from the database"}, "explica": {"pt": "Commit confirma.", "en": "Commit confirms."}}
+      - {"texto": {"pt": "Nada", "en": "Nothing"}, "explica": {"pt": "Eles são revalidados no próximo uso.", "en": "They are refreshed on next use."}}
+revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}

@@ -1,0 +1,86 @@
+A tela manda o que quiser: título vazio, preço negativo, texto no lugar de número. Se a sua função começa a trabalhar com isso, o erro aparece três camadas depois, longe da causa.
+
+## O problema
+
+Exemplo didático, testado com FastAPI 0.168 e Pydantic 2.14. Declare o formato que aceita e o formato que devolve:
+
+```python
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
+from pydantic import BaseModel, Field
+
+app = FastAPI()
+
+class Servico(BaseModel):
+    titulo: str = Field(min_length=1)
+    valor: float = Field(gt=0)
+
+class Resposta(BaseModel):
+    id: int
+    titulo: str
+
+@app.post("/servicos", status_code=201,
+          response_model=Resposta)
+def criar(s: Servico):
+    return {"id": 1, "titulo": s.titulo,
+            "segredo": "abc"}
+
+client = TestClient(app)
+
+def mandar(corpo):
+    r = client.post("/servicos", json=corpo)
+    dados = r.json()
+    if r.status_code == 422:
+        dados = [(e["loc"][-1], e["type"]) for e in dados["detail"]]
+    print(r.status_code, dados)
+```
+
+```python
+mandar({"titulo": "Polimento", "valor": 450})
+mandar({"titulo": "", "valor": -1})
+mandar({"titulo": "a", "valor": "450"})
+```
+
+<Palpite pergunta="O campo segredo sai na resposta? E o valor em texto é aceito?">
+
+```text
+201 {'id': 1, 'titulo': 'Polimento'}
+422 [('titulo', 'string_too_short'), ('valor', 'greater_than')]
+201 {'id': 1, 'titulo': 'a'}
+```
+
+O `segredo` não saiu, porque não está no `response_model`. O `"450"` entrou e virou número.
+
+</Palpite>
+
+## O que acontece antes da sua função
+
+1. O corpo é lido como JSON.
+2. Cada campo é **convertido e conferido** contra o modelo.
+3. Se algo falha, a resposta é `422` com a lista de problemas, e a sua função **não roda**.
+4. Na volta, o `response_model` filtra a saída.
+
+A conversão automática é o modo padrão (lax). Se `"450"` não deve valer, use o modo estrito.
+
+## No código real
+
+No Nidaris, um campo de condomínio passa por uma limpeza antes de validar: tira espaços sobrando e transforma texto vazio em `None`.
+
+```py
+def _clean(value):
+    return " ".join(value.split()) or None if isinstance(value, str) else value
+
+CondominiumName = Annotated[Optional[text(120)], BeforeValidator(_clean)]
+```
+
+Pense numa portaria que confere o crachá e o formulário antes de a pessoa subir. A analogia falha porque o porteiro não conserta o formulário, e o Pydantic converte.
+
+## Quando não basta
+
+Formato não é regra de negócio. "Não finalizar serviço já finalizado" depende do banco: vai na rota ou numa camada de serviço. O erro comum é devolver o objeto do banco direto, sem `response_model`, e vazar `senha_hash` no dia em que o modelo ganhar um campo.
+
+## Como cobram isso
+
+**Pergunta comum:** "Onde você valida os dados de entrada?" Uma boa resposta separa formato (Pydantic), regra de negócio (serviço) e restrição no [banco](/aprendizado/conceito/chaves-e-restricoes).
+
+<ExpliqueVoce conceito="validacao-com-pydantic" lang="pt" pergunta="Explique o que o response_model protege e dê um exemplo." />

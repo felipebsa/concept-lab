@@ -1,0 +1,59 @@
+O modelo ganhou um campo `phone`. No seu computador você apagou o banco e criou de novo. Em produção há clientes, e ninguém vai apagar nada.
+
+## O problema
+
+Mudar o banco à mão funciona uma vez. Com três ambientes, um fica diferente dos outros e o erro aparece só lá. Uma **migração** é a mudança escrita em um arquivo, versionada junto do código:
+
+```py
+revision = "a1"
+down_revision = None
+
+def upgrade() -> None:
+    op.add_column("clients", sa.Column(
+        "phone", sa.String(), nullable=True))
+
+def downgrade() -> None:
+    op.drop_column("clients", "phone")
+```
+
+`upgrade` avança, `downgrade` volta. `down_revision` liga uma à anterior, formando uma fila. O banco guarda a versão atual na tabela `alembic_version`, e `alembic upgrade head` aplica só o que falta.
+
+## Gerar não é revisar
+
+`alembic revision --autogenerate` compara os modelos com o banco e escreve um rascunho. Ele ajuda, mas não entende intenção:
+
+| Mudança | O que o rascunho faz |
+| --- | --- |
+| coluna renomeada | apaga a antiga e cria outra: **perde dados** |
+| tabela renomeada | o mesmo |
+| restrição sem nome | pode não detectar |
+
+<Palpite pergunta="Você renomeou name para full_name no modelo. O rascunho preserva os nomes dos clientes?">
+
+Não. Ele apaga a coluna `name` e cria `full_name` vazia. Troque por `op.alter_column(..., new_column_name="full_name")`.
+
+</Palpite>
+
+## No código real
+
+No Nidaris, uma migração faz mais que mudar tipo. Ela procura contas com o mesmo e-mail em maiúsculas diferentes e **para** com uma mensagem, em vez de escolher sozinha; depois converte o dinheiro de `Float` para `Numeric`:
+
+```py
+if repeated:
+    raise RuntimeError(f"Contas com o mesmo e-mail (ids: ...)")
+op.execute("UPDATE landlords SET email = lower(email) ...")
+op.alter_column(table, 'value', type_=sa.Numeric(12, 2),
+                postgresql_using='round(value::numeric, 2)')
+```
+
+Pense numa receita de obra com as etapas numeradas: qualquer prédio segue a mesma ordem. A analogia falha porque o "voltar" nem sempre reconstrói: apagar uma coluna e voltar não traz o conteúdo.
+
+## Cuidados
+
+Não edite uma migração que já rodou em algum ambiente; crie outra. O erro comum é confiar no `downgrade` para desfazer perda de dados: ele recria a coluna, vazia. Para isso existe backup.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como o seu time versiona o banco?" Uma boa resposta fala de migrações no repositório, revisão do rascunho, aplicação no deploy e backup antes do que destrói dado.
+
+<ExpliqueVoce conceito="migracao-de-banco" lang="pt" pergunta="Explique por que o rascunho do autogenerate precisa de revisão." />

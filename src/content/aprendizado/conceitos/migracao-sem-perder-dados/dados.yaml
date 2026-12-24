@@ -1,0 +1,30 @@
+id: migracao-sem-perder-dados
+trilha: backend
+nivel: 3
+apelidos: {"pt": ["expand and contract", "zero downtime", "backfill"], "en": ["expand and contract", "zero downtime", "backfill"]}
+pergunta: {"pt": "Como adicionar uma coluna obrigatória numa tabela cheia?", "en": "How do you add a required column to a full table?"}
+resposta: {"pt": "Em passos: acrescente a coluna aceitando nulo, faça o código gravar nela, preencha as linhas antigas e só então torne-a obrigatória. Cada passo funciona com o código antigo e o novo ao mesmo tempo, e nenhum dado se perde.", "en": "In steps: add the column as nullable, make the code write to it, backfill old rows and only then make it required. Each step works with old and new code at once, and no data is lost."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Deploy sem parar é assunto frequente em entrevista de back-end.", "en": "Zero-downtime deploys are a frequent back-end interview topic."}
+portas: ["banco"]
+prerequisitos: ["migracao-de-banco"]
+fontes:
+  - {"titulo": "PostgreSQL 19: ALTER TABLE", "url": "https://www.postgresql.org/docs/current/sql-altertable.html", "acessado": "2026-12-24"}
+  - {"titulo": "Alembic: Auto Generating Migrations", "url": "https://alembic.sqlalchemy.org/en/latest/autogenerate.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "add_column com nullable=False numa tabela com linhas, sem valor padrão?", "en": "add_column with nullable=False on a table with rows, with no default?"}
+    alternativas:
+      - {"texto": {"pt": "Falha: as linhas antigas não têm valor", "en": "It fails: old rows have no value"}, "explica": {"pt": "O banco recusa criar uma regra que já nasce quebrada.", "en": "The database refuses a rule that is broken from the start."}, "correta": true}
+      - {"texto": {"pt": "Preenche com vazio", "en": "Fills with empty"}, "explica": {"pt": "O banco não inventa valor.", "en": "The database invents no value."}}
+      - {"texto": {"pt": "Apaga as linhas", "en": "Deletes the rows"}, "explica": {"pt": "Não apaga nada.", "en": "It deletes nothing."}}
+  - pergunta: {"pt": "Por que renomear uma coluna de uma vez quebra o deploy?", "en": "Why does renaming a column in one go break a deploy?"}
+    alternativas:
+      - {"texto": {"pt": "O código antigo ainda procura o nome velho", "en": "The old code still looks for the old name"}, "explica": {"pt": "Durante a troca, os dois códigos estão no ar.", "en": "During the switch both versions are running."}, "correta": true}
+      - {"texto": {"pt": "Renomear apaga dados", "en": "Renaming deletes data"}, "explica": {"pt": "Renomear preserva os dados.", "en": "Renaming keeps data."}}
+      - {"texto": {"pt": "Alembic não renomeia", "en": "Alembic cannot rename"}, "explica": {"pt": "Renomeia, com alter_column.", "en": "It can, with alter_column."}}
+  - pergunta: {"pt": "Onde entra o preenchimento das linhas antigas?", "en": "Where does the backfill of old rows go?"}
+    alternativas:
+      - {"texto": {"pt": "Depois de o código novo gravar, antes de exigir NOT NULL", "en": "After the new code writes, before requiring NOT NULL"}, "explica": {"pt": "Senão linhas novas surgem sem valor no meio.", "en": "Otherwise new rows appear without a value in between."}, "correta": true}
+      - {"texto": {"pt": "Antes de criar a coluna", "en": "Before creating the column"}, "explica": {"pt": "Não há onde gravar.", "en": "There is nowhere to write."}}
+      - {"texto": {"pt": "Depois de exigir NOT NULL", "en": "After requiring NOT NULL"}, "explica": {"pt": "A exigência falharia.", "en": "The constraint would fail."}}
+revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}
