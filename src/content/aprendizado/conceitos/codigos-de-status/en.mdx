@@ -1,0 +1,112 @@
+Someone clicks "Save property" and the screen has to decide: celebrate, point at a field, ask them to sign in or say try later. A three-digit number decides it.
+
+## The problem without it
+
+Picture an API that always answers success and puts the error in the body:
+
+```python roda
+def save(data):
+    if "cep" not in data:
+        return 200, {"error": "cep is missing"}
+    return 200, {"id": 1}
+
+status, body = save({"kind": "house"})
+if status == 200:
+    print("Property saved!")
+```
+
+```text saida
+Property saved!
+```
+
+The screen celebrated and nothing was saved. To get it right, every screen would need to know each route's error format. Monitoring tools would see all green too.
+
+## How it works
+
+The first digit matters most:
+
+| Family | Means | What the screen does |
+| --- | --- | --- |
+| 2xx | It worked | Move on |
+| 3xx | Go another way | `fetch` usually follows on its own |
+| 4xx | Problem in the request | Fix before repeating |
+| 5xx | The server failed | Warn and, carefully, try later |
+
+Running Nidaris locally, each error I caused came back like this:
+
+| What was done | Status | Body |
+| --- | --- | --- |
+| Complete registration | 201 | the property |
+| Without `cep` | 422 | `missing`, `body.cep` |
+| Type `castelo` | 422 | lists the four accepted types |
+| No token | 401 | `Not authenticated` |
+| Property 999 | 404 | `Property not found` |
+| `GET` where only `POST` exists | 405 | `Method Not Allowed` |
+| Database off | 500 | `Internal Server Error` |
+
+About the look-alikes: 401 is "I do not know who you are". 403 is "I know who you are, and you may not". A server may answer 404 instead of 403, so as not to confirm the resource exists.
+
+Write the screen's decision and see what it does with each:
+
+```python roda
+def react(status):
+    if status == 401:
+        return "ask to sign in again"
+    if 400 <= status < 500:
+        return "show what to fix"
+    if status >= 500:
+        return "warn and allow retry later"
+    return "move on"
+
+for s in [201, 401, 422, 500]:
+    print(s, react(s))
+```
+
+<Palpite pergunta="In which of the four cases could pressing 'Save' again, with no change, work?">
+
+```text saida
+201 move on
+401 ask to sign in again
+422 show what to fix
+500 warn and allow retry later
+```
+
+Only the 500, if the problem is passing, such as a database restarting. Even then, with a `POST` you do not know whether the server wrote before failing.
+
+</Palpite>
+
+## An analogy
+
+At the post office, "no such address" and "branch closed" call for different reactions: fix the envelope or come back later. The comparison breaks because the post office does not lose track of what it delivered. After a 500 you may not know whether the action happened.
+
+## In real code
+
+The Nidaris screen handles 401 first and then the rest:
+
+```ts
+if (res.status === 401 && auth) {
+  token.clear()
+  unauthorizedHandler?.()
+  throw new ApiError(401, 'Sessão expirada. Entre novamente.')
+}
+if (!res.ok) {
+  const data = await res.json().catch(() => null)
+  throw new ApiError(res.status, errorMessage(data?.detail))
+}
+```
+
+`res.ok` is true only for 2xx. `fetch` does not throw when the server answers 404 or 500, so whoever forgets this `if` treats the error as success.
+
+One more detail from the test: with the database off, `/health` kept answering 200. It only says the process is up. A monitor watching only that would miss the outage.
+
+## When not to fuss
+
+Do not spend a meeting choosing between 400 and 422. Pick a standard, write it down and keep it. What the screen needs is the right family and a body that says why. The most common mistake is the opposite: returning 200 with the error inside.
+
+## How it gets asked
+
+**Common question:** "What is the difference between 401 and 403?"
+
+A good answer says 401 asks for identification and 403 refuses someone already identified, and notes that 404 is sometimes used to hide the resource. Mentioning the misleading name of 401, "Unauthorized", is even better.
+
+<ExpliqueVoce conceito="codigos-de-status" lang="en" pergunta="Your screen got a 500 while recording a payment. What do you show the person, and why?" />
