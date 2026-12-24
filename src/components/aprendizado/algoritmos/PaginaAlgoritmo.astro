@@ -5,6 +5,8 @@ import AvisoIA from "../AvisoIA.astro";
 import BuscaBinaria from "./BuscaBinaria.astro";
 import DoisPonteiros from "./DoisPonteiros.astro";
 import JanelaDeslizante from "./JanelaDeslizante.astro";
+import SomaDePrefixo from "./SomaDePrefixo.astro";
+import HashMap from "./HashMap.astro";
 import { ui, type Lang } from "../../../i18n/aprendizado";
 import { textos } from "../../../lib/aprendizado/algoritmos/textos.ts";
 import { rotas, par } from "../../../lib/aprendizado/rotas";
@@ -15,6 +17,8 @@ const pecas: Record<string, typeof BuscaBinaria> = {
   "busca-binaria": BuscaBinaria,
   "dois-ponteiros": DoisPonteiros,
   "janela-deslizante": JanelaDeslizante,
+  "soma-de-prefixo": SomaDePrefixo,
+  "hash-map": HashMap,
 };
 
 const { lang, id } = Astro.props as { lang: Lang; id: string };

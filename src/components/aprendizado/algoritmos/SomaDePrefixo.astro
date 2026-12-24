@@ -1,0 +1,24 @@
+---
+import type { Lang } from "../../../i18n/aprendizado";
+import { somaDePrefixo } from "../../../lib/aprendizado/algoritmos/soma-de-prefixo.ts";
+import Palco from "./Palco.astro";
+
+const { lang } = Astro.props as { lang: Lang };
+const campos = somaDePrefixo.campos(somaDePrefixo.cenarios[0]!.entrada);
+const t = {
+  pt: { nums: "Lista", dica: "Até 10 números de -20 a 20. Negativos e zeros valem.", desafio: "Desafio: monte uma lista de 5 números com o maior número possível de trechos somando 0.", versao: "Código", certa: "Certo", zero: "Com seen vazio", antes: "Anota antes de olhar" },
+  en: { nums: "List", dica: "Up to 10 numbers from -20 to 20. Negatives and zeros are fine.", desafio: "Challenge: build a list of 5 numbers with as many stretches adding up to 0 as possible.", versao: "Code", certa: "Correct", zero: "With seen empty", antes: "Records before looking" },
+}[lang];
+---
+<Palco peca={somaDePrefixo} lang={lang}>
+  <p class="algo-desafio">{t.desafio}</p>
+  <div class="algo-campos">
+    <label class="largo">{t.nums}<input name="nums" type="text" value={campos.nums} autocomplete="off" spellcheck="false" aria-describedby="sp-dica" /></label>
+    <label>k<input name="k" type="text" value={campos.k} autocomplete="off" size="4" /></label>
+    <label>{t.versao}<select name="versao"><option value="certa">{t.certa}</option><option value="sem-zero">{t.zero}</option><option value="anota-antes">{t.antes}</option></select></label>
+  </div>
+  <p class="algo-dica" id="sp-dica">{t.dica}</p>
+</Palco>
+<script>
+  import "../../../scripts/aprendizado/algoritmos/soma-de-prefixo";
+</script>
