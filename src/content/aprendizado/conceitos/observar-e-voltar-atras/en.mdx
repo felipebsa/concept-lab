@@ -43,6 +43,16 @@ It is a car's dashboard: you do not drive looking at the engine.
 
 The comparison breaks at one point: a car's dashboard comes ready. Yours measures what you decide.
 
+## What to log on each call
+
+One line is enough to start: time, prompt version, model, input and output tokens, time to answer, stop reason and whether there was an error. None of it is personal data, and it answers most of a Friday night's questions.
+
+The conversation text is another decision. It helps investigation and may hold a name, address and order number. If you keep it, decide for how long, who reads it and how to delete it.
+
+Rolling back must be tested before the incident. Switch the version on a calm day and check the previous one still works: the old model may have been retired, or the code may now depend on a field only the new prompt produces.
+
+Pick an alert that calls for action, such as the day's spend above an amount. Too many alerts are ignored, including the important one.
+
 ## When not to overdo it
 
 Start with one log line per call. Tracing tools come later, if needed.

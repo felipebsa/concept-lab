@@ -52,4 +52,16 @@ In a conversation with no search, there is nothing to separate.
 
 The most common mistake is changing model to fix a search problem.
 
+## After the diagnosis
+
+Each result points to a set of suspects. In **retrieval**: does the passage exist in the index? Is it whole? Does the question use other words? Search the index for the text directly before touching the model, since sometimes the document was never loaded.
+
+In **generation**: did the passage arrive beside another that contradicts it? Are there many irrelevant passages? Does the instruction say to use only the document? Reproduce with the same saved request and change one thing at a time.
+
+A third case the code above does not separate: the policy is wrong or says nothing about the topic. The fix is writing the document, and no technical change replaces that.
+
+Each investigated error becomes a test case with question, expected passage and expected fact. Soon the set reflects the shop's real problems.
+
+Do this before every large change: run the cases, change, run again and compare one by one.
+
 <ExpliqueVoce conceito="depurar-rag" lang="en" pergunta="Describe how you would find out in five minutes which side an error in an assistant of yours is on." />

@@ -64,6 +64,16 @@ It is dictation: the listener starts writing at the first word.
 
 The comparison breaks at one point: dictation does not go back. An interface can show "interrupted" and try again.
 
+## The screen during the stream
+
+Streaming does not make the answer ready sooner. It lets the person see the start sooner. What matters for the feeling of waiting is the time to the first piece, worth measuring apart from total time.
+
+The interface gains states that did not exist: waiting for the first piece, receiving, finished, interrupted. Each needs a screen. A stop button helps too, and the partial text should stay visible when it is used.
+
+Checks need care. If your code validates the whole answer, such as a quotation from the document, the text has already appeared when validation fails. In those cases, either wait for the end before showing, or show it as a draft and do not act on it until validated. The choice depends on how costly it is for a person to read a wrong sentence.
+
+Test the interruption on purpose. Cut the network halfway through an answer, or press stop, and see what stays in the history. Saving half an answer as if it were whole makes the next message start from a cut sentence.
+
 ## When not to use it
 
 For a background task with nobody watching, take the whole answer: the code is simpler.

@@ -44,6 +44,18 @@ Dois funcionários procuram no arquivo, um pelo assunto e outro pelo número. Um
 
 A comparação falha num ponto: o terceiro aqui também erra, e custa a cada pergunta.
 
+## Ler a fusão
+
+A fusão por posição ignora as notas originais, e é por isso que funciona entre buscas com escalas diferentes: um número do BM25 e uma similaridade de cosseno não se somam. Só a ordem de cada lista conta.
+
+O preço é perder a informação de distância. Um primeiro lugar disparado e um primeiro lugar por um fio valem o mesmo. O `k` suaviza a diferença entre as primeiras posições.
+
+Antes de somar etapas, anote onde a busca simples falha. Se falha em códigos, a busca por palavra resolve. Se traz o assunto certo em posição ruim, um reranker pode ajudar. Se o trecho nem aparece entre os candidatos, reordenar não adianta: o problema está no corte ou no texto indexado.
+
+Teste com as perguntas como os clientes escrevem, com erro de digitação e abreviação, e não como você escreveria.
+
+Some ao teste o tempo e o preço de cada etapa. Se o reranker melhora dois casos em cinquenta e dobra a espera, a resposta pode ser não usar, ou usar só quando a busca simples devolver notas muito próximas entre si. Anote a decisão e o número que a sustentou, para rever quando o acervo crescer.
+
 ## Quando não usar
 
 Poucos documentos e sem códigos: a busca simples basta. Meça antes de somar etapas.

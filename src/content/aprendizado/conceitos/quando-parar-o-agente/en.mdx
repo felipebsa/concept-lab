@@ -50,6 +50,18 @@ It is a household breaker: it cuts before the wire burns.
 
 The comparison breaks at one point: the breaker does not say why. Your program should log the reason.
 
+## Stop and say so
+
+A limit that ends silently trades one problem for another. The customer gets no answer and nobody knows. On stopping, the program should do three things: tell the person it could not finish, log the reason with the loop history and, if an action was left half done, say what was done and what was not.
+
+The third is the most forgotten. If the agent opened the return on turn 2 and hit the limit on turn 5, saying "I could not" makes the customer ask for another return. Tools that change data should be safe to repeat, with a request identifier, so the second attempt does not create two.
+
+Tune limits from the logs: see how many turns successful tasks use and set the maximum a little above.
+
+The spending limit deserves the same care as the turn limit. A single turn with a huge document can cost more than ten short ones, and counting turns does not see it. Add up the tokens the response itself reports and stop when the task's total passes what it is worth.
+
+Test each limit with a fake model, like those above. A limit that never fired in a test may have a bug that shows only on the day it is needed.
+
 ## When not to overdo it
 
 A two-turn limit on a ten-step task only breaks the work.

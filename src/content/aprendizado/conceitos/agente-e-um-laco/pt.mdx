@@ -53,6 +53,16 @@ A [Anthropic separa](https://www.anthropic.com/research/building-effective-agent
 
 A comparação falha num ponto: o atendente entende o que pediu. O modelo pode pedir com argumentos errados.
 
+## O que o laço precisa tratar
+
+O brinquedo é o caminho feliz. Na vida real, o modelo pode pedir uma ferramenta que não existe, mandar um argumento do tipo errado ou a ferramenta pode falhar. Nada disso deve derrubar o programa: devolva o erro como resultado, em texto claro, e o modelo tem a chance de corrigir o pedido.
+
+Ferramentas boas são estreitas e bem descritas. `consultar_pedido(numero)` diz o que faz e limita o que pode dar errado. A descrição é o que o modelo lê para escolher, então escreva quando usar e quando não.
+
+Registre cada volta: o que foi pedido, com quais argumentos e o que voltou. Quando o agente fizer algo estranho, esse registro é a única explicação confiável. O que o modelo disser depois sobre o próprio raciocínio é mais um texto gerado.
+
+Ações que mudam algo pedem um passo a mais entre o pedido do modelo e a execução: conferir o dono, o valor e, quando não se desfaz, a aprovação de uma pessoa. O laço é o lugar certo para isso, porque toda ferramenta passa por ele.
+
 ## Quando não usar
 
 Se os passos são sempre os mesmos, escreva-os em código. É mais barato e mais fácil de testar.

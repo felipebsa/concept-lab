@@ -64,6 +64,16 @@ O texto parcial existe, mas a resposta não terminou. Mostre isso e não trate c
 
 A comparação falha num ponto: um ditado não volta atrás. Numa interface, dá para mostrar "interrompido" e tentar de novo.
 
+## A tela durante o fluxo
+
+Streaming não faz a resposta ficar pronta antes. Faz a pessoa ver o começo antes. O tempo que importa para a sensação de espera é até o primeiro pedaço, e vale medir esse separado do tempo total.
+
+A interface ganha estados que antes não existiam: esperando o primeiro pedaço, recebendo, terminou, interrompeu. Cada um pede uma tela. Um botão de parar também ajuda, e o texto parcial deve continuar visível quando ele é usado.
+
+Há um cuidado com conferências. Se o seu código valida a resposta inteira, como a citação do documento, o texto já apareceu quando a validação falha. Nesses casos, ou espere o fim antes de mostrar, ou mostre como rascunho e não aja sobre ele até validar. A escolha depende de quanto custa a pessoa ler uma frase errada.
+
+Teste a interrupção de propósito. Desligue a rede no meio de uma resposta, ou aperte parar, e veja o que fica no histórico. Guardar meia resposta como se fosse inteira faz a próxima mensagem partir de uma frase cortada.
+
 ## Quando não usar
 
 Para uma tarefa em segundo plano, sem ninguém olhando, pegue a resposta inteira: o código fica mais simples.

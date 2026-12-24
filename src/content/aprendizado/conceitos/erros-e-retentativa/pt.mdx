@@ -55,6 +55,16 @@ Na prática se soma um pouco de aleatório à espera, para muitos clientes não 
 
 A comparação falha num ponto: o telefone não diz quando ligar de novo. A API, às vezes, diz.
 
+## O que o cliente vê
+
+Retentativa acontece em silêncio até certo ponto. Depois de alguns segundos, a tela precisa dizer algo, e depois de desistir, oferecer um caminho: tentar mais tarde, falar com uma pessoa, deixar a mensagem. "Erro 529" não é uma mensagem para cliente.
+
+Pense também na soma das esperas. Duas repetições com um `retry-after` de 20 segundos podem deixar alguém quase um minuto olhando a tela. Para um chat, um teto total de tempo faz mais sentido que um número de tentativas; para um trabalho noturno, esperar bastante é aceitável.
+
+Registre o código, a tentativa e o identificador do pedido que a API devolve. Sem isso, "deu erro ontem à tarde" não se investiga. E um aumento de 429 é um aviso de capacidade: talvez seja hora de espalhar as chamadas ou pedir um limite maior, e não de repetir com mais força.
+
+Teste esses caminhos sem esperar um dia ruim: faça uma função falsa levantar 429 e 529 e veja o que a tela mostra.
+
 ## Quando não repetir
 
 Se o pedido muda algo fora (cobrar, enviar), repetir pode duplicar. A aula de idempotência trata disso.

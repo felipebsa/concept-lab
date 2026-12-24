@@ -52,6 +52,14 @@ It is a power bill: the unit price is small, and what weighs is how long things 
 
 The comparison breaks at one point: with an LLM, each answer also has a size you do not fully control.
 
+## The same sum with history
+
+On the twentieth message of a conversation, input is no longer 2000. Suppose, again for teaching, that each earlier exchange adds 250 tokens. That is 19 exchanges, or 4750 more, and input reaches 6750. On Sonnet one call goes from US$ 0.006 to about US$ 0.0155.
+
+Nothing changed in the customer's question. What changed is what you resent. So two questions are worth more than switching models: does all the history need to go? And are the fixed instructions larger than they need to be?
+
+Set a spending limit and an alert before opening the assistant to the public. A faulty loop or someone abusing the chat makes thousands of calls overnight, and a small unit price stops being small.
+
 ## When not to optimise
 
 At fifty calls a day the difference is cents. Spend the time on quality.

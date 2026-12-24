@@ -52,6 +52,14 @@ A mesma página oferece desconto de 50% em processamento em lote, para o que pod
 
 A comparação falha num ponto: no LLM, cada resposta também tem um tamanho que você não decide por inteiro.
 
+## A mesma conta com o histórico
+
+Na vigésima mensagem de uma conversa, a entrada não é mais 2000. Suponha, ainda de forma didática, que cada troca anterior acrescente 250 tokens. São 19 trocas, ou 4750 a mais, e a entrada vai a 6750. No Sonnet, uma chamada passa de US$ 0,006 para cerca de US$ 0,0155.
+
+Nada mudou na pergunta do cliente. O que mudou foi o que você reenviou. Por isso duas perguntas valem mais que trocar de modelo: o histórico precisa ir inteiro? E as instruções fixas estão maiores do que precisam?
+
+Ponha um limite de gasto e um alerta antes de abrir o assistente ao público. Um laço com defeito ou alguém abusando do chat faz milhares de chamadas numa noite, e a conta por unidade pequena deixa de ser pequena.
+
 ## Quando não otimizar
 
 Com cinquenta chamadas por dia, a diferença é de centavos. Gaste o tempo na qualidade.

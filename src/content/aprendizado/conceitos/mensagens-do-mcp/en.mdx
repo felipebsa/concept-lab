@@ -53,6 +53,16 @@ It is a menu and an order: first see what there is, then ask by name.
 
 The comparison breaks at one point: here the waiter is a program that accepts wrong arguments if you do not check.
 
+## Read both sides
+
+When something fails, the first question is which side holds the error. With messages logged you can see: did the tool appear in the list? Did the client call it? With which arguments? What came back?
+
+If it is listed and never called, suspect the description. If it is called with a wrong argument, the schema is loose or poorly explained. If it returns an error, the problem is the server's, and it should say what happened in text the model can use, such as "order numbers have 4 digits", rather than a stack trace that may expose internals.
+
+In the protocol each request has an `id`, and the response repeats it. That is how question and answer are matched when several are in flight. The toy above ignores it, and a real client cannot.
+
+A server that writes to the output channel something that is not a message, such as a debug `print`, disturbs a conversation over standard input and output. Send logs to standard error.
+
 ## When not to write your own
 
 Use your language's official SDK. Writing the protocol by hand is for understanding, not production.

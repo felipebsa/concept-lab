@@ -50,6 +50,16 @@ It is hiring: you do not ask who has the longest CV, but who does this job well.
 
 The comparison breaks at one point: a model is swapped in one line, and tomorrow the price may differ.
 
+## Look at the errors, not only the score
+
+Two models at 19 of 20 are not equal if one got the shop hours wrong and the other promised a refund that does not exist. Mark each case with its severity and treat the serious ones as disqualifying: no model passes if it fails one.
+
+Twenty cases are also few to separate 19 from 20. A model's answer varies between runs, so run the hard cases several times and see whether the result holds.
+
+Keep the set. When a new model comes out, a price changes or a model is retired, the decision is redone in minutes instead of restarting from opinion. The model name lives in a setting, not scattered through the code, so switching is one line and so is switching back.
+
+Also note the date and version of each model tested. A result with no date seems to hold for ever, and it does not: the name may cease to exist, and a comparison from three months ago may have been made with other prices and other options.
+
 ## When not to measure
 
 In a weekend prototype, pick one and carry on.

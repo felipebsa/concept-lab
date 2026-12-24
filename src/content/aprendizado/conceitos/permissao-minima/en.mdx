@@ -46,6 +46,25 @@ It is giving an intern the key to one drawer, not the safe.
 
 The comparison breaks at one point: an intern speaks up when something looks odd. A model does not.
 
+## Take the inventory
+
+Write a table with each tool: what it reads, what it changes, whether it can be undone and who approves.
+
+```text
+tool          changes  undoable  approves
+lookup_order  no       -         nobody
+open_return   yes      yes       nobody
+refund        yes      no        a person
+```
+
+Rows that change something and cannot be undone deserve the most care, and sometimes the best decision is not to offer the tool.
+
+Restrict the reach of data too. `lookup_order` should take the customer from the session and return only their orders. Then even a fooled model does not read someone else's, because the query does not allow it.
+
+The approval screen must show what will be done with real values, "refund R$ 420.00 on order 1042", not a summary written by the model. If the person approves the description and the code runs something else, the approval did not count.
+
+Review the table when a new tool appears.
+
 ## When not to overdo it
 
 Approval for every read is tiring and leads to rubber-stamping. Ask only for what matters.

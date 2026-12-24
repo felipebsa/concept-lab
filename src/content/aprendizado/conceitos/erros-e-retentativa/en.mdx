@@ -55,6 +55,16 @@ It is calling someone who is busy: wait a while before insisting.
 
 The comparison breaks at one point: the phone does not say when to call back. The API sometimes does.
 
+## What the customer sees
+
+Retries happen silently up to a point. After a few seconds the screen must say something, and after giving up, offer a route: try later, talk to a person, leave a message. "Error 529" is not a message for a customer.
+
+Think too about the sum of waits. Two retries with a 20-second `retry-after` can leave someone staring at the screen for nearly a minute. For a chat, a total time ceiling makes more sense than a number of attempts; for an overnight job, waiting a long time is fine.
+
+Log the status, the attempt and the request id the API returns. Without them, "it failed yesterday afternoon" cannot be investigated. And a rise in 429 is a capacity warning: it may be time to spread calls or ask for a higher limit, not to retry harder.
+
+Test these paths without waiting for a bad day: make a fake function raise 429 and 529 and see what the screen shows.
+
 ## When not to retry
 
 If the request changes something outside (charging, sending), retrying can duplicate it. The idempotency lesson covers this.

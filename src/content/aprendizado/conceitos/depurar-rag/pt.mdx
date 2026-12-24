@@ -46,6 +46,18 @@ Para cada caso de teste, anote qual trecho deve vir. Meça em quantos ele aparec
 
 A comparação falha num ponto: aqui você pode refazer o exame quantas vezes quiser, de graça na busca.
 
+## Depois do diagnóstico
+
+Cada resultado aponta um conjunto de suspeitos. Em **recuperação**: o trecho existe no índice? Está inteiro? A pergunta usa outras palavras? Procure o texto direto no índice antes de mexer no modelo, porque às vezes o documento nem foi carregado.
+
+Em **geração**: o trecho chegou junto de outro que o contradiz? Há muitos trechos irrelevantes? A instrução manda usar só o documento? Reproduza com o mesmo pedido salvo e mude uma coisa por vez.
+
+Há um terceiro caso que o código acima não separa: a política está errada ou não diz nada sobre o assunto. O conserto é escrever o documento, e nenhuma mudança técnica substitui isso.
+
+Cada erro investigado vira um caso de teste, com pergunta, trecho esperado e fato esperado. Em pouco tempo o conjunto reflete os problemas reais da loja.
+
+Faça isso antes de cada mudança grande: rode os casos, mude, rode de novo e compare um por um.
+
 ## Quando não precisa
 
 Numa conversa sem busca, não há o que separar.

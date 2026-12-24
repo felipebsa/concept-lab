@@ -53,6 +53,16 @@ It is a clerk asking the stockroom to fetch something and waiting for the reply.
 
 The comparison breaks at one point: the clerk understands what was asked. The model may ask with wrong arguments.
 
+## What the loop must handle
+
+The toy is the happy path. In real life the model may ask for a tool that does not exist, send an argument of the wrong type, or the tool may fail. None of that should crash the program: return the error as a result, in clear text, and the model has a chance to fix its request.
+
+Good tools are narrow and well described. `lookup_order(number)` says what it does and limits what can go wrong. The description is what the model reads to choose, so write when to use it and when not.
+
+Log every turn: what was asked, with which arguments and what came back. When the agent does something odd, that log is the only reliable explanation. What the model says later about its own reasoning is more generated text.
+
+Actions that change something need one more step between the model's request and execution: check the owner, the amount and, when it cannot be undone, a person's approval. The loop is the right place, because every tool passes through it.
+
 ## When not to use it
 
 If the steps are always the same, write them in code. It is cheaper and easier to test.

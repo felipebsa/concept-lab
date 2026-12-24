@@ -40,6 +40,18 @@ São os testes de um código: guardam o que já funciona.
 
 A comparação falha num ponto: o teste de código dá o mesmo resultado sempre. Um modelo pode variar, então repita casos instáveis.
 
+## De onde vêm os casos
+
+Os melhores vêm do uso: perguntas reais que deram errado, reclamações, conversas que um atendente teve de assumir. Tire os dados pessoais antes de guardar. Casos inventados na mesa tendem a ser os que você já sabe resolver.
+
+Cubra também o que o assistente deve **recusar**. Um conjunto só com perguntas que têm resposta premia o modelo que sempre responde.
+
+Para cada caso, escreva o que conta como aprovado antes de rodar: "cita 7 dias e não promete reembolso". Decidir depois de ler a resposta puxa o critério para o que veio.
+
+E o conjunto envelhece. Quando a política muda, a resposta esperada muda junto, senão um teste verde passa a defender a regra antiga. Revise os casos no mesmo pedido em que mudar a política.
+
+Rodar custa dinheiro e tempo. Um subconjunto pequeno a cada mudança e o conjunto inteiro antes de publicar costuma ser um bom equilíbrio.
+
 ## Quando não precisa
 
 Um brinquedo de fim de semana não precisa de suíte.

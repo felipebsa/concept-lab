@@ -52,4 +52,14 @@ An assistant with no tools and no sensitive data has little to lose, though it c
 
 The most common mistake is trusting a sentence in the prompt to protect you.
 
+## Where to look in your application
+
+List every text input that reaches the model and you did not write: customer message, email, attachment, product review, web page, tool result, file name. Each is a place where someone can write an order.
+
+Then for each ask what would happen if the model obeyed. The answer depends on the tools and data within reach, not on the quality of the prompt. That column is where work pays off.
+
+Some outputs leak without looking like actions. If the interface loads images from any address written in the reply, injected text can ask the model for an image whose URL carries conversation data. Restrict what the screen loads.
+
+Test with attack sentences in the email and the document, and keep those cases in the evaluation set. Passing them does not prove safety: it only shows the attacks you imagined did not work today.
+
 <ExpliqueVoce conceito="prompt-injection" lang="en" pergunta="List three places malicious text could reach your assistant from." />

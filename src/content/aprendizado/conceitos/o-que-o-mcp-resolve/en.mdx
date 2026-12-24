@@ -37,6 +37,16 @@ It is a standard plug: the same cable serves several devices.
 
 The comparison breaks at an important point: an identical plug does not mean the device on the other end can be trusted.
 
+## Before connecting a server
+
+An MCP server is a program with whatever access you give it. If it runs on your machine, it runs as your user. If it is remote, it receives whatever the model sends as arguments, which may include parts of the conversation.
+
+Three questions before installing: who publishes it and where is the code; which tools does it expose, and which write or delete; what credential does it ask for, and is there one with less reach, read-only for instance.
+
+Tool descriptions also enter the model's context. They are text written by whoever built the server, and the model reads them as guidance. Many servers connected at once take up context and raise the chance of picking the wrong tool.
+
+In the shop, a read-only orders server serves the internal chat with no risk of changing anything. Writing lives in another, with approval.
+
 ## When not to use it
 
 If only your program uses a tool, a plain function is enough. The protocol pays off with more than one consumer.

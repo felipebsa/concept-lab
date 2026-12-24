@@ -65,6 +65,18 @@ It is a form with tick boxes instead of a blank line.
 
 The comparison breaks at one point: the ticked box may be the wrong one. The format guarantees a box was ticked, not the right one.
 
+## Designing the schema
+
+Each field is a decision the model will make. Ask only for what the program uses. A "summary" field nobody reads costs output tokens on every call.
+
+Give a way out for what you did not foresee and for what is missing. In our schema `order` is required: if the customer gave no number, the model has to write something there, and may invent one. Better to allow an empty string, say in the prompt when to use it, and handle it in code by asking for the number.
+
+`enum` values should be distinct and explained. If "return" and "refund" are separate options, state the difference in the request, or the choice will vary.
+
+When the schema changes, the code that reads it changes too. Keep both in the same place in the repository and have a test with a sample response.
+
+Put the type before any justification, if there is one. The program uses the field, and a long text coming with it raises the chance of the reply being cut by the token limit before the JSON closes. Measure how often that happens and treat it as an error, not as "other".
+
 ## When not to use it
 
 If the result is text for a person to read, prose is better. Citation features also do not combine with this format, per the page.

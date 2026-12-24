@@ -53,6 +53,16 @@ O servidor decide o que existe. Ele não é um MCP completo: falta o envelope JS
 
 A comparação falha num ponto: aqui o garçom é um programa que aceita argumentos errados se você não conferir.
 
+## Ler os dois lados
+
+Quando algo não funciona, a primeira pergunta é em que lado está o erro. Com as mensagens registradas dá para ver: a ferramenta apareceu na lista? O cliente a chamou? Com quais argumentos? O que voltou?
+
+Se ela aparece na lista e nunca é chamada, o suspeito é a descrição. Se é chamada com argumento errado, o esquema está frouxo ou mal explicado. Se volta erro, o problema é do servidor, e ele deve dizer o que houve em texto que o modelo possa usar, como "número do pedido tem 4 dígitos", em vez de um rastro de pilha que pode expor detalhes internos.
+
+No protocolo, cada pedido tem um `id`, e a resposta o repete. É assim que se casa pergunta e resposta quando há várias em andamento. O brinquedo acima ignora isso, e um cliente real não pode.
+
+Um servidor que escreve no canal de saída algo que não é mensagem, como um `print` de depuração, atrapalha a conversa por entrada e saída padrão. Mande registros para o erro padrão.
+
 ## Quando não escrever o seu
 
 Use o SDK oficial da sua linguagem. Escrever o protocolo à mão serve para entender, não para produção.

@@ -45,6 +45,18 @@ Encaminhar para a fila de trocas se desfaz. Devolver dinheiro, não. Deixe a seg
 
 A comparação falha num ponto: o porteiro percebe nervosismo. O seu código só vê o que você mandou conferir.
 
+## Quando a conferência falha
+
+Responder "pedido não existe" à cliente pode confundi-la, já que o número errado talvez tenha saído do modelo, e não dela. Confirme antes de afirmar: "entendi o pedido 9999, está certo?".
+
+Para "pedido de outra pessoa", não revele que ele existe. A mesma resposta de "não encontrei entre os seus pedidos" serve aos dois casos para o cliente, enquanto o registro interno guarda qual foi. Senão o assistente vira um jeito de descobrir números válidos.
+
+Conte as falhas por motivo. Muitos tipos desconhecidos indicam um esquema frouxo. Muitos números inexistentes indicam que o modelo está preenchendo o campo sem ter o dado. Alguns pedidos de outra pessoa podem ser engano, e vários seguidos merecem atenção de segurança.
+
+Escreva testes para essa função como para qualquer outra, sem chamar o modelo: ela recebe um dicionário e um cliente. Inclua os casos hostis, como número vazio, número com espaços, campo ausente, um tipo que não é texto e o pedido de outra pessoa. O modelo pode produzir qualquer um deles, e um usuário pode tentar induzi-lo a produzir.
+
+É a parte do sistema mais barata de testar e a que impede o erro de virar ação.
+
 ## Quando não exagerar
 
 Classificação interna que alguém revisa pode agir sem tantas travas.

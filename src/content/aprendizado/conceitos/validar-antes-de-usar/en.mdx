@@ -45,6 +45,18 @@ It is a doorman who reads the badge and also checks the list.
 
 The comparison breaks at one point: a doorman notices nervousness. Your code only sees what you told it to check.
 
+## When a check fails
+
+Telling the customer "the order does not exist" may confuse her, since the wrong number may have come from the model, not from her. Confirm before asserting: "I understood order 9999, is that right?".
+
+For "someone else's order", do not reveal that it exists. The same reply, "I did not find it among your orders", serves both cases for the customer, while the internal log records which it was. Otherwise the assistant becomes a way to discover valid numbers.
+
+Count failures by reason. Many unknown types point to a loose schema. Many nonexistent numbers suggest the model is filling the field without having the data. A few other-people orders may be mistakes, and several in a row deserve security attention.
+
+Write tests for this function as for any other, without calling the model: it takes a dictionary and a customer. Include the hostile cases, such as an empty number, a number with spaces, a missing field, a type that is not text and someone else's order. The model can produce any of them, and a user can try to lead it there.
+
+It is the cheapest part of the system to test and the one that stops an error from becoming an action.
+
 ## When not to overdo it
 
 An internal classification that someone reviews can act with fewer guards.

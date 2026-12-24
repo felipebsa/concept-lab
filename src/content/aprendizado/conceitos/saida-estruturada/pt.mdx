@@ -65,6 +65,18 @@ Antes de fazer o parse, olhe o motivo de parada da resposta. Recusa e limite de 
 
 A comparação falha num ponto: a caixa marcada pode ser a errada. O formato garante que uma caixa foi marcada, e não que foi a certa.
 
+## Desenhar o esquema
+
+Cada campo é uma decisão que o modelo vai tomar. Peça só os que o programa usa. Um campo "resumo" que ninguém lê custa tokens de saída em toda chamada.
+
+Dê uma saída para o que você não previu e para o que falta. No nosso esquema, `pedido` é obrigatório: se o cliente não informou número, o modelo tem de escrever alguma coisa ali, e pode inventar. Melhor permitir texto vazio e dizer no prompt quando usá-lo, e tratar o vazio no código perguntando o número.
+
+Valores de `enum` devem ser distintos e explicados. Se "troca" e "devolução" são opções separadas, diga a diferença no pedido, senão a escolha varia.
+
+Quando o esquema mudar, o código que lê muda junto. Guarde os dois no mesmo lugar do repositório e tenha um teste com um exemplo de resposta.
+
+Peça também o tipo antes de qualquer justificativa, se houver uma. O programa usa o campo, e um texto longo que venha junto aumenta a chance de a resposta ser cortada pelo limite de tokens antes de o JSON fechar. Meça quantas vezes isso acontece e trate como erro, não como "outro".
+
 ## Quando não usar
 
 Se o resultado é texto para a pessoa ler, prosa é melhor. Recursos de citação também não combinam com esse formato, segundo a página.

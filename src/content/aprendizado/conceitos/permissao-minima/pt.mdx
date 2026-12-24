@@ -46,6 +46,25 @@ Também trate a memória de um agente como acesso privilegiado: o que entra ali 
 
 A comparação falha num ponto: o estagiário avisa quando algo parece estranho. O modelo não.
 
+## Fazer o inventário
+
+Escreva uma tabela com cada ferramenta: o que lê, o que altera, se desfaz e quem aprova.
+
+```text
+ferramenta        altera  desfaz  aprova
+consultar_pedido  não     -       ninguém
+abrir_troca       sim     sim     ninguém
+reembolsar        sim     não     pessoa
+```
+
+Linhas com "altera" e sem "desfaz" são as que merecem mais cuidado, e às vezes a melhor decisão é não oferecer a ferramenta.
+
+Restrinja também o alcance dos dados. `consultar_pedido` deve receber o cliente da sessão e devolver só pedidos dele. Assim, mesmo um modelo enganado não lê o de outra pessoa, porque a consulta não permite.
+
+A tela de aprovação precisa mostrar o que será feito com valores reais, "reembolsar R$ 420,00 do pedido 1042", e não um resumo escrito pelo modelo. Se a pessoa aprova a descrição e o código executa outra coisa, a aprovação não valeu.
+
+Revise a tabela quando surgir ferramenta nova.
+
 ## Quando não exagerar
 
 Aprovação para cada leitura cansa e leva a aprovar no automático. Peça só para o que importa.

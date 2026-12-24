@@ -50,6 +50,18 @@ Repetir pode ser legítimo, como esperar um processamento. Nesse caso, espere en
 
 A comparação falha num ponto: o disjuntor não avisa por quê. O seu programa deve registrar o motivo.
 
+## Parar e dizer
+
+Uma trava que encerra em silêncio troca um problema por outro. O cliente fica sem resposta e ninguém sabe. Ao parar, o programa deve fazer três coisas: avisar a pessoa que não conseguiu concluir, registrar o motivo com o histórico do laço e, se houve ação pela metade, dizer o que foi feito e o que não foi.
+
+A terceira é a mais esquecida. Se o agente abriu a troca na volta 2 e estourou o limite na volta 5, dizer "não consegui" faz a cliente pedir outra troca. Ferramentas que alteram dados devem ser seguras de repetir, com um identificador do pedido, para que a segunda tentativa não crie duas.
+
+Ajuste os limites com os registros: veja quantas voltas as tarefas bem-sucedidas usam e ponha o máximo um pouco acima.
+
+O limite de gasto merece a mesma atenção que o de voltas. Uma única volta com um documento enorme pode custar mais que dez voltas curtas, e contar só voltas não vê isso. Some os tokens que a própria resposta informa e pare quando o total da tarefa passar do que ela vale.
+
+Teste cada trava com um modelo falso, como os acima. Uma trava que nunca disparou em teste pode ter um erro que só aparece no dia em que é necessária.
+
 ## Quando não exagerar
 
 Um limite de 2 voltas em uma tarefa de 10 passos só quebra o trabalho.
