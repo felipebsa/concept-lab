@@ -1,0 +1,113 @@
+id: monolito-ou-servicos
+ordem: 30
+tema: arquitetura
+nivel: 3
+pergunta: { pt: "Um programa só ou vários serviços?", en: "One program or several services?" }
+resposta:
+  pt: "Comece com um programa só, dividido por dentro em módulos com fronteira clara. Separe um serviço quando houver um motivo que você consiga nomear: equipes que se atrapalham, uma parte com carga muito diferente ou uma falha que precisa ficar isolada."
+  en: "Start with one program, split inside into modules with clear boundaries. Pull out a service when you can name the reason: teams blocking each other, a part with a very different load, or a failure that must stay contained."
+opcoes:
+  - id: monolito
+    nome: { pt: "Monolito simples", en: "Simple monolith" }
+    resumo: { pt: "Um programa, um banco, pastas por tipo de arquivo.", en: "One program, one database, folders by file type." }
+    ganha:
+      - { pt: "Uma transação cobre tudo: ou grava o conjunto inteiro, ou nada.", en: "One transaction covers everything: it saves the whole set or nothing." }
+      - { pt: "Um lugar para rodar, testar, publicar e procurar erro.", en: "One place to run, test, deploy and look for errors." }
+    paga:
+      - { pt: "Nada impede uma parte de mexer nos dados da outra. Com o tempo, tudo depende de tudo.", en: "Nothing stops one part from touching another's data. Over time, everything depends on everything." }
+      - { pt: "Uma mudança pequena publica o sistema inteiro.", en: "A small change deploys the whole system." }
+    escolha: { pt: "uma a poucas pessoas, produto novo, fronteiras ainda desconhecidas.", en: "one to a few people, a new product, boundaries still unknown." }
+  - id: modular
+    nome: { pt: "Monolito modular", en: "Modular monolith" }
+    resumo: { pt: "Um programa, dividido por assunto. Cada módulo expõe poucas funções e esconde as tabelas.", en: "One program, split by subject. Each module exposes a few functions and hides its tables." }
+    ganha:
+      - { pt: "Mantém a transação e a chamada direta, com partes que dá para entender sozinhas.", en: "Keeps the transaction and the direct call, with parts you can understand on their own." }
+      - { pt: "Se um dia precisar separar, a linha de corte já existe.", en: "If you ever need to split, the cut line is already there." }
+    paga:
+      - { pt: "A fronteira é combinada. Sem uma ferramenta que confira os imports, ela some aos poucos.", en: "The boundary is an agreement. Without a tool checking imports, it slowly disappears." }
+      - { pt: "Todos os módulos ainda sobem e caem juntos.", en: "All modules still go up and down together." }
+    escolha: { pt: "o sistema cresceu, as pessoas se atrapalham no código, e a infraestrutura não é o problema.", en: "the system has grown, people trip over each other in the code, and infrastructure isn't the problem." }
+  - id: servicos
+    nome: { pt: "Serviços separados", en: "Separate services" }
+    resumo: { pt: "Vários programas, cada um com o próprio banco, conversando pela rede.", en: "Several programs, each with its own database, talking over the network." }
+    ganha:
+      - { pt: "Cada equipe publica quando quiser, sem esperar as outras.", en: "Each team deploys when it wants, without waiting for others." }
+      - { pt: "Dá para aumentar só a parte que precisa, e isolar a queda de uma delas.", en: "You can scale only the part that needs it, and contain one part's failure." }
+    paga:
+      - { pt: "Toda chamada pode demorar, falhar ou não dizer se funcionou.", en: "Every call can be slow, fail, or not tell you whether it worked." }
+      - { pt: "Não há mais uma transação para tudo. Desfazer pela metade vira código seu.", en: "There's no single transaction any more. Undoing half-finished work becomes your code." }
+      - { pt: "Cada serviço pede publicação, monitoramento, versão de API e alguém de plantão.", en: "Each service needs deployment, monitoring, API versions and someone on call." }
+    escolha: { pt: "há várias equipes, as fronteiras são conhecidas e existe quem cuide da operação.", en: "there are several teams, the boundaries are known, and someone looks after operations." }
+situacoes:
+  - caso:
+      pt: "Você vai criar, sem equipe, um sistema de aluguéis. Ainda não sabe quais telas os donos vão usar."
+      en: "You are building, with no team, a rental system. You don't know yet which screens owners will use."
+    vereditos:
+      monolito: { nota: melhor, porque: { pt: "Você vai mudar de ideia toda semana. Em um programa só, mudar de ideia é mover um arquivo.", en: "You'll change your mind every week. In one program, changing your mind means moving a file." } }
+      modular: { nota: serve, porque: { pt: "Separar contratos de pagamentos em pastas ajuda. Vigiar fronteiras que você ainda não conhece atrapalha.", en: "Keeping contracts and payments in separate folders helps. Policing boundaries you don't know yet gets in the way." } }
+      servicos: { nota: evite, porque: { pt: "Criar um contrato muda o imóvel também. Em dois serviços, uma transação simples vira um problema de rede, para uma equipe de um.", en: "Creating a contract also changes the property. Across two services, a simple transaction becomes a network problem, for a team of one." } }
+    muda:
+      se: { pt: "O sistema tem dois anos, seis pessoas, e mexer em pagamentos quebra contratos toda semana.", en: "The system is two years old, has six people, and touching payments breaks contracts every week." }
+      entao: { pt: "Agora você conhece as fronteiras e sente a falta delas. É a hora do monolito modular.", en: "Now you know the boundaries and feel their absence. It's time for the modular monolith." }
+  - caso:
+      pt: "Uma empresa com 12 equipes tem um programa só. Publicar exige combinar com todas, e sai uma versão por semana."
+      en: "A company with 12 teams has a single program. Deploying means coordinating with everyone, and one version ships per week."
+    vereditos:
+      servicos: { nota: melhor, porque: { pt: "A dor é de publicação e de gente. Separar por área de negócio deixa cada equipe andar no próprio ritmo.", en: "The pain is about deployment and people. Splitting by business area lets each team move at its own pace." } }
+      modular: { nota: melhor, porque: { pt: "A Shopify, com mais de mil pessoas no mesmo código, escolheu esse caminho em 2019. Se a dor vem de código embolado, a rede não desembola.", en: "Shopify, with over a thousand developers on one codebase, chose this path in 2019. If the pain comes from tangled code, a network won't untangle it." } }
+      monolito: { nota: evite, porque: { pt: "É o que existe hoje, e é a causa da reclamação.", en: "It's what exists today, and it's the cause of the complaint." } }
+    muda:
+      se: { pt: "Ninguém consegue dizer onde termina a área de uma equipe e começa a de outra.", en: "Nobody can say where one team's area ends and another's begins." }
+      entao: { pt: "Faça o modular primeiro. Cortar no lugar errado cria serviços que só funcionam juntos, com os custos dos dois lados.", en: "Do the modular one first. Cutting in the wrong place creates services that only work together, with the costs of both worlds." }
+  - caso:
+      pt: "Uma loja pequena passa a converter vídeos enviados por clientes. A conversão ocupa o processador inteiro por minutos."
+      en: "A small store starts converting videos uploaded by customers. Conversion takes the whole processor for minutes."
+    vereditos:
+      servicos: { nota: melhor, porque: { pt: "Separe só essa parte: um trabalhador que lê uma fila. A carga é outra, a máquina ideal é outra, e o pedido não precisa esperar.", en: "Split off only this part: a worker that reads a queue. The load is different, the ideal machine is different, and the order doesn't have to wait." } }
+      modular: { nota: serve, porque: { pt: "O código pode continuar no mesmo repositório e rodar como outro processo. É um serviço com metade do custo.", en: "The code can stay in the same repository and run as another process. It's a service at half the cost." } }
+      monolito: { nota: evite, porque: { pt: "No mesmo processo, um vídeo deixa o carrinho de todo mundo lento.", en: "In the same process, one video makes everyone's cart slow." } }
+    muda:
+      se: { pt: "Um serviço externo de vídeo faz a conversão e avisa quando termina.", en: "An external video service does the conversion and notifies you when it's done." }
+      entao: { pt: "O trabalho pesado saiu. O monolito guarda o endereço do vídeo e segue simples.", en: "The heavy work is gone. The monolith stores the video's address and stays simple." }
+fala:
+  pergunta: { pt: "Quando você separaria um monolito em microsserviços?", en: "When would you split a monolith into microservices?" }
+  resposta:
+    pt: "Quando eu conseguir dizer qual problema a separação resolve. Os três que eu reconheço são equipes que se bloqueiam para publicar, uma parte com carga muito diferente do resto e uma falha que precisa ficar isolada. Antes disso, prefiro um monolito dividido em módulos, porque ele mantém a transação única e a chamada direta. Separar cobra caro: a chamada passa a poder falhar, e uma operação que mexe em dois serviços pode parar pela metade, então preciso escrever a compensação. Eu tiraria um serviço por vez, começando pelo que tem menos ligação com o resto, e mediria se a dor que motivou a mudança diminuiu."
+    en: "When I can say which problem the split solves. The three I recognise are teams blocking each other on deployment, a part with a very different load from the rest, and a failure that has to stay contained. Before that, I prefer a monolith divided into modules, because it keeps the single transaction and the direct call. Splitting is expensive: calls can now fail, and an operation touching two services can stop halfway, so I have to write the compensation. I'd extract one service at a time, starting with the one least tied to the rest, and measure whether the pain that motivated it went down."
+pedido:
+  pt: |
+    Quero decidir a arquitetura deste sistema: [o que ele faz, em duas frases].
+
+    Pessoas no código: [quantas, em quantas equipes]. Idade do projeto: [nova ideia, ou anos].
+    Dor atual, com exemplo real: [o que atrapalha hoje, ou "nenhuma, é novo"].
+    Operações que precisam gravar tudo ou nada: [liste].
+    Partes com carga muito diferente: [liste, ou "nenhuma conhecida"].
+    Quem cuida de servidor, alerta e plantão: [nome, ou "só eu"].
+
+    Antes de sugerir código:
+    1. Compare monolito, monolito modular e serviços para este caso. Para cada um, diga o que fica mais difícil.
+    2. Recomende o mais simples que resolve a dor que descrevi. Se eu não descrevi nenhuma, não invente.
+    3. Desenhe os módulos: o que cada um guarda, quais funções expõe e quem pode chamar quem.
+    4. Para cada operação que grava tudo ou nada, diga se ela cruza uma fronteira e o que acontece se parar no meio.
+    5. Liste dois sinais concretos que me fariam rever essa decisão.
+  en: |
+    I want to decide the architecture of this system: [what it does, in two sentences].
+
+    People in the code: [how many, in how many teams]. Age of the project: [new idea, or years].
+    Current pain, with a real example: [what gets in the way today, or "none, it's new"].
+    Operations that must save all or nothing: [list].
+    Parts with a very different load: [list, or "none known"].
+    Who looks after servers, alerts and on-call: [name, or "just me"].
+
+    Before suggesting code:
+    1. Compare a monolith, a modular monolith and services for this case. For each, say what gets harder.
+    2. Recommend the simplest one that solves the pain I described. If I described none, don't invent one.
+    3. Sketch the modules: what each one stores, which functions it exposes and who may call whom.
+    4. For each all-or-nothing operation, say whether it crosses a boundary and what happens if it stops halfway.
+    5. List two concrete signs that would make me revisit this decision.
+fontes:
+  - { titulo: "Martin Fowler: Monolith First", url: "https://martinfowler.com/bliki/MonolithFirst.html", acessado: 2026-12-24 }
+  - { titulo: "Martin Fowler: Microservice Premium", url: "https://martinfowler.com/bliki/MicroservicePremium.html", acessado: 2026-12-24 }
+  - { titulo: "Stefan Tilkov: Don't start with a monolith", url: "https://martinfowler.com/articles/dont-start-monolith.html", acessado: 2026-12-24 }
+  - { titulo: "Shopify Engineering: Deconstructing the Monolith", url: "https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

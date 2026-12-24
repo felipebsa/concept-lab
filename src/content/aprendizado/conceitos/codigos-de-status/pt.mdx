@@ -1,0 +1,112 @@
+A pessoa clica em "Salvar imóvel" e a tela precisa decidir o que fazer: comemorar, apontar um campo, pedir login ou dizer para tentar mais tarde. Quem decide isso é um número de três dígitos.
+
+## O problema sem ele
+
+Imagine uma API que responde sempre com sucesso e põe o erro no corpo:
+
+```python roda
+def salvar(dados):
+    if "cep" not in dados:
+        return 200, {"erro": "falta o cep"}
+    return 200, {"id": 1}
+
+status, corpo = salvar({"kind": "house"})
+if status == 200:
+    print("Imóvel salvo!")
+```
+
+```text saida
+Imóvel salvo!
+```
+
+A tela comemorou e nada foi salvo. Para acertar, cada tela teria que conhecer o formato de erro de cada rota. Ferramentas de monitoramento também veriam tudo verde.
+
+## Como funciona
+
+O primeiro dígito é o que mais importa:
+
+| Família | Significa | O que a tela faz |
+| --- | --- | --- |
+| 2xx | Deu certo | Seguir em frente |
+| 3xx | Vá por outro caminho | O `fetch` costuma seguir sozinho |
+| 4xx | Problema no pedido | Corrigir antes de repetir |
+| 5xx | O servidor falhou | Avisar e, com cuidado, tentar depois |
+
+Rodando o Nidaris no computador, cada erro provocado voltou assim:
+
+| O que foi feito | Status | Corpo |
+| --- | --- | --- |
+| Cadastro completo | 201 | o imóvel criado |
+| Sem o `cep` | 422 | `missing`, `body.cep` |
+| Tipo `castelo` | 422 | lista os quatro tipos aceitos |
+| Sem token | 401 | `Not authenticated` |
+| Imóvel 999 | 404 | `Property not found` |
+| `GET` onde só há `POST` | 405 | `Method Not Allowed` |
+| Banco desligado | 500 | `Internal Server Error` |
+
+Sobre os parecidos: 401 é "não sei quem você é". 403 é "sei quem você é, e não pode". E um servidor pode responder 404 no lugar de 403, para não confirmar que o recurso existe.
+
+Escreva a decisão da tela e veja o que ela faz com cada um:
+
+```python roda
+def reagir(status):
+    if status == 401:
+        return "pedir login de novo"
+    if 400 <= status < 500:
+        return "mostrar o que corrigir"
+    if status >= 500:
+        return "avisar e deixar tentar depois"
+    return "seguir"
+
+for s in [201, 401, 422, 500]:
+    print(s, reagir(s))
+```
+
+<Palpite pergunta="Em qual dos quatro casos apertar 'Salvar' de novo, sem mudar nada, pode funcionar?">
+
+```text saida
+201 seguir
+401 pedir login de novo
+422 mostrar o que corrigir
+500 avisar e deixar tentar depois
+```
+
+Só no 500, se o problema for passageiro, como um banco reiniciando. Mesmo assim, num `POST` você não sabe se o servidor gravou antes de falhar.
+
+</Palpite>
+
+## Uma analogia
+
+No correio, "endereço inexistente" e "agência fechada" pedem reações diferentes: corrigir o envelope ou voltar depois. A comparação falha porque o correio não perde a noção do que já entregou. Depois de um 500, você pode não saber se a ação aconteceu.
+
+## No código real
+
+A tela do Nidaris trata primeiro o 401 e depois o resto:
+
+```ts
+if (res.status === 401 && auth) {
+  token.clear()
+  unauthorizedHandler?.()
+  throw new ApiError(401, 'Sessão expirada. Entre novamente.')
+}
+if (!res.ok) {
+  const data = await res.json().catch(() => null)
+  throw new ApiError(res.status, errorMessage(data?.detail))
+}
+```
+
+`res.ok` é verdadeiro só para 2xx. O `fetch` não lança erro quando o servidor responde 404 ou 500, então quem esquece esse `if` trata o erro como sucesso.
+
+Outro detalhe do teste: com o banco desligado, `/health` continuou respondendo 200. Ele só diz que o processo está no ar. Um monitor que olha apenas para ele não perceberia a queda.
+
+## Quando não se apegar
+
+Não gaste uma reunião escolhendo entre 400 e 422. Escolha um padrão, documente e mantenha. O que a tela precisa é da família certa e de um corpo que diga o motivo. O erro mais comum é o contrário: devolver 200 com o erro dentro.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença entre 401 e 403?"
+
+Uma boa resposta diz que o 401 pede identificação e o 403 nega a quem já se identificou, e lembra que às vezes se usa 404 para esconder o recurso. Se citar o nome enganoso do 401, "Unauthorized", melhor ainda.
+
+<ExpliqueVoce conceito="codigos-de-status" lang="pt" pergunta="Sua tela recebeu 500 ao registrar um pagamento. O que você mostra para a pessoa, e por quê?" />

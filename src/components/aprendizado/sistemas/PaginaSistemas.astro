@@ -2,6 +2,7 @@
 import Aprendizado from "../../../layouts/Aprendizado.astro";
 import { ui, type Lang } from "../../../i18n/aprendizado";
 import { rotas, par } from "../../../lib/aprendizado/rotas";
+import { contrato } from "../../../lib/aprendizado/sistema-contrato/textos";
 import { sistemas } from "../../../lib/aprendizado/sistemas";
 
 const { lang } = Astro.props as { lang: Lang };
@@ -26,6 +27,7 @@ const grupos = (["felipe", "aberto"] as const).filter((g) => lista.some((x) => x
                 <p class="sis-oque">{x.data.oque[lang]}</p>
                 <p>{x.data.pergunta[lang]}</p>
                 <p class="sis-ensina">{x.data.ensina[lang]}</p>
+                {x.id === "nidaris" && <p><a href={rotas.caminhoContrato(lang)}>{contrato[lang].titulo}</a>. {contrato[lang].resumo}</p>}
               </li>
             ))}
           </ul>

@@ -1,0 +1,70 @@
+## What the pattern promises
+
+A repository is an object that pretends to be an in-memory collection. The rest of the code says `accounts.add(account)` and `accounts.get(7)` without knowing whether that becomes SQL, a file or a network call.
+
+The promise is to keep business rules apart from the database. It's a good promise. The question is whether you have enough rules to keep apart.
+
+## The fast test and what it can't see
+
+With a repository you can test against a fake one, which is just a list:
+
+```python
+class FakeAccounts:
+    def __init__(self): self.items = []
+    def add(self, account): self.items.append(account)
+```
+
+We measured the same sign-up in both worlds: 0.004 ms with the list and 0.7 ms with a real PostgreSQL on the same machine. Across hundreds of tests the difference shows, and you also skip preparing the database.
+
+Then we signed up the same email twice, on a table with `UNIQUE`:
+
+```text
+fake: accepted 2
+database: UniqueViolation
+```
+
+The test with the fake passed, and the real system would fail. The list doesn't know your constraints, your locks or your transactions. A fake is great for proving **rules**. For proving a **database guarantee**, only the database will do.
+
+## The generic method trap
+
+Every repository starts with `get(id)`. Then someone builds a list of 200 contracts with each account's email:
+
+```python
+for contract in contracts.all():
+    rows.append((contract.amount, accounts.get(contract.account_id).email))
+```
+
+| Approach | Queries | Time |
+| --- | --- | --- |
+| `get(id)` inside the loop | 201 | 100 ms |
+| One query with a `JOIN` | 1 | 2.5 ms |
+
+The loop looks innocent because the interface hides that each `get` is a trip to the database. People using the ORM in plain sight can fall into this too, but they can see what they're doing. A good repository offers `list_with_email()`. Over time, it gains a method for every screen.
+
+## The path Nidaris took
+
+The project uses SQLAlchemy directly in its routes. What repeats and must not be forgotten became a function (docstring translated):
+
+```python
+def in_use(model, landlord_id: int):
+    """The landlord's records that are neither archived nor in the trash."""
+    return and_(model.landlord_id == landlord_id, model.shelf.is_(None))
+```
+
+It doesn't run anything. It returns a piece of `WHERE` that fits into any query:
+
+```python
+select(Property).where(in_use(Property, cl.id), Property.status == PropertyStatus.AVAILABLE)
+```
+
+Once the project had an archive and a trash, "a record in use" meant two conditions. With the function, that definition lives in one place. It and its two siblings, `not_in_trash` and `get_owned_entity`, appear 57 times across 13 files.
+
+**Our reading:** it's a good balance for a record-keeping system. The price is that nothing forces a new route to call the function. What covers that gap is tests that try to read another account's data.
+
+## The weak argument and the strong one
+
+The weak argument is "we might switch databases one day". It's rare, and the ORM already covers much of it. Besides, if you use `JSONB`, `FOR UPDATE` or `EXCLUDE`, the switch will hurt with or without a repository.
+
+The strong argument is "our rules are hard and I want to test them alone". The book *Architecture Patterns with Python*, which teaches the pattern, says the same from the other side: if your system is a simple create-and-list wrapper around a database, you don't need it.
+
+There is also a middle road people forget. **Read the data, pass it to a pure function, and save the result.** The function takes values and returns values, so its test needs neither a database nor a repository. That's how Nidaris works out a month's rent, in `build_rent`.

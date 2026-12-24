@@ -1,0 +1,49 @@
+## Três ideias para o mesmo problema
+
+- **Inserção:** pega um número por vez e anda com ele para trás até achar o lugar, como quem arruma cartas na mão.
+- **Merge:** divide ao meio até sobrar um número em cada pedaço, depois junta pedaços que já estão em ordem.
+- **Quick:** escolhe um pivô, põe os menores antes dele e repete dos dois lados. O pivô já fica no lugar final.
+
+## O que muda quando a lista cresce
+
+Com oito números, quase não há diferença. Rodamos os mesmos códigos desta página e contamos as comparações:
+
+| Lista | Inserção | Merge | Quick, pivô no fim | Quick, pivô no meio |
+| :--- | ---: | ---: | ---: | ---: |
+| 100 embaralhados | 2.631 | 540 | 623 | 616 |
+| 1.000 embaralhados | 253.622 | 8.715 | 11.006 | 10.887 |
+| 100 já em ordem | 99 | 316 | 4.950 | 480 |
+| 1.000 já em ordem | 999 | 4.932 | 499.500 | 7.987 |
+
+As listas embaralhadas são a média de cinco sorteios. Repare na última linha: a inserção, que parecia a pior, vira a melhor, e o quick com pivô no fim faz meio milhão de comparações.
+
+## O pior dia do quick
+
+O quick é rápido quando o pivô divide a lista em dois pedaços parecidos. Com o pivô no fim e a lista já em ordem, um lado fica vazio e o outro fica com todo o resto. Cada rodada tira só um número da disputa.
+
+Em Python isso não fica só lento. Com 1.000 números já em ordem, o código desta página para com `RecursionError`, porque são quase mil chamadas uma dentro da outra.
+
+Lista já em ordem é comum na vida real: pense em registros que vêm do banco por data. Escolher o pivô do meio resolve esse caso. Sortear o pivô deixa o pior caso muito improvável para qualquer lista.
+
+## Como escolher
+
+| Situação | Boa escolha | Por quê |
+| :--- | :--- | :--- |
+| Poucos itens, ou quase em ordem | Inserção | Compara pouco e não usa memória extra |
+| Precisa de garantia de tempo | Merge | Divide sempre ao meio, com qualquer lista |
+| Quem empata deve manter a ordem | Merge ou inserção | Os dois são estáveis: não invertem iguais |
+| Pouca memória, ordem embaralhada | Quick com pivô sorteado | Troca dentro da própria lista |
+
+**Estável** quer dizer que itens iguais continuam na ordem em que chegaram. Importa quando você ordena contratos por cidade e quer manter, dentro de cada cidade, a ordem por data. No merge, isso depende de um sinal: `a[i] <= b[j]`. Com `<`, o empate sairia da direita e a ordem se perderia.
+
+A contagem aqui é só de comparações. Tempo de verdade também depende de quantas vezes os dados mudam de lugar e de como a memória é lida.
+
+## No dia a dia
+
+Use `sorted()` ou `.sort()`. O Python mistura duas ideias desta página: aproveita trechos que já estão em ordem, completa os trechos curtos com inserção e junta tudo com merge. Ele também garante que a ordenação é estável.
+
+Então por que estudar? Porque entrevistas perguntam, e porque a mesma escolha aparece em outros lugares: um método simples que ganha no caso comum, um que nunca vai mal e um rápido com um dia ruim.
+
+## Explique você
+
+Seu sistema recebe uma lista de 50 mil pagamentos que já vem quase toda em ordem. Alguém sugere escrever um quick com pivô no fim "porque é o mais rápido". O que você responde?

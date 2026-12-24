@@ -1,0 +1,54 @@
+Você escreveu `numeros = numeros.sort()`, a lista virou `None` e o programa quebrou duas telas depois. Leu sobre o assunto, entendeu e seguiu. Como garantir que isso fica?
+
+## Antes de reler, responda
+
+<Palpite pergunta="O que sai deste código?">
+
+```python roda
+numeros = [3, 1, 2]
+resultado = numeros.sort()
+print(resultado, numeros)
+```
+
+```text saida
+None [1, 2, 3]
+```
+
+`sort()` ordena a própria lista e devolve `None`. Quem devolve uma lista nova é `sorted()`.
+
+</Palpite>
+
+Se você tentou responder antes de abrir, acabou de fazer o que este conceito defende. Se abriu direto, note como o resultado "parece óbvio" agora.
+
+## O que o experimento viu
+
+Em 2006, [Roediger e Karpicke](https://pubmed.ncbi.nlm.nih.gov/16507066/) compararam estudantes que reliam textos com estudantes que se testavam, escrevendo o que lembravam. Cinco minutos depois, reler deu resultado melhor. Dois dias e uma semana depois, quem se testou lembrou bem mais. E quem só releu se sentia mais confiante.
+
+Uma [revisão de 2013](https://www.psychologicalscience.org/journals/pspi/1529100612453266/) deu a testar a si mesmo utilidade alta, e a reler, baixa. Os textos do experimento não eram de programação. Aplicar a código é uma extrapolação nossa.
+
+## Como fazer com IA
+
+Peça perguntas, e não resumos:
+
+```text
+Faça 3 perguntas sobre sort e sorted
+em Python. Uma por vez. Espere eu
+responder. Só corrija depois, e me
+peça para rodar para conferir.
+```
+
+Pedir o resumo dá mais uma coisa para reler. E como o modelo pode errar, a conferência final é rodar o código.
+
+## Uma analogia
+
+É como lembrar um caminho. Olhar o mapa várias vezes ajuda menos que tentar fazer o trajeto e só abrir o mapa quando errar.
+
+A comparação falha num ponto: no caminho, o erro custa tempo. No estudo, errar e conferir é barato.
+
+## Quando não usar
+
+Não há o que recuperar do que você ainda não entendeu. Primeiro entenda, depois se teste. E não decore o que se consulta em segundos e raramente aparece.
+
+O erro mais comum é testar só o que já sabe, porque dá prazer acertar. Volte ao que errou.
+
+<ExpliqueVoce conceito="lembrar-testando" lang="pt" pergunta="Sem rolar a página: o que sort() devolve, o que sorted() devolve e por que reler não bastaria?" />
