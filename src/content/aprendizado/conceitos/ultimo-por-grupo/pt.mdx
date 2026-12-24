@@ -1,0 +1,118 @@
+A tela de clientes precisa mostrar o último serviço de cada um, com data e valor. Parece um `max(day)`, até você querer o valor daquela mesma linha.
+
+## O problema
+
+```sql roda
+create table services (
+  service_id int primary key,
+  client text not null,
+  value numeric(10,2) not null,
+  day date not null
+);
+insert into services values
+  (101,'Ana',450,'2026-03-02'),
+  (102,'Ana',1200,'2026-05-10'),
+  (103,'Bruno',450,'2026-04-01'),
+  (104,'Bruno',80,'2026-06-15'),
+  (105,'Carla',450,'2026-02-20');
+```
+
+```sql roda
+select client, max(day) as ultimo, max(value) as valor
+from services
+group by client
+order by client;
+```
+
+<Palpite pergunta="O valor que aparece para a Ana é o do serviço mais recente?">
+
+```text saida
+client | ultimo     | valor
+-------+------------+--------
+Ana    | 2026-05-10 | 1200.00
+Bruno  | 2026-06-15 | 450.00
+Carla  | 2026-02-20 | 450.00
+(3 linhas)
+```
+
+Na Ana coincidiu: o mais recente é também o mais caro. No Bruno não: o último foi o de R$ 80, e a consulta mostra 450.
+
+</Palpite>
+
+`max(day)` e `max(value)` são calculados **separados**. Cada um escolhe a sua linha, e você junta pedaços de serviços diferentes numa linha que nunca existiu.
+
+## Numerar e ficar com o 1
+
+Numere os serviços de cada cliente, do mais novo ao mais antigo, e guarde o primeiro:
+
+```sql roda
+with numerados as (
+  select *,
+         row_number() over (
+           partition by client
+           order by day desc, service_id desc
+         ) as n
+  from services
+)
+select client, day, value
+from numerados
+where n = 1
+order by client;
+```
+
+```text saida
+client | day        | value
+-------+------------+--------
+Ana    | 2026-05-10 | 1200.00
+Bruno  | 2026-06-15 | 80.00
+Carla  | 2026-02-20 | 450.00
+(3 linhas)
+```
+
+Agora os três campos vêm da **mesma** linha. O `service_id desc` decide quando há dois serviços no mesmo dia.
+
+O PostgreSQL tem uma forma curta, fora do padrão SQL, o `distinct on`:
+
+```sql roda
+select distinct on (client) client, day, value
+from services
+order by client, day desc, service_id desc;
+```
+
+```text saida
+client | day        | value
+-------+------------+--------
+Ana    | 2026-05-10 | 1200.00
+Bruno  | 2026-06-15 | 80.00
+Carla  | 2026-02-20 | 450.00
+(3 linhas)
+```
+
+Ele mantém a primeira linha de cada `client` na ordem do `order by`, que precisa começar por `client`.
+
+Pense numa pilha de recibos por cliente, com o mais novo em cima. Você pega o de cima de cada pilha, inteiro. Somar a data de um com o valor de outro seria recortar os recibos. A comparação falha porque o banco não tem pilhas prontas: é o `order by` que as monta a cada consulta, a menos que um índice já esteja nessa ordem.
+
+<Bancada lang="pt" linguagem="sql" preparo={`create table services (
+  service_id int primary key,
+  client text not null,
+  value numeric(10,2) not null,
+  day date not null
+);
+insert into services values
+  (101,'Ana',450,'2026-03-02'),
+  (102,'Ana',1200,'2026-05-10'),
+  (103,'Bruno',450,'2026-04-01'),
+  (104,'Bruno',80,'2026-06-15'),
+  (105,'Carla',450,'2026-02-20');`} codigo={`select distinct on (client) client, day, value
+from services
+order by client, day desc, service_id desc;`} />
+
+## Quando não usar
+
+Se a tela precisa só da data, `max(day)` com `group by` é o certo e mais simples. `distinct on` não existe em bancos como MySQL e SQL Server; se portabilidade importa, use a janela. Em tabelas grandes, meça com `EXPLAIN` e um índice em `(client, day desc)`.
+
+## Como cobram isso
+
+**Pergunta comum:** "Traga o último pedido de cada cliente." Uma boa resposta usa `row_number` com `partition by`, menciona o desempate e, no PostgreSQL, o `distinct on`.
+
+<ExpliqueVoce conceito="ultimo-por-grupo" lang="pt" pergunta="Explique por que max(day) e max(value) na mesma consulta produzem uma linha que não existe." />

@@ -1,0 +1,50 @@
+id: ordem-logica-do-select
+trilha: sql
+nivel: 1
+apelidos: { pt: ["ordem de execução do SELECT", "column does not exist"], en: ["SELECT execution order", "column does not exist"] }
+pergunta:
+  pt: "Por que o WHERE não enxerga o apelido que você criou no SELECT?"
+  en: "Why can't WHERE see the alias you created in SELECT?"
+resposta:
+  pt: "Porque, na lógica do SQL, o WHERE roda antes do SELECT. A ordem é FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY e LIMIT. Quando o WHERE filtra, o apelido ainda não existe."
+  en: "Because in SQL's logic WHERE runs before SELECT. The order is FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY and LIMIT. When WHERE filters, the alias does not exist yet."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "No dia a dia, é a origem do erro column does not exist em consultas com apelido. Em entrevista, WHERE contra HAVING depende desta ordem."
+  en: "At work it is behind the column does not exist error in queries with aliases. In interviews, WHERE versus HAVING depends on this order."
+portas: [banco]
+relacionados: [ordem-do-resultado]
+codigo:
+  - { repo: sql-study, caminho: 03-group-by-having.sql, commit: 39b4fc5414b27645085928b7f327ed4c548373e9, linhas: "11-15" }
+fontes:
+  - { titulo: "PostgreSQL 19: SELECT", url: "https://www.postgresql.org/docs/current/sql-select.html", acessado: 2026-12-24 }
+  - { titulo: "Julia Evans: SQL queries don't start with SELECT", url: "https://jvns.ca/blog/2019/10/03/sql-queries-don-t-start-with-select/", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "SELECT preco * qtd AS total FROM itens WHERE total > 100. O que acontece?", en: "SELECT price * qty AS total FROM items WHERE total > 100. What happens?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Erro: a coluna total não existe", en: "Error: column total does not exist" }
+        explica: { pt: "O WHERE roda antes de o SELECT dar o nome. Repita a conta no WHERE ou calcule numa consulta de dentro.", en: "WHERE runs before SELECT gives the name. Repeat the expression in WHERE or compute it in an inner query." }
+      - texto: { pt: "Filtra as linhas com total acima de 100", en: "It keeps the rows with a total above 100" }
+        explica: { pt: "Seria assim se o banco lesse de cima para baixo. No PostgreSQL o apelido não vale no WHERE.", en: "That would be the case if the database read top to bottom. In PostgreSQL the alias is not valid in WHERE." }
+      - texto: { pt: "Devolve zero linhas, sem erro", en: "It returns zero rows, with no error" }
+        explica: { pt: "Um nome que não existe é erro, e não um filtro que ninguém passa.", en: "A name that does not exist is an error, not a filter nobody passes." }
+  - pergunta: { pt: "Por que ORDER BY total funciona, se WHERE total não?", en: "Why does ORDER BY total work when WHERE total does not?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "A ordenação vem depois do SELECT, quando o nome já existe", en: "Sorting comes after SELECT, when the name already exists" }
+        explica: { pt: "O ORDER BY trabalha sobre o resultado pronto, por isso aceita apelidos.", en: "ORDER BY works on the finished result, so it accepts aliases." }
+      - texto: { pt: "O ORDER BY é executado primeiro", en: "ORDER BY runs first" }
+        explica: { pt: "É o contrário: ele é um dos últimos passos.", en: "The opposite: it is one of the last steps." }
+      - texto: { pt: "Porque ordenar não altera os dados", en: "Because sorting does not change the data" }
+        explica: { pt: "Filtrar também não altera. O que decide é quando o nome passa a existir.", en: "Filtering does not change them either. What matters is when the name starts to exist." }
+  - pergunta: { pt: "A ordem lógica diz como o banco executa a consulta por dentro?", en: "Does the logical order say how the database actually executes the query?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não. Ela diz o que o resultado precisa ser; o planejador escolhe o caminho", en: "No. It says what the result must be; the planner picks the route" }
+        explica: { pt: "O PostgreSQL pode, por exemplo, usar um índice para filtrar antes de juntar. O resultado tem que ser o mesmo.", en: "PostgreSQL may, for instance, use an index to filter before joining. The result has to be the same." }
+      - texto: { pt: "Sim, passo por passo, nessa sequência", en: "Yes, step by step, in that sequence" }
+        explica: { pt: "Se fosse assim, um índice nunca ajudaria a pular linhas. EXPLAIN mostra o caminho real.", en: "If so, an index could never help skip rows. EXPLAIN shows the real route." }
+      - texto: { pt: "Sim, mas só quando não há JOIN", en: "Yes, but only without a JOIN" }
+        explica: { pt: "A ordem lógica vale com ou sem JOIN, e nunca é uma promessa sobre a execução.", en: "The logical order holds with or without JOIN, and is never a promise about execution." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
