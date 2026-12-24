@@ -1,0 +1,36 @@
+/* Dois ponteiros: a lista, a conta e a tabela de pares, que vai esvaziando linha por linha. */
+@layer components {
+  .dp { font-family: var(--mono); max-width: 40rem; margin-inline: auto; }
+  .dp-lista { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; }
+  .dp-ficha { display: grid; justify-items: center; padding: .5rem 0 .3rem; background: var(--surface-sunken); transition: background-color .16s; }
+  .dp-ficha b { font-size: clamp(.85rem, 3vw, 1.35rem); font-weight: 650; }
+  .dp-ficha small { font-size: .7rem; color: var(--ink-muted); }
+  .dp-ficha.fora { background: none; box-shadow: inset 0 0 0 1px var(--border); }
+  .dp-ficha.fora b { color: var(--ink-muted); font-weight: 450; }
+  .dp-ficha.ponta { background: var(--primary); color: var(--on-primary); }
+  .dp-ficha.ponta small { color: inherit; }
+  .dp-ficha.achou { box-shadow: inset 0 0 0 3px var(--ink); }
+  .dp-marcas { position: relative; height: 2.5rem; margin-top: .25rem; }
+  .dp-marcas span { position: absolute; top: 0; left: 0; width: calc(100% / var(--n)); display: flex; justify-content: center; font-size: .8rem; font-weight: 600; line-height: 1.2rem; transform: translateX(calc(var(--i) * 100%)); transition: transform .6s var(--porta); }
+  .dp-marcas [data-marca="right"] { top: 1.2rem; }
+  .dp-conta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; min-height: 2.4rem; margin-top: .25rem; }
+  .dp-conta [data-conta] { font-size: clamp(1.2rem, 4.5vw, 1.8rem); font-weight: 650; letter-spacing: -.02em; }
+  .dp-conta [data-sinal="<"]::after { content: " <"; color: var(--ink-muted); }
+  .dp-conta [data-sinal=">"]::after { content: " >"; color: var(--ink-muted); }
+  .dp-conta [data-sinal="="]::after { content: " ✓"; color: var(--primary); }
+  .dp-alvo { margin-left: auto; padding: .15rem .6rem; background: var(--ink); color: var(--bg); font-size: .9rem; }
+  .dp-titulo { margin: .9rem 0 .4rem; font-family: var(--sans, inherit); font-size: .85rem; color: var(--ink-muted); }
+  .dp-tabela { display: grid; grid-template-columns: repeat(calc(var(--n) + 1), minmax(0, 1fr)); gap: 2px; font-size: clamp(.68rem, 2.3vw, .95rem); text-align: center; }
+  .dp-tabela > span { display: grid; place-items: center; height: clamp(1.4rem, 3.2svh, 1.9rem); }
+  .dp-cab { color: var(--ink-muted); }
+  .dp-cab.atual { color: var(--primary); font-weight: 700; }
+  .dp-par { position: relative; background: var(--surface-sunken); transition: background-color .25s, color .25s, box-shadow .25s; }
+  .dp-mesmo { background: none; }
+  .dp-par.fora { background: none; box-shadow: inset 0 0 0 1px var(--border); color: transparent; }
+  .dp-mesmo.fora { box-shadow: none; }
+  .dp-par.atual { background: var(--primary); color: var(--on-primary); font-weight: 700; box-shadow: none; }
+  .dp-par.achou { outline: 3px solid var(--ink); outline-offset: -3px; }
+  .dp-par.perdido { background: var(--peach); color: var(--on-peach); font-weight: 700; box-shadow: none; }
+  .dp-par::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgb(255 255 255 / .14) 0 2px, transparent 2px 5px), var(--border-strong); opacity: 0; clip-path: inset(0 50%); transition: clip-path .5s var(--porta), opacity .16s .3s; }
+  .dp-par.fechada::after { opacity: 1; clip-path: inset(0); transition: clip-path .5s var(--porta); }
+}

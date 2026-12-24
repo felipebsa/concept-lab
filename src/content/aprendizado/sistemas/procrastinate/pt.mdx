@@ -1,0 +1,64 @@
+## O problema que ele resolve
+
+Uma pessoa fecha um pedido na sua loja. O recibo em PDF leva quatro segundos para ficar pronto, e ninguém quer olhar para uma tela girando por causa disso. A saída é anotar "gerar recibo do pedido 42", responder na hora e deixar outro programa fazer o PDF.
+
+Essa anotação precisa morar em algum lugar. O caminho comum é pôr um serviço só para filas, como Redis ou RabbitMQ. Os autores do Procrastinate dizem que cuidar bem de um PostgreSQL [já dá trabalho](https://github.com/procrastinate-org/procrastinate/blob/de0a2c0d270a0005d03161094267216fb41600fd/docs/discussions.md?plain=1#L15-L28), e que um segundo serviço dobra a conta: mais um backup, mais um monitoramento, mais uma coisa que cai. Então puseram a fila em uma tabela.
+
+Uma tabela não sabe dividir trabalho. É esse o problema do desenho acima.
+
+## O que rodamos
+
+Quatro conexões de verdade, uma tabela pequena nossa e 0,3 s de trabalho em cada tarefa. O programa está em [`experimentos/postgres_skip_locked.py`](https://github.com/felipebsa/concept-lab/blob/main/experimentos/postgres_skip_locked.py). Esta é a saída no PostgreSQL 16:
+
+```text
+SELECT
+  worker 1  job 1  0.3 s
+  worker 2  job 1  0.3 s
+  worker 3  job 1  0.3 s
+  worker 4  job 1  0.3 s
+FOR UPDATE
+  worker 1  job 1  0.3 s
+  worker 2  job 4  1.2 s
+  worker 3  job 3  0.9 s
+  worker 4  job 2  0.6 s
+FOR UPDATE SKIP LOCKED
+  worker 1  job 4  0.3 s
+  worker 2  job 2  0.3 s
+  worker 3  job 1  0.3 s
+  worker 4  job 3  0.3 s
+```
+
+Quem pega qual tarefa muda a cada rodada. O que não muda é o resto: sem trava, a mesma tarefa quatro vezes; com `FOR UPDATE`, um de cada vez; com `SKIP LOCKED`, todos juntos.
+
+Toda a diferença cabe em duas palavras no fim da consulta:
+
+```sql
+SELECT id FROM job
+WHERE status = 'todo'
+ORDER BY id LIMIT 1
+FOR UPDATE SKIP LOCKED;
+```
+
+## A pergunta que separa quem usou de quem leu
+
+<Palpite pergunta="O trabalhador cobrou o cartão e a energia caiu antes de ele marcar a tarefa como feita. O que o sistema deve fazer com ela?">
+
+Não há resposta certa só do lado da fila. A tarefa ficou em `doing`, o batimento parou, e o sistema sabe que alguém morreu. Ele **não** sabe se a cobrança saiu.
+
+Se repetir, pode cobrar duas vezes. Se não repetir, pode não cobrar nunca. A solução fica dentro da tarefa: mandar à empresa do cartão uma chave única daquele pedido, para que a segunda tentativa seja reconhecida como a mesma. O nome disso é idempotência. A [documentação do Procrastinate](https://github.com/procrastinate-org/procrastinate/blob/de0a2c0d270a0005d03161094267216fb41600fd/docs/howto/production/retry_stalled_jobs.md?plain=1#L10-L15) mostra como achar tarefas presas; decidir se dá para repetir fica com você.
+
+</Palpite>
+
+## Lado a lado com o Nidaris
+
+O Nidaris não tem fila. O e-mail de recuperação de senha sai [depois da resposta, no mesmo processo](https://github.com/felipebsa/Nidaris/blob/aa5384ab89ee70c95060e2b6d914a9c3b5404ca1/backend/app/routes/landlord.py#L68-L79), com o `BackgroundTasks` do FastAPI. Se o processo cair nesse instante, a tarefa some, porque ela só existia na memória.
+
+Na nossa opinião, está certo assim. A pessoa que não recebeu o e-mail pede outro. A fila gravada passa a valer quando ninguém vai pedir de novo: um recibo, uma cobrança mensal, um aviso de vencimento.
+
+## Quando não copiar
+
+- **O banco já é o gargalo.** A fila vai disputar as mesmas conexões e o mesmo disco.
+- **Vários sistemas precisam ler a mesma mensagem.** Aqui, tarefa pega é tarefa consumida.
+- **Perder a tarefa não incomoda.** Então o `BackgroundTasks` resolve sem tabela, sem trabalhador e sem mais um processo no ar.
+
+O outro extremo é o Slack, que em 2017 contou ter [mais de 1,4 bilhão de tarefas em um dia de pico](https://slack.engineering/scaling-slacks-job-queue/) e pôs o Kafka na frente do Redis. É outro problema. Copiar a solução deles para mil tarefas por dia seria pagar por um tamanho que você não tem.
