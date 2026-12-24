@@ -1,79 +1,151 @@
+Almost everyone asks this the first time they see the code, and it is a fair question. Mechanically, yes: it is an argument. What changes is who gets to make a decision. To see that, let's follow one case until it starts to hurt.
+
 ## The problem without it
 
-Picture a route that opens its own connection (a teaching example):
+Someone forgot their password and asks for a link by email. The screen has to say the same thing whether or not the account exists, so nobody can use the form to find out who is registered. That is the rule.
 
-```python
-@app.get("/contracts")
-def list_contracts():
-    db = SessionLocal()  # the route decides which database to use
-    try:
-        return db.execute(select(Contract)).scalars().all()
-    finally:
-        db.close()
+This is a teaching example and it runs as is. The email service only prints:
+
+```python roda
+ACCOUNTS = {"ana@example.com"}
+LINK = "https://app.example.com/password/abc"
+REPLY = "If the account exists, the link will arrive shortly."
+
+class ResendMailer:
+    def __init__(self, key):
+        self.key = key
+
+    def send_link(self, email, link):
+        print(f"[real email] {email}")
+
+def request_new_password(email):
+    if email in ACCOUNTS:
+        mailer = ResendMailer(key="production-key")
+        mailer.send_link(email, LINK)
+    return REPLY
+
+request_new_password("ana@example.com")
 ```
 
-It works. The trouble shows up later. To test this route without touching the real database, you have to edit the function or swap `SessionLocal` behind its back. And with thirty routes, the four lines that open and close are copied thirty times.
+```text saida
+[real email] ana@example.com
+```
 
-## An analogy
+It works. Now you want to run it on your machine without emailing anyone, and after that you want to test it. The first way out that comes to mind is an `if`:
 
-Think of a drill and a wall socket. The drill does not make electricity: it receives it through the plug, so it works at home, in a workshop or on a generator.
+```python
+def request_new_password(email, environment):
+    if email in ACCOUNTS:
+        if environment == "production":
+            ResendMailer(key="production-key").send_link(email, LINK)
+        elif environment == "my-machine":
+            print(LINK)
+        elif environment == "test":
+            SENT.append(email)
+    return REPLY
+```
 
-The analogy breaks in one place. A socket has a standard shape, which is an abstraction. Dependency injection guarantees nothing of the kind: you can hand over a concrete object, welded to that one supplier.
+The rule used to be two lines. Now it knows about three environments, a key and a list that exists only for the test. The fourth environment will land here too, in the middle of the part you least want to break.
 
-## How it works
+## What changes
 
-1. Something declares what it needs instead of building it.
-2. Another part of the program builds the object.
-3. That part hands the object over, through a constructor or an argument.
-4. If something needs cleaning up afterwards, whoever built it cleans it.
+The function stops choosing and starts receiving:
 
-In FastAPI, step 1 is `Depends`, and the framework takes care of steps 2 to 4.
+```python roda
+def request_new_password(email, mailer):
+    if email in ACCOUNTS:
+        mailer.send_link(email, LINK)
+    return REPLY
+```
+
+The `if` is gone because the choice moved out. Whoever starts the program in production hands over `ResendMailer`. The test hands over a notebook that just writes things down:
+
+```python roda
+class TestMailer:
+    def __init__(self):
+        self.sent = []
+
+    def send_link(self, email, link):
+        self.sent.append(email)
+
+mailer = TestMailer()
+with_account = request_new_password("ana@example.com", mailer)
+without_account = request_new_password("nobody@example.com", mailer)
+
+print("same reply:", with_account == without_account)
+print("sent:", mailer.sent)
+```
+
+<Palpite pergunta="What does this test print? How many emails get written down?">
+
+```text saida
+same reply: True
+sent: ['ana@example.com']
+```
+
+The reply is the same in both cases and only the existing account gets the link. You have just tested the whole rule with no internet, no key and nothing sent.
+
+</Palpite>
 
 <Troca lang="en" />
 
+## So is it just an argument?
+
+Compare the two arguments of `request_new_password`. `email` is **data**: it changes on every request, and the caller is the one who knows it. `mailer` is a **part**: somebody picked which one to use, usually once, when the program started.
+
+If every caller had to pick the mailer, the decision would only have moved house and spread. That is why the part usually goes in through the constructor and the data through the method:
+
+```python roda
+class PasswordRecovery:
+    def __init__(self, mailer):
+        self.mailer = mailer
+
+    def request(self, email):
+        return request_new_password(email, self.mailer)
+
+recovery = PasswordRecovery(ResendMailer(key="production-key"))  # once, at startup
+recovery.request("ana@example.com")                        # on every request
+```
+
+```text saida
+[real email] ana@example.com
+```
+
+The place that creates the parts and fits them together sits near the start of the program, usually in `main.py`. It is the only one that has to know them all.
+
+## An analogy
+
+Think of a car on an assembly line. The car does not build its own engine: the line picks one and installs it. Swapping the engine is the line's decision.
+
+The comparison breaks in one place. An engine usually stays in the car for life, while a software part may last a single request. The database session below is one of those.
+
 ## In real code
 
-In Nidaris, only one function knows how to open and close a session, in `database.py`:
+In Nidaris, the password recovery route does not open the database connection. It states that it needs one:
 
 ```python
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+@router.post("/forgot", status_code=202)
+def forgot_password(request: Request, body: SchemaPasswordForgot, tasks: BackgroundTasks, db: Session = Depends(get_db)):
 ```
 
-The route that creates a contract only states that it needs a session:
-
-```python
-def contract_create(contract: SchemaContractCreate, db: Session = Depends(get_db), cl=Depends(get_current_user)):
-```
-
-`yield` hands over the session and leaves the function paused. After the route has done its work, `finally` closes the session, also when there is an error.
-
-Notice that `get_current_user` asks for `Depends(get_db)` too. A dependency can have its own, and FastAPI assembles the chain.
-
-<Palpite pergunta="The test needs another database, and the route cannot change. What would you swap?">
-Whoever delivers it. The route only asks for `get_db`, so you just tell FastAPI that, during the test, another function answers for that name. The Nidaris tests do it in one line:
+`Depends(get_db)` asks FastAPI to call `get_db` and hand over the result. A single function opens and closes the session. That is how the tests swap the database in one line, without touching any route:
 
 ```python
 app.dependency_overrides[get_db] = override_get_db
 ```
-</Palpite>
+
+FastAPI automates the delivery, but the technique does not need it. The mailer example used nothing but Python.
 
 ## When not to use it
 
-Do not inject what will never be swapped and has no effect outside the program. A function that formats money can simply be called.
+Do not inject what will never be swapped and touches nothing outside the program. A function that formats money can simply be called. Injecting everything has a price: someone reading `mailer.send_link` cannot tell from that line which mailer is running. They have to go and look at the assembly.
 
-The most common mistake is thinking that injecting already decouples. If the service declares `SMTPSender`, it is still tied to SMTP; it just receives the object from outside now. Where the dependency points is what DIP is about.
+The most common mistake is thinking that injecting already decouples. If the rule receives the part ready-made but still builds the fields only Resend understands, it is still tied to Resend. That is what [dependency inversion](/en/aprendizado/conceito/inversao-de-dependencia) deals with.
 
 ## How it gets asked
 
-**Typical question:** "What is the difference between dependency injection and dependency inversion?"
+**Common question:** "What is dependency injection and what do you gain from it?"
 
-A good answer says three things: DI is a technique for delivering the object; DIP is a principle about who depends on whom; and you can have the first without the second. One example of each side closes the answer.
+A good answer says that the object receives the part instead of creating it, shows a small example and names a concrete gain, such as testing the rule without sending email. It gets better if you add that no framework is required and describe a case where you would not bother.
 
-## Explain it yourself
-
-Without looking above: why can a test swap the Nidaris database without changing the contracts route?
+<ExpliqueVoce conceito="injecao-de-dependencia" lang="en" pergunta="A colleague says dependency injection is a fancy name for passing an argument. What are they right about, and what is missing?" />

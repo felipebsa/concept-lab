@@ -1,0 +1,27 @@
+---
+/**
+ * Fim do conceito: a pessoa explica com as palavras dela e copia um pedido para a IA apontar as falhas.
+ * Nos textos: <ExpliqueVoce conceito="id-do-conceito" lang="pt" pergunta="..." />. A resposta fica salva neste navegador.
+ */
+import { getEntry } from "astro:content";
+import { ui, type Lang } from "../../i18n/aprendizado";
+interface Props { conceito: string; lang: Lang; pergunta: string }
+const { conceito, lang, pergunta } = Astro.props;
+const t = ui[lang];
+const dados = await getEntry("conceitos", conceito);
+if (!dados) throw new Error(`<ExpliqueVoce>: o conceito "${conceito}" não existe`);
+const contexto = `${dados.data.pergunta[lang]}\n${dados.data.resposta[lang]}`;
+---
+<section class="explique" data-pagefind-ignore data-explique={conceito} data-lang={lang} data-contexto={contexto} data-copiado={t.banco.copiado} data-copiar-manual={t.banco.copiarManual}>
+  <label>
+    <b>{t.expliqueVoce}</b>
+    <span class="explique-pergunta">{pergunta}</span>
+    <textarea rows="4" placeholder={t.expliqueDica}></textarea>
+  </label>
+  <button type="button" class="botao" hidden>{t.banco.copiar}</button>
+  <p class="explique-aviso" role="status"></p>
+  <textarea class="explique-pedido" aria-label={t.banco.pedido} rows="8" readonly hidden></textarea>
+</section>
+<script>
+  import "../../scripts/aprendizado/explique";
+</script>
