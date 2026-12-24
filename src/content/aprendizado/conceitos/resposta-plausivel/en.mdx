@@ -53,6 +53,26 @@ It is like checking your change. Counting the notes that are right is not enough
 
 The comparison breaks at one point: with change you know the expected total. In code you often have to decide first what the right result is.
 
+## The same trap at the other end
+
+`lstrip` behaves alike at the start of the text. Predict before looking:
+
+```python roda
+print("www.wiki.org".lstrip("w."))
+print("www.wiki.org".removeprefix("www."))
+```
+
+```text saida
+iki.org
+wiki.org
+```
+
+The first line ate the `w` of "wiki". Someone who only tried `www.example.com` would see the right result and keep the wrong rule.
+
+This shows what a passing test proves: that **that input** gave that output. The AI's claim was about every name. To accept a general claim, pick inputs that attack it: ones sharing letters with what is being removed, ones without the suffix, ones with the suffix twice.
+
+Keep the case that broke it next to the code, as a test. The next time someone "simplifies" back to `rstrip`, the bug shows up on its own. It is a one-line test, and it records why the code was written that way.
+
 ## When not to use it
 
 Do not test ten edge cases for a line that only formats a log message. The more expensive the error, the more cases are worth it.

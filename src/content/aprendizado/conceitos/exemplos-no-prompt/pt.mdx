@@ -52,6 +52,20 @@ print(len(assuntos), "assuntos em", len(exemplos))
 
 A comparação falha num ponto: o atendente entende que são só exemplos. O modelo pode tomá-los como regra.
 
+## Escolher o que mostrar
+
+Bons exemplos cobrem as fronteiras, e não só o caso fácil. Para a loja, vale um pedido sem número, um assunto fora do escopo e um cliente irritado. O modelo aprende pelo exemplo o que fazer quando falta algo, que é onde a instrução costuma ser vaga.
+
+Varie o tamanho e o começo das respostas. Se as três começam com "Claro!", todas as próximas vão começar assim.
+
+Nunca use dados de clientes reais. Um exemplo com nome, telefone ou endereço de verdade vai em toda chamada e pode aparecer numa resposta para outra pessoa. Invente.
+
+Revise os exemplos quando a regra mudar. Um exemplo dizendo "em até 7 dias" continua ensinando 7 depois que a política virou 10, mesmo com a instrução atualizada, e os dois textos passam a se contradizer no mesmo pedido.
+
+## Teste sem os exemplos
+
+Rode a mesma lista de perguntas com e sem o bloco de exemplos e compare as respostas lado a lado. Se o tom e o formato não mudam, o bloco só está custando tokens. Se muda para melhor em alguns casos e piora em outros, olhe o que os piores têm em comum: costuma ser um assunto que nenhum exemplo cobre e que o modelo forçou para dentro do molde mais próximo.
+
 ## Quando não usar
 
 Se uma instrução de uma frase já resolve, exemplos só custam tokens. Para formato rígido, saída estruturada costuma ser mais segura que exemplos.

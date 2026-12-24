@@ -1,0 +1,63 @@
+O CLAUDE.md da loja diz: "nunca edite arquivos em `migrations/`". Meses depois, numa conversa longa sobre um erro de banco, o agente edita uma migração já aplicada. A frase estava lá.
+
+## Por que acontece
+
+A [documentação](https://code.claude.com/docs/en/memory) (lida em 24/12/2026) é direta: esses arquivos são **contexto**, e não configuração obrigatória. O modelo lê e pesa a frase junto com tudo o mais: o erro na tela, o seu pedido urgente, um comentário no código. Na maioria das vezes obedece. "Na maioria das vezes" não serve para migração de banco.
+
+## Uma analogia
+
+É a diferença entre a placa "não entre" e a porta trancada.
+
+Ela falha num ponto: uma porta trancada barra qualquer entrada. Uma regra de ferramenta barra o caminho que ela conhece. Se o agente puder chegar ao arquivo por outro, por exemplo um script que o abre, a regra pode não ver. A aula 6 volta nisso.
+
+## A frase vira programa
+
+Um **hook** é um comando seu que o Claude Code roda em momentos fixos. No `PreToolUse`, antes de uma ferramenta agir, ele recebe um JSON com o que será feito. Saindo com código `2`, a ação é bloqueada e o texto do stderr é entregue como motivo.
+
+```python roda
+import json
+
+def decidir(evento):
+    caminho = evento["tool_input"].get("file_path", "")
+    if "/migrations/" in caminho:
+        return 2, "migração aplicada não se edita"
+    return 0, ""
+
+evento = {
+    "tool_name": "Edit",
+    "tool_input": {"file_path": "/loja/migrations/001.sql"},
+}
+print(*decidir(evento))
+```
+
+```text saida
+2 migração aplicada não se edita
+```
+
+Este trecho mostra a decisão. No hook de verdade o script lê o JSON da entrada padrão, escreve o motivo no stderr e sai com o código. A ligação fica em `.claude/settings.json`, com um `matcher` que escolhe a ferramenta.
+
+<Palpite pergunta="O script quebra com um erro e sai com código 1. A edição é bloqueada?">
+
+Não. Só o `2` bloqueia. Qualquer outro código diferente de zero é um erro que não impede a ação: ela segue e aparece um aviso de que o hook falhou.
+
+Por isso um hook de segurança precisa ser testado com a falha, e não só com o caso bom. A documentação tem a opção `onFailure: "block"` para que quebra ou demora também bloqueiem.
+
+</Palpite>
+
+## O que escolher
+
+| O erro é | Onde fica |
+| :- | :- |
+| barato e você vê na revisão | frase no arquivo |
+| caro ou silencioso | hook ou regra de permissão |
+| inaceitável | também fora do agente: acesso, ramo protegido |
+
+Quando transformar uma frase em hook, deixe a frase no arquivo: ela explica o porquê e evita que o agente tente e seja barrado sem entender.
+
+## Quando não usar
+
+Um hook para cada preferência trava o trabalho e precisa de manutenção. Indentação é assunto do formatador, não de bloqueio.
+
+O erro mais comum é descobrir a regra frouxa só depois do estrago, porque o texto em maiúsculas dava sensação de proteção.
+
+<ExpliqueVoce conceito="instrucao-nao-e-regra" lang="pt" pergunta="Separe três regras do seu projeto entre pedido no texto e bloqueio por programa, e justifique pelo custo do erro." />

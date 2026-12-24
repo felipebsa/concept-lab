@@ -1,0 +1,95 @@
+Midway through a task the agent asks: "may I run this command?". Then again. On the twentieth you hit yes without reading. The twenty-first was a `git push` to the main branch.
+
+## The problem
+
+Asking about everything tires you and trains you to approve. Asking about nothing hands over the machine. You need to separate in advance, calmly, what is safe, what deserves a look and what never.
+
+## An analogy
+
+It is a building badge: some doors open by themselves, others need reception, some do not open.
+
+It fails here: doors are few and known. A terminal has endless ways to reach the same place, and the rule looks at the text of the command.
+
+## Modes
+
+| Mode | Without asking |
+| :- | :- |
+| `default` | reads |
+| `acceptEdits` | reads and edits |
+| `plan` | reads; no edits |
+| `auto` | almost all, filtered |
+| `dontAsk` | only what is allowed |
+| `bypassPermissions` | almost all |
+
+The table summarises the [documentation](https://code.claude.com/docs/en/permission-modes) (read on 2026-12-24), and details change. In current versions new terminal sessions already start in `auto`: check which one you are in. `bypassPermissions` is for a container or VM.
+
+## Rules
+
+They live in `.claude/settings.json`, and `/permissions` shows the active ones:
+
+```json
+{
+  "permissions": {
+    "allow": ["Bash(npm test)"],
+    "ask": ["Bash(git push *)"],
+    "deny": ["Read(./.env)"]
+  }
+}
+```
+
+The [order](https://code.claude.com/docs/en/permissions) is **deny, then ask, then allow**. The first match decides, and a more specific rule does not pierce a broad one. A teaching model of the order, commands only:
+
+```python roda
+from fnmatch import fnmatch
+
+RULES = {
+    "deny": ["rm -rf *"],
+    "ask": ["git push *"],
+    "allow": ["npm test", "git *"],
+}
+
+def decide(command):
+    for kind in ("deny", "ask", "allow"):
+        if any(fnmatch(command, r) for r in RULES[kind]):
+            return kind
+    return "mode"
+
+for c in ["npm test", "git status", "ls"]:
+    print(c, "->", decide(c))
+```
+
+```text saida
+npm test -> allow
+git status -> allow
+ls -> mode
+```
+
+"mode" means: no rule, the permission mode decides. Real matching has more detail than `fnmatch`.
+
+<Palpite pergunta="git push origin main matches allow 'git *' and ask 'git push *'. What happens?">
+
+```python roda
+print(decide("git push origin main"))
+```
+
+```text saida
+ask
+```
+
+`ask` is evaluated before `allow`. You are consulted even though an allow also matches.
+
+</Palpite>
+
+## How to choose
+
+Allow what can be undone and stays on the machine: tests, reads, build. Ask for what publishes or deletes. Deny what must never happen.
+
+Review the list now and then. Every hurried "yes, and don't ask again" becomes a rule, and after months there are allowances you would not choose today.
+
+## When not to overdo it
+
+A huge deny list takes work and never closes everything. For the rest, isolate.
+
+The most common mistake is allowing `Bash(*)` on a rushed day and leaving it there.
+
+<ExpliqueVoce conceito="regras-de-permissao" lang="en" pergunta="Build allow, ask and deny for a project of yours and justify each line by the cost of undoing." />

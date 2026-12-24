@@ -1,0 +1,93 @@
+Your code already checks whether the email exists. So why repeat the rule in the database?
+
+## The problem
+
+A check in code has two gaps. Another path can write without going through it, such as an import script. And two requests can check before either writes.
+
+```python roda
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("create table u (email text)")
+
+def exists(email):
+    q = "select 1 from u where email = ?"
+    return db.execute(q, (email,)).fetchone()
+
+x = "a@example.com"
+first = exists(x)
+second = exists(x)
+for found in (first, second):
+    if not found:
+        db.execute(
+            "insert into u values (?)", (x,))
+print(db.execute(
+    "select count(*) from u").fetchone()[0])
+```
+
+<Palpite pergunta="Both checked before inserting. How many accounts?">
+
+```text saida
+2
+```
+
+Two accounts with the same email.
+
+</Palpite>
+
+## The rule in the database
+
+```python roda
+db.execute("delete from u")
+db.execute(
+    "create unique index one on u (email)")
+db.execute("insert into u values (?)", (x,))
+try:
+    db.execute(
+        "insert into u values (?)", (x,))
+except sqlite3.IntegrityError as error:
+    print(error)
+```
+
+```text saida
+UNIQUE constraint failed: u.email
+```
+
+Now neither the path nor the order matters. Other constraints: `not null`, `check (value > 0)` and foreign keys, which stop you pointing at something that does not exist.
+
+## An analogy
+
+A turnstile, not a "pay before entering" sign. The comparison breaks because people can jump a turnstile and not a database.
+
+## In real code
+
+Nidaris uses both:
+
+```python
+if existing_landlord:
+    raise HTTPException(
+        status_code=409, ...)
+...
+try:
+    db.flush()
+    ...
+    db.commit()
+except IntegrityError:
+    db.rollback()
+    raise HTTPException(
+        status_code=409, ...)
+```
+
+The lookup gives the friendly answer in the common case. The `except` covers a sign-up that slipped in between.
+
+## When not to put it in the database
+
+A rule that keeps changing or depends on an external service stays in the application. Constraints cost: changing one needs a migration, and old data that already breaks the rule stops you creating it. The most common mistake is adding the constraint and forgetting to handle the error, which becomes a 500.
+
+## How it gets asked
+
+**Common question:** "How do you guarantee no two users share an email?"
+
+A good answer starts with a `unique` constraint, explains the race and says how to turn the error into a 409. Harder cases, such as periods that must not overlap, are in the [trade-offs](/en/aprendizado/trade-offs).
+
+<ExpliqueVoce conceito="restricoes-no-banco" lang="en" pergunta="List three rules of a system of yours and say which one the database can guarantee on its own, and how." />

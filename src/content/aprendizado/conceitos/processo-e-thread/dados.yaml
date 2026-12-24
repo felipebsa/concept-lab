@@ -1,0 +1,78 @@
+id: processo-e-thread
+trilha: fundamentos
+nivel: 2
+apelidos: { pt: ["process", "thread", "memória compartilhada"], en: ["shared memory"] }
+pergunta:
+  pt: "Qual a diferença entre processo e thread?"
+  en: "What is the difference between a process and a thread?"
+resposta:
+  pt: "Processo é um programa em execução, com memória própria. Thread é uma linha de execução dentro dele. Threads do mesmo processo enxergam os mesmos dados; processos diferentes não, e precisam trocar mensagens ou usar algo de fora, como um banco."
+  en: "A process is a running program with its own memory. A thread is a line of execution inside it. Threads of one process see the same data; separate processes do not, and have to exchange messages or use something outside, such as a database."
+cobrado: [entrevista, prova]
+cobrado_porque:
+  pt: "É pergunta clássica de sistemas operacionais, em prova e em entrevista."
+  en: "It is a classic operating systems question, in exams and in interviews."
+portas: [banco]
+prerequisitos: []
+relacionados: [condicao-de-corrida, esperar-ou-calcular]
+codigo:
+  - { repo: LocTis, caminho: backend/app/database.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "11-14" }
+fontes:
+  - { titulo: "University of Virginia CS 3130: Threads", url: "https://www.cs.virginia.edu/~cr4bd/3130/S2023/readings/thread.html", acessado: 2026-12-24 }
+  - { titulo: "Python: threading", url: "https://docs.python.org/3.13/library/threading.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "A API roda em 4 processos e guarda um contador numa variável global. Quantos contadores existem?"
+      en: "The API runs as 4 processes and keeps a counter in a global variable. How many counters are there?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Quatro, um em cada processo", en: "Four, one in each process" }
+        explica:
+          pt: "Cada processo tem a própria memória. O total verdadeiro precisa ficar fora deles."
+          en: "Each process has its own memory. The true total has to live outside them."
+      - texto: { pt: "Um só, porque o código é o mesmo", en: "Just one, because the code is the same" }
+        explica:
+          pt: "O código é igual, a memória não é a mesma."
+          en: "The code is the same, the memory is not."
+      - texto: { pt: "Um por requisição", en: "One per request" }
+        explica:
+          pt: "Uma variável global dura enquanto o processo durar."
+          en: "A global variable lasts as long as the process."
+  - pergunta:
+      pt: "Duas threads chamam a mesma função. A variável local dela é compartilhada?"
+      en: "Two threads call the same function. Is its local variable shared?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Não, cada chamada tem a sua, na pilha da thread", en: "No, each call has its own, on the thread's stack" }
+        explica:
+          pt: "Compartilhado é o que as duas alcançam: globais e objetos passados para ambas."
+          en: "What is shared is what both can reach: globals and objects handed to both."
+      - texto: { pt: "Sim, threads compartilham tudo", en: "Yes, threads share everything" }
+        explica:
+          pt: "Cada thread tem a própria pilha."
+          en: "Each thread has its own stack."
+      - texto: { pt: "Só se a função for async", en: "Only if the function is async" }
+        explica:
+          pt: "async não muda quem enxerga a variável local."
+          en: "async does not change who sees a local variable."
+  - pergunta:
+      pt: "Um processo trava com um erro fatal. O que acontece com as threads dele?"
+      en: "A process dies with a fatal error. What happens to its threads?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Acabam junto com ele", en: "They end with it" }
+        explica:
+          pt: "Elas vivem dentro do processo. É uma razão para separar em vários processos."
+          en: "They live inside the process. That is one reason to split into several processes."
+      - texto: { pt: "Passam para outro processo", en: "They move to another process" }
+        explica:
+          pt: "Uma thread não muda de processo."
+          en: "A thread does not change process."
+      - texto: { pt: "Continuam rodando sozinhas", en: "They keep running on their own" }
+        explica:
+          pt: "Sem o processo, não há memória onde rodar."
+          en: "Without the process there is no memory to run in."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

@@ -1,0 +1,43 @@
+id: subagente
+trilha: dev-com-ia
+nivel: 2
+pergunta: { pt: "Quando mandar um subagente fazer a tarefa?", en: "When should you hand a task to a subagent?" }
+resposta:
+  pt: "Quando a tarefa encheria a conversa com buscas e logs que você não vai reler, quando precisa de menos ferramentas ou de um olhar que não viu o raciocínio. Ele começa sem o seu contexto e devolve só o resumo."
+  en: "When the task would flood the conversation with searches and logs you will not reread, when it needs fewer tools, or a view that has not seen your reasoning. It starts without your context and returns only a summary."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Perguntam quando dividir trabalho entre agentes e o que isso custa.", en: "People ask when to split work between agents and what it costs." }
+apelidos: { pt: ["subagent", "agente filho"], en: ["subagent", "child agent"] }
+relacionados: [agente-e-um-laco]
+fontes:
+  - { titulo: "Claude Code Docs: Create custom subagents", url: "https://code.claude.com/docs/en/sub-agents", acessado: 2026-12-24 }
+  - { titulo: "Claude Code Docs: Best practices for Claude Code", url: "https://code.claude.com/docs/en/best-practices", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "O que volta para a conversa principal?", en: "What returns to the main conversation?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "O resumo do subagente", en: "The subagent's summary" }
+        explica: { pt: "A pesquisa fica no contexto dele.", en: "The research stays in its context." }
+      - texto: { pt: "Tudo o que ele leu", en: "Everything it read" }
+        explica: { pt: "Então não teria separado nada.", en: "Then nothing was separated." }
+      - texto: { pt: "Nada", en: "Nothing" }
+        explica: { pt: "O resultado precisa voltar.", en: "The result has to come back." }
+  - pergunta: { pt: "Por que um subagente pode sair mais lento?", en: "Why can a subagent be slower?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Ele precisa juntar de novo o contexto que você já tinha", en: "It has to gather again the context you already had" }
+        explica: { pt: "Começa do zero.", en: "It starts from scratch." }
+      - texto: { pt: "Ele usa outro computador", en: "It uses another computer" }
+        explica: { pt: "Não é o que acontece aqui.", en: "That is not what happens here." }
+      - texto: { pt: "Ele sempre usa um modelo pior", en: "It always uses a worse model" }
+        explica: { pt: "O modelo é configurável.", en: "The model is configurable." }
+  - pergunta: { pt: "Qual definição limita de verdade um revisor a não editar?", en: "Which definition really stops a reviewer from editing?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "tools: Read, Grep, Glob", en: "tools: Read, Grep, Glob" }
+        explica: { pt: "Quem aplica é o programa.", en: "The program applies it." }
+      - texto: { pt: "\"Não edite nada\" no prompt", en: "\"Do not edit anything\" in the prompt" }
+        explica: { pt: "É um pedido.", en: "That is a request." }
+      - texto: { pt: "name: somente-leitura", en: "name: read-only" }
+        explica: { pt: "O nome não tira ferramentas.", en: "A name removes no tools." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

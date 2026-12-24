@@ -1,0 +1,71 @@
+The agent edits the cart, says "done" and leaves. The tests were broken. You asked at the start that it run them, and in a two-hour session the request got lost.
+
+## The problem
+
+A reminder depends on someone remembering. The longer the session, the easier a step disappears, and you find out only when the bug travels further.
+
+## An analogy
+
+It is the car's open-door alarm: it does not trust your memory.
+
+The comparison fails in one place: the alarm warns a person. A hook can send the agent back to work, and if the script is wrong it insists on something that cannot be fixed.
+
+## Moments
+
+| Event | When | Use |
+| :- | :- | :- |
+| `PreToolUse` | before acting | block |
+| `PostToolUse` | after acting | format |
+| `Stop` | on finishing | check |
+
+The full list is in the [documentation](https://code.claude.com/docs/en/hooks) (read on 2026-12-24).
+
+## Tests before finishing
+
+The script is ordinary. This one was run with failing tests:
+
+```bash
+#!/bin/bash
+if ! bash tests.sh >&2; then
+  echo "Tests failed. Fix them before" \
+       "finishing." >&2
+  exit 2
+fi
+exit 0
+```
+
+```text
+failed: negative total
+Tests failed. Fix them before finishing.
+code 2
+```
+
+The last line is the exit code. Wired to the `Stop` event in `.claude/settings.json`, the `2` prevents finishing and the stderr text goes to the agent.
+
+<Palpite pergunta="The tests depend on a service that is down and the agent cannot fix. What happens?">
+
+It is sent back, tries something, tries to finish, is blocked again. A limit on consecutive blocks breaks the cycle, but until then time and tokens are spent, and the agent may "fix" what was not broken, such as loosening a test.
+
+Make the script tell them apart: if the service does not answer, warn and exit with `0`.
+
+</Palpite>
+
+## Care
+
+A hook runs commands on your machine as your user. A settings file coming from an unknown repository deserves reading first.
+
+## Format after editing
+
+The second common use is quiet: a `PostToolUse` with a `matcher` for edits and writes runs the formatter on the changed file. The agent stops spending steps fixing spaces, and review shows only what really changed.
+
+Remember that at this moment the edit has happened. Exiting with `2` delivers the text to the agent as a notice and does not undo the file. To prevent, the place is `PreToolUse`.
+
+Keep the scripts in the repository, beside the configuration, so the team reviews them like any code.
+
+## When not to use it
+
+If the check takes ten minutes, running it on every finish kills the pace. Leave it to CI, which repeats it anyway.
+
+The most common mistake is a hook that fails silently: a script without execute permission or a wrong path, and you go on believing you are protected. Test it with the failure.
+
+<ExpliqueVoce conceito="hooks-de-ciclo" lang="en" pergunta="Pick a check of yours, say which event runs it and what happens if it fails for an unrelated reason." />

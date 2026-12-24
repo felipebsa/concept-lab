@@ -53,6 +53,26 @@ Antes de rodar, pergunte: **qual entrada faria essa afirmação ser falsa?** Par
 
 A comparação falha num ponto: no troco você sabe o total esperado. No código, muitas vezes precisa primeiro decidir qual é o resultado certo.
 
+## O mesmo engano na outra ponta
+
+`lstrip` faz igual no começo do texto. Vale prever antes de olhar:
+
+```python roda
+print("www.wiki.org".lstrip("w."))
+print("www.wiki.org".removeprefix("www."))
+```
+
+```text saida
+iki.org
+wiki.org
+```
+
+A primeira linha comeu o `w` de "wiki". Quem só testou com `www.exemplo.com` veria o resultado certo e guardaria a regra errada.
+
+Isso mostra o que um teste que passa prova: que **aquela entrada** deu aquela saída. A afirmação da IA era sobre todos os nomes. Para aceitar uma afirmação geral, escolha entradas que a ataquem: as que compartilham letras com o que será removido, as que não têm o sufixo, as que têm o sufixo duas vezes.
+
+Anote o caso que quebrou junto do código, como um teste. Da próxima vez que alguém "simplificar" para `rstrip`, o erro aparece sozinho. É um teste de uma linha, e ele documenta por que o código foi escrito assim.
+
 ## Quando não usar
 
 Não teste dez casos extremos para uma linha que só formata uma mensagem de log. Quanto mais caro o erro, mais casos vale a pena.

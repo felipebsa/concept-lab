@@ -1,0 +1,41 @@
+id: criterio-de-pronto
+trilha: dev-com-ia
+nivel: 1
+pergunta: { pt: "Como a IA sabe que terminou?", en: "How does the AI know it is done?" }
+resposta:
+  pt: "Sem uma verificação que ela possa rodar, ela para quando o trabalho parece pronto. Dê algo que responda passou ou falhou (teste, build, script) e peça a saída como prova, não só a frase \"funciona\"."
+  en: "Without a check it can run, it stops when the work looks done. Give it something that answers pass or fail (a test, a build, a script) and ask for the output as evidence, not just the words \"it works\"."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "É o que separa pedir um resultado de conferir um.", en: "It is what separates asking for a result from checking one." }
+relacionados: [plano-antes-do-codigo]
+fontes:
+  - { titulo: "Claude Code Docs: Best practices for Claude Code", url: "https://code.claude.com/docs/en/best-practices", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Qual pedido dá um critério de pronto?", en: "Which request gives a definition of done?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "\"Pedido de R$ 50 com cupom de R$ 80 deve dar total zero; rode o teste\"", en: "\"A R$ 50 order with an R$ 80 coupon must total zero; run the test\"" }
+        explica: { pt: "Tem entrada, saída esperada e como conferir.", en: "It has input, expected output and a way to check." }
+      - texto: { pt: "\"Faça o cupom direito\"", en: "\"Do coupons properly\"" }
+        explica: { pt: "Nada ali passa ou falha.", en: "Nothing there passes or fails." }
+      - texto: { pt: "\"Seja cuidadoso\"", en: "\"Be careful\"" }
+        explica: { pt: "Não é verificável.", en: "It cannot be verified." }
+  - pergunta: { pt: "A IA responde \"todos os testes passam\". O que falta?", en: "The AI replies \"all tests pass\". What is missing?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "O comando rodado e a saída", en: "The command it ran and the output" }
+        explica: { pt: "A saída mostra o que de fato rodou.", en: "The output shows what actually ran." }
+      - texto: { pt: "Nada", en: "Nothing" }
+        explica: { pt: "A frase sozinha diz pouco.", en: "The sentence alone says little." }
+      - texto: { pt: "Um texto maior", en: "A longer text" }
+        explica: { pt: "Mais texto não é prova.", en: "More text is not evidence." }
+  - pergunta: { pt: "Os testes passam, mas ninguém testou cupom vencido. O que isso mostra?", en: "Tests pass, but nobody tested an expired coupon. What does that show?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "A verificação só cobre o que ela pergunta", en: "A check only covers what it asks" }
+        explica: { pt: "Os casos precisam vir de quem conhece a regra.", en: "The cases must come from whoever knows the rule." }
+      - texto: { pt: "Cupom vencido funciona", en: "Expired coupons work" }
+        explica: { pt: "Não há informação sobre isso.", en: "There is no information about it." }
+      - texto: { pt: "Testes são inúteis", en: "Tests are useless" }
+        explica: { pt: "Eles valem para o que cobrem.", en: "They count for what they cover." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

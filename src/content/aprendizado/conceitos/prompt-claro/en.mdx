@@ -59,6 +59,23 @@ It is a briefing for someone who joined the team today.
 
 The comparison breaks at one point: the newcomer asks when they do not understand. The model answers with what it has.
 
+## Test what you changed
+
+Each step you add should have a case that shows its effect. For step 3, ask something off topic, such as a recipe. For step 4, ask a question that invites a long text.
+
+```text
+input                    expected
+"Got a recipe?"          polite refusal
+"Explain the policy"     up to 3 sentences
+"Where is order 12?"     asks what is missing
+```
+
+Run the whole list after each change, not only the case that motivated it. A new instruction can fix one and break another, such as "be brief" making the assistant leave out the deadline.
+
+Keep the prompt in the repository, like code. Then you can see when a sentence went in, why, and roll it back. The commit message is the place to note the case it solves.
+
+Sentences nobody remembers the reason for can be tested without. If nothing changes, delete them.
+
 ## When not to overdo it
 
 A one-line request is fine for a casual chat. Long rules for a simple task cost tokens and may contradict each other.

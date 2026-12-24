@@ -1,0 +1,52 @@
+id: validar-antes-de-usar
+trilha: ia
+nivel: 2
+pergunta:
+  pt: "Se o formato está certo, posso agir direto?"
+  en: "If the format is right, can I act straight away?"
+resposta:
+  pt: "Não. O esquema cuida do formato, não do sentido. Confira no código se o valor existe no seu banco, se a pessoa tem direito e se a ação é reversível. Para o que é caro, peça confirmação."
+  en: "No. The schema looks after the format, not the meaning. Check in code that the value exists in your database, that the person is allowed and that the action can be undone. For costly actions, ask for confirmation."
+cobrado: [entrevista]
+cobrado_porque:
+  pt: "Saída de modelo é entrada não confiável para o resto do sistema."
+  en: "Model output is untrusted input to the rest of the system."
+prerequisitos: [saida-estruturada]
+relacionados: [reduzir-alucinacao]
+fontes:
+  - { titulo: "Claude: Structured outputs (restrições não aplicadas pela API)", url: "https://platform.claude.com/docs/en/build-with-claude/structured-outputs", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "O modelo devolveu pedido 9999, com formato válido, mas ele não existe. Quem pega?"
+      en: "The model returned order 9999, valid format, but it does not exist. Who catches it?"
+    alternativas:
+      - correta: true
+        texto: { pt: "A conferência no banco", en: "The database check" }
+        explica: { pt: "O esquema só viu que é um texto.", en: "The schema only saw it is a string." }
+      - texto: { pt: "O esquema", en: "The schema" }
+        explica: { pt: "Ele não conhece os seus pedidos.", en: "It does not know your orders." }
+      - texto: { pt: "Ninguém precisa", en: "Nobody needs to" }
+        explica: { pt: "Agir sobre um pedido falso dá problema.", en: "Acting on a fake order causes trouble." }
+  - pergunta:
+      pt: "A cliente pede a troca do pedido de outra pessoa. O que falta no fluxo?"
+      en: "A customer asks to return someone else's order. What is missing in the flow?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Checar se o pedido é dela", en: "Checking the order is theirs" }
+        explica: { pt: "É autorização, e o modelo não decide isso.", en: "It is authorisation, and the model does not decide it." }
+      - texto: { pt: "Um modelo maior", en: "A bigger model" }
+        explica: { pt: "Não resolve permissão.", en: "It does not solve permissions." }
+      - texto: { pt: "Mais instruções", en: "More instructions" }
+        explica: { pt: "Instrução não é controle de acesso.", en: "Instructions are not access control." }
+  - pergunta:
+      pt: "Qual ação pede confirmação humana?"
+      en: "Which action calls for human confirmation?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Devolver dinheiro", en: "Refunding money" }
+        explica: { pt: "Não se desfaz fácil.", en: "It is hard to undo." }
+      - texto: { pt: "Responder o horário de funcionamento", en: "Answering opening hours" }
+        explica: { pt: "Erro barato e fácil de corrigir.", en: "A cheap, easy-to-fix error." }
+      - texto: { pt: "Classificar uma mensagem", en: "Classifying a message" }
+        explica: { pt: "Dá para corrigir depois.", en: "It can be fixed later." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

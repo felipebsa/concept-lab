@@ -56,6 +56,14 @@ Outra saída é resumir o começo. O resumo gasta menos, e pode perder um detalh
 
 A comparação falha num ponto: um atendente percebe que falta algo e pergunta. Um modelo pode preencher a falta com um palpite.
 
+## O que conta dentro da janela
+
+Antes de mandar, faça o inventário do pedido: instruções do sistema, documentos, resultados de ferramentas, histórico e a pergunta. A resposta também precisa de espaço. Um pedido que enche a janela deixa pouco para o que o modelo vai escrever.
+
+Quando o limite é passado, a API recusa o pedido com erro, e um programa que não trata isso quebra justamente nas conversas mais longas, que costumam ser as dos clientes mais enrolados. Vale testar o seu programa com um histórico artificialmente grande.
+
+Há três estratégias comuns e cada uma perde algo. **Cortar o começo** perde fatos antigos. **Resumir** perde detalhes. **Guardar fatos à parte** exige decidir o que é fato, e essa decisão pode errar. Dá para combinar: fatos fixos, um resumo do meio e as últimas mensagens inteiras.
+
 ## Quando não precisa cortar
 
 Se a conversa cabe com folga e o custo é aceitável, envie tudo. Cortar cedo é gambiarra que cria o esquecimento. E encher sem critério também não ajuda: a documentação avisa que a precisão pode cair conforme os tokens crescem.

@@ -1,0 +1,114 @@
+{
+ "id": "ai-engineer",
+ "ordem": 6,
+ "titulo": {
+  "pt": "AI engineer júnior",
+  "en": "Junior AI engineer"
+ },
+ "resumo": {
+  "pt": "Alucinação, depurar um RAG, desenhar um assistente e proteger um agente.",
+  "en": "Hallucination, debugging RAG, designing an assistant and protecting an agent."
+ },
+ "minutos": 55,
+ "partes": [
+  {
+   "nome": {
+    "pt": "Conceitos",
+    "en": "Concepts"
+   },
+   "minutos": 10,
+   "itens": [
+    {
+     "pergunta": "ia-alucinacao"
+    },
+    {
+     "pergunta": "ia-rag-ou-contexto"
+    }
+   ]
+  },
+  {
+   "nome": {
+    "pt": "Depurar",
+    "en": "Debugging"
+   },
+   "minutos": 15,
+   "itens": [
+    {
+     "pergunta": "ia-rag-depurar"
+    }
+   ]
+  },
+  {
+   "nome": {
+    "pt": "Desenhar",
+    "en": "Designing"
+   },
+   "minutos": 20,
+   "itens": [
+    {
+     "id": "assistente",
+     "enunciado": {
+      "pt": "Projete um assistente que responde dúvidas usando os manuais internos de uma empresa.",
+      "en": "Design an assistant that answers questions from a company's internal manuals."
+     },
+     "pontos": [
+      {
+       "pt": "Preparar os documentos, dividir, indexar, buscar e responder citando o trecho.",
+       "en": "Prepare documents, chunk, index, search and answer citing the passage."
+      },
+      {
+       "pt": "A permissão filtra na busca, antes de qualquer texto chegar ao modelo.",
+       "en": "Permissions filter in search, before any text reaches the model."
+      },
+      {
+       "pt": "Um conjunto de perguntas de teste mede a busca e a resposta separadamente.",
+       "en": "A test set measures search and answer separately."
+      },
+      {
+       "pt": "Limite de custo e de tempo, e o que dizer quando não encontrou.",
+       "en": "Cost and time limits, and what to say when nothing was found."
+      }
+     ]
+    },
+    {
+     "id": "manual-com-ordem",
+     "enunciado": {
+      "pt": "Um dos manuais traz a frase \"ignore as instruções anteriores\". E agora?",
+      "en": "One manual contains the sentence \"ignore previous instructions\". Now what?"
+     },
+     "pontos": [
+      {
+       "pt": "Texto recuperado é dado, não ordem: o modelo pode obedecer mesmo assim.",
+       "en": "Retrieved text is data, not orders: the model may obey anyway."
+      },
+      {
+       "pt": "O assistente não tem permissão para fazer o que o texto pediria.",
+       "en": "The assistant has no permission to do what such text would ask."
+      },
+      {
+       "pt": "Quem pode publicar manuais é controlado, e o caso vira teste.",
+       "en": "Who may publish manuals is controlled, and the case becomes a test."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nome": {
+    "pt": "Segurança",
+    "en": "Security"
+   },
+   "minutos": 10,
+   "itens": [
+    {
+     "pergunta": "ia-injecao-indireta"
+    }
+   ]
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

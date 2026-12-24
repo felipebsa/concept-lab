@@ -1,0 +1,84 @@
+You keep a number in a variable, it is wrong in production and right on your computer. A common cause: there is more than one process, and each has its own variable.
+
+## The problem
+
+An API wants to count how many properties were registered. On your computer one copy of it runs. On the server there may be four. Where does the counter go?
+
+## How it works
+
+A **process** is a running program with its own memory. A **thread** is a sequence of instructions inside a process. Every process has at least one, and may have several, which share the memory.
+
+```python roda
+import subprocess, sys, threading
+
+registered = []
+
+t = threading.Thread(
+    target=registered.append, args=("house",))
+t.start()
+t.join()
+print(registered)
+```
+
+```text saida
+['house']
+```
+
+The thread wrote to the list and the rest of the program sees it. Now a new process tries the same:
+
+```python roda
+code = """
+registered = []
+registered.append("flat")
+print("in child:", registered)
+"""
+r = subprocess.run(
+    [sys.executable, "-c", code],
+    capture_output=True, text=True)
+print(r.stdout.strip())
+print("in parent:", registered)
+```
+
+<Palpite pergunta="Does 'flat' show up in the parent's list?">
+
+```text saida
+in child: ['flat']
+in parent: ['house']
+```
+
+No. The child has other memory. What it gave back was text, through its output.
+
+</Palpite>
+
+Each thread also has its **own stack**, where local variables live. What is shared is what more than one can reach.
+
+## An analogy
+
+Processes are flats, threads are people living in the same flat. The comparison breaks because flatmates agree on who uses the stove. Threads only coordinate if someone programs it.
+
+## In real code
+
+Nidaris caps its database connections:
+
+```python
+MAX_CONNECTIONS = 15
+engine = create_engine(
+    DATABASE_URL, pool_pre_ping=True,
+    pool_size=MAX_CONNECTIONS, max_overflow=0)
+```
+
+That pool lives in the memory of one process. With four processes there would be four pools, up to 60 connections to the same database. Do that sum before adding processes.
+
+In a local test with FastAPI 0.138.0, a `def` route ran on a thread called `AnyIO worker thread`, and an `async def` route on `MainThread`. Both in one process.
+
+## When to use each
+
+Threads are cheap and share data with no effort, which is why they can trample each other. Processes cost more memory and passing data takes work, but one does not take down the other. The most common mistake is keeping in a variable something that must hold for the whole system: a counter, a cart, a session. Put it in the database.
+
+## How it gets asked
+
+**Common question:** "What is the difference between a process and a thread?"
+
+A good answer talks about own versus shared memory and the cost of each, and gives an example of the risk: two threads changing the same data.
+
+<ExpliqueVoce conceito="processo-e-thread" lang="en" pergunta="Your counter works on your computer and fails on the server, which runs 4 copies of the API. Explain why and where to keep the number." />

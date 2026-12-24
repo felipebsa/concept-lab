@@ -1,0 +1,96 @@
+id: git
+ordem: 10
+nome: Git
+origem: aberto
+oque: { pt: "Controle de versão", en: "Version control" }
+pergunta:
+  pt: "Por que o Git recusa o seu push, e o que o --force desliga?"
+  en: "Why does Git refuse your push, and what does --force switch off?"
+resposta:
+  pt: "Commits nunca mudam. O que se move é um ponteiro, a branch, e o `git push` só o move para um commit que contém o atual. O `--force` desliga essa conferência, e o trabalho do outro sai da branch."
+  en: "Commits never change. What moves is a pointer, the branch, and `git push` only moves it to a commit that contains the current one. `--force` turns that check off, and the other person's work drops off the branch."
+ensina:
+  pt: "Dado que nunca muda, ponteiro que muda e a troca que confere antes."
+  en: "Data that never changes, a pointer that does, and a swap that checks first."
+repo: git/git
+commit: dec13ab65fd1479d0d70a320aeac692fd289dcf2
+linguagem: C
+licenca: { pt: "GPLv2", en: "GPLv2" }
+simulacao:
+  titulo: { pt: "Ana e Bia partem do mesmo commit", en: "Ana and Bia start from the same commit" }
+  grupo: { pt: "Como Bia envia", en: "How Bia pushes" }
+  lugares:
+    - { id: ana, nome: { pt: "Computador da Ana", en: "Ana's computer" } }
+    - { id: bia, nome: { pt: "Computador da Bia", en: "Bia's computer" } }
+    - { id: main, nome: { pt: "Servidor, o que a main alcança", en: "Server, what main can reach" } }
+    - { id: solto, nome: { pt: "Servidor, fora de qualquer branch", en: "Server, outside every branch" } }
+  pecas:
+    inicio: { pt: "início", en: "start" }
+    ana: "ana"
+    bia: "bia"
+    juncao: { pt: "junção", en: "merge" }
+  modos:
+    - id: push
+      nome: { pt: "git push", en: "git push" }
+      fim: { pt: "O servidor ficou com os dois trabalhos, em ordem.", en: "The server has both pieces of work, in order." }
+      quadros:
+        - diz: { pt: "As duas têm o commit início e fizeram um commit cada.", en: "Both have the start commit and each made one of their own." }
+          em: { ana: [inicio, ana], bia: ["inicio#2", bia], main: ["inicio#3"] }
+        - diz: { pt: "Ana envia primeiro. O commit dela vem depois de início, então a main anda.", en: "Ana pushes first. Her commit comes after start, so main moves forward." }
+          em: { main: ["inicio#3", "ana#2!agora"] }
+          pergunta: { pt: "Agora Bia envia. O commit dela sabe que o da Ana existe?", en: "Now Bia pushes. Does her commit know Ana's exists?" }
+        - diz: { pt: "Não. Mover a main para ele deixaria o commit da Ana para trás. O Git da Bia percebe e nem envia: fetch first.", en: "No. Moving main there would leave Ana's commit behind. Bia's Git notices and sends nothing: fetch first." }
+          em: { main: ["inicio#3", "ana#2"], bia: ["inicio#2", "bia!erro"] }
+        - diz: { pt: "Bia busca e junta. O commit de junção tem os dois como pais.", en: "Bia fetches and merges. The merge commit has both as parents." }
+          em: { bia: ["inicio#2", bia, "ana#3", "juncao!agora"] }
+        - diz: { pt: "Envia de novo. A partir da junção dá para chegar em tudo, então a main anda.", en: "She pushes again. Everything can be reached from the merge, so main moves." }
+          em: { bia: ["inicio#2", bia, "ana#3", juncao], main: ["inicio#3", "ana#2", "bia#2!agora", "juncao#2!agora"] }
+    - id: force
+      nome: { pt: "git push --force", en: "git push --force" }
+      falhou: true
+      fim: { pt: "O trabalho da Ana sumiu da main, e ninguém recebeu um erro.", en: "Ana's work vanished from main, and nobody got an error." }
+      quadros:
+        - diz: { pt: "A mesma situação: Ana já enviou, Bia ainda não buscou.", en: "Same situation: Ana already pushed, Bia hasn't fetched." }
+          em: { ana: [inicio, ana], bia: ["inicio#2", bia], main: ["inicio#3", "ana#2"] }
+          pergunta: { pt: "O que sobra na main depois do --force?", en: "What is left on main after --force?" }
+        - diz: { pt: "O ponteiro foi para o commit da Bia. O da Ana ainda está no disco do servidor, mas nenhuma branch leva até ele.", en: "The pointer went to Bia's commit. Ana's is still on the server's disk, but no branch leads to it." }
+          em: { main: ["inicio#3", "bia#2!agora"], solto: ["ana#2!erro"] }
+    - id: lease
+      nome: { pt: "--force-with-lease", en: "--force-with-lease" }
+      fim: { pt: "Recusado: a main não estava onde Bia achava. O trabalho da Ana ficou a salvo.", en: "Refused: main wasn't where Bia thought. Ana's work is safe." }
+      quadros:
+        - diz: { pt: "Bia força, mas diz junto: só se a main ainda estiver em início, que foi o que eu vi.", en: "Bia forces, but adds: only if main is still at start, which is what I saw." }
+          em: { ana: [inicio, ana], bia: ["inicio#2", bia], main: ["inicio#3", "ana#2"] }
+          pergunta: { pt: "A main ainda está lá?", en: "Is main still there?" }
+        - diz: { pt: "Não, Ana já andou com ela. O Git responde stale info e não muda nada.", en: "No, Ana already moved it. Git answers stale info and changes nothing." }
+          em: { bia: ["inicio#2", "bia!erro"] }
+caminho:
+  - quem: { pt: "git add", en: "git add" }
+    faz: { pt: "Guarda o conteúdo do arquivo como um objeto e anota no índice.", en: "Stores the file's content as an object and notes it in the index." }
+    codigo: { caminho: Documentation/gitdatamodel.adoc, linhas: "258-265" }
+  - quem: { pt: "O nome do objeto", en: "The object's name" }
+    faz: { pt: "É o hash de um cabeçalho curto mais o conteúdo. Mudou uma letra, mudou o nome.", en: "Is the hash of a short header plus the content. Change one letter and the name changes." }
+    codigo: { caminho: object-file.c, linhas: "459-473" }
+  - quem: { pt: "git commit", en: "git commit" }
+    faz: { pt: "Cria um objeto que aponta para a foto da pasta e para o commit anterior.", en: "Creates an object that points to a snapshot of the folder and to the previous commit." }
+    codigo: { caminho: Documentation/gitdatamodel.adoc, linhas: "27-32" }
+  - quem: { pt: "A branch", en: "The branch" }
+    faz: { pt: "Passa a guardar o nome do commit novo. Só se ainda estiver no valor que se esperava encontrar.", en: "Now stores the new commit's name. Only if it still holds the value we expected to find." }
+    codigo: { caminho: refs/files-backend.c, linhas: "2630-2687" }
+decisoes:
+  - nome: { pt: "Dar a cada coisa o nome do próprio conteúdo", en: "Naming each thing after its own content" }
+    ganha: { pt: "Dois arquivos iguais são guardados uma vez, e um arquivo corrompido se denuncia: o nome não bate.", en: "Two identical files are stored once, and a corrupted file gives itself away: the name no longer matches." }
+    paga: { pt: "Trocar a função de hash mexe em todos os nomes. O projeto tem um documento inteiro só para planejar a saída do SHA-1.", en: "Changing the hash function changes every name. The project has a whole document just to plan the move off SHA-1." }
+    codigo: { caminho: Documentation/technical/hash-function-transition.adoc, linhas: "8-21" }
+  - nome: { pt: "Guardar a foto, não a diferença", en: "Storing the snapshot, not the difference" }
+    ganha: { pt: "Abrir uma versão antiga não exige refazer a história até ela.", en: "Opening an old version doesn't require replaying history up to it." }
+    paga: { pt: "Ocuparia espaço demais. Por isso existe um segundo formato, o pack, que guarda diferenças entre objetos parecidos: o modelo é simples, o disco não.", en: "It would take too much space. So there is a second format, the pack, that stores differences between similar objects: the model is simple, the disk isn't." }
+    codigo: { caminho: Documentation/gitformat-pack.adoc, linhas: "114-124" }
+  - nome: { pt: "Gravar ao lado e renomear", en: "Writing beside it, then renaming" }
+    ganha: { pt: "O Git escreve em `arquivo.lock` e renomeia no fim. Quem lê vê o antigo ou o novo, nunca a metade.", en: "Git writes to `file.lock` and renames at the end. Readers see the old or the new one, never half." }
+    paga: { pt: "Ele limpa o `.lock` até quando recebe um sinal, mas não tem como limpar se a máquina desligar. Daí o erro que manda apagar o `index.lock` à mão. A causa é conclusão nossa.", en: "It cleans up the `.lock` even on a signal, but it can't if the machine loses power. Hence the error telling you to delete `index.lock` by hand. The cause is our own conclusion." }
+    codigo: { caminho: lockfile.h, linhas: "7-30" }
+fontes:
+  - { titulo: "Git: gitdatamodel", url: "https://github.com/git/git/blob/dec13ab65fd1479d0d70a320aeac692fd289dcf2/Documentation/gitdatamodel.adoc", acessado: 2026-12-24 }
+  - { titulo: "Git: git-push", url: "https://git-scm.com/docs/git-push", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

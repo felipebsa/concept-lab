@@ -1,0 +1,84 @@
+Você guarda um número numa variável, em produção ele aparece errado e no seu computador não. Uma causa comum: há mais de um processo, e cada um tem a sua variável.
+
+## O problema
+
+Uma API quer contar quantos imóveis foram cadastrados. No computador roda uma cópia dela. No servidor, podem rodar quatro. Para onde vai o contador?
+
+## Como funciona
+
+Um **processo** é um programa rodando, com memória própria. Uma **thread** é uma sequência de instruções dentro de um processo. Todo processo tem pelo menos uma, e pode ter várias, que dividem a memória.
+
+```python roda
+import subprocess, sys, threading
+
+cadastrados = []
+
+t = threading.Thread(
+    target=cadastrados.append, args=("casa",))
+t.start()
+t.join()
+print(cadastrados)
+```
+
+```text saida
+['casa']
+```
+
+A thread escreveu na lista, e o resto do programa enxerga. Agora um processo novo tenta a mesma coisa:
+
+```python roda
+codigo = """
+cadastrados = []
+cadastrados.append("apto")
+print("no filho:", cadastrados)
+"""
+r = subprocess.run(
+    [sys.executable, "-c", codigo],
+    capture_output=True, text=True)
+print(r.stdout.strip())
+print("no pai:", cadastrados)
+```
+
+<Palpite pergunta="O 'apto' aparece na lista do processo pai?">
+
+```text saida
+no filho: ['apto']
+no pai: ['casa']
+```
+
+Não. O filho tem outra memória. O que ele devolveu foi texto, pela saída.
+
+</Palpite>
+
+Cada thread também tem a **própria pilha**, onde ficam as variáveis locais. Compartilhado é o que mais de uma consegue alcançar.
+
+## Uma analogia
+
+Processos são apartamentos, threads são moradores do mesmo apartamento. A comparação falha porque moradores combinam quem usa o fogão. Threads só se coordenam se alguém programar isso.
+
+## No código real
+
+O Nidaris limita as conexões com o banco:
+
+```python
+MAX_CONNECTIONS = 15
+engine = create_engine(
+    DATABASE_URL, pool_pre_ping=True,
+    pool_size=MAX_CONNECTIONS, max_overflow=0)
+```
+
+Esse conjunto de conexões mora na memória de um processo. Com quatro processos, seriam quatro conjuntos, até 60 conexões no mesmo banco. É conta para fazer antes de subir mais processos.
+
+Num teste local nosso, com FastAPI 0.138.0, uma rota `def` rodou numa thread chamada `AnyIO worker thread`, e uma rota `async def`, na `MainThread`. As duas no mesmo processo.
+
+## Quando usar cada um
+
+Threads são baratas e trocam dados sem esforço, e por isso podem se atropelar. Processos custam mais memória e trocar dados dá trabalho, mas um não derruba o outro. O erro mais comum é guardar em variável algo que precisa valer para o sistema todo: contador, carrinho, sessão. Ponha no banco.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença entre processo e thread?"
+
+Uma boa resposta fala de memória própria contra compartilhada, do custo de cada um e dá um exemplo do risco: duas threads mexendo no mesmo dado.
+
+<ExpliqueVoce conceito="processo-e-thread" lang="pt" pergunta="Seu contador funciona no computador e erra no servidor, que roda 4 cópias da API. Explique por quê e onde guardar o número." />

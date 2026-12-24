@@ -1,0 +1,74 @@
+Before using a library, look at the messages. They are JSON.
+
+## List and call
+
+Trimmed shape, following the [documentation](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture) examples. The `_meta` fields, required on every request, are left out:
+
+```json
+{"jsonrpc": "2.0", "id": 2,
+ "method": "tools/list"}
+
+{"jsonrpc": "2.0", "id": 3,
+ "method": "tools/call",
+ "params": {"name": "lookup_order",
+            "arguments": {"number": "1042"}}}
+```
+
+## A toy server
+
+```python roda
+import json
+
+def handle(message):
+    request = json.loads(message)
+    if request["method"] == "tools/list":
+        return {"tools": [{"name": "lookup_order"}]}
+    params = request["params"]
+    if params["name"] != "lookup_order":
+        return {"error": "unknown tool"}
+    number = params["arguments"]["number"]
+    return {"content": [{"type": "text",
+                         "text": f"{number}: delivered"}]}
+```
+
+<Palpite pergunta="What does the server return for tools/call of 'delete_all'?">
+
+```python roda
+call = {"method": "tools/call",
+        "params": {"name": "delete_all", "arguments": {}}}
+print(handle(json.dumps(call)))
+```
+
+```text saida
+{'error': 'unknown tool'}
+```
+
+The server decides what exists. It is not a full MCP server: the JSON-RPC envelope, the `_meta` fields and the protocol's error handling are missing.
+
+</Palpite>
+
+## An analogy
+
+It is a menu and an order: first see what there is, then ask by name.
+
+The comparison breaks at one point: here the waiter is a program that accepts wrong arguments if you do not check.
+
+## Read both sides
+
+When something fails, the first question is which side holds the error. With messages logged you can see: did the tool appear in the list? Did the client call it? With which arguments? What came back?
+
+If it is listed and never called, suspect the description. If it is called with a wrong argument, the schema is loose or poorly explained. If it returns an error, the problem is the server's, and it should say what happened in text the model can use, such as "order numbers have 4 digits", rather than a stack trace that may expose internals.
+
+In the protocol each request has an `id`, and the response repeats it. That is how question and answer are matched when several are in flight. The toy above ignores it, and a real client cannot.
+
+A server that writes to the output channel something that is not a message, such as a debug `print`, disturbs a conversation over standard input and output. Send logs to standard error.
+
+The `_meta` fields omitted here carry, in this version, what used to be agreed once at the start of the connection, such as version and capabilities. So a client and a server from different periods may not understand each other: check which version each side speaks before looking for a bug in your code.
+
+## When not to write your own
+
+Use your language's official SDK. Writing the protocol by hand is for understanding, not production.
+
+The most common mistake is putting sensitive logic in a tool without checking who called.
+
+<ExpliqueVoce conceito="mensagens-do-mcp" lang="en" pergunta="Write the two requests needed to look up an order and what the server should refuse." />

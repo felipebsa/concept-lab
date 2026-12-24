@@ -44,6 +44,14 @@ It is like building words with game pieces that come with some letters already g
 
 The comparison breaks at one point: the pieces are not syllables. They are chunks picked by how often they appear in a lot of text, and they sometimes cut where no person would.
 
+## A pocket calculation
+
+Suppose every reply from the assistant carries the whole conversation. On the first message a few dozen tokens go. On the twentieth, the nineteen earlier ones go plus the new one. What the customer just typed is a small fraction of what is sent.
+
+So when an API bill grows, looking only at the question misleads. Log the input and output counts the response itself reports and see which part dominates: fixed instructions, history or a pasted document.
+
+A useful habit before pasting a large file into a chat is to ask whether all of it needs to go. A thousand-line log where only twenty lines matter costs as a thousand, and the twenty get harder to find for whoever reads it, model or person.
+
 ## When you need not care
 
 In a short chat in an app, ignore tokens. They start to matter with long text, cost per use or repetition at scale.

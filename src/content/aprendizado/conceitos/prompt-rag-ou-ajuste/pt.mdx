@@ -50,6 +50,23 @@ A página de [otimização de modelos da OpenAI](https://developers.openai.com/a
 
 A comparação falha num ponto: o manual de papel é lido por vontade. No modelo, um manual longo demais pode ser ignorado em parte.
 
+## Um conjunto de casos que serve para a escolha
+
+Anote erros reais, um por linha, com a resposta certa e o tipo:
+
+```text
+pergunta            certo      tipo
+prazo de troca?     7 dias     dado
+tem 38?             consultar  dado
+oi, tudo bem?       curto      comportamento
+```
+
+Conte os tipos. Se quase tudo é **dado**, mexer no modelo não ajuda: o trabalho é buscar e entregar a informação certa. Se quase tudo é **comportamento**, comece por instruções e exemplos e meça de novo.
+
+Reserve parte dos casos e não os use enquanto ajusta o prompt. Se o prompt melhora nos casos que você olhou e piora nos guardados, ele aprendeu os exemplos, e não a tarefa.
+
+Registre também o custo de cada caminho: horas de alguém, preço por chamada e quem vai manter. Uma solução melhor que ninguém consegue manter volta a ser o problema em poucos meses.
+
 ## Quando não fazer nada disso
 
 Se uma regra cabe em código, use código. O prazo de troca pode ser calculado e inserido por um `if`, sem perguntar ao modelo.

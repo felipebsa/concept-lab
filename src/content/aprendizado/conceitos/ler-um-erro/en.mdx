@@ -1,0 +1,86 @@
+A block of red text is scary. It is the fullest report you will get about the problem, and it has an order.
+
+## The problem
+
+A program adds up contract values. This is the real error it raised, in a file `aluguel.py` (path shortened):
+
+```text
+Traceback (most recent call last):
+  File "aluguel.py", line 11, in <module>
+    print(total(contratos))
+          ~~~~~^^^^^^^^^^^
+  File "aluguel.py", line 4, in total
+    soma += valor_mensal(c)
+            ~~~~~~~~~~~~^^^
+  File "aluguel.py", line 8, in valor_mensal
+    return contrato["valor"]
+           ~~~~~~~~^^^^^^^^^
+KeyError: 'valor'
+```
+
+<Palpite pergunta="Without seeing the rest of the code: which line broke and what is the likely cause?">
+
+Line 8 broke, and some contract lacks the key `valor`. The cause is usually earlier: whoever built the contract used another name. Here the list was `[{"valor": 1500}, {"value": 900}]`.
+
+</Palpite>
+
+## How to read it
+
+1. **Last line:** `KeyError: 'valor'`. Type and message.
+2. **Just above:** where it happened, with `^` marking the spot.
+3. **Going up:** who called. `total` called `valor_mensal`.
+4. **Ask where the data came from**, not only where it blew up.
+
+The header itself says so: `most recent call last`.
+
+## When there are two errors
+
+```text
+KeyError: 'valor'
+
+The above exception was the direct cause
+of the following exception:
+...
+ValueError: contrato sem valor
+```
+
+This appears when code does `raise ... from error`. The bottom one is what surfaced; the top one is the origin. Read both.
+
+## A few common types
+
+```python roda
+cases = {
+    "key": lambda: {}["x"],
+    "index": lambda: [][0],
+    "name": lambda: missing,
+    "type": lambda: "1" + 1,
+}
+for name, f in cases.items():
+    try:
+        f()
+    except Exception as error:
+        print(name, type(error).__name__)
+```
+
+```text saida
+key KeyError
+index IndexError
+name NameError
+type TypeError
+```
+
+## An analogy
+
+It is like parcel tracking: the last stamp says where it stopped, the earlier ones where it went. The comparison breaks because the defect may have been born at a stop that no longer shows, such as data saved wrong yesterday.
+
+## When the traceback is not enough
+
+A wrong result with no exception leaves no traceback at all. Then you need a [debugging method](/en/aprendizado/conceito/depurar-com-metodo). The most common mistake is reading only the top, or pasting everything into a search without reading the last line.
+
+## How it gets asked
+
+**Common question:** "This error showed up. What do you do?"
+
+A good answer reads type and message, finds their own line and says what they will check before changing code.
+
+<ExpliqueVoce conceito="ler-um-erro" lang="en" pergunta="Take the last error you had and narrate its traceback from bottom to top." />

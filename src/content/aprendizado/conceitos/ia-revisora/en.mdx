@@ -61,6 +61,29 @@ The `assert` keeps the criterion. At the next change, this case reviews itself.
 
 A review can miss a bug and can report one that does not exist. In the same study, a plain "are you sure?" made models change answers, including right ones. So do not argue: run it.
 
+## The third criterion
+
+Criteria 1 and 2 pass in the fixed version. Number 3, invalid input, is left:
+
+```python roda
+try:
+    split(1000, 0)
+except ZeroDivisionError:
+    print("unclear error")
+print(split(1000, -2))
+```
+
+```text saida
+unclear error
+[]
+```
+
+Zero people breaks with a message that says nothing about the bill. And `-2` people returns an empty list with no error at all: a thousand cents vanish silently. That case is the worst, because nothing warns.
+
+Whoever wrote the criterion before the review finds this. Whoever asked "what do you think?" depends on the AI remembering by itself.
+
+The fix is to refuse early, with `if people < 1` and a `ValueError` stating the rule. Then add both cases to the tests. Ask for a new review only if the criteria change; repeating the same one until praise arrives adds no information.
+
 ## When not to use it
 
 An AI review replaces neither tests nor the person who knows the business rule. Whether the extra cent goes to the first person or is drawn by lot is decided by whoever charges the bill. And do not paste code with passwords or customer data into a service you are not allowed to use for it.

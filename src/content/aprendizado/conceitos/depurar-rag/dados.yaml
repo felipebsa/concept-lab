@@ -1,0 +1,52 @@
+id: depurar-rag
+trilha: ia
+nivel: 2
+pergunta:
+  pt: "A resposta saiu errada: foi a busca ou o modelo?"
+  en: "The answer is wrong: was it the search or the model?"
+resposta:
+  pt: "Olhe o que foi enviado. Se o trecho certo não está no pedido, o problema é a recuperação. Se está e a resposta ignora, é a geração. Meça as duas separadas, com casos em que você sabe qual trecho responde."
+  en: "Look at what was sent. If the right passage is not in the request, retrieval is at fault. If it is and the answer ignores it, generation is. Measure them separately, with cases where you know which passage answers."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "Quem mantém um RAG precisa localizar o erro antes de mudar."
+  en: "Whoever maintains a RAG has to locate the error before changing things."
+prerequisitos: [cortar-em-trechos]
+relacionados: [reduzir-alucinacao, busca-hibrida-e-reranking]
+fontes:
+  - { titulo: "Anthropic: Contextual Retrieval (falhas de recuperação)", url: "https://www.anthropic.com/engineering/contextual-retrieval", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "O trecho certo não veio no pedido. Mudar o prompt resolve?"
+      en: "The right passage was not in the request. Will changing the prompt fix it?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Não, o problema é na busca", en: "No, the problem is in search" }
+        explica: { pt: "O modelo não tem o que não recebeu.", en: "The model lacks what it was not given." }
+      - texto: { pt: "Sim, peça para ele saber", en: "Yes, ask it to know" }
+        explica: { pt: "Pedir não cria a informação.", en: "Asking does not create information." }
+      - texto: { pt: "Sim, com modelo maior", en: "Yes, with a bigger model" }
+        explica: { pt: "Ele também não recebeu o trecho.", en: "It did not get the passage either." }
+  - pergunta:
+      pt: "Como testar só a busca?"
+      en: "How do you test only retrieval?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Perguntas com o trecho esperado, e ver se ele vem entre os primeiros", en: "Questions with the expected passage, checking it comes among the top" }
+        explica: { pt: "Sem chamar o modelo gerador.", en: "Without calling the generator." }
+      - texto: { pt: "Ler a resposta final", en: "Reading the final answer" }
+        explica: { pt: "Mistura as duas etapas.", en: "It mixes both stages." }
+      - texto: { pt: "Perguntar ao modelo o que buscou", en: "Asking the model what it searched" }
+        explica: { pt: "Ele não registra a sua busca.", en: "It does not log your search." }
+  - pergunta:
+      pt: "O trecho veio e a resposta contradiz. Onde olhar?"
+      en: "The passage arrived and the answer contradicts it. Where to look?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Instrução, quantidade de texto e trechos conflitantes no pedido", en: "Instructions, amount of text and conflicting passages in the request" }
+        explica: { pt: "Problema de geração.", en: "A generation problem." }
+      - texto: { pt: "No índice", en: "The index" }
+        explica: { pt: "Ele fez o trabalho.", en: "It did its job." }
+      - texto: { pt: "No tamanho do trecho apenas", en: "Passage size only" }
+        explica: { pt: "Pode ser parte, mas não é o primeiro lugar.", en: "It may be part, but not the first place." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

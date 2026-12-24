@@ -1,0 +1,86 @@
+Um bloco vermelho de texto assusta. Ele é o relato mais completo que você vai receber sobre o problema, e tem ordem.
+
+## O problema
+
+Um programa soma o valor dos contratos. Este é o erro real que ele deu, num arquivo `aluguel.py` (caminho encurtado):
+
+```text
+Traceback (most recent call last):
+  File "aluguel.py", line 11, in <module>
+    print(total(contratos))
+          ~~~~~^^^^^^^^^^^
+  File "aluguel.py", line 4, in total
+    soma += valor_mensal(c)
+            ~~~~~~~~~~~~^^^
+  File "aluguel.py", line 8, in valor_mensal
+    return contrato["valor"]
+           ~~~~~~~~^^^^^^^^^
+KeyError: 'valor'
+```
+
+<Palpite pergunta="Sem ver o resto do código: qual linha quebrou e qual é a causa provável?">
+
+Quebrou a linha 8, e falta a chave `valor` em algum contrato. A causa costuma estar antes: quem montou o contrato usou outro nome. Aqui a lista era `[{"valor": 1500}, {"value": 900}]`.
+
+</Palpite>
+
+## Como ler
+
+1. **Última linha:** `KeyError: 'valor'`. Tipo e mensagem.
+2. **Logo acima:** onde aconteceu, com os `^` marcando o trecho.
+3. **Subindo:** quem chamou. `total` chamou `valor_mensal`.
+4. **Pergunte de onde veio o dado**, e não só onde explodiu.
+
+O próprio cabeçalho avisa: `most recent call last`, a chamada mais recente vem por último.
+
+## Quando há dois erros
+
+```text
+KeyError: 'valor'
+
+The above exception was the direct cause
+of the following exception:
+...
+ValueError: contrato sem valor
+```
+
+Isso aparece quando o código faz `raise ... from erro`. O de baixo é o que subiu; o de cima é a origem. Leia os dois.
+
+## Alguns tipos comuns
+
+```python roda
+casos = {
+    "chave": lambda: {}["x"],
+    "indice": lambda: [][0],
+    "nome": lambda: nao_existe,
+    "tipo": lambda: "1" + 1,
+}
+for nome, f in casos.items():
+    try:
+        f()
+    except Exception as erro:
+        print(nome, type(erro).__name__)
+```
+
+```text saida
+chave KeyError
+indice IndexError
+nome NameError
+tipo TypeError
+```
+
+## Uma analogia
+
+É o rastro de um pacote: o último carimbo diz onde parou, os anteriores, por onde passou. A comparação falha porque o defeito pode ter nascido numa parada que já não aparece, como o dado gravado errado ontem.
+
+## Quando o traceback não basta
+
+Resultado errado sem exceção não gera traceback nenhum. Aí é preciso o [método de depuração](/aprendizado/conceito/depurar-com-metodo). O erro mais comum é ler só o começo, ou colar tudo numa busca sem ler a última linha.
+
+## Como cobram isso
+
+**Pergunta comum:** "Esse erro apareceu. O que você faz?"
+
+Uma boa resposta lê o tipo e a mensagem, acha a linha própria e diz o que vai conferir antes de mudar o código.
+
+<ExpliqueVoce conceito="ler-um-erro" lang="pt" pergunta="Pegue o último erro que você teve e narre o traceback de baixo para cima." />
