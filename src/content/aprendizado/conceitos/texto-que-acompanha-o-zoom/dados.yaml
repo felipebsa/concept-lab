@@ -1,0 +1,46 @@
+id: texto-que-acompanha-o-zoom
+trilha: design
+nivel: 2
+apelidos: { pt: ["rem", "clamp", "tipografia fluida", "WCAG 1.4.4"], en: ["rem", "clamp", "fluid type", "WCAG 1.4.4"] }
+pergunta: { pt: "A letra cresce quando a pessoa pede?", en: "Does the text grow when the reader asks?" }
+resposta:
+  pt: "Use rem: ele segue o tamanho que a pessoa escolheu no navegador. Cuidado com vw sozinho, que encolhe junto com a tela no zoom. No clamp(), deixe o teto em pelo menos o dobro do piso e teste com zoom de 200%."
+  en: "Use rem: it follows the size the reader chose in the browser. Beware of vw alone, which shrinks with the viewport under zoom. In clamp(), keep the ceiling at least twice the floor and test at 200% zoom."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "px contra rem é pergunta comum de front-end, e tamanho fluido com vw é erro frequente em páginas de apresentação.", en: "px versus rem is a common front-end question, and vw-based fluid type is a frequent mistake on presentation pages." }
+relacionados: [medida-e-entrelinha]
+codigo:
+  - { repo: felipebsa-site, caminho: src/pages/index.astro, commit: 876fe3d6d4528f19415e563acf4def3e3b7c9fff, linhas: "49-50" }
+fontes:
+  - { titulo: "W3C: Understanding SC 1.4.4 Resize Text", url: "https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html", acessado: 2026-12-24 }
+  - { titulo: "MDN: clamp()", url: "https://developer.mozilla.org/docs/Web/CSS/clamp%28%29", acessado: 2026-12-24 }
+  - { titulo: "Adrian Roselli: Responsive Type and Zoom", url: "https://adrianroselli.com/2019/12/responsive-type-and-zoom.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Alguém configurou letra maior no navegador. Qual texto respeita isso?", en: "Someone set a larger default font in the browser. Which text respects it?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "font-size: 1rem", en: "font-size: 1rem" }
+        explica: { pt: "rem é o tamanho da raiz, que vem da preferência da pessoa.", en: "rem is the root size, which comes from the reader's preference." }
+      - texto: { pt: "font-size: 16px", en: "font-size: 16px" }
+        explica: { pt: "Fica em 16 independentemente da preferência.", en: "It stays at 16 whatever the preference." }
+      - texto: { pt: "font-size: 2vw", en: "font-size: 2vw" }
+        explica: { pt: "Depende só da largura da janela.", en: "It depends only on window width." }
+  - pergunta: { pt: "Por que font-size: 4vw preocupa no zoom?", en: "Why is font-size: 4vw a worry under zoom?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "O zoom estreita a janela em CSS, e o vw encolhe junto", en: "Zoom narrows the CSS viewport, and vw shrinks with it" }
+        explica: { pt: "O aumento do zoom é cancelado pela redução do vw.", en: "The zoom's gain is cancelled by the smaller vw." }
+      - texto: { pt: "O navegador desativa o zoom com vw", en: "The browser disables zoom with vw" }
+        explica: { pt: "O zoom funciona; é o texto que não cresce.", en: "Zoom works; the text is what does not grow." }
+      - texto: { pt: "vw só funciona no celular", en: "vw only works on phones" }
+        explica: { pt: "Funciona em qualquer tela.", en: "It works on any screen." }
+  - pergunta: { pt: "Qual clamp segue a recomendação da MDN?", en: "Which clamp follows MDN's advice?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "clamp(1rem, 2.5vw, 2rem)", en: "clamp(1rem, 2.5vw, 2rem)" }
+        explica: { pt: "O teto é o dobro do piso, em unidade relativa.", en: "The ceiling is twice the floor, in a relative unit." }
+      - texto: { pt: "clamp(2rem, 6vw, 3rem)", en: "clamp(2rem, 6vw, 3rem)" }
+        explica: { pt: "3 é menos que o dobro de 2.", en: "3 is less than twice 2." }
+      - texto: { pt: "clamp(14px, 3vw, 18px)", en: "clamp(14px, 3vw, 18px)" }
+        explica: { pt: "Teto baixo e em px: não segue a preferência nem chega ao dobro.", en: "Low ceiling in px: ignores preference and never doubles." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

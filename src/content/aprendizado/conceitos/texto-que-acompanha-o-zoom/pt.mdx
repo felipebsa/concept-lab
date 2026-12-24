@@ -1,0 +1,69 @@
+A página de cuidados está boa. Um cliente com mais de sessenta anos aperta Ctrl e + para ler melhor, e o título grande, o que ele mais queria ler, não muda de tamanho.
+
+## O problema
+
+Há duas formas de pedir letra maior: a preferência de tamanho do navegador e o zoom. Uma letra em `px` ignora a primeira. Uma letra em `vw`, que é 1% da largura da janela, pode ignorar a segunda: o zoom deixa a janela mais estreita em CSS, e o `vw` diminui na mesma medida.
+
+<Palpite pergunta="Janela de 1200px, fonte de 2vw. Com zoom de 200%, de que tamanho a letra aparece na tela?">
+
+Do mesmo tamanho de antes. A conta abaixo mostra por quê.
+
+</Palpite>
+
+O programa abaixo é um modelo simplificado: com zoom de 200%, a janela passa a medir a metade em pixels de CSS, e cada pixel de CSS ocupa o dobro na tela.
+
+```python roda
+def clamp(minimo, valor, maximo):
+    return max(minimo, min(valor, maximo))
+
+for zoom in (100, 200):
+    janela = 1200 * 100 / zoom
+    casos = {
+        "2vw": 0.02 * janela,
+        "clamp(16, 2vw, 32)": clamp(16, 0.02 * janela, 32),
+        "16 + 0.5vw": 16 + 0.005 * janela,
+    }
+    for nome, px in casos.items():
+        print(zoom, nome, "->", px * zoom / 100)
+```
+
+```text saida
+100 2vw -> 24.0
+100 clamp(16, 2vw, 32) -> 24.0
+100 16 + 0.5vw -> 22.0
+200 2vw -> 24.0
+200 clamp(16, 2vw, 32) -> 32.0
+200 16 + 0.5vw -> 38.0
+```
+
+Com `2vw` sozinho a letra não cresce nada. Com o `clamp` cresce só um terço. Somando uma parte fixa, ela cresce 73%, bem mais, e ainda sem chegar ao dobro.
+
+## O que usar
+
+- **`rem`** para texto. É o tamanho da raiz, que segue a preferência da pessoa, segundo a [MDN](https://developer.mozilla.org/docs/Web/CSS/length).
+- **Para tamanho fluido**, `clamp()` com um piso em `rem`, um valor que soma `rem` e `vw`, e um teto pelo menos duas vezes o piso. Essa última regra é da [MDN](https://developer.mozilla.org/docs/Web/CSS/clamp%28%29).
+
+```css
+h1 { font-size: clamp(2rem, 1.5rem + 2.5vw, 4rem); }
+```
+
+O critério [1.4.4 das WCAG](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) (nível AA) pede que o texto possa crescer até 200% sem perder conteúdo nem função. [Adrian Roselli](https://adrianroselli.com/2019/12/responsive-type-and-zoom.html) é mais cauteloso que a regra do dobro: nenhuma técnica de tamanho fluido que ele avaliou garante passar. Então teste com zoom.
+
+Pense numa régua desenhada num elástico. Se o elástico encolhe quando você aproxima a lupa, a lupa não ajuda. A comparação falha porque o `rem` não é um elástico: ele só ignora a largura da janela.
+
+## No código real
+
+Na [home do Felipe](https://github.com/felipebsa/felipebsa-site/blob/876fe3d6d4528f19415e563acf4def3e3b7c9fff/src/pages/index.astro#L49-L50), os nomes dos quadros usam `clamp` com `vw` sozinho no meio:
+
+```css
+strong { font-size: clamp(2.4rem, 12.2vw, 5rem); }
+#clientes strong { font-size: clamp(5rem, 25vw, 8rem); }
+```
+
+O primeiro tem o teto um pouco acima do dobro do piso. No segundo, 8rem é menos que o dobro de 5rem. São palavras enormes, já legíveis no piso, mas é o tipo de linha que vale testar com zoom.
+
+## Quando não usar tamanho fluido
+
+Em texto de leitura, o ganho é pequeno: `1rem` ou `1.125rem` servem em qualquer tela. O tamanho fluido paga a complexidade em títulos grandes, que no celular estourariam.
+
+<ExpliqueVoce conceito="texto-que-acompanha-o-zoom" lang="pt" pergunta="Explique por que o zoom não aumenta um texto em vw, usando os números da saída." />

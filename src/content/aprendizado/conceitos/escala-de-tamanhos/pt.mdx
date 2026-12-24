@@ -1,0 +1,75 @@
+Depois de uma vitrificação, o cliente recebe uma página com os cuidados dos primeiros dias. Quem escreveu caprichou: cada coisa importante ganhou um tamanho próprio. O cliente lava o carro no dia seguinte.
+
+## O problema
+
+Seis tamanhos parecidos não formam uma ordem. O olho não sabe se 17px é mais importante que 16px, ou se alguém errou.
+
+<Palpite pergunta="Qual é a informação que o cliente não pode perder? Ela se destaca na versão 'Antes'?">
+
+É o prazo: não lavar por sete dias. Na primeira versão ele é só um pouco maior que o resto, no meio de outros "um pouco maiores".
+
+</Palpite>
+
+<Camadas lang="pt" base={`
+  & h3 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+  & .intro { font-size: 15px; margin-bottom: 8px; }
+  & .prazo { font-size: 17px; margin-bottom: 8px; }
+  & p { font-size: 14px; margin-bottom: 8px; }
+  & .nota { font-size: 13px; }
+`} html={`
+  <h3>Cuidados depois da vitrificação</h3>
+  <p class="intro">Seu carro está protegido. Os primeiros dias contam.</p>
+  <p class="prazo">Não lave o carro por 7 dias.</p>
+  <p>Evite estacionar embaixo de árvores e limpe fezes de pássaro assim que notar.</p>
+  <p class="nota">Dúvidas, responda esta mensagem.</p>
+`} passos={[
+  { nome: "Três tamanhos", motivo: "Título 26px, texto 16px, detalhe 13px. Cada degrau se distingue sem medir.", css: "& h3 { font-size: 26px; line-height: 1.15; } & .intro, & .prazo, & p { font-size: 16px; } & .nota { font-size: 13px; }" },
+  { nome: "Peso no prazo", motivo: "O prazo não ganha tamanho novo: fica em negrito e é a única linha assim no texto.", css: "& .prazo { font-weight: 700; }" },
+  { nome: "Detalhe recuado", motivo: "A linha de contato fica num tom mais fraco. Quem precisa acha.", css: "& .nota { color: var(--ink-muted); }" },
+]} legenda="Exemplo didático. O prazo de 7 dias é inventado: cada produto tem o seu." />
+
+## Uma escala
+
+Em vez de escolher um número a cada tela, escolha uma base e uma razão, e use só os degraus:
+
+```python roda
+base, razao = 16, 1.25
+for degrau in range(-1, 4):
+    print(degrau, round(base * razao**degrau, 2))
+```
+
+```text saida
+-1 12.8
+0 16.0
+1 20.0
+2 25.0
+3 31.25
+```
+
+A razão 1,25 é só uma escolha comum. O que importa é a regra: se um tamanho não está na lista, ele não entra. O [Nielsen Norman Group](https://www.nngroup.com/articles/visual-hierarchy-ux-definition/) sugere não passar de três tamanhos numa tela, e é por isso que a página de cuidados usa três degraus, mesmo a escala tendo mais.
+
+A escala é como as notas de um instrumento: você não toca qualquer frequência, toca as que existem. A comparação falha porque na música as razões vêm da física do som, e na tela a razão é uma escolha sua.
+
+## No código real
+
+O [site do Felipe](https://github.com/felipebsa/felipebsa-site/blob/876fe3d6d4528f19415e563acf4def3e3b7c9fff/src/styles/base.css#L57-L58) dá aos títulos pequenos um tamanho fixo, com um degrau a mais em telas largas:
+
+```css
+.titulo-pequeno { font-weight: 600; font-size: .78rem; }
+@media (min-width: 768px) {
+  .titulo-pequeno { font-size: .85rem; } }
+```
+
+É uma classe só, usada onde for preciso. O tamanho mora num lugar, e mudar a classe muda todos.
+
+## Quando não seguir
+
+Três tamanhos servem a uma tela. Um site de apresentação pode ter um título gigante, fora de qualquer escala, porque ele é quase um desenho. E uma interface densa, como uma planilha, pode viver com um tamanho só e usar peso e cor.
+
+O erro comum é o contrário: criar `14.5px` para "caber". Se não cabe, o problema é o texto ou o espaço.
+
+<ExpliqueVoce conceito="escala-de-tamanhos" lang="pt" pergunta="Por que aumentar o prazo em 1px não ajuda, e o que ajudaria?" />
+
+## Para ir além
+
+Sajid, em [The 80% of UI Design: Typography](https://www.youtube.com/watch?v=9-oefwZ6Z74), mostra a falta que os estilos fazem ao tirá-los de uma tela.
