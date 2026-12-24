@@ -240,7 +240,7 @@ function desenho(lista: Passo<Estado>[], lang: Lang) {
     return `<path data-ramo="${x.id}" d="M${p.x} ${p.nivel + PROPORCAO}C${p.x} ${x.nivel - 0.1} ${x.x} ${p.nivel + PROPORCAO + 0.1} ${x.x} ${x.nivel}"/>`;
   }).join("");
   const mini = nos.map((x) => `<div class="rq-no" data-no="${x.id}" style="--x:${x.x};--y:${x.nivel}">${grade(x)}<span class="vidro"></span></div>`).join("");
-  const casas = Array.from({ length: n * n }, (_, k) => `<div class="rq-casa${(Math.floor(k / n) + k) % 2 ? " escura" : ""}" data-casa="${k}">${coroa}</div>`).join("");
+  const casas = Array.from({ length: n * n }, (_, k) => `<div class="rq-casa${(Math.floor(k / n) + (k % n)) % 2 ? " escura" : ""}" data-casa="${k}">${coroa}</div>`).join("");
   const numeros = Array.from({ length: n }, (_, c) => `<span>${c}</span>`).join("");
   return `<div class="rq" style="--n:${n};--folhas:${folhas};--niveis:${niveis};--proporcao:${PROPORCAO}">
   <div class="rq-mesa"><div class="rq-colunas">${numeros}</div><div class="rq-linhas">${numeros}</div><div class="rq-tabuleiro">${casas}</div></div>
