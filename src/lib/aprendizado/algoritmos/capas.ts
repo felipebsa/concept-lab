@@ -31,4 +31,29 @@ export const capas: Record<string, () => string> = {
     });
     return s;
   },
+  // O tubo da pilha.
+  "pilha-parenteses": () => {
+    let s = r(108, 12, 4, 128, "piso") + r(188, 12, 4, 128, "piso") + r(108, 140, 84, 4, "piso");
+    ["vivo", "vivo", "vivo", "forte"].forEach((c, i) => (s += r(118, 112 - i * 27, 64, 23, c)));
+    return s;
+  },
+  // Metade das setas já virada.
+  "inverter-lista": () => {
+    let s = "";
+    for (let i = 0; i < 5; i++) {
+      s += r(i * 62 + 8, 55, 40, 40, i === 2 ? "forte" : "vivo");
+      if (i < 4) s += r(i * 62 + 50, 73, 18, 4, i < 2 ? "piso" : "vivo");
+    }
+    return s;
+  },
+  // Rabo e anel.
+  "ciclo-na-lista": () => {
+    const c = (x: number, y: number, k: string) => `<circle cx="${x}" cy="${y}" r="13" class="${k}"/>`;
+    let s = c(30, 75, "vivo") + c(75, 75, "vivo") + c(120, 75, "vivo");
+    for (let i = 0; i < 7; i++) {
+      const a = Math.PI + (i / 7) * Math.PI * 2;
+      s += c(Math.round(220 + 55 * Math.cos(a)), Math.round(75 + 55 * Math.sin(a)), i === 3 ? "forte" : "vivo");
+    }
+    return s;
+  },
 };

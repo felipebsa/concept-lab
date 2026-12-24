@@ -1,0 +1,28 @@
+/* Lista ligada: nós em linha, a seta de cada elo e três nomes que andam por baixo. */
+@layer components {
+  .il { --elo: clamp(.7rem, 3.2vw, 2rem); --nada: clamp(1.9rem, 8vw, 2.8rem); font-family: var(--mono); max-width: 44rem; margin-inline: auto; padding-block: 1.2rem 0; }
+  /* 2 pontas "None" + 2 elos das pontas + n nós e n-1 elos. */
+  .il-nos { display: grid; grid-template-columns: var(--nada) var(--elo) repeat(calc(var(--n) - 1), minmax(0, 1fr) var(--elo)) minmax(0, 1fr) var(--elo) var(--nada); align-items: center; }
+  .il-no { display: grid; place-items: center; aspect-ratio: 1; max-height: 4.5rem; width: 100%; font-size: clamp(.95rem, 3.6vw, 1.5rem); font-weight: 650; background: var(--surface-sunken); transition: background-color .25s, color .25s; }
+  .il-no.virado { background: var(--primary-soft); }
+  .il-no.atual { background: var(--primary); color: var(--on-primary); }
+  .il-no.perdido { background: var(--peach); color: var(--on-peach); }
+  .il-nada { justify-self: center; font-size: clamp(.62rem, 2.4vw, .85rem); font-style: normal; color: var(--ink-muted); opacity: 0; transition: opacity .25s; }
+  .il-nada.visto { opacity: 1; }
+  .il-elo { position: relative; height: 1rem; }
+  .il-elo::before { content: ""; position: absolute; inset: calc(50% - 1px) 1px auto; height: 2px; background: currentColor; transform: scaleX(0); transition: transform .4s var(--porta); }
+  .il-elo::after { content: ""; position: absolute; top: calc(50% - 4px); width: 6px; height: 6px; border: solid currentColor; border-width: 2px 2px 0 0; opacity: 0; transition: opacity .16s; }
+  .il-elo[data-seta="frente"]::before, .il-elo[data-seta="tras"]::before { transform: scaleX(1); }
+  .il-elo[data-seta="frente"]::after { right: 1px; transform: rotate(45deg); opacity: 1; }
+  .il-elo[data-seta="tras"] { color: var(--primary); }
+  .il-elo[data-seta="tras"]::after { left: 1px; transform: rotate(-135deg); opacity: 1; }
+  .il-elo.fechada { background: repeating-linear-gradient(90deg, rgb(255 255 255 / .16) 0 2px, transparent 2px 5px), var(--border-strong); height: 2.2rem; }
+  .il-elo.fechada::before, .il-elo.fechada::after { opacity: 0; }
+  /* Cada nome tem a sua linha, na mesma grade dos nós; -1 e n são os None das pontas. */
+  .il-marcas { margin-top: .5rem; }
+  .il-linha { --casa: calc((100% - 2 * var(--nada) - (var(--n) + 1) * var(--elo)) / var(--n)); position: relative; height: 1.35rem; }
+  .il-linha span { position: absolute; left: calc(var(--nada) + var(--elo) + var(--i, 0) * (var(--casa) + var(--elo)) + var(--casa) / 2); transform: translateX(-50%); font-size: .82rem; font-weight: 600; transition: left .6s var(--porta); }
+  .il-linha[data-marca="head"] span { color: var(--primary); }
+  .il-resposta { margin-top: 1rem; font-size: clamp(.9rem, 3vw, 1.15rem); }
+  .il-resposta span { font-size: .85rem; color: var(--ink-muted); margin-right: .5rem; }
+}
