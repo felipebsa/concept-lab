@@ -1,0 +1,59 @@
+Você escreve: "coloca cupom de desconto no carrinho". Dez minutos depois há código em sete arquivos. O cupom vale sobre o frete também, coisa que a loja nunca faria. Ninguém mentiu: faltava uma informação, e a IA preencheu o buraco com um palpite razoável.
+
+## O problema cresce com a mudança
+
+Numa correção de uma linha, um palpite errado aparece na hora. Numa mudança que atravessa banco, API e tela, o palpite vira base para o resto. Quando você o encontra, há código apoiado nele, e desfazer só a decisão errada é mais difícil que ter respondido uma pergunta antes.
+
+## Uma analogia
+
+É a planta antes da obra. Mover uma parede no desenho é apagar um traço.
+
+A comparação falha num ponto: a planta promete a casa que será construída. O plano de uma IA não promete nada. Ela pode sair dele ao encontrar algo no caminho, e por isso o resultado ainda precisa ser conferido.
+
+## Como se faz
+
+No Claude Code existe o **modo plano**. Ele lê arquivos, roda comandos para explorar e escreve um plano. As edições pelas ferramentas de arquivo ficam bloqueadas até você aprovar. Entra-se com `Shift+Tab`, com `/plan` na frente do pedido ou com:
+
+```bash
+claude --permission-mode plan
+```
+
+Uma ressalva da própria [documentação](https://code.claude.com/docs/en/permission-modes) (lida em 24/12/2026): um comando de shell rodado durante o plano ainda pode mudar arquivos. Modo plano é um jeito de trabalhar, e não uma caixa de isolamento.
+
+Em qualquer outra ferramenta, o mesmo pedido funciona por escrito:
+
+```text
+Quero cupom de desconto no carrinho.
+Não edite nada ainda.
+Leia o código do carrinho e me diga:
+1. quais arquivos mudariam;
+2. o que você precisou supor;
+3. como vamos testar.
+```
+
+A linha 2 é a que mais paga. Ela obriga os palpites a aparecerem onde você pode corrigi-los.
+
+## Um plano que merece um "não"
+
+<Palpite pergunta="O plano diz: aplicar o cupom sobre o total do pedido. Que pergunta você faria antes de aprovar?">
+
+O total inclui frete? Este é o buraco do começo. A resposta muda uma linha do plano:
+
+```text
+Cupom vale só sobre os produtos.
+Frete fica fora. Um cupom por pedido.
+```
+
+Três frases agora. Depois do código escrito, seriam uma revisão, uma correção e um teste refeito.
+
+</Palpite>
+
+Leia o plano procurando o que **não** está nele: o que acontece com cupom vencido? E com um pedido menor que o desconto? Se o plano não diz, a decisão será tomada sem você.
+
+## Quando não usar
+
+Para trocar o texto de um botão, pedir plano só acrescenta uma rodada: você lê duas vezes a mesma coisa e aprova sem pensar. A regra prática: se você consegue descrever a diferença em uma frase e conferi-la num olhar, peça direto.
+
+O erro mais comum é aprovar o plano sem ler. Ele então não protege de nada e ainda dá a sensação de que alguém conferiu.
+
+<ExpliqueVoce conceito="plano-antes-do-codigo" lang="pt" pergunta="Pegue uma mudança que você quer fazer e diga o que um plano precisaria responder antes do primeiro arquivo ser editado." />

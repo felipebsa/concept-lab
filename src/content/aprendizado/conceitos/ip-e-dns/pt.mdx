@@ -1,0 +1,61 @@
+Você digita um nome. A rede só entende números. Alguém no meio faz a tradução.
+
+## O problema
+
+Seu site está no ar num servidor com um endereço IP. Ninguém vai decorar o número, e ele pode mudar quando você troca de hospedagem.
+
+## Como funciona
+
+O **DNS** responde "qual é o IP deste nome?". Sem nada guardado, a busca passa por quatro papéis:
+
+1. O **resolvedor** recebe a sua pergunta.
+2. A **raiz** diz quem cuida da terminação, como `.br`.
+3. Esse servidor diz quem responde pelo domínio.
+4. O **autoritativo** do domínio dá o IP.
+
+O resolvedor guarda a resposta por um tempo. Um modelo simplificado:
+
+```python roda
+AUTORITATIVO = {"loja.exemplo": "10.0.0.1"}
+guardado = {}
+
+def resolver(nome):
+    if nome in guardado:
+        return guardado[nome], "da memória"
+    ip = AUTORITATIVO[nome]
+    guardado[nome] = ip
+    return ip, "perguntou"
+
+print(resolver("loja.exemplo"))
+AUTORITATIVO["loja.exemplo"] = "10.0.0.2"
+print(resolver("loja.exemplo"))
+```
+
+<Palpite pergunta="O IP mudou. O que a segunda busca devolve?">
+
+```text saida
+('10.0.0.1', 'perguntou')
+('10.0.0.1', 'da memória')
+```
+
+O antigo. No DNS de verdade a resposta expira depois de um prazo (o TTL), que o dono do domínio define. O modelo acima não tem prazo.
+
+</Palpite>
+
+`localhost` é um nome especial que aponta para a própria máquina, `127.0.0.1`.
+
+## Uma analogia
+
+A agenda de contatos: você procura o nome e o telefone sai. A comparação falha porque a sua agenda é sua, e o DNS é uma consulta feita a vários donos, com cópias que envelhecem.
+
+## Quando lembrar disso
+
+Ao publicar um site, e quando "mudei o DNS e ainda aparece o antigo". O remédio é esperar o prazo, e baixar o TTL **antes** de uma troca planejada. O erro mais comum é mexer várias vezes por achar que não funcionou.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que acontece quando você digita um endereço?"
+
+Uma boa resposta começa pelo DNS, passa pela conexão e pelo TLS, depois o pedido HTTP, a resposta e a montagem da página.
+
+<ExpliqueVoce conceito="ip-e-dns" lang="pt" pergunta="Você vai trocar de hospedagem sexta à noite. O que faz com o DNS antes, durante e depois?" />

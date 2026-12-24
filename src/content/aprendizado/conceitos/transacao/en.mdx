@@ -99,7 +99,7 @@ Bruno | 300
 
 Even with `commit`, nothing stayed: PostgreSQL turns the `commit` of a failed transaction into a `rollback`. The balances are as they were.
 
-That is where the letters of **ACID** start: atomicity (all or nothing), consistency (rules hold at the end), isolation (the halfway state does not leak, the subject of the [next concept](/en/aprendizado/conceito/isolamento)) and durability (committed stays, even if the machine crashes).
+That is where the letters of **ACID** start: atomicity (all or nothing), consistency (rules hold at the end), isolation (the halfway state does not leak, the subject of [isolation](/en/aprendizado/conceito/isolamento)) and durability (committed stays, even if the machine crashes).
 
 Think of a contract that only counts with both signatures. The analogy fails because a contract does not stop anyone from reading the draft; a transaction does.
 
@@ -114,6 +114,23 @@ update accounts set balance = balance + 100 where id = 2;
 update accounts set balance = balance - 100 where id = 1;
 commit;
 select owner, balance from accounts order by id;`} />
+
+## In real code
+
+In Nidaris sign-up, creating the account and its board columns is one thing:
+
+```python
+db.add(post_landlord)
+try:
+    db.flush()
+    add_default_columns(db,
+                        post_landlord.id)
+    db.commit()
+except IntegrityError:
+    db.rollback()
+```
+
+`flush` sends the statement to the database to get the `id`, without committing. If the columns fail, the account is not left half made.
 
 ## What it does not undo
 

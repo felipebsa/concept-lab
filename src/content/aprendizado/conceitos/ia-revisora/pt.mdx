@@ -61,6 +61,29 @@ O `assert` guarda o critério. Na próxima mudança, a revisão é automática p
 
 Uma revisão pode deixar passar um erro e pode apontar um que não existe. No mesmo estudo, um simples "tem certeza?" fez os modelos mudarem respostas, inclusive certas. Por isso não discuta: rode.
 
+## O terceiro critério
+
+Os critérios 1 e 2 passam na versão consertada. Falta o 3, entrada inválida:
+
+```python roda
+try:
+    dividir(1000, 0)
+except ZeroDivisionError:
+    print("erro pouco claro")
+print(dividir(1000, -2))
+```
+
+```text saida
+erro pouco claro
+[]
+```
+
+Zero pessoas quebra com uma mensagem que não fala da conta. E `-2` pessoas devolve uma lista vazia, sem erro nenhum: mil centavos somem em silêncio. Esse caso é o pior, porque nada avisa.
+
+Quem escreveu o critério antes de revisar encontra isso. Quem pediu "o que acha?" depende de a IA lembrar sozinha.
+
+O conserto é recusar cedo, com `if pessoas < 1` e um `ValueError` que diga a regra. Depois acrescente os dois casos aos testes. Peça uma nova revisão só se os critérios mudarem; repetir a mesma até vir um elogio não acrescenta informação.
+
 ## Quando não usar
 
 Revisão por IA não substitui teste, nem a pessoa que conhece a regra de negócio. Quem decide se o centavo extra vai para o primeiro ou é sorteado é quem cobra a conta. E não cole código com senha ou dado de cliente num serviço que você não pode usar para isso.

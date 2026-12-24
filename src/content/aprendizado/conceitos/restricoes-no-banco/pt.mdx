@@ -1,0 +1,93 @@
+Seu código já confere se o e-mail existe. Então para que repetir a regra no banco?
+
+## O problema
+
+A conferência no código tem duas brechas. Outro caminho pode gravar sem passar por ela, como um script de importação. E dois pedidos podem conferir antes de qualquer um gravar.
+
+```python roda
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("create table u (email text)")
+
+def existe(email):
+    q = "select 1 from u where email = ?"
+    return db.execute(q, (email,)).fetchone()
+
+x = "a@exemplo.com"
+primeiro = existe(x)
+segundo = existe(x)
+for achou in (primeiro, segundo):
+    if not achou:
+        db.execute(
+            "insert into u values (?)", (x,))
+print(db.execute(
+    "select count(*) from u").fetchone()[0])
+```
+
+<Palpite pergunta="Os dois conferiram antes de inserir. Quantas contas?">
+
+```text saida
+2
+```
+
+Duas contas com o mesmo e-mail.
+
+</Palpite>
+
+## A regra no banco
+
+```python roda
+db.execute("delete from u")
+db.execute(
+    "create unique index um on u (email)")
+db.execute("insert into u values (?)", (x,))
+try:
+    db.execute(
+        "insert into u values (?)", (x,))
+except sqlite3.IntegrityError as erro:
+    print(erro)
+```
+
+```text saida
+UNIQUE constraint failed: u.email
+```
+
+Agora não importa o caminho nem a ordem. Outras restrições: `not null`, `check (valor > 0)` e chave estrangeira, que impede apontar para algo que não existe.
+
+## Uma analogia
+
+A catraca do metrô, e não o aviso de "pague antes de entrar". A comparação falha porque a catraca deixa passar quem pula, e o banco não.
+
+## No código real
+
+O Nidaris usa os dois:
+
+```python
+if existing_landlord:
+    raise HTTPException(
+        status_code=409, ...)
+...
+try:
+    db.flush()
+    ...
+    db.commit()
+except IntegrityError:
+    db.rollback()
+    raise HTTPException(
+        status_code=409, ...)
+```
+
+A busca dá a resposta amigável no caso comum. O `except` cobre o cadastro que entrou no meio.
+
+## Quando não pôr no banco
+
+Regra que muda sempre ou depende de serviço externo fica na aplicação. Restrição custa: mudar exige migração, e dados antigos que já violam a regra impedem criá-la. O erro mais comum é criar a restrição e esquecer de tratar o erro, que vira um 500.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como garantir que não haja dois usuários com o mesmo e-mail?"
+
+Uma boa resposta começa pela restrição `unique`, explica a corrida e diz como traduzir o erro em 409. Casos mais difíceis, como períodos que não podem se cruzar, estão nos [trade-offs](/aprendizado/trade-offs).
+
+<ExpliqueVoce conceito="restricoes-no-banco" lang="pt" pergunta="Liste três regras de um sistema seu e diga qual delas o banco consegue garantir sozinho, e como." />

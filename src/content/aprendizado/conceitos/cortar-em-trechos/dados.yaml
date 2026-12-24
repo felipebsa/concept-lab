@@ -1,0 +1,53 @@
+id: cortar-em-trechos
+trilha: ia
+nivel: 2
+pergunta:
+  pt: "Como cortar um documento para buscar nele?"
+  en: "How do you split a document so you can search it?"
+resposta:
+  pt: "Em trechos que façam sentido sozinhos, em geral algumas centenas de tokens, cortando por títulos ou parágrafos. Guarde de onde veio cada um. Um corte no meio de uma regra separa a condição do prazo."
+  en: "Into passages that make sense on their own, usually a few hundred tokens, cutting at headings or paragraphs. Keep where each came from. A cut in the middle of a rule separates the condition from the deadline."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "O corte é uma das primeiras decisões de um RAG."
+  en: "Chunking is one of the first decisions in a RAG system."
+apelidos: { pt: ["chunking", "RAG"], en: ["chunking", "RAG"] }
+prerequisitos: [busca-por-similaridade]
+relacionados: [busca-hibrida-e-reranking]
+fontes:
+  - { titulo: "Anthropic: Contextual Retrieval (set. 2024)", url: "https://www.anthropic.com/engineering/contextual-retrieval", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Um corte separou 'troca em 7 dias' de 'exceto itens em promoção'. Qual o risco?"
+      en: "A cut separated 'exchange in 7 days' from 'except sale items'. What is the risk?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Responder sem a exceção", en: "Answering without the exception" }
+        explica: { pt: "A busca pode trazer só o primeiro pedaço.", en: "Retrieval may bring only the first piece." }
+      - texto: { pt: "Erro na API", en: "An API error" }
+        explica: { pt: "Nada quebra, e por isso é traiçoeiro.", en: "Nothing breaks, which is why it is sneaky." }
+      - texto: { pt: "Nenhum", en: "None" }
+        explica: { pt: "A exceção muda a resposta.", en: "The exception changes the answer." }
+  - pergunta:
+      pt: "Quando nem precisa de RAG?"
+      en: "When do you not even need RAG?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Quando o acervo inteiro cabe no pedido", en: "When the whole collection fits in the request" }
+        explica: { pt: "A Anthropic cita até uns 200 mil tokens, com cache de prompt.", en: "Anthropic cites up to about 200,000 tokens, with prompt caching." }
+      - texto: { pt: "Quando há muitos documentos", en: "When there are many documents" }
+        explica: { pt: "Aí a busca ajuda.", en: "That is when search helps." }
+      - texto: { pt: "Nunca", en: "Never" }
+        explica: { pt: "Há casos em que sim.", en: "There are cases." }
+  - pergunta:
+      pt: "Por que guardar o título junto do trecho?"
+      en: "Why keep the heading with the passage?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Para o trecho fazer sentido sozinho", en: "So the passage makes sense alone" }
+        explica: { pt: "'7 dias' sem 'Trocas' não diz do que se trata.", en: "'7 days' without 'Returns' says nothing." }
+      - texto: { pt: "Para economizar", en: "To save money" }
+        explica: { pt: "Aumenta um pouco.", en: "It adds a little." }
+      - texto: { pt: "É obrigatório na API", en: "The API requires it" }
+        explica: { pt: "É escolha sua.", en: "It is your choice." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

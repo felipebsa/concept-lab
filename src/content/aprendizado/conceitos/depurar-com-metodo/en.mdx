@@ -1,0 +1,65 @@
+Changing lines until the error goes away works now and then. When it does, you do not know why.
+
+## The problem
+
+A report total is wrong. There is no exception. Where do you look, in a thousand lines?
+
+## The method
+
+1. **Reproduce.** Find an input that always fails.
+2. **Shrink.** Remove what does not change the result.
+3. **Form a hypothesis** and say what you expect to see if it is true.
+4. **Test one thing** at a time.
+5. **Write down the cause** and leave a test.
+
+Shrinking can be automatic. If a long list breaks, split it in half and keep the half that still breaks:
+
+```python roda
+def breaks(items):
+    return any(i < 0 for i in items)
+
+items = list(range(100))
+items[73] = -1
+steps = 0
+while len(items) > 1:
+    middle = len(items) // 2
+    left = items[:middle]
+    if breaks(left):
+        items = left
+    else:
+        items = items[middle:]
+    steps += 1
+print(items, steps)
+```
+
+<Palpite pergunta="There are 100 items and one bad one. How many tests until only it is left?">
+
+```text saida
+[-1] 7
+```
+
+Seven, not 100. `git bisect` uses the same idea on commits: you name a good version and a bad one, and it keeps halving.
+
+</Palpite>
+
+Halving assumes a single culprit. If the error needs two items together, it can lose the pair.
+
+## An analogy
+
+Finding the dead bulb in a string of lights by testing half at a time. The comparison breaks when there are two causes, or when the error only shows sometimes.
+
+## An attitude that helps
+
+Julia Evans sums it up in a manifesto: understand before fixing, every bug has a cause, question everything but start with your own code. And a bug shows you what you did not know yet.
+
+## When not to follow it to the letter
+
+An obvious typo needs no report. And in a production incident, first stop the damage (roll back), then investigate. The most common mistake is stopping when the symptom disappears, without knowing the cause.
+
+## How it gets asked
+
+**Common question:** "Tell me about a hard bug."
+
+A good answer has the symptom, what you thought it was, how you ruled it out, the cause and what changed so it does not return. Only tell what really happened.
+
+<ExpliqueVoce conceito="depurar-com-metodo" lang="en" pergunta="A screen shows the wrong total for one client only. What are your first three hypotheses and how do you test each?" />

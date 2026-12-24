@@ -1,0 +1,31 @@
+id: https-e-tls
+trilha: fundamentos
+nivel: 2
+apelidos: {"pt": ["HTTPS", "TLS", "certificado"], "en": ["HTTPS", "TLS", "certificate"]}
+pergunta: {"pt": "O que o cadeado do HTTPS garante?", "en": "What does the HTTPS padlock guarantee?"}
+resposta: {"pt": "Que a conversa é cifrada, não foi alterada no caminho e é com quem tem o certificado daquele domínio. Não garante que o site é honesto nem que o servidor guarda seus dados com cuidado.", "en": "That the conversation is encrypted, was not altered on the way and is with whoever holds the certificate for that domain. It does not guarantee the site is honest or stores your data carefully."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Aparece em segurança web e em todo deploy.", "en": "It comes up in web security and in every deploy."}
+portas: ["login"]
+prerequisitos: ["tcp-e-pacotes"]
+relacionados: ["ip-e-dns"]
+codigo: []
+fontes:
+  - {"titulo": "MDN: Transport Layer Security", "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Transport_Layer_Security", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Um site falso tem cadeado. Como é possível?", "en": "A fake site has a padlock. How can that be?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "O certificado prova o domínio, e não a intenção", "en": "The certificate proves the domain, not the intent"}, "explica": {"pt": "Quem registra um nome parecido também consegue certificado.", "en": "Whoever registers a look-alike name can get one too."}}
+      - {"texto": {"pt": "O navegador errou", "en": "The browser failed"}, "explica": {"pt": "Ele conferiu o que promete conferir.", "en": "It checked what it promises to check."}}
+      - {"texto": {"pt": "Cadeado falso só existe em HTTP", "en": "Fake padlocks only exist on HTTP"}, "explica": {"pt": "HTTP não tem cadeado.", "en": "HTTP has no padlock."}}
+  - pergunta: {"pt": "Numa rede Wi-Fi aberta, o que o HTTPS impede?", "en": "On open Wi-Fi, what does HTTPS prevent?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Ler e alterar o conteúdo do pedido", "en": "Reading and changing the request content"}, "explica": {"pt": "É cifra e integridade.", "en": "That is encryption and integrity."}}
+      - {"texto": {"pt": "Saber que você acessou a internet", "en": "Knowing you used the internet"}, "explica": {"pt": "O tráfego continua visível.", "en": "The traffic is still visible."}}
+      - {"texto": {"pt": "Vírus no computador", "en": "Viruses on the computer"}, "explica": {"pt": "Não é esse o papel.", "en": "That is not its job."}}
+  - pergunta: {"pt": "curl recusa um certificado autoassinado. Por quê?", "en": "curl rejects a self-signed certificate. Why?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Ninguém em quem ele confia assinou", "en": "Nobody it trusts signed it"}, "explica": {"pt": "Cifrar sem saber com quem não basta.", "en": "Encrypting without knowing with whom is not enough."}}
+      - {"texto": {"pt": "Ele não cifra", "en": "It does not encrypt"}, "explica": {"pt": "Cifra, mas não prova identidade.", "en": "It does, but proves no identity."}}
+      - {"texto": {"pt": "Venceu", "en": "It expired"}, "explica": {"pt": "No teste ele era novo.", "en": "In the test it was new."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

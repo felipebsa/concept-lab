@@ -1,0 +1,65 @@
+A customer asks about "trainer SKU-9912". Meaning-based search brings 9921, which is another product. Vectors capture meaning and can blur a code.
+
+## Two lists, one merge
+
+Word search (the common algorithm is BM25) finds the exact code. Vector search finds the meaning. [Anthropic describes](https://www.anthropic.com/engineering/contextual-retrieval) running both and merging results by rank.
+
+A common way to merge is to sum `1 / (k + position)`:
+
+```python roda
+def fuse(lists, k=60):
+    score = {}
+    for ranked in lists:
+        for pos, doc in enumerate(ranked, 1):
+            score[doc] = score.get(doc, 0) + 1 / (k + pos)
+    return sorted(score, key=score.get, reverse=True)
+
+by_meaning = ["sku-9921", "sku-9912", "returns"]
+by_word = ["sku-9912", "warranty"]
+```
+
+<Palpite pergunta="Which comes first after the merge?">
+
+```python roda
+print(fuse([by_meaning, by_word])[:2])
+```
+
+```text saida
+['sku-9912', 'sku-9921']
+```
+
+9912 is in both lists and moves up. 9921 was first in only one.
+
+</Palpite>
+
+## Reorder at the end
+
+After merging, a **reranker**, a model that reads the question alongside each candidate, reorders them. The same page retrieved about 150 candidates, kept the best 20 and used a commercial reranker, which adds latency.
+
+It reports, in its own experiments, retrieval failures falling from 5.7% to 1.9% when combining context on passages, BM25 and reranking. Those are its data and texts. Measure on yours.
+
+## An analogy
+
+Two clerks search the archive, one by subject and one by number. A third, slower, checks the final pile.
+
+The comparison breaks at one point: the third also makes mistakes here, and costs on every question.
+
+## Reading the fusion
+
+Fusion by rank ignores the original scores, which is why it works across searches on different scales: a BM25 number and a cosine similarity cannot be added. Only each list's order counts.
+
+The price is losing distance information. A runaway first place and a first place by a hair are worth the same. The `k` softens the gap between top positions.
+
+Before adding stages, note where simple search fails. If it fails on codes, keyword search fixes it. If it brings the right topic at a poor rank, a reranker may help. If the passage is not among the candidates at all, reordering does nothing: the problem is in splitting or in the indexed text.
+
+Test with questions as customers write them, with typos and abbreviations, not as you would.
+
+Add to the test the time and price of each stage. If the reranker improves two cases in fifty and doubles the wait, the answer may be not to use it, or to use it only when simple search returns scores very close to each other. Note the decision and the number behind it, to revisit when the collection grows.
+
+## When not to use it
+
+Few documents and no codes: simple search is enough. Measure before adding steps.
+
+The most common mistake is stacking techniques without a test set that says whether they helped.
+
+<ExpliqueVoce conceito="busca-hibrida-e-reranking" lang="en" pergunta="Give a request where meaning search fails and say which step would fix it." />

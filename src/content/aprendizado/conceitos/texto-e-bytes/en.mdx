@@ -1,0 +1,64 @@
+You import a spreadsheet and "João" becomes "JoÃ£o". The file is not damaged. Someone is reading it with the wrong key.
+
+## The problem
+
+Disks and networks only carry **bytes**, numbers from 0 to 255. Text needs a rule to become bytes and back. That rule is the **encoding**.
+
+```python roda
+word = "ação"
+data = word.encode("utf-8")
+print(len(word), len(data))
+print(list(data))
+```
+
+<Palpite pergunta="The word has 4 letters. How many bytes?">
+
+```text saida
+4 6
+[97, 195, 167, 195, 163, 111]
+```
+
+Six. `a` and `o` use one byte each. `ç` and `ã` use two.
+
+</Palpite>
+
+## How the damage happens
+
+Now read the same bytes with another rule, where each byte is a letter:
+
+```python roda
+print(data.decode("latin-1"))
+print(data.decode("utf-8"))
+```
+
+```text saida
+aÃ§Ã£o
+ação
+```
+
+The bytes are identical. Only the reading changed. When you see `Ã` followed by a symbol, it is nearly always UTF-8 read as Latin-1 or similar.
+
+## An analogy
+
+Sheet music read with the wrong clef: the marks on paper are the same, another tune comes out. The comparison breaks because here the mistake can be saved over, and undoing it after several rounds is not always possible.
+
+## In practice
+
+```python
+with open("clients.csv", encoding="utf-8") as f:
+    ...
+```
+
+Up to Python 3.14, without `encoding` Python uses the system's encoding, which on Windows is often different. From 3.15 on the default is UTF-8 (checked 2026-12-24). Stating the `encoding` makes the code behave the same on both. Spreadsheets exported by Excel sometimes start with a marker: `encoding="utf-8-sig"` removes it.
+
+## When to care
+
+Inside the program, `str` is text and you rarely think about it. It matters at the edges: file, network, database, terminal. The most common mistake is "fixing" it by replacing letter by letter with `replace`. Fix it where you read.
+
+## How it gets asked
+
+**Common question:** "What is the difference between Unicode and UTF-8?"
+
+A good answer says Unicode gives every character a number and UTF-8 is one way to write that number as bytes.
+
+<ExpliqueVoce conceito="texto-e-bytes" lang="en" pergunta="A client says imported names came out with strange symbols. What do you ask and what do you test?" />

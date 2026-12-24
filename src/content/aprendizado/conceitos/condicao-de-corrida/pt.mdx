@@ -1,0 +1,87 @@
+Duas threads somam um no mesmo número. O esperado é somar dois. Às vezes soma um, sem erro nenhum.
+
+## O problema
+
+`total = total + 1` parece um passo. São três: ler, somar, gravar. Entre ler e gravar, outra thread pode entrar.
+
+Esperar a sorte para ver isso é ruim. A `Barrier` obriga as duas a lerem antes de qualquer uma gravar:
+
+```python roda
+import threading
+
+total = 0
+os_dois_leram = threading.Barrier(2)
+
+def somar():
+    global total
+    lido = total
+    os_dois_leram.wait()
+    total = lido + 1
+
+def rodar(funcao):
+    ts = [threading.Thread(target=funcao)
+          for _ in range(2)]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join()
+
+rodar(somar)
+print(total)
+```
+
+<Palpite pergunta="Duas threads somaram 1. Quanto vale o total?">
+
+```text saida
+1
+```
+
+As duas leram 0 e as duas gravaram 1.
+
+</Palpite>
+
+## Como resolver
+
+Uma **trava** (`Lock`) deixa uma thread de cada vez no trecho:
+
+```python roda
+total = 0
+trava = threading.Lock()
+
+def somar_com_trava():
+    global total
+    with trava:
+        lido = total
+        total = lido + 1
+
+rodar(somar_com_trava)
+print(total)
+```
+
+```text saida
+2
+```
+
+Repare que a trava cobre a leitura **e** a gravação. Travar só a gravação não adianta.
+
+## Uma analogia
+
+Duas pessoas editam a mesma planilha: cada uma vê 10, soma o seu e salva. Vale o último. A comparação falha porque pessoas demoram minutos, e threads fazem isso em um instante que quase nunca se repete no teste.
+
+## No código real
+
+Quando o dado está no banco, a trava do Python não basta: pode haver vários processos. O banco é o lugar por onde todos passam. No Nidaris, a mesma corrida aparece em dois contratos para o mesmo imóvel, e ela tem uma [sequência própria](/aprendizado/perguntas/nidaris-contratos-simultaneos) com trava de linha.
+
+## Quando não travar
+
+Trava em excesso põe todo mundo em fila e pode causar impasse: A espera B, que espera A. Se der para não compartilhar, não compartilhe. Se o dado é do banco, prefira uma operação só, como `update ... set total = total + 1`, ou uma restrição de unicidade.
+
+O erro mais comum é concluir que está certo porque o teste passou.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que é uma condição de corrida?"
+
+Uma boa resposta diz que o resultado depende da ordem de execução, mostra o ler-somar-gravar e propõe onde travar, explicando por que ali.
+
+<ExpliqueVoce conceito="condicao-de-corrida" lang="pt" pergunta="Desenhe a linha do tempo de duas compras do último item em estoque e mostre onde a trava entra." />

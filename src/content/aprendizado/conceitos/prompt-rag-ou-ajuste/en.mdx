@@ -56,4 +56,21 @@ If a rule fits in code, use code. The return period can be computed and inserted
 
 The most common mistake is choosing the technique before measuring the error.
 
+## A set of cases that helps you choose
+
+Note real mistakes, one per line, with the right answer and the type:
+
+```text
+question            right      type
+return window?      7 days     fact
+have size 38?       look up    fact
+hi, how are you?    short      behaviour
+```
+
+Count the types. If nearly all are **facts**, changing the model does not help: the work is fetching and delivering the right information. If nearly all are **behaviour**, start with instructions and examples and measure again.
+
+Set some cases aside and do not use them while tuning the prompt. If the prompt improves on the cases you looked at and worsens on the held-out ones, it learned the examples, not the task.
+
+Also record the cost of each path: someone's hours, price per call and who will maintain it. A better solution that nobody can maintain becomes the problem again within months.
+
 <ExpliqueVoce conceito="prompt-rag-ou-ajuste" lang="en" pergunta="Give one problem solved by context and one where fine-tuning would make sense, and justify both." />

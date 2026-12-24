@@ -1,0 +1,63 @@
+Você reescreveu o prompt da loja e as três respostas que testou ficaram melhores. Três não é medida.
+
+## Casos e comparação
+
+```python roda
+antes = {"prazo": True, "promo": False, "entrega": True}
+depois = {"prazo": True, "promo": True, "entrega": False}
+
+def comparar(a, b):
+    return {
+        "antes": sum(a.values()),
+        "depois": sum(b.values()),
+        "quebrou": [c for c in a if a[c] and not b[c]],
+    }
+```
+
+<Palpite pergunta="Os dois têm 2 de 3. A mudança foi boa?">
+
+```python roda
+print(comparar(antes, depois))
+```
+
+```text saida
+{'antes': 2, 'depois': 2, 'quebrou': ['entrega']}
+```
+
+O total é igual e algo quebrou. Sem comparar caso a caso, você não veria.
+
+</Palpite>
+
+## Ler antes de automatizar
+
+O método que o Hamel Husain descreve em [vídeo](https://www.youtube.com/watch?v=3rlYBCDK0K4): ler os registros, anotar o que deu errado, agrupar e contar. A contagem aponta o conserto. Um exemplo que ele usa é o assistente dizer que cancelou algo quando a ferramenta falhou. Por isso confira o estado do sistema, além do texto. O [guia da OpenAI](https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy) sugere começar com umas 20 perguntas com resposta esperada.
+
+Aprovado ou reprovado evita a discussão sobre o que é um 3 de 5.
+
+## Uma analogia
+
+São os testes de um código: guardam o que já funciona.
+
+A comparação falha num ponto: o teste de código dá o mesmo resultado sempre. Um modelo pode variar, então repita casos instáveis.
+
+## De onde vêm os casos
+
+Os melhores vêm do uso: perguntas reais que deram errado, reclamações, conversas que um atendente teve de assumir. Tire os dados pessoais antes de guardar. Casos inventados na mesa tendem a ser os que você já sabe resolver.
+
+Cubra também o que o assistente deve **recusar**. Um conjunto só com perguntas que têm resposta premia o modelo que sempre responde.
+
+Para cada caso, escreva o que conta como aprovado antes de rodar: "cita 7 dias e não promete reembolso". Decidir depois de ler a resposta puxa o critério para o que veio.
+
+E o conjunto envelhece. Quando a política muda, a resposta esperada muda junto, senão um teste verde passa a defender a regra antiga. Revise os casos no mesmo pedido em que mudar a política.
+
+Rodar custa dinheiro e tempo. Um subconjunto pequeno a cada mudança e o conjunto inteiro antes de publicar costuma ser um bom equilíbrio.
+
+Guarde o resultado de cada rodada com a data e a versão do prompt. Assim você vê quando um caso começou a falhar e o que mudou naquele dia, sem depender de memória.
+
+## Quando não precisa
+
+Um brinquedo de fim de semana não precisa de suíte.
+
+O erro mais comum é mudar o prompt para consertar um caso e não rodar os outros.
+
+<ExpliqueVoce conceito="evals-com-casos" lang="pt" pergunta="Escreva três casos do seu assistente, incluindo um em que a resposta certa é recusar." />

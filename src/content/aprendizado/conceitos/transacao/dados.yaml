@@ -1,29 +1,120 @@
 id: transacao
-trilha: sql
-nivel: 1
-apelidos: {"pt": ["ACID", "BEGIN", "COMMIT", "ROLLBACK"], "en": ["ACID", "BEGIN", "COMMIT", "ROLLBACK"]}
-pergunta: {"pt": "Para que serve uma transação?", "en": "What is a transaction for?"}
-resposta: {"pt": "Para que várias escritas valham juntas ou nenhuma valha. Entre BEGIN e COMMIT, se algo falha, o banco desfaz tudo e ninguém vê o meio do caminho. Sem ela, uma falha no segundo passo deixa o primeiro gravado.", "en": "So that several writes all count or none do. Between BEGIN and COMMIT, if something fails, the database undoes everything and nobody sees the halfway state. Without it, a failure in step two leaves step one saved."}
-cobrado: ["entrevista", "dia-a-dia"]
-cobrado_porque: {"pt": "ACID é pergunta clássica, e qualquer operação com dinheiro depende disso.", "en": "ACID is a classic question, and any money operation depends on it."}
-portas: ["banco"]
-relacionados: ["isolamento", "lock"]
+trilha: fundamentos
+nivel: 2
+apelidos:
+  pt:
+  - commit
+  - rollback
+  - ACID
+  - atomicidade
+  - BEGIN
+  en:
+  - commit
+  - rollback
+  - ACID
+  - atomicity
+  - BEGIN
+pergunta:
+  pt: Para que serve uma transação?
+  en: What is a transaction for?
+resposta:
+  pt: Para que várias escritas valham juntas ou nenhuma valha. Entre BEGIN e COMMIT, se algo falha, o banco desfaz tudo e ninguém vê o meio do caminho. Sem ela, uma falha no segundo passo deixa o primeiro gravado.
+  en: So that several writes all count or none do. Between BEGIN and COMMIT, if something fails, the database undoes everything and nobody sees the halfway state. Without it, a failure in step two leaves step one saved.
+cobrado:
+- entrevista
+- dia-a-dia
+- prova
+cobrado_porque:
+  pt: ACID é pergunta clássica, e toda operação com mais de uma gravação depende disso.
+  en: ACID is a classic question, and any operation with more than one write depends on it.
+portas:
+- banco
+prerequisitos:
+- arquivo-ou-banco
+relacionados:
+- restricoes-no-banco
+- isolamento
+- lock
+codigo:
+- repo: LocTis
+  caminho: backend/app/routes/landlord.py
+  commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1
+  linhas: 57-64
 fontes:
-  - {"titulo": "PostgreSQL 19: Transactions", "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html", "acessado": "2026-12-24"}
+- titulo: 'PostgreSQL: Transactions'
+  url: https://www.postgresql.org/docs/current/tutorial-transactions.html
+  acessado: 2026-12-24
 quiz:
-  - pergunta: {"pt": "Sem BEGIN, o crédito entra e o débito falha. O que fica no banco?", "en": "Without BEGIN, the credit succeeds and the debit fails. What stays in the database?"}
-    alternativas:
-      - {"texto": {"pt": "O crédito, porque cada comando é uma transação sozinho", "en": "The credit, because each statement is its own transaction"}, "explica": {"pt": "O PostgreSQL confirma cada comando ao fim dele.", "en": "PostgreSQL commits each statement when it ends."}, "correta": true}
-      - {"texto": {"pt": "Nada, o banco desfaz os dois", "en": "Nothing, the database undoes both"}, "explica": {"pt": "Ele não sabe que os dois vão juntos.", "en": "It does not know the two belong together."}}
-      - {"texto": {"pt": "Os dois", "en": "Both"}, "explica": {"pt": "O débito foi recusado.", "en": "The debit was rejected."}}
-  - pergunta: {"pt": "Depois de um erro dentro de uma transação, o que o PostgreSQL faz com os próximos comandos?", "en": "After an error inside a transaction, what does PostgreSQL do with the next statements?"}
-    alternativas:
-      - {"texto": {"pt": "Ignora todos até o fim do bloco", "en": "Ignores them all until the block ends"}, "explica": {"pt": "Responde current transaction is aborted até o ROLLBACK.", "en": "It answers current transaction is aborted until ROLLBACK."}, "correta": true}
-      - {"texto": {"pt": "Executa normalmente", "en": "Runs them normally"}, "explica": {"pt": "A transação está marcada como falha.", "en": "The transaction is marked failed."}}
-      - {"texto": {"pt": "Fecha a conexão", "en": "Closes the connection"}, "explica": {"pt": "A conexão continua.", "en": "The connection stays open."}}
-  - pergunta: {"pt": "Enviar um e-mail dentro de uma transação que depois falha. O e-mail é desfeito?", "en": "You send an email inside a transaction that later fails. Is the email undone?"}
-    alternativas:
-      - {"texto": {"pt": "Não, o banco só desfaz o que é dele", "en": "No, the database only undoes its own work"}, "explica": {"pt": "Efeitos fora do banco ficam para depois do commit.", "en": "Effects outside the database belong after commit."}, "correta": true}
-      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "O banco não alcança o servidor de e-mail.", "en": "The database cannot reach the mail server."}}
-      - {"texto": {"pt": "Só com SERIALIZABLE", "en": "Only with SERIALIZABLE"}, "explica": {"pt": "Nível de isolamento não muda isso.", "en": "Isolation level does not change that."}}
-revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}
+- pergunta:
+    pt: Sem BEGIN, o crédito entra e o débito falha. O que fica no banco?
+    en: Without BEGIN, the credit succeeds and the debit fails. What stays in the database?
+  alternativas:
+  - texto:
+      pt: O crédito, porque cada comando é uma transação sozinho
+      en: The credit, because each statement is its own transaction
+    explica:
+      pt: O PostgreSQL confirma cada comando ao fim dele.
+      en: PostgreSQL commits each statement when it ends.
+    correta: true
+  - texto:
+      pt: Nada, o banco desfaz os dois
+      en: Nothing, the database undoes both
+    explica:
+      pt: Ele não sabe que os dois vão juntos.
+      en: It does not know the two belong together.
+  - texto:
+      pt: Os dois
+      en: Both
+    explica:
+      pt: O débito foi recusado.
+      en: The debit was rejected.
+- pergunta:
+    pt: Depois de um erro dentro de uma transação, o que o PostgreSQL faz com os próximos comandos?
+    en: After an error inside a transaction, what does PostgreSQL do with the next statements?
+  alternativas:
+  - texto:
+      pt: Ignora todos até o fim do bloco
+      en: Ignores them all until the block ends
+    explica:
+      pt: Responde current transaction is aborted até o ROLLBACK.
+      en: It answers current transaction is aborted until ROLLBACK.
+    correta: true
+  - texto:
+      pt: Executa normalmente
+      en: Runs them normally
+    explica:
+      pt: A transação está marcada como falha.
+      en: The transaction is marked failed.
+  - texto:
+      pt: Fecha a conexão
+      en: Closes the connection
+    explica:
+      pt: A conexão continua.
+      en: The connection stays open.
+- pergunta:
+    pt: Por que não deixar uma transação aberta enquanto espera a pessoa confirmar na tela?
+    en: Why not keep a transaction open while waiting for the person to confirm on screen?
+  alternativas:
+  - correta: true
+    texto:
+      pt: Ela pode segurar travas e uma conexão por tempo indefinido
+      en: It can hold locks and a connection indefinitely
+    explica:
+      pt: Outros ficam esperando. Abra e feche dentro de um pedido.
+      en: Others wait. Open and close within one request.
+  - texto:
+      pt: O banco apaga os dados
+      en: The database deletes the data
+    explica:
+      pt: Não apaga; o problema é segurar recursos.
+      en: It does not; the issue is holding resources.
+  - texto:
+      pt: Não há problema
+      en: There is no problem
+    explica:
+      pt: Conexões são poucas.
+      en: Connections are few.
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

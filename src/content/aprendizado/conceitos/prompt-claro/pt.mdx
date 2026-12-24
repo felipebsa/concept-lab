@@ -59,6 +59,23 @@ A contagem é grosseira (abreviação confunde), mas roda em toda resposta.
 
 A comparação falha num ponto: o novato pergunta quando não entende. O modelo responde com o que tem.
 
+## Teste o que você mudou
+
+Cada passo acrescentado deve ter um caso que mostre o efeito. Para o passo 3, pergunte algo fora do assunto, como uma receita. Para o passo 4, faça uma pergunta que convide a um texto longo.
+
+```text
+entrada                  espero
+"Me dá uma receita?"     recusa educada
+"Explica a política"     até 3 frases
+"Cadê o pedido 12?"      pede o que falta
+```
+
+Rode a lista inteira depois de cada mudança, e não só o caso que motivou a mudança. Uma instrução nova pode consertar um e quebrar outro, como "seja breve" fazendo o assistente omitir o prazo.
+
+Guarde o prompt no repositório, como código. Assim dá para ver quando uma frase entrou, por quê, e voltar atrás. A mensagem do commit é o lugar para anotar o caso que ela resolve.
+
+Frases que ninguém lembra por que existem podem ser testadas sem elas. Se nada muda, apague.
+
 ## Quando não exagerar
 
 Um pedido de uma linha para uma conversa casual está bom. Regras longas para uma tarefa simples custam tokens e podem se contradizer.

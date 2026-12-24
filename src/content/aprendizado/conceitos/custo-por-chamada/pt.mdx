@@ -1,0 +1,71 @@
+O assistente da loja responde mil mensagens por dia. Cada uma leva uns 2000 tokens de entrada (instruções, políticas, histórico) e gera 200 de saída. Os números são didáticos.
+
+## Os preços
+
+Preços por milhão de tokens, na [página do Claude](https://platform.claude.com/docs/en/about-claude/pricing), consultada em 24/12/2026. Preços mudam: confira antes de decidir.
+
+| Modelo | Entrada | Saída |
+| --- | --- | --- |
+| Opus 5.6 | US$ 4 | US$ 20 |
+| Sonnet 5.6 | US$ 2 | US$ 10 |
+| Haiku 5.5 (até 100 mil) | US$ 0,10 | US$ 0,50 |
+
+<Palpite pergunta="Quanto a loja gasta por dia no Sonnet?">
+
+```python roda
+precos = {
+    "opus": (4, 20),
+    "sonnet": (2, 10),
+    "haiku": (0.10, 0.50),
+}
+
+def por_dia(modelo, entrada, saida, chamadas):
+    pe, ps = precos[modelo]
+    uma = (entrada * pe + saida * ps) / 1_000_000
+    return round(uma * chamadas, 2)
+
+for nome in precos:
+    print(nome, por_dia(nome, 2000, 200, 1000))
+```
+
+```text saida
+opus 12.0
+sonnet 6.0
+haiku 0.3
+```
+
+US$ 6 por dia no Sonnet, e a diferença entre o maior e o menor é de 40 vezes.
+
+</Palpite>
+
+## O que faz a conta crescer
+
+- **Entrada:** histórico e documentos que você reenvia a cada vez.
+- **Saída:** custa mais por token. Peça respostas curtas.
+- **Volume:** mil é pouco, um milhão muda tudo.
+
+A mesma página oferece desconto de 50% em processamento em lote, para o que pode esperar, e cache de trechos repetidos, que barateia a releitura do começo do pedido.
+
+## Uma analogia
+
+É a conta de luz: o preço por unidade é pequeno, e o que pesa é o quanto fica ligado.
+
+A comparação falha num ponto: no LLM, cada resposta também tem um tamanho que você não decide por inteiro.
+
+## A mesma conta com o histórico
+
+Na vigésima mensagem de uma conversa, a entrada não é mais 2000. Suponha, ainda de forma didática, que cada troca anterior acrescente 250 tokens. São 19 trocas, ou 4750 a mais, e a entrada vai a 6750. No Sonnet, uma chamada passa de US$ 0,006 para cerca de US$ 0,0155.
+
+Nada mudou na pergunta do cliente. O que mudou foi o que você reenviou. Por isso duas perguntas valem mais que trocar de modelo: o histórico precisa ir inteiro? E as instruções fixas estão maiores do que precisam?
+
+Ponha um limite de gasto e um alerta antes de abrir o assistente ao público. Um laço com defeito ou alguém abusando do chat faz milhares de chamadas numa noite, e a conta por unidade pequena deixa de ser pequena.
+
+Compare a estimativa com a fatura na primeira semana. Se divergirem muito, há chamadas que você não contou, como retentativas, o modelo chamado de novo depois de uma ferramenta ou um juiz avaliando cada resposta.
+
+## Quando não otimizar
+
+Com cinquenta chamadas por dia, a diferença é de centavos. Gaste o tempo na qualidade.
+
+O erro mais comum é estimar só com a entrada da primeira mensagem, sem o histórico.
+
+<ExpliqueVoce conceito="custo-por-chamada" lang="pt" pergunta="Estime o custo mensal de um assistente seu e diga qual parte da conta você atacaria primeiro." />

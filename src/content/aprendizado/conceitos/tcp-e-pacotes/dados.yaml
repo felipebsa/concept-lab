@@ -1,0 +1,31 @@
+id: tcp-e-pacotes
+trilha: fundamentos
+nivel: 2
+apelidos: {"pt": ["TCP", "pacote"], "en": ["TCP", "packet"]}
+pergunta: {"pt": "Se a internet perde e embaralha pacotes, como a página chega inteira?", "en": "If the internet loses and shuffles packets, how does the page arrive whole?"}
+resposta: {"pt": "O TCP numera os pedaços, confirma o que chegou, reenvia o que faltou e entrega na ordem. O custo é espera: um pedaço atrasado segura os que vêm depois.", "en": "TCP numbers the pieces, acknowledges what arrived, resends what is missing and delivers in order. The cost is waiting: one late piece holds back the ones after it."}
+cobrado: ["entrevista", "prova"]
+cobrado_porque: {"pt": "TCP contra UDP é pergunta comum de redes.", "en": "TCP versus UDP is a common networking question."}
+portas: []
+prerequisitos: ["ip-e-dns"]
+relacionados: ["https-e-tls"]
+codigo: []
+fontes:
+  - {"titulo": "MDN: TCP", "url": "https://developer.mozilla.org/en-US/docs/Glossary/TCP", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "O pedaço 2 de 3 se perdeu. O que o TCP entrega ao programa?", "en": "Piece 2 of 3 is lost. What does TCP hand to the program?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Só o pedaço 1, até o 2 ser reenviado", "en": "Only piece 1, until 2 is resent"}, "explica": {"pt": "Ele entrega em ordem.", "en": "It delivers in order."}}
+      - {"texto": {"pt": "1 e 3, e depois o 2", "en": "1 and 3, and then 2"}, "explica": {"pt": "Isso quebraria a ordem.", "en": "That would break the order."}}
+      - {"texto": {"pt": "Nada, a conexão cai", "en": "Nothing, the connection drops"}, "explica": {"pt": "Perda é normal e tratada.", "en": "Loss is normal and handled."}}
+  - pergunta: {"pt": "Numa chamada de vídeo ao vivo, por que muitos preferem UDP?", "en": "In a live video call, why do many prefer UDP?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Um quadro velho reenviado já não serve", "en": "A resent old frame is useless by then"}, "explica": {"pt": "Atraso é pior que uma falha pequena.", "en": "Delay is worse than a small glitch."}}
+      - {"texto": {"pt": "UDP garante a entrega", "en": "UDP guarantees delivery"}, "explica": {"pt": "É o contrário.", "en": "It is the opposite."}}
+      - {"texto": {"pt": "TCP não transporta vídeo", "en": "TCP cannot carry video"}, "explica": {"pt": "Transporta, e muito vídeo gravado vai assim.", "en": "It can, and much recorded video goes that way."}}
+  - pergunta: {"pt": "O TCP garante que o servidor gravou o seu cadastro?", "en": "Does TCP guarantee the server saved your record?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, só que os bytes chegaram em ordem", "en": "No, only that the bytes arrived in order"}, "explica": {"pt": "Quem diz que gravou é a resposta da aplicação.", "en": "The application's response says it was saved."}}
+      - {"texto": {"pt": "Sim, ele confirma", "en": "Yes, it confirms"}, "explica": {"pt": "A confirmação é de transporte.", "en": "The acknowledgement is about transport."}}
+      - {"texto": {"pt": "Só com HTTPS", "en": "Only with HTTPS"}, "explica": {"pt": "Cifrar não muda isso.", "en": "Encryption does not change it."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

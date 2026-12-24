@@ -1,0 +1,47 @@
+O cadeado não quer dizer "site seguro". Quer dizer três coisas bem específicas.
+
+## O problema
+
+Sem proteção, quem está no caminho (um Wi-Fi, um provedor) pode ler a sua senha, mudar a página e fingir ser o site.
+
+## Como funciona
+
+O **HTTPS** é o HTTP dentro do **TLS**, que dá:
+
+1. **Sigilo:** o conteúdo vai cifrado.
+2. **Integridade:** alteração é percebida.
+3. **Identidade:** o servidor apresenta um **certificado** para aquele nome, assinado por uma autoridade em que o navegador confia.
+
+Testamos com um servidor local e um certificado que nós mesmos assinamos. O `curl` recusou:
+
+```text
+* TLSv1.3 (IN), TLS handshake,
+  Certificate (11):
+* SSL certificate problem:
+  self-signed certificate
+```
+
+Depois dissemos ao `curl` para confiar naquele certificado (`--cacert`):
+
+```text
+* SSL connection using TLSv1.3
+*  SSL certificate verify ok.
+```
+
+(Saídas reduzidas.) A cifra era a mesma. Mudou em quem o `curl` confia.
+
+## Uma analogia
+
+Um envelope lacrado, entregue por um portador que mostra documento. A comparação falha porque quem está de fora ainda vê com que servidor você fala e quanto trafega.
+
+## Quando não basta
+
+O TLS protege o caminho. Não protege o que o servidor faz com o dado, nem contra um nome parecido com o verdadeiro. O erro mais comum em desenvolvimento é desligar a verificação (`-k`, `verify=False`) "só para testar" e esquecer.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que o HTTPS protege?"
+
+Uma boa resposta cita sigilo, integridade e identidade, e diz o que ele não protege.
+
+<ExpliqueVoce conceito="https-e-tls" lang="pt" pergunta="Um colega quer usar verify=False para o erro de certificado sumir. O que você responde e o que propõe?" />

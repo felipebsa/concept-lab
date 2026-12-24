@@ -1,0 +1,64 @@
+Você importa uma planilha e "João" vira "JoÃ£o". O arquivo não está estragado. Alguém o está lendo com a chave errada.
+
+## O problema
+
+Disco e rede só carregam **bytes**, números de 0 a 255. Texto precisa de uma regra para virar byte e voltar. Essa regra é a **codificação**.
+
+```python roda
+palavra = "ação"
+dados = palavra.encode("utf-8")
+print(len(palavra), len(dados))
+print(list(dados))
+```
+
+<Palpite pergunta="A palavra tem 4 letras. Quantos bytes?">
+
+```text saida
+4 6
+[97, 195, 167, 195, 163, 111]
+```
+
+Seis. `a` e `o` usam um byte cada. `ç` e `ã` usam dois.
+
+</Palpite>
+
+## Como o estrago acontece
+
+Agora leia os mesmos bytes com outra regra, em que cada byte é uma letra:
+
+```python roda
+print(dados.decode("latin-1"))
+print(dados.decode("utf-8"))
+```
+
+```text saida
+aÃ§Ã£o
+ação
+```
+
+Os bytes são iguais. Só a leitura mudou. Quando você vê `Ã` seguido de um símbolo, é quase sempre UTF-8 lido como Latin-1 ou parecido.
+
+## Uma analogia
+
+Uma partitura lida com a clave errada: as marcas no papel são as mesmas, a música sai outra. A comparação falha porque aqui o erro pode ser gravado por cima, e desfazer depois de várias voltas nem sempre é possível.
+
+## Na prática
+
+```python
+with open("clientes.csv", encoding="utf-8") as f:
+    ...
+```
+
+Até o Python 3.14, sem `encoding` o Python usa a codificação do sistema, que no Windows costuma ser outra. A partir do 3.15, o padrão é UTF-8 (consultado em 24/12/2026). Escrever o `encoding` deixa o código igual nas duas. Planilhas exportadas pelo Excel às vezes vêm com uma marca no começo: `encoding="utf-8-sig"` a remove.
+
+## Quando se preocupar
+
+Dentro do programa, `str` é texto e você quase nunca pensa nisso. Importa nas bordas: arquivo, rede, banco, terminal. O erro mais comum é "consertar" trocando letra por letra com `replace`. Corrija na leitura.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença entre Unicode e UTF-8?"
+
+Uma boa resposta diz que Unicode dá um número a cada caractere e UTF-8 é uma forma de escrever esse número em bytes.
+
+<ExpliqueVoce conceito="texto-e-bytes" lang="pt" pergunta="Um cliente diz que os nomes importados vieram com símbolos estranhos. O que você pergunta e o que você testa?" />
