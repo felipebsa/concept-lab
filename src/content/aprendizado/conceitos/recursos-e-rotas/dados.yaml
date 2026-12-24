@@ -1,0 +1,30 @@
+id: recursos-e-rotas
+trilha: backend
+nivel: 1
+apelidos: {"pt": ["REST", "endpoint", "rotas"], "en": ["REST", "endpoint", "routes"]}
+pergunta: {"pt": "Como desenhar as rotas de uma API REST?", "en": "How do you design the routes of a REST API?"}
+resposta: {"pt": "Nomeie coisas, no plural, e deixe o verbo no método: GET /servicos, POST /servicos, GET /servicos/42. Ações que não são criar, ler, mudar ou apagar podem virar um recurso, como POST /servicos/42/finalizacoes.", "en": "Name things, in the plural, and leave the verb to the method: GET /services, POST /services, GET /services/42. Actions that are not create, read, change or delete can become a resource, such as POST /services/42/completions."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Desenhar uma API é exercício comum em entrevista de back-end.", "en": "Designing an API is a common back-end interview exercise."}
+portas: []
+prerequisitos: ["metodos-http"]
+relacionados: ["paginacao-e-versoes"]
+fontes:
+  - {"titulo": "RFC 9110: HTTP Semantics", "url": "https://www.rfc-editor.org/rfc/inline-errata/rfc9110.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Qual é a rota mais coerente para listar os carros de um cliente?", "en": "Which route fits listing a customer's cars?"}
+    alternativas:
+      - {"texto": {"pt": "GET /clientes/7/carros", "en": "GET /clients/7/cars"}, "explica": {"pt": "Coleção dentro do recurso, com o verbo no método.", "en": "A collection inside the resource, the verb in the method."}, "correta": true}
+      - {"texto": {"pt": "GET /getCarrosDoCliente?id=7", "en": "GET /getClientCars?id=7"}, "explica": {"pt": "O verbo foi parar no nome.", "en": "The verb ended up in the name."}}
+      - {"texto": {"pt": "POST /listarCarros", "en": "POST /listCars"}, "explica": {"pt": "Ler com POST perde o cache e a semântica.", "en": "Reading with POST loses caching and meaning."}}
+  - pergunta: {"pt": "Como filtrar os serviços não finalizados?", "en": "How do you filter unfinished services?"}
+    alternativas:
+      - {"texto": {"pt": "GET /servicos?finalizado=false", "en": "GET /services?finished=false"}, "explica": {"pt": "Filtro é parâmetro da coleção.", "en": "A filter is a parameter of the collection."}, "correta": true}
+      - {"texto": {"pt": "GET /servicos/nao-finalizados/todos", "en": "GET /services/unfinished/all"}, "explica": {"pt": "Cada filtro novo viraria uma rota.", "en": "Each new filter would become a route."}}
+      - {"texto": {"pt": "DELETE /servicos/finalizados", "en": "DELETE /services/finished"}, "explica": {"pt": "Isso apagaria.", "en": "That would delete."}}
+  - pergunta: {"pt": "REST é obrigatório?", "en": "Is REST mandatory?"}
+    alternativas:
+      - {"texto": {"pt": "Não: é um estilo, e vale pela previsibilidade", "en": "No: it is a style, valued for predictability"}, "explica": {"pt": "RPC é legítimo quando o problema é uma ação.", "en": "RPC is legitimate when the problem is an action."}, "correta": true}
+      - {"texto": {"pt": "Sim, o HTTP exige", "en": "Yes, HTTP requires it"}, "explica": {"pt": "HTTP não exige nada disso.", "en": "HTTP requires none of it."}}
+      - {"texto": {"pt": "Sim, ou não é API", "en": "Yes, or it is not an API"}, "explica": {"pt": "Há APIs GraphQL, RPC e outras.", "en": "There are GraphQL, RPC and other APIs."}}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

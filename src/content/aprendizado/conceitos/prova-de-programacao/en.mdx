@@ -1,0 +1,78 @@
+In a first contest, many people can solve the task and lose points on reading and printing. That can be practiced in an afternoon.
+
+## Reading and writing
+
+A typical statement: the first line has `N`, the next `N` have one age each. Count how many are 60 or over.
+
+```python
+n = int(input())
+seniors = 0
+for _ in range(n):
+    if int(input()) >= 60:
+        seniors += 1
+print(seniors)
+```
+
+No `input("Type: ")`: the prompt text comes out with the answer. With many lines, `sys.stdin` reads faster:
+
+```python
+import sys
+data = sys.stdin.read().split()
+n = int(data[0])
+```
+
+To test on your machine, save the input to a file and run `python s.py < input.txt`.
+
+## Subtasks
+
+The task "Mercadinho", from OBI 2026 (phase 1, level 2), has `N` up to 100 thousand and is worth 100 points. One of its subtasks is worth 40 points and guarantees `N ≤ 1000`.
+
+<Palpite pergunta="How many steps does an O(n²) solution take in the subtask with N up to 1000? And with N up to 100 thousand?">
+
+A million, which passes comfortably. Ten billion, which does not. The 40 points of that subtask are secured; the large input needs a lower cost.
+
+</Palpite>
+
+## Order during the exam
+
+1. Read all the tasks before starting.
+2. Begin with the one you understood best.
+3. Submit the correct, simple version.
+4. Only then tackle the larger constraint.
+
+Rules, languages and dates change: check the olympiad's site in the year you take part.
+
+## An analogy
+
+An exam question with parts a, b and c: answering "a" counts even if you cannot do "c". It fails because here a format error zeroes a correct part.
+
+## When the answer comes back wrong
+
+Three messages usually show up, and each points somewhere.
+
+**Wrong answer.** The logic or the format. Compare the sample output character by character, then test the smallest allowed `N`, repeated values and all equal.
+
+**Time limit exceeded.** The cost. Go back to the limit on `N` and count the steps. Swapping `x in items` for a set fixes many cases.
+
+**Runtime error.** An exception: index out of range, division by zero, recursion too deep, or reading a line that does not exist.
+
+A cheap habit is keeping three input files: the sample, the minimum and a large one you generate. Running all three after each change takes seconds.
+
+```python
+with open("big.txt", "w") as f:
+    f.write("100000\n" + "70\n" * 100000)
+```
+
+The worst case of a statement is almost never in the sample, and it is what separates a partial solution from a full one.
+
+## When not to use it
+
+These shortcuts are for contests. In work code, short names and unvalidated input become problems. The most common mistake is leaving a debug `print` in the submission.
+
+## How it gets asked
+
+**In the contest:** the exact output, within the time.
+
+A good habit is to run the statement's sample and compare character by character.
+
+<ExpliqueVoce conceito="prova-de-programacao" lang="en" pergunta="What would you do in the first 15 minutes of a 2 hour exam?" />

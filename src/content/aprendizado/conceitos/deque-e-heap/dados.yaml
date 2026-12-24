@@ -1,0 +1,53 @@
+id: deque-e-heap
+trilha: logica
+nivel: 2
+apelidos: {pt: [fila de prioridade, priority queue], en: [priority queue]}
+pergunta: {pt: 'Quando trocar a lista por deque ou por heap?', en: 'When should a deque or a heap replace a list?'}
+resposta: {pt: 'Use deque quando entra e sai pelas pontas, como uma fila: O(1) nos dois lados. Use heap quando você sempre quer o menor item e novos continuam chegando: inserir e tirar o menor custam O(log n). Para acesso por posição, a lista segue melhor.', en: 'Use a deque when items enter and leave at the ends, like a queue: O(1) on both sides. Use a heap when you always want the smallest item while new ones keep arriving: push and pop cost O(log n). For access by position, a list is still better.'}
+cobrado:
+- entrevista
+- dia-a-dia
+cobrado_porque: {pt: 'Fila e fila de prioridade aparecem em BFS, Dijkstra, agendadores e workers.', en: 'Queues and priority queues show up in BFS, Dijkstra, schedulers and workers.'}
+portas: []
+prerequisitos:
+- lista-por-dentro
+relacionados: []
+fontes:
+- titulo: 'Python: collections.deque'
+  url: https://docs.python.org/3/library/collections.html
+  acessado: &id001 2026-12-24
+- titulo: 'Python: heapq'
+  url: https://docs.python.org/3/library/heapq.html
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'Um hospital atende por gravidade, e chegam pacientes o tempo todo. Qual estrutura?', en: 'A hospital treats by severity and patients keep arriving. Which structure?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Heap, en: Heap}
+    explica: {pt: Sempre entrega o mais urgente sem ordenar tudo de novo., en: It always hands over the most urgent without sorting everything again.}
+  - texto: {pt: deque, en: deque}
+    explica: {pt: 'Respeita a ordem de chegada, não a gravidade.', en: 'It follows arrival order, not severity.'}
+  - texto: {pt: Lista ordenada a cada chegada, en: A list sorted on each arrival}
+    explica: {pt: 'Funciona, mas ordena tudo a cada paciente.', en: 'It works, but sorts everything for each patient.'}
+- pergunta: {pt: 'Num heap do heapq, o que está garantido?', en: 'In a heapq heap, what is guaranteed?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'O menor está em heap[0]', en: 'The smallest is at heap[0]'}
+    explica: {pt: 'Cada pai é menor ou igual aos filhos, e só isso.', en: 'Each parent is less than or equal to its children, and no more.'}
+  - texto: {pt: A lista inteira está ordenada, en: The whole list is sorted}
+    explica: {pt: Não está. Só a relação entre pai e filho., en: It is not. Only the parent and child relation holds.}
+  - texto: {pt: O maior está no fim, en: The largest is at the end}
+    explica: {pt: O fim é uma folha qualquer., en: The end is just some leaf.}
+- pergunta: {pt: 'deque[500_000] num deque grande é:', en: 'deque[500_000] on a large deque is:'}
+  alternativas:
+  - correta: true
+    texto: {pt: mais lento que numa lista, en: slower than on a list}
+    explica: {pt: 'A documentação avisa: o acesso no meio do deque é O(n).', en: 'The docs warn: access in the middle of a deque is O(n).'}
+  - texto: {pt: igual à lista, en: the same as a list}
+    explica: {pt: Só as pontas são O(1)., en: Only the ends are O(1).}
+  - texto: {pt: um erro, en: an error}
+    explica: {pt: 'Funciona, só que percorre.', en: 'It works, it just walks.'}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

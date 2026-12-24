@@ -1,0 +1,115 @@
+A Python object, a database row. Between them, the `Session` decides when SQL is sent. Without knowing this you are surprised by an `id` that is `None`.
+
+## The problem
+
+A teaching example with in-memory SQLite, tested with SQLAlchemy 2.1. A counter prints every `SELECT`:
+
+```python
+from sqlalchemy import create_engine, event, ForeignKey, select
+from sqlalchemy.orm import (DeclarativeBase, Mapped, Session,
+    mapped_column, relationship, selectinload)
+
+class Base(DeclarativeBase):
+    pass
+
+class Client(Base):
+    __tablename__ = "clients"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str]
+    cars: Mapped[list["Car"]] = relationship()
+
+class Car(Base):
+    __tablename__ = "cars"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    model: Mapped[str]
+    client_id: Mapped[int] = mapped_column(ForeignKey("clients.id"))
+
+engine = create_engine("sqlite://")
+
+@event.listens_for(engine, "before_cursor_execute")
+def count(conn, cur, sql, params, ctx, many):
+    if sql.startswith("SELECT"):
+        print("SELECT on", sql.split("FROM ")[1].split()[0])
+
+Base.metadata.create_all(engine)
+```
+
+```python
+with Session(engine) as s:
+    ana = Client(name="Ana")
+    s.add(ana)
+    print("after add:", ana.id)
+    s.flush()
+    print("after flush:", ana.id)
+    s.rollback()
+    print(s.scalars(select(Client)).all())
+```
+
+<Palpite pergunta="When does the id appear, and is Ana in the database after the rollback?">
+
+```text
+after add: None
+after flush: 1
+SELECT on clients
+[]
+```
+
+`add` sends nothing. `flush` sends the `INSERT` and the database returns the id. `rollback` undoes it, and the list comes back empty.
+
+</Palpite>
+
+## The unit of work
+
+| Step | What it does |
+| --- | --- |
+| `add` | marks the object to be inserted |
+| `flush` | sends the SQL, **without** committing |
+| `commit` | flushes and commits the transaction |
+| `rollback` | undoes everything since the last commit |
+
+Before a query, the session usually flushes by itself (autoflush), so the query sees your changes.
+
+It also keeps an **identity map**: the same row is the same object.
+
+```python
+with Session(engine) as s:
+    s.add(Client(name="Bruno"))
+    s.commit()
+    a = s.get(Client, 1)
+    b = s.get(Client, 1)
+    print("same object:", a is b)
+    s.commit()
+    print(a.name)
+```
+
+```text
+SELECT on clients
+same object: True
+SELECT on clients
+Bruno
+```
+
+The second lookup did not query. After `commit`, objects are expired by default (`expire_on_commit`), so reading `a.name` queries again.
+
+## In real code
+
+In Nidaris, creating a property is the whole cycle in one route:
+
+```py
+db.add(db_property)
+db.commit()
+db.refresh(db_property)
+return db_property
+```
+
+Think of an email draft: `add` is writing, `flush` is saving to the server, `commit` is sending. The analogy fails because a saved draft is still there if you close the program, and what was only flushed is gone if the connection drops before `commit`.
+
+## Cautions
+
+One session per request, closed at the end: sharing it across requests mixes transactions. The common mistake is calling `commit` in the middle of a multi-step operation and losing the atomicity of the [transaction](/en/aprendizado/conceito/transacao).
+
+## How it gets asked
+
+**Common question:** "What is the difference between `flush` and `commit`?" A good answer explains sending versus confirming, the id generated at flush and what rollback undoes.
+
+<ExpliqueVoce conceito="sessao-sqlalchemy" lang="en" pergunta="Explain why the id was None after add." />

@@ -1,0 +1,88 @@
+From home to work there is a two-segment path that takes 30 minutes and a three-segment one that takes 12. [BFS](/en/aprendizado/conceito/bfs-em-largura) would pick the first.
+
+## The idea
+
+Keep the best known distance to each place. Always take the **closest place not yet closed** and see whether going through it makes some neighbor cheaper.
+
+```python roda
+import heapq
+
+roads = {"home": {"A": 4, "B": 1},
+         "A": {"work": 5},
+         "B": {"A": 2, "work": 9},
+         "work": {}}
+
+def dijkstra(start):
+    dist = {start: 0}
+    queue = [(0, start)]
+    while queue:
+        d, node = heapq.heappop(queue)
+        if d > dist[node]:
+            continue            # stale entry
+        print("close", node, d)
+        for nxt, weight in roads[node].items():
+            new = d + weight
+            if new < dist.get(nxt, float("inf")):
+                dist[nxt] = new
+                heapq.heappush(queue, (new, nxt))
+    return dist["work"]
+
+print(dijkstra("home"))
+```
+
+<Palpite pergunta="In what order are the places closed?">
+
+```text saida
+close home 0
+close B 1
+close A 3
+close work 8
+8
+```
+
+B before A. Reaching A through B costs 3, better than the direct 4.
+
+</Palpite>
+
+## Why the first closed one is right
+
+When B comes out at 1, any other path to B would have to pass through a place already costing 1 or more, and add a non-negative weight. It cannot get smaller. This is the greedy choice that works, and why negative weights break everything.
+
+## Cost
+
+With a binary heap, O((V + E) log V), with `V` places and `E` links. `heapq` does not change an item's priority, so we push another and skip the old one.
+
+Watch the distances fall in the [Dijkstra animation](/en/aprendizado/algoritmos/dijkstra).
+
+## An analogy
+
+Water spreading through pipes of different lengths: it reaches the nearest point first. It fails because water goes everywhere at once, and the program closes one at a time.
+
+## Follow the distances
+
+Run the same execution as a table. `∞` means "I do not know how to get there yet".
+
+| Step | A | B | work |
+| --- | ---: | ---: | ---: |
+| start | ∞ | ∞ | ∞ |
+| close home | 4 | 1 | ∞ |
+| close B | 3 | 1 | 10 |
+| close A | 3 | 1 | 8 |
+
+The distance to A improved after being written, and work improved twice. A number only becomes final when the place is **closed**. The queue still holds the stale entries, `(4, A)` and `(10, work)`, and `if d > dist[node]` discards them.
+
+The code returns the time, not the route. For the route, record in a dict where each improvement came from, `previous[nxt] = node`, and walk back from the destination.
+
+If only one destination matters, you can stop as soon as it is closed. The result is already final, and the rest of the map need not be visited.
+
+## When not to use it
+
+Equal weights: BFS. Negative weights: Bellman-Ford. The most common mistake is marking a node closed when it enters the queue instead of when it leaves. In BFS that is right; here the first arrival may not be the best.
+
+## How it gets asked
+
+**Common question:** "How long until a signal reaches every computer in a network?"
+
+A good answer computes the distances and returns the largest, handling the unreachable ones.
+
+<ExpliqueVoce conceito="dijkstra-e-pesos" lang="en" pergunta="Build a graph with a negative weight where the method fails." />

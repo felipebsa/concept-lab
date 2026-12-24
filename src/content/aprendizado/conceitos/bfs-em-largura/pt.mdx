@@ -1,0 +1,77 @@
+Num mapa de quadradinhos, qual é o menor número de passos até a saída, desviando das paredes? Quem anda "sempre em frente" pode achar **um** caminho, mas não o menor.
+
+## Um grafo disfarçado
+
+Cada quadrado é um nó. Cada passo possível é uma aresta. Não precisa montar nada: os vizinhos se calculam.
+
+## Camadas
+
+Visite todos a 1 passo, depois todos a 2, e assim por diante. Uma [fila](/aprendizado/conceito/pilha-e-fila) faz isso sozinha.
+
+```python roda
+from collections import deque
+
+mapa = ["S..#.",
+        ".#...",
+        ".#.#.",
+        "...#F"]
+
+def passos():
+    fila = deque([(0, 0, 0)])
+    visto = {(0, 0)}
+    while fila:
+        l, c, d = fila.popleft()
+        if mapa[l][c] == "F":
+            return d
+        for nl, nc in ((l+1, c), (l-1, c),
+                       (l, c+1), (l, c-1)):
+            if (0 <= nl < 4 and 0 <= nc < 5
+                    and mapa[nl][nc] != "#"
+                    and (nl, nc) not in visto):
+                visto.add((nl, nc))
+                fila.append((nl, nc, d + 1))
+
+print(passos())
+```
+
+<Palpite pergunta="S está no canto de cima e F no canto oposto. Quantos passos no mínimo?">
+
+```text saida
+7
+```
+
+Sete é o mínimo possível: 3 para baixo e 4 para a direita. O BFS garante que não há caminho menor.
+
+</Palpite>
+
+Cada quadrado entra na fila uma vez: O(linhas × colunas). Compare com a busca em profundidade na [animação da grade](/aprendizado/algoritmos/grade-bfs-dfs).
+
+## Uma analogia
+
+Uma ideia que o canal Reducible usa: bolas ligadas por barbantes. Puxe uma e as outras caem em alturas, pelo número de barbantes até ela. Falha quando os barbantes têm comprimentos diferentes, e é aí que entra [Dijkstra](/aprendizado/conceito/dijkstra-e-pesos).
+
+## Como mostrar o caminho, e não só o tamanho
+
+O código devolve 7, mas não diz por onde. Para isso, guarde de onde cada quadrado foi descoberto. No lugar do conjunto `visto`, use um dict: `veio_de[(nl, nc)] = (l, c)`. Ele serve aos dois papéis, porque quem está no dict já foi visto.
+
+Ao chegar em `F`, ande para trás pelo dict até o início e inverta a lista.
+
+Há mais duas variações comuns.
+
+**Várias origens.** "Em quantos minutos o fogo, que começou em três pontos, alcança tudo?" Coloque os três na fila no começo, todos com distância 0. O resto do código não muda.
+
+**Ilhas.** Para contar grupos, percorra a grade e, a cada quadrado de terra ainda não visto, some 1 e rode uma busca que marca a ilha inteira. Cada quadrado é marcado uma vez só, então o total continua linhas × colunas.
+
+Na versão com profundidade recursiva, uma grade grande pode estourar a pilha do Python. A fila não tem esse problema.
+
+## Quando não usar
+
+Se você só quer saber se existe caminho, a profundidade também serve e costuma gastar menos memória. O erro mais comum é usar `lista.pop(0)` e perder desempenho, ou marcar o visitado tarde.
+
+## Como cobram isso
+
+**Pergunta comum:** "Conte as ilhas numa grade" ou "menor caminho num labirinto".
+
+Uma boa resposta diz o que é nó, o que é aresta, e escolhe BFS ou DFS explicando por quê.
+
+<ExpliqueVoce conceito="bfs-em-largura" lang="pt" pergunta="Por que a primeira chegada ao destino é necessariamente a menor?" />

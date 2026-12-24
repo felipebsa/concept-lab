@@ -1,0 +1,85 @@
+Um cliente da sua API recebe `500 Internal Server Error` ao pedir um serviço que não existe. Ele não sabe se errou o id ou se o sistema caiu, e vai tentar de novo.
+
+## O problema
+
+Exemplo didático, testado com FastAPI 0.168. Duas rotas, uma que sabe o que fazer e uma que estoura:
+
+```python
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/servicos/{id}")
+def ver(id: int):
+    if id != 1:
+        raise HTTPException(404, "Serviço não encontrado")
+    return {"id": 1}
+
+@app.get("/quebra")
+def quebra():
+    return 1 / 0
+
+client = TestClient(app, raise_server_exceptions=False)
+
+def pedir(caminho):
+    r = client.get(caminho)
+    print(r.status_code, r.text)
+```
+
+```python
+pedir("/servicos/1")
+pedir("/servicos/9")
+pedir("/servicos/abc")
+pedir("/quebra")
+```
+
+<Palpite pergunta="Que status aparece em cada um dos quatro?">
+
+```text
+200 {"id":1}
+404 {"detail":"Serviço não encontrado"}
+422 {"detail":[{"type":"int_parsing","loc":["path","id"],"msg":"Input should be a valid integer, unable to parse string as an integer","input":"abc"}]}
+500 Internal Server Error
+```
+
+200, 404, 422 e 500. O corpo do 500 não conta o que quebrou.
+
+</Palpite>
+
+## Dois tipos de erro
+
+**Erros que o cliente pode corrigir** (não existe, sem permissão, conflito): você os conhece e levanta `HTTPException` com o status certo. **Erros inesperados** (um bug, o banco fora): o framework responde 500 genérico, e o detalhe vai para o **log do servidor**, não para a resposta.
+
+| Situação | Status |
+| --- | --- |
+| Não autenticado | 401 |
+| Sem permissão | 403 (ou 404) |
+| Não existe | 404 |
+| Conflito de estado ou unicidade | 409 |
+| Dados no formato errado | 422 |
+
+Um detalhe: quando o registro é de outra pessoa, muitas APIs devolvem **404** em vez de 403, para não confirmar que ele existe.
+
+## No código real
+
+No Nidaris, a busca por id já filtra pelo dono, então o registro de outra pessoa e o inexistente caem no mesmo `404`:
+
+```py
+query = select(Property).where(and_(Property.id == id, in_use(Property, cl.id)))
+db_property = db.execute(query).scalar_one_or_none()
+if not db_property:
+    raise HTTPException(status_code=404, detail="Property not found")
+```
+
+Pense num balcão que responde "não temos esse pedido" sem contar se ele é de outro cliente. A analogia falha porque o balconista reconhece você pelo rosto; a API só tem o token.
+
+## Quando não esconder
+
+Em ferramenta interna, uma mensagem detalhada economiza horas. O erro comum é devolver a mensagem do banco ao cliente: ela revela nomes de tabelas e colunas. Registre-a no log e responda uma frase útil.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você trata erros numa API?" Uma boa resposta separa esperado de inesperado, usa status coerente, registra o detalhe no servidor e nunca devolve o rastro do erro (traceback).
+
+<ExpliqueVoce conceito="erros-na-api" lang="pt" pergunta="Explique por que o registro de outra pessoa devolve 404 e não 403 no exemplo." />

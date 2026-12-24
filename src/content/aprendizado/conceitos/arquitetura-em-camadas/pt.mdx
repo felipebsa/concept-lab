@@ -1,0 +1,65 @@
+É o desenho que quase todo projeto adota sem dar nome.
+
+## O problema
+
+A rota valida, consulta o banco, calcula a multa e monta a resposta no mesmo bloco. Mudar a tela pede entender a consulta.
+
+## Como funciona
+
+Cada camada fala com a de baixo e ignora a de cima:
+
+```python roda
+BANCO = {7: 1000}
+
+def buscar(ident):        # dados
+    return BANCO[ident]
+
+def com_multa(valor):     # regra
+    return valor + valor * 2 // 100
+
+def tela(ident):          # tela
+    total = com_multa(buscar(ident))
+    return f"Total: {total}"
+
+print(tela(7))
+```
+
+<Palpite pergunta="Qual função sabe que existe uma tela?">
+
+```text saida
+Total: 1020
+```
+
+A saída acima vem de `tela`. `com_multa` não sabe nem de tela nem de banco, e por isso se testa sozinha.
+
+</Palpite>
+
+No Nidaris há `routes`, `core` e `models`. As rotas ainda consultam o banco direto, o que é uma escolha simples para o tamanho dele.
+
+## Uma analogia
+
+Um restaurante: salão, cozinha e despensa. A comparação falha porque no código nada impede o salão de abrir a despensa.
+
+## Quando não usar
+
+Num CRUD minúsculo, três camadas só repassam dados. O erro mais comum é criar classes que apenas chamam a próxima.
+
+## Indo mais fundo
+
+A regra que dá valor às camadas é a direção. A de cima chama a de baixo, e a de baixo não sabe quem chamou. Se a função da regra devolve um código HTTP, ela passou a conhecer a apresentação, e já não serve para um script de importação.
+
+Isso vale para erros. A regra deve dizer "período ocupado" com um valor ou uma exceção sua, e a rota decide que isso é um 409. A tradução acontece na fronteira.
+
+Um sinal de que a camada do meio é só enfeite: cada função dela chama exatamente uma função da de baixo, com os mesmos argumentos. Nesse caso, a rota pode falar direto com os dados até haver uma regra de verdade. O contrário também acontece: uma rota de oitenta linhas com três decisões de negócio pede a camada que não existe.
+
+Camadas também não protegem o banco sozinhas. Se duas requisições passam pela mesma checagem ao mesmo tempo, as duas podem seguir. Onde garantir cada regra é outra decisão, tratada em [onde garantir uma regra](/aprendizado/trade-offs/onde-garantir-uma-regra).
+
+**Erro comum:** dar o nome de "service" a tudo que não coube em outro lugar. A pasta cresce e ninguém sabe o que procurar nela.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que vai no serviço e o que vai na rota?"
+
+Na rota, o que é HTTP; no serviço ou núcleo, o que valeria também num script ou numa importação.
+
+<ExpliqueVoce conceito="arquitetura-em-camadas" lang="pt" pergunta="Pegue uma rota sua e marque cada linha como tela, regra ou dado." />

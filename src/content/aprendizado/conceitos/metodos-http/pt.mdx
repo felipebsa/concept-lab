@@ -1,0 +1,79 @@
+O aplicativo da oficina perdeu o sinal logo depois de mandar um serviço novo. Ele tenta de novo? Depende do verbo que usou.
+
+## O problema
+
+Três operações num servidor de brinquedo, só com a biblioteca padrão. `put` grava o serviço num id que o cliente escolheu; `post` deixa o servidor escolher.
+
+```python roda
+servicos = {}
+proximo = 1
+
+def post(dados):
+    global proximo
+    servicos[proximo] = dados
+    proximo += 1
+    return 201
+
+def put(id, dados):
+    novo = id not in servicos
+    servicos[id] = dados
+    return 201 if novo else 200
+
+def delete(id):
+    return 204 if servicos.pop(id, None) else 404
+```
+
+A rede falha e o aplicativo repete cada pedido:
+
+```python roda
+print("POST:", post("polimento"), post("polimento"))
+print("serviços:", len(servicos))
+
+servicos.clear()
+print("PUT:", put(7, "polimento"), put(7, "polimento"))
+print("serviços:", len(servicos))
+
+print("DELETE:", delete(7), delete(7))
+```
+
+<Palpite pergunta="Quantos serviços há depois dos dois POSTs, e depois dos dois PUTs?">
+
+```text saida
+POST: 201 201
+serviços: 2
+PUT: 201 200
+serviços: 1
+DELETE: 204 404
+```
+
+O `POST` repetido criou dois. O `PUT` repetido deixou um.
+
+</Palpite>
+
+## O que cada método promete
+
+| Método | Para quê | Seguro | Idempotente |
+| --- | --- | --- | --- |
+| `GET` | ler | sim | sim |
+| `POST` | criar ou disparar uma ação | não | não |
+| `PUT` | substituir o recurso inteiro | não | sim |
+| `PATCH` | alterar uma parte | não | não garantido |
+| `DELETE` | remover | não | sim |
+
+**Seguro** quer dizer que o pedido não é para mudar nada. **Idempotente** quer dizer que repetir tem o mesmo **efeito** que fazer uma vez. A resposta pode mudar: o segundo `DELETE` devolveu 404 e o servidor continua igual.
+
+`PATCH` pode ou não ser idempotente: `{"preco": 450}` é; `{"preco_mais": 10}` soma de novo a cada vez.
+
+Essas promessas são do protocolo, e o seu código precisa cumpri-las. Nada impede um `GET` de apagar um registro, mas navegadores, caches e robôs confiam que ele não apaga.
+
+Pense num botão de elevador: apertar cinco vezes chama um elevador só. Um botão de "comprar ingresso" sem proteção é o contrário. A analogia falha porque o elevador sabe que já foi chamado; o servidor só sabe se você programar.
+
+## Quando o verbo não basta
+
+Um `POST` pode ser tornado seguro para repetir com uma chave de [idempotência](/aprendizado/conceito/idempotencia). O erro comum é usar `POST` para tudo "porque funciona": o cliente perde a informação de que pode repetir.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença entre `PUT` e `PATCH`? O que é idempotência?" Uma boa resposta fala em substituir o todo ou uma parte e explica que idempotência é sobre o efeito, com um exemplo de retentativa.
+
+<ExpliqueVoce conceito="metodos-http" lang="pt" pergunta="Explique por que repetir um POST pode duplicar e repetir um PUT não." />

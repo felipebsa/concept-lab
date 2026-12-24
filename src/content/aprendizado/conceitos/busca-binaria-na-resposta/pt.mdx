@@ -1,0 +1,72 @@
+Você precisa copiar pilhas de arquivos em 8 horas, uma pilha por vez, sem juntar duas na mesma hora. Qual a menor velocidade que dá conta?
+
+## O problema
+
+Testar velocidade 1, 2, 3... funciona e pode levar milhões de testes. Não há lista para fazer [busca binária](/aprendizado/algoritmos/busca-binaria). Ou há?
+
+## A lista escondida
+
+Se a velocidade `v` dá conta, `v + 1` também dá. As respostas formam `não, não, não, sim, sim, sim`. Procuramos o primeiro "sim".
+
+```python roda
+import math
+
+def horas(pilhas, v):
+    return sum(math.ceil(p / v) for p in pilhas)
+
+def menor_velocidade(pilhas, limite):
+    baixo, alto = 1, max(pilhas)
+    while baixo < alto:
+        mid = (baixo + alto) // 2
+        ok = horas(pilhas, mid) <= limite
+        print(baixo, alto, "testa", mid, ok)
+        if ok:
+            alto = mid
+        else:
+            baixo = mid + 1
+    return baixo
+
+print(menor_velocidade([30, 11, 23, 4, 20], 8))
+```
+
+<Palpite pergunta="A maior pilha é 30. Quantos testes até achar?">
+
+```text saida
+1 30 testa 15 True
+1 15 testa 8 False
+9 15 testa 12 False
+13 15 testa 14 False
+15
+```
+
+Quatro testes em trinta candidatos.
+
+</Palpite>
+
+O custo é O(n log M): `n` pilhas por teste, `log M` testes, com `M` a maior pilha.
+
+## Uma analogia
+
+Regular o chuveiro: gira até o meio, sente, corta a metade errada. Falha porque a água demora a mudar, e o teste do programa responde na hora.
+
+## Os três pedaços que você precisa definir
+
+**A faixa.** O limite de baixo é o menor valor que faz sentido, aqui 1. O de cima precisa **com certeza** servir: a maior pilha, porque nessa velocidade cada pilha leva uma hora. Se o limite de cima não serve, o método devolve ele mesmo, e a resposta está errada. Isso acontece quando há mais pilhas que horas.
+
+**O teste.** Uma função que recebe um candidato e responde sim ou não. Escreva e confira sozinha, antes da busca.
+
+**O formato do laço.** `while baixo < alto`, com `alto = mid` quando serve e `baixo = mid + 1` quando não serve. A faixa sempre encolhe, porque `mid` arredonda para baixo e fica menor que `alto`.
+
+Para o problema contrário, o **maior** valor que serve, os papéis trocam: `baixo = mid` quando serve e `alto = mid - 1` quando não. Aí `mid` precisa arredondar para cima, `(baixo + alto + 1) // 2`, senão com dois candidatos o laço não anda.
+
+## Quando não usar
+
+Se o teste não vira uma vez só, o método devolve lixo sem avisar. Antes de codar, diga em voz alta: "se serve para v, serve para v+1?". O erro mais comum é `baixo = mid`, que pode rodar para sempre.
+
+## Como cobram isso
+
+**Pergunta comum:** "Ache a menor capacidade, ou velocidade, que cumpre o prazo."
+
+Uma boa resposta define a faixa, o teste, justifica a virada única e escreve o custo.
+
+<ExpliqueVoce conceito="busca-binaria-na-resposta" lang="pt" pergunta="Que outro problema seu tem a forma 'menor valor que ainda serve'?" />

@@ -1,0 +1,30 @@
+id: n-mais-um
+trilha: backend
+nivel: 2
+apelidos: {"pt": ["N+1", "selectinload", "joinedload", "lazy loading"], "en": ["N+1", "selectinload", "joinedload", "lazy loading"]}
+pergunta: {"pt": "Por que listar 50 clientes fez 51 consultas?", "en": "Why did listing 50 customers run 51 queries?"}
+resposta: {"pt": "Por padrão o relacionamento é buscado só quando é acessado. Ler o carro de cada cliente dentro do laço faz uma consulta por cliente, além da primeira: é o N+1. Carregue junto com selectinload ou joinedload.", "en": "By default a relationship is fetched only when accessed. Reading each customer's car inside the loop runs one query per customer besides the first: that is N+1. Load it together with selectinload or joinedload."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "É a pergunta mais comum sobre ORM em entrevista.", "en": "It is the most common ORM interview question."}
+portas: ["banco"]
+prerequisitos: ["sessao-sqlalchemy"]
+relacionados: ["inner-e-left-join", "join-que-multiplica"]
+fontes:
+  - {"titulo": "SQLAlchemy: Relationship Loading Techniques", "url": "https://docs.sqlalchemy.org/en/21/orm/queryguide/relationships.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "10 clientes, um laço lendo cliente.carros no carregamento padrão. Quantas consultas?", "en": "10 customers, a loop reading client.cars with default loading. How many queries?"}
+    alternativas:
+      - {"texto": {"pt": "11", "en": "11"}, "explica": {"pt": "Uma para os clientes e uma por cliente.", "en": "One for the customers and one per customer."}, "correta": true}
+      - {"texto": {"pt": "1", "en": "1"}, "explica": {"pt": "Seria com carregamento antecipado por JOIN.", "en": "That would be eager loading by JOIN."}}
+      - {"texto": {"pt": "10", "en": "10"}, "explica": {"pt": "Falta a que busca os clientes.", "en": "The one fetching customers is missing."}}
+  - pergunta: {"pt": "Para coleções, qual costuma ser a escolha?", "en": "For collections, which is usually chosen?"}
+    alternativas:
+      - {"texto": {"pt": "selectinload", "en": "selectinload"}, "explica": {"pt": "Faz uma segunda consulta com IN, sem repetir as linhas do pai.", "en": "It runs a second query with IN, without repeating parent rows."}, "correta": true}
+      - {"texto": {"pt": "lazy", "en": "lazy"}, "explica": {"pt": "É o que causa o problema.", "en": "That causes the problem."}}
+      - {"texto": {"pt": "Nenhuma", "en": "None"}, "explica": {"pt": "Há opções feitas para isso.", "en": "There are options built for it."}}
+  - pergunta: {"pt": "Como pegar o N+1 nos testes?", "en": "How do you catch N+1 in tests?"}
+    alternativas:
+      - {"texto": {"pt": "Contar consultas ou usar raiseload", "en": "Count queries or use raiseload"}, "explica": {"pt": "raiseload transforma o acesso esquecido em erro.", "en": "raiseload turns a forgotten access into an error."}, "correta": true}
+      - {"texto": {"pt": "Esperar ficar lento", "en": "Wait until it is slow"}, "explica": {"pt": "Tarde demais.", "en": "Too late."}}
+      - {"texto": {"pt": "Aumentar o pool", "en": "Grow the pool"}, "explica": {"pt": "Não reduz consultas.", "en": "It does not reduce queries."}}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

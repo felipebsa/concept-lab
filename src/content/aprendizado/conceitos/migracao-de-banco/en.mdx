@@ -1,0 +1,59 @@
+The model gained a `phone` field. On your computer you dropped the database and created it again. In production there are customers, and nobody is deleting anything.
+
+## The problem
+
+Changing a database by hand works once. With three environments, one drifts from the others and the error shows up only there. A **migration** is the change written in a file, versioned with the code:
+
+```py
+revision = "a1"
+down_revision = None
+
+def upgrade() -> None:
+    op.add_column("clients", sa.Column(
+        "phone", sa.String(), nullable=True))
+
+def downgrade() -> None:
+    op.drop_column("clients", "phone")
+```
+
+`upgrade` moves forward, `downgrade` goes back. `down_revision` links one to the previous, forming a queue. The database keeps the current version in the `alembic_version` table, and `alembic upgrade head` applies only what is missing.
+
+## The draft needs a review
+
+`alembic revision --autogenerate` compares models with the database and writes a draft. It helps, but it does not understand intent:
+
+| Change | What the draft does |
+| --- | --- |
+| renamed column | drops the old one and adds another: **loses data** |
+| renamed table | the same |
+| unnamed constraint | may go undetected |
+
+<Palpite pergunta="You renamed name to full_name in the model. Does the draft keep the customers' names?">
+
+No. It drops the `name` column and creates an empty `full_name`. Replace with `op.alter_column(..., new_column_name="full_name")`.
+
+</Palpite>
+
+## In real code
+
+In Nidaris, one migration does more than change a type. It looks for accounts whose emails differ only in case and **stops** with a message instead of choosing on its own; then it converts money from `Float` to `Numeric`:
+
+```py
+if repeated:
+    raise RuntimeError(f"Contas com o mesmo e-mail (ids: ...)")
+op.execute("UPDATE landlords SET email = lower(email) ...")
+op.alter_column(table, 'value', type_=sa.Numeric(12, 2),
+                postgresql_using='round(value::numeric, 2)')
+```
+
+Think of building instructions with numbered stages: every building follows the same order. The analogy fails because "going back" does not always rebuild: drop a column, go back, and its content is still gone.
+
+## Cautions
+
+Do not edit a migration that already ran somewhere; create another. The common mistake is trusting `downgrade` to undo data loss: it recreates the column, empty. That is what backups are for.
+
+## How it gets asked
+
+**Common question:** "How does your team version the database?" A good answer mentions migrations in the repository, reviewing drafts, applying them on deploy and a backup before anything destructive.
+
+<ExpliqueVoce conceito="migracao-de-banco" lang="en" pergunta="Explain why the autogenerate draft needs review." />

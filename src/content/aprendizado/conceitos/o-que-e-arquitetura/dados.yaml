@@ -1,0 +1,31 @@
+id: o-que-e-arquitetura
+trilha: arquitetura
+nivel: 1
+apelidos: {"pt": ["arquitetura de software"], "en": ["software architecture"]}
+pergunta: {"pt": "O que é arquitetura de software, na prática?", "en": "What is software architecture in practice?"}
+resposta: {"pt": "É o conjunto de decisões que mais custam mudar: como o sistema se divide, quem conhece quem, onde o dado mora. Desenho bonito não é arquitetura; a decisão e o motivo dela são.", "en": "It is the set of decisions that cost the most to change: how the system is split, who knows whom, where data lives. A nice diagram is not architecture; the decision and its reason are."}
+cobrado: ["entrevista"]
+cobrado_porque: {"pt": "Perguntam para ver se você pensa em custo de mudança, e não só em pastas.", "en": "It is asked to see whether you think about cost of change, not only folders."}
+portas: ["banco"]
+prerequisitos: []
+relacionados: ["decisao-dificil-de-desfazer"]
+codigo: [{"repo": "LocTis", "caminho": "backend/app/core/rent.py", "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1", "linhas": "1"}]
+fontes:
+  - {"titulo": "Martin Fowler: Who Needs an Architect?", "url": "https://martinfowler.com/ieeeSoftware/whoNeedsArchitect.pdf", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Qual destas é mais uma decisão de arquitetura?", "en": "Which of these is more of an architecture decision?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Guardar só o pagamento e calcular a cobrança a partir do contrato", "en": "Store only payments and compute charges from the contract"}, "explica": {"pt": "Mudar depois exige mexer em dados e em quem os lê.", "en": "Changing later means touching data and everyone who reads it."}}
+      - {"texto": {"pt": "O nome de uma variável", "en": "A variable name"}, "explica": {"pt": "Muda-se em segundos.", "en": "It changes in seconds."}}
+      - {"texto": {"pt": "A cor de um botão", "en": "A button colour"}, "explica": {"pt": "Não afeta o resto do sistema.", "en": "It does not affect the rest of the system."}}
+  - pergunta: {"pt": "Um diagrama com muitas caixas prova boa arquitetura?", "en": "Does a diagram with many boxes prove good architecture?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, cada caixa precisa de um motivo", "en": "No, each box needs a reason"}, "explica": {"pt": "Sem o problema que ela resolve, é só custo.", "en": "Without the problem it solves, it is only cost."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "Caixa também se desenha sem pensar.", "en": "Boxes can be drawn without thinking."}}
+      - {"texto": {"pt": "Só se usar a notação certa", "en": "Only with the right notation"}, "explica": {"pt": "Notação não justifica decisão.", "en": "Notation does not justify a decision."}}
+  - pergunta: {"pt": "Um projeto pequeno tem arquitetura?", "en": "Does a small project have architecture?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Tem, mesmo que ninguém a tenha escolhido", "en": "Yes, even if nobody chose it"}, "explica": {"pt": "Alguém decidiu onde o dado mora e quem chama quem.", "en": "Someone decided where data lives and who calls whom."}}
+      - {"texto": {"pt": "Não, só sistemas grandes", "en": "No, only large systems"}, "explica": {"pt": "O tamanho muda o custo, e não a existência.", "en": "Size changes the cost, not the existence."}}
+      - {"texto": {"pt": "Só com microsserviços", "en": "Only with microservices"}, "explica": {"pt": "Um monólito também é uma arquitetura.", "en": "A monolith is an architecture too."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

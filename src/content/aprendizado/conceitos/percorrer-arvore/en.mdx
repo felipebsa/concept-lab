@@ -1,0 +1,80 @@
+A menu with submenus, a folder with folders, a comment with replies. All of these are trees: each node has children, and nobody has two parents.
+
+## The problem
+
+A `for` walks a line. A tree branches, and you do not know how deep it goes. Recursion follows the shape: handle the node, call for each child.
+
+## Three moments
+
+```python roda
+# value: (left, right)
+tree = {8: (3, 10), 3: (1, 6), 10: (None, 14),
+        1: (None, None), 6: (None, None),
+        14: (None, None)}
+
+def walk(node, mode, out):
+    if node is None:
+        return out
+    l, r = tree[node]
+    if mode == "pre": out.append(node)
+    walk(l, mode, out)
+    if mode == "in": out.append(node)
+    walk(r, mode, out)
+    if mode == "post": out.append(node)
+    return out
+
+for mode in ("pre", "in", "post"):
+    print(mode, walk(8, mode, []))
+```
+
+<Palpite pergunta="Which of the three comes out in ascending order?">
+
+```text saida
+pre [8, 3, 1, 6, 10, 14]
+in [1, 3, 6, 8, 10, 14]
+post [1, 6, 3, 14, 10, 8]
+```
+
+In-order, because this is a search tree: smaller on the left, larger on the right.
+
+</Palpite>
+
+The code is the same. Only **when** the node is recorded changes. See all three in the [traversal animation](/en/aprendizado/algoritmos/percursos-arvore) and the [tree search](/en/aprendizado/algoritmos/busca-em-arvore).
+
+## Cost
+
+Each node is visited once: O(n). Memory is the height of the tree, because of the stack. A "crooked" tree, with one child per node, has height n, and search stops being O(log n).
+
+## An analogy
+
+Visiting a family: greeting the grandfather before the grandchildren, after them, or in between. It fails because families have two parents and marriages, and a tree does not.
+
+## Returning a value instead of recording
+
+Many exercises do not ask for the list of nodes, they ask for a number. The pattern is to ask the children and combine the answers. The height of a tree:
+
+```python
+def height(node):
+    if node is None:
+        return 0
+    l, r = tree[node]
+    return 1 + max(height(l), height(r))
+```
+
+For the example tree the result is 3. Summing values, counting leaves or finding the largest follow the same mold: only the empty case and the way of combining change. It is post-order even if it does not look like it, since a node answers only after its children.
+
+When information goes down instead of up, it becomes an argument. To check a search tree, pass the allowed range: `valid(node, low, high)`. Going left, the current node becomes the maximum. Going right, the minimum.
+
+Before coding, decide: does the answer go up through `return` or down through a parameter?
+
+## When not to use it
+
+If the tree can be very deep, swap recursion for an explicit stack. The most common mistake is forgetting the empty node case.
+
+## How it gets asked
+
+**Common question:** "Check whether a binary tree is a search tree."
+
+A good answer remembers that comparing only with the children is not enough: the bound comes from all ancestors.
+
+<ExpliqueVoce conceito="percorrer-arvore" lang="en" pergunta="Give an everyday example where the child must be handled before the parent." />
