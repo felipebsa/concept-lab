@@ -1,0 +1,15 @@
+/** Todo endereço da plataforma sai daqui. O inglês ganha o prefixo /en. */
+import type { Lang } from "../../i18n/aprendizado";
+
+const raiz = (lang: Lang) => (lang === "en" ? "/en/aprendizado" : "/aprendizado");
+
+export const rotas = {
+  inicio: (lang: Lang) => raiz(lang),
+  trilha: (lang: Lang, id: string) => `${raiz(lang)}/trilhas/${id}`,
+  /** `id` da aula é "<trilha>/<aula>". */
+  aula: (lang: Lang, id: string) => `${raiz(lang)}/aula/${id}`,
+  conceito: (lang: Lang, id: string) => `${raiz(lang)}/conceito/${id}`,
+};
+
+/** O mesmo endereço nos dois idiomas, para o hreflang e o botão PT/EN. */
+export const par = (rota: (lang: Lang) => string): Record<Lang, string> => ({ pt: rota("pt"), en: rota("en") });

@@ -1,0 +1,70 @@
+---
+/** Layout da plataforma: <head> (SEO, hreflang, tema) e cabeçalho. */
+import "../styles/aprendizado/aprendizado.css";
+import { outro, ui, type Lang } from "../i18n/aprendizado";
+import { rotas } from "../lib/aprendizado/rotas";
+
+interface Props {
+  titulo?: string;
+  descricao?: string;
+  lang: Lang;
+  /** Endereço desta página em cada idioma. */
+  enderecos: Record<Lang, string>;
+  indexar?: boolean;
+}
+const { titulo, descricao, lang, enderecos, indexar = true } = Astro.props;
+const t = ui[lang];
+const tituloCompleto = titulo ? `${titulo} | ${t.nome}` : `${t.nome} | Felipe Barbosa`;
+// hreflang precisa de endereço completo, então só entra quando o domínio está definido no build.
+const alternativas = Astro.site && indexar
+  ? (["pt", "en"] as const).map((l) => ({ hreflang: ui[l].htmlLang, href: new URL(enderecos[l], Astro.site).href }))
+  : [];
+---
+
+<!doctype html>
+<html lang={t.htmlLang} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descricao ?? t.descricao} />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descricao ?? t.descricao} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={t.ogLocale} />
+    {!indexar && <meta name="robots" content="noindex" />}
+    {alternativas.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    <meta name="theme-color" content="#232a14" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Antes de a página aparecer, para não piscar no tema errado. -->
+    <script is:inline>
+      try {
+        var t = localStorage.getItem("tema");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a href="#conteudo" class="pular">{t.pular}</a>
+    <header class="topo">
+      <a class="marca" href={rotas.inicio(lang)}><span>Felipe Barbosa</span> <b>{t.nome}</b></a>
+      <nav aria-label={t.navegacao}>
+        <a class="botao-topo" href={enderecos[outro(lang)]} hreflang={ui[outro(lang)].htmlLang} data-troca-idioma aria-label={t.trocarIdioma}>{t.codigoOutroIdioma}</a>
+        <button class="botao-topo" type="button" id="tema-botao" aria-label={t.temaTrocar} data-rotulo-claro={t.temaClaro} data-rotulo-escuro={t.temaEscuro}>
+          <svg class="icone-sol hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+          <svg class="icone-lua" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>
+        </button>
+      </nav>
+    </header>
+    <main id="conteudo" tabindex="-1">
+      <slot />
+    </main>
+    <script>
+      import "../scripts/aprendizado/tema";
+      import "../scripts/aprendizado/idioma";
+    </script>
+  </body>
+</html>
