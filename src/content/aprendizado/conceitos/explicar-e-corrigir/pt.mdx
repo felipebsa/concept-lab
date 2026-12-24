@@ -1,0 +1,63 @@
+A lista de convidados agora funciona: a função limpa cada e-mail com `.strip().lower()` e guarda a forma limpa. Você acompanhou cada passo. Isso é entender ou é reconhecer?
+
+## Explique sem olhar
+
+Feche o código e escreva, em três ou quatro frases, o que a função faz e **por quê**. Por exemplo: "Ela percorre os e-mails, tira espaços e maiúsculas e só guarda quem ainda não está na lista, por isso mantém a ordem de chegada."
+
+Revisões de pesquisa sobre técnicas de estudo colocam [explicar para si mesmo com utilidade moderada](https://www.psychologicalscience.org/journals/pspi/1529100612453266/), e testar a si mesmo com utilidade alta. Por isso a explicação termina num teste.
+
+## Preveja um caso novo
+
+```python roda
+def limpar(email):
+    return email.strip().lower()
+
+a = limpar("ana@exemplo.com")
+```
+
+<Palpite pergunta="O que é limpar('ana @exemplo.com') == a, com um espaço antes do @?">
+
+```python roda
+print(limpar("ana @exemplo.com") == a)
+```
+
+```text saida
+False
+```
+
+`strip` só tira espaços das pontas. Se a sua explicação era "tira os espaços", ela estava mais larga que o código.
+
+</Palpite>
+
+## Peça a correção, não a reescrita
+
+```text
+Vou explicar uma função. Não reescreva
+minha explicação.
+1. Aponte o que está errado ou vago.
+2. Me dê uma entrada que quebre o que eu
+   disse, sem dizer o resultado.
+
+Código: <cole aqui>
+Minha explicação: <cole aqui>
+```
+
+Preveja o resultado da entrada que vier, depois rode. Quem decide é o Python, não a conversa. Se a IA disser que está tudo certo, peça um caso difícil mesmo assim: um elogio não testa nada.
+
+## Uma analogia
+
+É como ensinar o caminho a um visitante. Na hora de falar, "vira ali" não serve, e você descobre que não sabe o nome da rua.
+
+A comparação falha num ponto. O visitante pergunta quando não entende. A IA pode completar sozinha o que você deixou vago e seguir como se estivesse claro. Por isso o pedido manda apontar o vago.
+
+## Feche o ciclo
+
+Tentar, pedir pista, explicar e corrigir. No fim, anote o que errou em uma linha ("`strip` é só nas pontas") e tente um problema parecido em outro dia. Aqui cabe outra variação: remover repetidos de uma lista de telefones, com parênteses e traços. A ideia é a mesma, a limpeza muda.
+
+## Quando não usar
+
+Explicar tudo cansa e rende pouco. Guarde para o que você vai usar de novo ou explicar a outra pessoa. Uma opção de configuração não precisa de redação.
+
+O erro mais comum é explicar olhando o código e narrar linha por linha. Isso é leitura em voz alta. Diga o que entra, o que sai, por que cada decisão existe e o que quebra sem ela.
+
+<ExpliqueVoce conceito="explicar-e-corrigir" lang="pt" pergunta="Explique a função sem_repetidos para quem nunca a viu e cite uma entrada que ela ainda trata como diferente e que talvez não devesse." />

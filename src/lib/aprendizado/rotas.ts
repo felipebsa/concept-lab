@@ -6,6 +6,8 @@ const raiz = (lang: Lang) => (lang === "en" ? "/en/aprendizado" : "/aprendizado"
 export const rotas = {
   inicio: (lang: Lang) => raiz(lang),
   revisar: (lang: Lang) => `${raiz(lang)}/revisar`,
+  comecar: (lang: Lang) => `${raiz(lang)}/por-onde-comecar`,
+  estudarIA: (lang: Lang) => `${raiz(lang)}/estudar-com-ia`,
   cobrados: (lang: Lang) => `${raiz(lang)}/cobrados`,
   trilha: (lang: Lang, id: string) => `${raiz(lang)}/trilhas/${id}`,
   /** `id` da aula é "<trilha>/<aula>". */
@@ -13,6 +15,7 @@ export const rotas = {
   conceito: (lang: Lang, id: string) => `${raiz(lang)}/conceito/${id}`,
   algoritmos: (lang: Lang) => `${raiz(lang)}/algoritmos`,
   algoritmo: (lang: Lang, id: string) => `${raiz(lang)}/algoritmos/${id}`,
+  caminhoContrato: (lang: Lang) => `${raiz(lang)}/sistemas/caminho-de-um-contrato`,
   sistemas: (lang: Lang) => `${raiz(lang)}/sistemas`,
   sistema: (lang: Lang, id: string) => `${raiz(lang)}/sistemas/${id}`,
   perguntas: (lang: Lang) => `${raiz(lang)}/perguntas`,

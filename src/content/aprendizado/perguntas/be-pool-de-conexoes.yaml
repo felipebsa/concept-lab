@@ -1,0 +1,53 @@
+{
+ "id": "be-pool-de-conexoes",
+ "tema": "backend",
+ "nivel": 3,
+ "tipo": "conceito",
+ "carreiras": [
+  "backend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Sob carga aparecem erros de \"tempo esgotado esperando conexão\", mas o banco está tranquilo. O que é?",
+    "en": "Under load you see \"timed out waiting for a connection\" errors, yet the database is idle. What is it?"
+   },
+   "boa_resposta": [
+    {
+     "pt": "O pool da aplicação acabou: as conexões estão presas.",
+     "en": "The application's pool is exhausted: connections are being held."
+    },
+    {
+     "pt": "Procurar transação aberta durante chamada lenta ou sessão não fechada.",
+     "en": "Look for transactions held open during slow calls, or unclosed sessions."
+    },
+    {
+     "pt": "Aumentar o pool só depois de entender por que prendem.",
+     "en": "Grow the pool only after understanding why they are held."
+    }
+   ],
+   "comentada": {
+    "pt": "No SQLAlchemy 2.0, o `QueuePool` padrão guarda 5 conexões, aceita mais 10 e espera até 30 segundos. Se cada pedido segura a conexão enquanto chama outra API, o limite chega com pouco tráfego (consulta em 24/12/2026).\n",
+    "en": "In SQLAlchemy 2.0 the default `QueuePool` keeps 5 connections, allows 10 more and waits up to 30 seconds. If each request holds a connection while calling another API, the limit arrives with little traffic (checked 24 Dec 2026).\n"
+   },
+   "erro_comum": {
+    "pt": "Subir o pool até o banco recusar conexões.",
+    "en": "Raising the pool until the database refuses connections."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "SQLAlchemy 2.0: Connection Pooling",
+   "url": "https://docs.sqlalchemy.org/en/20/core/pooling.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

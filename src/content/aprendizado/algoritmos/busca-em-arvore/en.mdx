@@ -1,0 +1,16 @@
+## Height rules
+
+The cost of a lookup is the number of levels, not the number of nodes. With values arriving shuffled, the tree tends to stay short. Arriving already sorted, each node becomes the right child of the previous one, and the tree turns into a list.
+
+That is why libraries and databases use self-balancing trees. PostgreSQL's default index is a [B-tree](https://www.postgresql.org/docs/current/btree.html), a wide and short relative of this one.
+
+## Common mistakes
+
+- **Validating only parent and child.** Every value in the left subtree must be smaller than the node, not just the child.
+- **Assuming it is balanced.** `O(log n)` only holds if it is.
+
+Compare with [binary search](/en/aprendizado/algoritmos/busca-binaria): same idea, but a tree takes a new value without shifting the others.
+
+## Explain it yourself
+
+Which insertion order gives the worst possible tree?

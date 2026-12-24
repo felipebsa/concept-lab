@@ -1,0 +1,112 @@
+Between clicking "Save property" and seeing "saved", the request goes through several doors. Knowing their order is what lets you read an error and go straight to the place.
+
+## The problem without the doors
+
+A hasty route saves whatever it gets:
+
+```python roda
+DATABASE = []
+
+def register(data):
+    DATABASE.append(data)
+    return 201
+
+register({"address": "Rua A, 1", "landlord_id": 999})
+register({})
+print(DATABASE)
+```
+
+```text saida
+[{'address': 'Rua A, 1', 'landlord_id': 999}, {}]
+```
+
+Two wrong things got in: a property in someone else's name and an empty property. Both answers were 201.
+
+## How it works
+
+```python roda
+TOKENS = {"abc": 1}
+KINDS = {"apartment", "house"}
+DATABASE.clear()
+
+def register(token, data):
+    if token not in TOKENS:          # who are you
+        return 401, "sign in"
+    if not data.get("address") or data.get("kind") not in KINDS:
+        return 422, "check the fields"
+    prop = {
+        "id": len(DATABASE) + 1,
+        "landlord_id": TOKENS[token],  # from the login
+        "address": data["address"],
+        "kind": data["kind"],
+    }
+    DATABASE.append(prop)            # only now it writes
+    return 201, prop
+
+request = {"address": "Rua A, 1", "kind": "house", "landlord_id": 999}
+print(register(None, {})[0])
+print(register("abc", {})[0])
+print(register("abc", request)[1]["landlord_id"])
+```
+
+<Palpite pergunta="The request says the owner is 999. What does the last print show?">
+
+```text saida
+401
+422
+1
+```
+
+It shows 1. The function copies only the fields it accepts, and the owner comes from the token. The 999 was ignored.
+
+</Palpite>
+
+Order matters. If the fields were checked before the login, a stranger could find out what the route expects by sending requests until the 422 stopped.
+
+## An analogy
+
+It is like a building entrance: the desk checks who you are, then what you carry, and only then does someone store it. The comparison breaks because a doorman remembers your face. An API remembers nothing: every request has to bring the token again.
+
+## In real code
+
+In Nidaris, the route states what it needs in its own arguments:
+
+```python
+def property_create(property: SchemaPropertyCreate,
+                    db: Session = Depends(get_db),
+                    cl=Depends(get_current_user)):
+    db_property = Property(
+        landlord_id = cl.id,
+        address = property.address,
+        ...
+    )
+    db.add(db_property)
+    db.commit()
+```
+
+`SchemaPropertyCreate` has no `landlord_id`. `get_current_user` reads the token and returns who is signed in. FastAPI checks the shape before the function runs. There is an earlier step the route does not show: a queue that limits how many requests get in at once, so the database connections do not run out.
+
+Testing against the local server, on the project's FastAPI version (0.138.0):
+
+- no token and no `cep`: **401**;
+- no token and broken JSON: **422**, because the text is read first;
+- with `landlord_id: 999`: **201**, and the saved owner was the signed-in one;
+- the same registration twice: **two properties**.
+
+That last one is the next problem. A double click, or a retry after a network failure, creates again. See the [sequence on charging without repeating](/en/aprendizado/perguntas/be-idempotencia-cobranca).
+
+## Put the path together
+
+<Ordem lang="en" caso="cadastro" />
+
+## When not to build so many layers
+
+A script only you run, once, needs no login and no output shape. The steps start to pay off when somebody else is calling. The most common mistake is the one at the start: accepting `owner_id`, `price` or `role` because it came in the request.
+
+## How it gets asked
+
+**Common question:** "What happens when you click save?"
+
+A good answer follows the order: the browser builds the request, the server reads, identifies, validates, applies the rule, writes and answers, and the screen reacts to the status. Say at which step each error is born.
+
+<ExpliqueVoce conceito="do-pedido-ao-banco" lang="en" pergunta="A route receives {product, quantity, price}. Which of these would you not accept from the client, and where would it come from?" />

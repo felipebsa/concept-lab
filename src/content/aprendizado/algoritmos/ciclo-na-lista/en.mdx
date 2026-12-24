@@ -1,0 +1,19 @@
+## Why they always meet
+
+Once both are inside the cycle, look at the distance the fast one needs to walk to reach the slow one. Each round it moves two and the slow one moves one, so the distance shrinks by exactly one. Shrinking one at a time, it reaches zero.
+
+If the fast one moved three, the distance would shrink two at a time and could skip past zero in some cycles.
+
+## The other solution
+
+Keeping every visited node in a `set` and stopping at a repeat also works, and is easier to explain. It costs `O(n)` memory. The two pointers use constant memory.
+
+## Common mistakes
+
+- **Comparing values.** Two different nodes can hold the same number. Compare the nodes.
+- **Comparing before moving.** Both start together.
+- **Checking only `fast`.** `fast.next.next` crashes when `fast.next` is `None`.
+
+## Explain it yourself
+
+The list has a million nodes and no cycle. Roughly how many rounds does the loop run?

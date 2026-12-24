@@ -1,0 +1,108 @@
+id: apagar-ou-marcar
+ordem: 130
+tema: dados
+nivel: 2
+pergunta: { pt: "Apagar de verdade ou só marcar como apagado?", en: "Delete for real or just mark as deleted?" }
+resposta:
+  pt: "Marque quando a pessoa pode se arrepender ou quando outros registros dependem daquele. Apague quando a lei ou a pessoa pede que o dado suma, ou quando ninguém vai sentir falta. Marcar sem prazo para apagar vira um depósito."
+  en: "Mark it when people may change their mind or other records depend on it. Delete it when the law or the person asks for the data to go, or when nobody will miss it. Marking with no plan to delete turns into a storage room."
+opcoes:
+  - id: apagar
+    nome: { pt: "Apagar", en: "Delete" }
+    resumo: { pt: "`DELETE`: a linha deixa de existir.", en: "`DELETE`: the row stops existing." }
+    ganha:
+      - { pt: "Nenhuma consulta precisa lembrar de nada. O que não existe não aparece.", en: "No query has to remember anything. What doesn't exist doesn't show up." }
+      - { pt: "O dado pessoal some da tabela.", en: "Personal data leaves the table." }
+    paga:
+      - { pt: "Não há desfazer, fora o backup.", en: "There's no undo, apart from the backup." }
+      - { pt: "O histórico que apontava para a linha perde o sentido, ou impede a exclusão.", en: "History that pointed to the row loses its meaning, or blocks the deletion." }
+    escolha: { pt: "é descartável, ou a pessoa tem o direito de ver aquilo sumir.", en: "it's disposable, or the person has the right to see it gone." }
+  - id: marcar
+    nome: { pt: "Marcar", en: "Mark" }
+    resumo: { pt: "Uma coluna como `apagado_em`. A linha fica, e as consultas a ignoram.", en: "A column such as `deleted_at`. The row stays and queries ignore it." }
+    ganha:
+      - { pt: "Desfazer é mudar uma coluna.", en: "Undoing means changing one column." }
+      - { pt: "Pagamentos antigos continuam sabendo de quem eram.", en: "Old payments still know who they belonged to." }
+    paga:
+      - { pt: "Toda consulta precisa do filtro. A que esquece mostra o que foi apagado.", en: "Every query needs the filter. The one that forgets shows what was deleted." }
+      - { pt: "`UNIQUE` e chave estrangeira não conhecem a marca.", en: "`UNIQUE` and foreign keys don't know about the mark." }
+    escolha: { pt: "há arrependimento, há registros ligados, e você tem um plano para a limpeza.", en: "people may regret it, records are linked, and you have a plan for the cleanup." }
+  - id: historico
+    nome: { pt: "Mover para um histórico", en: "Move to a history table" }
+    resumo: { pt: "Copiar a linha para outra tabela e apagar a original, na mesma transação.", en: "Copy the row to another table and delete the original, in the same transaction." }
+    ganha:
+      - { pt: "A tabela principal fica pequena e sem filtro especial.", en: "The main table stays small, with no special filter." }
+      - { pt: "O histórico pode ter outra permissão e outro prazo.", en: "The history can have its own permissions and its own retention." }
+    paga:
+      - { pt: "Restaurar é inserir de novo e religar o que estava ligado.", en: "Restoring means inserting again and reconnecting what was linked." }
+      - { pt: "Duas tabelas para mudar a cada coluna nova.", en: "Two tables to change with every new column." }
+    escolha: { pt: "é auditoria: precisa ficar guardado, e quase ninguém vai restaurar.", en: "it's for auditing: it must be kept, and almost nobody will restore it." }
+situacoes:
+  - caso:
+      pt: "Alguém apaga um imóvel por engano. O imóvel tem contrato, pagamentos e anotações."
+      en: "Someone deletes a property by mistake. The property has a contract, payments and notes."
+    vereditos:
+      marcar: { nota: melhor, porque: { pt: "É o caso clássico de lixeira. O Nidaris marca o imóvel e o que saiu junto com o mesmo grupo, e restaurar devolve o grupo inteiro.", en: "It's the classic case for a trash. Nidaris marks the property and what left with it under one group, and restoring brings back the whole group." } }
+      apagar: { nota: evite, porque: { pt: "Ou o banco recusa, por causa das ligações, ou leva os pagamentos junto. Os dois são ruins.", en: "Either the database refuses because of the links, or it takes the payments along. Both are bad." } }
+      historico: { nota: evite, porque: { pt: "Restaurar pediria refazer quatro tabelas na ordem certa.", en: "Restoring would mean rebuilding four tables in the right order." } }
+    muda:
+      se: { pt: "A lixeira já tem 5 anos de registros, e ninguém restaura nada depois de um mês.", en: "The trash holds 5 years of records, and nobody restores anything after a month." }
+      entao: { pt: "Apague de verdade depois de um prazo avisado na tela. A marca é um meio do caminho.", en: "Delete for real after a period announced on screen. The mark is a halfway stage." }
+  - caso:
+      pt: "A pessoa pede para encerrar a conta e apagar os dados dela."
+      en: "A person asks to close their account and erase their data."
+    vereditos:
+      apagar: { nota: melhor, porque: { pt: "Ela pediu para sumir. Marcar e continuar guardando não atende ao pedido. O que a lei manda manter, como nota fiscal, fica com o mínimo necessário.", en: "They asked for it to be gone. Marking it and keeping it doesn't honour the request. What the law requires you to keep, such as invoices, stays with the bare minimum." } }
+      marcar: { nota: evite, porque: { pt: "O nome e o CPF continuam na tabela, ao alcance de uma consulta que esqueceu o filtro.", en: "The name and tax ID are still in the table, one forgotten filter away from showing up." } }
+      historico: { nota: evite, porque: { pt: "É guardar o que a pessoa pediu para apagar, em outra gaveta.", en: "It's keeping what the person asked you to erase, in another drawer." } }
+    muda:
+      se: { pt: "A tela promete 15 dias para desistir do encerramento.", en: "The screen promises 15 days to change their mind." }
+      entao: { pt: "Marque durante os 15 dias, com o acesso fechado, e apague no fim. A promessa precisa de uma tarefa que a cumpra.", en: "Mark it for the 15 days, with access closed, and delete at the end. The promise needs a job that keeps it." }
+  - caso:
+      pt: "Um carrinho de compras abandonado há 90 dias, sem pedido."
+      en: "A shopping cart abandoned 90 days ago, with no order."
+    vereditos:
+      apagar: { nota: melhor, porque: { pt: "Ninguém vai voltar por ele. Uma limpeza agendada mantém a tabela leve.", en: "Nobody is coming back for it. A scheduled cleanup keeps the table light." } }
+      marcar: { nota: evite, porque: { pt: "Milhões de linhas mortas na tabela mais movimentada da loja.", en: "Millions of dead rows in the store's busiest table." } }
+      historico: { nota: serve, porque: { pt: "Vale se alguém estuda abandono. Guarde só o que a análise usa, sem os dados da pessoa.", en: "Worth it if someone studies abandonment. Keep only what the analysis uses, without personal data." } }
+    muda:
+      se: { pt: "O marketing manda um lembrete 6 meses depois.", en: "Marketing sends a reminder 6 months later." }
+      entao: { pt: "O carrinho ainda tem uso. Aumente o prazo, com um motivo escrito, em vez de guardar para sempre.", en: "The cart still has a use. Extend the period, with a written reason, instead of keeping it forever." }
+fala:
+  pergunta: { pt: "Você usa soft delete em todas as tabelas?", en: "Do you use soft delete on every table?" }
+  resposta:
+    pt: "Não. Eu uso onde existe arrependimento ou histórico ligado, como imóveis e contratos. A marca tem três custos: toda consulta precisa do filtro, a unicidade precisa virar um índice parcial, e a chave estrangeira deixa de proteger contra apontar para algo apagado. Então eu centralizo o filtro em um lugar só e testo a restauração, inclusive quando já existe outro registro com o mesmo CPF. E defino um prazo para apagar de verdade. Quando a pessoa pede exclusão dos dados, marcar não basta. Para trilha de auditoria, prefiro uma tabela de eventos à parte."
+    en: "No. I use it where people may change their mind or where history is linked, such as properties and contracts. The mark has three costs: every query needs the filter, uniqueness has to become a partial index, and foreign keys no longer stop you pointing at something deleted. So I keep the filter in one place and test restoring, including when another record with the same tax ID already exists. And I set a period after which it's deleted for real. When a person asks for their data to be erased, marking isn't enough. For an audit trail, I prefer a separate table of events."
+pedido:
+  pt: |
+    Quero definir o que acontece ao apagar: [qual registro].
+
+    O que está ligado a ele: [tabelas]. Campos que não podem se repetir: [liste].
+    Quem pode se arrepender e em quanto tempo: [descreva]. Dados pessoais no registro: [liste].
+    Obrigação de guardar ou de apagar: [descreva, ou "não sei"].
+
+    Antes de escrever código:
+    1. Recomende apagar, marcar ou mover para histórico. Se for marcar, diga quando e como o dado some de verdade.
+    2. Mostre o que acontece com cada tabela ligada, ao apagar e ao restaurar.
+    3. Ajuste a unicidade para ignorar os apagados e diga o que acontece ao restaurar um que já foi recadastrado.
+    4. Ponha o filtro em um lugar só e liste as consultas que ainda não passam por ele.
+    5. Escreva testes para: listagem, busca por id, contagem, recadastro e restauração.
+  en: |
+    I want to define what happens when deleting: [which record].
+
+    What is linked to it: [tables]. Fields that can't repeat: [list].
+    Who may change their mind and within how long: [describe]. Personal data in the record: [list].
+    Obligation to keep or to erase: [describe, or "I don't know"].
+
+    Before writing any code:
+    1. Recommend deleting, marking or moving to history. If marking, say when and how the data truly goes away.
+    2. Show what happens to each linked table, on deletion and on restoring.
+    3. Adjust uniqueness to ignore deleted rows and say what happens when restoring one that was registered again.
+    4. Put the filter in a single place and list the queries that don't go through it yet.
+    5. Write tests for: listing, lookup by id, counting, registering again and restoring.
+codigo:
+  - { repo: Nidaris, caminho: backend/app/core/shelf.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "1-5" }
+  - { repo: Nidaris, caminho: backend/app/routes/client.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "17-21" }
+fontes:
+  - { titulo: "PostgreSQL 16: Partial Indexes", url: "https://www.postgresql.org/docs/16/indexes-partial.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

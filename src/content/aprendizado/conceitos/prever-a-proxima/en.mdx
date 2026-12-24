@@ -1,0 +1,68 @@
+The shop's assistant answered Ana. Where did the words come from? A language model does one thing: it looks at the text there is and works out **which token can come next**.
+
+## A toy with the same shape
+
+This model counts which word follows which, over three sentences:
+
+```python roda
+from collections import Counter
+
+text = ("the cat drinks milk . the dog drinks water . "
+        "the cat sleeps .").split()
+
+follows = {}
+for current, nxt in zip(text, text[1:]):
+    follows.setdefault(current, Counter())[nxt] += 1
+
+def predict(word):
+    return follows.get(word, Counter()).most_common()
+```
+
+<Palpite pergunta="What comes out of predict('the') and predict('drinks')?">
+
+```python roda
+print(predict("the"))
+print(predict("drinks"))
+```
+
+```text saida
+[('cat', 2), ('dog', 1)]
+[('milk', 1), ('water', 1)]
+```
+
+After "the", "cat" is the likeliest. After "drinks", it is a tie.
+
+</Palpite>
+
+To write, repeat: pick a next word, append it and ask again.
+
+```python roda
+sentence = ["the"]
+while sentence[-1] != "." and len(sentence) < 8:
+    sentence.append(predict(sentence[-1])[0][0])
+print(" ".join(sentence))
+```
+
+```text saida
+the cat drinks milk .
+```
+
+## What a real model does beyond this
+
+The toy only looks at the last word. A large model looks at all the text that fits its window and, instead of counting, uses a network with many parameters tuned during training. The shape of the loop is the same. The inner mechanism is very different and does not reduce to a count table. The video [Large Language Models explained briefly](https://www.youtube.com/watch?v=LPZh9BOjkQs) by 3Blue1Brown shows the idea with drawings.
+
+The likeliest token is not always chosen. Drawing among the options, with weights, makes two answers to the same request come out different.
+
+## An analogy
+
+It is like a phone keyboard suggesting the next word.
+
+The comparison breaks at one point: the keyboard looks back very little. A large model uses the whole conversation and sustains a long explanation.
+
+## When the idea is not enough
+
+"It only predicts the next word" does not explain why answers are sometimes so good, and does not prove they are bad. Use the idea to remember to check, not to dismiss.
+
+The most common mistake is thinking that because the text came out sure, the model checked something.
+
+<ExpliqueVoce conceito="prever-a-proxima" lang="en" pergunta="Explain the loop that writes an answer and why it allows a fluent and false sentence." />

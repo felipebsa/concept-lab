@@ -1,0 +1,53 @@
+Picture a shop's support assistant. At the start of the chat the customer says "My name is Ana". Many messages later, the assistant asks for the name again. The case is made up for teaching. To see what happened, start with what the model receives.
+
+## It does not receive words
+
+The text is cut into **tokens**, chunks from a fixed vocabulary. We cut some sentences with the `o200k_base` vocabulary, used by [GPT-4o and GPT-5 according to tiktoken](https://raw.githubusercontent.com/openai/tiktoken/main/tiktoken/model.py), with the `gpt-tokenizer` 4.1.2 library (2026-12-24):
+
+<Palpite pergunta="Into how many chunks do 'O gato sentou no tapete.' and the word 'morango' (strawberry, in Portuguese) go?">
+
+| Text | Tokens |
+| --- | --- |
+| The cat sat on the mat. | 7 |
+| O gato sentou no tapete. | 8 |
+| I will send the report tomorrow. | 7 |
+| Vou enviar o relatório amanhã. | 6 |
+| morango | 2: `mor` `ango` |
+| unbelievably | 3: `un` `bel` `ievably` |
+| inacreditavelmente | 4: `in` `ac` `redit` `avelmente` |
+
+The cut does not follow syllables, and Portuguese is not always dearer: it depends on the sentence. Chunks often carry the space with them, as in ` gato`.
+
+</Palpite>
+
+## Why it matters to you
+
+- **Limit:** the model's window, how much it can see at once, is measured in tokens.
+- **Price:** APIs charge per input and output token.
+- **Letters:** something that receives `mor` and `ango` does not see seven separate letters, so questions about letters can fail.
+
+Different models cut differently. [Claude's documentation](https://platform.claude.com/docs/en/build-with-claude/token-counting) says models from Claude 4.7 on use a tokenizer that produces about 30% more tokens than earlier ones for the same text. So count with the model you will use:
+
+```python
+r = client.messages.count_tokens(
+    model="claude-opus-5-6",
+    messages=[{"role": "user", "content": "Hi"}],
+)
+print(r.input_tokens)
+```
+
+This snippet does not run here, as it needs a key. The result is an estimate that may differ slightly from what is billed.
+
+## An analogy
+
+It is like building words with game pieces that come with some letters already glued together. A common word may be a single piece, a rare one needs several.
+
+The comparison breaks at one point: the pieces are not syllables. They are chunks picked by how often they appear in a lot of text, and they sometimes cut where no person would.
+
+## When you need not care
+
+In a short chat in an app, ignore tokens. They start to matter with long text, cost per use or repetition at scale.
+
+The most common mistake is estimating from the word count and blowing past the limit.
+
+<ExpliqueVoce conceito="token" lang="en" pergunta="Explain to someone why a model may get the number of letters in a word wrong, using the idea of tokens." />

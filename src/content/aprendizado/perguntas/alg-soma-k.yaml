@@ -1,0 +1,73 @@
+{
+ "id": "alg-soma-k",
+ "tema": "logica",
+ "nivel": 3,
+ "tipo": "codigo",
+ "carreiras": [
+  "backend",
+  "dados",
+  "ia"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Quantos trechos contíguos de uma lista somam exatamente k?",
+    "en": "How many contiguous subarrays of a list sum to exactly k?"
+   },
+   "trecho": {
+    "linguagem": "python",
+    "codigo": "def conta(a, k):\n    vistos = {0: 1}\n    s = r = 0\n    for x in a:\n        s += x\n        r += vistos.get(s - k, 0)\n        vistos[s] = vistos.get(s, 0) + 1\n    return r\n\nprint(conta([1, 1, 1], 2), conta([1, -1, 0], 0), conta([], 0))",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Python 3.13 em 24/12/2026",
+     "en": "Run on Python 3.13 on 24 Dec 2026"
+    },
+    "saida": "2 3 0",
+    "legenda": {
+     "pt": "Saída real.",
+     "en": "Actual output."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "Somas acumuladas e um dicionário de quantas vezes cada uma já apareceu.",
+     "en": "Prefix sums and a dictionary counting how often each appeared."
+    },
+    {
+     "pt": "Começar com `{0: 1}`.",
+     "en": "Start with `{0: 1}`."
+    },
+    {
+     "pt": "Janela deslizante não serve com números negativos. O(n).",
+     "en": "A sliding window fails with negative numbers. O(n)."
+    }
+   ],
+   "comentada": {
+    "pt": "Um trecho soma k quando a soma até o fim menos a soma até antes do começo dá k. Para cada posição, conte quantas somas anteriores valem `s - k`. O `{0: 1}` cobre o trecho que começa no início.\n",
+    "en": "A stretch sums to k when the prefix at its end minus the prefix before its start equals k. At each position count earlier prefixes equal to `s - k`. `{0: 1}` covers stretches starting at the beginning.\n"
+   },
+   "erro_comum": {
+    "pt": "Usar janela deslizante sem perguntar se há negativos.",
+    "en": "Using a sliding window without asking whether there are negatives."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Python: dict.get",
+   "url": "https://docs.python.org/3/library/stdtypes.html#dict.get",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

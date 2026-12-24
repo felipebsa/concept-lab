@@ -1,0 +1,53 @@
+{
+ "id": "fe-busca-fora-de-ordem",
+ "tema": "frontend",
+ "nivel": 3,
+ "tipo": "trade-off",
+ "carreiras": [
+  "frontend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Uma busca mostra o resultado da palavra antiga quando a pessoa digita rápido. O que acontece e o que você faz?",
+    "en": "A search shows results for an older term when the user types fast. What is happening and what do you do?"
+   },
+   "boa_resposta": [
+    {
+     "pt": "As respostas chegam fora de ordem.",
+     "en": "Responses arrive out of order."
+    },
+    {
+     "pt": "Cancelar o pedido anterior com `AbortController` ou ignorar resposta que não é a atual.",
+     "en": "Abort the previous request with `AbortController`, or ignore a response that is not current."
+    },
+    {
+     "pt": "Esperar uma pausa na digitação reduz pedidos, mas sozinho não resolve.",
+     "en": "Debouncing cuts requests but does not fix it alone."
+    }
+   ],
+   "comentada": {
+    "pt": "Cada tecla dispara um pedido e nada garante a ordem das respostas.\n\n```js\nlet atual;\nasync function buscar(q) {\n  atual?.abort();\n  atual = new AbortController();\n  const res = await fetch(`/busca?q=${encodeURIComponent(q)}`, { signal: atual.signal });\n  return res.json();\n}\n```\n\nO pedido cancelado rejeita com `AbortError`, que não é para mostrar como falha.\n",
+    "en": "Each keystroke fires a request and nothing guarantees the order of responses.\n\n```js\nlet current;\nasync function search(q) {\n  current?.abort();\n  current = new AbortController();\n  const res = await fetch(`/search?q=${encodeURIComponent(q)}`, { signal: current.signal });\n  return res.json();\n}\n```\n\nThe aborted request rejects with `AbortError`, which should not be shown as a failure.\n"
+   },
+   "erro_comum": {
+    "pt": "Só colocar um atraso e achar que a ordem está garantida.",
+    "en": "Adding a delay and assuming order is now guaranteed."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "MDN: AbortController",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

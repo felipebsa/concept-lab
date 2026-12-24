@@ -1,0 +1,70 @@
+## O que o padrão promete
+
+Repository é um objeto que finge ser uma coleção em memória. O resto do código diz `contas.adicionar(conta)` e `contas.buscar(7)` sem saber se aquilo vira SQL, arquivo ou chamada de rede.
+
+A promessa é separar a regra de negócio do banco. Ela é boa. A dúvida é se você tem regra suficiente para separar.
+
+## O teste rápido e o que ele não vê
+
+Com um repositório, dá para testar com uma versão falsa, que é só uma lista:
+
+```python
+class ContasFalsas:
+    def __init__(self): self.itens = []
+    def adicionar(self, conta): self.itens.append(conta)
+```
+
+Medimos o mesmo cadastro nos dois mundos: 0,004 ms com a lista e 0,7 ms com o PostgreSQL de verdade, na mesma máquina. Com centenas de testes, a diferença aparece, e ainda some o trabalho de preparar o banco.
+
+Depois cadastramos o mesmo e-mail duas vezes, em uma tabela com `UNIQUE`:
+
+```text
+falso: aceitou 2
+banco: UniqueViolation
+```
+
+O teste com o falso passou e o sistema real falharia. A lista não conhece as suas constraints, as suas travas nem as suas transações. O falso é ótimo para provar **regra**. Para provar **garantia do banco**, só o banco.
+
+## A armadilha do método genérico
+
+Todo repositório começa com `buscar(id)`. Aí alguém monta uma lista de 200 contratos com o e-mail de cada conta:
+
+```python
+for contrato in contratos.todos():
+    linhas.append((contrato.valor, contas.buscar(contrato.conta_id).email))
+```
+
+| Jeito | Consultas | Tempo |
+| --- | --- | --- |
+| `buscar(id)` dentro do laço | 201 | 100 ms |
+| Uma consulta com `JOIN` | 1 | 2,5 ms |
+
+O laço parece inocente porque a interface esconde que cada `buscar` é uma ida ao banco. Quem usa o ORM à vista também pode cair nisso, mas vê o que está fazendo. Um repositório bom oferece `listar_com_email()`. Com o tempo, ele ganha um método para cada tela.
+
+## O caminho que o Nidaris escolheu
+
+O projeto usa o SQLAlchemy direto nas rotas. O que se repete e não pode ser esquecido virou função:
+
+```python
+def in_use(model, landlord_id: int):
+    """Registros do locador que não estão arquivados nem na lixeira."""
+    return and_(model.landlord_id == landlord_id, model.shelf.is_(None))
+```
+
+Ela não executa nada. Devolve um pedaço de `WHERE` que encaixa em qualquer consulta:
+
+```python
+select(Property).where(in_use(Property, cl.id), Property.status == PropertyStatus.AVAILABLE)
+```
+
+Quando o projeto ganhou arquivo e lixeira, "registro em uso" passou a ter duas condições. Com a função, a definição mora em um lugar. Ela e as duas irmãs, `not_in_trash` e `get_owned_entity`, aparecem 57 vezes em 13 arquivos.
+
+**Nossa leitura:** é um bom ponto de equilíbrio para um sistema de cadastro. O preço é que nada obriga uma rota nova a chamar a função. Quem cobre essa falta são os testes que tentam ler dados de outra conta.
+
+## O argumento fraco e o forte
+
+O argumento fraco é "um dia podemos trocar de banco". É raro, e o ORM já cobre boa parte. Além disso, se você usa `JSONB`, `FOR UPDATE` ou `EXCLUDE`, a troca vai doer com ou sem repositório.
+
+O argumento forte é "a nossa regra é difícil e eu quero testá-la sozinha". O livro *Architecture Patterns with Python*, que ensina o padrão, diz o mesmo pelo outro lado: se o sistema é um cadastro simples em volta do banco, você não precisa dele.
+
+Há ainda um caminho do meio que muita gente esquece. **Leia os dados, passe para uma função pura e grave o resultado.** A função recebe valores e devolve valores, então o teste não precisa de banco nem de repositório. É assim que o Nidaris calcula o aluguel do mês, em `build_rent`.

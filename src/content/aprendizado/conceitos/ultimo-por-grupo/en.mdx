@@ -1,0 +1,118 @@
+The customers screen has to show each one's latest service, with date and value. It looks like a `max(day)`, until you want the value from that same row.
+
+## The problem
+
+```sql roda
+create table services (
+  service_id int primary key,
+  client text not null,
+  value numeric(10,2) not null,
+  day date not null
+);
+insert into services values
+  (101,'Ana',450,'2026-03-02'),
+  (102,'Ana',1200,'2026-05-10'),
+  (103,'Bruno',450,'2026-04-01'),
+  (104,'Bruno',80,'2026-06-15'),
+  (105,'Carla',450,'2026-02-20');
+```
+
+```sql roda
+select client, max(day) as latest, max(value) as value
+from services
+group by client
+order by client;
+```
+
+<Palpite pergunta="Is the value shown for Ana that of her most recent service?">
+
+```text saida
+client | latest     | value
+-------+------------+--------
+Ana    | 2026-05-10 | 1200.00
+Bruno  | 2026-06-15 | 450.00
+Carla  | 2026-02-20 | 450.00
+(3 rows)
+```
+
+For Ana it happens to be: the latest is also the priciest. For Bruno it is not: the last one was R$ 80, and the query shows 450.
+
+</Palpite>
+
+`max(day)` and `max(value)` are computed **separately**. Each picks its own row, and you glue pieces of different services into a row that never existed.
+
+## Number them and keep number 1
+
+Number each customer's services, newest first, and keep the first:
+
+```sql roda
+with numbered as (
+  select *,
+         row_number() over (
+           partition by client
+           order by day desc, service_id desc
+         ) as n
+  from services
+)
+select client, day, value
+from numbered
+where n = 1
+order by client;
+```
+
+```text saida
+client | day        | value
+-------+------------+--------
+Ana    | 2026-05-10 | 1200.00
+Bruno  | 2026-06-15 | 80.00
+Carla  | 2026-02-20 | 450.00
+(3 rows)
+```
+
+Now the three fields come from the **same** row. `service_id desc` decides when two services share a day.
+
+PostgreSQL has a short form, outside the SQL standard, `distinct on`:
+
+```sql roda
+select distinct on (client) client, day, value
+from services
+order by client, day desc, service_id desc;
+```
+
+```text saida
+client | day        | value
+-------+------------+--------
+Ana    | 2026-05-10 | 1200.00
+Bruno  | 2026-06-15 | 80.00
+Carla  | 2026-02-20 | 450.00
+(3 rows)
+```
+
+It keeps the first row of each `client` in the `order by` order, which must start with `client`.
+
+Picture a stack of receipts per customer, newest on top. You take the top one of each stack, whole. Mixing the date of one with the value of another would be cutting receipts apart. The comparison fails because the database has no ready-made stacks: the `order by` builds them on each query, unless an index is already in that order.
+
+<Bancada lang="en" linguagem="sql" preparo={`create table services (
+  service_id int primary key,
+  client text not null,
+  value numeric(10,2) not null,
+  day date not null
+);
+insert into services values
+  (101,'Ana',450,'2026-03-02'),
+  (102,'Ana',1200,'2026-05-10'),
+  (103,'Bruno',450,'2026-04-01'),
+  (104,'Bruno',80,'2026-06-15'),
+  (105,'Carla',450,'2026-02-20');`} codigo={`select distinct on (client) client, day, value
+from services
+order by client, day desc, service_id desc;`} />
+
+## When not to use it
+
+If the screen needs only the date, `max(day)` with `group by` is right and simpler. `distinct on` does not exist in databases such as MySQL and SQL Server; if portability matters, use the window. On big tables, measure with `EXPLAIN` and an index on `(client, day desc)`.
+
+## How it gets asked
+
+**Common question:** "Return each customer's last order." A good answer uses `row_number` with `partition by`, mentions the tie breaker and, in PostgreSQL, `distinct on`.
+
+<ExpliqueVoce conceito="ultimo-por-grupo" lang="en" pergunta="Explain why max(day) and max(value) in the same query produce a row that does not exist." />

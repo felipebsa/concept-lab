@@ -1,0 +1,61 @@
+{
+ "id": "sql-funcao-no-where",
+ "tema": "sql",
+ "nivel": 2,
+ "tipo": "sql",
+ "carreiras": [
+  "backend",
+  "fullstack",
+  "dados"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Há índice em `email`, mas `WHERE lower(email) = ...` lê a tabela toda. Por quê?",
+    "en": "There is an index on `email`, yet `WHERE lower(email) = ...` scans the whole table. Why?"
+   },
+   "prova": {
+    "comando": {
+     "pt": "100 mil linhas, PostgreSQL 16, 24/12/2026",
+     "en": "100,000 rows, PostgreSQL 16, 24 Dec 2026"
+    },
+    "saida": "só índice em email:\n  Seq Scan on p\n    Filter: (lower(email) = 'u42@x.com')\n\ncom índice em lower(email):\n  Index Scan using p_lower on p\n    Index Cond: (lower(email) = 'u42@x.com')",
+    "legenda": {
+     "pt": "O plano antes e depois.",
+     "en": "The plan before and after."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "O índice guarda `email`, não `lower(email)`.",
+     "en": "The index stores `email`, not `lower(email)`."
+    },
+    {
+     "pt": "Criar índice na expressão, ou guardar já em minúsculas.",
+     "en": "Index the expression, or store it lowercased."
+    }
+   ],
+   "comentada": {
+    "pt": "O banco só usa um índice quando a condição fala a mesma língua dele. `CREATE INDEX ON p (lower(email))` guarda o resultado da função, e aí a busca usa o índice. Confirme sempre no `EXPLAIN`.\n",
+    "en": "The database uses an index only when the condition matches what is indexed. `CREATE INDEX ON p (lower(email))` stores the function result, and then the lookup uses it. Always confirm with `EXPLAIN`.\n"
+   },
+   "erro_comum": {
+    "pt": "Criar mais índices em `email` esperando que um funcione.",
+    "en": "Adding more indexes on `email` hoping one works."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "PostgreSQL: Indexes on Expressions",
+   "url": "https://www.postgresql.org/docs/current/indexes-expressional.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

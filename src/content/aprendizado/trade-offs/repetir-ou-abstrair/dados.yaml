@@ -1,0 +1,110 @@
+id: repetir-ou-abstrair
+ordem: 90
+tema: padroes
+nivel: 2
+pergunta: { pt: "Dois trechos iguais: repetir ou abstrair?", en: "Two identical pieces of code: repeat or abstract?" }
+resposta:
+  pt: "Pergunte se os dois trechos precisam mudar juntos. Se precisam, junte já, mesmo que sejam só dois. Se só se parecem hoje, deixe repetido. Na dúvida, espere o terceiro caso, porque desfazer uma abstração errada custa mais que juntar depois."
+  en: "Ask whether the two pieces have to change together. If they do, merge them now, even if there are only two. If they just look alike today, leave them repeated. In doubt, wait for the third case: undoing a wrong abstraction costs more than merging later."
+opcoes:
+  - id: repetir
+    nome: { pt: "Deixar repetido", en: "Leave it repeated" }
+    resumo: { pt: "Dois trechos parecidos, cada um no seu lugar.", en: "Two similar pieces, each in its own place." }
+    ganha:
+      - { pt: "Cada um muda sem medo de quebrar o outro.", en: "Each one changes without fear of breaking the other." }
+      - { pt: "Você lê o trecho inteiro sem pular de arquivo.", en: "You read the whole piece without jumping between files." }
+    paga:
+      - { pt: "Uma correção em um lugar pode não chegar ao outro, e nada avisa.", en: "A fix in one place may never reach the other, and nothing warns you." }
+      - { pt: "Depois da quinta cópia, ninguém sabe qual é a certa.", en: "By the fifth copy, nobody knows which one is right." }
+    escolha: { pt: "os trechos se parecem por acaso e respondem a pedidos de pessoas diferentes.", en: "the pieces look alike by chance and answer to different people's requests." }
+  - id: extrair
+    nome: { pt: "Extrair agora", en: "Extract now" }
+    resumo: { pt: "Uma função com nome, usada nos dois lugares.", en: "A named function, used in both places." }
+    ganha:
+      - { pt: "A regra tem um endereço. Corrigiu ali, corrigiu em todos.", en: "The rule has one address. Fix it there and it's fixed everywhere." }
+      - { pt: "O nome explica a intenção melhor do que o código.", en: "The name explains the intent better than the code does." }
+    paga:
+      - { pt: "Se os casos se separarem, a função ganha parâmetros até ninguém entender.", en: "If the cases drift apart, the function gains parameters until nobody understands it." }
+      - { pt: "Mudar por causa de um pode quebrar o outro.", en: "Changing it for one can break the other." }
+    escolha: { pt: "é uma regra só, que alguém consegue dizer em uma frase.", en: "it's a single rule that someone can state in one sentence." }
+  - id: esperar
+    nome: { pt: "Esperar o terceiro", en: "Wait for the third" }
+    resumo: { pt: "Repetir uma vez, de propósito, e juntar quando aparecer mais um caso.", en: "Repeat once, on purpose, and merge when another case shows up." }
+    ganha:
+      - { pt: "Com três exemplos, dá para ver o que é igual de verdade.", en: "With three examples, you can see what is really the same." }
+      - { pt: "Você não gasta tempo com um futuro que talvez não venha.", en: "You don't spend time on a future that may never come." }
+    paga:
+      - { pt: "Alguém precisa lembrar que existe uma segunda cópia.", en: "Someone has to remember there's a second copy." }
+      - { pt: "Se for regra de dinheiro ou de acesso, esperar é correr risco.", en: "If it's a rule about money or access, waiting is a risk." }
+    escolha: { pt: "você ainda não sabe se eles vão mudar juntos, e um erro ali é barato.", en: "you don't know yet whether they'll change together, and a mistake there is cheap." }
+situacoes:
+  - caso:
+      pt: "Duas partes do sistema arredondam dinheiro para centavos, cada uma com a própria linha de código."
+      en: "Two parts of the system round money to cents, each with its own line of code."
+    vereditos:
+      extrair: { nota: melhor, porque: { pt: "Como arredondar é uma decisão só, do sistema inteiro. No nosso teste, duas linhas parecidas deram 62,52 e 62,53 para a mesma conta.", en: "How to round is a single decision for the whole system. In our test, two similar lines gave 62.52 and 62.53 for the same calculation." } }
+      repetir: { nota: evite, porque: { pt: "A diferença é de um centavo e não gera erro. Ela aparece meses depois, em um total que não fecha.", en: "The difference is one cent and raises no error. It shows up months later, in a total that doesn't add up." } }
+      esperar: { nota: evite, porque: { pt: "Dois já são suficientes para discordar.", en: "Two are already enough to disagree." } }
+    muda:
+      se: { pt: "Uma lei manda arredondar o imposto de um jeito, e o contrato manda arredondar a multa de outro.", en: "A law says to round tax one way, and the contract says to round fees another." }
+      entao: { pt: "São duas regras. Duas funções, com nomes que dizem isso: `arredondar_imposto` e `arredondar_multa`.", en: "Those are two rules. Two functions, with names that say so: `round_tax` and `round_fee`." }
+  - caso:
+      pt: "O cadastro de cliente e o de imóvel têm quase a mesma forma: receber, gravar, responder."
+      en: "The client route and the property route have almost the same shape: receive, save, respond."
+    vereditos:
+      repetir: { nota: melhor, porque: { pt: "A forma é igual, o assunto não. No Nidaris, só o cliente confere CPF repetido. Uma rota genérica começaria a ganhar exceções ali.", en: "The shape is the same, the subject isn't. In Nidaris, only the client route checks for a repeated tax ID. A generic route would start collecting exceptions right there." } }
+      extrair: { nota: evite, porque: { pt: "Um `cadastrar(modelo, dados, conferir_cpf=False, ...)` economiza dez linhas hoje e cobra uma leitura difícil para sempre.", en: "A `register(model, data, check_tax_id=False, ...)` saves ten lines today and charges a hard read forever." } }
+      esperar: { nota: serve, porque: { pt: "É uma boa postura: se o quinto cadastro continuar idêntico, você terá prova de que a forma é uma só.", en: "It's a good stance: if the fifth route is still identical, you'll have proof that the shape is one thing." } }
+    muda:
+      se: { pt: "São 40 cadastros internos, todos idênticos, sem regra nenhuma.", en: "There are 40 internal routes, all identical, with no rules at all." }
+      entao: { pt: "Agora a forma é o assunto. Gere as rotas com uma função só, e deixe de fora qualquer uma que peça exceção.", en: "Now the shape is the subject. Generate the routes with one function, and leave out any that needs an exception." }
+  - caso:
+      pt: "Você acabou de escrever o envio de aviso por e-mail. Alguém comenta que um dia pode haver WhatsApp."
+      en: "You just wrote email reminders. Someone mentions there may be WhatsApp one day."
+    vereditos:
+      esperar: { nota: melhor, porque: { pt: "Você conhece um caso. Uma interface feita agora teria assunto e corpo, e o WhatsApp pode exigir modelo aprovado e não ter assunto.", en: "You know one case. An interface built now would have a subject and a body, and WhatsApp may require an approved template and have no subject." } }
+      extrair: { nota: serve, porque: { pt: "Uma função `avisar_vencimento(aluguel)` já ajuda, porque dá nome à intenção. Pare nela, sem hierarquia de canais.", en: "A `remind_due(rent)` function already helps, because it names the intent. Stop there, with no hierarchy of channels." } }
+      repetir: { nota: evite, porque: { pt: "Chamar a API de e-mail direto em cinco telas deixa a troca futura cara sem motivo.", en: "Calling the email API directly from five screens makes a future change expensive for no reason." } }
+    muda:
+      se: { pt: "O WhatsApp está no plano deste mês, com a documentação aberta na sua frente.", en: "WhatsApp is planned for this month, and its documentation is open in front of you." }
+      entao: { pt: "Agora você conhece dois casos reais. Desenhe a parte comum olhando para os dois.", en: "Now you know two real cases. Design the common part looking at both." }
+fala:
+  pergunta: { pt: "Você segue o DRY à risca?", en: "Do you follow DRY strictly?" }
+  resposta:
+    pt: "Eu sigo a ideia original, que é sobre conhecimento repetido, e não sobre linhas parecidas. Antes de juntar dois trechos, pergunto se eles precisam mudar juntos. Arredondar dinheiro precisa, então eu extraio já na segunda vez. Duas rotas de cadastro só têm a mesma forma, então deixo repetido. Quando não sei, espero o terceiro caso. E, se herdo uma função cheia de parâmetros booleanos, eu volto um passo: copio o conteúdo para quem chama, apago o que cada um não usa e só então vejo o que sobrou de comum."
+    en: "I follow the original idea, which is about repeated knowledge rather than similar lines. Before merging two pieces, I ask whether they have to change together. Rounding money does, so I extract it the second time I see it. Two registration routes only share a shape, so I leave them repeated. When I don't know, I wait for the third case. And if I inherit a function full of boolean parameters, I take a step back: I copy its body into each caller, delete what each one doesn't use, and only then look at what's really shared."
+pedido:
+  pt: |
+    Encontrei código parecido nestes lugares: [cole os trechos ou os caminhos].
+
+    O que cada um faz, em uma frase: [descreva]. Quem pede mudança em cada um: [cliente, contabilidade, eu].
+    Vezes em que um mudou sem o outro: [veja no Git, ou "não sei"].
+    Estrago se um for corrigido e o outro não: [descreva].
+
+    Antes de escrever código:
+    1. Diga se é o mesmo conhecimento em dois lugares ou só a mesma forma. Use o histórico do Git como prova, se houver.
+    2. Liste as diferenças reais entre os trechos, inclusive as pequenas, como arredondamento e tratamento de vazio.
+    3. Se recomendar juntar, dê à função um nome que caiba em uma frase e não use parâmetro booleano para separar casos.
+    4. Se recomendar deixar repetido, diga que sinal futuro mudaria essa decisão.
+    5. Não crie interface, classe base nem configuração para casos que ainda não existem.
+  en: |
+    I found similar code in these places: [paste the pieces or the paths].
+
+    What each one does, in one sentence: [describe]. Who asks for changes to each: [customer, accounting, me].
+    Times one changed without the other: [check Git, or "I don't know"].
+    Damage if one is fixed and the other isn't: [describe].
+
+    Before writing any code:
+    1. Say whether it's the same knowledge in two places or just the same shape. Use the Git history as evidence, if there is any.
+    2. List the real differences between the pieces, including small ones such as rounding and handling of empty values.
+    3. If you recommend merging, give the function a name that fits in a sentence and don't use a boolean parameter to separate cases.
+    4. If you recommend leaving them repeated, say which future sign would change that decision.
+    5. Don't create an interface, base class or setting for cases that don't exist yet.
+codigo:
+  - { repo: Nidaris, caminho: backend/app/core/tax.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "27-28" }
+  - { repo: Nidaris, caminho: backend/app/core/rent.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "72-76" }
+  - { repo: Nidaris, caminho: backend/app/models/property.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "11-16" }
+  - { repo: Nidaris, caminho: backend/app/routes/excel.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "32-38" }
+fontes:
+  - { titulo: "Sandi Metz: The Wrong Abstraction", url: "https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

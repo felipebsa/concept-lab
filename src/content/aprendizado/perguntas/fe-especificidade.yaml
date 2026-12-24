@@ -1,0 +1,68 @@
+{
+ "id": "fe-especificidade",
+ "tema": "frontend",
+ "nivel": 2,
+ "tipo": "codigo",
+ "carreiras": [
+  "frontend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "De que cor fica o parágrafo?",
+    "en": "What colour is the paragraph?"
+   },
+   "trecho": {
+    "linguagem": "html",
+    "codigo": "<style>\n  #a { color: red }\n  .x.x.x { color: blue }\n  p { color: green }\n</style>\n<p id=\"a\" class=\"x\">t</p>",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Chromium em 24/12/2026",
+     "en": "Run on Chromium on 24 Dec 2026"
+    },
+    "saida": "color: rgb(255, 0, 0)",
+    "legenda": {
+     "pt": "Resultado real.",
+     "en": "Actual result."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "Vermelho: um id vence qualquer quantidade de classes.",
+     "en": "Red: one id beats any number of classes."
+    },
+    {
+     "pt": "A ordem só decide quando a especificidade empata.",
+     "en": "Order only decides when specificity ties."
+    }
+   ],
+   "comentada": {
+    "pt": "A especificidade compara primeiro ids, depois classes e atributos, depois elementos. Não é uma soma em que muitas classes alcançam um id.\n",
+    "en": "Specificity compares ids first, then classes and attributes, then elements. It is not a sum where many classes can catch up with an id.\n"
+   },
+   "erro_comum": {
+    "pt": "Resolver com `!important` e complicar a próxima regra.",
+    "en": "Fixing it with `!important` and making the next rule harder."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "MDN: Specificity",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_cascade/Specificity",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

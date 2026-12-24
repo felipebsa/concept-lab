@@ -1,0 +1,95 @@
+id: cliente-e-servidor
+trilha: fundamentos
+nivel: 1
+apelidos: { pt: ["client", "server"], en: ["client-server"] }
+pergunta:
+  pt: "Servidor é uma máquina ou um programa?"
+  en: "Is a server a machine or a program?"
+resposta:
+  pt: "É um papel. Servidor é o programa que espera pedidos e responde; cliente é quem começa a conversa. A máquina que roda o programa também costuma ser chamada de servidor. O mesmo programa pode ser os dois: servidor da tela e cliente do banco."
+  en: "It is a role. A server is the program that waits for requests and answers; a client is whoever starts the conversation. The machine running it is often called a server too. One program can be both: server to the screen and client to the database."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "É base para falar de qualquer sistema web. Em entrevista para júnior, costuma abrir a conversa sobre arquitetura."
+  en: "It is the ground for talking about any web system. In junior interviews it often opens the architecture conversation."
+portas: [tela, banco]
+prerequisitos: []
+relacionados: [onde-o-codigo-roda, segredo-no-navegador, o-que-e-uma-api]
+codigo:
+  - { repo: LocTis, caminho: backend/app/core/mail.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "13-28" }
+fontes:
+  - { titulo: "MDN: Overview of HTTP", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "No seu computador você abre localhost:8000 no navegador, onde a sua API está rodando. Quem é o servidor?"
+      en: "On your computer you open localhost:8000 in the browser, where your API is running. Which one is the server?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "O programa da API, mesmo na mesma máquina do navegador"
+          en: "The API program, even on the same machine as the browser"
+        explica:
+          pt: "O papel vem do que o programa faz: esperar pedidos e responder."
+          en: "The role comes from what the program does: wait for requests and answer."
+      - texto:
+          pt: "Não há servidor, porque é tudo local"
+          en: "There is no server, because it is all local"
+        explica:
+          pt: "O pedido HTTP acontece do mesmo jeito, só não sai da máquina."
+          en: "The HTTP request happens the same way, it just does not leave the machine."
+      - texto:
+          pt: "O navegador, porque é ele que mostra a página"
+          en: "The browser, because it shows the page"
+        explica:
+          pt: "Quem mostra e começa a conversa é o cliente."
+          en: "The one that shows and starts the conversation is the client."
+  - pergunta:
+      pt: "O back-end do Nidaris chama o serviço de e-mail. Naquela conversa, o back-end é o quê?"
+      en: "The Nidaris backend calls the email service. In that conversation, what is the backend?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "Cliente"
+          en: "The client"
+        explica:
+          pt: "Foi ele quem começou o pedido."
+          en: "It is the one that started the request."
+      - texto:
+          pt: "Servidor, porque ele sempre é o servidor"
+          en: "The server, because it is always the server"
+        explica:
+          pt: "O papel muda de conversa para conversa."
+          en: "The role changes from one conversation to another."
+      - texto:
+          pt: "Nenhum dos dois, porque e-mail não é web"
+          en: "Neither, because email is not web"
+        explica:
+          pt: "A chamada é um POST por HTTP, como qualquer outra."
+          en: "The call is an HTTP POST like any other."
+  - pergunta:
+      pt: "O servidor tem um dado novo. No HTTP comum, como a tela fica sabendo?"
+      en: "The server has new data. In plain HTTP, how does the screen find out?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "A tela pergunta de novo"
+          en: "The screen asks again"
+        explica:
+          pt: "Quem começa é o cliente. Para o servidor empurrar, usa-se outra técnica, como WebSocket."
+          en: "The client starts. For the server to push, you use another technique, such as WebSocket."
+      - texto:
+          pt: "O servidor chama a tela quando quiser"
+          en: "The server calls the screen whenever it wants"
+        explica:
+          pt: "No HTTP comum a resposta só existe para um pedido."
+          en: "In plain HTTP a response only exists for a request."
+      - texto:
+          pt: "O banco avisa o navegador"
+          en: "The database notifies the browser"
+        explica:
+          pt: "O navegador não fala com o banco."
+          en: "The browser does not talk to the database."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

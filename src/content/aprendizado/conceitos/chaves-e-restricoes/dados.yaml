@@ -1,0 +1,31 @@
+id: chaves-e-restricoes
+trilha: sql
+nivel: 1
+apelidos: {"pt": ["primary key", "foreign key", "constraint", "CHECK", "UNIQUE"], "en": ["primary key", "foreign key", "constraint"]}
+pergunta: {"pt": "Por que pôr regras no banco se o código já valida?", "en": "Why put rules in the database if the code already validates?"}
+resposta: {"pt": "Porque o banco é a última porta: todo caminho passa por ele, inclusive script, importação e um bug na aplicação. Chave primária, chave estrangeira, UNIQUE, NOT NULL e CHECK recusam o dado errado na hora.", "en": "Because the database is the last door: every path goes through it, including scripts, imports and application bugs. Primary key, foreign key, UNIQUE, NOT NULL and CHECK reject bad data on the spot."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Modelagem com chaves e restrições é base de qualquer entrevista de banco.", "en": "Modeling with keys and constraints is basic in any database interview."}
+portas: ["banco"]
+relacionados: ["normalizacao"]
+codigo:
+  - {"repo": "Nippon-System", "caminho": "backend/models/vehicle.py", "commit": "1f92d8172c994f04743c8d36c788201f349a4657", "linhas": "12-14"}
+fontes:
+  - {"titulo": "PostgreSQL 19: Constraints", "url": "https://www.postgresql.org/docs/current/ddl-constraints.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Dois pedidos simultâneos conferem no código que a placa não existe e inserem. O que evita a placa repetida?", "en": "Two concurrent requests check in code that the plate is free and insert. What prevents the duplicate?"}
+    alternativas:
+      - {"texto": {"pt": "Uma restrição UNIQUE", "en": "A UNIQUE constraint"}, "explica": {"pt": "Só o banco vê os dois ao mesmo tempo; a segunda inserção falha.", "en": "Only the database sees both; the second insert fails."}, "correta": true}
+      - {"texto": {"pt": "Um if antes do insert", "en": "An if before the insert"}, "explica": {"pt": "É o que os dois pedidos já fizeram, e os dois passaram.", "en": "That is what both requests already did, and both passed."}}
+      - {"texto": {"pt": "Um índice comum", "en": "A plain index"}, "explica": {"pt": "Um índice sem UNIQUE só acelera a busca.", "en": "An index without UNIQUE only speeds up lookups."}}
+  - pergunta: {"pt": "UNIQUE numa coluna que aceita NULL permite quantos NULLs, no padrão do PostgreSQL?", "en": "A UNIQUE column that allows NULL accepts how many NULLs, by PostgreSQL's default?"}
+    alternativas:
+      - {"texto": {"pt": "Vários", "en": "Many"}, "explica": {"pt": "Um NULL não é igual a outro. Há NULLS NOT DISTINCT para mudar isso.", "en": "One NULL does not equal another. NULLS NOT DISTINCT changes it."}, "correta": true}
+      - {"texto": {"pt": "Um", "en": "One"}, "explica": {"pt": "É o que muitos esperam, mas não é o padrão.", "en": "That is what many expect, but it is not the default."}}
+      - {"texto": {"pt": "Nenhum", "en": "None"}, "explica": {"pt": "Para isso, declare NOT NULL.", "en": "For that, declare NOT NULL."}}
+  - pergunta: {"pt": "ON DELETE CASCADE de clientes para carros faz o quê ao apagar um cliente?", "en": "With ON DELETE CASCADE from clients to cars, what does deleting a customer do?"}
+    alternativas:
+      - {"texto": {"pt": "Apaga também os carros", "en": "Deletes the cars too"}, "explica": {"pt": "Útil quando o filho não faz sentido sem o pai; perigoso quando é histórico.", "en": "Useful when the child means nothing without the parent; risky when it is history."}, "correta": true}
+      - {"texto": {"pt": "Recusa a exclusão", "en": "Refuses the delete"}, "explica": {"pt": "Isso é RESTRICT.", "en": "That is RESTRICT."}}
+      - {"texto": {"pt": "Deixa os carros com id antigo", "en": "Leaves cars with the old id"}, "explica": {"pt": "Uma chave estrangeira nunca deixa referência quebrada.", "en": "A foreign key never leaves a broken reference."}}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

@@ -1,0 +1,25 @@
+---
+import type { Lang } from "../../../i18n/aprendizado";
+import { ordenacoes } from "../../../lib/aprendizado/algoritmos/ordenacoes.ts";
+import Palco from "./Palco.astro";
+
+const { lang } = Astro.props as { lang: Lang };
+const campos = ordenacoes.campos(ordenacoes.cenarios[0]!.entrada);
+const t = {
+  pt: { nums: "Lista", dica: "Até 10 números inteiros, separados por vírgula ou espaço.", desafio: "Desafio: monte uma lista em que a inserção compara todos com todos. Depois, uma em que o quick ganha das outras duas.", foco: "Seguir no código", opcoes: { insercao: "Inserção", merge: "Merge", quick: "Quick, pivô no fim", "quick-meio": "Quick, pivô no meio", "quick-erro": "Quick sem o - 1" } },
+  en: { nums: "List", dica: "Up to 10 whole numbers, separated by commas or spaces.", desafio: "Challenge: build a list where insertion compares everyone with everyone. Then one where quicksort beats the other two.", foco: "Follow in the code", opcoes: { insercao: "Insertion", merge: "Merge", quick: "Quick, last pivot", "quick-meio": "Quick, middle pivot", "quick-erro": "Quick without the - 1" } },
+}[lang];
+---
+<Palco peca={ordenacoes} lang={lang}>
+  <p class="algo-desafio">{t.desafio}</p>
+  <div class="algo-campos">
+    <label class="largo">{t.nums}<input name="nums" type="text" value={campos.nums} autocomplete="off" spellcheck="false" aria-describedby="od-dica" /></label>
+    <label>{t.foco}<select name="foco">{Object.entries(t.opcoes).map(([v, nome]) => <option value={v} selected={v === campos.foco}>{nome}</option>)}</select></label>
+  </div>
+  <p class="algo-dica" id="od-dica">{t.dica}</p>
+</Palco>
+{/* Sem JavaScript, os fios aparecem inteiros. */}
+<noscript><style is:inline>.od-corte, .od-fichas { display: none !important }</style></noscript>
+<script>
+  import "../../../scripts/aprendizado/algoritmos/ordenacoes";
+</script>

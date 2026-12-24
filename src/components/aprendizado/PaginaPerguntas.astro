@@ -1,4 +1,6 @@
 ---
+import { uiSimulado } from "../../i18n/aprendizado-simulado";
+import { rotaSimulados } from "../../lib/aprendizado/dadosSimulado";
 /** Banco de perguntas: filtros (guardados no endereço) e lista própria. Sem JavaScript, a lista completa aparece. */
 import Aprendizado from "../../layouts/Aprendizado.astro";
 import Vazio from "./Vazio.astro";
@@ -27,6 +29,7 @@ const filtros = [
     <p class="migalhas"><a href={rotas.inicio(lang)}>{t.nome}</a></p>
     <h1 class="titulo-pagina">{b.titulo}</h1>
     <p class="resumo">{b.resumo}</p>
+    <p style="margin-top:1rem"><a class="botao" href={rotaSimulados(lang)}>{uiSimulado[lang].treinar}</a></p>
     {perguntas.length === 0 ? (
       <Vazio titulo={b.titulo} texto={b.vazio} href={rotas.inicio(lang)} acao={t.verTrilhas} />
     ) : (

@@ -1,0 +1,56 @@
+The shop's document says "exchange within 7 days". The customer writes "can I return it?". A word search finds nothing, because "return" is not there.
+
+## The idea
+
+An **embedding** is a list of numbers a model computes for a text, made so that texts close in meaning end up close. [OpenAI's guide](https://developers.openai.com/api/docs/guides/embeddings) puts it this way: small distances mean more related texts. It reports, for example, 1536 numbers by default for `text-embedding-3-small` (checked 2026-12-24).
+
+## A toy with two axes
+
+The vectors below are **made up** so you can see them. A real model learns hundreds or thousands of nameless axes.
+
+```python roda
+# (wants to undo the purchase?, about shipping?)
+vectors = {
+    "exchange": (0.9, 0.2),
+    "delivery": (0.1, 0.9),
+    "return": (1.0, 0.1),
+}
+
+def closeness(a, b):
+    dot = sum(x * y for x, y in zip(a, b))
+    norm = lambda v: sum(x * x for x in v) ** .5
+    return dot / (norm(a) * norm(b))
+```
+
+<Palpite pergunta="Which of the two is closer to 'return'?">
+
+```python roda
+target = vectors["return"]
+for name in ("exchange", "delivery"):
+    print(name, round(closeness(target, vectors[name]), 2))
+```
+
+```text saida
+exchange 0.99
+delivery 0.21
+```
+
+"exchange" wins, even though it is a different word.
+
+</Palpite>
+
+The function is **cosine similarity**: it compares the direction of the vectors, with 1 meaning the same direction. It is what the guide's examples use.
+
+## An analogy
+
+It is a map where similar sentences live in the same neighbourhood.
+
+The comparison breaks at one point: a map has two dimensions you can see. The embedding space has many and cannot be drawn.
+
+## When not to use it
+
+To find an order code, a proper name or an exact number, word search is better. Closeness of meaning may return the similar instead of the identical.
+
+The most common mistake is comparing vectors from different models. Each model has its own space.
+
+<ExpliqueVoce conceito="embeddings" lang="en" pergunta="Why does 'return' find a text about 'exchange' with embeddings and not with word search?" />

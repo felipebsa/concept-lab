@@ -1,0 +1,19 @@
+## A ideia
+
+Entre os nós ainda abertos, o de menor custo conhecido já não pode melhorar: qualquer outro caminho até ele passaria por um nó mais caro e **só somaria**. Por isso ele é fechado.
+
+Essa frase depende de os custos não serem negativos. Com um custo negativo, um caminho mais caro agora pode ficar barato depois, e o nó já estará fechado. Para isso existe o algoritmo de Bellman-Ford, mais lento, `O(V × E)`.
+
+## A fila com entradas velhas
+
+O `heapq` não sabe baixar o custo de quem já está dentro. A saída comum é inserir de novo e, quando a entrada antiga sair, ignorar porque o nó já está fechado. É o `if node in done`.
+
+A fila é um [heap](/aprendizado/algoritmos/heap): por isso tirar o mais barato custa `O(log n)`.
+
+## Onde aparece
+
+Rotas em mapas e em redes, custo mínimo entre serviços, jogos. Na OBI e em entrevistas, a pista é "menor custo" com pesos diferentes e não negativos.
+
+## Explique você
+
+Se todas as arestas custam 1, que algoritmo mais simples dá o mesmo resultado?

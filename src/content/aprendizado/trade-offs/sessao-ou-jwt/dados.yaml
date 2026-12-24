@@ -1,0 +1,108 @@
+id: sessao-ou-jwt
+ordem: 120
+tema: api
+nivel: 2
+pergunta: { pt: "Login com sessão ou com JWT?", en: "Log in with a session or a JWT?" }
+resposta:
+  pt: "Para um site com um servidor e um banco, sessão é mais simples e permite sair de verdade. JWT compensa quando vários serviços precisam conferir o login sem perguntar a um lugar central. Se você precisa cancelar um token na hora, vai consultar o banco de novo."
+  en: "For a site with one server and one database, a session is simpler and lets people truly log out. A JWT pays off when several services must check a login without asking a central place. If you need to cancel a token at once, you're back to querying the database."
+opcoes:
+  - id: sessao
+    nome: { pt: "Sessão no servidor", en: "Server-side session" }
+    resumo: { pt: "O navegador guarda um código sem sentido. Os dados do login ficam no banco.", en: "The browser keeps a meaningless code. The login's data stays in the database." }
+    ganha:
+      - { pt: "Apagou a linha, acabou o login. Vale na requisição seguinte.", en: "Delete the row and the login is over, from the very next request." }
+      - { pt: "Dá para listar os aparelhos conectados e desconectar um deles.", en: "You can list connected devices and disconnect one." }
+    paga:
+      - { pt: "Uma consulta por requisição.", en: "One query per request." }
+      - { pt: "Todo serviço que confere o login precisa chegar ao mesmo lugar.", en: "Every service that checks the login must reach the same place." }
+    escolha: { pt: "é um site ou sistema com um backend, e sair precisa funcionar na hora.", en: "it's a site or system with one backend, and logging out must work at once." }
+  - id: jwt
+    nome: { pt: "JWT que só confere a assinatura", en: "JWT, signature check only" }
+    resumo: { pt: "Os dados vão dentro do token, assinados. Quem tem a chave confere sozinho.", en: "The data travels inside the token, signed. Whoever has the key checks it alone." }
+    ganha:
+      - { pt: "Conferir não depende de banco nem de rede.", en: "Checking needs neither a database nor the network." }
+      - { pt: "Um serviço emite, e muitos conferem, até com chaves separadas para assinar e conferir.", en: "One service issues and many verify, even with separate keys for signing and checking." }
+    paga:
+      - { pt: "Vale até vencer. Sair, trocar a senha ou perder o cargo não muda um token já emitido.", en: "It's valid until it expires. Logging out, changing the password or losing a role doesn't alter an issued token." }
+      - { pt: "O conteúdo é legível por quem tiver o token. Assinado não quer dizer secreto.", en: "Its content is readable by anyone holding the token. Signed doesn't mean secret." }
+    escolha: { pt: "vários serviços independentes conferem o login, e um atraso de minutos no cancelamento é aceitável.", en: "several independent services check the login, and a delay of minutes when cancelling is acceptable." }
+  - id: jwt-conferido
+    nome: { pt: "JWT conferido no banco", en: "JWT checked against the database" }
+    resumo: { pt: "Token assinado, com uma marca que precisa bater com a conta a cada requisição.", en: "A signed token carrying a mark that must match the account on each request." }
+    ganha:
+      - { pt: "Mudou a marca na conta, todos os tokens antigos caem.", en: "Change the mark on the account and every old token falls." }
+      - { pt: "Não precisa de uma tabela de sessões nem de limpeza das vencidas.", en: "No sessions table, and no cleaning up of expired ones." }
+    paga:
+      - { pt: "Volta a consulta por requisição, que era o que o JWT evitava.", en: "Back comes the query per request, which is what the JWT avoided." }
+      - { pt: "Derruba todos os logins da conta juntos. Para sair de um aparelho só, falta uma lista.", en: "It drops all of the account's logins together. To leave a single device, you still need a list." }
+    escolha: { pt: "você já usa JWT, já busca a conta em toda requisição e quer que trocar a senha desconecte tudo.", en: "you already use JWT, already load the account on every request, and want a password change to disconnect everything." }
+situacoes:
+  - caso:
+      pt: "Um sistema de gestão com um backend e um banco. O dono quer desconectar um funcionário demitido imediatamente."
+      en: "A management system with one backend and one database. The owner wants to disconnect a dismissed employee immediately."
+    vereditos:
+      sessao: { nota: melhor, porque: { pt: "Apague as sessões daquela pessoa. A próxima requisição já é recusada.", en: "Delete that person's sessions. The next request is already refused." } }
+      jwt-conferido: { nota: serve, porque: { pt: "Mude a marca da conta. Derruba todos os aparelhos dela, que aqui é justamente o desejado.", en: "Change the account's mark. It drops all their devices, which is exactly what's wanted here." } }
+      jwt: { nota: evite, porque: { pt: "O token continua valendo até vencer. Com validade de 8 horas, são 8 horas de acesso.", en: "The token stays valid until it expires. With an 8 hour lifetime, that's 8 hours of access." } }
+    muda:
+      se: { pt: "A conta é buscada no banco em toda requisição, de qualquer forma.", en: "The account is loaded from the database on every request anyway." }
+      entao: { pt: "A consulta que a sessão custaria já está paga. O argumento de desempenho do JWT desaparece.", en: "The query a session would cost is already paid for. The JWT's performance argument is gone." }
+  - caso:
+      pt: "Doze serviços, de equipes diferentes, recebem pedidos do mesmo usuário e precisam saber quem é."
+      en: "Twelve services, from different teams, receive requests from the same user and need to know who it is."
+    vereditos:
+      jwt: { nota: melhor, porque: { pt: "Um serviço de login assina com a chave privada, e os outros conferem com a pública. Use validade curta, de minutos.", en: "One login service signs with the private key and the others check with the public one. Use a short lifetime, in minutes." } }
+      sessao: { nota: serve, porque: { pt: "Funciona se todos consultarem um armazenamento comum. Se ele cair, os doze param juntos.", en: "It works if all of them query shared storage. If that goes down, all twelve stop together." } }
+      jwt-conferido: { nota: evite, porque: { pt: "Cada serviço precisaria acessar o banco de contas, e a independência acaba.", en: "Each service would need access to the accounts database, and the independence is gone." } }
+    muda:
+      se: { pt: "Um dos serviços libera transferências de dinheiro.", en: "One of the services releases money transfers." }
+      entao: { pt: "Nesse, confira também no serviço de login na hora. Os outros onze seguem só com a assinatura.", en: "In that one, also check with the login service at that moment. The other eleven carry on with the signature alone." }
+  - caso:
+      pt: "Um link de \"crie uma nova senha\" vai por e-mail, vale 30 minutos e só pode ser usado uma vez."
+      en: "A \"create a new password\" link goes out by email, lasts 30 minutes and can only be used once."
+    vereditos:
+      jwt-conferido: { nota: melhor, porque: { pt: "O Nidaris põe no token uma marca feita da senha atual. Trocou a senha, a marca muda e o link morre, sem tabela extra.", en: "Nidaris puts a mark derived from the current password in the token. Once the password changes, the mark changes and the link dies, with no extra table." } }
+      sessao: { nota: melhor, porque: { pt: "Um código aleatório em uma tabela, apagado no uso. Simples, e dá para ver quem pediu.", en: "A random code in a table, deleted on use. Simple, and you can see who requested it." } }
+      jwt: { nota: evite, porque: { pt: "Só a assinatura não sabe se o link já foi usado. Quem achar o e-mail dentro dos 30 minutos troca a senha de novo.", en: "A signature alone can't tell whether the link was used. Whoever finds the email within 30 minutes changes the password again." } }
+    muda:
+      se: { pt: "O link confirma presença em um evento, e abrir duas vezes não muda nada.", en: "The link confirms attendance at an event, and opening it twice changes nothing." }
+      entao: { pt: "O JWT simples basta. Usar de novo é inofensivo.", en: "A plain JWT is enough. Using it again is harmless." }
+fala:
+  pergunta: { pt: "Sessão ou JWT: qual você escolheria?", en: "Session or JWT: which would you choose?" }
+  resposta:
+    pt: "Para um site com um backend, sessão. Ela me deixa encerrar um login na hora, listar aparelhos, e custa uma consulta rápida por chave. O JWT brilha quando muitos serviços conferem o login sem falar com um ponto central. O preço é o cancelamento: um token assinado vale até vencer. Por isso uso validade curta com um token de renovação, que fica no servidor e pode ser cancelado. E tomo dois cuidados: não ponho dado sensível no JWT, porque ele é legível, e fixo o algoritmo aceito na hora de conferir. Se eu acabar com uma lista de tokens cancelados consultada em toda requisição, percebo que refiz a sessão."
+    en: "For a site with one backend, a session. It lets me end a login at once and list devices, and costs one fast query by key. JWT shines when many services check the login without talking to a central point. The price is cancelling: a signed token is valid until it expires. So I use a short lifetime with a refresh token that lives on the server and can be revoked. And I take two precautions: I put no sensitive data in the JWT, because it's readable, and I fix the accepted algorithm when verifying. If I end up with a list of revoked tokens checked on every request, I know I've rebuilt sessions."
+pedido:
+  pt: |
+    Quero implementar o login deste sistema: [o que é, linguagem e framework].
+
+    Quantos serviços conferem o login: [um, ou quais]. Clientes: [navegador, app, outro sistema].
+    Ao sair, trocar a senha ou perder o acesso, o login precisa cair em: [na hora, em minutos, tanto faz].
+    Já busco a conta no banco em toda requisição: [sim ou não].
+
+    Antes de escrever código:
+    1. Recomende sessão, JWT ou JWT conferido no banco. Diga o que acontece em cada um nos três eventos acima.
+    2. Diga onde o navegador guarda o código e como isso se protege de script malicioso e de pedido forjado por outro site.
+    3. Se for JWT: algoritmo fixo na conferência, validade curta, nenhum dado pessoal dentro.
+    4. Escreva testes para: token alterado, vencido, login encerrado e senha trocada.
+    5. Use a biblioteca consolidada do meu framework. Não escreva criptografia própria.
+  en: |
+    I want to implement login for this system: [what it is, language and framework].
+
+    How many services check the login: [one, or which]. Clients: [browser, app, another system].
+    On logout, password change or loss of access, the login must drop: [at once, within minutes, doesn't matter].
+    Do I already load the account from the database on every request: [yes or no].
+
+    Before writing any code:
+    1. Recommend a session, a JWT or a JWT checked against the database. Say what happens in each for the three events above.
+    2. Say where the browser stores the code and how that is protected from malicious scripts and from requests forged by another site.
+    3. If JWT: fixed algorithm on verification, short lifetime, no personal data inside.
+    4. Write tests for: altered token, expired token, ended login and changed password.
+    5. Use my framework's established library. Don't write your own cryptography.
+codigo:
+  - { repo: Nidaris, caminho: backend/app/core/security.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "33-64" }
+fontes:
+  - { titulo: "OWASP: JSON Web Token Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html", acessado: 2026-12-24 }
+  - { titulo: "OWASP: Session Management Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

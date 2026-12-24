@@ -1,0 +1,53 @@
+{
+ "id": "be-o-que-nao-logar",
+ "tema": "backend",
+ "nivel": 2,
+ "tipo": "conceito",
+ "carreiras": [
+  "backend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O que nunca deve ir para o log de uma API?",
+    "en": "What should never go into an API's logs?"
+   },
+   "boa_resposta": [
+    {
+     "pt": "Senhas, tokens, ids de sessão e chaves.",
+     "en": "Passwords, tokens, session ids and keys."
+    },
+    {
+     "pt": "Dado pessoal sensível e de pagamento.",
+     "en": "Sensitive personal and payment data."
+    },
+    {
+     "pt": "Registrar um id de correlação, não o corpo inteiro.",
+     "en": "Log a correlation id, not the whole body."
+    }
+   ],
+   "comentada": {
+    "pt": "Log é copiado para vários lugares e lido por mais gente que o banco. Registrar o corpo do pedido por preguiça leva senha junto. Mascare na origem.\n",
+    "en": "Logs are copied to many places and read by more people than the database. Logging request bodies out of laziness takes passwords along. Mask at the source.\n"
+   },
+   "erro_comum": {
+    "pt": "Logar o cabeçalho `Authorization` para depurar.",
+    "en": "Logging the `Authorization` header to debug."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "OWASP: Logging",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

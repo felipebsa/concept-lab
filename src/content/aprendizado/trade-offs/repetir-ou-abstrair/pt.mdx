@@ -1,0 +1,77 @@
+## Igual por acaso ou igual por regra
+
+"Não se repita" é um dos primeiros conselhos que a gente ouve, e um dos mais mal usados. Ele fala de **conhecimento** repetido. Linhas parecidas são só uma pista.
+
+O teste cabe em uma pergunta: *se um destes trechos mudar amanhã, o outro está errado?*
+
+- Se sim, é uma regra só, escrita em dois lugares. Junte.
+- Se não, são duas regras que hoje se parecem. Juntar amarra uma à outra.
+
+O mesmo projeto traz um exemplo de cada.
+
+## Parece diferente e é a mesma regra
+
+O Nidaris arredonda dinheiro em dois arquivos. No imposto:
+
+```python
+def cents(value: D) -> D:
+    return value.quantize(D("0.01"), ROUND_HALF_UP)
+```
+
+E nos custos do dono, dentro de uma conta maior:
+
+```python
+(rent * taxa / 100).quantize(Decimal("0.01"))
+```
+
+As duas "arredondam para centavos". Rodamos uma taxa de 5% sobre um aluguel de R$ 1.250,50:
+
+```text
+conta exata 62.525 | padrao do Python 62.52 | ROUND_HALF_UP 62.53
+```
+
+Sem dizer o modo, o `Decimal` do Python leva a metade exata para o vizinho par. O outro sobe. Testamos todos os valores de R$ 500 a R$ 5.000, centavo a centavo, com essa taxa: em 11.250 dos 450.001, os dois discordam em um centavo.
+
+É pouco, e talvez nem seja engano, porque as contas têm finalidades diferentes. O ponto é que hoje ninguém sabe se foi uma decisão. Uma função só, ou duas com nomes que expliquem a diferença, responderia.
+
+## Parece igual e são duas regras
+
+No mesmo projeto existem dois dicionários com as mesmas chaves:
+
+```python
+# nome curto, dentro de um condomínio
+UNIT_PREFIX = {APARTMENT: "Apto", HOUSE: "Casa", COMMERCIAL_UNIT: "Sala", WAREHOUSE: "Galpão"}
+
+# coluna da planilha exportada
+KIND_LABEL = {APARTMENT: "Apartamento", HOUSE: "Casa", COMMERCIAL_UNIT: "Sala comercial", WAREHOUSE: "Galpão"}
+```
+
+Dois dos quatro textos coincidem, e dá vontade de juntar. Mas um serve para caber em "Apto 101, bloco A", e o outro para uma pessoa ler em uma planilha. Se alguém pedir "Residência" na planilha, o nome curto não deve mudar. Aqui, a repetição está certa.
+
+## Como nasce a abstração errada
+
+Sandi Metz descreveu o caminho em 2016, e ele é reconhecível:
+
+1. Alguém vê dois trechos iguais e cria uma função.
+2. Chega um caso quase igual. Entra um parâmetro.
+3. Chega outro. Mais um parâmetro e mais um `if`.
+4. A função vira isto:
+
+```python
+def lista(itens, *, com_total=False, arquivados=False,
+          por_mes=False, csv=False, ocultar_valor=False): ...
+```
+
+Cinco parâmetros booleanos são 32 combinações. Quase nenhuma foi testada, e ninguém tem coragem de mexer.
+
+O conselho dela é voltar: copie o conteúdo da função para cada lugar que chama, apague o que aquele lugar não usa e olhe de novo. O que sobrar igual é a abstração de verdade. Parece um retrocesso, e costuma ser o caminho mais curto.
+
+## E a regra do terceiro caso?
+
+Esperar o terceiro exemplo é um bom hábito quando você **não sabe** se os trechos vão mudar juntos. Com dois pontos passa qualquer reta. O terceiro começa a mostrar o desenho.
+
+Não use a regra como desculpa em dois assuntos: dinheiro e permissão. Neles, duas cópias que discordam já são um problema, e geralmente um problema silencioso.
+
+## Com IA, o cuidado dobra
+
+Um assistente de código escreve a segunda cópia em segundos, sem comentar que a primeira existe. Ele também adora criar uma classe base para um caso só. Peça os dois controles: que ele procure código parecido antes de escrever, e que ele não crie estrutura para casos que ainda não existem.

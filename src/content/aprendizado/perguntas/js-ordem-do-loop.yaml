@@ -1,0 +1,68 @@
+{
+ "id": "js-ordem-do-loop",
+ "tema": "javascript",
+ "nivel": 2,
+ "tipo": "codigo",
+ "carreiras": [
+  "frontend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Em que ordem as letras saem?",
+    "en": "In what order do the letters print?"
+   },
+   "trecho": {
+    "linguagem": "javascript",
+    "codigo": "console.log('A');\nsetTimeout(() => console.log('B'), 0);\nPromise.resolve().then(() => console.log('C'));\n(async () => { console.log('D'); await null; console.log('E'); })();\nconsole.log('F');",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Node em 24/12/2026",
+     "en": "Run on Node on 24 Dec 2026"
+    },
+    "saida": "A D F C E B",
+    "legenda": {
+     "pt": "Resultado real.",
+     "en": "Actual result."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "A, D, F, C, E, B.",
+     "en": "A, D, F, C, E, B."
+    },
+    {
+     "pt": "Código comum primeiro, depois microtarefas (promises), depois o `setTimeout`.",
+     "en": "Synchronous code first, then microtasks (promises), then `setTimeout`."
+    }
+   ],
+   "comentada": {
+    "pt": "A função `async` roda até o primeiro `await` como código comum, por isso D sai antes de F. O que vem depois do `await` entra na fila de microtarefas, atrás do `then` que já estava lá. O `setTimeout` de 0 ms espera essa fila esvaziar.\n",
+    "en": "An `async` function runs synchronously up to the first `await`, so D prints before F. What follows the `await` joins the microtask queue behind the `then` already there. A 0 ms `setTimeout` waits for that queue to empty.\n"
+   },
+   "erro_comum": {
+    "pt": "Achar que 0 ms significa imediatamente.",
+    "en": "Thinking 0 ms means immediately."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "MDN: Using microtasks",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "id": "js-var-no-laco",
+ "tema": "javascript",
+ "nivel": 2,
+ "tipo": "codigo",
+ "carreiras": [
+  "frontend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O que este código imprime?",
+    "en": "What does this code print?"
+   },
+   "trecho": {
+    "linguagem": "javascript",
+    "codigo": "const f = [];\nfor (var i = 0; i < 3; i++) f.push(() => i);\nconst g = [];\nfor (let j = 0; j < 3; j++) g.push(() => j);\nconsole.log(f.map(x => x()), g.map(x => x()));",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Node em 24/12/2026",
+     "en": "Run on Node on 24 Dec 2026"
+    },
+    "saida": "[ 3, 3, 3 ] [ 0, 1, 2 ]",
+    "legenda": {
+     "pt": "Resultado real.",
+     "en": "Actual result."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "`[3,3,3] [0,1,2]`.",
+     "en": "`[3,3,3] [0,1,2]`."
+    },
+    {
+     "pt": "`var` cria uma variável só; `let` cria uma por volta.",
+     "en": "`var` creates a single variable; `let` creates one per iteration."
+    }
+   ],
+   "comentada": {
+    "pt": "As funções guardam a variável, não o valor dela naquele momento. Com `var` todas olham para o mesmo `i`, que terminou em 3.\n",
+    "en": "The functions keep the variable, not its value at that moment. With `var` they all read the same `i`, which ended at 3.\n"
+   },
+   "erro_comum": {
+    "pt": "Responder `[0,1,2]` nos dois.",
+    "en": "Answering `[0,1,2]` for both."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "MDN: Closures, o erro comum em laços",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

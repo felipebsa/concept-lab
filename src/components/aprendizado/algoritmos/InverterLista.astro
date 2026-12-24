@@ -1,0 +1,23 @@
+---
+import type { Lang } from "../../../i18n/aprendizado";
+import { inverterLista } from "../../../lib/aprendizado/algoritmos/inverter-lista.ts";
+import Palco from "./Palco.astro";
+
+const { lang } = Astro.props as { lang: Lang };
+const campos = inverterLista.campos(inverterLista.cenarios[0]!.entrada);
+const t = {
+  pt: { a: "Lista", dica: "Até 7 números de -99 a 99.", desafio: "Desafio: antes de tocar, desenhe no papel as setas depois de duas voltas. Confira com a animação.", versao: "Código", certa: "Certo", v1: "Sem guardar o próximo", v2: "Devolve head", v3: "" },
+  en: { a: "List", dica: "Up to 7 numbers from -99 to 99.", desafio: "Challenge: before playing, draw on paper the arrows after two rounds. Check it against the animation.", versao: "Code", certa: "Correct", v1: "Does not save the next one", v2: "Returns head", v3: "" },
+}[lang];
+---
+<Palco peca={inverterLista} lang={lang}>
+  <p class="algo-desafio">{t.desafio}</p>
+  <div class="algo-campos">
+    <label class="largo">{t.a}<input name="nums" type="text" value={campos.nums} autocomplete="off" spellcheck="false" aria-describedby="inverter-lista-dica" /></label>
+    <label>{t.versao}<select name="versao"><option value="certa">{t.certa}</option><option value="sem-guardar">{t.v1}</option><option value="devolve-head">{t.v2}</option></select></label>
+  </div>
+  <p class="algo-dica" id="inverter-lista-dica">{t.dica}</p>
+</Palco>
+<script>
+  import "../../../scripts/aprendizado/algoritmos/inverter-lista";
+</script>

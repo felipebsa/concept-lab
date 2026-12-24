@@ -1,0 +1,65 @@
+{
+ "id": "sql-deadlock",
+ "tema": "sql",
+ "nivel": 3,
+ "tipo": "sql",
+ "carreiras": [
+  "backend",
+  "fullstack",
+  "dados"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Duas transferências em sentidos opostos travaram e uma falhou com deadlock. Por quê, e como evitar?",
+    "en": "Two transfers in opposite directions blocked and one failed with a deadlock. Why, and how do you avoid it?"
+   },
+   "prova": {
+    "comando": {
+     "pt": "Duas conexões, contas com 100, PostgreSQL 16, 24/12/2026",
+     "en": "Two connections, accounts with 100, PostgreSQL 16, 24 Dec 2026"
+    },
+    "saida": "ERROR:  deadlock detected\n\nsaldos no fim: conta 1 = 101, conta 2 = 99",
+    "legenda": {
+     "pt": "Só uma das duas transferências aconteceu.",
+     "en": "Only one of the two transfers happened."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "Cada uma segura uma linha e espera a outra.",
+     "en": "Each holds one row and waits for the other."
+    },
+    {
+     "pt": "Travar as contas sempre na mesma ordem, por exemplo pelo id.",
+     "en": "Always lock accounts in the same order, for example by id."
+    },
+    {
+     "pt": "Repetir a transação que o banco abortou.",
+     "en": "Retry the transaction the database aborted."
+    }
+   ],
+   "comentada": {
+    "pt": "A transação A mexe na conta 1 e depois na 2; a B faz o contrário. O banco percebe o ciclo e cancela uma delas. Com a mesma ordem para todos, a segunda só espera. Como outros caminhos ainda podem gerar ciclo, o código precisa saber repetir.\n",
+    "en": "Transaction A touches account 1 then 2; B does the reverse. The database detects the cycle and cancels one. With a single order for everyone, the second just waits. Other paths can still create cycles, so the code must be able to retry.\n"
+   },
+   "erro_comum": {
+    "pt": "Aumentar o tempo limite de espera.",
+    "en": "Raising the lock timeout."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "PostgreSQL: Deadlocks",
+   "url": "https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-DEADLOCKS",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

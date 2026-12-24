@@ -1,0 +1,30 @@
+id: normalizacao
+trilha: sql
+nivel: 2
+apelidos: {"pt": ["3FN", "redundância"], "en": ["3NF", "redundancy"]}
+pergunta: {"pt": "O que dá errado quando o mesmo dado fica em duas linhas?", "en": "What goes wrong when the same fact lives in two rows?"}
+resposta: {"pt": "Um dia você atualiza uma e esquece a outra, e o banco passa a dizer duas coisas. Normalizar é guardar cada fato num lugar só e ligar por chave. Repita de propósito apenas o que precisa ficar congelado, como o preço cobrado.", "en": "One day you update one and forget the other, and the database starts saying two things. Normalizing is keeping each fact in one place and linking by key. Repeat on purpose only what must stay frozen, such as the price charged."}
+cobrado: ["entrevista"]
+cobrado_porque: {"pt": "Modelar sem redundância é pedido comum em entrevista e em revisão de tabela nova.", "en": "Modeling without redundancy is common in interviews and in reviews of new tables."}
+portas: ["banco"]
+prerequisitos: ["chaves-e-restricoes"]
+relacionados: ["join-que-multiplica"]
+fontes:
+  - {"titulo": "PostgreSQL 19: Constraints", "url": "https://www.postgresql.org/docs/current/ddl-constraints.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Telefone do cliente repetido em cada linha de serviço. O que acontece se ele mudar?", "en": "A customer's phone repeated on every service row. What happens when it changes?"}
+    alternativas:
+      - {"texto": {"pt": "É preciso mudar várias linhas, e esquecer uma deixa dado contraditório", "en": "Several rows must change, and missing one leaves contradictory data"}, "explica": {"pt": "É a anomalia de atualização.", "en": "That is the update anomaly."}, "correta": true}
+      - {"texto": {"pt": "O banco atualiza todas sozinho", "en": "The database updates them all on its own"}, "explica": {"pt": "Sem uma regra, ele não sabe que são o mesmo telefone.", "en": "Without a rule it cannot know they are the same phone."}}
+      - {"texto": {"pt": "Dá erro ao inserir", "en": "Inserting raises an error"}, "explica": {"pt": "Nada impede.", "en": "Nothing stops it."}}
+  - pergunta: {"pt": "Guardar o preço no item do pedido, além do preço no catálogo, é erro?", "en": "Is storing the price on the order item, besides the catalog price, a mistake?"}
+    alternativas:
+      - {"texto": {"pt": "Não: são fatos diferentes, o preço cobrado e o preço atual", "en": "No: they are different facts, the charged price and the current price"}, "explica": {"pt": "A nota antiga não pode mudar quando o catálogo sobe.", "en": "The old invoice must not change when the catalog goes up."}, "correta": true}
+      - {"texto": {"pt": "Sim, é redundância sempre", "en": "Yes, it is always redundancy"}, "explica": {"pt": "Redundância é o mesmo fato duas vezes.", "en": "Redundancy is the same fact twice."}}
+      - {"texto": {"pt": "Só é erro sem índice", "en": "Only without an index"}, "explica": {"pt": "Índice não tem relação.", "en": "Indexes are unrelated."}}
+  - pergunta: {"pt": "Onde guardar o nome do cliente de um serviço?", "en": "Where should a service's customer name live?"}
+    alternativas:
+      - {"texto": {"pt": "Na tabela de clientes, e o serviço aponta por client_id", "en": "In the customers table; the service points by client_id"}, "explica": {"pt": "Um fato, um lugar.", "en": "One fact, one place."}, "correta": true}
+      - {"texto": {"pt": "No serviço, como texto", "en": "In the service, as text"}, "explica": {"pt": "Vira várias grafias da mesma pessoa.", "en": "You end up with several spellings of one person."}}
+      - {"texto": {"pt": "Nos dois, sempre", "en": "In both, always"}, "explica": {"pt": "Só se for para congelar o que valia na data.", "en": "Only to freeze what held on that date."}}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}
