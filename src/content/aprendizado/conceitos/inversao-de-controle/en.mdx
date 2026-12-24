@@ -1,4 +1,4 @@
-Search Nidaris for the line that calls `forgot_password`, the function that handles a request for a new password. There isn't one. The function runs every day and nobody in the project calls it.
+Search Nidaris for the line that calls `forgot_password`, the function that handles a request for a new password. There isn't one. The function runs on every request, and no line in the project calls it.
 
 ## The problem without it
 
@@ -108,7 +108,7 @@ tasks.add_task(send_reset_link(email, token))   # wrong: sends now
 tasks.add_task(send_reset_link, email, token)   # right: hands it over for later
 ```
 
-With the parentheses, the function runs on the spot, before the response, and what goes into the queue is its result. The same goes for `Depends(get_db())`.
+With the parentheses, the function runs on the spot, before the response, and what goes into the queue is its result. The person still gets the 202, and the error only shows up in the server log, when the server tries to call that result. `Depends(get_db())` is the same slip, but it shows early: FastAPI refuses to register the route.
 
 ## Injection, dependency inversion and inversion of control
 

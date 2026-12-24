@@ -5,6 +5,7 @@
  */
 import Aprendizado from "../../layouts/Aprendizado.astro";
 import AvisoIA from "./AvisoIA.astro";
+import DuasTransacoes from "./DuasTransacoes.astro";
 import { Code } from "astro:components";
 import Referencias from "./Referencias.astro";
 import { ui, type Lang } from "../../i18n/aprendizado";
@@ -69,6 +70,7 @@ const passos = await Promise.all(
             <div class="gabarito">
               <p>{b.deveTer}</p>
               <ul class="pontos">{s.pontos.map((x) => <li><label><input type="checkbox" /><span set:html={x} /></label></li>)}</ul>
+              {s.simulacao === "duas-transacoes" && <DuasTransacoes lang={lang} />}
               <h3>{b.comentada}</h3>
               <div class="rico" set:html={s.explicacao} />
               {s.prova && (

@@ -1,4 +1,4 @@
-Procure no Nidaris a linha que chama `forgot_password`, a função que recebe o pedido de senha nova. Ela não existe. A função roda todos os dias e ninguém do projeto a chama.
+Procure no Nidaris a linha que chama `forgot_password`, a função que recebe o pedido de senha nova. Ela não existe. A função roda a cada pedido, e nenhuma linha do projeto a chama.
 
 ## O problema sem ela
 
@@ -108,7 +108,7 @@ tasks.add_task(send_reset_link(email, token))   # errado: envia agora
 tasks.add_task(send_reset_link, email, token)   # certo: entrega para depois
 ```
 
-Com parênteses, a função roda na hora, antes da resposta, e o que vai para a fila é o resultado dela. O mesmo vale para `Depends(get_db())`.
+Com parênteses, a função roda na hora, antes da resposta, e o que vai para a fila é o resultado dela. A pessoa ainda recebe o 202, e o erro só aparece no registro do servidor, quando ele tenta chamar esse resultado. Com `Depends(get_db())` o engano é o mesmo, mas ele se mostra cedo: o FastAPI se recusa a registrar a rota.
 
 ## Injeção, inversão de dependência e inversão de controle
 
