@@ -1,0 +1,55 @@
+"É o computador de outra pessoa" tem graça e é verdade pela metade.
+
+## O problema sem ela
+
+Para pôr um sistema no ar você compraria a máquina, ligaria na tomada e na rede, e trocaria o disco quando queimasse. Se o acesso dobrasse numa semana, compraria outra e esperaria chegar.
+
+## O que faz ser nuvem
+
+A definição do NIST, o instituto de padrões dos EUA, tem cinco características:
+
+1. Você pede sozinho, sem falar com ninguém.
+2. Acessa pela rede.
+3. O provedor divide a infraestrutura entre muitos.
+4. Cresce e diminui rápido.
+5. O uso é medido.
+
+A quarta e a quinta mudam o desenho. Uma conta com preços **inventados**, só para ver o formato:
+
+```python roda
+pico = 8      # máquinas no horário cheio
+resto = 2     # máquinas no resto do dia
+horas_pico = 4
+preco = 1     # por máquina por hora
+
+fixo = pico * 24 * preco
+elastico = (pico * horas_pico +
+            resto * (24 - horas_pico)) * preco
+print(fixo, elastico)
+```
+
+<Palpite pergunta="Qual número sai menor, e o que aconteceria se o pico durasse o dia todo?">
+
+```text saida
+192 72
+```
+
+O elástico. Com pico de 24 horas os dois empatam, e um preço fixo mais baixo passaria a ganhar.
+
+</Palpite>
+
+## Uma analogia
+
+Luz elétrica em vez de gerador próprio. A comparação falha porque a tomada é padronizada, e sair de um provedor de nuvem pode dar muito trabalho.
+
+## Quando não vale
+
+Carga constante e previsível, exigência de guardar os dados no local ou custo de saída alto podem favorecer máquina própria. O erro mais comum é deixar recurso ligado e descobrir pela fatura. Configure alerta de gasto.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que é computação em nuvem?"
+
+Uma boa resposta cita elasticidade e cobrança por uso, com um exemplo, e um caso em que não valeria.
+
+<ExpliqueVoce conceito="o-que-e-nuvem" lang="pt" pergunta="Seu projeto pessoal tem 10 acessos por dia. O que da nuvem te ajuda e o que não faz diferença?" />

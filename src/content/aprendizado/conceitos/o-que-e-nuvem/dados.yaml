@@ -1,0 +1,31 @@
+id: o-que-e-nuvem
+trilha: fundamentos
+nivel: 1
+apelidos: {"pt": ["cloud", "computação em nuvem"], "en": ["cloud", "cloud computing"]}
+pergunta: {"pt": "Nuvem é só o computador de outra pessoa?", "en": "Is the cloud just someone else's computer?"}
+resposta: {"pt": "É o computador de outra pessoa, com mais coisas: você pede sozinho, acessa pela rede, divide recursos, cresce e diminui rápido e paga pelo que usa. Um servidor alugado fixo não faz tudo isso.", "en": "It is someone else's computer, plus more: you provision it yourself, reach it over the network, share resources, grow and shrink quickly and pay for what you use. A fixed rented server does not do all that."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Todo deploy passa por uma, e a definição aparece em entrevista.", "en": "Every deploy goes through one, and the definition shows up in interviews."}
+portas: []
+prerequisitos: []
+relacionados: ["quem-cuida-do-que"]
+codigo: []
+fontes:
+  - {"titulo": "NIST SP 800-145: The NIST Definition of Cloud Computing", "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Um servidor alugado por mês, de tamanho fixo, tem elasticidade?", "en": "Does a monthly rented server of fixed size have elasticity?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não", "en": "No"}, "explica": {"pt": "Ele não cresce e diminui conforme o uso.", "en": "It does not grow and shrink with use."}}
+      - {"texto": {"pt": "Sim, fica na internet", "en": "Yes, it is on the internet"}, "explica": {"pt": "Isso é acesso pela rede.", "en": "That is network access."}}
+      - {"texto": {"pt": "Sim, se for caro", "en": "Yes, if expensive"}, "explica": {"pt": "Preço não dá elasticidade.", "en": "Price does not give elasticity."}}
+  - pergunta: {"pt": "Pagar pelo uso é sempre mais barato?", "en": "Is paying per use always cheaper?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, carga constante e alta pode sair mais cara", "en": "No, constant high load can cost more"}, "explica": {"pt": "Depende do perfil de uso.", "en": "It depends on the usage pattern."}}
+      - {"texto": {"pt": "Sim, sempre", "en": "Yes, always"}, "explica": {"pt": "Faça a conta do seu caso.", "en": "Do the sums for your case."}}
+      - {"texto": {"pt": "Sim, é de graça parado", "en": "Yes, it is free when idle"}, "explica": {"pt": "Muito serviço cobra mesmo parado.", "en": "Many services charge even when idle."}}
+  - pergunta: {"pt": "Criar um banco pelo painel, sem falar com ninguém, é qual característica?", "en": "Creating a database from a panel without talking to anyone is which characteristic?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Autoatendimento sob demanda", "en": "On-demand self-service"}, "explica": {"pt": "Você provisiona sozinho.", "en": "You provision on your own."}}
+      - {"texto": {"pt": "Recursos agrupados", "en": "Resource pooling"}, "explica": {"pt": "Essa fala de dividir a infraestrutura.", "en": "That one is about sharing infrastructure."}}
+      - {"texto": {"pt": "Serviço medido", "en": "Measured service"}, "explica": {"pt": "Essa fala de medir o uso.", "en": "That one is about metering."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

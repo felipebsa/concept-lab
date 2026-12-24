@@ -1,0 +1,47 @@
+The padlock does not mean "safe site". It means three quite specific things.
+
+## The problem
+
+Unprotected, whoever is on the way (a Wi-Fi, a provider) can read your password, change the page and pose as the site.
+
+## How it works
+
+**HTTPS** is HTTP inside **TLS**, which gives:
+
+1. **Secrecy:** content travels encrypted.
+2. **Integrity:** tampering is detected.
+3. **Identity:** the server presents a **certificate** for that name, signed by an authority the browser trusts.
+
+We tested with a local server and a certificate we signed ourselves. `curl` refused:
+
+```text
+* TLSv1.3 (IN), TLS handshake,
+  Certificate (11):
+* SSL certificate problem:
+  self-signed certificate
+```
+
+Then we told `curl` to trust that certificate (`--cacert`):
+
+```text
+* SSL connection using TLSv1.3
+*  SSL certificate verify ok.
+```
+
+(Output trimmed.) The cipher was the same. What changed is whom `curl` trusts.
+
+## An analogy
+
+A sealed envelope carried by a courier who shows ID. The comparison breaks because outsiders still see which server you talk to and how much travels.
+
+## When it is not enough
+
+TLS protects the road. It does not protect what the server does with data, nor against a look-alike name. The most common development mistake is turning verification off (`-k`, `verify=False`) "just to test" and forgetting.
+
+## How it gets asked
+
+**Common question:** "What does HTTPS protect?"
+
+A good answer names secrecy, integrity and identity, and says what it does not protect.
+
+<ExpliqueVoce conceito="https-e-tls" lang="en" pergunta="A colleague wants verify=False to make a certificate error go away. What do you answer and what do you propose?" />

@@ -1,0 +1,47 @@
+Os três nomes parecem marketing. A diferença prática é: quando algo quebra, de quem é o problema?
+
+## O problema
+
+Você quer publicar uma API e um banco. Pode alugar uma máquina vazia ou entregar o código a uma plataforma. O preço e o trabalho mudam.
+
+## Como funciona
+
+| Camada | Máquina própria | IaaS | PaaS | SaaS |
+| --- | --- | --- | --- | --- |
+| Prédio e hardware | você | provedor | provedor | provedor |
+| Sistema operacional | você | você | provedor | provedor |
+| Publicar e escalar | você | você | provedor | provedor |
+| Código | você | você | você | provedor |
+| Seus dados e acessos | você | você | você | você |
+
+A última linha não muda: quem escolhe a senha e quem pode ver o dado é você.
+
+## Uma analogia
+
+Cozinhar em casa, alugar uma cozinha, pedir marmita com a sua receita, comer no restaurante. A comparação falha porque, na nuvem, os modelos se misturam no mesmo sistema.
+
+## No código real
+
+O back-end do Nidaris traz um `Dockerfile`:
+
+```text
+FROM python:3.12-slim
+...
+EXPOSE 8000
+CMD ["sh", "-c", "... uvicorn app.main:app
+  --host 0.0.0.0 --port ${PORT:-8000}"]
+```
+
+(Reduzido.) A porta vem de `PORT`, definida pela hospedagem, e vale 8000 quando não há. A imagem serve num computador seu e numa plataforma que rode contêiner.
+
+## Como escolher
+
+Comece com o que dá menos trabalho e atende. Vá para IaaS quando precisar de algo que a plataforma não deixa, ou quando a conta justificar o tempo de operar. O erro mais comum é assumir que o provedor faz o backup e a recuperação como você imagina: confira e teste uma restauração.
+
+## Como cobram isso
+
+**Pergunta comum:** "IaaS, PaaS ou SaaS: dê um exemplo de cada."
+
+Uma boa resposta explica pela responsabilidade, não só pelos nomes de produtos.
+
+<ExpliqueVoce conceito="quem-cuida-do-que" lang="pt" pergunta="Para um sistema com um desenvolvedor só, qual modelo você escolhe e o que aceita perder com isso?" />

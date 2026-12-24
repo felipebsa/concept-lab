@@ -1,0 +1,31 @@
+id: quem-cuida-do-que
+trilha: fundamentos
+nivel: 2
+apelidos: {"pt": ["IaaS", "PaaS", "SaaS"], "en": ["IaaS", "PaaS", "SaaS"]}
+pergunta: {"pt": "Qual a diferença entre IaaS, PaaS e SaaS?", "en": "What is the difference between IaaS, PaaS and SaaS?"}
+resposta: {"pt": "Muda o que você ainda precisa cuidar. No IaaS, recebe máquina e rede e cuida do resto. No PaaS, entrega o código. No SaaS, só usa o programa. Quanto menos você cuida, menos consegue controlar.", "en": "What changes is what you still look after. With IaaS you get machines and network and handle the rest. With PaaS you hand over code. With SaaS you just use the program. The less you manage, the less you control."}
+cobrado: ["entrevista"]
+cobrado_porque: {"pt": "Pergunta comum em vaga com nuvem.", "en": "A common question for cloud-related roles."}
+portas: []
+prerequisitos: ["o-que-e-nuvem"]
+relacionados: []
+codigo: [{"repo": "LocTis", "caminho": "backend/Dockerfile", "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1", "linhas": "1-18"}]
+fontes:
+  - {"titulo": "NIST SP 800-145: The NIST Definition of Cloud Computing", "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Você aluga uma máquina virtual e instala o PostgreSQL. Quem atualiza o banco?", "en": "You rent a virtual machine and install PostgreSQL. Who updates the database?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Você", "en": "You"}, "explica": {"pt": "Em IaaS, do sistema para cima é seu.", "en": "With IaaS, from the operating system up is yours."}}
+      - {"texto": {"pt": "O provedor", "en": "The provider"}, "explica": {"pt": "Ele cuida do que está embaixo.", "en": "They handle what is underneath."}}
+      - {"texto": {"pt": "Ninguém precisa", "en": "Nobody needs to"}, "explica": {"pt": "Falhas são corrigidas por atualização.", "en": "Flaws are fixed by updates."}}
+  - pergunta: {"pt": "Um e-mail usado pelo navegador é qual modelo?", "en": "An email service used in the browser is which model?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "SaaS", "en": "SaaS"}, "explica": {"pt": "Você usa o programa pronto.", "en": "You use the finished program."}}
+      - {"texto": {"pt": "PaaS", "en": "PaaS"}, "explica": {"pt": "Você não publica código ali.", "en": "You publish no code there."}}
+      - {"texto": {"pt": "IaaS", "en": "IaaS"}, "explica": {"pt": "Você não administra máquina.", "en": "You manage no machine."}}
+  - pergunta: {"pt": "Em um PaaS, o que continua sendo seu problema?", "en": "On a PaaS, what is still your problem?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "O código, os dados e a configuração", "en": "Code, data and configuration"}, "explica": {"pt": "A plataforma não sabe o que seu programa deve fazer.", "en": "The platform does not know what your program should do."}}
+      - {"texto": {"pt": "A energia do prédio", "en": "The building's power"}, "explica": {"pt": "Isso é do provedor.", "en": "That is the provider's."}}
+      - {"texto": {"pt": "Nada", "en": "Nothing"}, "explica": {"pt": "Falha no código continua sua.", "en": "Bugs in code are still yours."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
