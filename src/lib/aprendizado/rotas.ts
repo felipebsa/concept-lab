@@ -13,7 +13,6 @@ export const rotas = {
   conceito: (lang: Lang, id: string) => `${raiz(lang)}/conceito/${id}`,
   algoritmos: (lang: Lang) => `${raiz(lang)}/algoritmos`,
   algoritmo: (lang: Lang, id: string) => `${raiz(lang)}/algoritmos/${id}`,
-  cobrados: (lang: Lang) => `${raiz(lang)}/cobrados`,
   perguntas: (lang: Lang) => `${raiz(lang)}/perguntas`,
   pergunta: (lang: Lang, id: string) => `${raiz(lang)}/perguntas/${id}`,
   tradeOffs: (lang: Lang) => `${raiz(lang)}/trade-offs`,

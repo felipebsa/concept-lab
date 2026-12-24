@@ -26,3 +26,5 @@ if (form) {
   form.hidden = false;
   aplicar();
 }
+
+export {};
