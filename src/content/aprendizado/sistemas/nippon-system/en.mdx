@@ -1,0 +1,72 @@
+## The problem it solves
+
+Almost every migration tutorial starts with an empty database. At work it is usually the other way round: the system was born with its tables created directly, it already has customers, and one day someone needs to add a column without losing anything.
+
+Nippon-System went through that. The [comment in the first migration](https://github.com/felipebsa/Nippon-System/blob/1f92d8172c994f04743c8d36c788201f349a4657/backend/alembic/versions/db15dbfea051_initial.py#L21-L23) tells the story in two lines: it describes the database as it was in production before Alembic, and production was stamped as if it had already passed through it.
+
+```python
+# Baseline: schema as it existed in production before Alembic was added.
+# Production was stamped past this revision, so it only runs on fresh databases.
+def upgrade() -> None:
+```
+
+It is a comment worth imitating. It doesn't say what the code does, it says what you **wouldn't find out** by reading the code.
+
+## What we ran
+
+A small example of our own, with the real Alembic and SQLite, in [`experimentos/alembic_banco_existente.py`](https://github.com/felipebsa/concept-lab/blob/main/experimentos/alembic_banco_existente.py):
+
+```text
+# existing database, straight to upgrade
+$ alembic upgrade head
+  table clients already exists
+  clients['id', 'name']  rows=2  version=None
+# existing database, stamp first
+$ alembic stamp a1
+  ok
+  clients['id', 'name']  rows=2  version=a1
+$ alembic upgrade head
+  ok
+  clients['id', 'name', 'phone']  rows=2  version=a2
+# empty database
+$ alembic upgrade head
+  ok
+  clients['id', 'name', 'phone']  rows=0  version=a2
+```
+
+The stamp is nothing more than a table called `alembic_version` with one row. Alembic doesn't look at your tables to know where it is. It believes what is written there.
+
+<Palpite pergunta="You stamped the wrong version: the database is at a1, but it says a2. What happens on the next upgrade?">
+
+Nothing, and that is the problem. Alembic reads `a2`, decides it is up to date and does nothing. The column doesn't exist, no error shows up, and the system breaks when someone opens the screen that uses it.
+
+`alembic check` helps, because it compares the models with the real tables instead of trusting the stamp alone. The [project's README](https://github.com/felipebsa/Nippon-System/blob/1f92d8172c994f04743c8d36c788201f349a4657/README.md?plain=1#L155-L162) lists that command.
+
+</Palpite>
+
+## Same author, two sizes of problem
+
+| | Nippon-System | Nidaris |
+| --- | --- | --- |
+| Who uses it | One shop | Many accounts, separate from each other |
+| Front end | Ready-made files, no build | Next.js, with a dashboard and a public page |
+| Where the rules live | In the routes | In `core`, used by several routes |
+| Database | PostgreSQL with Alembic | PostgreSQL with Alembic |
+
+In our opinion, Nippon's structure fits its size. One more layer between the route and the database would only pass the call along. And notice what **doesn't** change with size: both have migrations, because both hold data that can't disappear.
+
+<Palpite pergunta="The shop opens five branches, and each one may only see its own customers. What changes first: the folders, the front end or the database?">
+
+The database. Every customer, vehicle and service has to say which branch it belongs to, and every query has to filter by it. It is the column Nidaris has on each table, along with the function that answers "is it yours?".
+
+Only then do the folders change, because now there is a rule every route uses, and it needs a single home. The front end can stay as it is.
+
+And the change arrives as a migration, in three steps: add the column allowing empty values, fill the old rows with the original branch, and only then forbid empty.
+
+</Palpite>
+
+## When not to copy it
+
+- **A project that isn't live yet.** There is nothing to stamp. Start with Alembic and an empty database.
+- **You don't know what production looks like.** Pull its structure first, with `pg_dump --schema-only`, and compare before stamping.
+- **A no-build front end in a large team.** The freedom that helps one person turns into four ways of doing the same thing.

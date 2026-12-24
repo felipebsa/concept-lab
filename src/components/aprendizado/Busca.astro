@@ -4,7 +4,7 @@ import { ui, type Lang } from "../../i18n/aprendizado";
 import { rotas } from "../../lib/aprendizado/rotas";
 const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang].busca;
-const filtros = [["", t.tudo], ["conceito", t.conceitos], ["aula", t.aulas], ["pergunta", t.perguntas], ["trade-off", ui[lang].tradeOff.titulo]] as const;
+const filtros = [["", t.tudo], ["conceito", t.conceitos], ["aula", t.aulas], ["pergunta", t.perguntas], ["trade-off", ui[lang].tradeOff.titulo], ["sistema", ui[lang].sistemas.titulo]] as const;
 ---
 <dialog class="busca" id="busca" aria-labelledby="busca-titulo" data-textos={JSON.stringify(t)}>
   <div class="busca-topo">

@@ -1,0 +1,98 @@
+id: do-pedido-ao-banco
+trilha: fundamentos
+nivel: 2
+apelidos: { pt: ["ciclo da requisição", "validação"], en: ["request lifecycle", "validation"] }
+pergunta:
+  pt: "O que acontece entre o pedido chegar e o dado ser gravado?"
+  en: "What happens between the request arriving and the data being saved?"
+resposta:
+  pt: "Uma fila de conferências: o texto é lido, a API descobre quem pede, confere os campos, aplica as regras e só então grava. Cada etapa pode recusar com o próprio código. Dados sobre quem você é vêm do login, nunca do que o pedido diz."
+  en: "A line of checks: the text is read, the API finds out who is asking, checks the fields, applies the rules and only then writes. Each step can refuse with its own code. Facts about who you are come from the login, never from what the request says."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "Toda rota nova segue esse caminho. 'O que acontece quando você faz um pedido' é pergunta de entrevista, e aceitar o dono vindo do cliente é erro de revisão de código."
+  en: "Every new route follows this path. 'What happens when you make a request' is an interview question, and accepting the owner from the client is a code review catch."
+portas: [login, dados, imovel, banco]
+prerequisitos: [pedido-http, codigos-de-status]
+relacionados: [o-que-e-uma-api, injecao-de-dependencia]
+codigo:
+  - { repo: LocTis, caminho: backend/app/routes/property.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "16-32" }
+  - { repo: LocTis, caminho: backend/app/schemas/property.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "14-21" }
+fontes:
+  - { titulo: "FastAPI: Request Body", url: "https://fastapi.tiangolo.com/tutorial/body/", acessado: 2026-12-24 }
+  - { titulo: "FastAPI: Response Model", url: "https://fastapi.tiangolo.com/tutorial/response-model/", acessado: 2026-12-24 }
+  - { titulo: "MDN: HTTP response status codes", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "O pedido de cadastro traz landlord_id: 999. Quem fica dono do imóvel no Nidaris?"
+      en: "The registration request carries landlord_id: 999. Who owns the property in Nidaris?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "Quem está logado"
+          en: "Whoever is signed in"
+        explica:
+          pt: "O formato de entrada não tem esse campo, e a rota usa cl.id. No teste, o imóvel saiu com landlord_id 1."
+          en: "The input shape has no such field, and the route uses cl.id. In the test, the property came out with landlord_id 1."
+      - texto:
+          pt: "O usuário 999"
+          en: "User 999"
+        explica:
+          pt: "Aconteceria se a rota copiasse o campo do pedido."
+          en: "It would happen if the route copied the field from the request."
+      - texto:
+          pt: "Ninguém, porque o pedido é recusado com 422"
+          en: "Nobody, because the request is refused with 422"
+        explica:
+          pt: "Por padrão, o Pydantic ignora campo sobrando. Recusar precisa ser configurado."
+          en: "By default Pydantic ignores extra fields. Refusing them has to be configured."
+  - pergunta:
+      pt: "Sem token e com um campo faltando, o que o teste devolveu?"
+      en: "With no token and a missing field, what did the test return?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "401"
+          en: "401"
+        explica:
+          pt: "Quem não se identificou não fica sabendo quais campos a rota espera."
+          en: "Someone not identified does not learn which fields the route expects."
+      - texto:
+          pt: "422"
+          en: "422"
+        explica:
+          pt: "Só o JSON quebrado respondeu 422 antes do login. Campo faltando, com JSON válido, deu 401."
+          en: "Only broken JSON answered 422 before login. A missing field with valid JSON gave 401."
+      - texto:
+          pt: "500"
+          en: "500"
+        explica:
+          pt: "Nada falhou no servidor."
+          en: "Nothing failed on the server."
+  - pergunta:
+      pt: "O mesmo cadastro foi enviado duas vezes. O que ficou no banco?"
+      en: "The same registration was sent twice. What ended up in the database?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "Dois imóveis, com ids diferentes"
+          en: "Two properties, with different ids"
+        explica:
+          pt: "Cada POST criou um. Evitar isso exige uma regra no banco ou uma chave de idempotência."
+          en: "Each POST created one. Preventing it needs a database rule or an idempotency key."
+      - texto:
+          pt: "Um, porque o banco percebe a repetição"
+          en: "One, because the database notices the repeat"
+        explica:
+          pt: "Ele só percebe o que foi declarado como único."
+          en: "It only notices what was declared unique."
+      - texto:
+          pt: "Um, e o segundo pedido recebeu 409"
+          en: "One, and the second request got a 409"
+        explica:
+          pt: "Os dois receberam 201."
+          en: "Both received 201."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

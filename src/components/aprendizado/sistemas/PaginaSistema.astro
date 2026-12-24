@@ -1,0 +1,89 @@
+---
+/** Um sistema: pergunta, desenho que anda, caminho no código, texto, decisões com preço e fontes. */
+import { getEntry, render } from "astro:content";
+import Aprendizado from "../../../layouts/Aprendizado.astro";
+import AvisoIA from "../AvisoIA.astro";
+import Palpite from "../Palpite.astro";
+import Referencias from "../Referencias.astro";
+import Simulacao from "./Simulacao.astro";
+import { ui, type Lang } from "../../../i18n/aprendizado";
+import { conteudo } from "../../../lib/aprendizado/conteudo";
+import { linha } from "../../../lib/aprendizado/markdown";
+import { rotas, par } from "../../../lib/aprendizado/rotas";
+import { noCodigo, sistemas } from "../../../lib/aprendizado/sistemas";
+
+const { lang, id } = Astro.props as { lang: Lang; id: string };
+const t = ui[lang];
+const s = t.sistemas;
+const lista = await sistemas();
+const d = lista.find((x) => x.id === id)!.data;
+const { Content } = await render((await getEntry("textosSistemas", `${id}/${lang}`))!);
+const { conceitos, perguntas } = await conteudo();
+// Conceito citado que ainda não foi escrito não vira link quebrado.
+const ligados = conceitos.filter((c) => d.conceitos.includes(c.id));
+const sequencias = perguntas.filter((p) => p.data.sistema === d.nome);
+---
+<Aprendizado titulo={`${d.nome}: ${d.pergunta[lang]}`} descricao={d.resposta[lang]} lang={lang} enderecos={par((l) => rotas.sistema(l, id))}>
+  <div class="estudo">
+    <article class="leitura">
+      <div data-pagefind-body data-pagefind-filter="tipo:sistema" data-pagefind-meta="tipo[data-tipo], trilha[data-trilha]" data-tipo="sistema" data-trilha={d.nome}>
+        <p class="migalhas"><a href={rotas.sistemas(lang)}>{s.titulo}</a> <span>{d.nome}</span> <span>{d.oque[lang]}</span></p>
+        <h1 class="titulo-pagina">{d.pergunta[lang]}</h1>
+        <div class="resposta" data-pagefind-weight="3"><b class="so-leitor">{t.respostaCurta}</b><p><Fragment set:html={linha(d.resposta[lang])} /></p></div>
+        {!d.revisao.revisado_por_felipe && <AvisoIA lang={lang} />}
+
+        <div data-pagefind-ignore><Simulacao dados={d.simulacao} lang={lang} /></div>
+
+        <div class="prosa"><Content components={{ Palpite }} /></div>
+
+        <section class="sis-secao" aria-labelledby="caminho">
+          <h2 id="caminho">{s.caminho}</h2>
+          <ol class="percurso">
+            {d.caminho.map((c) => (
+              <li>
+                <b>{c.quem[lang]}</b>
+                <p><Fragment set:html={linha(c.faz[lang])} /></p>
+                {c.codigo && <a href={noCodigo(d, c.codigo)} translate="no">{c.codigo.caminho.split("/").at(-1)}<span class="sr-only">, {s.verCodigo}, {t.linhas} {c.codigo.linhas}</span></a>}
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section class="sis-secao" aria-labelledby="decisoes">
+          <h2 id="decisoes">{s.decisoes}</h2>
+          <p class="sis-dica">{s.decisoesDica} <button type="button" class="sis-todos" data-abrir-precos hidden>{s.abrirPrecos}</button></p>
+          <ul class="decisoes">
+            {d.decisoes.map((x) => (
+              <li>
+                <h3>{x.codigo ? <a href={noCodigo(d, x.codigo)}>{x.nome[lang]}</a> : x.nome[lang]}</h3>
+                <p><b class="sr-only">{s.ganha}: </b><Fragment set:html={linha(x.ganha[lang])} /></p>
+                <details>
+                  <summary>{s.preco}</summary>
+                  <p><Fragment set:html={linha(x.paga[lang])} /></p>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <div class="fim">
+        {sequencias.length > 0 && <><h2>{s.sequencias}</h2><ul>{sequencias.map((p) => <li><a href={rotas.pergunta(lang, p.id)}>{(p.data.titulo ?? p.data.passos[0]!.pergunta)[lang].replaceAll("`", "")}</a></li>)}</ul></>}
+        {ligados.length > 0 && <><h2>{t.conceito}</h2><ul>{ligados.map((c) => <li><a href={rotas.conceito(lang, c.id)}>{c.data.pergunta[lang]}</a></li>)}</ul></>}
+        <h2>{s.codigo}</h2>
+        <ul>
+          <li><a href={`https://github.com/${d.repo}/tree/${d.commit}`} translate="no">{d.repo}</a> ({d.linguagem}), commit <code translate="no">{d.commit.slice(0, 7)}</code></li>
+          {d.licenca && <li>{s.licenca}: {d.licenca[lang]}</li>}
+        </ul>
+        <Referencias codigo={[]} fontes={d.fontes} lang={lang} nivel={2} />
+      </div>
+    </article>
+    <nav class="lateral" aria-label={s.outros}>
+      <h2>{s.titulo}</h2>
+      <ul>{lista.map((x) => <li><a href={rotas.sistema(lang, x.id)} aria-current={x.id === id ? "page" : undefined}>{x.data.nome}</a></li>)}</ul>
+    </nav>
+  </div>
+</Aprendizado>
+<script>
+  import "../../../scripts/aprendizado/precos";
+</script>
