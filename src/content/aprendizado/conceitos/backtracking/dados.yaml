@@ -1,0 +1,55 @@
+id: backtracking
+trilha: logica
+nivel: 2
+pergunta: {pt: 'Como testar todas as combinações sem se perder?', en: 'How do you try every combination without getting lost?'}
+resposta: {pt: 'Monte a resposta uma escolha de cada vez: escolha, continue recursivamente, desfaça. Se o que foi montado já viola a regra, pare ali e não desça. Isso é a poda, que corta ramos inteiros. O custo ainda pode ser exponencial.', en: 'Build the answer one choice at a time: choose, recurse, undo. If what you have built already breaks a rule, stop there and do not go deeper. That is pruning, which cuts whole branches. The cost can still be exponential.'}
+cobrado:
+- entrevista
+- prova
+cobrado_porque: {pt: 'Subconjuntos, permutações, rainhas e sudoku são exercícios conhecidos desse padrão.', en: 'Subsets, permutations, queens and sudoku are well-known exercises of this pattern.'}
+portas: []
+prerequisitos:
+- pilha-de-chamadas
+relacionados: []
+fontes:
+- titulo: 'LeetCode 78: Subsets'
+  url: https://leetcode.com/problems/subsets/
+  acessado: &id001 2026-12-24
+- titulo: 'LeetCode 51: N-Queens'
+  url: https://leetcode.com/problems/n-queens/
+  acessado: *id001
+- titulo: 'Python: itertools, permutações e combinações'
+  url: https://docs.python.org/3/library/itertools.html
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'Para que serve o pop() depois da chamada recursiva?', en: 'What is the pop() after the recursive call for?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Desfazer a escolha para testar a próxima, en: Undo the choice to try the next one}
+    explica: {pt: A mesma lista é reaproveitada em todos os ramos., en: The same list is reused by every branch.}
+  - texto: {pt: Economizar tempo, en: Save time}
+    explica: {pt: Sem ele a resposta sai errada., en: Without it the answer is wrong.}
+  - texto: {pt: Ordenar o resultado, en: Sort the result}
+    explica: {pt: Não ordena nada., en: It sorts nothing.}
+- pergunta: {pt: 'Quantos subconjuntos há de 20 itens?', en: 'How many subsets do 20 items have?'}
+  alternativas:
+  - correta: true
+    texto: {pt: cerca de 1 milhão, en: about 1 million}
+    explica: {pt: 'Cada item entra ou não: 2 elevado a 20.', en: 'Each item is in or out: 2 to the 20.'}
+  - texto: {pt: '40', en: '40'}
+    explica: {pt: Seria 2 vezes 20., en: That is 2 times 20.}
+  - texto: {pt: '400', en: '400'}
+    explica: {pt: Seria 20 ao quadrado., en: That is 20 squared.}
+- pergunta: {pt: 'Por que guardar caminho[:] e não caminho?', en: 'Why store path[:] and not path?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'Para guardar uma cópia, porque a lista original continua mudando', en: 'To keep a copy, since the original list keeps changing'}
+    explica: {pt: 'Sem cópia, todas as respostas apontam para a mesma lista.', en: Without it every answer points to the same list.}
+  - texto: {pt: Para ordenar, en: To sort}
+    explica: {pt: A fatia só copia., en: The slice only copies.}
+  - texto: {pt: Porque append não aceita listas, en: Because append rejects lists}
+    explica: {pt: Aceita., en: It accepts them.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

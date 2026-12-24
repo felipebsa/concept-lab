@@ -1,0 +1,70 @@
+You have three toppings and want to list every possible pizza. With three you can do it by hand. With fifteen you cannot.
+
+## The idea
+
+Each item has two choices: in or out. It is a tree. Walk it with three moves: **choose, descend, undo**.
+
+```python roda
+def subsets(items):
+    found, path = [], []
+    def go(i):
+        if i == len(items):
+            found.append(path[:])
+            return
+        path.append(items[i])   # choose
+        go(i + 1)               # descend
+        path.pop()              # undo
+        go(i + 1)               # without the item
+    go(0)
+    return found
+
+for s in subsets(["a", "b", "c"]):
+    print(s)
+```
+
+<Palpite pergunta="How many lines come out with 3 toppings?">
+
+```text saida
+['a', 'b', 'c']
+['a', 'b']
+['a', 'c']
+['a']
+['b', 'c']
+['b']
+['c']
+[]
+```
+
+Eight, which is 2³. Each extra topping doubles it.
+
+</Palpite>
+
+## Pruning
+
+Rule: at most 2 toppings. Do not build and then throw away. Stop before descending.
+
+```python
+if len(path) < 2:
+    path.append(items[i])
+    go(i + 1)
+    path.pop()
+go(i + 1)
+```
+
+A branch cut high up takes all its children with it. That is how the [8 queens](/en/aprendizado/algoritmos/rainhas) problem becomes workable: an attacked queen ends the branch at once.
+
+## An analogy
+
+A maze: on hitting a wall, go back to the last fork. It fails because in a maze you want one exit; here you often want all of them.
+
+## When not to use it
+
+In Python, for all permutations or combinations with no pruning, `itertools` already does it. If `n` is large, no pruning is guaranteed to help: look for [dynamic programming](/en/aprendizado/conceito/estado-transicao-e-caso-base). The most common mistake is forgetting to undo.
+
+## How it gets asked
+
+**Common question:** "Generate all subsets. What is the cost?"
+
+A good answer says O(n·2ⁿ), since there are 2ⁿ answers and copying each costs up to n.
+
+<ExpliqueVoce conceito="backtracking" lang="en" pergunta="What would break if you deleted the pop()? Test it with two items." />

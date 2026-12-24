@@ -1,0 +1,65 @@
+"Para entender recursão, entenda recursão." A piada não ajuda. O que ajuda é ver o que fica **guardado** em cada chamada.
+
+## O caso
+
+Somar uma lista: o primeiro número mais a soma do resto. A soma da lista vazia é zero.
+
+```python roda
+def soma(nums, nivel=0):
+    recuo = "  " * nivel
+    if not nums:
+        print(recuo + "vazia: 0")
+        return 0
+    print(recuo + f"{nums[0]} + soma do resto?")
+    resto = soma(nums[1:], nivel + 1)
+    total = nums[0] + resto
+    print(recuo + f"{nums[0]} + {resto} = {total}")
+    return total
+
+soma([4, 2, 7])
+```
+
+<Palpite pergunta="Qual conta é feita primeiro: 4 + algo, ou 7 + algo?">
+
+```text saida
+4 + soma do resto?
+  2 + soma do resto?
+    7 + soma do resto?
+      vazia: 0
+    7 + 0 = 7
+  2 + 7 = 9
+4 + 9 = 13
+```
+
+A de 7. A de 4 foi a primeira a começar e é a última a terminar.
+
+</Palpite>
+
+A escada para a direita é a **pilha crescendo**. A volta é a pilha encolhendo. Cada degrau lembra o seu `nums[0]` enquanto espera.
+
+## As duas perguntas
+
+1. **Caso base:** quando a resposta é óbvia sem chamar de novo?
+2. **Passo:** se a chamada menor já funciona, como monto a maior?
+
+Para o passo, confie na chamada menor. Não tente seguir todos os níveis de cabeça.
+
+## O limite
+
+Python não transforma a recursão em laço: cada nível gasta pilha. Há um limite, visível em `sys.getrecursionlimit()`, por padrão em torno de mil. Uma lista de 100 mil itens estoura. Aqui um `for` é a resposta certa.
+
+## Uma analogia
+
+Bonecas russas: abra até a menor e feche na ordem contrária. Falha porque as bonecas são iguais por dentro e não calculam nada na volta.
+
+## Quando não usar
+
+Se o problema é uma linha de itens, um laço é mais simples e não estoura. Recursão ganha quando a estrutura se ramifica: pastas dentro de pastas, árvores. O erro mais comum é um passo que não diminui o problema, e o caso base nunca chega. Também custa caro fatiar `nums[1:]`, que copia a lista a cada nível.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual é o caso base, e quanta memória isso usa?"
+
+Uma boa resposta lembra que a pilha conta como memória: O(profundidade).
+
+<ExpliqueVoce conceito="pilha-de-chamadas" lang="pt" pergunta="Desenhe em palavras a pilha de soma([1, 2]) na descida e na volta." />

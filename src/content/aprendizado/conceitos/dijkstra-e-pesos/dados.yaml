@@ -1,0 +1,57 @@
+id: dijkstra-e-pesos
+trilha: logica
+nivel: 3
+apelidos: {pt: [Dijkstra, caminho mínimo], en: [shortest path]}
+pergunta: {pt: 'Como achar o caminho mais barato quando os passos custam diferente?', en: 'How do you find the cheapest path when steps cost differently?'}
+resposta: {pt: 'Dijkstra: sempre expanda o nó ainda aberto com a menor distância conhecida, e tente melhorar as distâncias dos vizinhos. Uma fila de prioridade entrega esse menor. Com pesos não negativos, o nó que sai já tem a distância final.', en: 'Dijkstra: always expand the open node with the smallest known distance, and try to improve its neighbors'' distances. A priority queue hands over that smallest one. With non-negative weights, the node that comes out has its final distance.'}
+cobrado:
+- entrevista
+- prova
+cobrado_porque: {pt: 'É o algoritmo de caminho mínimo mais cobrado, e a fila de prioridade dele reaparece em agendadores.', en: 'It is the most requested shortest path algorithm, and its priority queue returns in schedulers.'}
+portas: []
+prerequisitos:
+- bfs-em-largura
+- deque-e-heap
+relacionados: []
+fontes:
+- titulo: 'Python: heapq, com notas sobre fila de prioridade'
+  url: https://docs.python.org/3/library/heapq.html
+  acessado: &id001 2026-12-24
+- titulo: 'LeetCode 743: Network Delay Time'
+  url: https://leetcode.com/problems/network-delay-time/
+  acessado: *id001
+- titulo: E. W. Dijkstra, A note on two problems in connexion with graphs (1959)
+  url: https://doi.org/10.1007/BF01386390
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'Por que Dijkstra falha com pesos negativos?', en: 'Why does Dijkstra fail with negative weights?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Um nó já fechado poderia ficar mais barato depois, en: A closed node could become cheaper later}
+    explica: {pt: A garantia vem de o custo nunca diminuir ao seguir em frente., en: The guarantee comes from cost never dropping as you go on.}
+  - texto: {pt: O heap não aceita negativos, en: A heap rejects negatives}
+    explica: {pt: Aceita., en: It accepts them.}
+  - texto: {pt: Fica em laço sempre, en: It always loops forever}
+    explica: {pt: Não trava; só pode errar., en: It does not hang; it may just be wrong.}
+- pergunta: {pt: 'Um nó sai do heap com distância maior que a anotada. O que fazer?', en: 'A node leaves the heap with a distance larger than recorded. What do you do?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'Ignorar, é uma entrada velha', en: 'Skip it, it is a stale entry'}
+    explica: {pt: 'O heapq não atualiza prioridades, então deixamos a antiga lá.', en: 'heapq does not update priorities, so the old one stays.'}
+  - texto: {pt: Atualizar a distância para a maior, en: Update the distance to the larger one}
+    explica: {pt: Pioraria o resultado., en: That would worsen the result.}
+  - texto: {pt: Parar o algoritmo, en: Stop the algorithm}
+    explica: {pt: Ainda há nós abertos., en: There are open nodes left.}
+- pergunta: {pt: 'Todas as arestas têm peso 1. O que é mais simples?', en: 'All edges weigh 1. What is simpler?'}
+  alternativas:
+  - correta: true
+    texto: {pt: BFS com deque, en: BFS with a deque}
+    explica: {pt: 'Mesmo resultado, sem o custo do heap.', en: Same result without the heap cost.}
+  - texto: {pt: Dijkstra com heap, en: Dijkstra with a heap}
+    explica: {pt: 'Funciona, mas paga log à toa.', en: It works but pays a needless log.}
+  - texto: {pt: Testar todos os caminhos, en: Try every path}
+    explica: {pt: Exponencial., en: Exponential.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

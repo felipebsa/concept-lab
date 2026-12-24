@@ -1,0 +1,58 @@
+id: bfs-em-largura
+trilha: logica
+nivel: 2
+apelidos: {pt: [BFS, busca em largura, DFS], en: [BFS, breadth-first search, DFS]}
+pergunta: {pt: 'Como achar o menor número de passos?', en: 'How do you find the fewest steps?'}
+resposta: {pt: 'Use busca em largura: visite o início, depois todos os vizinhos, depois os vizinhos deles, com uma fila. A primeira vez que chega a um nó é pelo caminho com menos arestas. Marque ao colocar na fila. Vale quando todo passo custa igual.', en: 'Use breadth-first search: visit the start, then all its neighbors, then theirs, with a queue. The first time you reach a node is by the path with fewest edges. Mark when you enqueue. It holds when every step costs the same.'}
+cobrado:
+- entrevista
+- prova
+- dia-a-dia
+cobrado_porque: {pt: 'Labirinto, ilhas e graus de separação são problemas frequentes, e o mesmo percurso aparece em redes e dependências.', en: 'Mazes, islands and degrees of separation are frequent problems, and the same walk shows up in networks and dependencies.'}
+portas: []
+prerequisitos:
+- pilha-e-fila
+relacionados: []
+fontes:
+- titulo: 'Python: collections.deque'
+  url: https://docs.python.org/3/library/collections.html
+  acessado: &id001 2026-12-24
+- titulo: 'LeetCode 200: Number of Islands'
+  url: https://leetcode.com/problems/number-of-islands/
+  acessado: *id001
+videos:
+- titulo: 'Breadth First Search (BFS): Visualized and Explained'
+  canal: Reducible
+  url: https://www.youtube.com/watch?v=xlVX7dXLS64
+quiz:
+- pergunta: {pt: 'Por que marcar o nó ao colocá-lo na fila, e não ao tirar?', en: 'Why mark a node when enqueuing rather than dequeuing?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Para ele não entrar na fila várias vezes, en: So it does not enter the queue several times}
+    explica: {pt: Dois vizinhos poderiam enfileirá-lo antes de ele sair., en: Two neighbors could enqueue it before it leaves.}
+  - texto: {pt: Porque ao tirar não há como marcar, en: Because it cannot be marked when dequeued}
+    explica: {pt: Há como. Só fica repetido., en: It can. It just repeats.}
+  - texto: {pt: Não faz diferença nenhuma, en: It makes no difference}
+    explica: {pt: 'A resposta sai, com trabalho repetido.', en: 'The answer comes out, with repeated work.'}
+- pergunta: {pt: 'Trocar popleft() por pop() no BFS:', en: 'Replacing popleft() with pop() in BFS:'}
+  alternativas:
+  - correta: true
+    texto: {pt: vira busca em profundidade e perde a garantia de menor caminho, en: turns it into depth-first and loses the shortest path guarantee}
+    explica: {pt: A fila é o que dá a ordem por camadas., en: The queue is what gives the layer order.}
+  - texto: {pt: só deixa mais lento, en: only makes it slower}
+    explica: {pt: Muda a ordem de visita., en: It changes the visit order.}
+  - texto: {pt: não muda nada, en: changes nothing}
+    explica: {pt: Muda o algoritmo., en: It changes the algorithm.}
+- pergunta: {pt: 'Estradas com tempos diferentes. BFS acha o mais rápido?', en: 'Roads with different times. Does BFS find the fastest?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'Não, só o de menos trechos', en: 'No, only the fewest segments'}
+    explica: {pt: 'Para pesos, use Dijkstra.', en: For weights use Dijkstra.}
+  - texto: {pt: Sim, en: 'Yes'}
+    explica: {pt: Um caminho longo em trechos pode ser mais rápido., en: A path with more segments may be faster.}
+  - texto: {pt: Só em grafos pequenos, en: Only on small graphs}
+    explica: {pt: Tamanho não muda a regra., en: Size does not change the rule.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

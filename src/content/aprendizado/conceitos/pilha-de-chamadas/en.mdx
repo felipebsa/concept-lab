@@ -1,0 +1,65 @@
+"To understand recursion, understand recursion." The joke does not help. What helps is seeing what each call keeps **stored**.
+
+## The case
+
+Summing a list: the first number plus the sum of the rest. The sum of an empty list is zero.
+
+```python roda
+def total(nums, depth=0):
+    pad = "  " * depth
+    if not nums:
+        print(pad + "empty: 0")
+        return 0
+    print(pad + f"{nums[0]} + sum of rest?")
+    rest = total(nums[1:], depth + 1)
+    result = nums[0] + rest
+    print(pad + f"{nums[0]} + {rest} = {result}")
+    return result
+
+total([4, 2, 7])
+```
+
+<Palpite pergunta="Which sum is computed first: 4 + something, or 7 + something?">
+
+```text saida
+4 + sum of rest?
+  2 + sum of rest?
+    7 + sum of rest?
+      empty: 0
+    7 + 0 = 7
+  2 + 7 = 9
+4 + 9 = 13
+```
+
+The 7 one. The 4 one started first and finishes last.
+
+</Palpite>
+
+The staircase to the right is the **stack growing**. The way back is the stack shrinking. Each step remembers its own `nums[0]` while it waits.
+
+## The two questions
+
+1. **Base case:** when is the answer obvious without calling again?
+2. **Step:** if the smaller call already works, how do I build the larger one?
+
+For the step, trust the smaller call. Do not try to follow every level in your head.
+
+## The limit
+
+Python does not turn recursion into a loop: each level uses stack. There is a limit, visible in `sys.getrecursionlimit()`, around a thousand by default. A list of 100 thousand items blows it. Here a `for` is the right answer.
+
+## An analogy
+
+Russian dolls: open down to the smallest and close in reverse order. It fails because dolls are alike inside and compute nothing on the way back.
+
+## When not to use it
+
+If the problem is a line of items, a loop is simpler and does not overflow. Recursion wins when the structure branches: folders inside folders, trees. The most common mistake is a step that does not shrink the problem, so the base case never comes. Slicing `nums[1:]` is also expensive, since it copies the list at each level.
+
+## How it gets asked
+
+**Common question:** "What is the base case, and how much memory does this use?"
+
+A good answer remembers that the stack counts as memory: O(depth).
+
+<ExpliqueVoce conceito="pilha-de-chamadas" lang="en" pergunta="Describe in words the stack of total([1, 2]) going down and coming back." />

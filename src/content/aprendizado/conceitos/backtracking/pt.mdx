@@ -1,0 +1,70 @@
+Você tem três ingredientes e quer listar todas as pizzas possíveis. Com três dá para fazer à mão. Com quinze, não.
+
+## A ideia
+
+Para cada item há duas escolhas: entra ou não entra. É uma árvore. Ande por ela com três gestos: **escolhe, desce, desfaz**.
+
+```python roda
+def subconjuntos(itens):
+    achados, caminho = [], []
+    def desce(i):
+        if i == len(itens):
+            achados.append(caminho[:])
+            return
+        caminho.append(itens[i])   # escolhe
+        desce(i + 1)               # desce
+        caminho.pop()              # desfaz
+        desce(i + 1)               # sem o item
+    desce(0)
+    return achados
+
+for s in subconjuntos(["a", "b", "c"]):
+    print(s)
+```
+
+<Palpite pergunta="Quantas linhas saem com 3 ingredientes?">
+
+```text saida
+['a', 'b', 'c']
+['a', 'b']
+['a', 'c']
+['a']
+['b', 'c']
+['b']
+['c']
+[]
+```
+
+Oito, que é 2³. Cada ingrediente a mais dobra.
+
+</Palpite>
+
+## Poda
+
+Regra: no máximo 2 ingredientes. Não monte para depois descartar. Pare antes de descer.
+
+```python
+if len(caminho) < 2:
+    caminho.append(itens[i])
+    desce(i + 1)
+    caminho.pop()
+desce(i + 1)
+```
+
+Um ramo cortado no alto leva junto todos os filhos. É assim que o problema das [8 rainhas](/aprendizado/algoritmos/rainhas) fica viável: uma rainha atacada encerra o ramo na hora.
+
+## Uma analogia
+
+Um labirinto: ao bater numa parede, volte até a última bifurcação. Falha porque no labirinto você quer uma saída; muitas vezes aqui você quer todas.
+
+## Quando não usar
+
+Em Python, para todas as permutações ou combinações sem poda, `itertools` já faz. Se `n` é grande, nenhuma poda garante: procure [programação dinâmica](/aprendizado/conceito/estado-transicao-e-caso-base). O erro mais comum é esquecer de desfazer.
+
+## Como cobram isso
+
+**Pergunta comum:** "Gere todos os subconjuntos. Qual o custo?"
+
+Uma boa resposta diz O(n·2ⁿ), porque são 2ⁿ respostas e copiar cada uma custa até n.
+
+<ExpliqueVoce conceito="backtracking" lang="pt" pergunta="O que quebraria se você apagasse o pop()? Teste com dois itens." />
