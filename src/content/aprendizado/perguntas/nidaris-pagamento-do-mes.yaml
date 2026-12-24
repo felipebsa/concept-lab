@@ -128,7 +128,7 @@ passos:
 
         A SAVEPOINT is still useful when each item does more than one operation, or when you want to explain why each one failed.
     prova:
-      comando: { pt: "Dois aluguéis, o primeiro já pago. Laço com `try` simples e depois com `begin_nested()`:", en: "Two rents, the first already paid. A loop with a plain `try`, then with `begin_nested()`:" }
+      comando: { pt: "Dois aluguéis, o primeiro já pago. Laço com try simples e depois com begin_nested():", en: "Two rents, the first already paid. A loop with a plain try, then with begin_nested():" }
       saida: |
         try simples
           aluguel 1   IntegrityError: UniqueViolation
@@ -172,7 +172,7 @@ passos:
 
         **How often would it happen here?** We measured it, and the honest answer is: rarely. With one command per rent and a forced meeting, the deadlock shows up. With a single `INSERT`, as in the code, we ran 150 rounds of 30-row batches in opposite orders and saw none. The gap is too small. `sorted` costs almost nothing and removes the rare case, so it is worth it. Just don't say "it breaks without it": say that without it, it **can** break, and how often.
     prova:
-      comando: { pt: "Dois lotes ao mesmo tempo, com `ON CONFLICT DO NOTHING`:", en: "Two batches at the same time, with `ON CONFLICT DO NOTHING`:" }
+      comando: { pt: "Dois lotes ao mesmo tempo, com ON CONFLICT DO NOTHING:", en: "Two batches at the same time, with ON CONFLICT DO NOTHING:" }
       saida: |
         um comando por aluguel, encontro forçado
           ordens opostas    ['DeadlockDetected', 'ok']

@@ -130,10 +130,10 @@ passos:
 
         **Which one to pick?** The `UPDATE` is smaller and doesn't depend on the identity map. The project's code is clearer for someone who reads Python and accepts any rule in the middle. With a merge this simple, both are good. If saving later has to check limits or permissions, the locked version is ready for it.
     prova:
-      comando: { pt: "O mesmo teste das duas abas, com o `UPDATE` que mescla no banco:", en: "The same two-tab test, with the `UPDATE` that merges in the database:" }
+      comando: { pt: "O mesmo teste das duas abas, com o UPDATE que mescla no banco:", en: "The same two-tab test, with the UPDATE that merges in the database:" }
       saida: |
         {'inicio': 1, 'relatorios': 1}
-      legenda: { pt: "As duas páginas ficaram, sem `FOR UPDATE` no código.", en: "Both pages survived, with no `FOR UPDATE` in the code." }
+      legenda: { pt: "As duas páginas ficaram, sem FOR UPDATE no código.", en: "Both pages survived, with no FOR UPDATE in the code." }
     erro_comum:
       pt: "Achar que `||` mescla em profundidade. Ele troca as chaves do primeiro nível inteiras. Se duas abas mudarem blocos da **mesma** página, a última ainda vence."
       en: "Thinking `||` merges deeply. It replaces whole top-level keys. If two tabs change blocks of the **same** page, the last one still wins."
