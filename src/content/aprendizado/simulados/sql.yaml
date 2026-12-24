@@ -1,0 +1,137 @@
+{
+ "id": "sql",
+ "ordem": 2,
+ "titulo": {
+  "pt": "SQL",
+  "en": "SQL"
+ },
+ "resumo": {
+  "pt": "Cinco consultas sobre as mesmas tabelas e duas perguntas faladas.",
+  "en": "Five queries over the same tables and two spoken questions."
+ },
+ "minutos": 60,
+ "abertura": {
+  "pt": "Tabelas usadas nas consultas (PostgreSQL):\n\n```sql\ncreate table clientes(id int primary key, nome text not null, indicado_por int);\ncreate table pedidos(id int primary key, cliente_id int not null references clientes(id),\n  status text not null, total numeric(10,2) not null, criado_em timestamptz not null);\ncreate table itens(pedido_id int references pedidos(id), produto text, qtd int, preco numeric(10,2));\ncreate table pagamentos(id int primary key, pedido_id int references pedidos(id), valor numeric(10,2));\ninsert into clientes values (1,'Ana',null),(2,'Bruno',1),(3,'Carla',1),(4,'Davi',null);\ninsert into pedidos values\n (1,1,'pago',100,'2026-01-05 12:00-03'),(2,1,'pago',250,'2026-01-20 12:00-03'),\n (3,1,'cancelado',80,'2026-02-02 12:00-03'),(4,2,'pago',250,'2026-02-10 12:00-03'),\n (5,2,'pago',40,'2026-01-31 23:30-03'),(6,3,'cancelado',60,'2026-02-15 12:00-03');\ninsert into itens values (1,'A',1,60),(1,'B',2,20),(2,'A',1,250),(4,'C',1,250),(5,'B',2,20);\ninsert into pagamentos values (1,1,50),(2,1,50),(3,2,250),(4,4,250),(5,5,40);\n```",
+  "en": "Tables used by the queries (PostgreSQL). Names are in Portuguese: clientes = customers, pedidos = orders, itens = items, pagamentos = payments, pago = paid.\n\n```sql\ncreate table clientes(id int primary key, nome text not null, indicado_por int);\ncreate table pedidos(id int primary key, cliente_id int not null references clientes(id),\n  status text not null, total numeric(10,2) not null, criado_em timestamptz not null);\ncreate table itens(pedido_id int references pedidos(id), produto text, qtd int, preco numeric(10,2));\ncreate table pagamentos(id int primary key, pedido_id int references pedidos(id), valor numeric(10,2));\ninsert into clientes values (1,'Ana',null),(2,'Bruno',1),(3,'Carla',1),(4,'Davi',null);\ninsert into pedidos values\n (1,1,'pago',100,'2026-01-05 12:00-03'),(2,1,'pago',250,'2026-01-20 12:00-03'),\n (3,1,'cancelado',80,'2026-02-02 12:00-03'),(4,2,'pago',250,'2026-02-10 12:00-03'),\n (5,2,'pago',40,'2026-01-31 23:30-03'),(6,3,'cancelado',60,'2026-02-15 12:00-03');\ninsert into itens values (1,'A',1,60),(1,'B',2,20),(2,'A',1,250),(4,'C',1,250),(5,'B',2,20);\ninsert into pagamentos values (1,1,50),(2,1,50),(3,2,250),(4,4,250),(5,5,40);\n```"
+ },
+ "partes": [
+  {
+   "nome": {
+    "pt": "Consultas",
+    "en": "Queries"
+   },
+   "minutos": 48,
+   "itens": [
+    {
+     "id": "contagem",
+     "enunciado": {
+      "pt": "Todos os clientes e o número de pedidos pagos de cada um.",
+      "en": "Every customer and their number of paid orders."
+     },
+     "pontos": [
+      {
+       "pt": "Resultado: Ana 2, Bruno 2, Carla 0, Davi 0.",
+       "en": "Result: Ana 2, Bruno 2, Carla 0, Davi 0."
+      },
+      {
+       "pt": "`LEFT JOIN` com a condição do status no `ON`. No `WHERE`, Carla e Davi somem.",
+       "en": "`LEFT JOIN` with the status condition in `ON`. In `WHERE`, Carla and Davi disappear."
+      },
+      {
+       "pt": "`count(p.id)`, não `count(*)`.",
+       "en": "`count(p.id)`, not `count(*)`."
+      }
+     ]
+    },
+    {
+     "id": "indicacao",
+     "enunciado": {
+      "pt": "Clientes que nunca indicaram ninguém.",
+      "en": "Customers who never referred anyone."
+     },
+     "pontos": [
+      {
+       "pt": "Resultado: Bruno, Carla, Davi.",
+       "en": "Result: Bruno, Carla, Davi."
+      },
+      {
+       "pt": "`NOT EXISTS`. Com `NOT IN`, um `NULL` em `indicado_por` faz o resultado vir vazio.",
+       "en": "`NOT EXISTS`. With `NOT IN`, a `NULL` in `indicado_por` makes the result empty."
+      }
+     ]
+    },
+    {
+     "id": "ultimo",
+     "enunciado": {
+      "pt": "O último pedido de cada cliente que tem pedido, com qualquer status.",
+      "en": "The latest order of each customer that has one, with any status."
+     },
+     "pontos": [
+      {
+       "pt": "Resultado: Ana 3, Bruno 4, Carla 6.",
+       "en": "Result: Ana 3, Bruno 4, Carla 6."
+      },
+      {
+       "pt": "`row_number()` por cliente, ordenado por data, com desempate por `id`.",
+       "en": "`row_number()` per customer, ordered by date, with `id` as tie-breaker."
+      }
+     ]
+    },
+    {
+     "id": "mes",
+     "enunciado": {
+      "pt": "O faturamento pago por mês, no horário de São Paulo.",
+      "en": "Paid revenue per month, in São Paulo time."
+     },
+     "pontos": [
+      {
+       "pt": "Resultado: 2026-01 com 390,00 e 2026-02 com 250,00.",
+       "en": "Result: 2026-01 with 390.00 and 2026-02 with 250.00."
+      },
+      {
+       "pt": "Converter com `at time zone 'America/Sao_Paulo'` antes de cortar o mês. Em UTC sairia 350,00 e 290,00.",
+       "en": "Convert with `at time zone 'America/Sao_Paulo'` before truncating to month. In UTC you would get 350.00 and 290.00."
+      }
+     ]
+    },
+    {
+     "id": "somas",
+     "enunciado": {
+      "pt": "Do pedido 1, a soma dos itens e a soma dos pagamentos.",
+      "en": "For order 1, the sum of items and the sum of payments."
+     },
+     "pontos": [
+      {
+       "pt": "Resultado: 100,00 e 100,00.",
+       "en": "Result: 100.00 and 100.00."
+      },
+      {
+       "pt": "Somar cada tabela em separado antes de juntar. Juntando direto, as linhas se multiplicam e as duas somas viram 200,00.",
+       "en": "Sum each table on its own before joining. Joining directly multiplies rows and both sums become 200.00."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nome": {
+    "pt": "Falando",
+    "en": "Spoken"
+   },
+   "minutos": 12,
+   "itens": [
+    {
+     "pergunta": "sql-indice-composto"
+    },
+    {
+     "pergunta": "sql-saldo-concorrente"
+    }
+   ]
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

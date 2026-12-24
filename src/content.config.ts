@@ -8,6 +8,7 @@ import type { z } from "astro/zod";
 import { etapa, dica, empresa, carreira } from "./lib/aprendizado/schema-carreira";
 import { noticia } from "./lib/aprendizado/schema-noticia";
 import { algoritmo, aula, conceito, pergunta_banco, sistema, terminal, tradeOff, trilha } from "./lib/aprendizado/schema";
+import { algoritmo, aula, conceito, pergunta_banco, simulado, sistema, terminal, tradeOff, trilha } from "./lib/aprendizado/schema";
 
 const base = "src/content/aprendizado";
 const semExtensao = (arquivo: string) => arquivo.replace(/\.(yaml|mdx)$/, "");
@@ -34,6 +35,7 @@ export const collections = {
     schema: conceito,
   }),
   noticias: lista("noticias", noticia),
+  simulados: lista("simulados", simulado),
   terminais: defineCollection({
     loader: glob({ pattern: "*.yaml", base: `${base}/terminais`, generateId: ({ entry }) => semExtensao(entry) }),
     schema: terminal,

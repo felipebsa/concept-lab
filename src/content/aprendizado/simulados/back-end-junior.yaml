@@ -1,0 +1,173 @@
+{
+ "id": "back-end-junior",
+ "ordem": 1,
+ "titulo": {
+  "pt": "Back-end júnior",
+  "en": "Junior back-end"
+ },
+ "resumo": {
+  "pt": "Conceitos de API, depurar dois problemas e escrever uma rota.",
+  "en": "API concepts, debugging two problems and writing a route."
+ },
+ "minutos": 60,
+ "partes": [
+  {
+   "nome": {
+    "pt": "Aquecimento",
+    "en": "Warm-up"
+   },
+   "minutos": 5,
+   "itens": [
+    {
+     "id": "aquecimento",
+     "enunciado": {
+      "pt": "Conte em dois minutos o que acontece quando alguém chama `GET /pedidos`.",
+      "en": "In two minutes, tell what happens when someone calls `GET /orders`."
+     },
+     "pontos": [
+      {
+       "pt": "Rede e rota: o pedido chega ao servidor e a rota é escolhida.",
+       "en": "Network and routing: the request reaches the server and a route is picked."
+      },
+      {
+       "pt": "Quem está pedindo é identificado e a permissão é conferida.",
+       "en": "The caller is identified and permission is checked."
+      },
+      {
+       "pt": "A consulta ao banco, só com o que essa pessoa pode ver.",
+       "en": "The database query, limited to what this person may see."
+      },
+      {
+       "pt": "A resposta: formato, código de status e o que acontece em erro.",
+       "en": "The response: shape, status code and what happens on error."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nome": {
+    "pt": "Conceitos",
+    "en": "Concepts"
+   },
+   "minutos": 10,
+   "itens": [
+    {
+     "pergunta": "be-401-403"
+    },
+    {
+     "pergunta": "be-senha"
+    }
+   ]
+  },
+  {
+   "nome": {
+    "pt": "Depurar",
+    "en": "Debugging"
+   },
+   "minutos": 20,
+   "itens": [
+    {
+     "pergunta": "be-n-mais-um"
+    },
+    {
+     "pergunta": "be-acesso-objeto"
+    }
+   ]
+  },
+  {
+   "nome": {
+    "pt": "Construir",
+    "en": "Building"
+   },
+   "minutos": 20,
+   "itens": [
+    {
+     "id": "cancelar",
+     "enunciado": {
+      "pt": "Uma oficina precisa cancelar um agendamento. Escreva a rota: só o dono do agendamento ou a oficina cancela, até 2 horas antes, e repetir o pedido não pode causar problema.",
+      "en": "A workshop needs to cancel a booking. Write the route: only the booking owner or the workshop may cancel, up to 2 hours before, and repeating the request must cause no harm."
+     },
+     "pontos": [
+      {
+       "pt": "Verbo e caminho com motivo, como `POST /agendamentos/{id}/cancelamento`.",
+       "en": "Verb and path with a reason, such as `POST /bookings/{id}/cancellation`."
+      },
+      {
+       "pt": "Permissão conferida na consulta.",
+       "en": "Permission checked in the query."
+      },
+      {
+       "pt": "Horário do servidor, em UTC, e o limite exato definido: 2h00 pode ou não?",
+       "en": "Server time, in UTC, with the exact limit defined: is 2h00 allowed?"
+      },
+      {
+       "pt": "Já cancelado devolve o mesmo resultado, sem segundo aviso ao cliente.",
+       "en": "An already cancelled booking returns the same result, with no second notice."
+      },
+      {
+       "pt": "404, 403 e 409 com escolha explicada.",
+       "en": "404, 403 and 409, each choice explained."
+      },
+      {
+       "pt": "Testes: dono, outra pessoa, 1h59, 2h00, cancelar duas vezes.",
+       "en": "Tests: owner, someone else, 1h59, 2h00, cancelling twice."
+      }
+     ]
+    },
+    {
+     "id": "concorrencia",
+     "enunciado": {
+      "pt": "Acompanhamento: duas pessoas cancelam ao mesmo tempo. O que o banco faz? E se o aviso por e-mail falhar?",
+      "en": "Follow-up: two people cancel at the same time. What does the database do? And if the e-mail notice fails?"
+     },
+     "pontos": [
+      {
+       "pt": "A mudança de estado é condicional (ou a linha é travada), então só uma das duas cancela de fato.",
+       "en": "The state change is conditional (or the row is locked), so only one of the two actually cancels."
+      },
+      {
+       "pt": "Só quem mudou o estado dispara o aviso.",
+       "en": "Only whoever changed the state sends the notice."
+      },
+      {
+       "pt": "Falha no e-mail não desfaz o cancelamento: o envio é tentado de novo depois.",
+       "en": "An e-mail failure does not undo the cancellation: sending is retried later."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nome": {
+    "pt": "Suas perguntas",
+    "en": "Your questions"
+   },
+   "minutos": 5,
+   "itens": [
+    {
+     "id": "suas",
+     "enunciado": {
+      "pt": "Escreva duas perguntas que você faria para a empresa.",
+      "en": "Write two questions you would ask the company."
+     },
+     "pontos": [
+      {
+       "pt": "São sobre o trabalho de verdade: revisão de código, deploy, como se aprende na equipe.",
+       "en": "They are about the real work: code review, deploys, how people learn on the team."
+      },
+      {
+       "pt": "Não dá para responder lendo só o anúncio da vaga.",
+       "en": "They cannot be answered by reading the job ad."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}
