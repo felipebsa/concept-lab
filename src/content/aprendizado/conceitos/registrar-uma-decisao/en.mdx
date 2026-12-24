@@ -1,0 +1,70 @@
+Six months later someone asks: "why is the queue in the database and not in Redis?". Nobody remembers. The meeting that already happened starts again.
+
+## The format
+
+Michael Nygard proposed in 2011 a short record, one file per decision, next to the code:
+
+```text
+ADR 007: Receipt queue in PostgreSQL
+
+Status: accepted
+
+Context
+Receipts must not vanish. There are few a day.
+We already run a PostgreSQL. There is no Redis.
+
+Decision
+We will store the task in a table, in the same
+transaction as the payment, and consume it with
+SKIP LOCKED.
+
+Consequences
++ Payment and task exist together.
++ No new service to keep.
+- The queue competes for the database.
+- One more process to watch.
+Revisit if: the queue lags over 5 minutes.
+```
+
+The "Revisit if" line is our addition, not part of the original template. It says when the decision stops holding.
+
+<Palpite pergunta="Which of these lines helps most whoever arrives a year from now?">
+
+The context. The decision can be read in the code; the reason cannot. If the context changed, the person knows it can be revisited.
+
+</Palpite>
+
+## What makes a good record
+
+- **One decision only.** Two decisions, two files.
+- **Context as facts**, the uncomfortable ones included: deadline, small team, what people already know.
+- **Active voice:** "We will do X".
+- **Honest consequences.** If there are no negative ones, more thought is needed.
+
+## An analogy
+
+A medical chart: the next doctor needs to know what was decided and on what information. It fails because a chart is mandatory, and an ADR dies if it turns into red tape.
+
+## Where to keep it and how to keep it alive
+
+In the repository, in a folder such as `docs/adr/`, numbered in sequence. That way the record is reviewed with the code that applies it and shows up in search.
+
+The status tells the story: `proposed` while under discussion, `accepted` when in force, `superseded by 012` when another takes over. Numbers are never reused.
+
+Keep it short. If it does not fit in a screen or two, there is more than one decision in it, or the text became a manual. Implementation details stay in the code.
+
+A good moment to write is when the discussion on a PR grows past a few comments: what was argued there is the context, and it will be lost.
+
+It serves people working alone too. The reader is you a year from now, not remembering the tight deadline that explained the choice. And in an interview, three of these records are three good stories already organized.
+
+## When not to use it
+
+Choices that are easy to undo. A weekend project. The most common mistake is writing it afterwards as an advert for the choice, without the alternatives that lost.
+
+## How it gets asked
+
+**Common question:** "Tell me about a technical decision you made and what you gave up."
+
+A good answer has exactly the shape of an ADR: context, decision, price and when you would revisit.
+
+<ExpliqueVoce conceito="registrar-uma-decisao" lang="en" pergunta="Write the ADR of a recent choice of yours, with two bad consequences." />

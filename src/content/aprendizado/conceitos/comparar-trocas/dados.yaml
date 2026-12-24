@@ -1,0 +1,52 @@
+id: comparar-trocas
+trilha: arquitetura
+nivel: 2
+apelidos: {pt: [trade-off], en: [trade-off]}
+pergunta: {pt: 'Como comparar duas soluções sem cair no gosto?', en: 'How do you compare two solutions without falling into taste?'}
+resposta: {pt: 'Escreva primeiro o que o problema exige, com números quando houver. Para cada opção, diga o que dá e o que cobra nesses critérios, incluindo a mais simples. Diga qual vence neste caso e que mudança faria a outra vencer.', en: 'First write what the problem requires, with numbers when you have them. For each option, say what it gives and charges on those criteria, including the simplest one. Say which wins here and what change would make the other win.'}
+cobrado:
+- entrevista
+- dia-a-dia
+cobrado_porque: {pt: Entrevistas de system design e revisões de projeto avaliam mais o raciocínio das trocas do que a opção escolhida., en: System design interviews and design reviews weigh the reasoning on trade-offs more than the option chosen.}
+portas: []
+prerequisitos: []
+relacionados: []
+fontes:
+- titulo: 'Michael Nygard: Documenting Architecture Decisions'
+  url: https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions
+  acessado: &id001 2026-12-24
+- titulo: 'OpenAI: Scaling PostgreSQL'
+  url: https://openai.com/index/scaling-postgresql/
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'Qual frase é uma troca bem descrita?', en: 'Which sentence describes a trade-off well?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'A fila sobrevive à queda, e cobra um processo a mais para vigiar', en: The queue survives a crash and costs one more process to watch}
+    explica: {pt: Diz o que dá e o que cobra., en: It says what you get and what you pay.}
+  - texto: {pt: Fila é a melhor prática, en: A queue is best practice}
+    explica: {pt: Não diz para que caso nem a que preço., en: No case and no price.}
+  - texto: {pt: Todo mundo usa fila, en: Everyone uses queues}
+    explica: {pt: Popularidade não é critério., en: Popularity is not a criterion.}
+- pergunta: {pt: 'Por que incluir a opção mais simples?', en: 'Why include the simplest option?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'Ela é a régua: as outras precisam justificar o custo a mais', en: 'It is the yardstick: others must justify their extra cost'}
+    explica: {pt: 'Sem ela, tudo parece necessário.', en: Without it everything looks necessary.}
+  - texto: {pt: Porque sempre vence, en: Because it always wins}
+    explica: {pt: Nem sempre., en: Not always.}
+  - texto: {pt: Para o texto ficar maior, en: To make the text longer}
+    explica: {pt: Não é o objetivo., en: That is not the goal.}
+- pergunta: {pt: 'Os requisitos mudaram: agora são 100 vezes mais pedidos. A decisão antiga:', en: 'Requirements changed: now 100 times more requests. The old decision:'}
+  alternativas:
+  - correta: true
+    texto: {pt: precisa ser reavaliada com o novo contexto, en: must be re-evaluated in the new context}
+    explica: {pt: Ela era boa para aquele caso., en: It was good for that case.}
+  - texto: {pt: era um erro desde o começo, en: was a mistake from the start}
+    explica: {pt: 'Com o contexto antigo, podia ser a certa.', en: Under the old context it may have been right.}
+  - texto: {pt: continua valendo por ser antiga, en: still holds because it is old}
+    explica: {pt: Idade não valida decisão., en: Age does not validate a decision.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

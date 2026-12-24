@@ -1,0 +1,51 @@
+id: falha-parcial
+trilha: arquitetura
+nivel: 3
+apelidos: {pt: [timeout, backoff, circuit breaker], en: [timeout, backoff, circuit breaker]}
+pergunta: {pt: 'O que fazer quando o outro serviço não responde?', en: 'What do you do when the other service does not answer?'}
+resposta: {pt: 'Defina um tempo limite, porque sem ele você espera para sempre. Sem resposta, não se sabe se o trabalho foi feito. Só repita o que é seguro repetir, poucas vezes, esperando cada vez mais e com um sorteio, para não bater todos juntos.', en: 'Set a timeout, because without one you wait forever. With no answer, you do not know whether the work was done. Retry only what is safe to repeat, a few times, waiting longer each time and with jitter, so everyone does not hit at once.'}
+cobrado:
+- entrevista
+cobrado_porque: {pt: 'Timeout, nova tentativa e espera crescente aparecem em quase toda discussão sobre sistemas com mais de um serviço.', en: 'Timeouts, retries and backoff appear in almost any discussion about systems with more than one service.'}
+portas: []
+prerequisitos: []
+relacionados: []
+fontes:
+- titulo: 'Stripe: Idempotent requests'
+  url: https://docs.stripe.com/api/idempotent_requests
+  acessado: &id001 2026-12-24
+- titulo: 'MDN: Idempotent'
+  url: https://developer.mozilla.org/en-US/docs/Glossary/Idempotent
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'O tempo limite estourou. O que você sabe?', en: 'The timeout expired. What do you know?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Só que a resposta não chegou a tempo, en: Only that the answer did not arrive in time}
+    explica: {pt: O trabalho pode ter sido feito., en: The work may have been done.}
+  - texto: {pt: Que nada foi feito, en: That nothing was done}
+    explica: {pt: O pedido pode ter chegado e sido executado., en: The request may have arrived and run.}
+  - texto: {pt: Que o serviço caiu, en: That the service is down}
+    explica: {pt: Ele pode só estar lento., en: It may just be slow.}
+- pergunta: {pt: 'Por que somar um sorteio à espera?', en: 'Why add jitter to the wait?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Para os clientes não voltarem todos no mesmo instante, en: So clients do not all come back at the same instant}
+    explica: {pt: 'Sincronizados, eles derrubam o serviço de novo.', en: 'In step, they knock the service down again.'}
+  - texto: {pt: Para economizar memória, en: To save memory}
+    explica: {pt: Não tem relação., en: Unrelated.}
+  - texto: {pt: Para a resposta vir certa, en: So the answer comes out right}
+    explica: {pt: O sorteio só muda o momento., en: Jitter only changes the moment.}
+- pergunta: {pt: 'Qual chamada é mais segura para repetir sem nenhum cuidado?', en: 'Which call is safest to retry with no extra care?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Consultar o saldo, en: Reading the balance}
+    explica: {pt: Ler não muda nada., en: Reading changes nothing.}
+  - texto: {pt: Criar uma cobrança, en: Creating a charge}
+    explica: {pt: Pode cobrar duas vezes., en: It may charge twice.}
+  - texto: {pt: Enviar um SMS, en: Sending a text message}
+    explica: {pt: A pessoa pode receber dois., en: The person may get two.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

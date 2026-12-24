@@ -1,0 +1,96 @@
+Um sistema de aluguéis mostra, no painel, o total recebido no mês. A soma lê milhares de linhas, e o dono abre o painel o dia inteiro. Guardar o resultado parece óbvio.
+
+## O problema que o cache cria
+
+```python roda
+banco = {"total": 1000}
+cache = {}
+agora = 0
+
+def total(vida=60):
+    if "total" in cache:
+        valor, quando = cache["total"]
+        if agora - quando < vida:
+            return valor
+    valor = banco["total"]
+    cache["total"] = (valor, agora)
+    return valor
+
+print(total())
+banco["total"] = 1500      # entrou um pagamento
+agora = 30
+print(total())
+agora = 61
+print(total())
+```
+
+<Palpite pergunta="Aos 30 segundos, já com o pagamento no banco, o que o painel mostra?">
+
+```text saida
+1000
+1000
+1500
+```
+
+O valor antigo. Durante 60 segundos o sistema mente um pouco, porque você pediu.
+
+</Palpite>
+
+## Duas formas de não mentir demais
+
+**Vencimento.** A cópia tem prazo. É simples e não exige saber quem muda o dado. O preço é o atraso, até o prazo.
+
+**Invalidação.** Quem grava apaga a cópia:
+
+```python roda
+def pagar(valor):
+    banco["total"] += valor
+    cache.pop("total", None)
+
+agora = 62
+pagar(200)
+print(total())
+```
+
+```text saida
+1700
+```
+
+Fica atualizado, mas agora **todo** caminho que grava precisa lembrar de apagar. Um script de correção, rodado direto no banco, não lembra. Por isso muita gente usa os dois: invalida e, por segurança, vence.
+
+## A avalanche
+
+Se a cópia vence e mil pedidos chegam juntos, os mil vão ao banco. A OpenAI conta que usa uma trava: um pedido recalcula e repõe, os outros esperam ([texto deles](https://openai.com/index/scaling-postgresql/)).
+
+## Uma analogia
+
+O cardápio impresso na porta. Ninguém vai à cozinha perguntar o preço, até o preço mudar. Falha porque alguém vê o papel velho e reimprime; o programa não vê.
+
+## Onde a cópia pode morar
+
+Há várias camadas, e cada uma tem um dono diferente.
+
+| Lugar | Serve para | Quem apaga |
+| --- | --- | --- |
+| navegador | arquivos que mudam pouco | os cabeçalhos HTTP e o nome do arquivo |
+| memória do processo | cálculo repetido numa instância | o próprio programa, ou o reinício |
+| serviço comum | várias instâncias | quem grava |
+| o banco | resultado caro e muito lido | uma rotina de atualização |
+
+A memória do processo é a mais fácil e a mais traiçoeira: com duas instâncias, cada uma tem a sua cópia, e a invalidação feita numa não chega na outra. `functools.lru_cache` é desse tipo e não tem prazo de validade.
+
+A chave precisa conter tudo o que muda o resultado: o dono, o mês, o filtro. Uma boa revisão é ler a chave em voz alta e perguntar se duas pessoas com direito a respostas diferentes cairiam nela.
+
+E meça a taxa de acerto. Um cache que quase nunca acerta só acrescenta um lugar para errar.
+
+## Quando não usar
+
+Saldo que autoriza uma compra, permissão de acesso, estoque do último item: decisão tomada sobre dado velho custa caro. Antes do cache, veja se a consulta só precisa de um índice; o [trade-off](/aprendizado/trade-offs/cache-ou-consulta-melhor) compara os dois. O erro mais comum é montar a chave sem o dono, e mostrar a um cliente o total de outro.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você invalidaria esse cache?"
+
+Uma boa resposta diz quanto atraso o negócio aceita, quem grava o dado, o que vai na chave e o que acontece quando o cache cai.
+
+<ExpliqueVoce conceito="cache-e-dado-velho" lang="pt" pergunta="Que telas de um sistema seu aceitam 60 segundos de atraso, e quais não?" />

@@ -8,12 +8,20 @@ cobrado: ["entrevista", "dia-a-dia"]
 cobrado_porque: {"pt": "Pagamentos e retentativas são assunto clássico de entrevista.", "en": "Payments and retries are a classic interview topic."}
 portas: ["banco"]
 prerequisitos: ["metodos-http"]
-relacionados: ["lock", "transacao"]
+relacionados: ["lock", "transacao", "gravar-e-avisar"]
 videos: [{"titulo": "Idempotency: What it is and How to Implement it", "canal": "Alex Hyett", "url": "https://www.youtube.com/watch?v=XAccGbtl3Z8"}]
+codigo:
+  - {repo: LocTis, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, caminho: backend/app/models/payment.py, linhas: 23-26}
 fontes:
+  - {"titulo": "Stripe: Idempotent requests", "url": "https://docs.stripe.com/api/idempotent_requests", "acessado": "2026-12-24"}
   - {"titulo": "MDN: Idempotent", "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent", "acessado": "2026-12-24"}
   - {"titulo": "RFC 9110: HTTP Semantics", "url": "https://www.rfc-editor.org/rfc/inline-errata/rfc9110.html", "acessado": "2026-12-24"}
 quiz:
+  - pergunta: {"pt": "A resposta do pagamento se perdeu na rede. O cliente:", "en": "The payment response was lost on the network. The client:"}
+    alternativas:
+      - {"texto": {"pt": "não sabe se foi cobrado, e precisa poder repetir sem risco", "en": "does not know whether it was charged and must be able to retry safely"}, "explica": {"pt": "É por isso que a chave existe.", "en": "That is why the key exists."}, "correta": true}
+      - {"texto": {"pt": "sabe que falhou", "en": "knows it failed"}, "explica": {"pt": "O servidor pode ter feito tudo.", "en": "The server may have done everything."}}
+      - {"texto": {"pt": "sabe que deu certo", "en": "knows it succeeded"}, "explica": {"pt": "Nada chegou para dizer isso.", "en": "Nothing arrived to say so."}}
   - pergunta: {"pt": "Dois pedidos com a mesma chave chegam juntos. 'Procurar, executar, guardar' resolve?", "en": "Two requests with the same key arrive together. Does 'look up, run, store' solve it?"}
     alternativas:
       - {"texto": {"pt": "Não: os dois procuram antes de qualquer um guardar", "en": "No: both look up before either stores"}, "explica": {"pt": "É preciso reservar antes, com unicidade.", "en": "You need to claim first, with uniqueness."}, "correta": true}

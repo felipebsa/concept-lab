@@ -1,0 +1,48 @@
+id: varias-instancias
+trilha: arquitetura
+nivel: 2
+pergunta: {pt: 'O que muda quando há duas cópias do servidor?', en: 'What changes when there are two copies of the server?'}
+resposta: {pt: 'Um balanceador reparte os pedidos, e o mesmo usuário pode cair em cópias diferentes. Tudo o que ficava na memória de um processo, como sessão, contador ou arquivo, precisa ir para um lugar que todas enxerguem.', en: 'A load balancer spreads requests, and the same user may land on different copies. Whatever lived in one process''s memory, such as a session, a counter or a file, must move somewhere every copy can see.'}
+cobrado:
+- entrevista
+- dia-a-dia
+cobrado_porque: {pt: Balanceamento e servidor sem estado são vocabulário básico de escala e de publicação., en: Load balancing and stateless servers are basic vocabulary for scaling and deployment.}
+portas: []
+prerequisitos: []
+relacionados: []
+fontes:
+- titulo: 'OpenAI: Scaling PostgreSQL'
+  url: https://openai.com/index/scaling-postgresql/
+  acessado: 2026-12-24
+quiz:
+- pergunta: {pt: 'A sessão fica na memória do processo e há duas instâncias. Sintoma:', en: 'Sessions live in process memory and there are two instances. Symptom:'}
+  alternativas:
+  - correta: true
+    texto: {pt: a pessoa é deslogada de vez em quando, en: the person gets logged out now and then}
+    explica: {pt: Depende de em qual cópia o pedido caiu., en: It depends on which copy got the request.}
+  - texto: {pt: o login nunca funciona, en: login never works}
+    explica: {pt: Funciona quando cai na mesma cópia., en: It works when it lands on the same copy.}
+  - texto: {pt: o banco fica cheio, en: the database fills up}
+    explica: {pt: A sessão nem vai ao banco., en: The session never reaches the database.}
+- pergunta: {pt: 'Limite de 5 tentativas por processo, com 3 processos. O limite real:', en: 'A limit of 5 tries per process with 3 processes. The real limit:'}
+  alternativas:
+  - correta: true
+    texto: {pt: até 15, en: up to 15}
+    explica: {pt: Cada um conta o seu., en: Each counts its own.}
+  - texto: {pt: '5', en: '5'}
+    explica: {pt: Só se a contagem fosse compartilhada., en: Only with a shared count.}
+  - texto: {pt: '2', en: '2'}
+    explica: {pt: Não há divisão do limite., en: Nothing divides the limit.}
+- pergunta: {pt: 'Um servidor ''sem estado'' é aquele que:', en: 'A ''stateless'' server is one that:'}
+  alternativas:
+  - correta: true
+    texto: {pt: não guarda entre pedidos nada que só ele tenha, en: keeps nothing between requests that only it has}
+    explica: {pt: 'O estado existe, em banco ou serviço comum.', en: 'State exists, in a shared database or service.'}
+  - texto: {pt: não usa banco, en: uses no database}
+    explica: {pt: Usa. O estado fica lá., en: It does. State lives there.}
+  - texto: {pt: não tem variáveis, en: has no variables}
+    explica: {pt: 'Tem, dentro de cada pedido.', en: 'It does, within each request.'}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

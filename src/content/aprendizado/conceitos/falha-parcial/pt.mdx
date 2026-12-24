@@ -1,0 +1,76 @@
+Para gerar o boleto, o sistema chama um banco. Hoje o banco demora. Os pedidos se acumulam, e o seu site para por culpa de outro.
+
+## O problema
+
+Uma chamada sem tempo limite pode esperar indefinidamente, segurando uma conexão. Com o limite, você volta a ter controle, mas fica sem saber o resultado.
+
+Há três momentos possíveis de falha: o pedido não chegou; chegou e falhou no meio; foi feito e a **resposta** se perdeu. Vistos de quem chamou, os três são o mesmo silêncio.
+
+## Tentar de novo, com juízo
+
+Repetir imediatamente, sem parar, ajuda a derrubar quem já está mal. Espere o dobro a cada vez, com um limite, e sorteie dentro dele.
+
+```python roda
+import random
+
+random.seed(3)
+
+def esperas(tentativas, base=1, teto=8):
+    for n in range(tentativas):
+        limite = min(teto, base * 2 ** n)
+        espera = random.uniform(0, limite)
+        yield limite, round(espera, 1)
+
+for limite, espera in esperas(5):
+    print("até", limite, "s -> esperou", espera)
+```
+
+<Palpite pergunta="Qual é o maior limite, na quinta tentativa?">
+
+```text saida
+até 1 s -> esperou 0.2
+até 2 s -> esperou 1.1
+até 4 s -> esperou 1.5
+até 8 s -> esperou 4.8
+até 8 s -> esperou 5.0
+```
+
+8 segundos: a conta daria 16, mas há um teto.
+
+</Palpite>
+
+## Parar de insistir
+
+Se quase todas as chamadas falham, um **disjuntor** (circuit breaker) para de chamar por um tempo e responde o erro na hora. De tempos em tempos deixa passar uma para testar.
+
+## Regras que andam juntas
+
+- Só repita o que é [seguro repetir](/aprendizado/conceito/idempotencia).
+- Limite as tentativas. Depois delas, registre e avise alguém.
+- Diga a verdade na tela: "estamos confirmando" é melhor que "falhou".
+
+## Uma analogia
+
+Ligar para alguém que não atende: você espera um pouco mais antes de cada nova ligação. Falha porque no telefone você sabe que ninguém atendeu; na rede, pode ter atendido e você não ouviu.
+
+## Quanto tempo esperar
+
+O tempo limite não se escolhe no chute. Olhe quanto a chamada costuma levar nos casos lentos e dê uma folga. Curto demais, você desiste de pedidos que iam dar certo, e ainda repete. Longo demais, os seus pedidos se acumulam.
+
+Os limites precisam encaixar. Se o navegador desiste em 10 segundos e o seu servidor espera 30 pelo banco parceiro, você continua trabalhando para uma pessoa que já foi embora.
+
+Pense também no que mostrar sem o outro serviço. O painel pode exibir o último valor conhecido, com a hora. O boleto pode entrar numa fila e chegar por e-mail. Degradar uma parte é melhor que derrubar a tela inteira.
+
+E separe os recursos: se as chamadas ao banco parceiro podem ocupar todas as conexões, a lentidão dele para até o login. Limite quantas chamadas a ele correm ao mesmo tempo.
+
+## Quando não usar
+
+Erro que não muda com o tempo, como dado inválido, não se repete. O erro mais comum é repetir em várias camadas: três tentativas em três camadas viram até 27 chamadas.
+
+## Como cobram isso
+
+**Pergunta comum:** "O serviço de pagamento está lento. O que acontece com o seu sistema?"
+
+Uma boa resposta fala de tempo limite, repetição segura, espera com sorteio e o que o usuário vê.
+
+<ExpliqueVoce conceito="falha-parcial" lang="pt" pergunta="Explique por que três camadas com três tentativas cada podem virar 27 chamadas." />

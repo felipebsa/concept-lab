@@ -1,0 +1,68 @@
+Two people argue whether a report should be computed on demand or kept ready. The argument lasts an hour because each imagines a different case.
+
+## First, the case
+
+Before the options, write what is required. Useful questions:
+
+- How much lag does the data accept?
+- How often is it read, and how often does it change?
+- What happens if it is wrong?
+- Who will maintain it?
+
+## Then an honest table
+
+A report read 200 times a day, data changing 30 times a day, errors visible but harmless:
+
+| Option | Gives | Charges |
+| --- | --- | --- |
+| Compute on demand | always right, nothing new | 200 heavy queries |
+| Store and invalidate | cheap reads | every write path must remember |
+| Store with a 5 min expiry | cheap reads, simple | up to 5 minutes of lag |
+
+<Palpite pergunta="Which would you pick? And if the report decided a charge?">
+
+With lag acceptable, the 5 minute expiry. If it decides a charge, compute on demand: stale data costs money.
+
+</Palpite>
+
+The answer changed while no option did. The **case** changed.
+
+## The closing sentence
+
+"I choose X because the case requires Y. I give up Z. I would change my mind if W."
+
+If you cannot say Z, you have not understood the price. If you cannot say W, you are defending a taste.
+
+Several cases are worked this way in the [trade-offs](/en/aprendizado/trade-offs) section.
+
+## An analogy
+
+Picking a vehicle: motorbike, car or truck. Without knowing what will be carried, the talk never ends. It fails because swapping vehicles is easy, and swapping architectures is not.
+
+## Reversible or not
+
+Not every choice deserves the same care. Separate those you can undo in an afternoon from those that stay for years.
+
+| Easy to go back | Hard to go back |
+| --- | --- |
+| a library used in one file | the database |
+| a folder name | the shape of an API others use |
+| a cache with expiry | splitting into several services |
+
+For the left column, decide quickly and learn by using. For the right, a day of study is worth it, plus a prototype testing the main doubt and the [written record](/en/aprendizado/conceito/registrar-uma-decisao).
+
+You can also turn a hard one into an easy one: hide the choice behind a small interface, or move gradually, one route at a time. That has a price, and only pays when the doubt is real.
+
+Beware the argument from the future. "Some day we will need it" counts only if you say which day: what number, measured where, would make the current option stop working.
+
+## When not to use it
+
+Decisions cheap to undo: pick and move on. The most common mistake is a table of 1 to 5 scores that adds up to what you already wanted.
+
+## How it gets asked
+
+**Common question:** "Why did you use this and not that?"
+
+A good answer starts from the requirement, not the tool, and admits one point where the other option was better.
+
+<ExpliqueVoce conceito="comparar-trocas" lang="en" pergunta="Take a choice of yours and complete: I chose X because Y; I give up Z; I would change if W." />

@@ -1,0 +1,78 @@
+"How many servers does it need?" Nobody gave a number. You give one, saying it is an assumption.
+
+## The math
+
+A thousand agencies, 200 properties each, one payment a month per property, 30% of them on the 5th.
+
+```python roda
+agencies, properties = 1000, 200
+payments_month = agencies * properties
+on_the_5th = payments_month * 30 // 100
+average = on_the_5th / 86_400
+peak = average * 10
+
+print(payments_month, on_the_5th)
+print(round(average, 1), round(peak))
+
+bytes_per_row = 500
+year = payments_month * 12 * bytes_per_row
+print(round(year / 1e9, 1), "GB a year")
+```
+
+<Palpite pergunta="Guess first: does the peak pass 1,000 payments per second?">
+
+```text saida
+200000 60000
+0.7 7
+1.2 GB a year
+```
+
+No. About 7 per second, even with a factor of 10. And a bit over a gigabyte a year.
+
+</Palpite>
+
+## What the number decides
+
+Seven per second and a gigabyte fit comfortably in one server and one PostgreSQL. The math is there precisely so you **do not** draw ten boxes.
+
+Handy shortcuts:
+
+| Quantity | Approximation |
+| --- | --- |
+| seconds in a day | 86,400, near 100 thousand |
+| 1 million a day | about 12 per second |
+| 1 KB per record, 1 million | 1 GB |
+
+## Time is budgeted too
+
+Systems with several steps split the total time among them. The Pix timing manual from Brazil's central bank sets limits for each stretch of the path; for the payer, the target is 6 seconds in half of cases and 10 seconds in 99%.
+
+## An analogy
+
+Budgeting a party: guests times consumption, with slack. It fails because a system's peak may be a hundred times its average, and a party's is not.
+
+## Reads and writes are separate sums
+
+After the payments, estimate reads. If each agency opens the dashboard 50 times a day, that is 50 thousand openings a day. Spread over 8 working hours it is under 2 per second. If each opening runs 5 queries, the database sees close to 9 per second.
+
+The ratio of reads to writes matters more than the loose numbers: here reads far exceed writes, which favors indexes and caching.
+
+Three habits avoid thousandfold mistakes:
+
+- Write units on every line: per day, per second, bytes, gigabytes.
+- Do not forget indexes and copies: real storage is often a few times that of the raw data.
+- Files dominate the sum. A 100 KB PDF per receipt weighs far more than a 500 byte row, and belongs in file storage.
+
+Close with one sentence: "it fits in one machine; what I would watch is the 5th".
+
+## When not to use it
+
+With real data, use the data. The most common mistake is doing the math and not using the result to decide anything.
+
+## How it gets asked
+
+**Common question:** "How much storage does this use in five years?"
+
+A good answer lists assumptions, rounds and says what the number lets you do without.
+
+<ExpliqueVoce conceito="conta-de-guardanapo" lang="en" pergunta="Estimate requests per second and GB per year for a system you know." />

@@ -1,0 +1,75 @@
+Receipts are now stored in a table, and four processes send them. On the first day, a tenant gets the same receipt four times.
+
+## The problem
+
+Each asked "what is the first job to do?" before any of them marked it. Imitating two:
+
+```python roda
+queue = [{"id": 1, "state": "todo"}]
+
+def pick():
+    return next(j for j in queue
+                if j["state"] == "todo")
+
+a = pick()
+b = pick()              # before A marks it
+a["state"] = "doing"
+b["state"] = "doing"
+print(a["id"], b["id"])
+```
+
+<Palpite pergunta="Which job did each worker get?">
+
+```text saida
+1 1
+```
+
+The same one. There is a gap between reading and marking.
+
+</Palpite>
+
+## Reserving while reading
+
+In PostgreSQL one statement does both:
+
+```sql
+UPDATE job SET state = 'doing'
+WHERE id = (
+  SELECT id FROM job
+  WHERE state = 'todo'
+  ORDER BY id
+  LIMIT 1
+  FOR UPDATE SKIP LOCKED
+)
+RETURNING id;
+```
+
+`FOR UPDATE` locks the row. `SKIP LOCKED` makes the second worker take the next one instead of waiting. The docs warn that this read is deliberately incomplete and suits cases such as queues.
+
+The [Procrastinate](https://github.com/procrastinate-org/procrastinate/blob/de0a2c0d270a0005d03161094267216fb41600fd/procrastinate/sql/schema.sql#L274-L284) library does exactly this. Watch the four workers move on the [system page](/en/aprendizado/sistemas/procrastinate).
+
+## What a queue charges
+
+- One more process to keep alive. If it stops, the queue grows while the screen keeps saying it worked.
+- A task may run twice. See [idempotency](/en/aprendizado/conceito/idempotencia).
+- Someone must watch the queue size and the age of the oldest job.
+
+## In the database or in its own service
+
+In the database, the task and the payment can be stored in the same transaction: both exist or neither. A dedicated service takes more volume. Slack [says](https://slack.engineering/scaling-slacks-job-queue/) it had to put Kafka in front of Redis when full memory began to block even taking jobs out.
+
+## An analogy
+
+Bakery number tickets: each attendant pulls one and nobody gets the same. It fails because a pulled ticket does not come back, while the job of a dead worker must.
+
+## When not to use it
+
+A few tasks that may be lost do not call for a queue. The most common mistake is not limiting retries, so a broken task runs forever.
+
+## How it gets asked
+
+**Common question:** "How do you stop two instances processing the same item?"
+
+A good answer reserves in the same step, handles a crash midway and does not promise "exactly once".
+
+<ExpliqueVoce conceito="fila-no-banco" lang="en" pergunta="Why does locking the row not stop the email from going out twice?" />
