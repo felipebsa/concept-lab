@@ -1,0 +1,53 @@
+Three friends split a bill of 10.00. In cents that is 1000, and 1000 is not divisible by 3. You want to write the function that splits it and do not know what to do with the remainder. The first role for the AI: tutor. The example is made up for teaching.
+
+## The request that teaches
+
+```text
+I want to learn, not be handed it.
+I know: variables, loops, functions.
+I do not know: what to do with the
+remainder of a division.
+Goal: to write on my own the function
+that splits a bill in cents.
+One step at a time. After each, ask me
+a question and wait.
+Do not write the function.
+```
+
+Each line fixes a common failure. **I know** avoids a lecture on `for`. **Goal** says when to stop. **One step at a time** prevents a two-screen answer. **Do not write** protects the practice, which is what the [tutor in the maths experiment](https://knowledge.wharton.upenn.edu/article/without-guardrails-generative-ai-can-harm-education/) did: it gave hints instead of the answer.
+
+## A possible conversation
+
+We wrote the conversation below to show the shape. What a model replies changes from one time to the next.
+
+- **Tutor:** what is `1000 // 3`? And if everyone pays that, how much was paid?
+- **You:** 333. Three times that is 999. One cent is missing.
+- **Tutor:** where could that cent go?
+
+<Palpite pergunta="What does Python print for divmod(1000, 3)?">
+
+```python roda
+print(divmod(1000, 3))
+```
+
+```text saida
+(333, 1)
+```
+
+The first number is the whole part, the second is what is left over. The tutor can introduce `divmod` once you have felt the need for the remainder.
+
+</Palpite>
+
+## An analogy
+
+It is like a private teacher you hire. If you do not say what you already know or what you want, they start at chapter one.
+
+The comparison breaks at one point. A teacher notices your puzzled face. The AI only sees what you type, so say when you did not follow.
+
+## When not to use it
+
+For a factual question, such as the name of a method, a step-by-step conversation is a waste. Ask and check the documentation.
+
+The most common mistake is replying "got it" without answering the check question. The tutor moves on and the gap goes with you.
+
+<ExpliqueVoce conceito="ia-tutora" lang="en" pergunta="Write your tutor request for something you want to learn this week, with the four pieces of information." />

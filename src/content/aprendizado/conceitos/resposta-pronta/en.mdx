@@ -1,0 +1,77 @@
+The task is small: show on a screen how much each customer has spent. You are learning Python, you open an AI assistant, paste the problem and get this. The example is made up for teaching and runs as it is:
+
+```python roda
+orders = [("Ana", 50), ("Bia", 30), ("Ana", 20)]
+
+def total_per_customer(orders):
+    totals = {}
+    for customer, amount in orders:
+        totals[customer] = totals.get(customer, 0) + amount
+    return totals
+
+print(total_per_customer(orders))
+```
+
+```text saida
+{'Ana': 70, 'Bia': 30}
+```
+
+Right the first time. You read it, it looks obvious, you paste it into the project and move on.
+
+## The problem shows up later
+
+The next day someone asks for another screen: how many orders each customer placed. It is almost the same problem. Without the AI, you write what you remember:
+
+```python roda
+def orders_per_customer(orders):
+    counts = {}
+    for customer, amount in orders:
+        counts[customer] = 1
+    return counts
+```
+
+<Palpite pergunta="What does Ana get, having placed two orders?">
+
+```python roda
+print(orders_per_customer(orders))
+```
+
+```text saida
+{'Ana': 1, 'Bia': 1}
+```
+
+She gets 1. Each pass of the loop writes over the previous one. The code runs without any error and shows a wrong number.
+
+</Palpite>
+
+The correct line is `counts[customer] = counts.get(customer, 0) + 1`. It was already in the first solution, in the `.get(customer, 0)` part. You read it and agreed with it. Agreeing with code is just far easier than producing it.
+
+## What got lost
+
+To write the first function yourself you would have had to decide three things: where to keep the totals, what to do when the customer is not there yet and how to accumulate. You might have got the second one wrong, seen a `KeyError` and looked up why it happens. That path is the practice. With a ready-made answer, all three decisions arrived already made.
+
+The AI did nothing wrong. The code is good. What changed is who did the work, and the question worth asking first is: **right now, do I want the result or the skill?**
+
+## An analogy
+
+It is like always arriving by GPS. You get there every day and, without the device, you do not know the way, because you never had to pick a street.
+
+The comparison breaks at one point. A route is the same tomorrow. A programming problem comes back changed, like the total that became a count, so memorising the path would not be enough either.
+
+## How to notice in time
+
+Close the chat and try one of these:
+
+- rewrite the function in an empty file;
+- say out loud why the `0` is in `.get`;
+- solve a variation: each customer's largest order.
+
+If you get stuck, you have found what is missing, and found it in time, with nobody watching.
+
+## When not to use this idea
+
+Do not turn everything into a lesson. A script that renames files once, a setting you will write every two years or an urgent fix while the system is down call for the direct answer. Insisting on learning there costs hours and delays whoever is waiting.
+
+The most common mistake runs the other way: deciding it is urgent every single time. For things you do every week, the time spent understanding once pays back.
+
+<ExpliqueVoce conceito="resposta-pronta" lang="en" pergunta="A colleague says: I read the code the AI wrote and understood all of it, so I learned it. How would you show them, without arguing, whether they did?" />

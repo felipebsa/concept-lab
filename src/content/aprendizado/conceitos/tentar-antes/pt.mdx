@@ -1,0 +1,65 @@
+Uma lista de convidados recebe e-mails de um formulário, e a mesma pessoa às vezes se inscreve duas vezes. Falta uma função que tire os repetidos e mantenha a ordem de chegada. O exemplo é didático.
+
+Antes de abrir a IA, escreva o que você acha que funciona:
+
+```python roda
+def sem_repetidos(emails):
+    unicos = []
+    for email in emails:
+        if email not in unicos:
+            unicos.append(email)
+    return unicos
+
+convidados = ["Ana@exemplo.com", "bia@exemplo.com",
+              "ana@exemplo.com "]
+```
+
+<Palpite pergunta="Quantos convidados essa função devolve para a lista acima?">
+
+```python roda
+print(len(sem_repetidos(convidados)))
+```
+
+```text saida
+3
+```
+
+Três, e Ana está duas vezes: uma com maiúscula, outra com um espaço no fim.
+
+</Palpite>
+
+## O que a tentativa deu a você
+
+A função está errada, e agora você sabe coisas que antes não sabia. "Repetido" não quer dizer "texto idêntico". Alguém precisa decidir o que conta como o mesmo e-mail. E o formulário entrega lixo, como espaços.
+
+Se você tivesse pedido a resposta direto, viria uma linha com `.strip().lower()` e ela pareceria um detalhe. Depois de ver a Ana duplicada, você entende para que cada pedaço serve.
+
+## O que a pesquisa diz
+
+Em sala de aula, essa ideia tem nome: falha produtiva, do pesquisador Manu Kapur. A turma tenta um problema novo antes de ouvir a explicação. Uma [meta-análise de 2021](https://ouci.dntb.gov.ua/works/4KnMgZq7), com 53 estudos e 166 comparações, achou vantagem moderada para tentar primeiro (g = 0,36, uma medida do tamanho da diferença), maior quando o método era seguido de perto.
+
+Com três ressalvas, que mudam como usar:
+
+- A explicação vem **depois**, e faz parte do método.
+- O ganho foi em entender e aplicar em situação nova. Para executar um procedimento, o [próprio Kapur](https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-productive-failure-kapor.pdf) não vê vantagem sobre explicar direto.
+- Com crianças menores e em habilidades gerais, o resultado se inverteu.
+
+Os estudos são de escola e faculdade, sem IA no meio. Levar isso para o seu estudo com IA é uma inferência nossa, razoável e não testada.
+
+## Uma analogia
+
+É como procurar um móvel no escuro antes de acender a luz. Quando ela acende, você olha direto para onde tropeçou.
+
+A comparação falha num ponto: no escuro você não aprende o móvel. Na tentativa, às vezes você já monta metade da solução.
+
+## Quanto tempo tentar
+
+Combine antes, para não desistir no primeiro erro nem perder a tarde: quinze minutos para um problema pequeno. A tentativa vale quando deixa rastro: o que você tentou, o que saiu e o que esperava. Esse rastro é o que você leva para a IA.
+
+## Quando não usar
+
+Se você não entende o enunciado, tentar vira chute. Peça um exemplo do que é pedido e então tente. O mesmo vale para o que é pura convenção, como o nome de um método: isso se consulta.
+
+O erro mais comum é tentar só na cabeça. "Eu sei mais ou menos" não mostra buraco nenhum. Escreva e rode.
+
+<ExpliqueVoce conceito="tentar-antes" lang="pt" pergunta="Alguém diz que tentar antes é perder tempo, porque a resposta está a um pedido de distância. O que se ganha com os quinze minutos, e quando essa pessoa teria razão?" />
