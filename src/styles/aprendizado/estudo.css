@@ -46,7 +46,7 @@
     --astro-code-token-link: var(--primary);
   }
   :root[data-theme="dark"] { --astro-code-token-string: var(--amber); --astro-code-token-string-expression: var(--amber); }
-  pre.astro-code, pre.codigo { font-family: var(--mono); font-size: .925rem; line-height: 1.75; padding: 1.2rem 1.3rem; overflow-x: auto; tab-size: 4; }
+  pre.astro-code, pre.codigo { font-family: var(--mono); font-variant-ligatures: none; font-size: .925rem; line-height: 1.75; padding: 1.2rem 1.3rem; overflow-x: auto; tab-size: 4; }
   pre.astro-code code { font-family: inherit; }
   .astro-code .line span[style*="token-keyword"] { font-weight: 600; }
   .astro-code .line span[style*="token-comment"] { font-style: italic; }
@@ -105,5 +105,8 @@
 }
 
 @layer components {
-  .atalhos { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .prosa table { display: block; width: max-content; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 1rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+  .prosa th, .prosa td { text-align: start; vertical-align: top; padding: .55rem 1.5rem .55rem 0; border-bottom: 1px solid var(--border); }
+  .prosa th { font-weight: 600; color: var(--ink-muted); }
+  .prosa :is(th, td):last-child { padding-right: 0; }
 }

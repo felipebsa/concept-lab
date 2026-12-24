@@ -38,7 +38,7 @@ export const uiCarreira = {
     empresasResumo: "Só o que está na página da própria empresa, com link e data. Quando ela não informa, a ficha diz isso.",
     empresasNota: "Processos mudam. Confirme com o recrutador antes de se preparar. Nenhuma pergunta daqui foi atribuída a uma empresa.",
     semFicha: "Google, Apple e Stripe não têm ficha: não conseguimos ler ou confirmar uma página oficial com as etapas.",
-    ia: { proibida: "IA não autorizada desclassifica", depende: "IA depende da etapa", "nao-informa": "Não informa sobre IA" },
+    ia: { proibida: "IA não autorizada desclassifica", depende: "IA depende da etapa", "nao-informa": "Não informa a regra de IA" },
     regraIA: "Regra sobre IA",
     outrasIA: "Outras empresas que publicaram a regra de IA",
     outras: [
@@ -105,7 +105,7 @@ export const uiCarreira = {
     empresasResumo: "Only what is on the company's own page, with link and date. When it says nothing, the card says so.",
     empresasNota: "Processes change. Confirm with your recruiter before preparing. No question here is attributed to a company.",
     semFicha: "Google, Apple and Stripe have no card: we could not read or confirm an official page with their stages.",
-    ia: { proibida: "Unapproved AI disqualifies", depende: "AI depends on the stage", "nao-informa": "Says nothing about AI" },
+    ia: { proibida: "Unapproved AI disqualifies", depende: "AI depends on the stage", "nao-informa": "Does not state an AI rule" },
     regraIA: "AI rule",
     outrasIA: "Other companies that published an AI rule",
     outras: [

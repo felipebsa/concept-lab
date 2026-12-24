@@ -1,0 +1,33 @@
+/* Bancada: código que roda na tela. Painel de canto reto; só os botões são redondos. */
+@layer components {
+  .bancada { margin: 2rem 0; min-width: 0; }
+  .bancada-codigo pre, .bancada-codigo .cm-editor { margin: 0; }
+  .bancada .tok-keyword { color: var(--primary); font-weight: 600; }
+  .bancada .tok-string { color: var(--astro-code-token-string); }
+  .bancada .tok-number, .bancada .tok-bool { color: var(--primary); }
+  .bancada .tok-comment { color: var(--ink-muted); font-style: italic; }
+  .bancada-preparo { margin-top: .5rem; font-size: .9rem; }
+  .bancada-preparo summary { cursor: pointer; color: var(--ink-muted); padding: .5rem 0; }
+  .bancada-preparo pre { max-height: 20rem; overflow: auto; }
+  .bancada-botoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+  .bancada-botoes .botao[hidden] { display: none; }
+  .bancada-botoes .botao[aria-disabled="true"] { opacity: .55; cursor: default; }
+  .bancada-estado { font-size: .9rem; color: var(--ink-muted); margin-top: .5rem; }
+  .bancada-estado:empty { display: none; }
+  .bancada-saida > * { margin-top: .75rem; }
+  .bancada-saida pre.codigo { background: var(--surface-sunken); white-space: pre-wrap; }
+  .bancada-saida pre.bancada-erro { border-left: 8px solid var(--peach); }
+  .bancada-tabela { overflow-x: auto; max-height: 24rem; }
+  .bancada-tabela table { border-collapse: collapse; font: .875rem/1.5 var(--mono); min-width: 100%; font-variant-numeric: tabular-nums; }
+  .bancada-tabela caption { text-align: left; font: .85rem "Inter Variable", system-ui, sans-serif; color: var(--ink-muted); padding-bottom: .35rem; }
+  .bancada-tabela th, .bancada-tabela td { text-align: left; padding: .4rem .8rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .bancada-tabela th { background: var(--surface-sunken); font-weight: 600; }
+  .bancada-nulo { color: var(--ink-muted); font-style: italic; }
+}
+
+/* O CodeMirror põe o próprio CSS fora de camadas, e isso vence qualquer @layer: por isso estas ficam fora, com uma classe a mais. */
+.bancada .cm-editor { background: var(--surface-sunken); color: var(--ink); font-size: .925rem; }
+.bancada .cm-editor.cm-editor.cm-focused { outline: 2px solid var(--focus); outline-offset: 2px; }
+.bancada .cm-editor .cm-scroller { font-family: var(--mono); line-height: 1.75; max-height: 28rem; }
+.bancada .cm-editor .cm-content { padding: 1rem 0; caret-color: var(--ink); }
+.bancada .cm-editor .cm-gutters { background: var(--surface-sunken); color: var(--ink-muted); border: 0; padding-left: .5rem; }

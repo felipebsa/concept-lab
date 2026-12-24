@@ -1,0 +1,24 @@
+---
+import type { Lang } from "../../../i18n/aprendizado";
+import { buscaBinaria } from "../../../lib/aprendizado/algoritmos/busca-binaria.ts";
+import Palco from "./Palco.astro";
+
+const { lang } = Astro.props as { lang: Lang };
+const campos = buscaBinaria.campos(buscaBinaria.cenarios[0]!.entrada);
+const t = {
+  pt: { nums: "Lista", dica: "Até 15 números inteiros, separados por vírgula ou espaço. Fora de ordem também roda.", desafio: "Desafio: ache um alvo que custe só 1 olhada. Depois, monte uma lista fora de ordem em que a busca acerta mesmo assim.", alvo: "Alvo", versao: "Código", certa: "Certo", igual: "Com < no lugar de <=", um: "Sem o + 1" },
+  en: { nums: "List", dica: "Up to 15 whole numbers, separated by commas or spaces. It also runs unsorted.", desafio: "Challenge: find a target that takes just 1 look. Then build an unsorted list where the search still gets it right.", alvo: "Target", versao: "Code", certa: "Correct", igual: "With < instead of <=", um: "Without the + 1" },
+}[lang];
+---
+<Palco peca={buscaBinaria} lang={lang}>
+  <p class="algo-desafio">{t.desafio}</p>
+  <div class="algo-campos">
+    <label class="largo">{t.nums}<input name="nums" type="text" value={campos.nums} autocomplete="off" spellcheck="false" aria-describedby="bb-dica" /></label>
+    <label>{t.alvo}<input name="alvo" type="text" value={campos.alvo} autocomplete="off" size="5" /></label>
+    <label>{t.versao}<select name="versao"><option value="certa">{t.certa}</option><option value="sem-igual">{t.igual}</option><option value="sem-mais-um">{t.um}</option></select></label>
+  </div>
+  <p class="algo-dica" id="bb-dica">{t.dica}</p>
+</Palco>
+<script>
+  import "../../../scripts/aprendizado/algoritmos/busca-binaria";
+</script>
