@@ -134,7 +134,7 @@ order by c.name;`} />
 
 ## Quando não usar
 
-Se você precisa de colunas das duas tabelas, use `JOIN`: `EXISTS` não traz nada da de dentro. E não coloque uma subquery de um valor onde pode haver várias linhas: o banco para com erro. O que a subquery correlacionada **parece** fazer, rodar uma vez por linha, não é necessariamente o que acontece; quem responde é o [plano](/aprendizado/conceito/explain).
+Se você precisa de colunas das duas tabelas, use `JOIN`: `EXISTS` não traz nada da de dentro. E não coloque uma subquery de um valor onde pode haver várias linhas: o banco para com erro. O que a subquery correlacionada **parece** fazer, rodar uma vez por linha, não é necessariamente o que acontece; quem responde é o plano, que o `EXPLAIN` mostra.
 
 ## Como cobram isso
 

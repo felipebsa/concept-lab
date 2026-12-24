@@ -53,7 +53,7 @@ true     | NULL
 (1 linha)
 ```
 
-Para o `WHERE`, desconhecido é igual a falso: a linha some. Como isso vale para **toda** linha, a lista inteira some. Se o número está na lista, o resultado continua `false`, por isso o `IN` simples parece funcionar.
+Para o `WHERE`, desconhecido é igual a falso: a linha some. Como isso vale para **toda** linha, a lista inteira some. Já o `IN`, sem o `not`, não esvazia: basta uma igualdade verdadeira para a linha ficar, e por isso o `NULL` da lista passa despercebido nele.
 
 ## Duas saídas
 

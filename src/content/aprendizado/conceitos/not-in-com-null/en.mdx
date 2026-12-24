@@ -53,7 +53,7 @@ true         | NULL
 (1 row)
 ```
 
-For `WHERE`, unknown is as good as false: the row goes. Since this applies to **every** row, the whole list goes. If the number is in the list, the result stays `false`, which is why plain `IN` seems to work.
+For `WHERE`, unknown is as good as false: the row goes. Since this applies to **every** row, the whole list goes. Plain `IN` does not empty the list: one true match is enough for the row to stay, which is why the `NULL` goes unnoticed there.
 
 ## Two ways out
 

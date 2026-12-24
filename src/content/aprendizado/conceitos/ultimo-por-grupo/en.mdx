@@ -71,7 +71,7 @@ Carla  | 2026-02-20 | 450.00
 
 Now the three fields come from the **same** row. `service_id desc` decides when two services share a day.
 
-PostgreSQL has a short form of its own, `distinct on`:
+PostgreSQL has a short form, outside the SQL standard, `distinct on`:
 
 ```sql roda
 select distinct on (client) client, day, value
@@ -109,7 +109,7 @@ order by client, day desc, service_id desc;`} />
 
 ## When not to use it
 
-If the screen needs only the date, `max(day)` with `group by` is right and simpler. `distinct on` does not exist in other databases; if portability matters, use the window. On big tables, measure with `EXPLAIN` and an index on `(client, day desc)`.
+If the screen needs only the date, `max(day)` with `group by` is right and simpler. `distinct on` does not exist in databases such as MySQL and SQL Server; if portability matters, use the window. On big tables, measure with `EXPLAIN` and an index on `(client, day desc)`.
 
 ## How it gets asked
 

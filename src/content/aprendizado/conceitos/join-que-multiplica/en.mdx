@@ -137,7 +137,7 @@ where v.vehicle_id = 10;`} />
 
 ## What does not fix it
 
-`sum(distinct s.value)` seems to solve it and gives the right answer here, because the prices differ. With two R$ 450 services, one of them vanishes. That mistake is silent too.
+`sum(distinct s.value)` seems to solve it and gets the services right here, because the prices differ. For the payments it already fails: the two R$ 500 ones count once, and the total drops to R$ 1,150. That mistake is silent too.
 
 The habit that protects you: before summing after a `JOIN`, ask **how many rows each side has for the same key**. If both sides can have several, summarize first.
 

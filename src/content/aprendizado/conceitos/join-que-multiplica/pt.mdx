@@ -79,7 +79,7 @@ Vitrificação | 3
 
 Nada liga um serviço a um pagamento específico, só o carro. O banco combinou **cada serviço com cada pagamento**: 2 × 3 = 6 linhas. Cada serviço foi somado três vezes e cada pagamento, duas.
 
-Pense em duas listas de convidados, uma de quem vem e outra de presentes, ligadas só pelo nome da festa. Cruzar as duas cria "um convidado e um presente" para todas as combinações. A analogia falha porque, na vida real, você perceberia o absurdo; no relatório, o número parece plausível.
+Pense em duas listas de uma festa, a de convidados e a de presentes, ligadas só pelo nome da festa. Cruzar as duas cria "um convidado e um presente" para todas as combinações. A analogia falha porque, na vida real, você perceberia o absurdo; no relatório, o número parece plausível.
 
 ## O conserto
 
@@ -137,7 +137,7 @@ where v.vehicle_id = 10;`} />
 
 ## O que não conserta
 
-`sum(distinct s.value)` parece resolver e dá a resposta certa neste exemplo, porque os preços são diferentes. Com dois serviços de R$ 450, um deles some. E esse erro também não avisa.
+`sum(distinct s.value)` parece resolver e acerta os serviços deste exemplo, porque os preços são diferentes. Nos pagamentos já erra: os dois de R$ 500 contam uma vez só, e o total cai para R$ 1.150. E esse erro também não avisa.
 
 O hábito que protege: antes de somar depois de um `JOIN`, pergunte **quantas linhas há de cada lado para a mesma chave**. Se os dois lados podem ter várias, resuma antes.
 

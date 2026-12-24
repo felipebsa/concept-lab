@@ -71,7 +71,7 @@ Carla  | 2026-02-20 | 450.00
 
 Agora os três campos vêm da **mesma** linha. O `service_id desc` decide quando há dois serviços no mesmo dia.
 
-O PostgreSQL tem uma forma curta, só dele, o `distinct on`:
+O PostgreSQL tem uma forma curta, fora do padrão SQL, o `distinct on`:
 
 ```sql roda
 select distinct on (client) client, day, value
@@ -109,7 +109,7 @@ order by client, day desc, service_id desc;`} />
 
 ## Quando não usar
 
-Se a tela precisa só da data, `max(day)` com `group by` é o certo e mais simples. `distinct on` não existe em outros bancos; se portabilidade importa, use a janela. Em tabelas grandes, meça com `EXPLAIN` e um índice em `(client, day desc)`.
+Se a tela precisa só da data, `max(day)` com `group by` é o certo e mais simples. `distinct on` não existe em bancos como MySQL e SQL Server; se portabilidade importa, use a janela. Em tabelas grandes, meça com `EXPLAIN` e um índice em `(client, day desc)`.
 
 ## Como cobram isso
 
