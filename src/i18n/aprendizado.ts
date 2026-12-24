@@ -58,6 +58,15 @@ export const ui = {
       copiado: "Copiado. Cole na sua IA.",
       naoCopiou: "Não deu para copiar sozinho. O texto está selecionado: copie com Ctrl+C.",
       cuidado: "Não cole senhas, chaves, dados de clientes nem código que você não pode compartilhar.",
+    cobrados: {
+      titulo: "O que sempre cobram",
+      resumo: "Os conceitos que aparecem em entrevista, no dia a dia e em prova, com o motivo de cada um.",
+      filtro: "Onde é cobrado",
+      um: "1 conceito",
+      varios: "{n} conceitos",
+      porque: "Por que cobram:",
+      vazio: "Ainda não há conceitos marcados.",
+      vazioFiltro: "Nenhum conceito marcado para esse filtro por enquanto.",
     },
     bancada: {
       testar: "Testar",
@@ -331,6 +340,15 @@ export const ui = {
       copiado: "Copied. Paste it into your AI.",
       naoCopiou: "Could not copy automatically. The text is selected: copy it with Ctrl+C.",
       cuidado: "Do not paste passwords, keys, client data or code you are not allowed to share.",
+    cobrados: {
+      titulo: "What always comes up",
+      resumo: "The concepts that show up in interviews, daily work and exams, and why.",
+      filtro: "Where it comes up",
+      um: "1 concept",
+      varios: "{n} concepts",
+      porque: "Why it comes up:",
+      vazio: "No concepts marked yet.",
+      vazioFiltro: "No concept is marked for this filter yet.",
     },
     bancada: {
       testar: "Try it",
