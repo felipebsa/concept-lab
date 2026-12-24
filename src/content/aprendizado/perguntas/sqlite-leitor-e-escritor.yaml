@@ -126,7 +126,7 @@ passos:
       pt: |
         O erro diz `database is locked`, e isso confunde. São dois casos diferentes com a mesma frase:
 
-        - `SQLITE_BUSY`: outro está gravando agora. Esperar resolve, e o `timeout` cuida disso.
+        - `SQLITE_BUSY`: outro está gravando agora. Esperar resolve. O `timeout` cuida disso quando a transação ainda não leu nada. Depois de ler, o erro também vem na hora.
         - `SQLITE_BUSY_SNAPSHOT`: sua foto ficou velha. Esperar não resolve, e o SQLite devolve o erro sem usar o `timeout`.
 
         Muita gente aumenta o `timeout` para 60 segundos, continua vendo o erro e conclui que o SQLite não aguenta. No teste abaixo, só o começo da transação mudou.
@@ -135,7 +135,7 @@ passos:
       en: |
         The error says `database is locked`, and that's confusing. Two different cases share the same phrase:
 
-        - `SQLITE_BUSY`: someone else is writing now. Waiting works, and the `timeout` handles it.
+        - `SQLITE_BUSY`: someone else is writing now. Waiting works. The `timeout` handles it when the transaction hasn't read anything yet. After a read, this error is immediate too.
         - `SQLITE_BUSY_SNAPSHOT`: your snapshot is stale. Waiting doesn't work, and SQLite returns the error without using the `timeout`.
 
         Many people raise the `timeout` to 60 seconds, still see the error and conclude that SQLite can't cope. In the test below, only the start of the transaction changed.
@@ -238,4 +238,4 @@ codigo:
 fontes:
   - { titulo: "SQLite: Write-Ahead Logging", url: "https://sqlite.org/wal.html", acessado: 2026-12-24 }
   - { titulo: "SQLite: Appropriate Uses For SQLite", url: "https://sqlite.org/whentouse.html", acessado: 2026-12-24 }
-revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
