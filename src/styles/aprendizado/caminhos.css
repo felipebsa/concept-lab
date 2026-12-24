@@ -1,0 +1,121 @@
+/* As cenas dos caminhos de login, lista e migração, e o experimento de palpite. As portas estão em sistema-contrato.css. */
+@layer components {
+  .cena { margin-top: 3px; padding: 1.5rem; background: var(--surface-sunken); }
+  @media (min-width: 900px) { .cena { padding: 1.5rem 2rem 2rem; } }
+  .cena-topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 2rem; min-height: 3.4rem; margin-bottom: .75rem; }
+  @media (min-width: 900px) { .cena-topo { min-height: 0; } }
+  .cena-topo h2, .mg h3 { font-size: 1rem; font-weight: 600; }
+  .cena-topo p { font-size: 1.0625rem; line-height: 1.45; color: var(--ink-muted); }
+  .cena [hidden], .ex [hidden] { display: none; }
+  .cn-nulo { font: 500 .85em/1 var(--mono); color: var(--ink-muted); }
+
+  /* Login: o token em três vidros que se abrem quando ele nasce. */
+  .tk-partes { display: grid; gap: 3px; }
+  @media (min-width: 900px) { .tk-partes { grid-template-columns: 4fr 7fr 4fr; } }
+  .tk-partes > div { position: relative; min-width: 0; padding: 1rem 1.1rem 1.2rem; background: var(--surface); overflow: hidden; }
+  .tk-partes > div > i { position: absolute; inset: 0; z-index: 1; transition: clip-path .6s var(--porta); clip-path: inset(0 0 0 100%); }
+  .tk[data-token="fechado"] .tk-partes > div > i { clip-path: inset(0); }
+  .tk[data-token="fechado"] .tk-partes > div > :not(i) { visibility: hidden; }
+  .tk h3 { font-size: 1.05rem; font-weight: 600; }
+  .tk code { display: block; margin: .4rem 0 .8rem; font: 400 .8rem/1.5 var(--mono); font-variant-ligatures: none; overflow-wrap: anywhere; color: var(--primary); }
+  .tk dl { display: grid; gap: 2px; }
+  .tk dl div { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); column-gap: .6rem; padding: .3rem .5rem; margin: 0 -.5rem; }
+  @media (min-width: 560px) { .tk dl div { grid-template-columns: 2.6rem minmax(0, auto) 1fr; } .tk dd:last-child { text-align: right; } }
+  .tk dt, .tk dd:not(:last-child) { font: 500 .9rem/1.5 var(--mono); font-variant-ligatures: none; }
+  .tk dt { color: var(--ink-muted); }
+  .tk dd:last-child { font-size: .95rem; line-height: 1.45; color: var(--ink-muted); }
+  @media (max-width: 559px) { .tk dd:last-child { grid-column: 2; } }
+  .tk-mexido, .tk[data-token="alterado"] .tk-certo { display: none; }
+  .tk[data-token="alterado"] .tk-mexido { display: inline; }
+  .tk[data-token="alterado"] :is([data-campo="sub"], [data-parte="assinatura"]),
+  .tk[data-token="vencido"] [data-campo="exp"],
+  .tk[data-token="trocada"] [data-campo="pwd"] { background: var(--peach); }
+  .tk[data-token="alterado"] :is([data-campo="sub"], [data-parte="assinatura"]) *,
+  .tk[data-token="vencido"] [data-campo="exp"] *,
+  .tk[data-token="trocada"] [data-campo="pwd"] * { color: var(--on-peach); }
+
+  /* Lista: sessenta linhas que diminuem a cada porta. */
+  .ls .cena-topo b { font: 800 2.6rem/.8 var(--marca); color: var(--primary); font-variant-numeric: tabular-nums; margin-right: .5rem; }
+  .ls .cena-topo code { font: 400 .9em var(--mono); }
+  .ls-linhas { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; list-style: none; padding: 0; }
+  @media (min-width: 768px) { .ls-linhas { grid-template-columns: repeat(20, minmax(0, 1fr)); } }
+  .ls-linhas li { position: relative; display: grid; place-items: center; height: 2.6rem; background: var(--surface); overflow: hidden; transition: opacity .3s, background-color .3s; }
+  .ls-linhas i { position: absolute; inset: 0; clip-path: inset(0 100% 0 0); transition: clip-path .4s var(--porta); }
+  .ls-linhas b { position: relative; font: 700 1.25rem/1 var(--marca); color: var(--ink); transition: color .2s; }
+  .ls-linhas .fora { background: none; opacity: .28; }
+  .ls-linhas .acesa i { clip-path: inset(0); }
+  .ls-linhas .acesa b { color: var(--on-primary); }
+  .ls-codigos { display: grid; gap: 1.5rem; margin-top: 2.5rem; }
+  .ls-codigos > div { min-width: 0; }
+  .ls-codigos pre { font-variant-ligatures: none; font-size: .85rem; overflow: auto; background: var(--surface-sunken); }
+  @media (min-width: 900px) { .ls-codigos { grid-template-columns: 1fr 1fr; } }
+
+  /* Migração: a coluna nova nasce, enche e ganha a regra. */
+  .mg-tabelas { display: grid; gap: 1.5rem 3rem; }
+  @media (min-width: 900px) { .mg-tabelas { grid-template-columns: 7fr 6fr; } }
+  .mg-tabelas > div { min-width: 0; }
+  .mg h3 { margin-bottom: .5rem; font-weight: 500; color: var(--ink-muted); }
+  .mg h3 span { margin-right: .5rem; font: 500 .95rem var(--mono); color: var(--ink); }
+  .mg table { width: 100%; border-collapse: separate; border-spacing: 0 3px; text-align: left; table-layout: fixed; }
+  .mg th { padding: .3rem .6rem; font-size: .85rem; line-height: 1.3; font-weight: 500; color: var(--ink-muted); vertical-align: bottom; }
+  .mg th:first-child { width: 2.6rem; }
+  .mg th:nth-child(2) { width: 4rem; }
+  .mg td { height: 2.5rem; padding: 0 .6rem; background: var(--surface); font-size: 1rem; }
+  .mg .mg-nova { width: 34%; }
+  .mg th.mg-nova { color: var(--ink); }
+  .mg th small { display: block; font-size: .8rem; color: var(--ink-muted); }
+  .mg th.mg-nova span { font: 500 .85rem var(--mono); }
+  .mg td.mg-nova { background: none; box-shadow: inset 0 0 0 1px var(--border); transition: background-color .3s; }
+  .mg td[data-valor="nulo"] { background: repeating-linear-gradient(-45deg, transparent 0 7px, var(--border) 7px 9px); font: 500 .85rem var(--mono); color: var(--ink-muted); }
+  .mg td[data-valor="cheio"] { background: var(--primary-soft); box-shadow: none; font-weight: 600; }
+  .mg[data-coluna="obrigatoria"] td[data-valor="cheio"] { background: var(--primary); color: var(--on-primary); }
+  .mg-nada { padding: .6rem; background: var(--surface); color: var(--ink-muted); }
+  .mg-contas { display: grid; gap: .75rem; margin-top: .75rem; }
+  .mg [data-quadro="fechado"] .mg-contas { display: none; }
+  .mg-contas p { margin-bottom: .3rem; font-size: .9rem; color: var(--ink-muted); }
+  .mg-contas ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; list-style: none; padding: 0; }
+  @media (min-width: 560px) { .mg-contas ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .mg-contas li { position: relative; display: flex; align-items: end; min-height: 3.6rem; padding: .5rem .6rem; background: var(--primary-soft); font-size: .95rem; line-height: 1.2; font-weight: 600; overflow: hidden; }
+  .mg-contas i { position: absolute; inset: 0; transition: clip-path .5s var(--porta); }
+  .mg-contas li span { visibility: hidden; }
+  .mg-contas .tem i { clip-path: inset(0 0 0 100%); }
+  .mg-contas .tem li span { visibility: visible; }
+  .mg[data-fim="desfeita"] .cena-topo p { width: fit-content; padding: .3rem .7rem; margin: -.3rem 0; background: var(--peach); color: var(--on-peach); }
+
+  .ct-outros { margin-top: 5rem; }
+  .ct-outros h2 { margin-bottom: 1rem; font-size: clamp(2rem, 3.6vw, 3.1rem); line-height: 1; letter-spacing: -.045em; font-weight: 600; }
+  .ct-outros ul { display: grid; list-style: none; padding: 0; border-top: 1px solid var(--border); }
+  .ct-outros li { display: grid; gap: .3rem 3rem; padding: 1.1rem 0; border-bottom: 1px solid var(--border); }
+  @media (min-width: 900px) { .ct-outros li { grid-template-columns: 5fr 6fr; align-items: baseline; } }
+  .ct-outros a { font: 600 1.35rem/1.25 var(--titulo); letter-spacing: -.02em; }
+  .ct-outros a:hover { color: var(--primary); }
+  .ct-outros p { max-width: 38rem; line-height: 1.5; color: var(--ink-muted); }
+  .sis-caminhos h4 { margin: 1rem 0 .3rem; font-size: 1rem; font-weight: 600; }
+  .sis-caminhos ul { display: grid; gap: .35rem; list-style: none; padding: 0; }
+  .sis-grupo .sis-caminhos li { z-index: 1; padding: 0; border: 0; line-height: 1.5; }
+
+  /* O experimento: escolher um caso, dar o palpite, ver o medido. */
+  .ex-casos { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1.5rem; }
+  .ex-casos legend { float: left; margin-right: 1rem; color: var(--ink-muted); }
+  @media (max-width: 767px) { .ex-casos legend { flex: 1 0 100%; float: none; } }
+  .ex-casos label { position: relative; cursor: pointer; }
+  .ex-casos input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .ex-casos span { display: flex; align-items: center; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--border-strong); border-radius: 99px; font-weight: 600; transition: background-color .16s, color .16s; }
+  .ex-casos label:hover span { background: var(--surface-sunken); }
+  .ex-casos :checked + span { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+  .ex-casos :focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .ex-barras { display: grid; gap: 1rem; }
+  .ex-barras dt { margin-bottom: .3rem; font-size: 1.05rem; font-weight: 600; }
+  .ex-barras dd { position: relative; height: 3.6rem; background: repeating-linear-gradient(90deg, var(--brilho) 0, transparent calc(var(--ripa) * .2), transparent calc(var(--ripa) * .55), var(--sombra) var(--ripa)) var(--surface-sunken); }
+  .ex-barras i { position: absolute; inset: 0 auto 0 0; width: max(3px, calc(var(--parte) * (100% - 8rem))); background: var(--primary); transform: scaleX(0); transform-origin: left; }
+  .ex-valor { position: absolute; inset: 0 auto 0 calc(max(3px, var(--parte) * (100% - 8rem)) + .8rem); display: flex; align-items: center; font: 800 2rem/1 var(--marca); opacity: 0; }
+  .vista .ex-barras dd { background: var(--surface-sunken); }
+  .vista .ex-barras i { transform: none; transition: transform .7s var(--porta); }
+  .vista .ex-valor { opacity: 1; transition: opacity .3s .45s; }
+  .ex-tabela { width: 100%; border-collapse: separate; border-spacing: 0 3px; text-align: left; table-layout: fixed; }
+  .ex-tabela th { padding: .3rem .8rem; font-size: .9rem; font-weight: 500; color: var(--ink-muted); }
+  .ex-tabela td { height: 3rem; padding: .4rem .8rem; background: var(--surface-sunken); overflow-wrap: anywhere; }
+  .ex-tabela :is(th, td):first-child { width: 22%; }
+  @media (max-width: 559px) { .ex-tabela :is(th, td) { padding-inline: .5rem; font-size: .9rem; } }
+  .ex .cr-lista { max-width: 52rem; }
+}
