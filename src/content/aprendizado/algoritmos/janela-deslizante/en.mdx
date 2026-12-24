@@ -1,0 +1,21 @@
+## An idea that shows up in many problems
+
+Testing every stretch of a text is expensive: a text with a thousand letters has more than 500,000. The window avoids this by reusing what it already knows. If `left..right` has no repeat, moving `right` brings only **one** new letter to check.
+
+The sentence that stays true at the end of every round: **there is no repeated letter inside the window, and `seen` holds exactly its letters**.
+
+There is a `while` inside a `for`, yet the time is still `O(n)`. `left` never goes back, so each letter leaves at most once, across all rounds.
+
+## Common mistakes
+
+- **`if` instead of `while`.** Removing one letter is not enough when the repeated one sits in the middle of the window. On `abba`, the code returns 3 and the answer is 2.
+- **`right - left` without the `+ 1`.** The difference between two positions counts gaps, not letters.
+- **Moving `left` without removing the letter from `seen`.** The set starts lying about what is in the window.
+
+## How to spot it
+
+Think of a window when the problem asks for the longest or shortest **contiguous stretch** that meets a condition, and growing or shrinking the stretch always pushes the condition the same way. With negative numbers in a sum this stops being true, and the usual way out is a prefix sum.
+
+## Explain it yourself
+
+Why is this algorithm `O(n)` if there is a loop inside a loop?

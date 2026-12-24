@@ -67,6 +67,16 @@ export const ui = {
       porque: "Por que cobram:",
       vazio: "Ainda não há conceitos marcados.",
       vazioFiltro: "Nenhum conceito marcado para esse filtro por enquanto.",
+    terminal: {
+      aviso: "Terminal simulado: só conhece esta sequência, e nada roda no seu computador. As saídas foram gravadas de uma execução real em {ambiente}, em {data}.",
+      campo: "Digite o comando",
+      usar: "Digitar para mim",
+      enviar: "Enter",
+      passo: "Passo {i} de {n}. {pede}",
+      fim: "Fim da sequência.",
+      outro: "Não é esse. {pede} Se travar, toque em “Digitar para mim”.",
+      recomecar: "Recomeçar",
+      semSaida: "(o comando não imprime nada)",
     },
     bancada: {
       testar: "Testar",
@@ -349,6 +359,16 @@ export const ui = {
       porque: "Why it comes up:",
       vazio: "No concepts marked yet.",
       vazioFiltro: "No concept is marked for this filter yet.",
+    terminal: {
+      aviso: "Simulated terminal: it only knows this sequence, and nothing runs on your computer. The output was recorded from a real run on {ambiente}, on {data}.",
+      campo: "Type the command",
+      usar: "Type it for me",
+      enviar: "Enter",
+      passo: "Step {i} of {n}. {pede}",
+      fim: "End of the sequence.",
+      outro: "Not that one. {pede} If you get stuck, tap “Type it for me”.",
+      recomecar: "Start over",
+      semSaida: "(the command prints nothing)",
     },
     bancada: {
       testar: "Try it",
