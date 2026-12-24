@@ -1,0 +1,73 @@
+{
+ "id": "py-await-em-sequencia",
+ "tema": "logica",
+ "nivel": 2,
+ "tipo": "codigo",
+ "carreiras": [
+  "backend",
+  "dados",
+  "ia"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Cada `t()` espera 0,2 s. Quanto leva cada bloco?",
+    "en": "Each `t()` waits 0.2 s. How long does each block take?"
+   },
+   "trecho": {
+    "linguagem": "python",
+    "codigo": "async def t():\n    await asyncio.sleep(0.2)\n\n# bloco 1\nawait t()\nawait t()\n\n# bloco 2\nawait asyncio.gather(t(), t())",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Python 3.13 em 24/12/2026",
+     "en": "Run on Python 3.13 on 24 Dec 2026"
+    },
+    "saida": "bloco 1: 0.4 s\nbloco 2: 0.2 s",
+    "legenda": {
+     "pt": "Saída real.",
+     "en": "Actual output."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "Cerca de 0,4 s em sequência e 0,2 s com `gather`.",
+     "en": "About 0.4 s sequentially and 0.2 s with `gather`."
+    },
+    {
+     "pt": "`await` um depois do outro não roda em paralelo.",
+     "en": "Awaiting one after another does not run them concurrently."
+    },
+    {
+     "pt": "Só ajuda com espera, não com cálculo pesado.",
+     "en": "It helps with waiting, not with heavy computation."
+    }
+   ],
+   "comentada": {
+    "pt": "`await t()` só segue quando `t` termina. `gather` agenda as duas e espera juntas, e as esperas se sobrepõem. Se `t` usasse o processador sem parar, não haveria ganho: é uma thread só.\n",
+    "en": "`await t()` only moves on when `t` finishes. `gather` schedules both and waits together, so the waits overlap. If `t` kept the CPU busy there would be no gain: it is a single thread.\n"
+   },
+   "erro_comum": {
+    "pt": "Achar que `async` deixa tudo paralelo sozinho.",
+    "en": "Thinking `async` makes everything parallel by itself."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Python: asyncio tasks",
+   "url": "https://docs.python.org/3/library/asyncio-task.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "id": "alg-ilhas",
+ "tema": "logica",
+ "nivel": 2,
+ "tipo": "codigo",
+ "carreiras": [
+  "backend",
+  "dados",
+  "ia"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Numa grade de 0 e 1, quantos grupos de 1 vizinhos existem, sem contar diagonal?",
+    "en": "In a grid of 0s and 1s, how many groups of adjacent 1s are there, without diagonals?"
+   },
+   "trecho": {
+    "linguagem": "python",
+    "codigo": "g = [[1,1,0],\n     [0,0,1],\n     [1,0,1]]\n# quantos grupos? e em [] e em [[1,0],[0,1]]?",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Python 3.13 em 24/12/2026",
+     "en": "Run on Python 3.13 on 24 Dec 2026"
+    },
+    "saida": "3\n0\n2",
+    "legenda": {
+     "pt": "Saída real.",
+     "en": "Actual output."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "Para cada 1 ainda não visitado, contar um grupo e marcar todos os ligados.",
+     "en": "For each unvisited 1, count a group and mark everything connected."
+    },
+    {
+     "pt": "Pilha ou fila em vez de recursão em grades grandes.",
+     "en": "A stack or queue instead of recursion on large grids."
+    },
+    {
+     "pt": "O(linhas × colunas).",
+     "en": "O(rows × columns)."
+    }
+   ],
+   "comentada": {
+    "pt": "É uma busca em grafo sem montar o grafo: os vizinhos são as quatro casas ao lado. Marcar ao empilhar evita pôr a mesma casa duas vezes. Recursão estoura o limite do Python em grades grandes.\n",
+    "en": "It is a graph search without building the graph: neighbours are the four adjacent cells. Marking on push avoids queuing a cell twice. Recursion hits Python's limit on large grids.\n"
+   },
+   "erro_comum": {
+    "pt": "Esquecer a grade vazia ou contar diagonais.",
+    "en": "Forgetting the empty grid or counting diagonals."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Python: sys.setrecursionlimit",
+   "url": "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "id": "py-atributo-de-classe",
+ "tema": "logica",
+ "nivel": 2,
+ "tipo": "codigo",
+ "carreiras": [
+  "backend",
+  "dados",
+  "ia"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O que este código imprime?",
+    "en": "What does this code print?"
+   },
+   "trecho": {
+    "linguagem": "python",
+    "codigo": "class C:\n    itens = []\n    def add(s, x):\n        s.itens.append(x)\n\na, b = C(), C()\na.add(1)\nprint(b.itens)",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Python 3.13 em 24/12/2026",
+     "en": "Run on Python 3.13 on 24 Dec 2026"
+    },
+    "saida": "[1]",
+    "legenda": {
+     "pt": "Saída real.",
+     "en": "Actual output."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "`[1]`: a lista é da classe, compartilhada entre as instâncias.",
+     "en": "`[1]`: the list belongs to the class and is shared by instances."
+    },
+    {
+     "pt": "Criar a lista no `__init__`.",
+     "en": "Create the list in `__init__`."
+    }
+   ],
+   "comentada": {
+    "pt": "`itens = []` no corpo da classe é criado uma vez. `s.itens.append` não cria atributo na instância, só altera a lista da classe.\n",
+    "en": "`itens = []` in the class body is created once. `s.itens.append` does not create an instance attribute, it mutates the class's list.\n"
+   },
+   "erro_comum": {
+    "pt": "Responder `[]`, achando que cada objeto tem a sua.",
+    "en": "Answering `[]`, assuming each object has its own."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Python tutorial: class and instance variables",
+   "url": "https://docs.python.org/3/tutorial/classes.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}
