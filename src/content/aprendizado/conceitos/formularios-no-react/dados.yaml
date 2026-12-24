@@ -1,0 +1,28 @@
+id: formularios-no-react
+trilha: frontend
+nivel: 2
+pergunta: {"pt": "Campo controlado, FormData ou Action: como ler um formulário?", "en": "Controlled field, FormData or Action: how to read a form?"}
+resposta: {"pt": "Controlado guarda o valor no estado e serve quando a tela reage a cada tecla. Se o valor só importa no envio, deixe o campo com o DOM e leia com FormData. No React 19, uma função em action recebe o FormData e, quando termina, os campos não controlados são limpos.", "en": "A controlled field keeps the value in state and suits screens that react to each keystroke. If the value only matters on submit, leave it to the DOM and read it with FormData. In React 19, a function passed to action receives the FormData and, when it succeeds, uncontrolled fields are reset."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Controlado contra não controlado aparece em entrevista, e formulário é rotina.", "en": "Controlled versus uncontrolled shows up in interviews, and forms are routine."}
+portas: []
+prerequisitos: []
+relacionados: ["chaves-em-listas", "testar-componentes"]
+codigo:
+  - {"repo": "LocTis", "caminho": "frontend/components/resources.tsx", "commit": "f233a6f555fa0fad7066b515d72b1b6524f9493b", "linhas": "795-813"}
+fontes:
+  - {"titulo": "React: form", "url": "https://react.dev/reference/react-dom/components/form", "acessado": "2026-12-24"}
+  - {"titulo": "React: useActionState", "url": "https://react.dev/reference/react/useActionState", "acessado": "2026-12-24"}
+  - {"titulo": "React: input", "url": "https://react.dev/reference/react-dom/components/input", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Uma action valida, devolve um erro e termina normalmente. O campo não controlado fica como?", "en": "An action validates, returns an error and finishes normally. What happens to the uncontrolled field?"}
+    alternativas:
+      - {"texto": {"pt": "Mantém o que a pessoa digitou", "en": "It keeps what the person typed"}, "explica": {"pt": "É o que se espera, mas não é o que acontece.", "en": "That is what one expects, but not what happens."}}
+      - {"texto": {"pt": "Vira controlado", "en": "It becomes controlled"}, "explica": {"pt": "Nada muda o tipo do campo.", "en": "Nothing changes the field type."}}
+      - {"texto": {"pt": "É limpo, porque a action não lançou erro", "en": "It is reset, because the action did not throw"}, "explica": {"pt": "Para o React ela terminou bem. Devolva o valor e use como defaultValue.", "en": "For React it succeeded. Return the value and use it as defaultValue."}, "correta": true}
+  - pergunta: {"pt": "Quando um campo controlado vale a pena?", "en": "When is a controlled field worth it?"}
+    alternativas:
+      - {"texto": {"pt": "Quando a tela muda conforme se digita", "en": "When the screen changes as you type"}, "explica": {"pt": "Máscara, contador e filtro ao vivo precisam do valor a cada tecla.", "en": "Masks, counters and live filters need the value on each key."}, "correta": true}
+      - {"texto": {"pt": "Sempre, é a forma correta", "en": "Always, it is the right way"}, "explica": {"pt": "As duas são suportadas.", "en": "Both are supported."}}
+      - {"texto": {"pt": "Quando o formulário é grande", "en": "When the form is large"}, "explica": {"pt": "Tamanho não é o critério.", "en": "Size is not the criterion."}}
+revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}

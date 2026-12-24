@@ -1,0 +1,28 @@
+id: quando-renderiza-de-novo
+trilha: frontend
+nivel: 2
+pergunta: {"pt": "Quando um componente React renderiza de novo?", "en": "When does a React component render again?"}
+resposta: {"pt": "Quando o estado dele muda, quando o pai renderiza ou quando um context que ele lê muda. Props iguais não impedem nada sozinhas: sem memoização, o filho renderiza junto com o pai. Renderizar é chamar a função; o DOM só muda onde o resultado mudou.", "en": "When its state changes, when its parent renders or when a context it reads changes. Equal props stop nothing by themselves: without memoization the child renders with the parent. Rendering means calling the function; the DOM only changes where the result changed."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "É a base de toda pergunta sobre performance em React.", "en": "It is the basis of every React performance question."}
+portas: []
+prerequisitos: []
+relacionados: ["memo-e-compilador", "chaves-em-listas"]
+codigo:
+  - {"repo": "LocTis", "caminho": "frontend/app/page.tsx", "commit": "f233a6f555fa0fad7066b515d72b1b6524f9493b", "linhas": "184-198"}
+fontes:
+  - {"titulo": "React: Render and Commit", "url": "https://react.dev/learn/render-and-commit", "acessado": "2026-12-24"}
+  - {"titulo": "React: memo", "url": "https://react.dev/reference/react/memo", "acessado": "2026-12-24"}
+  - {"titulo": "React: useContext", "url": "https://react.dev/reference/react/useContext", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "O pai muda o estado. O filho recebe as mesmas props e não usa memo. Ele renderiza?", "en": "The parent changes state. The child gets the same props and has no memo. Does it render?"}
+    alternativas:
+      - {"texto": {"pt": "Sim, porque o pai renderizou", "en": "Yes, because the parent rendered"}, "explica": {"pt": "É o padrão: o React desce pela árvore.", "en": "That is the default: React walks down the tree."}, "correta": true}
+      - {"texto": {"pt": "Não, as props são iguais", "en": "No, the props are equal"}, "explica": {"pt": "Só com memo (ou o compilador).", "en": "Only with memo (or the compiler)."}}
+      - {"texto": {"pt": "Só se o DOM mudar", "en": "Only if the DOM changes"}, "explica": {"pt": "É o contrário: renderiza para descobrir se muda.", "en": "The reverse: it renders to find out."}}
+  - pergunta: {"pt": "Renderizar de novo sempre altera o DOM?", "en": "Does rendering again always change the DOM?"}
+    alternativas:
+      - {"texto": {"pt": "Sim, recria o elemento", "en": "Yes, it recreates the element"}, "explica": {"pt": "Recriar acontece com key ou tipo diferente.", "en": "Recreation happens with a different key or type."}}
+      - {"texto": {"pt": "Não, só onde o resultado mudou", "en": "No, only where the result changed"}, "explica": {"pt": "A fase de commit aplica as diferenças.", "en": "The commit phase applies the differences."}, "correta": true}
+      - {"texto": {"pt": "Sim, mas em segundo plano", "en": "Yes, but in the background"}, "explica": {"pt": "Não há cópia em segundo plano.", "en": "There is no background copy."}}
+revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}

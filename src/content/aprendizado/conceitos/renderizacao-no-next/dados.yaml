@@ -1,0 +1,25 @@
+id: renderizacao-no-next
+trilha: frontend
+nivel: 2
+pergunta: {"pt": "No Next.js, quando cada página é gerada?", "en": "In Next.js, when is each page generated?"}
+resposta: {"pt": "Com Cache Components, o build pré-renderiza tudo o que dá para saber sem o pedido e guarda como casca estática. O que depende do pedido (cookies, parâmetros desconhecidos, dado sem cache) fica dentro de um Suspense e chega por streaming. O next build mostra, rota por rota, o que ficou estático (○) e o que é parcial (◐).", "en": "With Cache Components, the build prerenders everything that can be known without a request and keeps it as a static shell. Whatever depends on the request (cookies, unknown params, uncached data) sits inside Suspense and streams in. next build shows, route by route, what is static (○) and what is partial (◐)."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "SSG, SSR e streaming são perguntas comuns, e página que mostra dado velho costuma ser isto.", "en": "SSG, SSR and streaming are common questions, and a page showing stale data is usually this."}
+portas: []
+prerequisitos: ["rotas-e-url"]
+relacionados: ["servidor-e-cliente-no-next", "cache-no-next"]
+fontes:
+  - {"titulo": "Next.js: Caching (Cache Components)", "url": "https://nextjs.org/docs/app/getting-started/caching", "acessado": "2026-12-24"}
+  - {"titulo": "Next.js: cacheComponents", "url": "https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Uma página com Cache Components lê cookies() fora de um Suspense. O que acontece no next build?", "en": "A page with Cache Components reads cookies() outside Suspense. What happens on next build?"}
+    alternativas:
+      - {"texto": {"pt": "A rota vira dinâmica sem aviso", "en": "The route silently becomes dynamic"}, "explica": {"pt": "Era o modelo anterior.", "en": "That was the previous model."}}
+      - {"texto": {"pt": "O cookie vale o do build", "en": "The cookie takes its build-time value"}, "explica": {"pt": "Não existe cookie no build.", "en": "There is no cookie at build time."}}
+      - {"texto": {"pt": "O build falha e nomeia a rota", "en": "The build fails and names the route"}, "explica": {"pt": "O Next exige que o que depende do pedido fique isolado.", "en": "Next requires request-dependent parts to be isolated."}, "correta": true}
+  - pergunta: {"pt": "Uma página só com texto fixo é gerada quando?", "en": "A page with only fixed text is generated when?"}
+    alternativas:
+      - {"texto": {"pt": "No build", "en": "At build time"}, "explica": {"pt": "Nada nela depende do pedido.", "en": "Nothing in it depends on the request."}, "correta": true}
+      - {"texto": {"pt": "A cada pedido", "en": "On every request"}, "explica": {"pt": "Seria desperdício, e não é o que sai na tabela.", "en": "That would be waste, and not what the table shows."}}
+      - {"texto": {"pt": "No navegador", "en": "In the browser"}, "explica": {"pt": "O HTML já vem pronto.", "en": "The HTML arrives ready."}}
+revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}

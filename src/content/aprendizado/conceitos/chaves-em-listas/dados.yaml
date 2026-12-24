@@ -1,0 +1,27 @@
+id: chaves-em-listas
+trilha: frontend
+nivel: 1
+pergunta: {"pt": "Para que serve a key numa lista do React?", "en": "What is the key in a React list for?"}
+resposta: {"pt": "A key diz ao React qual item de uma renderização é qual na próxima. Com ela ele move, cria e remove o componente certo; com o índice da posição, o estado e o que foi digitado ficam na posição, e não no item. Mudar a key também zera o estado de um componente.", "en": "The key tells React which item in one render is which in the next. With it React moves, creates and removes the right component; with the position index, state and typed text stay with the position, not the item. Changing a key also resets a component."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Por que não usar o índice como key é pergunta comum de entrevista de React.", "en": "Why not to use the index as key is a common React interview question."}
+portas: []
+prerequisitos: []
+relacionados: ["formularios-no-react", "quando-renderiza-de-novo"]
+codigo:
+  - {"repo": "LocTis", "caminho": "frontend/app/page.tsx", "commit": "f233a6f555fa0fad7066b515d72b1b6524f9493b", "linhas": "254"}
+fontes:
+  - {"titulo": "React: Rendering Lists", "url": "https://react.dev/learn/rendering-lists", "acessado": "2026-12-24"}
+  - {"titulo": "React: Preserving and Resetting State", "url": "https://react.dev/learn/preserving-and-resetting-state", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Uma lista com key={i} perde o primeiro item. O que acontece com o texto digitado no primeiro campo?", "en": "A list with key={i} loses its first item. What happens to the text typed in the first field?"}
+    alternativas:
+      - {"texto": {"pt": "Some junto com o item", "en": "It disappears with the item"}, "explica": {"pt": "Seria assim com uma key do próprio item.", "en": "That is what a key from the item would do."}}
+      - {"texto": {"pt": "Passa a aparecer ao lado do segundo item", "en": "It now appears next to the second item"}, "explica": {"pt": "A key 0 continua existindo, então o mesmo campo é reaproveitado.", "en": "Key 0 still exists, so the same field is reused."}, "correta": true}
+      - {"texto": {"pt": "O React avisa e desfaz", "en": "React warns and undoes it"}, "explica": {"pt": "Não há aviso nesse caso: a key é única.", "en": "No warning here: the key is unique."}}
+  - pergunta: {"pt": "Qual key serve para uma lista vinda do banco?", "en": "Which key suits a list coming from the database?"}
+    alternativas:
+      - {"texto": {"pt": "Math.random()", "en": "Math.random()"}, "explica": {"pt": "Muda a cada renderização e recria tudo.", "en": "It changes on every render and recreates everything."}}
+      - {"texto": {"pt": "A posição no array", "en": "The array position"}, "explica": {"pt": "Ela muda quando a lista muda.", "en": "It changes when the list changes."}}
+      - {"texto": {"pt": "O id da linha", "en": "The row id"}, "explica": {"pt": "É único entre os irmãos e acompanha o item.", "en": "It is unique among siblings and follows the item."}, "correta": true}
+revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}

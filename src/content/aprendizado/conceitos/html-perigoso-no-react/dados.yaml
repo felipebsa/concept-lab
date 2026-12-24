@@ -1,0 +1,27 @@
+id: html-perigoso-no-react
+trilha: frontend
+nivel: 2
+pergunta: {"pt": "O React protege contra XSS? Quando não?", "en": "Does React protect against XSS? When not?"}
+resposta: {"pt": "Texto em chaves é escapado: vira texto, nunca HTML. dangerouslySetInnerHTML desliga essa proteção, e HTML vindo de usuário, de banco ou de modelo de IA pode executar código na sua página. Prefira mostrar texto; se precisar de HTML, passe por um sanitizador mantido.", "en": "Text in braces is escaped: it becomes text, never HTML. dangerouslySetInnerHTML switches that off, and HTML from users, databases or AI models can run code on your page. Prefer showing text; if you need HTML, run it through a maintained sanitizer."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "XSS é pergunta padrão de segurança web, e o atalho aparece em código gerado.", "en": "XSS is a standard web security question, and the shortcut shows up in generated code."}
+portas: []
+prerequisitos: []
+relacionados: ["revisar-react-de-ia", "prompt-injection", "segredo-no-navegador"]
+codigo:
+  - {"repo": "LocTis", "caminho": "frontend/next.config.mjs", "commit": "f233a6f555fa0fad7066b515d72b1b6524f9493b", "linhas": "1-22"}
+fontes:
+  - {"titulo": "React: Common components, dangerouslySetInnerHTML", "url": "https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html", "acessado": "2026-12-24"}
+  - {"titulo": "OWASP: Cross Site Scripting Prevention", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Um nome salvo é <img src=x onerror=alert(1)> e é mostrado com {nome}. O que aparece?", "en": "A saved name is <img src=x onerror=alert(1)> shown with {name}. What appears?"}
+    alternativas:
+      - {"texto": {"pt": "Uma imagem quebrada e um alerta", "en": "A broken image and an alert"}, "explica": {"pt": "Isso aconteceria com innerHTML.", "en": "That is what innerHTML would do."}}
+      - {"texto": {"pt": "O texto, com os sinais de menor e maior", "en": "The text, angle brackets and all"}, "explica": {"pt": "O React escapa o que vai entre chaves.", "en": "React escapes what goes in braces."}, "correta": true}
+      - {"texto": {"pt": "Nada", "en": "Nothing"}, "explica": {"pt": "O texto é mostrado.", "en": "The text is shown."}}
+  - pergunta: {"pt": "A resposta de um modelo de IA é HTML. Dá para inserir direto?", "en": "An AI model answer is HTML. Safe to insert directly?"}
+    alternativas:
+      - {"texto": {"pt": "Sim, o modelo é do próprio sistema", "en": "Yes, the model is part of the system"}, "explica": {"pt": "O texto pode vir de qualquer fonte.", "en": "The text can come from any source."}}
+      - {"texto": {"pt": "Sim, se o prompt pedir HTML seguro", "en": "Yes, if the prompt asks for safe HTML"}, "explica": {"pt": "Instrução não é garantia.", "en": "An instruction is not a guarantee."}}
+      - {"texto": {"pt": "Não, é entrada não confiável", "en": "No, it is untrusted input"}, "explica": {"pt": "O modelo pode repetir o que leu em uma página ou documento.", "en": "The model may repeat what it read in a page or document."}, "correta": true}
+revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}

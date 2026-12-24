@@ -1,0 +1,27 @@
+id: rotas-e-url
+trilha: frontend
+nivel: 2
+pergunta: {"pt": "O que é uma rota no front-end e por que o estado vai para a URL?", "en": "What is a front-end route and why put state in the URL?"}
+resposta: {"pt": "Rota é a ligação entre um endereço e o que a tela mostra. O que a pessoa espera recuperar com recarregar, voltar ou mandar o link (página, filtro, item aberto) deve estar na URL. No Next.js, as pastas dentro de app definem as rotas; sem framework, a History API faz o papel.", "en": "A route links an address to what the screen shows. Whatever the person expects to get back by reloading, going back or sharing the link (page, filter, open item) belongs in the URL. In Next.js, folders under app define routes; without a framework, the History API does the job."}
+cobrado: ["dia-a-dia"]
+cobrado_porque: {"pt": "Aparece sempre que alguém reclama que o botão voltar saiu do sistema ou que o link não abre a mesma tela.", "en": "It comes up whenever someone complains that Back left the app or a link does not open the same screen."}
+portas: []
+prerequisitos: []
+relacionados: ["renderizacao-no-next", "teste-de-ponta-a-ponta"]
+codigo:
+  - {"repo": "LocTis", "caminho": "frontend/app/page.tsx", "commit": "f233a6f555fa0fad7066b515d72b1b6524f9493b", "linhas": "82-150"}
+fontes:
+  - {"titulo": "Next.js: Layouts and Pages", "url": "https://nextjs.org/docs/app/getting-started/layouts-and-pages", "acessado": "2026-12-24"}
+  - {"titulo": "MDN: History API", "url": "https://developer.mozilla.org/en-US/docs/Web/API/History_API", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Onde guardar o filtro de uma lista que a pessoa quer mandar por link?", "en": "Where to keep a list filter the person wants to share as a link?"}
+    alternativas:
+      - {"texto": {"pt": "Em um useState", "en": "In a useState"}, "explica": {"pt": "Some ao recarregar e não vai no link.", "en": "Gone on reload and not part of the link."}}
+      - {"texto": {"pt": "No localStorage", "en": "In localStorage"}, "explica": {"pt": "Fica só naquele navegador.", "en": "Stays only in that browser."}}
+      - {"texto": {"pt": "Nos parâmetros da URL", "en": "In the URL parameters"}, "explica": {"pt": "O link leva o filtro junto.", "en": "The link carries the filter."}, "correta": true}
+  - pergunta: {"pt": "O que pushState faz?", "en": "What does pushState do?"}
+    alternativas:
+      - {"texto": {"pt": "Cria uma entrada no histórico sem carregar a página", "en": "Adds a history entry without loading the page"}, "explica": {"pt": "O endereço muda e a tela é com você.", "en": "The address changes and the screen is up to you."}, "correta": true}
+      - {"texto": {"pt": "Pede a página nova ao servidor", "en": "Requests the new page from the server"}, "explica": {"pt": "Nada é pedido.", "en": "Nothing is requested."}}
+      - {"texto": {"pt": "Dispara popstate", "en": "Fires popstate"}, "explica": {"pt": "popstate vem de voltar e avançar.", "en": "popstate comes from back and forward."}}
+revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}

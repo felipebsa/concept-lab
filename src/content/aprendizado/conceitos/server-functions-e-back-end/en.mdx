@@ -1,0 +1,76 @@
+You hide the "Delete" button from non-owners. Someone deletes anyway, without ever opening your page.
+
+## Two roads to the back-end
+
+```text
+browser ──────────────► API
+browser ──► Next ─────► API or database
+```
+
+On the first, the browser calls the API directly. The API needs CORS and the token is within reach of JavaScript. That is the Nidaris road: a `fetch` in a single function, `api()`, which sets the header, translates errors and handles 401.
+
+On the second, Next calls on the server. Internal addresses and keys never leave it, and there is no CORS between Next and the API. In exchange, one more hop and one more place to keep authorization.
+
+## A Server Function looks like a function
+
+```jsx
+// app/notas/acoes.js
+'use server'
+export async function apagar(dados) {
+  console.log('apagando nota', dados.get('id'))
+}
+```
+
+```jsx
+// app/notas/page.js
+import { apagar } from './acoes'
+export default function Page() {
+  return <form action={apagar}>
+    <input type="hidden" name="id" value="1" />
+    <button>Apagar</button></form>
+}
+```
+
+The page only knows note 1. In the test app, we took the hidden `$ACTION_ID_...` field Next generates from the HTML and sent a POST with `curl`, with `id=999`:
+
+<Palpite pergunta="Does the server accept a POST made outside the page, with another id?">
+
+```text
+200
+⚠ Missing `origin` header from a forwarded
+  Server Actions request.
+apagando nota 999
+```
+
+It does. There is a warning in the log, and the function runs ("apagando nota" means deleting note).
+
+</Palpite>
+
+## What every Server Function needs
+
+```jsx
+'use server'
+export async function apagar(dados) {
+  const usuario = await usuarioDaSessao()
+  if (!usuario) throw new Error('no session')
+  const id = Number(dados.get('id'))
+  if (!Number.isInteger(id))
+    throw new Error('invalid id')
+  // delete ONLY if the note is the user's
+  await db.nota.deleteMany(
+    { where: { id, donoId: usuario.id } })
+  updateTag('notas')
+}
+```
+
+Teaching example (`usuarioDaSessao` and `db` are yours). Who, what arrived and whether they may, in that order. The Next docs say the same: treat it as a public endpoint.
+
+## When not to use it
+
+If an API already serves a phone app or another client, a Server Function that only forwards creates a second path with the same rules. A route under `app/api` is for callers that are not your screen: webhooks, integrations, apps.
+
+## How it is asked
+
+**Common question:** "Is a Server Action secure by default?" Not in the authorization sense: it is reachable by POST. The platform adds protections, but checking permission is your code's job.
+
+<ExpliqueVoce conceito="server-functions-e-back-end" lang="en" pergunta="Explain why hiding the button does not protect the note." />

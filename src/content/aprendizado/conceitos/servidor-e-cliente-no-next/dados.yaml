@@ -1,0 +1,25 @@
+id: servidor-e-cliente-no-next
+trilha: frontend
+nivel: 2
+pergunta: {"pt": "O que é componente de servidor e o que é componente de cliente?", "en": "What are server and client components?"}
+resposta: {"pt": "No App Router, todo componente é de servidor até um arquivo dizer use client. O de servidor roda só no servidor: pode consultar o banco e usar segredo, mas não tem estado nem evento. use client marca a fronteira: aquele arquivo e o que ele importa vão para o navegador, e ainda são pré-renderizados em HTML.", "en": "In the App Router every component is a server component until a file says use client. A server component runs only on the server: it can query the database and use secrets, but has no state or events. use client marks the boundary: that file and what it imports go to the browser, and are still prerendered to HTML."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "É a diferença que mais se pergunta sobre o App Router.", "en": "It is the most asked difference about the App Router."}
+portas: []
+prerequisitos: ["renderizacao-no-next"]
+relacionados: ["segredo-no-navegador", "onde-o-codigo-roda"]
+fontes:
+  - {"titulo": "Next.js: Server and Client Components", "url": "https://nextjs.org/docs/app/getting-started/server-and-client-components", "acessado": "2026-12-24"}
+  - {"titulo": "React: use client", "url": "https://react.dev/reference/rsc/use-client", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Onde pôr use client numa página com um botão de favoritar?", "en": "Where to put use client on a page with a favourite button?"}
+    alternativas:
+      - {"texto": {"pt": "No layout raiz", "en": "In the root layout"}, "explica": {"pt": "Leva a árvore importada inteira para o navegador.", "en": "It takes the whole imported tree to the browser."}}
+      - {"texto": {"pt": "Em todos os arquivos", "en": "In every file"}, "explica": {"pt": "Só a fronteira precisa.", "en": "Only the boundary needs it."}}
+      - {"texto": {"pt": "Só no arquivo do botão", "en": "Only in the button file"}, "explica": {"pt": "O resto continua no servidor e fora do JavaScript enviado.", "en": "The rest stays on the server and out of the shipped JavaScript."}, "correta": true}
+  - pergunta: {"pt": "Um componente de cliente é renderizado no servidor?", "en": "Is a client component rendered on the server?"}
+    alternativas:
+      - {"texto": {"pt": "Sim, para o HTML inicial, e hidratado no navegador", "en": "Yes, for the initial HTML, and hydrated in the browser"}, "explica": {"pt": "Por isso window pode não existir na primeira passada.", "en": "That is why window may not exist on the first pass."}, "correta": true}
+      - {"texto": {"pt": "Não, nunca", "en": "No, never"}, "explica": {"pt": "O nome engana.", "en": "The name misleads."}}
+      - {"texto": {"pt": "Só em desenvolvimento", "en": "Only in development"}, "explica": {"pt": "Vale para o build também.", "en": "It applies to the build too."}}
+revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}
