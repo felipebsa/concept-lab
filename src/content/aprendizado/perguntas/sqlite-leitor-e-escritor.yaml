@@ -1,0 +1,241 @@
+id: sqlite-leitor-e-escritor
+tema: sql
+nivel: 3
+tipo: conceito
+carreiras: [backend, fullstack, dados, mobile]
+sistema: SQLite
+titulo: { pt: "Um banco inteiro em um arquivo", en: "A whole database in one file" }
+abertura:
+  pt: |
+    O SQLite não tem servidor. É uma biblioteca que lê e grava um arquivo ao lado do seu programa.
+
+    Entender como ele sobrevive a uma queda no meio da gravação, e como alguém lê enquanto outro grava, explica boa parte do que qualquer banco faz por você.
+  en: |
+    SQLite has no server. It's a library that reads and writes a file next to your program.
+
+    Understanding how it survives a crash in the middle of a write, and how someone reads while another writes, explains much of what any database does for you.
+passos:
+  - id: por-que-nao-json
+    pergunta: { pt: "Se é só um arquivo, por que não gravar um JSON?", en: "If it's just a file, why not save a JSON?" }
+    boa_resposta:
+      - { pt: "Para mudar um campo do JSON, você regrava o arquivo inteiro.", en: "To change one field in the JSON, you rewrite the whole file." }
+      - { pt: "Se o programa cair no meio, sobra um arquivo pela metade, que nem abre.", en: "If the program dies halfway, you're left with half a file that won't even open." }
+      - { pt: "Dois programas gravando ao mesmo tempo apagam o trabalho um do outro.", en: "Two programs writing at once wipe out each other's work." }
+      - { pt: "Para configuração pequena, que uma pessoa edita, o JSON continua ótimo.", en: "For small settings that a person edits, JSON is still great." }
+    comentada:
+      pt: |
+        Abrir um arquivo para escrita, em quase toda linguagem, começa por **esvaziá-lo**. O conteúdo antigo some antes de o novo existir.
+
+        Há um truque honesto para o JSON: gravar em `dados.tmp`, garantir que foi ao disco com `fsync` e só então renomear por cima. Renomear troca tudo de uma vez. Isso resolve a queda. Não resolve dois escritores, nem achar um registro sem ler o arquivo todo.
+
+        Quando você se vê inventando arquivo temporário, trava e índice, está reescrevendo um banco.
+      en: |
+        Opening a file for writing, in almost every language, starts by **emptying it**. The old content is gone before the new one exists.
+
+        There is an honest trick for JSON: write to `data.tmp`, make sure it reached the disk with `fsync`, and only then rename it over the original. A rename swaps everything at once. That fixes the crash. It doesn't fix two writers, or finding one record without reading the whole file.
+
+        When you catch yourself inventing temporary files, locks and indexes, you're rewriting a database.
+    prova:
+      comando: { pt: "200 mil contas. O programa muda dados e é encerrado à força (`kill -9`) no meio:", en: "200,000 accounts. The program changes data and is killed (`kill -9`) halfway:" }
+      saida: |
+        JSON
+          5888895 bytes  ->  1114251 bytes
+          JSONDecodeError
+        SQLite
+          integrity_check: ok
+          contas com valor novo: 0
+          soma dos saldos: 20000000
+      legenda: { pt: "O JSON perdeu mais de quatro quintos do conteúdo. O SQLite voltou ao estado de antes.", en: "\"Contas com valor novo\" means accounts with the new value; \"soma dos saldos\" is the sum of balances. The JSON lost over four fifths of its content. SQLite went back to the state before." }
+    erro_comum:
+      pt: "Pegar todo o texto novo, chamar `write` uma vez e achar que é uma operação só. Para o disco, são muitas."
+      en: "Taking all the new text, calling `write` once and thinking it's a single operation. To the disk it's many."
+
+  - id: como-sabe-o-que-valeu
+    pergunta: { pt: "O programa caiu no meio da gravação. Como o SQLite sabe o que valeu?", en: "The program crashed in the middle of a write. How does SQLite know what counted?" }
+    boa_resposta:
+      - { pt: "No modo WAL, a mudança vai para o fim de outro arquivo, e não por cima dos dados.", en: "In WAL mode, the change goes to the end of another file, not over the data." }
+      - { pt: "Um registro especial marca o commit. O que vem depois da última marca é ignorado.", en: "A special record marks the commit. Anything after the last mark is ignored." }
+      - { pt: "De tempos em tempos, o que foi confirmado é copiado para o arquivo principal. Esse passo se chama checkpoint.", en: "From time to time, what was committed is copied to the main file. That step is called a checkpoint." }
+    comentada:
+      pt: |
+        WAL quer dizer *write-ahead log*: anote antes de mexer. É a mesma ideia do caderno do caixa. Você escreve a venda no caderno e atualiza o estoque depois. Se faltar luz, o caderno diz onde parou.
+
+        No nosso teste, o arquivo `-wal` tinha 1,8 MB de mudanças quando o programa foi encerrado, sem marca de commit. Na abertura seguinte, o SQLite descartou tudo e a soma continuou certa.
+
+        O PostgreSQL faz o mesmo com o WAL dele, e ainda o usa para manter cópias em outras máquinas. Aprender aqui vale lá.
+
+        **Encerrar o programa não é o mesmo que faltar luz.** O sistema operacional continuou vivo no teste. Contra queda de energia, vale a configuração `synchronous`: em WAL com `NORMAL`, a documentação avisa que as últimas transações confirmadas podem se perder, sem corromper o arquivo.
+      en: |
+        WAL stands for *write-ahead log*: write it down before touching anything. It's the same idea as a shop's notebook. You write the sale in the notebook and update the stock later. If the power goes out, the notebook says where you were.
+
+        In our test, the `-wal` file held 1.8 MB of changes when the program was killed, with no commit mark. On the next open, SQLite discarded it all and the sum was still right.
+
+        PostgreSQL does the same with its own WAL, and also uses it to keep copies on other machines. What you learn here applies there.
+
+        **Killing the program isn't the same as losing power.** The operating system stayed alive in the test. Against a power cut, the `synchronous` setting matters: in WAL with `NORMAL`, the documentation warns that the last committed transactions may be lost, without corrupting the file.
+    prova:
+      comando: { pt: "2.000 inserções, um `COMMIT` para cada, na mesma máquina:", en: "2,000 inserts, one `COMMIT` each, on the same machine:" }
+      saida: |
+        journal    synchronous    commits/s
+        DELETE     FULL                1647
+        WAL        FULL                5186
+        WAL        NORMAL             86363
+      legenda: { pt: "O salto do NORMAL vem de não esperar o disco a cada commit. É velocidade em troca de garantia. Os números mudam com o disco.", en: "NORMAL's leap comes from not waiting for the disk on every commit. It's speed in exchange for a guarantee. The numbers change with the disk." }
+    erro_comum:
+      pt: "Copiar só o arquivo `.db` como backup com o sistema no ar. Parte dos dados pode estar no `-wal`. Use `VACUUM INTO` ou a função de backup."
+      en: "Copying only the `.db` file as a backup while the system runs. Some of the data may be in the `-wal`. Use `VACUUM INTO` or the backup function."
+
+  - id: ler-enquanto-grava
+    pergunta: { pt: "A está lendo. B grava e confirma. A lê de novo na mesma transação: vê o valor novo?", en: "A is reading. B writes and commits. A reads again in the same transaction: does it see the new value?" }
+    boa_resposta:
+      - { pt: "Não. A anotou até onde o WAL ia quando começou, e ignora o que veio depois.", en: "No. A noted how far the WAL went when it started, and ignores what came later." }
+      - { pt: "B não precisou esperar A, porque não mexeu no que A está lendo.", en: "B didn't have to wait for A, because it didn't touch what A is reading." }
+      - { pt: "A vê uma foto: antiga, e coerente do começo ao fim.", en: "A sees a snapshot: old, and consistent from start to finish." }
+    comentada:
+      pt: |
+        Pense em um relatório que soma mil contas. Se uma transferência acontece no meio, ele poderia contar o dinheiro duas vezes: na conta de onde saiu, lida antes, e na conta aonde chegou, lida depois. Com a foto, a soma fecha. Ela é de um minuto atrás, e está certa.
+
+        O nome geral é **isolamento por foto**, ou *snapshot isolation*. O PostgreSQL chega ao mesmo efeito guardando várias versões de cada linha.
+
+        A foto custa espaço. Enquanto A estiver aberta, o checkpoint não pode reaproveitar o trecho que ela ainda usa, e o `-wal` cresce. Leitura esquecida aberta é o motivo comum de um `-wal` gigante.
+      en: |
+        Think of a report adding up a thousand accounts. If a transfer happens halfway, it could count the money twice: in the account it left, read earlier, and in the one it reached, read later. With the snapshot, the sum closes. It's from a minute ago, and it's right.
+
+        The general name is **snapshot isolation**. PostgreSQL gets the same effect by keeping several versions of each row.
+
+        The snapshot costs space. While A is open, the checkpoint can't reuse the part it still needs, and the `-wal` grows. A read left open by mistake is the common reason for a giant `-wal`.
+    prova:
+      comando: { pt: "Duas conexões no mesmo arquivo. O saldo começa em 100.", en: "Two connections to the same file. The balance starts at 100." }
+      saida: |
+        A lê             100
+        B grava 70       ok
+        A lê de novo     100
+      legenda: { pt: "Nenhum dos dois esperou o outro.", en: "\"Lê\" means reads, \"grava\" writes, \"de novo\" again. Neither waited for the other." }
+    erro_comum:
+      pt: "Chamar isso de dado errado. A leitura é antiga e coerente. Errado seria misturar o antes e o depois."
+      en: "Calling this wrong data. The read is old and consistent. Wrong would be mixing the before and the after."
+
+  - id: gravar-com-foto-velha
+    pergunta: { pt: "Agora A, que ainda vê 100, tenta gravar. O SQLite recusa na hora. Por quê?", en: "Now A, still seeing 100, tries to write. SQLite refuses immediately. Why?" }
+    boa_resposta:
+      - { pt: "A decidiu com base em um valor que já mudou.", en: "A made its decision from a value that has since changed." }
+      - { pt: "Aceitar apagaria a mudança de B, o que se chama atualização perdida.", en: "Accepting would wipe out B's change, which is called a lost update." }
+      - { pt: "Esperar não ajuda, porque a foto de A continuaria velha. É preciso recomeçar a transação.", en: "Waiting doesn't help, because A's snapshot would still be old. The transaction must start over." }
+      - { pt: "Quem sabe que vai gravar deve começar com `BEGIN IMMEDIATE`.", en: "Anyone who knows they will write should start with `BEGIN IMMEDIATE`." }
+    comentada:
+      pt: |
+        O erro diz `database is locked`, e isso confunde. São dois casos diferentes com a mesma frase:
+
+        - `SQLITE_BUSY`: outro está gravando agora. Esperar resolve, e o `timeout` cuida disso.
+        - `SQLITE_BUSY_SNAPSHOT`: sua foto ficou velha. Esperar não resolve, e o SQLite devolve o erro sem usar o `timeout`.
+
+        Muita gente aumenta o `timeout` para 60 segundos, continua vendo o erro e conclui que o SQLite não aguenta. No teste abaixo, só o começo da transação mudou.
+
+        `BEGIN IMMEDIATE` pega a vez de escrever **antes** de ler. A leitura já nasce atual, e os outros esperam em ordem. É o mesmo papel do `with_for_update()` do Nidaris, aplicado ao arquivo inteiro.
+      en: |
+        The error says `database is locked`, and that's confusing. Two different cases share the same phrase:
+
+        - `SQLITE_BUSY`: someone else is writing now. Waiting works, and the `timeout` handles it.
+        - `SQLITE_BUSY_SNAPSHOT`: your snapshot is stale. Waiting doesn't work, and SQLite returns the error without using the `timeout`.
+
+        Many people raise the `timeout` to 60 seconds, still see the error and conclude that SQLite can't cope. In the test below, only the start of the transaction changed.
+
+        `BEGIN IMMEDIATE` takes the writer's turn **before** reading. The read is current from the start, and the others wait in line. It plays the same role as `with_for_update()` in Nidaris, applied to the whole file.
+    prova:
+      comando: { pt: "8 programas, cada um lê um contador e grava mais um, 200 vezes. `timeout` de 5 s, sem repetir quando recusado:", en: "8 programs, each reads a counter and writes it plus one, 200 times. 5 s `timeout`, no retry when refused:" }
+      saida: |
+                           recusas    contador
+        BEGIN                 1391         209
+        BEGIN IMMEDIATE          0        1600
+      legenda: { pt: "Nos dois casos nada se perdeu calado: 1391 + 209 = 1600. Com BEGIN, a maioria precisaria tentar de novo.", en: "\"Recusas\" means refusals, \"contador\" the counter. Nothing was lost silently in either case: 1391 + 209 = 1600. With BEGIN, most would have to try again." }
+    erro_comum:
+      pt: "Repetir só o comando que falhou. A foto velha é da transação, então repita desde a leitura."
+      en: "Retrying only the command that failed. The stale snapshot belongs to the transaction, so retry from the read."
+
+  - id: no-postgresql
+    pergunta: { pt: "No PostgreSQL, com a configuração padrão, a mesma situação daria erro?", en: "In PostgreSQL, with default settings, would the same situation raise an error?" }
+    boa_resposta:
+      - { pt: "Não. Em `READ COMMITTED`, o `UPDATE` relê a linha atual antes de gravar.", en: "No. In `READ COMMITTED`, the `UPDATE` re-reads the current row before writing." }
+      - { pt: "`saldo = saldo - 10` dá certo: 70 - 10 = 60.", en: "`balance = balance - 10` works: 70 - 10 = 60." }
+      - { pt: "Se o programa leu 100, fez a conta e mandou gravar 90, a mudança de B some sem aviso.", en: "If the program read 100, did the arithmetic and sent 90, B's change vanishes with no warning." }
+      - { pt: "Em `REPEATABLE READ`, o PostgreSQL recusa, parecido com o SQLite.", en: "In `REPEATABLE READ`, PostgreSQL refuses, much like SQLite." }
+    comentada:
+      pt: |
+        O comportamento muda com o **nível de isolamento**, e o código que parece igual muda de sentido:
+
+        ```sql
+        -- seguro: a conta é feita pelo banco
+        UPDATE conta SET saldo = saldo - 10
+        WHERE id = 1;
+
+        -- perigoso: 90 foi calculado antes
+        UPDATE conta SET saldo = 90
+        WHERE id = 1;
+        ```
+
+        Um ORM escreve a segunda forma com facilidade. `conta.saldo -= 10` lê, calcula no Python e envia o resultado.
+
+        Três saídas, da mais simples à mais forte: deixar a conta no banco, travar a linha ao ler com `FOR UPDATE`, ou usar `REPEATABLE READ` e repetir quando for recusado.
+      en: |
+        Behaviour changes with the **isolation level**, and code that looks the same changes meaning:
+
+        ```sql
+        -- safe: the database does the arithmetic
+        UPDATE account SET balance = balance - 10
+        WHERE id = 1;
+
+        -- dangerous: 90 was calculated earlier
+        UPDATE account SET balance = 90
+        WHERE id = 1;
+        ```
+
+        An ORM easily writes the second form. `account.balance -= 10` reads, calculates in Python and sends the result.
+
+        Three ways out, from simplest to strongest: let the database do the arithmetic, lock the row when reading with `FOR UPDATE`, or use `REPEATABLE READ` and retry when refused.
+    prova:
+      comando: { pt: "O mesmo roteiro no PostgreSQL 16. A lê 100, B grava 70, A tira 10 com `saldo - 10`:", en: "The same script in PostgreSQL 16. A reads 100, B writes 70, A takes 10 with `saldo - 10`:" }
+      saida: |
+        READ COMMITTED
+          A grava: ok       final: 60
+        REPEATABLE READ
+          could not serialize access
+          due to concurrent update
+      legenda: { pt: "O padrão aceita e relê. O nível mais rígido pede para recomeçar.", en: "\"Grava\" means writes; \"saldo\" is the balance. The default accepts and re-reads. The stricter level asks you to start over." }
+    erro_comum:
+      pt: "Subir o nível de isolamento sem escrever a repetição. A recusa passa a chegar ao usuário como erro 500."
+      en: "Raising the isolation level without writing the retry. The refusal then reaches the user as a 500 error."
+
+  - id: serve-para-mim
+    pergunta: { pt: "Seu site tem 20 mil acessos por dia. SQLite serve? O que você perguntaria antes?", en: "Your site gets 20,000 hits a day. Is SQLite enough? What would you ask first?" }
+    boa_resposta:
+      - { pt: "Pelo volume, sim. Os autores falam em até 100 mil acessos por dia sem problema.", en: "By volume, yes. Its authors say up to 100,000 hits a day should be fine." }
+      - { pt: "O programa roda em uma máquina só? Mais de uma já pede um banco com servidor.", en: "Does the program run on a single machine? More than one already calls for a client/server database." }
+      - { pt: "O disco permanece depois de publicar? Em muitas hospedagens, ele é apagado a cada versão.", en: "Does the disk survive a deploy? On many hosts it's wiped with every release." }
+      - { pt: "Quantas gravações acontecem ao mesmo tempo, e quanto dura cada uma?", en: "How many writes happen at once, and how long does each last?" }
+    comentada:
+      pt: |
+        20 mil acessos por dia são, em média, um a cada quatro segundos. Mesmo com um pico vinte vezes maior, são cinco por segundo. O volume quase nunca é o que decide.
+
+        O que decide é o **formato da operação**: duas máquinas, disco que some, alguém querendo consultar os dados de fora, necessidade de uma cópia pronta para assumir.
+
+        Nossa leitura: SQLite é ótimo para aplicativo de celular, programa de computador, ferramenta interna e site de um servidor só. Para um sistema que já nasce com API e banco em serviços separados, como o Nidaris e o Nippon-System, PostgreSQL é a escolha natural.
+
+        E um cuidado: usar SQLite nos testes e PostgreSQL no ar esconde justamente as diferenças que você acabou de ver.
+      en: |
+        20,000 hits a day is, on average, one every four seconds. Even with a peak twenty times higher, that's five per second. Volume is almost never what decides.
+
+        What decides is the **shape of the operation**: two machines, a disk that disappears, someone needing to query the data from outside, the need for a copy ready to take over.
+
+        Our reading: SQLite is great for a phone app, a desktop program, an internal tool and a single-server site. For a system born with its API and database as separate services, like Nidaris and Nippon-System, PostgreSQL is the natural choice.
+
+        And one warning: using SQLite in tests and PostgreSQL in production hides exactly the differences you just saw.
+    erro_comum:
+      pt: "Responder \"SQLite é só para brinquedo\" ou \"SQLite aguenta tudo\". As duas pulam a pergunta sobre como o sistema é operado."
+      en: "Answering \"SQLite is only a toy\" or \"SQLite handles anything\". Both skip the question of how the system is operated."
+codigo:
+  - { repo: sqlite, caminho: src/wal.c, commit: 9c488afe6367398d55235aa8cc542c7fada4f2d0, linhas: "108-117" }
+  - { repo: sqlite, caminho: src/wal.c, commit: 9c488afe6367398d55235aa8cc542c7fada4f2d0, linhas: "3830-3846" }
+fontes:
+  - { titulo: "SQLite: Write-Ahead Logging", url: "https://sqlite.org/wal.html", acessado: 2026-12-24 }
+  - { titulo: "SQLite: Appropriate Uses For SQLite", url: "https://sqlite.org/whentouse.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

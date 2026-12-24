@@ -1,7 +1,7 @@
 id: nidaris-uma-conta-nao-ve-a-outra
 tema: backend
 nivel: 2
-tipo: projeto
+tipo: codigo
 carreiras: [backend, fullstack]
 sistema: Nidaris
 titulo: { pt: "Uma conta nunca vê os dados da outra", en: "One account never sees another's data" }
@@ -20,10 +20,10 @@ passos:
     trecho:
       linguagem: python
       codigo: |
-        # versão com defeito, escrita para este exercício
         @router.get("/contract/{id}")
         def contract_get(id: int, db=Depends(get_db), cl=Depends(get_current_user)):
             return db.get(Contract, id)
+      legenda: { pt: "Versão com defeito, escrita para este exercício", en: "A faulty version, written for this exercise" }
     boa_resposta:
       - { pt: "Falta conferir se o contrato é de quem pediu.", en: "It doesn't check whether the contract belongs to the person asking." }
       - { pt: "Qualquer pessoa com conta troca o 7 por 8 na URL e lê o contrato de outra.", en: "Anyone with an account changes 7 to 8 in the URL and reads someone else's contract." }
@@ -147,7 +147,7 @@ passos:
             return and_(model.shelf.is_(None))   # sem o dono, de propósito
         ```
 
-        A suíte tinha 247 testes passando. Com o filtro quebrado, **17 falharam**, em 12 dos arquivos de teste. Quadro, clientes, contratos, exportação para Excel, anotações, paginação, pagamentos, imóveis, serviços, lixeira e imposto reclamaram.
+        A suíte tinha 247 testes passando. Com o filtro quebrado, **17 falharam**. Quadro, clientes, contratos, exportação para Excel, anotações, paginação, pagamentos, imóveis, serviços, lixeira e imposto reclamaram.
 
         Isso diz duas coisas. A proteção está em um lugar só, e por isso uma linha derruba tudo. E os testes notariam no mesmo dia.
 
@@ -160,7 +160,7 @@ passos:
             return and_(model.shelf.is_(None))   # without the owner, on purpose
         ```
 
-        The suite had 247 passing tests. With the filter broken, **17 failed**, in 12 of the test files. The board, clients, contracts, Excel export, notes, pagination, payments, properties, services, trash and tax all complained.
+        The suite had 247 passing tests. With the filter broken, **17 failed**. The board, clients, contracts, Excel export, notes, pagination, payments, properties, services, trash and tax all complained.
 
         That says two things. The protection lives in a single place, which is why one line brings it all down. And the tests would notice the same day.
 
@@ -232,6 +232,6 @@ codigo:
   - { repo: Nidaris, caminho: backend/app/routes/contract.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "34-45" }
   - { repo: Nidaris, caminho: backend/tests/test_shelf.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "183-196" }
 fontes:
-  - { titulo: "OWASP API Security 2023: Broken Object Level Authorization", url: "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/", acessado: 2026-12-24 }
+  - { titulo: "OWASP API Security 2023: Broken Object Level Authorization", url: "https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/", acessado: 2026-12-24 }
   - { titulo: "PostgreSQL 16: Row Security Policies", url: "https://www.postgresql.org/docs/16/ddl-rowsecurity.html", acessado: 2026-12-24 }
 revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
