@@ -1,0 +1,31 @@
+id: medir-contraste
+trilha: design
+nivel: 1
+apelidos: {"pt": ["contraste", "WCAG"], "en": ["contrast", "WCAG"]}
+pergunta: {"pt": "Quanto contraste o texto precisa?", "en": "How much contrast does text need?"}
+resposta: {"pt": "Pela WCAG, nível AA, ao menos 4,5 para 1 em texto comum e 3 para 1 em texto grande. Calcula-se pela luminância das duas cores. Meça: o olho se engana, sobretudo com cinza claro.", "en": "Per WCAG level AA, at least 4.5 to 1 for normal text and 3 to 1 for large text. It is computed from the luminance of both colours. Measure: the eye is fooled, especially with light grey."}
+cobrado: ["dia-a-dia"]
+cobrado_porque: {"pt": "É a falha de acessibilidade mais fácil de medir e de corrigir.", "en": "It is the easiest accessibility failure to measure and fix."}
+portas: []
+prerequisitos: []
+relacionados: ["navegar-pelo-teclado"]
+codigo: []
+fontes:
+  - {"titulo": "W3C: Understanding Contrast (Minimum)", "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Contraste mínimo AA para texto comum?", "en": "Minimum AA contrast for normal text?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "4,5 para 1", "en": "4.5 to 1"}, "explica": {"pt": "É o valor do critério.", "en": "It is the criterion value."}}
+      - {"texto": {"pt": "2 para 1", "en": "2 to 1"}, "explica": {"pt": "Fica ilegível para muitos.", "en": "Unreadable for many."}}
+      - {"texto": {"pt": "10 para 1", "en": "10 to 1"}, "explica": {"pt": "É mais do que o exigido.", "en": "More than required."}}
+  - pergunta: {"pt": "Texto grande pode usar menos?", "en": "Can large text use less?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Sim, 3 para 1", "en": "Yes, 3 to 1"}, "explica": {"pt": "Letra maior se lê com menos contraste.", "en": "Bigger letters read with less."}}
+      - {"texto": {"pt": "Não", "en": "No"}, "explica": {"pt": "O critério distingue.", "en": "The criterion distinguishes."}}
+      - {"texto": {"pt": "Qualquer valor", "en": "Any value"}, "explica": {"pt": "Ainda há mínimo.", "en": "There is still a minimum."}}
+  - pergunta: {"pt": "O resultado foi 4,48. Passa em AA para texto comum?", "en": "The result is 4.48. Does it pass AA for normal text?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, é menor que 4,5", "en": "No, it is below 4.5"}, "explica": {"pt": "O valor não se arredonda para cima.", "en": "It is not rounded up."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "O mínimo é 4,5.", "en": "The minimum is 4.5."}}
+      - {"texto": {"pt": "Só no escuro", "en": "Only in dark mode"}, "explica": {"pt": "A regra é a mesma.", "en": "Same rule."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

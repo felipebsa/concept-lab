@@ -1,0 +1,71 @@
+A IA desenha o que você não disse com o que viu mais vezes.
+
+## O problema
+
+"Faça uma página bonita para meu sistema de aluguel." Sai um título grande, três cartões e um gradiente. Poderia ser qualquer produto.
+
+## Como funciona
+
+Um briefing curto responde seis perguntas. Dá até para conferir se falta alguma:
+
+```python roda
+campos = ["quem", "tarefa", "conteudo",
+          "limites", "referencia", "aceite"]
+pedido = {"quem": "dono de imóvel",
+          "tarefa": "ver quem atrasou"}
+
+falta = [c for c in campos
+         if c not in pedido]
+print(falta)
+```
+
+<Palpite pergunta="Com público e tarefa apenas, o que ainda falta?">
+
+```text saida
+['conteudo', 'limites', 'referencia', 'aceite']
+```
+
+Quatro campos. Cada um deixado em branco é uma decisão entregue ao modelo.
+
+</Palpite>
+
+## Uma analogia
+
+Contratar um arquiteto e dizer só "quero uma casa boa". A comparação falha porque a IA entrega em segundos e não volta para perguntar, a menos que você peça.
+
+## Quando não usar
+
+Para explorar ideias, um pedido aberto serve, desde que você saiba que é rascunho. O erro mais comum é acrescentar adjetivos em vez de fatos.
+
+## Indo mais fundo
+
+Um modelo de briefing:
+
+```text
+Quem: dono de poucos imóveis, no celular.
+Tarefa: saber quem não pagou este mês.
+Conteúdo: nome, imóvel, valor, vencimento.
+Limites: 375px, tema claro e escuro,
+         contraste AA, sem biblioteca nova.
+Referência: a densidade de uma planilha;
+            sem gráficos.
+Aceite: o atrasado é achado sem rolar.
+```
+
+O campo **aceite** é o que mais falta e o que mais ajuda: transforma gosto em algo que se confere. Peça também que o modelo pergunte antes de começar, se faltar informação, e que mostre duas direções diferentes em vez de três variações de cor.
+
+Depois, critique com precisão. "Não gostei" não dá caminho. "O valor tem o mesmo peso do nome, e é o valor que decide" dá.
+
+**Depois do primeiro resultado.** Abra em 375 pixels antes de olhar no monitor grande, porque é onde os problemas aparecem. Troque o conteúdo pelos piores casos: um nome enorme, um valor com seis dígitos, a lista vazia, um erro do servidor. Peça correção de um problema por vez, dizendo o que viu e o que esperava.
+
+Guarde o que funcionou. As decisões aceitas (fontes, cores, espaços, tom do texto) viram um arquivo curto que entra em todo pedido seguinte. Sem ele, cada conversa nova recomeça do zero e as telas deixam de parecer do mesmo produto.
+
+Não envie dado real de cliente no briefing. Invente nomes e valores plausíveis e marque como exemplo.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você usa IA para design?"
+
+Mostre o briefing, o que veio errado e como conferiu: largura de celular, contraste, teclado.
+
+<ExpliqueVoce conceito="briefing-de-design-para-ia" lang="pt" pergunta="Escreva os seis campos para uma tela que você precisa fazer." />

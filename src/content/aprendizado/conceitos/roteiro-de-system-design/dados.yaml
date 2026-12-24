@@ -1,0 +1,58 @@
+id: roteiro-de-system-design
+trilha: arquitetura
+nivel: 2
+apelidos: {pt: [system design], en: [system design]}
+pergunta: {pt: 'Como conduzir uma entrevista de system design?', en: 'How do you run a system design interview?'}
+resposta: {pt: 'Nesta ordem: entenda o problema, separe o que o sistema faz do quão bem precisa fazer, estime os números, desenhe a API e os dados, só então as caixas. Termine com o que pode falhar e o que você abriu mão. Fale enquanto pensa.', en: 'In this order: understand the problem, separate what the system does from how well it must do it, estimate the numbers, design the API and the data, and only then the boxes. End with what can fail and what you gave up. Think out loud.'}
+cobrado:
+- entrevista
+cobrado_porque: {pt: 'É o formato comum de entrevista para vagas de pleno em diante, e também é cobrado em versões curtas para júnior.', en: 'It is the usual interview format from mid level up, and shorter versions are asked of juniors.'}
+portas: []
+prerequisitos: []
+relacionados: []
+fontes:
+- titulo: 'OpenAI: Scaling PostgreSQL'
+  url: https://openai.com/index/scaling-postgresql/
+  acessado: &id001 2026-12-24
+- titulo: 'Michael Nygard: Documenting Architecture Decisions'
+  url: https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions
+  acessado: *id001
+videos:
+- titulo: Give Me 44 Minutes, I'll Make System Design Click Forever
+  canal: Zachary Huang
+  url: https://www.youtube.com/watch?v=AhPWujejHCs
+- titulo: System Design não é desenhar caixinhas
+  canal: Augusto Galego
+  url: https://www.youtube.com/watch?v=VUULdfBhlaQ
+quiz:
+- pergunta: {pt: 'O enunciado é ''desenhe um encurtador de links''. Primeiro você:', en: 'The prompt is ''design a link shortener''. First you:'}
+  alternativas:
+  - correta: true
+    texto: {pt: pergunta o que precisa fazer e em que escala, en: ask what it must do and at what scale}
+    explica: {pt: 'Sem isso, qualquer desenho serve ou nenhum.', en: 'Without that any drawing fits, or none.'}
+  - texto: {pt: desenha o balanceador, en: draw the load balancer}
+    explica: {pt: Ainda não se sabe se há carga., en: You do not know there is load yet.}
+  - texto: {pt: escolhe o banco, en: pick the database}
+    explica: {pt: A escolha depende dos dados e do acesso., en: The choice depends on data and access.}
+- pergunta: {pt: 'Uma caixa no desenho precisa:', en: 'A box in the drawing must:'}
+  alternativas:
+  - correta: true
+    texto: {pt: resolver um problema que você sabe nomear, en: solve a problem you can name}
+    explica: {pt: 'Se não, remova.', en: Otherwise remove it.}
+  - texto: {pt: estar em todo desenho, en: be in every drawing}
+    explica: {pt: Caixas decoradas são percebidas., en: Memorized boxes get noticed.}
+  - texto: {pt: ter um nome de produto famoso, en: carry a famous product name}
+    explica: {pt: O nome não explica nada., en: A name explains nothing.}
+- pergunta: {pt: 'Disponibilidade e tempo de resposta são requisitos:', en: 'Availability and response time are requirements:'}
+  alternativas:
+  - correta: true
+    texto: {pt: não funcionais, en: non-functional}
+    explica: {pt: 'Dizem quão bem, não o quê.', en: 'They say how well, not what.'}
+  - texto: {pt: funcionais, en: functional}
+    explica: {pt: Funcionais dizem o que o sistema faz., en: Functional ones say what it does.}
+  - texto: {pt: de interface, en: of the interface}
+    explica: {pt: Não é sobre a tela., en: It is not about the screen.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

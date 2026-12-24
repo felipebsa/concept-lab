@@ -1,0 +1,67 @@
+The rental system gained customers, and on the 5th, when everyone pays, everything drags. The first idea in the meeting is "more servers".
+
+## Do the sum for the resource
+
+A resource with limited slots has a ceiling: slots divided by the time each request holds one.
+
+```python roda
+def ceiling(slots, seconds):
+    return slots / seconds
+
+print(ceiling(15, 0.100))
+print(ceiling(15, 0.020))
+print(ceiling(30, 0.100))
+```
+
+<Palpite pergunta="What pays more: doubling the slots or cutting the time from 100 ms to 20 ms?">
+
+```text saida
+150.0
+750.0
+300.0
+```
+
+Cutting the time. Five times more, against two.
+
+</Palpite>
+
+It is an optimistic estimate: it assumes equal, well spread requests. It gives the order of magnitude.
+
+## In real code
+
+Nidaris opens 15 database connections and serves at most 15 requests at once; the rest wait in line before taking any resource. The request body arrives whole before queuing, so a slow connection does not hold a slot. The links are at the end of the page.
+
+## The order of investigation
+
+1. What is slow, for whom, since when?
+2. Which resource is at its limit?
+3. Which queries add up to the most time? Read the plan with `EXPLAIN`.
+4. Only then: an index, less work per request, a cache, and last more machines.
+
+OpenAI reports that a query joining 12 tables has caused serious incidents ([their post](https://openai.com/index/scaling-postgresql/)). No extra machine fixes a query like that.
+
+## An analogy
+
+A shop with one slow cashier. Opening more entrance doors only lengthens the line. It fails because in a shop the line is visible, and in a system you must measure to see it.
+
+## Averages hide things
+
+"Mean response time is 200 ms" can coexist with one request in a hundred taking 8 seconds. If a screen makes several requests, the chance of a person hitting a slow one grows.
+
+That is why you look at **percentiles**: p95 is the time under which 95% of requests fall; p99, 99%. When the average is fine and p99 is bad, look for what differs in the slow requests: a customer with far more data, a query with no index for a certain filter, waiting for a connection.
+
+Three numbers per route already say a lot: how many requests, how many errors and how long. In the database, PostgreSQL's `pg_stat_statements` extension adds up time per query, and shows that sometimes the culprit is a fast query called thousands of times.
+
+After changing something, measure again under the same load. Without the earlier number you cannot tell whether it improved, and the bottleneck usually just moves.
+
+## When not to use it
+
+With no measured slowness and no expected load, preparing for scale is cost with no return. The most common mistake is optimizing what you understand instead of what is full.
+
+## How it gets asked
+
+**Common question:** "The application got slow. What do you do?"
+
+A good answer asks what changed, measures, names the bottleneck and only then proposes, with the cost.
+
+<ExpliqueVoce conceito="achar-o-gargalo" lang="en" pergunta="Take a system of yours: what would fill up first with ten times the use?" />

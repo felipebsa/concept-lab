@@ -1,0 +1,65 @@
+Motion catches the eye before any colour. So it needs something to say.
+
+## The problem
+
+You save a form and the new row appears in the middle of the list, all at once. Where is it? The person rereads everything.
+
+## How it works
+
+Motion links before to after. To know what to animate, compare the two states:
+
+```python roda
+before = ["ana", "bia", "caio"]
+after  = ["ana", "duda", "bia", "caio"]
+
+added = [x for x in after
+         if x not in before]
+moved = [x for x in before
+         if before.index(x)
+         != after.index(x)]
+print("added:", added)
+print("moved:", moved)
+```
+
+<Palpite pergunta="How many items need motion?">
+
+```text saida
+added: ['duda']
+moved: ['bia', 'caio']
+```
+
+Three: one appears and two make room. `ana` stays still, and staying still informs too.
+
+</Palpite>
+
+## An analogy
+
+A waiter placing the plate in front of you instead of it appearing on the table. The comparison breaks because you see the waiter once, and the interface repeats the gesture all day.
+
+## When not to use it
+
+In repeated, dense tasks such as filling tables, almost nothing should move. The most common mistake is animating everything on scroll, so text appears after the person already wanted to read it.
+
+## Going deeper
+
+Three jobs motion does well:
+
+- **Continuity.** A card growing into the detail screen shows it is the same object.
+- **Feedback.** A button that sinks when touched says the click arrived, before the server answers.
+- **Attention.** A single moving element is found at once. Two compete, and ten are nothing.
+
+Duration follows the distance travelled and how often it happens. As a starting point, touch feedback sits around 100 to 200 milliseconds and screen changes a bit above. These are habits, not a standard: test your case.
+
+The curve communicates too. What enters usually slows down at the end, like something arriving and stopping. Constant speed looks mechanical.
+
+**How to review it in practice.** Record the screen while doing the main task and watch it slowed down. For each movement, write a sentence starting with "this shows that...". If no sentence comes, remove the animation.
+
+Also watch what happens when the person is fast. A menu still opening must accept the click, and closing before it finishes must not leave the screen in a strange state. Animation should never be a queue the user waits in. If the server is slow, show that with an indicator, not by stretching the transition to hide it.
+
+## How it gets asked
+
+**Common question:** "When would you use animation?"
+
+Say what it explains in a concrete case, how long it lasts and what happens for people who prefer less motion.
+
+<ExpliqueVoce conceito="movimento-com-proposito" lang="en" pergunta="Pick an animation on a site you use. What would be lost without it?" />

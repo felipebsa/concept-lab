@@ -1,0 +1,66 @@
+Duas animações que parecem iguais podem custar muito diferente.
+
+## O problema
+
+Um painel abre animando a largura. No seu computador desliza; num celular simples, dá saltos.
+
+## Como funciona
+
+Prefira o que não mexe no layout:
+
+```css
+/* recalcula o layout */
+.painel { transition: width .3s; }
+
+/* só compõe a imagem */
+.painel { transition: transform .3s; }
+```
+
+Testamos no Chromium com uma animação de meio segundo: animando `width` contamos 30 cálculos de layout, e com `transform`, 2. Os números variam com a máquina. A conta por trás é o orçamento de um quadro:
+
+```python roda
+for hz in (60, 120):
+    ms = 1000 / hz
+    print(hz, "Hz:", round(ms, 1), "ms")
+```
+
+<Palpite pergunta="Quanto tempo há por quadro numa tela de 120 Hz?">
+
+```text saida
+60 Hz: 16.7 ms
+120 Hz: 8.3 ms
+```
+
+Cerca de metade. Todo o trabalho do quadro precisa caber aí.
+
+</Palpite>
+
+## Uma analogia
+
+Mover uma foto sobre a mesa contra redesenhá-la maior a cada instante. A comparação falha porque `scale` também estica o texto, o que às vezes fica feio.
+
+## Quando não usar
+
+Uma mudança única, sem animação, pode usar `width` sem problema. O erro mais comum é pôr `will-change` em tudo e gastar memória.
+
+## Indo mais fundo
+
+O caminho do navegador, de forma simplificada: calcular estilos, fazer o layout (onde cada caixa fica), pintar os pixels e compor as camadas. Mudar algo no começo obriga a refazer o que vem depois. `width` entra no layout. `transform` e `opacity` podem ficar na composição.
+
+`transform` tem limites. `scaleX` estica o conteúdo, bordas e cantos arredondados junto. Quando isso aparece, há saídas: animar um fundo separado do texto, ou usar `clip-path`, medindo antes.
+
+Meça em vez de decorar listas. No painel de desempenho, reduza a velocidade do processador para imitar um aparelho fraco e veja se os quadros passam do orçamento.
+
+Muito brilho e desfoque também pesam, mesmo com `opacity`, porque pintar um desfoque grande é caro.
+
+**Um caso comum: o acordeão.** Abrir um bloco de altura desconhecida pede mudar o layout, porque o conteúdo de baixo precisa descer. Não há como fazer isso só com `transform` sem mover os vizinhos à mão. Às vezes a resposta certa é aceitar o custo, porque o bloco é pequeno e a ação é rara, ou abrir de uma vez e animar apenas a opacidade do conteúdo.
+
+A regra, então, não é proibir `width` e `height`. É saber o preço, medir no aparelho mais fraco que importa e gastar onde o movimento explica alguma coisa.
+
+## Como cobram isso
+
+**Pergunta comum:** "Por que sua animação está travando?"
+
+Diga que mediria no painel de desempenho, procuraria layout repetido e trocaria por `transform` ou `opacity`.
+
+<ExpliqueVoce conceito="animar-transform-e-opacidade" lang="pt" pergunta="Que animação sua muda largura ou altura?" />

@@ -20,7 +20,8 @@ Vidro sobre algo que não abre é erro. Se o conteúdo já está à vista, não 
 
 ## Letras
 
-- **Sofia Sans Extra Condensed 800**, maiúscula: só o título da abertura e o nome das portas. É a letra da home do site.
+- **Sofia Sans Extra Condensed 800**, maiúscula: só o título da abertura e o nome das portas. É a letra da home do site e do nome Radicis.
+- **O nome Radicis** é um desenho pronto, `components/aprendizado/Marca.astro`: não escreva com outra letra nem corte as raízes. No topo vai sozinho; a assinatura "por Felipe BSA" fica no rodapé.
 - **Space Grotesk 600**: títulos e perguntas. Quanto maior, mais apertada, até -0,05em. Em 500, a resposta curta.
 - **Inter**: texto corrido, 17 a 18px, até 68 caracteres por linha.
 - **JetBrains Mono**: código e dados. Não use para dar cara técnica a um rótulo.

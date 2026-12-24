@@ -1,0 +1,74 @@
+To relieve the database, reads started going to a copy. The same day, an owner adds a property, returns to the list and does not see it.
+
+## The lag
+
+```python roda
+primary, replica, pending = [], [], []
+
+def save(item):
+    primary.append(item)
+    pending.append(item)
+
+def replicate():
+    while pending:
+        replica.append(pending.pop(0))
+
+save("House on A Street")
+print("reading replica:", replica)
+replicate()
+print("reading replica:", replica)
+```
+
+<Palpite pergunta="Right after saving, does the list show the property?">
+
+```text saida
+reading replica: []
+reading replica: ['House on A Street']
+```
+
+Not yet. It exists, it just has not arrived.
+
+</Palpite>
+
+The PostgreSQL docs say the delay is typically under a second if the replica keeps up. A second is enough for the person to get back to the list.
+
+## Three ways out
+
+| Way | Gives | Charges |
+| --- | --- | --- |
+| Read from the primary whoever just wrote | the person sees what they did | more logic to decide where to read |
+| Synchronous replication | commit waits for the replica | every write gets slower, at least a round trip |
+| Accept the lag | simplicity | only where nobody cares |
+
+For the commit to wait until the replica also **shows** the data, the setting must be the strictest; ordinary synchronous mode guarantees it was stored there, not that it is visible.
+
+## An analogy
+
+A notice board in two branches: the note is pinned at head office and a messenger carries the copy. Whoever looks at the branch first sees the old board. It fails because a real messenger takes hours, while here it is milliseconds, which makes the bug rare and hard to find.
+
+## Writing is the limit that remains
+
+Replicas multiply read capacity because each one holds **everything**. For the same reason they do not help writing: every write must be applied on all of them.
+
+When writes are the problem, the ways out are others, in order of cost:
+
+1. Write less: batch writes, drop what nobody reads, review indexes, which make each write costlier.
+2. A bigger machine for the primary.
+3. Move a separable load, such as logs, to another database.
+4. Split the data across several primaries, *sharding*.
+
+Splitting is the last resort because it changes the code: you must choose the key (the agency, say), and queries or transactions crossing two parts become hard or impossible.
+
+A replica also serves another purpose: taking over if the primary falls. That switch needs rehearsing, and with asynchronous replication the latest writes may be lost in it.
+
+## When not to use it
+
+If the load is writes, replicas do not help. If the database has room, it is complexity with no gain. The most common mistake is sending **all** reads to the replica, including those that decide a charge. OpenAI describes one primary with nearly 50 replicas, in a service that reads far more than it writes.
+
+## How it gets asked
+
+**Common question:** "How do you scale a database that keeps receiving more reads?"
+
+A good answer proposes replicas, mentions the lag before being asked and says which reads stay on the primary.
+
+<ExpliqueVoce conceito="replicas-de-leitura" lang="en" pergunta="Which screens of a rental system must not read from a replica?" />

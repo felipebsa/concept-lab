@@ -57,6 +57,28 @@ The fake adapter does not replace testing the real one. It proves the rule calls
 
 **Common mistake:** drawing ports for everything on day one. Start where it hurts: what is slow, costs money, depends on time or leaves your machine.
 
+## What goes wrong and the fix
+
+A rule that asks for the date itself changes result every day. Receiving the date, it can be tested:
+
+```python roda
+from datetime import date
+
+def overdue(due, today):
+    return today > due
+
+due = date(2026, 3, 10)
+print(overdue(due, date(2026, 3, 10)))
+print(overdue(due, date(2026, 3, 11)))
+```
+
+```text saida
+False
+True
+```
+
+The due day is not yet late, and the test says so at any time of year.
+
 ## How it gets asked
 
 **Common question:** "How is it different from layers?"

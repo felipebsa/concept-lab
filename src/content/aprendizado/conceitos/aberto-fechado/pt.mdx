@@ -56,6 +56,32 @@ Um bom momento para aplicar é o **terceiro** caso parecido. Com um, não há pa
 
 **Erro comum:** trocar um `if` claro por registro automático de classes, e ninguém mais descobrir quais regras existem sem rodar o programa.
 
+## O que dá errado e o conserto
+
+A tabela tem um jeito de quebrar: situação sem regra. O conserto é recusar com clareza:
+
+```python roda
+REGRAS = {"em dia": lambda v: v}
+
+def cobrar(valor, situacao):
+    regra = REGRAS.get(situacao)
+    if regra is None:
+        raise ValueError(
+            f"sem regra: {situacao}")
+    return regra(valor)
+
+try:
+    cobrar(1000, "isento")
+except ValueError as erro:
+    print(erro)
+```
+
+```text saida
+sem regra: isento
+```
+
+A mensagem diz o que falta cadastrar. Cair numa regra padrão em silêncio cobraria de quem é isento.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Dê um exemplo de aberto-fechado."

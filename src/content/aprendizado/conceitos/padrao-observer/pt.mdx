@@ -62,6 +62,34 @@ A ordem de inscrição não deve importar. Se um ouvinte depende de outro ter ro
 
 **Erro comum:** inscrever a mesma função duas vezes, por rodar a montagem de novo, e mandar dois recibos.
 
+## O que dá errado e o conserto
+
+No primeiro exemplo, um ouvinte quebrado calava os seguintes. Isolando cada um:
+
+```python roda
+def recibo(v):
+    raise RuntimeError("sem rede")
+
+def painel(v):
+    print("painel", v)
+
+def pagar(v, ouvintes):
+    for avisar in ouvintes:
+        try:
+            avisar(v)
+        except Exception as erro:
+            print("falhou:", erro)
+
+pagar(1500, [recibo, painel])
+```
+
+```text saida
+falhou: sem rede
+painel 1500
+```
+
+O `print` faz as vezes do log. Engolir o erro sem registrar trocaria uma falha visível por um recibo que some.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Observer ou fila?"

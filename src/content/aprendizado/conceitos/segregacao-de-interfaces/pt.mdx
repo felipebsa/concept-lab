@@ -54,6 +54,33 @@ Como escolher o corte? Olhe quem chama. Se um grupo de funções usa sempre os m
 
 **Erro comum:** criar uma interface para cada método antes de existir um segundo uso, e gastar mais linhas declarando do que fazendo.
 
+## O que dá errado e o conserto
+
+Com a interface grande, um provedor que só envia é obrigado a fingir:
+
+```python roda
+class SoEnvia:
+    def enviar(self, para):
+        return "ok"
+
+    def apagar(self, ident):
+        raise NotImplementedError
+
+def limpar(caixa):
+    try:
+        caixa.apagar(1)
+    except NotImplementedError:
+        print("prometeu e não cumpre")
+
+limpar(SoEnvia())
+```
+
+```text saida
+prometeu e não cumpre
+```
+
+O conserto é `limpar` pedir um papel que `SoEnvia` nem declara, e o engano aparecer antes de rodar, no verificador de tipos.
+
 ## Como cobram isso
 
 **Pergunta comum:** "O que é segregação de interfaces?"

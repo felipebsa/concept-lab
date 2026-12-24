@@ -1,0 +1,50 @@
+ordem: 7
+nome: C
+frase: { pt: "Perto da máquina, com pouca coisa entre você e a memória.", en: "Close to the machine, with little between you and memory." }
+oque:
+  pt: "C é pequena: poucas palavras e nenhuma rede de proteção. Você pede memória, usa e devolve. É nela que está escrita boa parte do que as outras linguagens usam por baixo, como o Linux e o interpretador oficial do Python."
+  en: "C is small: few words and no safety net. You ask for memory, use it and give it back. Much of what other languages rely on is written in it, such as Linux and the official Python interpreter."
+ficha:
+  desde: { pt: "1972", en: "1972" }
+  roda: { pt: "Compila para um programa que o processador executa direto.", en: "Compiles to a program the processor runs directly." }
+  tipos: { pt: "Declarados antes, mas o compilador deixa passar muita conversão perigosa.", en: "Declared up front, but the compiler lets many risky conversions through." }
+areas:
+  - nome: { pt: "Sistemas operacionais", en: "Operating systems" }
+    forca: 3
+    faz: { pt: "Núcleo do sistema, drivers e as peças que falam com o hardware.", en: "The kernel, drivers and the parts that talk to hardware." }
+    projeto: { pt: "Escreva um `ls` seu, que lista os arquivos de uma pasta.", en: "Write your own `ls`, listing the files in a folder." }
+    com: [linux]
+  - nome: { pt: "Placas e aparelhos", en: "Boards and devices" }
+    forca: 3
+    faz: { pt: "Programas para máquinas com pouquíssima memória: sensor, controle, eletrodoméstico.", en: "Programs for machines with very little memory: sensors, controllers, appliances." }
+    projeto: { pt: "Faça um LED piscar conforme a temperatura, numa placa ou num simulador.", en: "Make an LED blink with the temperature, on a board or in a simulator." }
+    com: []
+    mais: [Arduino, ESP32]
+  - nome: { pt: "Bancos e ferramentas de base", en: "Databases and core tools" }
+    forca: 3
+    faz: { pt: "Programas que todos os outros usam e que precisam ser rápidos.", en: "Programs everything else uses and that have to be fast." }
+    projeto: { pt: "Um guarda-chave-e-valor em arquivo que não perde dado ao ser fechado.", en: "A key-value store in a file that loses nothing when closed." }
+    com: [git, redis, sqlite, postgresql]
+  - nome: { pt: "Entender o computador", en: "Understanding the computer" }
+    forca: 3
+    faz: { pt: "Ver o que é pilha, ponteiro e memória, que as outras linguagens escondem.", en: "See what the stack, pointers and memory are, which other languages hide." }
+    projeto: { pt: "Implemente uma lista que cresce sozinha e libere tudo no fim.", en: "Implement a list that grows by itself and free everything at the end." }
+    com: []
+limites:
+  - quando: { pt: "Site, API e sistema de empresa", en: "Sites, APIs and company systems" }
+    melhor: [python, java, go]
+    porque: { pt: "Em C, texto e lista já dão trabalho, e um erro de memória vira falha de segurança.", en: "In C, even text and lists take work, and a memory bug becomes a security hole." }
+  - quando: { pt: "Projeto novo de baixo nível", en: "New low-level projects" }
+    melhor: [rust]
+    porque: { pt: "O compilador recusa boa parte dos erros de memória.", en: "The compiler rejects a large share of memory bugs." }
+passos:
+  - { pt: "Variáveis, funções, vetores e entrada pelo terminal.", en: "Variables, functions, arrays and terminal input." }
+  - { pt: "Ponteiros, com desenho no papel.", en: "Pointers, drawn on paper." }
+  - { pt: "`malloc`, `free` e uma ferramenta que acha vazamento.", en: "`malloc`, `free` and a tool that finds leaks." }
+  - { pt: "Estruturas de dados feitas por você.", en: "Data structures you build yourself." }
+usam:
+  - { nome: Git, sistema: git, oque: { pt: "O controle de versão.", en: "Version control." } }
+  - { nome: Redis, sistema: redis, oque: { pt: "Dados em memória.", en: "In-memory data." } }
+  - { nome: Linux, url: "https://github.com/torvalds/linux", oque: { pt: "O núcleo do sistema.", en: "The system's kernel." } }
+trilhas: [c-cpp, logica]
+oficial: https://en.cppreference.com/w/c

@@ -1,0 +1,49 @@
+ordem: 10
+nome: Rust
+frase: { pt: "Velocidade de C, com um compilador que não deixa passar.", en: "C-like speed, with a compiler that won't let it slide." }
+oque:
+  pt: "Em Rust, cada valor tem um dono, e o compilador confere quem pode ler e quem pode mudar. Isso evita, antes de rodar, uma família inteira de falhas de memória. Você briga mais para compilar e procura menos erro estranho depois."
+  en: "In Rust every value has an owner, and the compiler checks who may read it and who may change it. That prevents a whole family of memory bugs before the program runs. You fight more to compile and chase fewer strange bugs later."
+ficha:
+  desde: { pt: "Versão 1.0 em 2015", en: "Version 1.0 in 2015" }
+  roda: { pt: "Compila para um programa que o processador executa direto.", en: "Compiles to a program the processor runs directly." }
+  tipos: { pt: "Conferidos antes de rodar, junto com quem é dono de cada dado.", en: "Checked before running, along with who owns each piece of data." }
+areas:
+  - nome: { pt: "Baixo nível com segurança", en: "Low level, safely" }
+    forca: 3
+    faz: { pt: "Partes de sistema operacional, navegador e rede.", en: "Parts of operating systems, browsers and networking." }
+    projeto: { pt: "Um servidor de arquivos que aguenta pedido malformado sem cair.", en: "A file server that survives malformed requests." }
+    com: [linux]
+  - nome: { pt: "Ferramentas rápidas", en: "Fast tools" }
+    forca: 3
+    faz: { pt: "Busca em arquivos, compiladores e ferramentas para outras linguagens.", en: "File search, compilers and tools for other languages." }
+    projeto: { pt: "Um `grep` seu, que mostra a linha e o número dela.", en: "Your own `grep`, showing the line and its number." }
+    com: [git]
+  - nome: { pt: "Serviços exigentes", en: "Demanding services" }
+    forca: 2
+    faz: { pt: "APIs em que a demora precisa ser baixa e constante.", en: "APIs where delay must be low and steady." }
+    projeto: { pt: "Um cache em memória com limite de tamanho e validade.", en: "An in-memory cache with a size limit and expiry." }
+    com: [redis, postgresql]
+    carreira: back-end
+  - nome: { pt: "Dentro do navegador", en: "Inside the browser" }
+    forca: 2
+    faz: { pt: "Vira WebAssembly para fazer conta pesada numa página.", en: "Becomes WebAssembly to do heavy computation on a page." }
+    projeto: { pt: "Um filtro de imagem que roda na página sem enviar a foto.", en: "An image filter that runs on the page without uploading the photo." }
+    com: [javascript]
+limites:
+  - quando: { pt: "Produto que muda toda semana", en: "Products that change every week" }
+    melhor: [typescript, python]
+    porque: { pt: "Testar ideia é mais rápido quando o compilador exige menos.", en: "Trying ideas is faster when the compiler asks for less." }
+  - quando: { pt: "Primeira linguagem", en: "First language" }
+    melhor: [python, javascript]
+    porque: { pt: "Dono e empréstimo fazem mais sentido depois que você já viu memória dar errado.", en: "Ownership and borrowing make more sense once you've seen memory go wrong." }
+passos:
+  - { pt: "Outra linguagem antes, de preferência com um pouco de C.", en: "Another language first, ideally with a little C." }
+  - { pt: "Dono, empréstimo e referências.", en: "Ownership, borrowing and references." }
+  - { pt: "`Option`, `Result` e `match` para tratar ausência e erro.", en: "`Option`, `Result` and `match` for missing values and errors." }
+  - { pt: "Uma ferramenta de terminal completa, com testes.", en: "A complete terminal tool, with tests." }
+usam:
+  - { nome: ripgrep, url: "https://github.com/BurntSushi/ripgrep", oque: { pt: "Busca texto em pastas inteiras.", en: "Searches text across whole folders." } }
+  - { nome: Servo, url: "https://github.com/servo/servo", oque: { pt: "Motor de navegador.", en: "A browser engine." } }
+trilhas: [logica, fundamentos]
+oficial: https://doc.rust-lang.org/book/
