@@ -1,0 +1,133 @@
+Você criou um índice com `client_id` e `status`, filtrou por `status` e o banco voltou a ler a tabela inteira. O índice está lá; a ordem das colunas é que não ajuda.
+
+## O problema
+
+```sql roda
+create table services (
+  service_id int primary key,
+  client_id int not null,
+  status text not null,
+  value int not null
+);
+insert into services
+select g, g % 1000,
+  case when g % 10 = 0 then 'aberto' else 'feito' end,
+  g % 500
+from generate_series(1, 50000) g;
+analyze services;
+create index services_client_status
+  on services (client_id, status);
+analyze services;
+```
+
+```sql roda
+explain (costs off)
+select * from services
+where client_id = 42 and status = 'aberto';
+```
+
+```text saida
+QUERY PLAN
+--------------------------------------------------------------------
+Bitmap Heap Scan on services
+  Recheck Cond: ((client_id = 42) AND (status = 'aberto'::text))
+  ->  Bitmap Index Scan on services_client_status
+        Index Cond: ((client_id = 42) AND (status = 'aberto'::text))
+(4 linhas)
+```
+
+```sql roda
+explain (costs off)
+select * from services where status = 'aberto';
+```
+
+<Palpite pergunta="O filtro só por status usa o índice?">
+
+```text saida
+QUERY PLAN
+-----------------------------------
+Seq Scan on services
+  Filter: (status = 'aberto'::text)
+(2 linhas)
+```
+
+Não. Volta para a leitura da tabela inteira.
+
+</Palpite>
+
+Cuidado para não decorar "nunca usa". Com menos linhas abertas (testei com 1% em vez de 10%), o planejador usa esse mesmo índice, lendo-o **inteiro**. Ver o nome do índice no plano não quer dizer que ele estreitou a busca.
+
+## Por que a ordem importa
+
+Um índice `(client_id, status)` é ordenado primeiro por cliente e, dentro de cada cliente, por status. Os serviços abertos estão espalhados por **todos** os clientes: não há um trecho único para ler.
+
+```sql roda
+explain (costs off)
+select * from services where client_id = 42;
+```
+
+```text saida
+QUERY PLAN
+-------------------------------------------------
+Bitmap Heap Scan on services
+  Recheck Cond: (client_id = 42)
+  ->  Bitmap Index Scan on services_client_status
+        Index Cond: (client_id = 42)
+(4 linhas)
+```
+
+O filtro pela **coluna da frente** aproveita o índice. A documentação chama a regra de colunas líderes: igualdades nas primeiras colunas, mais uma faixa na primeira sem igualdade, limitam o trecho lido.
+
+A exceção, desde o PostgreSQL 18, é o **skip scan**: se a coluna da frente tem **poucos** valores, o banco pode repetir a busca para cada um deles. Aqui há mil clientes, então não compensa.
+
+## Índice parcial
+
+Se quase toda busca por `status` é pelos abertos, que são 10%, indexe só eles:
+
+```sql roda
+create index services_abertos
+  on services (client_id) where status = 'aberto';
+analyze services;
+explain (costs off)
+select * from services
+where status = 'aberto' and client_id = 40;
+```
+
+```text saida
+QUERY PLAN
+----------------------------------------------------------------
+Bitmap Heap Scan on services
+  Recheck Cond: ((client_id = 40) AND (status = 'aberto'::text))
+  ->  Bitmap Index Scan on services_abertos
+        Index Cond: (client_id = 40)
+(4 linhas)
+```
+
+Um índice pequeno, mantido só para as linhas que interessam.
+
+Pense numa agenda ordenada por sobrenome e, dentro dele, por nome. Achar "Silva, Ana" é rápido; achar todas as Anas obriga a folhear tudo. A analogia falha no skip scan: o banco consegue pular de sobrenome em sobrenome quando há poucos.
+
+<Bancada lang="pt" linguagem="sql" preparo={`create table services (
+  service_id int primary key,
+  client_id int not null,
+  status text not null,
+  value int not null
+);
+insert into services
+select g, g % 1000,
+  case when g % 10 = 0 then 'aberto' else 'feito' end,
+  g % 500
+from generate_series(1, 50000) g;
+analyze services;`} codigo={`create index i on services (client_id, status);
+explain (costs off)
+select * from services where status = 'aberto';`} />
+
+## Quando não juntar colunas
+
+Um índice com muitas colunas pesa na escrita e serve a poucas consultas. A documentação diz que, na maioria dos casos, um índice de uma coluna basta e que mais de três raramente ajudam. O erro comum é criar `(a, b)` e também `(a)`: o primeiro já atende à busca por `a`.
+
+## Como cobram isso
+
+**Pergunta comum:** "Temos índice em (a, b). Ele serve para `where b = 1`?" Uma boa resposta explica a ordenação, diz que normalmente não e menciona o skip scan das versões novas e a confirmação no `EXPLAIN`.
+
+<ExpliqueVoce conceito="indice-composto" lang="pt" pergunta="Desenhe de cabeça a ordem das entradas de um índice (client_id, status) e use isso para explicar o plano." />

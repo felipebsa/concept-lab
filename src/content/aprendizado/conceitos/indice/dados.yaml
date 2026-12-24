@@ -1,0 +1,31 @@
+id: indice
+trilha: sql
+nivel: 1
+apelidos: {"pt": ["index", "B-tree", "seq scan"], "en": ["index", "B-tree", "seq scan"]}
+pergunta: {"pt": "O que um índice faz e por que o banco às vezes o ignora?", "en": "What does an index do and why does the database sometimes ignore it?"}
+resposta: {"pt": "Um índice é uma cópia ordenada de uma coluna, com o endereço de cada linha, que evita ler a tabela toda. Se o filtro traz grande parte das linhas, ler tudo em sequência sai mais barato, e o banco escolhe isso.", "en": "An index is a sorted copy of a column, with each row's address, that avoids reading the whole table. When the filter returns a large share of rows, reading everything in sequence is cheaper, and the database picks that."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "'Essa consulta está lenta' costuma acabar em índice, e entrevistas perguntam quando não criar um.", "en": "'This query is slow' often ends in an index, and interviews ask when not to create one."}
+portas: ["banco"]
+relacionados: ["explain", "indice-composto"]
+videos: [{"titulo": "Understanding B-Trees: The Data Structure Behind Modern Databases", "canal": "Spanning Tree", "url": "https://www.youtube.com/watch?v=K1a2Bk8NrYQ"}]
+fontes:
+  - {"titulo": "PostgreSQL 19: Indexes, Introduction", "url": "https://www.postgresql.org/docs/current/indexes-intro.html", "acessado": "2026-12-24"}
+  - {"titulo": "PostgreSQL 19: Using EXPLAIN", "url": "https://www.postgresql.org/docs/current/using-explain.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Numa tabela de 50 mil linhas, 99% têm status 'feito'. O índice em status ajuda where status = 'feito'?", "en": "In a 50,000 row table, 99% have status 'done'. Does an index on status help where status = 'done'?"}
+    alternativas:
+      - {"texto": {"pt": "Não, quase todas as linhas entram e ler tudo é mais barato", "en": "No, almost every row qualifies and reading it all is cheaper"}, "explica": {"pt": "O planejador estima a fração e prefere a leitura sequencial.", "en": "The planner estimates the fraction and prefers the sequential read."}, "correta": true}
+      - {"texto": {"pt": "Sim, índice sempre acelera", "en": "Yes, an index always speeds up"}, "explica": {"pt": "Buscar quase tudo pulando pela tabela custa mais.", "en": "Fetching nearly everything by jumping around costs more."}}
+      - {"texto": {"pt": "Só depois de reiniciar o banco", "en": "Only after restarting the database"}, "explica": {"pt": "Não há reinício envolvido; o planejador usa estatísticas.", "en": "No restart is involved; the planner uses statistics."}}
+  - pergunta: {"pt": "O que um índice custa?", "en": "What does an index cost?"}
+    alternativas:
+      - {"texto": {"pt": "Espaço e trabalho a mais em cada escrita", "en": "Space and extra work on every write"}, "explica": {"pt": "Cada insert, update e delete precisa mantê-lo.", "en": "Every insert, update and delete has to maintain it."}, "correta": true}
+      - {"texto": {"pt": "Nada, é de graça", "en": "Nothing, it is free"}, "explica": {"pt": "Ele ocupa disco e é atualizado.", "en": "It takes disk and gets updated."}}
+      - {"texto": {"pt": "Deixa o select mais lento", "en": "It makes select slower"}, "explica": {"pt": "Para a leitura certa, acelera.", "en": "For the right read, it speeds up."}}
+  - pergunta: {"pt": "where client_id + 0 = 42 usa o índice em client_id?", "en": "Does where client_id + 0 = 42 use the index on client_id?"}
+    alternativas:
+      - {"texto": {"pt": "Não: a conta esconde a coluna do índice", "en": "No: the arithmetic hides the indexed column"}, "explica": {"pt": "Compare a coluna sozinha, ou indexe a expressão.", "en": "Compare the bare column, or index the expression."}, "correta": true}
+      - {"texto": {"pt": "Sim, o banco simplifica", "en": "Yes, the database simplifies it"}, "explica": {"pt": "O PostgreSQL não reescreve essa conta para usar o índice.", "en": "PostgreSQL does not rewrite that to use the index."}}
+      - {"texto": {"pt": "Só com ORDER BY", "en": "Only with ORDER BY"}, "explica": {"pt": "ORDER BY não muda isso.", "en": "ORDER BY does not change it."}}
+revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}
