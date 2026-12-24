@@ -55,6 +55,18 @@ Ande passo a passo na [animação de dois ponteiros](/aprendizado/algoritmos/doi
 
 Duas pessoas acertando o volume de duas caixas de som que somam o desejado: uma só aumenta, a outra só diminui. Falha porque pessoas voltam atrás; o ponteiro nunca volta.
 
+## A outra família: dois no mesmo sentido
+
+Os ponteiros também podem andar juntos, para a frente. Um lê, o outro escreve. É o jeito de filtrar uma lista no próprio lugar, sem criar outra.
+
+Para tirar repetidos de uma lista **ordenada**, `escreve` marca onde vai o próximo valor novo. `le` percorre tudo. Quando o valor lido é diferente do último escrito, copie e avance `escreve`. No fim, os primeiros `escreve` itens são a resposta. O custo é O(n) de tempo e O(1) de memória.
+
+O mesmo desenho move zeros para o fim ou junta duas listas ordenadas, com um ponteiro em cada uma.
+
+Para **três** números que somam um alvo, ordene, fixe o primeiro num laço e rode as duas pontas no resto. São O(n²), melhor que o O(n³) dos três laços. Cuidado com respostas repetidas: pule valores iguais ao fixado e aos das pontas depois de achar um trio.
+
+Antes de usar, diga em voz alta o que cada ponteiro significa. Se não der para dizer, o índice vai escapar.
+
 ## Quando não usar
 
 Se a lista não está em ordem e você precisa das posições originais, use um dict. O erro mais comum é escrever `while e <= d` e usar o mesmo item duas vezes.

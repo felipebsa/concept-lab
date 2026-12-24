@@ -63,6 +63,16 @@ De 242.785 chamadas para 26 cálculos. `@cache` guarda o resultado de cada argum
 
 Fazer uma conta difícil e deixar o resultado num papel colado na mesa. Falha se a conta depende de algo que muda, como a hora: o papel fica errado.
 
+## Como reconhecer a repetição
+
+Dois sinais precisam aparecer juntos. O problema se quebra em problemas menores **do mesmo tipo**, e esses menores **voltam** por caminhos diferentes. Na escada, chega-se ao degrau 23 de várias formas, e a resposta dele não depende de como se chegou. Essa independência é o que permite guardar.
+
+Quando a resposta depende do caminho, ou o caminho vira parte do argumento, ou não há o que reaproveitar. Se na escada for proibido dar dois passos de 2 seguidos, a chave deixa de ser só o degrau: passa a ser `(degrau, ultimo_passo)`. Continua pequeno e continua valendo a pena.
+
+Um detalhe de `@cache`: ele nunca esquece. Num servidor que roda por dias, com argumentos sempre novos, a memória só cresce. `functools.lru_cache(maxsize=1000)` limita o tamanho e descarta o menos usado recentemente.
+
+Para medir se valeu, `com_memoria.cache_info()` mostra quantas vezes a resposta já estava lá.
+
 ## Quando não usar
 
 Se a função tem efeito (grava, envia) ou depende de dado externo, guardar a resposta esconde mudanças. Se os subproblemas não se repetem, o cache só ocupa memória. O erro mais comum é `n` grande estourar a pilha: a memória não diminui a profundidade da recursão. Aí preencha uma tabela num laço, o próximo conceito.

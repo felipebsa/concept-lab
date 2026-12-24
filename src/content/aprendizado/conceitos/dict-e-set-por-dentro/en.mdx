@@ -52,6 +52,25 @@ Two consequences:
 
 A locker room where your locker number comes from a sum over your name. You do not open door after door. It fails because two names can give the same locker, so you need a rule for the second.
 
+## Sets do arithmetic
+
+Since a `set` finds an item in one step on average, operations between sets are cheap and readable:
+
+| Expression | Result |
+| --- | --- |
+| `a & b` | in both |
+| `a \| b` | in either |
+| `a - b` | in `a` and not in `b` |
+| `a ^ b` | in only one |
+
+"Which customers bought last year and not this one?" is `old - current`, with no loop written by you.
+
+To use an object of yours as a key, `__hash__` and `__eq__` must agree: equal objects need the same hash. A `@dataclass(frozen=True)` gives you both from the fields.
+
+A surprising detail: `1`, `1.0` and `True` are equal in Python and share a hash, so they are **the same key**. `{1: "a", True: "b"}` ends up with one item.
+
+And the hash of text changes between Python runs, on purpose. Never store `hash()` in a database.
+
 ## When not to use it
 
 If you need neighbors in order ("the next price above 50"), hashing does not help: use a sorted list with `bisect`. It also uses more memory than a list. The most common mistake is saying a dict is always O(1). It is O(1) **on average**; many collisions lead to O(n).

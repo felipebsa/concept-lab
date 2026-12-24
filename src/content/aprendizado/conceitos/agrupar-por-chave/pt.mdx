@@ -50,6 +50,23 @@ Com `n` palavras de até `k` letras, o custo é O(n·k log k), por causa da orde
 
 Separar correspondência por CEP: você não compara carta com carta, lê o CEP e põe na caixa. A comparação falha porque o CEP já vem escrito, e aqui é você que inventa o crachá.
 
+## Escolher a chave é escolher a regra
+
+O mesmo código agrupa coisas bem diferentes. Só o crachá muda.
+
+| Juntar | Chave |
+| --- | --- |
+| pedidos do mesmo mês | `(data.year, data.month)` |
+| anagramas | letras ordenadas |
+| pontos na mesma diagonal | `linha - coluna` |
+| e-mails sem diferença de maiúscula | `email.strip().lower()` |
+
+Há um teste para saber se a chave está boa, em duas direções. Dois itens que **devem** ficar juntos dão a mesma chave? Dois que **não devem** dão chaves diferentes? Uma chave só com o mês falha na segunda: junta janeiro de anos diferentes.
+
+Para anagramas há outra chave possível: a contagem de cada letra, como uma tupla de 26 números para texto de `a` a `z`. Custa O(k) por palavra em vez de O(k log k). Só compensa com palavras longas, e complica quando há acentos.
+
+E cuidado com `itertools.groupby`: ele só junta itens **vizinhos** com a mesma chave. Sem ordenar antes, o mesmo grupo aparece várias vezes.
+
 ## Quando não usar
 
 Se "parecido" não é uma igualdade, o crachá não existe. "Preços com diferença de até 1 real" não cabe numa chave: ordene e compare vizinhos. O erro mais comum é esquecer de normalizar (maiúsculas, espaços, acentos) e separar o que deveria estar junto.

@@ -55,6 +55,22 @@ There is no slack at the front. `pop(0)` and `insert(0, x)` move everything else
 
 A row of numbered chairs. Taking the next empty one is quick. Taking the first forces the whole row to shift by a chair. The comparison fails when the block fills up: then the entire row moves to a bigger room.
 
+## A list holds references
+
+The items do not live inside the block: the block holds arrows to them. That explains a famous bug when making a grid:
+
+```python
+grid = [[0] * 3] * 2
+grid[0][0] = 1
+print(grid)   # [[1, 0, 0], [1, 0, 0]]
+```
+
+The `* 2` copied the arrow, not the row. Both positions point to the same list. The right way is `[[0] * 3 for _ in range(2)]`, which makes a new row each turn.
+
+The same holds for copies. `items[:]` and `items.copy()` make a new block with the same arrows, a shallow copy. Changing an inner object shows in both. `copy.deepcopy` copies everything, at a matching cost.
+
+That is also why a list can mix types without paying more on reads: every position has the same size, that of a reference. For millions of numbers of one type, the `array` module stores the values directly and uses much less memory.
+
 ## When not to use it
 
 Do not use a list as a queue that leaves from the front. Use a `deque`, covered in [deque and heap](/en/aprendizado/conceito/deque-e-heap). The opposite holds too: for heavy access to the middle, the list beats the `deque`. The most common mistake is thinking "O(1) amortized" means no single append is ever slow.

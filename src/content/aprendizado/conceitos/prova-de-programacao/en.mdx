@@ -46,6 +46,25 @@ Rules, languages and dates change: check the olympiad's site in the year you tak
 
 An exam question with parts a, b and c: answering "a" counts even if you cannot do "c". It fails because here a format error zeroes a correct part.
 
+## When the answer comes back wrong
+
+Three messages usually show up, and each points somewhere.
+
+**Wrong answer.** The logic or the format. Compare the sample output character by character, then test the smallest allowed `N`, repeated values and all equal.
+
+**Time limit exceeded.** The cost. Go back to the limit on `N` and count the steps. Swapping `x in items` for a set fixes many cases.
+
+**Runtime error.** An exception: index out of range, division by zero, recursion too deep, or reading a line that does not exist.
+
+A cheap habit is keeping three input files: the sample, the minimum and a large one you generate. Running all three after each change takes seconds.
+
+```python
+with open("big.txt", "w") as f:
+    f.write("100000\n" + "70\n" * 100000)
+```
+
+The worst case of a statement is almost never in the sample, and it is what separates a partial solution from a full one.
+
 ## When not to use it
 
 These shortcuts are for contests. In work code, short names and unvalidated input become problems. The most common mistake is leaving a debug `print` in the submission.

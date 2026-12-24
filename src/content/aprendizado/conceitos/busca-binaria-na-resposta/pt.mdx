@@ -49,6 +49,16 @@ O custo é O(n log M): `n` pilhas por teste, `log M` testes, com `M` a maior pil
 
 Regular o chuveiro: gira até o meio, sente, corta a metade errada. Falha porque a água demora a mudar, e o teste do programa responde na hora.
 
+## Os três pedaços que você precisa definir
+
+**A faixa.** O limite de baixo é o menor valor que faz sentido, aqui 1. O de cima precisa **com certeza** servir: a maior pilha, porque nessa velocidade cada pilha leva uma hora. Se o limite de cima não serve, o método devolve ele mesmo, e a resposta está errada. Isso acontece quando há mais pilhas que horas.
+
+**O teste.** Uma função que recebe um candidato e responde sim ou não. Escreva e confira sozinha, antes da busca.
+
+**O formato do laço.** `while baixo < alto`, com `alto = mid` quando serve e `baixo = mid + 1` quando não serve. A faixa sempre encolhe, porque `mid` arredonda para baixo e fica menor que `alto`.
+
+Para o problema contrário, o **maior** valor que serve, os papéis trocam: `baixo = mid` quando serve e `alto = mid - 1` quando não. Aí `mid` precisa arredondar para cima, `(baixo + alto + 1) // 2`, senão com dois candidatos o laço não anda.
+
 ## Quando não usar
 
 Se o teste não vira uma vez só, o método devolve lixo sem avisar. Antes de codar, diga em voz alta: "se serve para v, serve para v+1?". O erro mais comum é `baixo = mid`, que pode rodar para sempre.

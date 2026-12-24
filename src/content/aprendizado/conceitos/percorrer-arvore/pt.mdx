@@ -49,6 +49,24 @@ Cada nó é visitado uma vez: O(n). A memória é a altura da árvore, por causa
 
 Visitar uma família: avisar o avô antes dos netos, depois deles, ou no meio. Falha porque famílias têm dois pais e casamentos, e árvore não.
 
+## Devolver um valor em vez de anotar
+
+Muitos exercícios não pedem a lista de nós, pedem um número. O padrão é perguntar aos filhos e juntar as respostas. A altura de uma árvore:
+
+```python
+def altura(no):
+    if no is None:
+        return 0
+    e, d = arvore[no]
+    return 1 + max(altura(e), altura(d))
+```
+
+Para a árvore do exemplo, o resultado é 3. Somar os valores, contar folhas ou achar o maior seguem o mesmo molde: muda o caso vazio e a forma de combinar. É pós-ordem, mesmo sem parecer, porque o nó só responde depois dos filhos.
+
+Quando a informação desce em vez de subir, ela vira argumento. Para conferir se é árvore de busca, passe o intervalo permitido: `valida(no, minimo, maximo)`. Indo para a esquerda, o máximo passa a ser o nó atual. Indo para a direita, o mínimo.
+
+Antes de codar, decida: a resposta sobe pelo `return` ou desce pelo parâmetro?
+
 ## Quando não usar
 
 Se a árvore pode ser muito funda, troque a recursão por uma pilha explícita. O erro mais comum é esquecer o caso do nó vazio.

@@ -58,6 +58,23 @@ Watch the distances fall in the [Dijkstra animation](/en/aprendizado/algoritmos/
 
 Water spreading through pipes of different lengths: it reaches the nearest point first. It fails because water goes everywhere at once, and the program closes one at a time.
 
+## Follow the distances
+
+Run the same execution as a table. `∞` means "I do not know how to get there yet".
+
+| Step | A | B | work |
+| --- | ---: | ---: | ---: |
+| start | ∞ | ∞ | ∞ |
+| close home | 4 | 1 | ∞ |
+| close B | 3 | 1 | 10 |
+| close A | 3 | 1 | 8 |
+
+The distance to A improved after being written, and work improved twice. A number only becomes final when the place is **closed**. The queue still holds the stale entries, `(4, A)` and `(10, work)`, and `if d > dist[node]` discards them.
+
+The code returns the time, not the route. For the route, record in a dict where each improvement came from, `previous[nxt] = node`, and walk back from the destination.
+
+If only one destination matters, you can stop as soon as it is closed. The result is already final, and the rest of the map need not be visited.
+
 ## When not to use it
 
 Equal weights: BFS. Negative weights: Bellman-Ford. The most common mistake is marking a node closed when it enters the queue instead of when it leaves. In BFS that is right; here the first arrival may not be the best.

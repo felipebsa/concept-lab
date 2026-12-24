@@ -67,6 +67,21 @@ Há um `while` dentro do `for`, mas `e` só avança. Somando a execução inteir
 
 A vista da janela do trem: entra paisagem pela frente e sai por trás. Falha porque a sua janela pode encolher e a do trem não.
 
+## O molde da janela variável
+
+Quase todos os exercícios cabem em quatro linhas de raciocínio:
+
+1. Avance a direita e **inclua** o item no estado.
+2. **Enquanto** a regra estiver quebrada, tire o item da esquerda.
+3. Agora a janela é válida: atualize a resposta.
+4. Repita.
+
+O que muda é o estado e a regra. Para "no máximo 2 letras diferentes", o estado é um dict de contagens e a regra é `len(contagem) > 2`. Ao tirar uma letra, apague a chave quando a contagem chegar a zero, senão o tamanho do dict fica errado.
+
+Quando o pedido é o **menor** trecho que cumpre algo, como soma de pelo menos 100 com valores positivos, a ordem inverte: enquanto a janela **cumpre**, anote o tamanho e encolha.
+
+O limite de requisições por minuto é a mesma ideia com tempo: guarde os horários num `deque`, descarte os que têm mais de 60 segundos e conte o que sobrou.
+
 ## Quando não usar
 
 Se os itens do trecho podem não ser vizinhos, não é janela. Se há negativos e a regra é sobre a soma, encolher não garante nada: use [soma de prefixo](/aprendizado/conceito/soma-de-prefixo). O erro mais comum é esquecer de tirar da estrutura o item que saiu.

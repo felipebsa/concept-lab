@@ -83,6 +83,21 @@ Para tirar do começo, use `deque` com `popleft()`.
 
 Pedir "veja se esse nome está na pilha de fichas" é uma frase curta. Quem obedece ainda folheia a pilha. A comparação falha com o `set`, que é mais como um armário em que o próprio nome diz a gaveta.
 
+## Texto também copia
+
+Textos em Python são imutáveis. Juntar com `+=` num laço pode criar um texto novo a cada volta, copiando tudo o que já havia. O CPython às vezes consegue evitar a cópia, mas é um atalho do interpretador, não uma garantia. O jeito previsível é juntar no fim:
+
+```python
+partes = []
+for item in itens:
+    partes.append(formatar(item))
+texto = "".join(partes)
+```
+
+O mesmo padrão aparece fora da linguagem. Uma consulta ao banco dentro de um laço, uma por pedido para buscar o cliente, é o problema conhecido como N+1: cada volta parece uma linha e custa uma ida à rede.
+
+Para achar o que está caro de verdade, meça. `python -m cProfile meu_script.py` lista quantas vezes cada função foi chamada e quanto tempo levou. Um número de chamadas muito maior que o tamanho da entrada costuma entregar o laço escondido.
+
 ## Quando não usar
 
 Se a lista tem 10 itens e você testa uma vez, não converta para `set`: montar o conjunto custa mais que olhar. O erro mais comum é criar o `set` **dentro** do laço. Aí cada volta paga O(n) para montar, e você voltou ao começo.

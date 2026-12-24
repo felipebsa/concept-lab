@@ -56,6 +56,18 @@ Para o **maior** primeiro, guarde o número negativo. Veja o heap se arrumando n
 
 O `deque` é a fila do pão. O heap é a triagem do pronto-socorro. A triagem falha como comparação porque médicos podem reavaliar um paciente, e o `heapq` não muda a prioridade de quem já está dentro.
 
+## Três usos que aparecem sempre
+
+**Os últimos N.** `deque(maxlen=100)` descarta o mais antigo sozinho quando enche. Serve para histórico de mensagens ou últimas linhas de um log.
+
+**Juntar listas ordenadas.** Com vários arquivos de log já em ordem de horário, um heap guarda a próxima linha de cada um. Tira a menor, coloca a seguinte daquele arquivo. O `heapq.merge` faz isso sem carregar tudo na memória.
+
+**Agendar.** Um agendador guarda `(horario, tarefa)` num heap e olha só o topo para saber quanto dormir.
+
+Um detalhe que quebra em produção: se dois itens têm a mesma prioridade, o Python passa a comparar o segundo campo da tupla. Se ele for um dicionário ou um objeto sem ordem, dá `TypeError`. A solução é pôr um contador no meio, `(prioridade, numero_de_chegada, tarefa)`. Ele desempata pela chegada e a tarefa nunca é comparada.
+
+E `heapify(lista)` transforma uma lista pronta em heap em O(n), mais barato que empurrar um por um.
+
 ## Quando não usar
 
 Se você vai ordenar uma vez e só ler, `sorted` é mais simples que um heap. Se quer o menor uma única vez, `min` basta. O erro mais comum é percorrer o heap com `for` esperando ordem.

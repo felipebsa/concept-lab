@@ -52,6 +52,21 @@ Then read the limit in the statement as a hint:
 
 It is like checking that the sofa fits through the door before hauling it up the stairs. The measurement does not say how to carry it, it only rules out what will not fit. The comparison fails because here the "door" changes with language and machine.
 
+## Lowering the cost, one step at a time
+
+When the sum does not work out, there are known swaps:
+
+| If you have | Try | Becomes |
+| --- | --- | --- |
+| another loop to find the pair | dict of what you saw | O(n) |
+| adding the segment again | prefix or window | O(n) |
+| finding the smallest repeatedly | heap | O(n log n) |
+| trying values one by one | binary search on the answer | O(n log M) |
+
+Within the same cost, Python gains a lot from what is already done in C: `sum`, `sorted`, `Counter` and set operations run the loop outside the interpreter. That changes the constant, not the shape. It helps when you were close, and does not save an O(n²) with n at a million.
+
+When there are several sizes, write them all. With `n` orders and `m` products, a loop inside a loop is O(n·m). If `n` is 100 thousand and `m` is 10, it is fine. If both are 100 thousand, it is not.
+
 ## When not to use it
 
 In an ordinary system the bottleneck is usually disk, network or database, and the table above does not apply to them. Optimizing a loop over 50 items only makes code worse. The most common mistake is forgetting memory: a 100 thousand by 100 thousand matrix has 10 billion cells and does not fit, whatever the time is.

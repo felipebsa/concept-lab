@@ -53,6 +53,18 @@ True
 
 Counting votes: each ballot adds a tally mark next to a name. Nobody re-reads the box for every candidate. The comparison fails because a `dict` finds the name at once, without scanning the board.
 
+## After counting
+
+The count is rarely the end. Three questions usually follow.
+
+**The k most frequent.** `most_common(k)` does it. In an interview, explain what lies behind: sorting the counts costs O(d log d), with `d` distinct items. A heap of size `k` costs O(d log k), better when `k` is small.
+
+**Anything left over?** To know whether a word can be built from a bag of letters, count both and subtract: `Counter(word) - Counter(bag)`. `Counter` subtraction drops zero and negative counts, so an empty result means yes.
+
+**Ties.** In `most_common`, items with equal counts come out in the order first seen. If the statement asks for alphabetical tie-breaking, sort yourself with a key `(-count, name)`.
+
+Note that a `Counter` uses memory in proportion to the **distinct** items, not the total. A billion votes for five candidates fits in five entries.
+
 ## When not to use it
 
 If the values are small integers, such as grades from 0 to 10, an 11-slot list is simpler and cheaper. If the data is in a database, count there with `group by` instead of pulling it all into Python. The most common mistake is using `set` to compare anagrams and losing the repeats.

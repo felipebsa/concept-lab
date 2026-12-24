@@ -60,6 +60,21 @@ Sempre que você pensar "para cada item, preciso achar outro que...", pergunte: 
 
 Juntar meias. Em vez de revirar o cesto para cada meia, você deixa as sem par em cima da cama e olha ali. A comparação falha porque a cama ainda exige olhar; o dict vai direto.
 
+## O que vai na chave e o que vai no valor
+
+A chave é **aquilo pelo que você vai perguntar**. O valor é **o que você quer receber de volta**. Decidir isso antes de codar evita quase todos os tropeços.
+
+| Pergunta | Chave | Valor |
+| --- | --- | --- |
+| par que soma o alvo | preço | posição |
+| primeiro repetido | item | nada: use um set |
+| repetido a no máximo k posições | item | última posição |
+| usuário pelo e-mail | e-mail | o registro |
+
+No terceiro caso, atualize a posição toda vez que o item aparecer: só a ocorrência mais recente pode estar perto o bastante.
+
+Há um limite que vale citar numa entrevista. O dict guarda até `n` itens, então a memória cresce junto com a entrada. Se a lista não cabe na memória, essa solução também não, e a conversa passa a ser ordenar em disco ou dividir os dados por faixas de valor.
+
 ## Quando não usar
 
 Se a lista já está ordenada, [dois ponteiros](/aprendizado/algoritmos/dois-ponteiros) resolvem sem memória extra. O erro mais comum é guardar todos primeiro e consultar depois: um item pode formar par consigo mesmo, e valores repetidos apagam posições.

@@ -57,6 +57,16 @@ A branch cut high up takes all its children with it. That is how the [8 queens](
 
 A maze: on hitting a wall, go back to the last fork. It fails because in a maze you want one exit; here you often want all of them.
 
+## Reading the decision tree
+
+Before coding, draw the first two levels on paper. Level 0 decides the first item, level 1 the second. Each leaf is an answer. The drawing raises three questions: what is a choice, when is the path complete and when is it already hopeless.
+
+In the example the choice is "in or out", the path is complete when `i` reaches the end, and nothing is forbidden, so there is no pruning.
+
+Permutations change only the first question: the choice becomes "which of the remaining ones comes now". Then you must record what has been used, and unrecord it on the way back, along with the `pop()`. There are n! answers. With 10 items that is over 3 million, so the limit on n is the first thing to check.
+
+The rule for getting the undo right: everything you changed before descending, change back right after, in reverse order.
+
 ## When not to use it
 
 In Python, for all permutations or combinations with no pruning, `itertools` already does it. If `n` is large, no pruning is guaranteed to help: look for [dynamic programming](/en/aprendizado/conceito/estado-transicao-e-caso-base). The most common mistake is forgetting to undo.

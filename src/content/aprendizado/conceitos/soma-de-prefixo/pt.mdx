@@ -45,6 +45,20 @@ Acompanhe na [animação de soma de prefixo](/aprendizado/algoritmos/soma-de-pre
 
 O hodômetro do carro. Para saber quanto andou numa viagem, você não soma cada rua: subtrai a leitura da saída da leitura da chegada. Falha porque o hodômetro não deixa corrigir um trecho passado, e nem a lista pronta, sem refazer.
 
+## A mesma ideia em outras formas
+
+O truque não é sobre somar. Vale para qualquer operação que dá para **desfazer**.
+
+**Contagem.** "Quantos dias de chuva entre o 10 e o 40?" Acumule 1 para dia de chuva e 0 para os outros. A subtração devolve a contagem do trecho.
+
+**Média.** Guarde só o acumulado e divida a diferença pelo número de itens.
+
+**Matriz.** Em duas dimensões, `acum[l][c]` é a soma do retângulo desde o canto. Um retângulo qualquer sai com quatro consultas: o grande, menos a faixa de cima, menos a da esquerda, mais o canto que foi tirado duas vezes.
+
+Já o máximo de um trecho não sai assim: saber o maior até o dia 40 e o maior até o dia 9 não diz qual é o maior entre eles. Falta a operação inversa.
+
+Há também o caminho contrário, o **vetor de diferenças**: para somar 5 em todos os dias de 3 a 8, anote +5 no 3 e -5 no 9, e acumule no fim. Muitas alterações e uma leitura.
+
 ## Quando não usar
 
 Para uma ou duas perguntas, `sum` é mais claro e não gasta memória. Se os dados mudam entre as perguntas, o acumulado envelhece. O erro mais comum é escrever `acum[j] - acum[i]` e perder o último item.

@@ -58,6 +58,23 @@ Veja as distâncias caindo na [animação de Dijkstra](/aprendizado/algoritmos/d
 
 Água se espalhando por canos de comprimentos diferentes: chega primeiro ao ponto mais próximo. Falha porque a água vai a todos ao mesmo tempo, e o programa fecha um por vez.
 
+## Acompanhe as distâncias
+
+Faça a mesma execução numa tabela. O `∞` quer dizer "ainda não sei chegar".
+
+| Passo | A | B | trabalho |
+| --- | ---: | ---: | ---: |
+| início | ∞ | ∞ | ∞ |
+| fecha casa | 4 | 1 | ∞ |
+| fecha B | 3 | 1 | 10 |
+| fecha A | 3 | 1 | 8 |
+
+A distância até A melhorou depois de já estar anotada, e a do trabalho melhorou duas vezes. Um número só vira definitivo quando o lugar é **fechado**. A fila ainda guarda as entradas velhas, `(4, A)` e `(10, trabalho)`, e o `if d > dist[no]` as descarta.
+
+O código devolve o tempo, não o trajeto. Para o trajeto, anote em um dict de onde veio cada melhora, `anterior[viz] = no`, e volte a partir do destino.
+
+Se só interessa um destino, pode parar assim que ele for fechado. O resultado já é o final, e o resto do mapa não precisa ser visitado.
+
 ## Quando não usar
 
 Pesos iguais: BFS. Pesos negativos: Bellman-Ford. O erro mais comum é marcar o nó como fechado quando entra na fila, e não quando sai. No BFS isso é certo; aqui, a primeira chegada pode não ser a melhor.

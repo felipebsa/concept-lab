@@ -83,6 +83,21 @@ To remove from the front, use `deque` with `popleft()`.
 
 "Check whether this name is in the pile of cards" is a short sentence. Whoever obeys still has to leaf through the pile. The comparison fails for `set`, which is more like a cabinet where the name itself tells you the drawer.
 
+## Text copies too
+
+Strings in Python are immutable. Joining with `+=` in a loop may create a new string each turn, copying everything already there. CPython can sometimes avoid the copy, but that is an interpreter shortcut, not a guarantee. The predictable way is to join at the end:
+
+```python
+parts = []
+for item in items:
+    parts.append(render(item))
+text = "".join(parts)
+```
+
+The same pattern appears outside the language. A database query inside a loop, one per order to fetch its customer, is the problem known as N+1: each turn looks like one line and costs a network trip.
+
+To find what is really expensive, measure. `python -m cProfile my_script.py` lists how many times each function was called and how long it took. A call count far above the input size usually gives away the hidden loop.
+
 ## When not to use it
 
 If the list has 10 items and you test once, do not convert to `set`: building it costs more than looking. The most common mistake is creating the set **inside** the loop. Then each turn pays O(n) to build it and you are back where you started.

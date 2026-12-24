@@ -63,6 +63,16 @@ Veja as setas virando na [animação de inversão](/aprendizado/algoritmos/inver
 
 Uma caça ao tesouro: cada pista diz onde está a próxima. Inserir uma pista é trocar um bilhete. Ir direto à sétima é impossível sem passar pelas seis. Falha porque na caça você lembra o caminho de volta, e a lista simples não.
 
+## Os dois truques que resolvem metade dos exercícios
+
+**Nó sentinela.** Remover o primeiro item é um caso especial, porque a cabeça muda. Crie um nó falso antes dela, `falso = No(None, cabeca)`, trabalhe normalmente e devolva `falso.prox`. O caso especial some.
+
+**Dois ponteiros com velocidades diferentes.** Um anda 1 e o outro 2. Quando o rápido chega ao fim, o lento está no meio, sem contar o tamanho antes. Se o rápido alcançar o lento, há um ciclo, e isso custa O(1) de memória. A alternativa, guardar os nós vistos num set, também funciona e gasta O(n).
+
+Para remover o k-ésimo a partir do fim, adiante um ponteiro `k` passos e depois ande os dois juntos. Quando o da frente acabar, o de trás está no lugar.
+
+Sempre teste três tamanhos: lista vazia, um nó e dois nós. Quase todo erro com referências aparece em um deles, em geral como `AttributeError` em `None`.
+
 ## Quando não usar
 
 Em Python, quase sempre `list` ou `deque` ganham: cada nó é um objeto a mais, com custo de memória. Lista ligada vale quando você já tem o nó e insere muito ali, como num cache LRU combinado com um dict. O erro mais comum é dizer "inserir é O(1)" esquecendo o O(n) para chegar ao lugar.

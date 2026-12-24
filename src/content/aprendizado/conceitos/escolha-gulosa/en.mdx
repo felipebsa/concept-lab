@@ -56,6 +56,22 @@ Two coins of 3 would do. Taking the 4 closed the door. This calls for [dynamic p
 
 A buffet where you always take the tastiest dish first. You may fill up before the one worth most. The comparison fails because taste changes, and the algorithm does not.
 
+## How to distrust a greedy rule
+
+Before believing a rule, try to break it. There is a mechanical way: write the brute force for tiny inputs, generate random cases and compare. One difference kills the idea, and the smallest case usually shows why.
+
+For meetings, three rules look reasonable:
+
+| Rule | Counterexample |
+| --- | --- |
+| starts earliest | (9, 17) blocks (10, 11) and (12, 13) |
+| shortest | (11, 13) blocks (9, 12) and (12, 15) |
+| ends earliest | none, there is a proof |
+
+The same problem changes nature with one detail. If each meeting **pays a different amount** and you want the largest total, ending early stops working: one long meeting may earn more than three short ones. That is dynamic programming.
+
+Everyday coins such as 1, 5, 10, 25 and 50 work with greedy. That is a property of this set, not of the method.
+
 ## When not to use it
 
 When one choice restricts the next in a way you cannot prove harmless. The most common mistake is trusting the sample in the statement.

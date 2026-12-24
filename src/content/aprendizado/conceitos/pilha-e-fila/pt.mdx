@@ -62,6 +62,16 @@ A escolha entre as duas muda o comportamento de um programa inteiro: trocar fila
 
 Pilha de pratos e fila do caixa. A pilha de pratos falha como imagem quando alguém puxa um do meio: na estrutura isso não existe.
 
+## A pilha que você já usa
+
+Quando uma função chama outra, o programa precisa lembrar para onde voltar. Ele empilha. A última chamada é a primeira a terminar, e é essa pilha que aparece, linha a linha, num *traceback* do Python: a chamada mais antiga em cima e o erro embaixo.
+
+Por isso toda [recursão](/aprendizado/conceito/pilha-de-chamadas) pode virar um laço com uma pilha sua. Guarde na lista o que falta fazer, tire do fim, e empilhe os próximos.
+
+O botão Voltar do navegador também é o raciocínio da pilha, e o Avançar é uma segunda pilha: o que sai de uma entra na outra. Ao visitar uma página nova, a pilha do Avançar é esvaziada. Vale tentar escrever isso com duas listas, é um bom exercício de dez linhas.
+
+Uma variação que cobram é a **pilha monotônica**: para achar, para cada dia, o próximo dia mais quente, guarde na pilha os dias ainda sem resposta. Cada dia entra e sai uma vez, então o total é O(n).
+
 ## Quando não usar
 
 Se você precisa achar um item pelo conteúdo ou pelo meio, nenhuma das duas serve. O erro mais comum é chamar `pop()` sem conferir se há algo, e tomar `IndexError`.

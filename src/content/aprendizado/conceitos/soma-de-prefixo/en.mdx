@@ -45,6 +45,20 @@ Follow it in the [prefix sum animation](/en/aprendizado/algoritmos/soma-de-prefi
 
 A car odometer. To know how far a trip was you do not add up each street: you subtract the reading at the start from the reading at the end. It fails because an odometer cannot fix a past stretch, and neither can the built list without rebuilding.
 
+## The same idea in other shapes
+
+The trick is not about adding. It works for any operation you can **undo**.
+
+**Counting.** "How many rainy days between day 10 and 40?" Accumulate 1 for a rainy day and 0 otherwise. The subtraction gives the count for the range.
+
+**Average.** Keep only the totals and divide the difference by the number of items.
+
+**Matrix.** In two dimensions, `acc[r][c]` is the sum of the rectangle from the corner. Any rectangle comes from four lookups: the big one, minus the strip above, minus the strip on the left, plus the corner removed twice.
+
+The maximum of a range does not come this way: knowing the largest up to day 40 and up to day 9 does not tell the largest between them. The inverse operation is missing.
+
+There is also the reverse direction, the **difference array**: to add 5 to all days from 3 to 8, mark +5 at 3 and -5 at 9, and accumulate at the end. Many updates, one read.
+
 ## When not to use it
 
 For one or two queries, `sum` is clearer and uses no memory. If data changes between queries, the totals go stale. The most common mistake is writing `acc[j] - acc[i]` and losing the last item.

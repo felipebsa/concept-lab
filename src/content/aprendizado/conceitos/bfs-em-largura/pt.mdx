@@ -50,6 +50,20 @@ Cada quadrado entra na fila uma vez: O(linhas × colunas). Compare com a busca e
 
 Uma ideia que o canal Reducible usa: bolas ligadas por barbantes. Puxe uma e as outras caem em alturas, pelo número de barbantes até ela. Falha quando os barbantes têm comprimentos diferentes, e é aí que entra [Dijkstra](/aprendizado/conceito/dijkstra-e-pesos).
 
+## Como mostrar o caminho, e não só o tamanho
+
+O código devolve 7, mas não diz por onde. Para isso, guarde de onde cada quadrado foi descoberto. No lugar do conjunto `visto`, use um dict: `veio_de[(nl, nc)] = (l, c)`. Ele serve aos dois papéis, porque quem está no dict já foi visto.
+
+Ao chegar em `F`, ande para trás pelo dict até o início e inverta a lista.
+
+Há mais duas variações comuns.
+
+**Várias origens.** "Em quantos minutos o fogo, que começou em três pontos, alcança tudo?" Coloque os três na fila no começo, todos com distância 0. O resto do código não muda.
+
+**Ilhas.** Para contar grupos, percorra a grade e, a cada quadrado de terra ainda não visto, some 1 e rode uma busca que marca a ilha inteira. Cada quadrado é marcado uma vez só, então o total continua linhas × colunas.
+
+Na versão com profundidade recursiva, uma grade grande pode estourar a pilha do Python. A fila não tem esse problema.
+
 ## Quando não usar
 
 Se você só quer saber se existe caminho, a profundidade também serve e costuma gastar menos memória. O erro mais comum é usar `lista.pop(0)` e perder desempenho, ou marcar o visitado tarde.

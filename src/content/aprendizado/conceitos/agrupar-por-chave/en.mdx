@@ -50,6 +50,23 @@ With `n` words of up to `k` letters, the cost is O(n·k log k), because each one
 
 Sorting mail by postcode: you do not compare letter with letter, you read the code and drop it in the box. The comparison fails because the postcode comes written, while here you invent the badge.
 
+## Choosing the key is choosing the rule
+
+The same code groups very different things. Only the badge changes.
+
+| Group | Key |
+| --- | --- |
+| orders from the same month | `(date.year, date.month)` |
+| anagrams | sorted letters |
+| points on the same diagonal | `row - column` |
+| emails ignoring capitals | `email.strip().lower()` |
+
+There is a two-way test for a good key. Do two items that **should** be together give the same key? Do two that **should not** give different keys? A key with only the month fails the second: it merges January of different years.
+
+Anagrams allow another key: the count of each letter, as a tuple of 26 numbers for text from `a` to `z`. It costs O(k) per word instead of O(k log k). It pays off only with long words, and gets awkward with accents.
+
+And mind `itertools.groupby`: it only joins **neighboring** items with the same key. Without sorting first, the same group appears several times.
+
 ## When not to use it
 
 If "alike" is not an equality, there is no badge. "Prices within 1 unit of each other" does not fit in a key: sort and compare neighbors. The most common mistake is forgetting to normalize (capitals, spaces, accents) and splitting what belongs together.

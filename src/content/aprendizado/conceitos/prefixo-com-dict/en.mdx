@@ -47,6 +47,20 @@ Look up before storing the current total. If you store first, with `k = 0` you c
 
 Distance markers on a road you drive back and forth. To find 5 km stretches, at each marker you ask how many times you passed marker "current minus 5". It fails because road distance does not go negative, and a sum does.
 
+## Variations with the same part
+
+Change what goes into the key and the same loop answers other questions.
+
+**Is there any segment with sum k?** A set is enough, since nothing needs counting.
+
+**What is the longest segment with sum k?** Keep in the dict the **first** position where each total appeared, and do not update it later. The earlier the start, the longer the segment. Begin with `{0: -1}`.
+
+**Segments with a sum divisible by 7.** The key is the total `% 7`. Two totals with the same remainder differ by a multiple of 7. In Python the remainder of a negative number by 7 already falls between 0 and 6, but in C and Java it may be negative and needs adjusting.
+
+**Equal numbers of 0 and 1.** Turn each 0 into -1 and look for the longest segment with sum zero.
+
+In all four the guiding question is: what must be equal, or differ by k, between two prefixes?
+
 ## When not to use it
 
 If all values are positive and you want a single stretch, the window uses O(1) memory. The most common mistake is forgetting `{0: 1}` and losing the segments that start at the beginning.

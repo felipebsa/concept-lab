@@ -63,6 +63,16 @@ Watch the arrows turn in the [reversal animation](/en/aprendizado/algoritmos/inv
 
 A treasure hunt: each clue says where the next one is. Adding a clue means swapping a note. Jumping to the seventh is impossible without passing six. It fails because in a hunt you remember the way back, and a singly linked list does not.
 
+## The two tricks that solve half the exercises
+
+**Sentinel node.** Removing the first item is a special case because the head changes. Create a fake node before it, `dummy = Node(None, head)`, work normally and return `dummy.next`. The special case disappears.
+
+**Two pointers at different speeds.** One moves 1 and the other 2. When the fast one reaches the end, the slow one is in the middle, with no need to count the length first. If the fast one catches the slow one there is a cycle, at O(1) memory. The alternative, keeping visited nodes in a set, also works and uses O(n).
+
+To remove the k-th from the end, move one pointer `k` steps ahead and then walk both together. When the front one runs out, the back one is in place.
+
+Always test three sizes: empty list, one node and two nodes. Nearly every reference bug shows up in one of them, usually as an `AttributeError` on `None`.
+
 ## When not to use it
 
 In Python, `list` or `deque` almost always win: each node is one more object with its memory cost. A linked list pays off when you already hold the node and insert there a lot, as in an LRU cache combined with a dict. The most common mistake is saying "insertion is O(1)" and forgetting the O(n) to get there.

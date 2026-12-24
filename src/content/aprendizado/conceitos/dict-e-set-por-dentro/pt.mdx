@@ -52,6 +52,25 @@ Duas consequências:
 
 Um guarda-volumes em que o número do armário sai do seu nome por uma conta. Você não abre porta por porta. Falha porque dois nomes podem dar o mesmo armário, e aí é preciso uma regra para o segundo.
 
+## Conjuntos fazem contas
+
+Como o `set` acha um item em um passo na média, operações entre conjuntos saem baratas e legíveis:
+
+| Expressão | Resultado |
+| --- | --- |
+| `a & b` | está nos dois |
+| `a \| b` | está em algum |
+| `a - b` | está em `a` e não em `b` |
+| `a ^ b` | está em um só |
+
+"Quais clientes compraram no ano passado e não neste?" é `antigos - atuais`, sem laço nenhum escrito por você.
+
+Para usar um objeto seu como chave, `__hash__` e `__eq__` precisam concordar: objetos iguais têm de ter o mesmo hash. Uma `@dataclass(frozen=True)` já entrega os dois a partir dos campos.
+
+Um detalhe que surpreende: `1`, `1.0` e `True` são iguais em Python e têm o mesmo hash, então são **a mesma chave**. `{1: "a", True: "b"}` fica com um item só.
+
+E o hash de texto muda entre execuções do Python, de propósito. Nunca grave `hash()` num banco.
+
 ## Quando não usar
 
 Se você precisa de vizinhos em ordem ("o próximo preço acima de 50"), o hash não ajuda: use lista ordenada com `bisect`. Também gasta mais memória que uma lista. O erro mais comum é dizer que dict é sempre O(1). É O(1) **na média**; muitas colisões levam a O(n).

@@ -50,6 +50,19 @@ O Python usa o Timsort, que aproveita trechos já ordenados. Para ver como outro
 
 Arrumar cartas por naipe sem bagunçar a ordem dos números que você já tinha feito. Falha porque na mão você decide no olho, e o algoritmo só compara chaves.
 
+## Comparar com o que se escreve à mão
+
+Vale saber o desenho de dois algoritmos, porque as perguntas de entrevista nascem deles.
+
+| Algoritmo | Ideia | Pior caso | Memória extra | Estável |
+| --- | --- | --- | --- | --- |
+| merge sort | divide ao meio, ordena, intercala | O(n log n) | O(n) | sim |
+| quick sort | escolhe um pivô e separa | O(n²) | a pilha | não, na versão comum |
+
+O quick sort é O(n log n) na média. Cai em O(n²) quando o pivô é sempre o pior, como pegar o primeiro item de uma lista já ordenada. Por isso se sorteia o pivô.
+
+E por que O(n log n) e não menos? Quem só compara itens precisa distinguir entre n! ordens possíveis, e isso pede na casa de n log n comparações. Para furar esse limite é preciso usar algo além da comparação, como contar notas de 0 a 10 numa lista de 11 posições, em O(n).
+
 ## Quando não usar
 
 Se você quer só o maior ou os três maiores, `max` ou `heapq.nlargest` evitam ordenar tudo. O erro mais comum é `lista = lista.sort()`, que troca a lista por `None`.

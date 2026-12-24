@@ -52,6 +52,27 @@ Python does not turn recursion into a loop: each level uses stack. There is a li
 
 Russian dolls: open down to the smallest and close in reverse order. It fails because dolls are alike inside and compute nothing on the way back.
 
+## Recursion that branches
+
+Summing the list calls once per level. In a folder, each level calls once **per subfolder**:
+
+```python
+def size(folder):
+    total = 0
+    for item in folder:
+        if isinstance(item, list):
+            total += size(item)
+        else:
+            total += item
+    return total
+```
+
+`size([10, [20, [5]], 7])` gives 42. The code does not know the depth and does not need to. Writing it with `for` alone would take one loop per level, or a stack of your own.
+
+Note the difference in memory: the stack grows with **depth**, not with the number of items. A folder with a million files on one level uses one frame. A thousand folders nested inside each other use a thousand.
+
+If `RecursionError` shows up, first check that the problem shrinks on each call. Raising the limit with `sys.setrecursionlimit` only helps when the recursion is right and truly deep.
+
 ## When not to use it
 
 If the problem is a line of items, a loop is simpler and does not overflow. Recursion wins when the structure branches: folders inside folders, trees. The most common mistake is a step that does not shrink the problem, so the base case never comes. Slicing `nums[1:]` is also expensive, since it copies the list at each level.

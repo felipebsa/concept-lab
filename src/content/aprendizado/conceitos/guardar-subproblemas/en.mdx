@@ -63,6 +63,16 @@ From 242,785 calls to 26 computations. `@cache` stores the result for each argum
 
 Doing a hard sum and leaving the result on a note stuck to the desk. It fails if the sum depends on something that changes, such as the time: the note goes wrong.
 
+## Spotting the repetition
+
+Two signs must appear together. The problem breaks into smaller problems **of the same kind**, and those smaller ones **come back** through different routes. On the staircase, step 23 is reached in several ways, and its answer does not depend on how you got there. That independence is what allows storing.
+
+When the answer depends on the route, either the route becomes part of the argument or there is nothing to reuse. If two 2-steps in a row are forbidden, the key is no longer just the step: it becomes `(step, last_move)`. Still small and still worth it.
+
+A detail of `@cache`: it never forgets. In a server running for days with ever new arguments, memory only grows. `functools.lru_cache(maxsize=1000)` limits the size and drops the least recently used.
+
+To measure whether it paid off, `memo_ways.cache_info()` shows how often the answer was already there.
+
 ## When not to use it
 
 If the function has effects (writes, sends) or depends on outside data, caching hides changes. If subproblems do not repeat, the cache just takes memory. The most common mistake is a large `n` overflowing the stack: memory does not reduce recursion depth. Then fill a table in a loop, the next concept.

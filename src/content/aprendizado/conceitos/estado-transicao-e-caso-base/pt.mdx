@@ -45,6 +45,23 @@ Guarde também, para cada `v`, a moeda que deu o mínimo. Depois volte: `v - moe
 
 Subir um prédio anotando o caminho mais curto até cada andar, usando as anotações dos andares de baixo. Falha porque num prédio há um andar anterior; no troco há um para cada moeda.
 
+## Acompanhe a tabela à mão
+
+Faça uma vez no papel, com moedas 1, 3 e 4. Cada linha olha para posições já preenchidas.
+
+| v | opções | melhor[v] |
+| ---: | --- | ---: |
+| 1 | melhor[0]+1 | 1 |
+| 2 | melhor[1]+1 | 2 |
+| 3 | melhor[2]+1, melhor[0]+1 | 1 |
+| 4 | melhor[3]+1, melhor[1]+1, melhor[0]+1 | 1 |
+| 5 | melhor[4]+1, melhor[2]+1, melhor[1]+1 | 2 |
+| 6 | melhor[5]+1, melhor[3]+1, melhor[2]+1 | 2 |
+
+No 6, a opção `melhor[3]+1` é "uma moeda de 3 depois do melhor jeito de fazer 3". É ela que o guloso não considerou.
+
+A mesma estrutura resolve parentes do problema. Para **contar os jeitos** em vez de achar o mínimo, troque `min` por soma e o caso base por 1. A ordem dos laços passa a importar: moedas no laço de fora contam combinações, valor no laço de fora conta sequências, em que 1+3 e 3+1 são diferentes.
+
 ## Quando não usar
 
 Se `valor` é enorme, como um bilhão, a tabela não cabe no tempo. Se uma regra local provadamente funciona, o guloso é mais simples. O erro mais comum é um estado incompleto: se a resposta depende também de quantas moedas sobraram, isso precisa entrar no estado.

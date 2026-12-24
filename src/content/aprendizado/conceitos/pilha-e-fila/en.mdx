@@ -62,6 +62,16 @@ The choice between them changes how a whole program behaves: swapping the queue 
 
 A stack of plates and a checkout line. The plates fail as a picture when someone pulls one from the middle: the structure has no such thing.
 
+## The stack you already use
+
+When a function calls another, the program must remember where to return. It stacks. The last call is the first to finish, and that stack is what a Python traceback shows line by line: the oldest call on top and the error at the bottom.
+
+That is why any [recursion](/en/aprendizado/conceito/pilha-de-chamadas) can become a loop with a stack of your own. Keep the pending work in a list, take from the end, and push what comes next.
+
+A browser's Back button is stack reasoning too, and Forward is a second stack: what leaves one enters the other. On visiting a new page, the Forward stack is emptied. Try writing it with two lists, a good ten-line exercise.
+
+A variation that gets asked is the **monotonic stack**: to find, for each day, the next warmer day, keep on the stack the days still without an answer. Each day goes in and out once, so the total is O(n).
+
 ## When not to use them
 
 If you need to find an item by content or from the middle, neither one fits. The most common mistake is calling `pop()` without checking there is something, and getting an `IndexError`.

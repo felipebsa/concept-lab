@@ -56,6 +56,22 @@ Duas moedas de 3 resolviam. Pegar o 4 fechou a porta. Aqui é caso de [programa�
 
 Um bufê em que você sempre pega o prato mais gostoso primeiro. Pode encher antes do que valia mais a pena. A comparação falha porque o gosto muda, e o algoritmo não.
 
+## Como desconfiar de um guloso
+
+Antes de acreditar numa regra, tente derrubá-la. Há um jeito mecânico: escreva a força bruta para entradas minúsculas, gere casos aleatórios e compare. Uma única diferença mata a ideia, e o caso menor costuma mostrar o porquê.
+
+Para as reuniões, três regras parecem razoáveis:
+
+| Regra | Contraexemplo |
+| --- | --- |
+| começa mais cedo | (9, 17) bloqueia (10, 11) e (12, 13) |
+| dura menos | (11, 13) bloqueia (9, 12) e (12, 15) |
+| termina mais cedo | nenhum, há prova |
+
+O mesmo problema muda de natureza com um detalhe. Se cada reunião **paga um valor diferente** e você quer o maior total, terminar cedo deixa de valer: uma reunião longa pode render mais que três curtas. Aí é programação dinâmica.
+
+Moedas do dia a dia, como 1, 5, 10, 25 e 50, funcionam com o guloso. Isso é uma propriedade desse conjunto, não do método.
+
 ## Quando não usar
 
 Quando uma escolha restringe as próximas de um jeito que você não consegue provar inofensivo. O erro mais comum é confiar no exemplo do enunciado.

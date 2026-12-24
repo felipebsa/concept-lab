@@ -47,6 +47,20 @@ Consulte antes de guardar o acumulado atual. Se guardar antes, com `k = 0` você
 
 Marcos de quilometragem numa estrada de ida e volta. Para achar percursos de 5 km, a cada marco você pergunta quantas vezes passou pelo marco "atual menos 5". Falha porque numa estrada a distância não fica negativa, e a soma fica.
 
+## Variações com a mesma peça
+
+Mude o que vai na chave e o mesmo laço responde outras perguntas.
+
+**Existe algum trecho com soma k?** Basta um set, porque não precisa contar.
+
+**Qual o maior trecho com soma k?** Guarde no dict a **primeira** posição em que cada acumulado apareceu, e não atualize depois. Quanto mais antigo o começo, mais longo o trecho. Comece com `{0: -1}`.
+
+**Trechos com soma divisível por 7.** A chave é o acumulado `% 7`. Dois acumulados com o mesmo resto diferem em um múltiplo de 7. Em Python o resto de um número negativo por 7 já sai entre 0 e 6, mas em C e Java pode sair negativo e precisa de ajuste.
+
+**Mesma quantidade de 0 e 1.** Troque cada 0 por -1 e procure o maior trecho com soma zero.
+
+Nas quatro, a pergunta que guia é: o que precisa ser igual, ou diferir de k, entre dois prefixos?
+
 ## Quando não usar
 
 Se todos os valores são positivos e você quer só um trecho, a janela gasta O(1) de memória. O erro mais comum é esquecer o `{0: 1}` e perder os trechos que começam no início.

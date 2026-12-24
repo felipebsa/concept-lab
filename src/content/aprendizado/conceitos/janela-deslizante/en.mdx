@@ -67,6 +67,21 @@ There is a `while` inside the `for`, but `l` only advances. Over the whole run i
 
 The view from a train window: scenery enters at the front and leaves at the back. It fails because your window can shrink and the train's cannot.
 
+## The variable window template
+
+Almost every exercise fits in four lines of reasoning:
+
+1. Advance the right end and **include** the item in the state.
+2. **While** the rule is broken, remove the item on the left.
+3. The window is now valid: update the answer.
+4. Repeat.
+
+What changes is the state and the rule. For "at most 2 different letters", the state is a dict of counts and the rule is `len(counts) > 2`. When removing a letter, delete the key once its count reaches zero, or the size of the dict will be wrong.
+
+When the request is the **shortest** run that satisfies something, such as a sum of at least 100 with positive values, the order flips: while the window **satisfies** it, record the size and shrink.
+
+A per-minute request limit is the same idea with time: keep timestamps in a `deque`, drop those older than 60 seconds and count what is left.
+
 ## When not to use it
 
 If the chosen items need not be neighbors, it is not a window. With negatives and a rule about the sum, shrinking guarantees nothing: use [prefix sums](/en/aprendizado/conceito/soma-de-prefixo). The most common mistake is forgetting to remove the item that left from the structure.

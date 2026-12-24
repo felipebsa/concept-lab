@@ -46,6 +46,25 @@ Regras, linguagens e datas mudam: confira no site da olimpíada no ano em que fo
 
 Uma prova com itens a, b e c: responder o "a" vale mesmo sem saber o "c". Falha porque aqui um erro de formato zera um item certo.
 
+## Quando a resposta vem errada
+
+Três mensagens costumam aparecer, e cada uma aponta para um lugar.
+
+**Resposta errada.** A lógica ou o formato. Compare a saída do exemplo caractere por caractere, depois teste o menor `N` permitido, valores repetidos e todos iguais.
+
+**Tempo excedido.** O custo. Volte ao limite de `N` e calcule os passos. Trocar `x in lista` por um set resolve muitos casos.
+
+**Erro de execução.** Uma exceção: índice fora da lista, divisão por zero, recursão funda demais, ou leitura de uma linha que não existe.
+
+Um hábito barato é guardar três arquivos de entrada: o exemplo, o mínimo e um grande gerado por você. Rodar os três depois de cada mudança leva segundos.
+
+```python
+with open("grande.txt", "w") as f:
+    f.write("100000\n" + "70\n" * 100000)
+```
+
+O pior caso de um enunciado quase nunca está no exemplo, e é ele que separa a solução parcial da completa.
+
 ## Quando não usar
 
 Esses atalhos são de prova. Em código de trabalho, nomes curtos e leitura sem validação viram problema. O erro mais comum é deixar um `print` de depuração no envio.

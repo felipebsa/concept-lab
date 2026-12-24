@@ -55,6 +55,22 @@ No começo não existe folga. `pop(0)` e `insert(0, x)` movem todo o resto.
 
 Uma fileira de cadeiras numeradas. Sentar na próxima vazia é rápido. Sentar na primeira obriga a fileira inteira a pular uma cadeira. A comparação falha quando o bloco enche: aí a fileira toda se muda para uma sala maior.
 
+## A lista guarda referências
+
+Os itens não moram dentro do bloco: o bloco guarda setas para eles. Isso explica um erro famoso ao criar uma grade:
+
+```python
+grade = [[0] * 3] * 2
+grade[0][0] = 1
+print(grade)   # [[1, 0, 0], [1, 0, 0]]
+```
+
+O `* 2` copiou a seta, não a linha. As duas posições apontam para a mesma lista. O certo é `[[0] * 3 for _ in range(2)]`, que cria uma linha nova a cada volta.
+
+O mesmo vale para cópias. `lista[:]` e `lista.copy()` criam um bloco novo com as mesmas setas, uma cópia rasa. Mudar um objeto de dentro aparece nas duas. `copy.deepcopy` copia tudo, e custa proporcionalmente.
+
+Por isso também uma lista pode misturar tipos sem pagar mais na leitura: toda posição tem o mesmo tamanho, o de uma referência. Para milhões de números do mesmo tipo, o módulo `array` guarda os valores direto e gasta bem menos memória.
+
 ## Quando não usar
 
 Não use lista como fila que sai pelo começo. Troque por `deque`, o assunto de [deque e heap](/aprendizado/conceito/deque-e-heap). O contrário também vale: para acessar muito pelo meio, a lista ganha do `deque`. O erro mais comum é achar que "O(1) amortizado" quer dizer que nenhum append demora.

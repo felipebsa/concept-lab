@@ -57,6 +57,16 @@ Um ramo cortado no alto leva junto todos os filhos. É assim que o problema das 
 
 Um labirinto: ao bater numa parede, volte até a última bifurcação. Falha porque no labirinto você quer uma saída; muitas vezes aqui você quer todas.
 
+## Como ler a árvore de decisões
+
+Antes de codar, desenhe os dois primeiros níveis no papel. O nível 0 decide o primeiro item, o nível 1 decide o segundo. Cada folha é uma resposta. Três perguntas saem do desenho: o que é uma escolha, quando o caminho está completo e quando ele já não presta.
+
+No exemplo, a escolha é "entra ou não entra", o caminho está completo quando `i` chega ao fim, e nada é proibido, por isso não há poda.
+
+Permutações mudam só a primeira pergunta: a escolha passa a ser "qual dos que sobraram vem agora". Aí você precisa anotar quem já foi usado, e desanotar na volta, junto do `pop()`. São n! respostas. Com 10 itens isso passa de 3 milhões, então o limite de n do enunciado é o primeiro a olhar.
+
+A regra para não errar o desfazer: tudo o que você mudou antes de descer, mude de volta logo depois, na ordem contrária.
+
 ## Quando não usar
 
 Em Python, para todas as permutações ou combinações sem poda, `itertools` já faz. Se `n` é grande, nenhuma poda garante: procure [programação dinâmica](/aprendizado/conceito/estado-transicao-e-caso-base). O erro mais comum é esquecer de desfazer.
