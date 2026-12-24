@@ -1,0 +1,60 @@
+The bill split works. In an interview, that is where it starts: "what if there are zero people?", "and a refund?", "why does the first person pay the cent?". The third role: interviewer.
+
+```python roda
+def split(total, people):
+    share, rest = divmod(total, people)
+    return [share + 1] * rest + [share] * (people - rest)
+```
+
+## The request
+
+```text
+You are interviewing me for a junior
+role. The topic is this function.
+One question at a time, then wait.
+Follow up on what I say.
+No answers or praise in between.
+After 5 questions, say what was
+missing, with an example of each.
+
+Code: <paste it here>
+```
+
+Answer out loud before typing. The sentence that comes out crooked shows what is not clear yet.
+
+## Two questions that tend to come
+
+<Palpite pergunta="What happens with split(1000, 0)? And with a refund of -1000 among 3?">
+
+```python roda
+try:
+    split(1000, 0)
+except ZeroDivisionError:
+    print("ZeroDivisionError")
+
+refund = split(-1000, 3)
+print(refund, sum(refund))
+```
+
+```text saida
+ZeroDivisionError
+[-333, -333, -334] -1000
+```
+
+Zero people breaks with an error that does not explain the rule. The refund adds up, because `divmod` rounds the share down and the remainder makes up for it. In a refund, who "gets" the cent moves, and that is worth saying.
+
+</Palpite>
+
+A good answer on zero says what the function should do (refuse, with a clear message) before saying how.
+
+## After the interview
+
+Ask what was missing and check each point. The assessment is the opinion of a model that can be wrong and that [may lean towards what you seem to want to hear](https://arxiv.org/html/2310.13548v4). Note two things to study, and redo the interview another day without looking.
+
+## When not to use it
+
+While the subject is still new, an interview only shows that you do not know it, which you knew already. Use the tutor first. And it does not fully imitate an interview: there is no real time pressure or someone reading your reaction. Practise with a person too.
+
+The most common mistake is copying the commented answer and counting it as practice.
+
+<ExpliqueVoce conceito="ia-entrevistadora" lang="en" pergunta="Defend in one minute why your function never loses a cent and say what it still does not handle." />

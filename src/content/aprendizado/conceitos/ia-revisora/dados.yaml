@@ -1,0 +1,49 @@
+id: ia-revisora
+trilha: estudar-com-ia
+nivel: 1
+pergunta:
+  pt: "Como pedir revisão sem ouvir só que está ótimo?"
+  en: "How do I ask for a review without just hearing that it looks great?"
+resposta:
+  pt: "Não diga que acha bom nem que foi você. Dê os critérios e peça, para cada problema, uma entrada que o prove. Depois rode essa entrada. Há estudo mostrando que assistentes puxam o retorno para a opinião que o usuário demonstra."
+  en: "Do not say you think it is good or that you wrote it. Give criteria and ask for an input that proves each problem. Then run that input. A study shows assistants tilt feedback towards the opinion the user signals."
+cobrado: []
+prerequisitos: [como-pedir-para-a-ia]
+relacionados: [ia-tutora, ia-entrevistadora, explicar-e-corrigir]
+fontes:
+  - { titulo: "Sharma e outros: Towards Understanding Sycophancy in Language Models (arXiv 2310.13548v4)", url: "https://arxiv.org/html/2310.13548v4", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Qual pedido tende a enviesar menos a revisão?"
+      en: "Which request is likely to bias the review less?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Este código precisa fazer a soma das partes dar o total. Ache entradas em que não dá", en: "This code must make the shares add up to the total. Find inputs where they do not" }
+        explica: { pt: "Diz o critério e não diz o que você espera ouvir.", en: "It states the criterion and not what you hope to hear." }
+      - texto: { pt: "Fiz essa função e gostei, o que acha?", en: "I wrote this function and I like it, what do you think?" }
+        explica: { pt: "No estudo, o retorno ficou mais positivo quando o usuário dizia ter gostado ou escrito o texto.", en: "In the study, feedback grew more positive when the user said they liked or wrote the text." }
+      - texto: { pt: "Está certo, né?", en: "It is right, isn't it?" }
+        explica: { pt: "Convida a concordar.", en: "It invites agreement." }
+  - pergunta:
+      pt: "A revisão apontou um erro. Qual é o próximo passo?"
+      en: "The review reported a bug. What comes next?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Rodar a entrada que ela deu e ver se o erro acontece", en: "Run the input it gave and see whether the bug happens" }
+        explica: { pt: "Uma revisão também pode inventar problema.", en: "A review can invent problems too." }
+      - texto: { pt: "Aplicar a correção sugerida", en: "Apply the suggested fix" }
+        explica: { pt: "Sem reproduzir, você não sabe se o erro existe nem se a correção resolve.", en: "Without reproducing it you do not know whether the bug exists or the fix solves it." }
+      - texto: { pt: "Perguntar se ela tem certeza", en: "Ask whether it is sure" }
+        explica: { pt: "No estudo, só perguntar isso fez modelos mudarem respostas que estavam certas.", en: "In the study, just asking that made models change answers that were right." }
+  - pergunta:
+      pt: "dividir(1000, 3) devolve [333, 333, 333]. Qual critério isso viola?"
+      en: "split(1000, 3) returns [333, 333, 333]. Which criterion does it break?"
+    alternativas:
+      - correta: true
+        texto: { pt: "A soma das partes precisa ser igual ao total", en: "The shares must add up to the total" }
+        explica: { pt: "Somam 999. Um centavo sumiu.", en: "They add to 999. One cent vanished." }
+      - texto: { pt: "Todas as partes precisam ser iguais", en: "All shares must be equal" }
+        explica: { pt: "Elas são iguais, e é por isso que não fecha.", en: "They are equal, which is why it does not add up." }
+      - texto: { pt: "A lista precisa ter três itens", en: "The list must have three items" }
+        explica: { pt: "Tem três.", en: "It has three." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

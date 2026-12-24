@@ -1,0 +1,53 @@
+Três amigos dividem uma conta de R$ 10,00. Em centavos são 1000, e 1000 não é divisível por 3. Você quer escrever a função que divide e não sabe o que fazer com o resto. Primeiro papel da IA: tutora. O exemplo é didático.
+
+## O pedido que ensina
+
+```text
+Quero aprender, não receber pronto.
+Sei: variáveis, laços e funções.
+Não sei: o que fazer com o resto
+de uma divisão.
+Meta: escrever sozinho a função que
+divide uma conta em centavos.
+Um passo por vez. Ao fim de cada um,
+me faça uma pergunta e espere.
+Não escreva a função.
+```
+
+Cada linha resolve uma falha comum. **Sei** evita a aula sobre `for`. **Meta** diz quando parar. **Um passo por vez** impede a resposta de duas telas. **Não escreva** protege o treino, que é o que o [tutor do experimento de matemática](https://knowledge.wharton.upenn.edu/article/without-guardrails-generative-ai-can-harm-education/) fazia: dava pistas no lugar da resposta.
+
+## Uma conversa possível
+
+A conversa abaixo é escrita por nós para mostrar o formato. O que um modelo responde muda de uma vez para outra.
+
+- **Tutora:** quanto dá `1000 // 3`? E se cada um pagar esse valor, quanto foi pago?
+- **Você:** 333. Três vezes dá 999. Falta um centavo.
+- **Tutora:** onde esse centavo pode ir?
+
+<Palpite pergunta="O que o Python mostra para divmod(1000, 3)?">
+
+```python roda
+print(divmod(1000, 3))
+```
+
+```text saida
+(333, 1)
+```
+
+O primeiro número é a parte inteira, o segundo é o que sobra. A tutora pode apresentar o `divmod` quando você já sentiu falta do resto.
+
+</Palpite>
+
+## Uma analogia
+
+É como um professor particular que você contrata. Se você não diz o que já sabe nem o que quer, ele começa do capítulo um.
+
+A comparação falha num ponto. Um professor percebe a sua cara de dúvida. A IA só vê o que você escreve, então diga quando não entendeu.
+
+## Quando não usar
+
+Para uma dúvida de um fato, como o nome de um método, uma conversa em passos é desperdício. Pergunte e confira na documentação.
+
+O erro mais comum é responder "entendi" sem responder à pergunta de checagem. A tutora segue, e o buraco vai junto.
+
+<ExpliqueVoce conceito="ia-tutora" lang="pt" pergunta="Escreva o seu pedido de tutora para algo que você quer aprender esta semana, com as quatro informações." />
