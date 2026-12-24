@@ -1,0 +1,86 @@
+The screen sends whatever it wants: an empty title, a negative price, text instead of a number. If your function starts working with that, the error surfaces three layers later, far from the cause.
+
+## The problem
+
+A teaching example, tested with FastAPI 0.168 and Pydantic 2.14. Declare the shape you accept and the shape you return:
+
+```python
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
+from pydantic import BaseModel, Field
+
+app = FastAPI()
+
+class Service(BaseModel):
+    title: str = Field(min_length=1)
+    value: float = Field(gt=0)
+
+class Response(BaseModel):
+    id: int
+    title: str
+
+@app.post("/services", status_code=201,
+          response_model=Response)
+def create(s: Service):
+    return {"id": 1, "title": s.title,
+            "secret": "abc"}
+
+client = TestClient(app)
+
+def send(body):
+    r = client.post("/services", json=body)
+    data = r.json()
+    if r.status_code == 422:
+        data = [(e["loc"][-1], e["type"]) for e in data["detail"]]
+    print(r.status_code, data)
+```
+
+```python
+send({"title": "Polishing", "value": 450})
+send({"title": "", "value": -1})
+send({"title": "a", "value": "450"})
+```
+
+<Palpite pergunta="Does the secret field appear in the response? And is the text value accepted?">
+
+```text
+201 {'id': 1, 'title': 'Polishing'}
+422 [('title', 'string_too_short'), ('value', 'greater_than')]
+201 {'id': 1, 'title': 'a'}
+```
+
+`secret` did not come out, because it is not in the `response_model`. `"450"` got in and became a number.
+
+</Palpite>
+
+## What happens before your function
+
+1. The body is read as JSON.
+2. Each field is **converted and checked** against the model.
+3. If anything fails, the response is `422` with the list of problems, and your function **does not run**.
+4. On the way out, `response_model` filters the output.
+
+Automatic conversion is the default (lax) mode. If `"450"` should not count, use strict mode.
+
+## In real code
+
+In Nidaris, a condominium field is cleaned before validation: extra spaces are removed and empty text becomes `None`.
+
+```py
+def _clean(value):
+    return " ".join(value.split()) or None if isinstance(value, str) else value
+
+CondominiumName = Annotated[Optional[text(120)], BeforeValidator(_clean)]
+```
+
+Think of a front desk that checks the badge and the form before someone goes up. The analogy fails because the doorman does not fix the form, and Pydantic converts.
+
+## When it is not enough
+
+Shape is not business rule. "Do not finish a finished service" depends on the database: it goes in the route or a service layer. The common mistake is returning the database object directly, with no `response_model`, and leaking `password_hash` the day the model gains a field.
+
+## How it gets asked
+
+**Common question:** "Where do you validate input?" A good answer separates shape (Pydantic), business rule (service) and constraint in the [database](/en/aprendizado/conceito/chaves-e-restricoes).
+
+<ExpliqueVoce conceito="validacao-com-pydantic" lang="en" pergunta="Explain what response_model protects and give an example." />

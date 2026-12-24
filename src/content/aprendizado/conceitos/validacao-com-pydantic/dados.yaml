@@ -1,0 +1,32 @@
+id: validacao-com-pydantic
+trilha: backend
+nivel: 1
+apelidos: {"pt": ["Pydantic", "response_model", "422"], "en": ["Pydantic", "response_model", "422"]}
+pergunta: {"pt": "O que o Pydantic faz por uma rota FastAPI?", "en": "What does Pydantic do for a FastAPI route?"}
+resposta: {"pt": "Valida e converte o que chega antes de a sua função rodar, responde 422 dizendo qual campo falhou, e filtra o que sai pelo response_model. Por padrão é tolerante: o texto \"450\" vira o número 450.", "en": "It validates and converts what arrives before your function runs, answers 422 saying which field failed, and filters what goes out through response_model. By default it is lenient: the text \"450\" becomes the number 450."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Toda rota de FastAPI usa isso, e entrevistas perguntam onde validar.", "en": "Every FastAPI route uses it, and interviews ask where to validate."}
+portas: []
+relacionados: ["erros-na-api"]
+codigo:
+  - {"repo": "LocTis", "caminho": "backend/app/schemas/property.py", "commit": "f233a6f555fa0fad7066b515d72b1b6524f9493b", "linhas": "8-21"}
+fontes:
+  - {"titulo": "FastAPI: Response Model", "url": "https://fastapi.tiangolo.com/tutorial/response-model/", "acessado": "2026-12-24"}
+  - {"titulo": "Pydantic: Conversion Table (lax and strict modes)", "url": "https://docs.pydantic.dev/latest/concepts/conversion_table/", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "O corpo traz valor: \"450\" e o campo é float. No modo padrão?", "en": "The body has value: \"450\" and the field is float. In default mode?"}
+    alternativas:
+      - {"texto": {"pt": "É aceito e vira 450.0", "en": "It is accepted and becomes 450.0"}, "explica": {"pt": "A conversão é o padrão; o modo estrito recusaria.", "en": "Conversion is the default; strict mode would refuse."}, "correta": true}
+      - {"texto": {"pt": "Dá 422", "en": "It gives 422"}, "explica": {"pt": "Só em modo estrito.", "en": "Only in strict mode."}}
+      - {"texto": {"pt": "Vira texto", "en": "It stays text"}, "explica": {"pt": "O tipo declarado manda.", "en": "The declared type rules."}}
+  - pergunta: {"pt": "Para que serve response_model?", "en": "What is response_model for?"}
+    alternativas:
+      - {"texto": {"pt": "Devolver só os campos declarados", "en": "To return only the declared fields"}, "explica": {"pt": "Evita vazar campos internos.", "en": "It avoids leaking internal fields."}, "correta": true}
+      - {"texto": {"pt": "Acelerar o banco", "en": "To speed up the database"}, "explica": {"pt": "Não toca no banco.", "en": "It does not touch the database."}}
+      - {"texto": {"pt": "Criar a tabela", "en": "To create the table"}, "explica": {"pt": "Isso é do ORM.", "en": "That is the ORM's job."}}
+  - pergunta: {"pt": "Onde fica a regra 'não pode finalizar um serviço já finalizado'?", "en": "Where does 'cannot finish a finished service' belong?"}
+    alternativas:
+      - {"texto": {"pt": "Na rota ou serviço, depois da validação do formato", "en": "In the route or service, after shape validation"}, "explica": {"pt": "Precisa do estado do banco, que o formato não conhece.", "en": "It needs database state, which the shape does not know."}, "correta": true}
+      - {"texto": {"pt": "No Pydantic do corpo", "en": "In the body's Pydantic model"}, "explica": {"pt": "O corpo não sabe o estado atual.", "en": "The body does not know the current state."}}
+      - {"texto": {"pt": "No front-end só", "en": "Only in the front end"}, "explica": {"pt": "Quem chama a API não passa por ele.", "en": "API callers skip it."}}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

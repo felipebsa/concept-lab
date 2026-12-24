@@ -1,0 +1,94 @@
+The payment screen is slow. The person clicks again. The server gets two identical requests and charges twice.
+
+## The problem
+
+The seemingly obvious solution: look up the key, and if it is not there, charge and store. Simulating two requests that cross:
+
+```python roda
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("create table used (key text)")
+charges = []
+
+def already_used(key):
+    sql = "select 1 from used where key = ?"
+    return db.execute(sql, (key,)).fetchone()
+
+# both check before either one stores
+a = already_used("order-1")
+b = already_used("order-1")
+for seen in (a, b):
+    if not seen:
+        charges.append(450)
+        db.execute("insert into used values ('order-1')")
+print("charges:", len(charges))
+```
+
+<Palpite pergunta="How many charges come out?">
+
+```text saida
+charges: 2
+```
+
+Two. Checking and storing are separate steps, and the second request slipped between them.
+
+</Palpite>
+
+## Claim before doing
+
+Let the database pick the winner. With a primary key, only **one** insert gets through:
+
+```python roda
+db.execute(
+    "create table keys (key text primary key, response text)"
+)
+
+def charge(key, amount):
+    try:
+        db.execute("insert into keys values (?, null)", (key,))
+    except sqlite3.IntegrityError:
+        sql = "select response from keys where key = ?"
+        return db.execute(sql, (key,)).fetchone()[0]
+    response = f"charged {amount}"
+    db.execute("update keys set response = ? where key = ?",
+               (response, key))
+    return response
+
+print(charge("order-2", 450))
+print(charge("order-2", 450))
+```
+
+```text saida
+charged 450
+charged 450
+```
+
+The second call did not charge: it returned the stored response. The client creates the key when the person **decides** to pay and reuses it on every retry.
+
+Here is what this example does not show. If the first request is still running, the response is empty: answer "in progress" (a 409 is common). If the process dies after claiming, the key is stuck: store the time and handle old ones. And if the charge is at an outside service, send the key **to it too**.
+
+Think of a queue ticket: whoever takes the number is served; whoever tries to take the same number cannot. The analogy fails because a queue does not hand back the result of the earlier visit.
+
+<Bancada lang="en" linguagem="python" codigo={`import sqlite3
+b = sqlite3.connect(":memory:")
+b.execute("create table c (key text primary key)")
+b.execute("insert into c values ('x')")
+try:
+    b.execute("insert into c values ('x')")
+except sqlite3.IntegrityError as e:
+    print(e)`} />
+
+## When it is not needed
+
+Operations that are already [idempotent](/en/aprendizado/conceito/metodos-http), such as setting the price to 450, need no key. The common mistake is using the content as the key: two identical towels bought thirty seconds apart may be intentional.
+
+## How it gets asked
+
+**Common question:** "How do you avoid a duplicate charge?" A good answer covers the client key, the claim with uniqueness, the in-progress request and partial failures.
+
+<ExpliqueVoce conceito="idempotencia" lang="en" pergunta="Explain why checking before charging is not enough." />
+
+## Going further
+
+Alex Hyett explains the reason and the key in [Idempotency](https://www.youtube.com/watch?v=XAccGbtl3Z8).

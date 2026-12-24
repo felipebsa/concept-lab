@@ -1,0 +1,94 @@
+A tela de pagamento demora. A pessoa clica de novo. O servidor recebe dois pedidos iguais e cobra duas vezes.
+
+## O problema
+
+A solução que parece óbvia: procurar a chave, e se não existe, cobrar e guardar. Simulando dois pedidos que se cruzam:
+
+```python roda
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("create table usados (chave text)")
+cobrancas = []
+
+def ja_usada(chave):
+    sql = "select 1 from usados where chave = ?"
+    return banco.execute(sql, (chave,)).fetchone()
+
+# os dois conferem antes de qualquer um guardar
+a = ja_usada("pedido-1")
+b = ja_usada("pedido-1")
+for viu in (a, b):
+    if not viu:
+        cobrancas.append(450)
+        banco.execute("insert into usados values ('pedido-1')")
+print("cobranças:", len(cobrancas))
+```
+
+<Palpite pergunta="Quantas cobranças saem?">
+
+```text saida
+cobranças: 2
+```
+
+Duas. Conferir e gravar são passos separados, e o segundo pedido passou no meio.
+
+</Palpite>
+
+## Reservar antes de fazer
+
+Deixe o banco escolher o vencedor. Com uma chave primária, só **uma** inserção passa:
+
+```python roda
+banco.execute(
+    "create table chaves (chave text primary key, resposta text)"
+)
+
+def cobrar(chave, valor):
+    try:
+        banco.execute("insert into chaves values (?, null)", (chave,))
+    except sqlite3.IntegrityError:
+        sql = "select resposta from chaves where chave = ?"
+        return banco.execute(sql, (chave,)).fetchone()[0]
+    resposta = f"cobrado {valor}"
+    banco.execute("update chaves set resposta = ? where chave = ?",
+                  (resposta, chave))
+    return resposta
+
+print(cobrar("pedido-2", 450))
+print(cobrar("pedido-2", 450))
+```
+
+```text saida
+cobrado 450
+cobrado 450
+```
+
+A segunda chamada não cobrou: devolveu a resposta guardada. O cliente gera a chave quando a pessoa **decide** pagar e a reusa em toda retentativa.
+
+Falta o que este exemplo não mostra. Se o primeiro pedido ainda está rodando, a resposta está vazia: responda "em andamento" (um 409 é comum). Se o processo cai depois de reservar, a chave fica presa: guarde o horário e trate as velhas. E se a cobrança é num serviço externo, mande a chave **também** para ele.
+
+Pense na senha de fila: quem pega o número é atendido; quem tenta pegar o mesmo número não consegue. A analogia falha porque a fila não devolve o resultado do atendimento anterior.
+
+<Bancada lang="pt" linguagem="python" codigo={`import sqlite3
+b = sqlite3.connect(":memory:")
+b.execute("create table c (chave text primary key)")
+b.execute("insert into c values ('x')")
+try:
+    b.execute("insert into c values ('x')")
+except sqlite3.IntegrityError as e:
+    print(e)`} />
+
+## Quando não precisa
+
+Operações que já são [idempotentes](/aprendizado/conceito/metodos-http), como definir o preço em 450, não precisam de chave. O erro comum é usar o conteúdo como chave: duas toalhas iguais compradas em trinta segundos podem ser intencionais.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como evitar cobrança duplicada?" Uma boa resposta fala da chave do cliente, da reserva com unicidade, do pedido em andamento e das falhas parciais.
+
+<ExpliqueVoce conceito="idempotencia" lang="pt" pergunta="Explique por que procurar antes de cobrar não basta." />
+
+## Para ir além
+
+Alex Hyett explica o motivo e a chave em [Idempotency](https://www.youtube.com/watch?v=XAccGbtl3Z8).

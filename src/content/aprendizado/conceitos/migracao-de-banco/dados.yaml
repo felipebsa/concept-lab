@@ -1,0 +1,31 @@
+id: migracao-de-banco
+trilha: backend
+nivel: 1
+apelidos: {"pt": ["Alembic", "migration"], "en": ["Alembic", "migration"]}
+pergunta: {"pt": "Como mudar o esquema do banco sem fazer à mão em cada ambiente?", "en": "How do you change the database schema without doing it by hand in each environment?"}
+resposta: {"pt": "Com migrações: arquivos versionados que dizem como avançar e voltar o esquema, aplicados em ordem. O banco guarda em que versão está. O Alembic gera um rascunho comparando modelos e banco, e você revisa antes de aplicar.", "en": "With migrations: versioned files that say how to move the schema forward and back, applied in order. The database records which version it is at. Alembic drafts them by comparing models and database, and you review before applying."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Todo projeto com banco precisa disso, e revisar migração faz parte do trabalho.", "en": "Every project with a database needs it, and reviewing migrations is part of the job."}
+portas: ["banco"]
+relacionados: ["migracao-sem-perder-dados"]
+codigo:
+  - {"repo": "LocTis", "caminho": "backend/alembic/versions/d5f1b7c3e8a2_normalize_emails_and_money.py", "commit": "f233a6f555fa0fad7066b515d72b1b6524f9493b", "linhas": "19-33"}
+fontes:
+  - {"titulo": "Alembic: Auto Generating Migrations", "url": "https://alembic.sqlalchemy.org/en/latest/autogenerate.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Você renomeou uma coluna no modelo e usou autogenerate. O que o rascunho faz?", "en": "You renamed a column in the model and used autogenerate. What does the draft do?"}
+    alternativas:
+      - {"texto": {"pt": "Apaga a antiga e cria uma nova, perdendo os dados", "en": "Drops the old one and adds a new one, losing data"}, "explica": {"pt": "O autogenerate não reconhece renomeação. Troque por alter_column.", "en": "Autogenerate does not detect renames. Change it to alter_column."}, "correta": true}
+      - {"texto": {"pt": "Renomeia preservando os dados", "en": "Renames keeping data"}, "explica": {"pt": "A documentação diz que ele não detecta.", "en": "The documentation says it cannot detect it."}}
+      - {"texto": {"pt": "Não faz nada", "en": "Nothing"}, "explica": {"pt": "Ele vê uma coluna sumir e outra surgir.", "en": "It sees one column vanish and another appear."}}
+  - pergunta: {"pt": "Como o Alembic sabe o que falta aplicar?", "en": "How does Alembic know what is left to apply?"}
+    alternativas:
+      - {"texto": {"pt": "Pela versão guardada numa tabela do banco", "en": "By the version stored in a table in the database"}, "explica": {"pt": "É a alembic_version.", "en": "That is alembic_version."}, "correta": true}
+      - {"texto": {"pt": "Comparando datas dos arquivos", "en": "By comparing file dates"}, "explica": {"pt": "A ordem vem de down_revision.", "en": "The order comes from down_revision."}}
+      - {"texto": {"pt": "Ele aplica tudo sempre", "en": "It always applies everything"}, "explica": {"pt": "Só o que falta.", "en": "Only what is missing."}}
+  - pergunta: {"pt": "Editar uma migração que já rodou em produção é boa ideia?", "en": "Is editing a migration that already ran in production a good idea?"}
+    alternativas:
+      - {"texto": {"pt": "Não: crie uma nova", "en": "No: create a new one"}, "explica": {"pt": "Os bancos que já passaram por ela não a rodam de novo.", "en": "Databases past it will not run it again."}, "correta": true}
+      - {"texto": {"pt": "Sim, é mais limpo", "en": "Yes, it is cleaner"}, "explica": {"pt": "Ambientes ficariam diferentes.", "en": "Environments would drift apart."}}
+      - {"texto": {"pt": "Só se for pequena", "en": "Only if small"}, "explica": {"pt": "O tamanho não muda o problema.", "en": "Size does not change the problem."}}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

@@ -1,0 +1,31 @@
+id: paginacao-e-versoes
+trilha: backend
+nivel: 2
+apelidos: {"pt": ["paginação", "cursor", "offset", "versionamento"], "en": ["pagination", "cursor", "offset", "versioning"]}
+pergunta: {"pt": "Como devolver 50 mil registros e mudar a API sem quebrar ninguém?", "en": "How do you return 50,000 records and change the API without breaking anyone?"}
+resposta: {"pt": "Pagine: limite e posição (offset) é simples, mas pula ou repete itens quando há inserções; cursor (depois do último visto) é estável. Para mudar, acrescente campos sem remover nem renomear; quando precisar quebrar, crie uma nova versão.", "en": "Paginate: limit and offset is simple but skips or repeats items when rows are inserted; a cursor (after the last one seen) is stable. To evolve, add fields without removing or renaming; when you must break, create a new version."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Paginação é pergunta recorrente de desenho de API.", "en": "Pagination is a recurring API design question."}
+portas: []
+prerequisitos: ["recursos-e-rotas"]
+relacionados: ["ordem-do-resultado"]
+fontes:
+  - {"titulo": "RFC 9110: HTTP Semantics", "url": "https://www.rfc-editor.org/rfc/inline-errata/rfc9110.html", "acessado": "2026-12-24"}
+  - {"titulo": "PostgreSQL 19: SELECT", "url": "https://www.postgresql.org/docs/current/sql-select.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Um item novo entra no topo enquanto alguém lê a página 1 por offset. O que acontece na página 2?", "en": "A new item lands on top while someone reads page 1 by offset. What happens on page 2?"}
+    alternativas:
+      - {"texto": {"pt": "Um item já visto aparece de novo", "en": "A seen item shows up again"}, "explica": {"pt": "Tudo foi empurrado uma posição.", "en": "Everything shifted by one."}, "correta": true}
+      - {"texto": {"pt": "Nada muda", "en": "Nothing changes"}, "explica": {"pt": "O offset conta posições, que mudaram.", "en": "Offset counts positions, and they changed."}}
+      - {"texto": {"pt": "Dá erro", "en": "It errors"}, "explica": {"pt": "Não há erro, o que torna o defeito discreto.", "en": "No error, which makes the defect quiet."}}
+  - pergunta: {"pt": "Qual mudança não quebra clientes bem feitos?", "en": "Which change does not break well built clients?"}
+    alternativas:
+      - {"texto": {"pt": "Acrescentar um campo na resposta", "en": "Adding a field to the response"}, "explica": {"pt": "Quem ignora o que não conhece continua funcionando.", "en": "Clients that ignore unknown fields keep working."}, "correta": true}
+      - {"texto": {"pt": "Renomear total para valor_total", "en": "Renaming total to total_value"}, "explica": {"pt": "Quem lê total quebra.", "en": "Whoever reads total breaks."}}
+      - {"texto": {"pt": "Mudar id de número para texto", "en": "Changing id from number to text"}, "explica": {"pt": "Tipo diferente quebra o cliente.", "en": "A different type breaks clients."}}
+  - pergunta: {"pt": "Onde o cursor perde para o offset?", "en": "Where does a cursor lose to offset?"}
+    alternativas:
+      - {"texto": {"pt": "Quando é preciso pular direto à página 30", "en": "When you must jump straight to page 30"}, "explica": {"pt": "O cursor só anda a partir do último visto.", "en": "A cursor only walks from the last one seen."}, "correta": true}
+      - {"texto": {"pt": "Em listas pequenas", "en": "On small lists"}, "explica": {"pt": "Aí qualquer um serve.", "en": "Then either works."}}
+      - {"texto": {"pt": "Nunca", "en": "Never"}, "explica": {"pt": "Há esse caso e outros.", "en": "There is that case and others."}}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}
