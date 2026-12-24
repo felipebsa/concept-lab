@@ -64,6 +64,16 @@ revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
 
 Não diga que uma empresa fez a pergunta sem fonte que mostre isso.
 
+## Código que roda na tela
+
+Num `.mdx` de conceito:
+
+```mdx
+<Bancada lang="pt" linguagem="sql" preparo={`create table t (n int); insert into t values (1), (2);`} codigo={`select sum(n) from t;`} />
+```
+
+`preparo` roda antes, num banco vazio, a cada execução. É PostgreSQL de verdade (PGlite) no navegador. Rode o exemplo antes de publicar.
+
 ## Trade-offs
 
 Uma escolha real por pasta, em `src/content/aprendizado/trade-offs/<id>/`: `dados.yaml`, `pt.mdx` e `en.mdx`. Copie `astro-ou-react`.

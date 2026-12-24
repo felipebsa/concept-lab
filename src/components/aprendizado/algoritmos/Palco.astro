@@ -1,0 +1,94 @@
+---
+/**
+ * A tela de um algoritmo: casos, desenho, narração, pergunta, controles, código e passos em texto.
+ * É igual para todos. Quem usa passa a peça e, no slot, os campos do formulário.
+ */
+import { Code } from "astro:components";
+import type { Lang } from "../../../i18n/aprendizado";
+import type { Peca } from "../../../lib/aprendizado/algoritmos/motor.ts";
+import { comCodigo, textos } from "../../../lib/aprendizado/algoritmos/textos.ts";
+
+interface Props { peca: Peca<any, any>; lang: Lang }
+const { peca, lang } = Astro.props;
+const t = textos[lang];
+const inicial = peca.cenarios[0]!.entrada;
+const passos = peca.passos(inicial);
+const primeiro = passos[0]!;
+const versao = peca.versao(inicial);
+const icone = { voltar: "M15 5l-7 7 7 7", avancar: "M9 5l7 7-7 7", reiniciar: "M4 4v6h6M4.6 10A8 8 0 1 1 4 14" };
+---
+<section class="algo" data-algo={peca.id} data-lang={lang} aria-label={t.titulo}>
+  <div class="algo-casos" role="group" aria-label={t.cenarios}>
+    {peca.cenarios.map((c, i) => <button type="button" data-cenario={c.id} aria-pressed={i === 0 ? "true" : "false"}>{c.nome[lang]}</button>)}
+  </div>
+
+  <div class="algo-bancada">
+    <div class="algo-frente">
+      <div class="algo-palco" data-palco role="img" aria-label={t.desenho} aria-describedby={`${peca.id}-fala`} set:html={peca.desenho(passos, lang)} />
+
+      <noscript><p class="aviso">{t.semScript}</p></noscript>
+      <div class="algo-controles" role="group" aria-label={t.controles}>
+        <div class="algo-botoes">
+          {(["reiniciar", "voltar"] as const).map((a) => (
+            <button type="button" class="algo-icone" data-acao={a} aria-label={t[a]} title={t[a]}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icone[a]} /></svg></button>
+          ))}
+          <button type="button" class="algo-tocar" data-acao="alternar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path data-icone="tocar" d="M8 5.5v13l10.5-6.5z" /><path data-icone="pausar" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+            <span data-rotulo>{t.tocar}</span>
+          </button>
+          <button type="button" class="algo-icone" data-acao="avancar" aria-label={t.avancar} title={t.avancar}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icone.avancar} /></svg></button>
+        </div>
+        <label class="algo-trilho">
+          <span class="so-leitor">{t.posicao}</span>
+          <input type="range" min="1" max={passos.length} value="1" step="1" data-posicao />
+          <output data-contagem>{`1/${passos.length}`}</output>
+        </label>
+      </div>
+
+      <div class="algo-fala">
+        <div id={`${peca.id}-fala`} aria-live="polite">
+          <p class="algo-veredito" data-veredito hidden></p>
+          <p data-texto set:html={comCodigo(primeiro.texto[lang])} />
+        </div>
+        <div data-pergunta hidden role="group" aria-labelledby={`${peca.id}-pergunta`}>
+          <p class="algo-pergunta" id={`${peca.id}-pergunta`}></p>
+          <div class="algo-opcoes" data-opcoes></div>
+        </div>
+      </div>
+      <div class="algo-extra">
+        <label><input type="checkbox" data-prever checked /> {t.prever}</label>
+        <span data-placar role="status"></span>
+        <fieldset class="algo-velocidade">
+          <legend class="so-leitor">{t.velocidade}</legend>
+          {[0.5, 1, 2].map((v) => <label><input type="radio" name={`${peca.id}-velocidade`} value={v} checked={v === 1} /><span>{String(v).replace(".", lang === "pt" ? "," : ".")}×</span></label>)}
+        </fieldset>
+      </div>
+    </div>
+
+    <div class="algo-lado">
+      <h2>{t.codigo}</h2>
+      <div class="algo-codigo" translate="no">
+        {Object.entries(peca.codigos).map(([k, codigo]) => <div data-versao={k} hidden={k !== versao}><Code lang="python" theme="css-variables" code={codigo} /></div>)}
+      </div>
+      <h2>{t.valores}</h2>
+      <dl class="algo-valores" translate="no" data-valores>
+        {primeiro.variaveis.map(([n, v]) => <div><dt>{n}</dt><dd>{v}</dd></div>)}
+      </dl>
+    </div>
+  </div>
+
+  <div class="algo-embaixo">
+    <form class="algo-mexa" data-mexa novalidate>
+      <h2>{t.mexa}</h2>
+      <slot />
+      <p class="algo-erro" role="alert" data-erro></p>
+      <button type="submit" class="botao">{t.rodar}</button>
+    </form>
+    <details class="algo-todos" data-todos>
+      <summary>{t.todos}</summary>
+      <ol>{passos.map((p) => <li set:html={comCodigo(p.texto[lang])} />)}</ol>
+      <p class="algo-teclas">{t.teclas}</p>
+    </details>
+  </div>
+</section>
+<noscript><style is:inline>.algo-controles, .algo-extra, .algo-casos, .algo-mexa { display: none !important }</style></noscript>

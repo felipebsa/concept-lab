@@ -1,0 +1,36 @@
+---
+import { getCollection } from "astro:content";
+import Aprendizado from "../../../layouts/Aprendizado.astro";
+import type { Lang } from "../../../i18n/aprendizado";
+import { textos } from "../../../lib/aprendizado/algoritmos/textos.ts";
+import { rotas, par } from "../../../lib/aprendizado/rotas";
+import { traduz } from "../../../lib/aprendizado/traduz";
+import Capa from "./Capa.astro";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = textos[lang];
+const algoritmos = (await getCollection("algoritmos")).sort((a, b) => a.data.ordem - b.data.ordem);
+---
+<Aprendizado titulo={t.titulo} descricao={t.resumo} lang={lang} enderecos={par(rotas.algoritmos)}>
+  <div class="algo-pagina">
+    <header class="algo-topo">
+      <h1 class="titulo-pagina">{t.titulo}</h1>
+      <p class="resumo">{t.resumo}</p>
+    </header>
+    <ul class="algo-lista">
+      {algoritmos.map((a) => {
+        const d = traduz(a.data, lang);
+        return (
+          <li>
+            <Capa id={a.id} />
+            <div>
+              <h2><a href={rotas.algoritmo(lang, a.id)}>{d.nome}</a></h2>
+              <p>{d.resumo}</p>
+              <p class="algo-custo" translate="no">{d.custo.tempo}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</Aprendizado>
