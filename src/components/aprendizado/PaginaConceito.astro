@@ -24,7 +24,9 @@ const emAulas = aulas.filter((a) => a.data.conceitos.includes(id));
         <a href={rotas.trilha(lang, trilha.id)}>{traduz(trilha.data, lang).nome}</a>
         <span>{t.niveis[conceito.data.nivel]}</span>
       </p>
-      <Conceito conceito={conceito} lang={lang} nivel={1} />
+      <div data-pagefind-body data-pagefind-filter="tipo:conceito" data-pagefind-meta="tipo[data-tipo], trilha[data-trilha]" data-tipo="conceito" data-trilha={traduz(trilha.data, lang).nome}>
+        <Conceito conceito={conceito} lang={lang} nivel={1} />
+      </div>
     </div>
   </div>
 </Aprendizado>

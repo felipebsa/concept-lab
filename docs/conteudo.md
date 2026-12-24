@@ -20,3 +20,9 @@ O formato exato está em `src/lib/aprendizado/schema.ts`. Copie o conceito `inje
 - Se um `.mdx` tiver `import`, deixe uma linha em branco depois dele.
 - Nos textos, use `##` para as seções. A página ajusta o nível do título.
 - Prerequisito ou relacionado que ainda não existe dá aviso. Com `APRENDIZADO_ESTRITO=1` vira erro.
+
+## Busca
+
+`npm run build` gera o índice (Pagefind) depois das páginas, um por idioma. Em `npm run dev` a busca avisa que não carregou: para testar, use `npm run build` e `npm run preview`.
+
+Entram no índice as páginas de conceito (sem quiz, fontes e avisos) e o resumo de cada aula. Se alguém procuraria o conceito por uma sigla ou outro nome (`DIP`, `N+1`), ponha em `apelidos` no `dados.yaml`.
