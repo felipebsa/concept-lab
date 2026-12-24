@@ -30,7 +30,7 @@ passos:
         GROUP BY customer_id
         HAVING sum(total) > 300;
         ```
-    erro_comum: { pt: "Pôr tudo no `HAVING`. O banco agrupa linhas que ia jogar fora.", en: "Putting everything in `HAVING`. The database groups rows it was going to throw away." }
+    erro_comum: { pt: "Pôr `status = 'pago'` no `HAVING`. O PostgreSQL recusa a consulta, porque `status` não está no `GROUP BY` e o grupo pode ter vários.", en: "Putting `status = 'paid'` in `HAVING`. PostgreSQL rejects the query, because `status` is not in `GROUP BY` and a group may contain several." }
 fontes:
   - { titulo: "PostgreSQL: Table Expressions", url: "https://www.postgresql.org/docs/current/queries-table-expressions.html", acessado: 2026-12-24 }
-revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

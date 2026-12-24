@@ -7,14 +7,14 @@ passos:
   - id: principal
     pergunta: { pt: "Qual a diferença entre 401 e 403? E entre 409 e 422?", en: "What is the difference between 401 and 403? And between 409 and 422?" }
     boa_resposta:
-      - { pt: "401: falta credencial válida. 403: o servidor entendeu quem é e recusou.", en: "401: no valid credentials. 403: the server knows who you are and refuses." }
+      - { pt: "401: falta credencial válida. 403: o servidor entendeu o pedido e recusou, em geral porque falta permissão.", en: "401: no valid credentials. 403: the server understood the request and refuses it, usually for lack of permission." }
       - { pt: "409: o pedido conflita com o estado atual. 422: o formato está certo, mas o conteúdo não pode ser processado.", en: "409: the request conflicts with the current state. 422: the format is fine but the content cannot be processed." }
     comentada:
       pt: |
-        O status diz a quem chamou o que fazer em seguida. Com 401, vale entrar de novo. Com 403, entrar de novo não muda nada. Com 409, buscar o estado atual e tentar outra vez pode resolver (o horário foi ocupado). Com 422, o pedido precisa ser corrigido.
+        O status diz a quem chamou o que fazer em seguida. Com 401, vale entrar de novo. Com 403, entrar de novo com a mesma conta não muda nada. Com 409, buscar o estado atual e tentar outra vez pode resolver (o horário foi ocupado). Com 422, o pedido precisa ser corrigido.
       en: |
-        The status tells the caller what to do next. With 401, logging in again helps. With 403, logging in again changes nothing. With 409, fetching the current state and retrying may work (the slot was taken). With 422, the request itself has to be fixed.
+        The status tells the caller what to do next. With 401, logging in again helps. With 403, logging in again with the same account changes nothing. With 409, fetching the current state and retrying may work (the slot was taken). With 422, the request itself has to be fixed.
     erro_comum: { pt: "Devolver 200 com uma mensagem de erro no corpo.", en: "Returning 200 with an error message in the body." }
 fontes:
   - { titulo: "MDN: HTTP response status codes", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status", acessado: 2026-12-24 }
-revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

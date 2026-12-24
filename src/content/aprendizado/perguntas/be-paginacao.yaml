@@ -13,7 +13,7 @@ passos:
       - { pt: "Perde-se o salto direto para a página N.", en: "You lose the direct jump to page N." }
     comentada:
       pt: |
-        O banco não sabe onde começa a linha 90.001: ele produz as 90.000 anteriores e descarta. Com cursor, o índice vai direto ao ponto.
+        Com 20 itens por página, a página 9.000 pede `OFFSET 179980`. O banco não sabe pular direto para lá: produz as 179.980 linhas anteriores e descarta. Com cursor, o índice vai direto ao ponto.
 
         ```sql
         SELECT * FROM pedidos
@@ -22,7 +22,7 @@ passos:
         LIMIT 20;
         ```
       en: |
-        The database does not know where row 90,001 starts: it produces the 90,000 before it and throws them away. With a cursor, the index goes straight to the spot.
+        With 20 items per page, page 9,000 asks for `OFFSET 179980`. The database cannot jump straight there: it produces the 179,980 rows before it and throws them away. With a cursor, the index goes straight to the spot.
 
         ```sql
         SELECT * FROM orders
@@ -33,4 +33,4 @@ passos:
     erro_comum: { pt: "Ordenar só por data. Itens com a mesma data somem ou se repetem entre páginas.", en: "Ordering by date alone. Items with the same date vanish or repeat between pages." }
 fontes:
   - { titulo: "PostgreSQL: LIMIT and OFFSET", url: "https://www.postgresql.org/docs/current/queries-limit.html", acessado: 2026-12-24 }
-revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
