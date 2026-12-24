@@ -1,0 +1,65 @@
+## The question isn't "is it slow?"
+
+People often reach for a queue when something takes long. Slowness is only half of it. The other half decides more: **what happens if this task vanishes?**
+
+Picture a counter. The attendant can handle your order in front of you. They can say "off you go, I'll do it in a second" and keep it in their head. Or they can write it on a slip and pin it up in the kitchen. Each one answers the same question differently: what if the attendant faints right now?
+
+## We killed the process to find out
+
+We built a route that sends a fake email, which takes 2 seconds, in three ways. Then we did it again, killing the server during the send and starting it back up. Run with FastAPI and PostgreSQL 16 on 24 December 2026.
+
+| Approach | Response took | All normal | Server killed halfway |
+| --- | --- | --- | --- |
+| Now | 2,033 ms | 1 sent | 0 sent, and the person sees the error |
+| After the response | 33 ms | 1 sent | **0 sent, and the person saw "ok"** |
+| Queue in a table | 41 ms | 1 sent | 1 sent, once it was back |
+
+Compare the first two rows in the last column. Both lost the email. The difference is who knows. When it's done now, the person got an error and can retry. After the response, they read "ok" and left.
+
+That doesn't make `BackgroundTasks` a bad choice. It makes it a choice for tasks somebody will miss.
+
+## The queue fits in the database you already have
+
+A queue needs three things: to store the task, to hand each one to a single worker, and to mark what is done. A table can do that:
+
+```sql
+SELECT id, kind FROM job
+WHERE done_at IS NULL
+ORDER BY id LIMIT 1
+FOR UPDATE SKIP LOCKED;
+```
+
+`FOR UPDATE` locks the chosen row. `SKIP LOCKED` tells other workers to skip locked rows and take the next one, without waiting.
+
+There's a hidden gain. Since the task is a row, it can be saved **in the same transaction** as the order. Either both exist or neither does. With a separate queue service, there is a moment when the order is saved and the message isn't.
+
+## The price: a task can run twice
+
+We made the worker die after sending the email and before marking it done. When it came back, the row was still there, and it sent again: **2 sent**.
+
+That isn't a flaw in our queue. Sending and marking are two actions in two systems, and you can always crash in between. You choose the order:
+
+- **Mark, then do.** Crash halfway and the task is lost.
+- **Do, then mark.** Crash halfway and the task repeats.
+
+Repeating is almost always better, as long as the second time does no harm. A second rent reminder is annoying. A second card charge is serious, which is why payment services accept a key that identifies the attempt.
+
+## When the queue is the problem
+
+- **It hides a stoppage.** If the worker dies, the site keeps answering "received". The number to watch is the age of the oldest task still waiting.
+- **It fills up.** Slack described how, once Redis ran out of memory, they couldn't add tasks or take them out, because taking them out also needed memory. The fix was putting Kafka in front to hold the excess. They were processing 1.4 billion tasks a day.
+- **It becomes an excuse.** A query that's slow for lack of an index is still slow in a queue. It's just harder to see.
+
+## Two cases in the same project
+
+In Nidaris, the password email goes out after the response:
+
+```python
+if landlord:
+    tasks.add_task(send_reset_link, landlord.email, create_reset_token(landlord))
+return {"status": "ok"}
+```
+
+The sending function logs a failure and doesn't retry. **Our reading:** that's right for this case. Whoever asked for the password is waiting and will click again.
+
+Creating a contract, in the same system, happens right away, because "this property is already taken" is an answer the person needs to hear. A system doesn't need a single approach. Each task answers the two questions for itself.
