@@ -1,0 +1,40 @@
+Depois do `rstrip`, você pede uma biblioteca para lidar com nomes de arquivo, e a IA sugere um pacote de nome convincente. Ele existe?
+
+## O que se viu
+
+Um [estudo sobre código gerado](https://arxiv.org/abs/2406.10279), com 16 modelos e 576 mil amostras em Python e JavaScript, contou pacotes que os modelos citavam e não existiam: pelo menos 5,2% nos modelos comerciais e 21,7% nos abertos, com mais de 200 mil nomes inventados diferentes. Os modelos testados são de 2024, então trate os números como daquela época.
+
+O risco vai além do erro na instalação. Alguém pode registrar um nome inventado com frequência e colocar código malicioso lá. O nome desse golpe é *slopsquatting*.
+
+<Palpite pergunta="O pacote sugerido existe no registro. Isso garante que é seguro?">
+
+Não. Existir só mostra que alguém publicou. Confira quem publica, o repositório ligado, desde quando existe e se a documentação oficial da ferramenta que você usa o menciona.
+
+</Palpite>
+
+## A ordem da conferência
+
+1. **Método da linguagem:** rode `help(str.rstrip)` no seu Python e abra a documentação da sua versão.
+2. **Pacote:** procure no registro oficial e siga o link até o repositório.
+3. **Afirmação com fonte:** abra, ache o trecho, compare. Se não achar, a fonte não sustenta.
+4. **Número:** procure de onde veio, de quando e sobre o quê.
+
+```python
+help(str.rstrip)
+```
+
+Para a IA, peça o que dá para abrir: "diga em que página da documentação oficial isso está e qual frase". E abra mesmo assim. A referência também pode ser inventada.
+
+## Uma analogia
+
+É como receber um recado de um colega: "o chefe disse que pode". Antes de fazer algo que não desfaz, você confirma com o chefe.
+
+A comparação falha num ponto: o colega se lembra de ter ouvido. O modelo pode produzir a frase sem nunca ter lido a fonte.
+
+## Quando não usar
+
+Não abra a documentação para o que você acabou de executar e viu funcionar em casos variados, como uma soma. A conferência cresce com o risco: instalar um pacote, apagar dados e tratar pagamento pedem mais.
+
+O erro mais comum é conferir perguntando de novo à mesma conversa.
+
+<ExpliqueVoce conceito="conferir-a-fonte" lang="pt" pergunta="Alguém vai instalar um pacote que a IA sugeriu. Quais três coisas você olharia antes?" />
