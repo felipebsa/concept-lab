@@ -1,0 +1,224 @@
+id: nidaris-fila-de-requisicoes
+tema: backend
+nivel: 3
+tipo: system-design
+carreiras: [backend, fullstack, devops]
+sistema: Nidaris
+titulo: { pt: "Cem pedidos, quinze conexões: a API que para sozinha", en: "A hundred requests, fifteen connections: the API that stops itself" }
+abertura:
+  pt: |
+    Vinte pessoas abrem o painel do Nidaris no mesmo instante. Cada painel pede cinco listas. São cem requisições, todas simples, e o banco tem no máximo quinze conexões.
+
+    Quinze atendendo e o resto esperando parece uma fila comum. Sem uma peça que o projeto tem, a API **para inteira**, sem que nenhuma consulta seja lenta.
+  en: |
+    Twenty people open the Nidaris dashboard at the same instant. Each dashboard asks for five lists. That is a hundred requests, all simple, and the database allows at most fifteen connections.
+
+    Fifteen being served and the rest waiting sounds like an ordinary queue. Without one piece the project has, the API **stops completely**, with no slow query anywhere.
+passos:
+  - id: por-que-para
+    pergunta: { pt: "As rotas são `def` comuns, e o FastAPI as roda em até 40 threads. Como cem requisições rápidas conseguem parar tudo?", en: "The routes are plain `def`, and FastAPI runs them on up to 40 threads. How can a hundred fast requests stop everything?" }
+    trecho:
+      linguagem: python
+      codigo: |
+        MAX_CONNECTIONS = 15
+        engine = create_engine(DATABASE_URL, pool_pre_ping=True, pool_size=MAX_CONNECTIONS, max_overflow=0)
+      legenda: { pt: "Nidaris, backend/app/database.py", en: "Nidaris, backend/app/database.py" }
+    boa_resposta:
+      - { pt: "Uma requisição passa por threads várias vezes: uma para cada dependência e outra para a rota.", en: "A request goes through threads several times: one for each dependency and another for the route." }
+      - { pt: "Ela pega a conexão ao validar o login e continua com ela ao devolver a thread.", en: "It takes the connection while validating the login and keeps it when it gives the thread back." }
+      - { pt: "Quinze requisições têm conexão e esperam uma thread. Quarenta têm thread e esperam uma conexão. Ninguém anda.", en: "Fifteen requests hold a connection and wait for a thread. Forty hold a thread and wait for a connection. Nobody moves." }
+    comentada:
+      pt: |
+        É um deadlock entre dois recursos diferentes, e nenhum deles é uma linha do banco.
+
+        Siga uma requisição. O FastAPI roda cada função `def` no conjunto de threads, inclusive as dependências:
+
+        1. Uma thread roda `get_current_user`. A primeira consulta pega uma **conexão**. A função termina e devolve a thread, mas a sessão continua aberta, com a conexão.
+        2. Falta rodar a rota. Ela precisa de **outra vez** em uma thread.
+
+        Com poucos pedidos, sempre sobra thread. Com muitos, os que ainda estão no passo 1 ocupam todas as 40, cada um parado esperando conexão. As 15 conexões estão com requisições no passo 2, que esperam uma dessas 40 threads.
+
+        Cada lado tem o que o outro precisa. Só acaba quando a espera por conexão estoura, que no SQLAlchemy leva 30 segundos por padrão. Aí vêm vários erros 500 de uma vez, e o ciclo pode recomeçar.
+
+        O sintoma engana: processador parado, banco parado, nenhuma consulta lenta e a API sem responder.
+      en: |
+        It is a deadlock between two different resources, and neither is a database row.
+
+        Follow one request. FastAPI runs every `def` function in the thread pool, dependencies included:
+
+        1. A thread runs `get_current_user`. The first query takes a **connection**. The function ends and gives the thread back, but the session stays open and keeps the connection.
+        2. The route still has to run. It needs **another turn** on a thread.
+
+        With few requests there is always a spare thread. With many, those still in step 1 take up all 40, each one stuck waiting for a connection. The 15 connections belong to requests in step 2, which are waiting for one of those 40 threads.
+
+        Each side holds what the other needs. It only ends when the wait for a connection times out, which takes 30 seconds by default in SQLAlchemy. Then a wave of 500s comes out, and the cycle can start again.
+
+        The symptom is misleading: idle CPU, idle database, no slow queries, and an API that doesn't answer.
+    prova:
+      comando: { pt: "Pedidos simultâneos às listas, com e sem a fila do projeto. Espera por conexão limitada a 5 s no teste:", en: "Simultaneous requests to the lists, with and without the project's queue. Connection wait limited to 5 s in the test:" }
+      saida: |
+        100 pedidos, com a fila    200: 100              último em  0,50 s
+        100 pedidos, sem a fila    200: 20   500: 80     último em 10,29 s
+         50 pedidos, sem a fila    200: 50               último em  0,27 s
+         55 pedidos, sem a fila    200: 15   500: 40     último em  5,22 s
+      legenda: { pt: "De 50 para 55 não fica um pouco pior: desaba. 55 é 15 conexões mais 40 threads.", en: "Lines: 100 requests with the queue; 100, 50 and 55 without it; time is when the last one finished. From 50 to 55 it doesn't get a bit worse, it collapses. 55 is 15 connections plus 40 threads." }
+    erro_comum:
+      pt: "Culpar o banco. Ele está quase parado. O nó está dentro da API, entre threads e conexões."
+      en: "Blaming the database. It is almost idle. The knot is inside the API, between threads and connections."
+
+  - id: aumentar-o-pool
+    pergunta: { pt: "A primeira ideia de todo mundo é aumentar o número de conexões. Resolve?", en: "Everyone's first idea is to increase the number of connections. Does that fix it?" }
+    boa_resposta:
+      - { pt: "Só muda o ponto em que desaba. O limite é a soma de conexões e threads.", en: "It only moves the point of collapse. The limit is connections plus threads." }
+      - { pt: "Cada conexão custa memória no PostgreSQL, que tem um máximo para todos os que se conectam.", en: "Each connection costs memory in PostgreSQL, which has a maximum shared by everyone who connects." }
+      - { pt: "O conserto é impedir que alguém entre sem poder terminar.", en: "The fix is to stop anyone from getting in without being able to finish." }
+    comentada:
+      pt: |
+        Nem ter mais conexões do que threads salva. Com 60 conexões e 40 threads, cem pedidos ainda travam: 60 seguram conexões, e os outros 40 ocupam todas as threads esperando uma.
+
+        A conta é simples: se `pedidos ao mesmo tempo >= conexões + threads`, pode parar. Aumentar qualquer um dos dois só empurra o número. Um dia movimentado empurra de volta.
+
+        E conexão não é de graça. No PostgreSQL cada uma é um processo no servidor. O máximo do nosso banco de teste, sem mexer em nada, é 100, dividido entre todas as cópias da API, as migrações e quem abre o banco para olhar.
+
+        A lição serve para outros lugares: **quando o sistema desaba em vez de ficar lento, procure um ciclo de espera, não falta de recurso.** Falta de recurso degrada aos poucos. Ciclo tem um limiar.
+      en: |
+        Not even having more connections than threads saves you. With 60 connections and 40 threads, a hundred requests still lock up: 60 hold connections and the other 40 take every thread waiting for one.
+
+        The arithmetic is simple: if `requests at once >= connections + threads`, it can stop. Raising either one only pushes the number up. A busy day pushes back.
+
+        And connections aren't free. In PostgreSQL each one is a process on the server. The maximum in our untouched test database is 100, shared by every copy of the API, the migrations and whoever opens the database to take a look.
+
+        The lesson carries over: **when a system collapses instead of slowing down, look for a cycle of waiting, not a lack of resources.** A shortage degrades gradually. A cycle has a threshold.
+    prova:
+      comando: { pt: "Sem a fila, aumentando só as conexões:", en: "Without the queue, raising only the connections:" }
+      saida: |
+        15 conexões,  55 pedidos    500: 40
+        45 conexões,  85 pedidos    500: 39
+        60 conexões, 100 pedidos    500: 40
+      legenda: { pt: "Em cada linha, os pedidos são exatamente conexões mais 40 threads. O desabamento acompanha a soma.", en: "On each line, requests equal connections plus 40 threads. The collapse follows the sum." }
+    erro_comum:
+      pt: "Subir o número, testar com a carga de ontem, ver que passou e fechar o assunto."
+      en: "Raising the number, testing with yesterday's load, seeing it pass and closing the ticket."
+
+  - id: a-fila
+    pergunta: { pt: "O projeto põe um semáforo de 15 vagas antes de tudo. Por que isso desfaz o nó?", en: "The project puts a 15-slot semaphore in front of everything. Why does that undo the knot?" }
+    trecho:
+      linguagem: python
+      codigo: |
+        class RequestQueue:
+            def __init__(self, app, limit: int = MAX_CONNECTIONS):
+                self.app = app
+                self.slots = asyncio.Semaphore(limit)
+            ...
+                async with self.slots:
+                    await self.app(scope, replay, send)
+      legenda: { pt: "Nidaris, backend/app/core/request_queue.py, resumido", en: "Nidaris, backend/app/core/request_queue.py, shortened" }
+    boa_resposta:
+      - { pt: "Só entram quantas requisições o banco consegue atender, então quem entrou sempre acha conexão.", en: "Only as many requests get in as the database can serve, so whoever gets in always finds a connection." }
+      - { pt: "Com no máximo 15 dentro e 40 threads, sempre sobra thread para terminar.", en: "With at most 15 inside and 40 threads, there is always a thread to finish." }
+      - { pt: "Quem espera no semáforo é uma tarefa `async` parada, que não ocupa thread nem conexão.", en: "Whoever waits at the semaphore is an idle `async` task, holding no thread and no connection." }
+    comentada:
+      pt: |
+        O nó existia porque alguém podia **segurar um recurso enquanto esperava outro**. O semáforo tira essa possibilidade: a espera acontece na porta, de mãos vazias.
+
+        Três escolhas merecem defesa:
+
+        - **O limite é o mesmo do pool**, lido da mesma constante. Se fossem dois números soltos, alguém mudaria um e esqueceria o outro.
+        - **Fica em um middleware**, antes das dependências. Dentro da rota seria tarde, porque o login já teria pego a conexão.
+        - **É `asyncio.Semaphore`**, e não um semáforo de threads. O de threads faria cada espera ocupar uma thread, que é o recurso em falta.
+
+        O nome geral dessa ideia é **controle de admissão**: decidir na entrada quanto trabalho aceitar. Restaurantes fazem isso com a lista de espera. Se todos sentassem, a cozinha pararia.
+
+        A rota `/health` passa por fora da fila. Sem isso, em um pico o provedor acharia que a API morreu e a reiniciaria, no pior momento possível.
+      en: |
+        The knot existed because someone could **hold one resource while waiting for another**. The semaphore removes that possibility: the waiting happens at the door, empty-handed.
+
+        Three choices deserve a defence:
+
+        - **The limit is the same as the pool's**, read from the same constant. With two loose numbers, someone would change one and forget the other.
+        - **It lives in a middleware**, before the dependencies. Inside the route it would be too late, because the login would already have taken the connection.
+        - **It is an `asyncio.Semaphore`**, not a thread semaphore. A thread one would make every wait occupy a thread, which is the scarce resource.
+
+        The general name for this idea is **admission control**: deciding at the entrance how much work to accept. Restaurants do it with a waiting list. If everyone sat down, the kitchen would stall.
+
+        The `/health` route skips the queue. Otherwise, during a spike, the hosting provider would think the API had died and restart it at the worst possible moment.
+    erro_comum:
+      pt: "Dizer que a fila deixa a API mais lenta. Ela põe gente para esperar, e com ela o último de cem terminou em meio segundo, contra dez segundos sem ela."
+      en: "Saying the queue makes the API slower. It does make people wait, and with it the last of a hundred finished in half a second, against ten seconds without it."
+
+  - id: outras-saidas
+    pergunta: { pt: "Que outras soluções você consideraria, e por que não reescrever tudo com `async`?", en: "What other solutions would you consider, and why not rewrite everything with `async`?" }
+    boa_resposta:
+      - { pt: "Rotas `async` com driver assíncrono tiram as threads da conta, ao custo de reescrever consultas, sessão e testes.", en: "`async` routes with an async driver take threads out of the equation, at the cost of rewriting queries, sessions and tests." }
+      - { pt: "Soltar a conexão entre o login e a rota reduz o tempo de posse, mas espalha o cuidado por todo o código.", en: "Releasing the connection between login and route shortens how long it is held, but spreads the care across all the code." }
+      - { pt: "Pedir menos: uma rota que devolve o painel inteiro troca cinco requisições por uma.", en: "Ask for less: one route that returns the whole dashboard turns five requests into one." }
+      - { pt: "Um limite continua necessário em qualquer versão, porque o banco tem um máximo.", en: "Some limit is still needed in every version, because the database has a maximum." }
+    comentada:
+      pt: |
+        | Opção | Ganha | Paga |
+        | --- | --- | --- |
+        | Semáforo na entrada | Poucas linhas, em um lugar só | Vale por processo; a fila cresce em pico longo |
+        | Reescrever em `async` | Some o limite de 40 threads | Mexe em todo o acesso ao banco; uma chamada bloqueante esquecida para o servidor |
+        | Soltar a conexão mais cedo | Mais pedidos com as mesmas conexões | Cada rota precisa lembrar; objetos carregados deixam de valer |
+        | Juntar as cinco listas em uma rota | Menos trabalho total | A rota fica presa àquela tela |
+
+        O `async` merece atenção, porque é a resposta da moda. Ele resolveria **este** nó, já que não haveria 40 threads para acabar. Cem pedidos esperariam conexão sem prender ninguém. Só que alguém ainda esperaria: o banco continua atendendo 15 por vez. Você troca uma semana de reescrita por um resultado parecido com o de um semáforo.
+
+        A melhor resposta combina custo e efeito: semáforo agora, porque remove o desastre em um lugar só. Depois, medir se cinco listas por abertura fazem sentido. O projeto tem uma rota de painel que já junta os números do mês.
+      en: |
+        | Option | You get | You pay |
+        | --- | --- | --- |
+        | Semaphore at the entrance | A few lines, in one place | Per process; the queue grows in a long spike |
+        | Rewrite with `async` | The 40-thread limit disappears | Touches all database access; one forgotten blocking call stalls the server |
+        | Release the connection sooner | More requests on the same connections | Every route has to remember; loaded objects stop being valid |
+        | Merge the five lists into one route | Less total work | The route is tied to that screen |
+
+        `async` deserves attention because it is the fashionable answer. It would fix **this** knot, since there would be no 40 threads to run out of. A hundred requests would wait for a connection without holding anyone up. Someone would still wait, though: the database keeps serving 15 at a time. You trade a week of rewriting for a result close to a semaphore's.
+
+        The best answer weighs cost and effect: the semaphore now, because it removes the disaster in a single place. Then measure whether five lists per visit make sense. The project has a dashboard route that already gathers the month's numbers.
+    erro_comum:
+      pt: "Pôr `async def` nas rotas e manter o SQLAlchemy síncrono. Cada consulta passa a travar o servidor inteiro, e fica pior do que antes."
+      en: "Putting `async def` on the routes and keeping synchronous SQLAlchemy. Each query now blocks the whole server, which is worse than before."
+
+  - id: duas-copias
+    pergunta: { pt: "O sistema cresce e você sobe três cópias da API. O que acontece com o limite de 15?", en: "The system grows and you run three copies of the API. What happens to the limit of 15?" }
+    boa_resposta:
+      - { pt: "O semáforo e o pool vivem na memória de cada processo: viram três filas de 15, até 45 conexões.", en: "The semaphore and the pool live in each process's memory: they become three queues of 15, up to 45 connections." }
+      - { pt: "A soma precisa caber no máximo do banco, com folga para migração e manutenção.", en: "The sum has to fit in the database's maximum, with room for migrations and maintenance." }
+      - { pt: "Outras coisas guardadas em memória também deixam de ser globais, como a contagem de tentativas de login.", en: "Other things kept in memory also stop being global, such as the count of login attempts." }
+      - { pt: "Com muitas cópias, um pooler como o PgBouncer passa a dividir poucas conexões entre todas.", en: "With many copies, a pooler such as PgBouncer shares a few connections among all of them." }
+    comentada:
+      pt: |
+        A pergunta por trás é: **o que no seu sistema supõe que só existe um processo?** Procure variáveis de módulo, `Lock`, semáforos e dicionários globais.
+
+        No Nidaris há duas:
+
+        - **A fila.** Três cópias continuam seguras, porque cada uma respeita o próprio pool. Só a conta do total muda.
+        - **A contagem de tentativas de login.** O próprio código avisa que ela "não é compartilhado entre várias instâncias da API", e o README lista isso como limite atual. Com três cópias, um limite de 10 pode virar até 30. O destino natural seria Redis ou uma tabela.
+
+        Repare na diferença: um limite que protege **recurso local** pode ser por processo. Um limite que expressa **uma regra** precisa ser de todos.
+
+        E a trava dos contratos, com `FOR UPDATE`? Continua valendo com qualquer número de cópias, porque mora no banco, por onde todas passam. Se alguém tivesse usado um `threading.Lock` em Python, ele funcionaria com uma cópia e falharia em silêncio com duas.
+      en: |
+        The question behind this one is: **what in your system assumes there is only one process?** Look for module variables, `Lock`s, semaphores and global dictionaries.
+
+        Nidaris has two:
+
+        - **The queue.** Three copies are still safe, because each respects its own pool. Only the total changes.
+        - **The count of login attempts.** The code itself warns that it isn't shared between API instances, and the README lists it as a current limitation. With three copies, a limit of 10 can become up to 30. Its natural home would be Redis or a table.
+
+        Notice the difference: a limit that protects a **local resource** can be per process. A limit that expresses **a rule** has to belong to everyone.
+
+        And the contracts lock, with `FOR UPDATE`? It holds with any number of copies, because it lives in the database, which they all go through. Had someone used a `threading.Lock` in Python, it would work with one copy and fail silently with two.
+    erro_comum:
+      pt: "Multiplicar cópias da API para aguentar mais gente quando o limite é o banco. Mais portas para a mesma cozinha."
+      en: "Multiplying API copies to serve more people when the limit is the database. More doors to the same kitchen."
+codigo:
+  - { repo: Nidaris, caminho: backend/app/core/request_queue.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "22-82" }
+  - { repo: Nidaris, caminho: backend/app/database.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "11-14" }
+  - { repo: Nidaris, caminho: backend/tests/test_request_queue.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "12-34" }
+fontes:
+  - { titulo: "Starlette: Thread Pool", url: "https://starlette.dev/threadpool/", acessado: 2026-12-24 }
+  - { titulo: "FastAPI: Concurrency and async / await", url: "https://fastapi.tiangolo.com/async/", acessado: 2026-12-24 }
+  - { titulo: "SQLAlchemy: Connection Pooling", url: "https://docs.sqlalchemy.org/en/21/core/pooling.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

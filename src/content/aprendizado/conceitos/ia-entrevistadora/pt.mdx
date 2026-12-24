@@ -1,0 +1,60 @@
+A divisão da conta funciona. Numa entrevista, é aí que começa: "e se forem zero pessoas?", "e um estorno?", "por que o primeiro paga o centavo?". Terceiro papel: entrevistadora.
+
+```python roda
+def dividir(total, pessoas):
+    parte, resto = divmod(total, pessoas)
+    return [parte + 1] * resto + [parte] * (pessoas - resto)
+```
+
+## O pedido
+
+```text
+Você é quem me entrevista para uma
+vaga júnior. O tema é esta função.
+Uma pergunta por vez, e espere.
+Aprofunde a partir do que eu disser.
+Não dê respostas nem elogios no meio.
+Depois de 5 perguntas, diga o que
+faltou, com um exemplo de cada.
+
+Código: <cole aqui>
+```
+
+Responda em voz alta antes de digitar. A frase que sai torta mostra o que ainda não está claro.
+
+## Duas perguntas que costumam vir
+
+<Palpite pergunta="O que acontece com dividir(1000, 0)? E com um estorno de -1000 entre 3?">
+
+```python roda
+try:
+    dividir(1000, 0)
+except ZeroDivisionError:
+    print("ZeroDivisionError")
+
+estorno = dividir(-1000, 3)
+print(estorno, sum(estorno))
+```
+
+```text saida
+ZeroDivisionError
+[-333, -333, -334] -1000
+```
+
+Zero pessoas quebra com um erro que não explica a regra. O estorno fecha, porque `divmod` arredonda a parte para baixo e o resto compensa. No estorno, quem "ganha" o centavo muda de lugar, e vale dizer isso.
+
+</Palpite>
+
+Uma boa resposta para o zero diz o que a função deveria fazer (recusar, com uma mensagem clara) antes de dizer como.
+
+## Depois da entrevista
+
+Peça o que faltou e confira cada ponto. A avaliação é uma opinião de um modelo que pode errar e que [pode puxar para o que você parece querer ouvir](https://arxiv.org/html/2310.13548v4). Anote duas coisas para estudar, e refaça a entrevista em outro dia sem olhar.
+
+## Quando não usar
+
+Com o assunto ainda novo, entrevista só mostra que você não sabe, o que você já sabia. Use a tutora primeiro. E ela não imita uma entrevista por completo: não há pressão de tempo real nem alguém lendo sua reação. Vale treinar também com uma pessoa.
+
+O erro mais comum é copiar a resposta comentada e achar que treinou.
+
+<ExpliqueVoce conceito="ia-entrevistadora" lang="pt" pergunta="Defenda em um minuto por que a sua função nunca perde um centavo e diga o que ela ainda não trata." />

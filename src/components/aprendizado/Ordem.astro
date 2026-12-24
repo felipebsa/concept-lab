@@ -16,6 +16,13 @@ const casos = {
     { pt: ["send_reset_link envia o e-mail", "Se demorar ou falhar, a resposta já foi."], en: ["send_reset_link sends the email", "If it is slow or fails, the response is already gone."] },
     { pt: ["get_db fecha a sessão", "O código depois do yield é o último a rodar."], en: ["get_db closes the session", "The code after yield is the last to run."] },
   ],
+  cadastro: [
+    { pt: ["A API lê o corpo como JSON", "Se o texto estiver quebrado, a resposta é 422 antes de tudo."], en: ["The API reads the body as JSON", "If the text is broken, the answer is 422 before anything else."] },
+    { pt: ["Ela descobre quem está pedindo", "Sem token válido, 401."], en: ["It finds out who is asking", "Without a valid token, 401."] },
+    { pt: ["Os campos são conferidos", "Falta o cep ou o tipo não existe: 422."], en: ["The fields are checked", "Missing cep or unknown type: 422."] },
+    { pt: ["A rota grava no banco", "O dono vem do login, e não do que foi enviado."], en: ["The route writes to the database", "The owner comes from the login, not from what was sent."] },
+    { pt: ["A resposta 201 volta", "Só com os campos declarados no formato de saída."], en: ["The 201 response goes back", "Only with the fields declared in the output shape."] },
+  ],
 } satisfies Record<string, Record<Lang, [string, string]>[]>;
 
 const t = {

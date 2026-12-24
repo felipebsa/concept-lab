@@ -1,0 +1,112 @@
+Muita gente usa "API" e "back-end" como se fossem a mesma palavra. A diferença aparece quando um segundo programa precisa fazer o que a sua tela faz.
+
+## O problema sem ela
+
+Você está fazendo um sistema de aluguel. A pessoa preenche o endereço, escolhe o tipo e clica em "Salvar imóvel". O jeito mais direto é a tela gravar no banco.
+
+Funciona com uma tela. Depois chega um script que importa imóveis de uma planilha. Ele precisa das mesmas regras, então alguém as copia:
+
+```python roda
+BANCO = []
+TIPOS = {"apartment", "house"}
+
+def salvar_pela_tela(endereco, tipo):
+    if tipo not in TIPOS:
+        return "tipo inválido"
+    BANCO.append({"endereco": endereco, "tipo": tipo})
+    return "salvo"
+
+def salvar_pela_planilha(endereco, tipo):
+    BANCO.append({"endereco": endereco, "tipo": tipo})
+    return "salvo"
+
+print(salvar_pela_tela("Rua A, 1", "castelo"))
+print(salvar_pela_planilha("Rua B, 2", "castelo"))
+```
+
+```text saida
+tipo inválido
+salvo
+```
+
+A cópia esqueceu a regra, e agora existe um castelo no banco. Além disso, quem grava direto precisa da senha do banco. Se a tela roda no navegador, a senha vai junto para o computador de cada pessoa.
+
+## O que muda
+
+Um programa só passa a mexer no banco. Os outros pedem a ele, sempre do mesmo jeito:
+
+```python roda
+def cadastrar_imovel(pedido):
+    if pedido.get("kind") not in TIPOS:
+        return 422, {"erro": "tipo inválido"}
+    imovel = {"id": len(BANCO) + 1, **pedido}
+    BANCO.append(imovel)
+    return 201, imovel
+```
+
+Isso já tem a forma de uma API. Existe um pedido com um formato, e uma resposta para cada situação. O número diz o resultado: 201 é "criei", 422 é "entendi o pedido e não aceito os dados".
+
+<Palpite pergunta="A tela e a planilha mandam um castelo. Quantos imóveis entram no banco?">
+
+```python roda
+BANCO.clear()
+for origem in ["tela", "planilha"]:
+    pedido = {"address": "Rua C, 3", "kind": "castelo"}
+    status, _ = cadastrar_imovel(pedido)
+    print(origem, status)
+print("no banco:", len(BANCO))
+```
+
+```text saida
+tela 422
+planilha 422
+no banco: 0
+```
+
+Nenhum. A regra mora num lugar, e todo mundo passa por ele.
+
+</Palpite>
+
+## Onde entra a internet
+
+No exemplo, pedir é chamar uma função. Numa API web, o pedido vira texto, atravessa a rede por HTTP e a resposta volta do mesmo jeito. O combinado continua igual: o que mandar e o que esperar. O formato desse texto está em [o pedido HTTP](/aprendizado/conceito/pedido-http).
+
+"API" não quer dizer só web. As funções de uma biblioteca também são uma API: o combinado de como usá-la. Nesta aula, falamos da API web.
+
+## Uma analogia
+
+Pense no formulário de um balcão. Você preenche os campos pedidos, entrega e recebe um protocolo ou o motivo da recusa. Não precisa saber em que gaveta o papel vai parar.
+
+A comparação falha num ponto. Um atendente pode entender um campo mal preenchido e dar um jeito. A API só aceita o que foi escrito no combinado.
+
+## No código real
+
+No Nidaris, a tela fala com o servidor por uma função só, em `frontend/lib/api.ts`. O miolo dela é uma linha:
+
+```ts
+res = await fetch(url, { method, headers, body })
+```
+
+Do outro lado, a rota recebe o pedido e é ela que grava:
+
+```python
+@router.post("/register", status_code=201,
+             response_model=SchemaPropertyResponse)
+def property_create(property: SchemaPropertyCreate, ...):
+```
+
+A tela não importa nada do Python. Ela conhece o caminho, os campos e as respostas. Por isso também dá para cadastrar um imóvel pelo terminal, com `curl`, sem abrir o site.
+
+## Quando não usar
+
+Se as duas partes rodam no mesmo programa, chame a função. Uma API por rede no meio acrescenta conversão para texto, tempo de ida e volta e um jeito novo de falhar: o outro lado pode não responder.
+
+O erro mais comum é confiar na tela. Uma lista com tipos válidos ajuda quem usa o site, mas a regra que protege o banco precisa estar no servidor.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que é uma API?"
+
+Uma boa resposta fala em combinado de pedidos e respostas, dá um exemplo concreto e diz o que se ganha: quem chama não conhece o que há por dentro. Se souber separar API de back-end e de HTTP, melhor.
+
+<ExpliqueVoce conceito="o-que-e-uma-api" lang="pt" pergunta="Explique para alguém que nunca programou por que o aplicativo do banco no celular não fala direto com o banco de dados." />

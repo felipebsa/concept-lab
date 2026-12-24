@@ -1,0 +1,55 @@
+---
+import Aprendizado from "../../../layouts/Aprendizado.astro";
+import { ui, type Lang } from "../../../i18n/aprendizado";
+import { rotas, par } from "../../../lib/aprendizado/rotas";
+import { contrato } from "../../../lib/aprendizado/sistema-contrato/textos";
+import { sistemas } from "../../../lib/aprendizado/sistemas";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const s = t.sistemas;
+const lista = await sistemas();
+const grupos = (["felipe", "aberto"] as const).filter((g) => lista.some((x) => x.data.origem === g));
+---
+<Aprendizado titulo={s.titulo} descricao={s.resumo} lang={lang} enderecos={par(rotas.sistemas)}>
+  <div class="estudo">
+    <div class="leitura">
+      <p class="migalhas"><a href={rotas.inicio(lang)}>{t.nome}</a></p>
+      <h1 class="titulo-pagina">{s.titulo}</h1>
+      <p class="resumo">{s.resumo}</p>
+      {grupos.map((g) => (
+        <section class="sis-grupo" aria-labelledby={`grupo-${g}`}>
+          <h2 id={`grupo-${g}`}>{s.grupos[g]}</h2>
+          <ul>
+            {lista.filter((x) => x.data.origem === g).map((x) => (
+              <li>
+                <h3><a href={rotas.sistema(lang, x.id)}>{x.data.nome}</a></h3>
+                <p class="sis-oque">{x.data.oque[lang]}</p>
+                <p>{x.data.pergunta[lang]}</p>
+                <p class="sis-ensina">{x.data.ensina[lang]}</p>
+                {x.id === "nidaris" && <p><a href={rotas.caminhoContrato(lang)}>{contrato[lang].titulo}</a>. {contrato[lang].resumo}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <section class="sis-metodo" aria-labelledby="metodo">
+        <h2 id="metodo">{s.metodoTitulo}</h2>
+        <ol>{s.metodo.map(([nome, texto]) => <li><b>{nome}.</b> {texto}</li>)}</ol>
+        <h3 id="pedido">{s.pedidoTitulo}</h3>
+        <pre class="codigo sis-pedido" id="pedido-texto" tabindex="0" aria-labelledby="pedido">{s.pedido}</pre>
+        <p class="sis-copiar"><button type="button" class="botao" hidden data-copia="pedido-texto" data-copiado={t.banco.copiado} data-copiar-manual={t.banco.copiarManual}>{s.copiar}</button> <span role="status"></span></p>
+      </section>
+    </div>
+    <nav class="lateral" aria-label={s.titulo}>
+      <h2>{s.titulo}</h2>
+      <ul>
+        {grupos.map((g) => <li><a href={`#grupo-${g}`}>{s.grupos[g]}</a></li>)}
+        <li><a href="#metodo">{s.metodoTitulo}</a></li>
+      </ul>
+    </nav>
+  </div>
+</Aprendizado>
+<script>
+  import "../../../scripts/aprendizado/copiar";
+</script>

@@ -1,0 +1,120 @@
+"Deu erro na requisição" não ajuda ninguém. Quando você sabe ler o pedido, o erro passa a ter endereço: foi o método, o caminho, um cabeçalho ou o corpo?
+
+## O problema sem isso
+
+A tela de cadastro de imóvel manda os dados e o servidor precisa saber quatro coisas. O que fazer? Criar, ler, apagar? Com o quê? Quem está pedindo? Quais são os dados?
+
+Se cada programa inventasse o próprio jeito de dizer isso, nenhum servidor entenderia o navegador de outra empresa. O HTTP é o formato combinado.
+
+## Como funciona
+
+Este é o pedido que criou um imóvel no Nidaris, rodando no computador, com o token cortado:
+
+```text
+POST /property/register HTTP/1.1
+Host: localhost:8765
+User-Agent: curl/8.5.0
+Accept: */*
+Authorization: Bearer eyJhbGciOiJI…
+Content-Type: application/json
+Content-Length: 91
+
+{"address":"Rua das Flores, 123","cep":"01001-000",...}
+```
+
+1. **Método** (`POST`): a intenção. `GET` lê, `POST` cria ou dispara uma ação, `PUT` e `PATCH` alteram, `DELETE` apaga. É uma convenção: o servidor é que decide o que faz.
+2. **Caminho** (`/property/register`): sobre o quê.
+3. **Cabeçalhos**: um por linha, `Nome: valor`. `Content-Type` diz o formato do corpo, e `Authorization` diz quem pede.
+4. **Linha em branco**, e depois o **corpo**: os dados. Um `GET` normalmente não tem.
+
+Monte um você mesmo. O programa junta as peças como texto:
+
+```python roda
+import json
+
+corpo = json.dumps({"kind": "house", "cep": "01001-000"})
+pedido = "\r\n".join([
+    "POST /property/register HTTP/1.1",
+    "Content-Type: application/json",
+    f"Content-Length: {len(corpo.encode())}",
+    "",
+    corpo,
+])
+print(pedido.replace("\r\n", "\n"))
+```
+
+```text saida
+POST /property/register HTTP/1.1
+Content-Type: application/json
+Content-Length: 37
+
+{"kind": "house", "cep": "01001-000"}
+```
+
+E o outro lado faz o caminho contrário, cortando na linha em branco:
+
+```python roda
+cabeca, corpo_lido = pedido.split("\r\n\r\n", 1)
+linhas = cabeca.split("\r\n")
+metodo, caminho, _ = linhas[0].split(" ")
+cabecalhos = dict(l.split(": ", 1) for l in linhas[1:])
+
+print(metodo, caminho)
+print(cabecalhos["Content-Type"])
+print(json.loads(corpo_lido)["kind"])
+```
+
+<Palpite pergunta="Se o endereço fosse 'São Paulo', o Content-Length contaria letras ou bytes?">
+
+```text saida
+POST /property/register
+application/json
+house
+```
+
+Conta **bytes**, por isso o exemplo usa `corpo.encode()`. Em UTF-8, o `ã` ocupa dois bytes. Aqui o `json.dumps` escreveria `\u00e3` e tudo viraria ASCII, mas não conte com isso.
+
+</Palpite>
+
+Um servidor de verdade trata muitos casos que este recorte ignora. Não escreva o seu parser em produção.
+
+## Uma analogia
+
+É como um envelope. Por fora vão o destino e o que se quer que façam. Por dentro, o conteúdo. A comparação falha porque aqui nada é lacrado: sem HTTPS, quem está no caminho lê tudo, inclusive o token.
+
+## No código real
+
+A tela do Nidaris monta essas peças em `frontend/lib/api.ts`:
+
+```ts
+const headers: Record<string, string> = {}
+const jwt = token.get()
+if (auth && jwt) headers.Authorization = `Bearer ${jwt}`
+
+let body: BodyInit | undefined
+...
+} else if (json !== undefined) {
+  headers['Content-Type'] = 'application/json'
+  body = JSON.stringify(json)
+}
+```
+
+No teste local, o mesmo JSON enviado como `text/plain` voltou assim:
+
+```text
+422 {"detail":[{"type":"model_attributes_type",
+"loc":["body"],"msg":"Input should be a valid dictionary
+or object to extract fields from"}]}
+```
+
+## Quando não se preocupar
+
+No dia a dia você não escreve esse texto à mão: `fetch`, `httpx` e `curl` montam para você, e errar uma quebra de linha é quase impossível. Ler é que importa. O erro mais comum é culpar o back-end sem abrir o pedido que saiu: muitas vezes o campo foi com o nome errado, ou o `Content-Type` faltou.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença entre GET e POST?"
+
+Uma boa resposta vai além de "um pega, outro manda": pela convenção, GET só lê e pode ser repetido sem efeito, POST pode criar algo a cada envio. No teste do Nidaris, dois POST iguais criaram dois imóveis.
+
+<ExpliqueVoce conceito="pedido-http" lang="pt" pergunta="Abra a aba de rede do navegador num site qualquer, escolha um pedido e explique cada parte dele em voz alta." />

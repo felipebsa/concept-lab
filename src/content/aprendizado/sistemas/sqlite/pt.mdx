@@ -1,0 +1,62 @@
+## O problema que ele resolve
+
+Você está na metade de um relatório de vendas. O programa já somou janeiro e está em fevereiro quando alguém corrige uma venda de janeiro. Se o banco mostrasse a correção no meio da leitura, metade do relatório seria de antes e metade de depois. O total não bateria com nada.
+
+Dá para resolver trancando tudo: enquanto você lê, ninguém grava. Funciona, e todo mundo espera por você.
+
+O modo WAL (*write-ahead log*, registro escrito antes) acha uma terceira saída. Ele não vem ligado: é uma linha, `PRAGMA journal_mode = WAL`. O que é novo vai para o fim de outro arquivo, e cada leitor guarda uma marca: "para mim, o mundo acaba aqui". O [comentário no próprio código](https://github.com/sqlite/sqlite/blob/9c488afe6367398d55235aa8cc542c7fada4f2d0/src/wal.c#L108-L117) explica a regra em dez linhas.
+
+## O que rodamos
+
+Duas conexões no mesmo arquivo, só com a biblioteca padrão do Python. Você pode repetir com [`experimentos/sqlite_wal.py`](https://github.com/felipebsa/concept-lab/blob/main/experimentos/sqlite_wal.py):
+
+```text
+A  BEGIN                                      ok
+A  SELECT balance FROM account                100
+B  UPDATE account SET balance = 70            ok
+A  SELECT balance FROM account                100
+A  UPDATE account SET balance = balance - 10  SQLITE_BUSY_SNAPSHOT
+A  ROLLBACK                                   ok
+A  BEGIN IMMEDIATE                            ok
+B  BEGIN IMMEDIATE                            SQLITE_BUSY
+A  UPDATE account SET balance = balance - 10  ok
+A  COMMIT                                     ok
+B  SELECT balance FROM account                60
+```
+
+Repare em duas recusas diferentes. `SQLITE_BUSY_SNAPSHOT` diz que **o que você leu ficou velho**: esperar não adianta, é preciso recomeçar. `SQLITE_BUSY` diz que **outra pessoa está gravando agora**: aí esperar um pouco resolve.
+
+<Palpite pergunta="No PostgreSQL, com a configuração padrão, A lê 100, B grava 70 e A manda tirar 10. Ele também recusa?">
+
+Não. O nível padrão, `READ COMMITTED`, aceita e chega a 60. O `UPDATE` olha a linha de novo na hora de gravar e faz 70 menos 10. Em `REPEATABLE READ`, que promete um retrato parado como o do WAL, ele recusa:
+
+```text
+READ COMMITTED
+  A reads 100
+  B sets balance = 70
+  A subtracts 10: ok, final 60
+REPEATABLE READ
+  A reads 100
+  B sets balance = 70
+  A subtracts 10: could not serialize access due to concurrent update
+```
+
+Cuidado com a primeira parte. Ela só deu certo porque a conta foi feita **dentro** do banco, com `balance - 10`. Se o programa lesse 100, calculasse 90 e gravasse 90, a mudança de B sumiria sem nenhum aviso.
+
+</Palpite>
+
+## Camadas que têm motivo
+
+O README lista os arquivos principais, e cada camada só conversa com a vizinha. Na nossa opinião, é um dos melhores exemplos de camadas que dá para ler, porque cada uma existe por um motivo técnico. A última prova isso: o SQLite roda em Linux e Windows trocando a peça que fala com o sistema operacional. É a mesma ideia da inversão de dependência, em C.
+
+Compare com um projeto que tem `controller`, `service` e `repository` só repassando a chamada. Se você apagasse uma camada e nada ficasse mais difícil, ela não tinha motivo.
+
+## Quando usar, segundo os próprios autores
+
+A [página deles](https://sqlite.org/whentouse.html) diz que um site com menos de 100 mil acessos por dia deve funcionar bem com SQLite, e chama o número de conservador. Também diz quando sair: dados do outro lado da rede, muita gente gravando ao mesmo tempo ou volume enorme.
+
+O Nidaris e o Nippon-System usam PostgreSQL. No Nippon, a API e o banco são serviços separados, então a regra da rede já decide sozinha.
+
+## Quando não copiar
+
+Uma ideia tentadora é usar SQLite nos testes, porque é rápido, e PostgreSQL no ar. Você acabou de ver o preço: a mesma sequência é recusada no SQLite em modo WAL e aceita no PostgreSQL com a configuração padrão. O teste estaria conferindo as regras de outro banco: o que ele aprova ou reprova diz pouco sobre o que os clientes vão encontrar. Os testes do Nidaris rodam em PostgreSQL, e concordamos com essa escolha.

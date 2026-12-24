@@ -1,0 +1,52 @@
+id: ia-entrevistadora
+trilha: estudar-com-ia
+nivel: 2
+pergunta:
+  pt: "Como fazer a IA me entrevistar de um jeito útil?"
+  en: "How do I get a useful mock interview from an AI?"
+resposta:
+  pt: "Peça uma pergunta por vez, sem resposta nem elogio no meio, com perguntas que aprofundam o que você disse. No fim, peça o que faltou, com exemplo. Fale em voz alta. A nota dela é uma opinião: confira o que ela afirmar."
+  en: "Ask for one question at a time, with no answers or praise in between, and follow-ups that dig into what you said. At the end, ask what was missing, with an example. Speak out loud. Its grade is an opinion: check what it claims."
+cobrado: [entrevista]
+cobrado_porque:
+  pt: "É treino para entrevista: defender a própria solução quando vem uma pergunta seguinte."
+  en: "It is interview practice: defending your own solution when a follow-up question arrives."
+prerequisitos: [ia-revisora]
+relacionados: [ia-tutora, explicar-e-corrigir]
+fontes:
+  - { titulo: "Sharma e outros: Towards Understanding Sycophancy in Language Models (arXiv 2310.13548v4)", url: "https://arxiv.org/html/2310.13548v4", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Por que pedir que ela não mostre a resposta entre as perguntas?"
+      en: "Why ask it not to show answers between questions?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Porque a resposta mostrada ajuda nas perguntas seguintes e apaga o que você não sabia", en: "Because a shown answer helps with the next questions and hides what you did not know" }
+        explica: { pt: "Guarde tudo para o fim.", en: "Keep it all for the end." }
+      - texto: { pt: "Para a conversa ficar mais curta", en: "To make the conversation shorter" }
+        explica: { pt: "Encurta um pouco, mas não é o ponto.", en: "A little, but that is not the point." }
+      - texto: { pt: "Porque ela não sabe a resposta", en: "Because it does not know the answer" }
+        explica: { pt: "Ela costuma responder. O problema é responder cedo.", en: "It usually does answer. The problem is answering early." }
+  - pergunta:
+      pt: "Com a função corrigida, o que dividir(-1000, 3) soma?"
+      en: "With the fixed function, what does split(-1000, 3) add up to?"
+    alternativas:
+      - correta: true
+        texto: { pt: "-1000", en: "-1000" }
+        explica: { pt: "divmod(-1000, 3) dá (-334, 2): duas partes de -333 e uma de -334.", en: "divmod(-1000, 3) gives (-334, 2): two shares of -333 and one of -334." }
+      - texto: { pt: "-999", en: "-999" }
+        explica: { pt: "A parte inteira arredonda para baixo e o resto compensa.", en: "The whole part rounds down and the remainder makes up for it." }
+      - texto: { pt: "Dá erro", en: "It raises an error" }
+        explica: { pt: "Número negativo é divisível. Quem dá erro é dividir por zero.", en: "Negative numbers divide fine. Dividing by zero is what raises." }
+  - pergunta:
+      pt: "A IA disse que sua resposta está errada e você discorda. O que fazer?"
+      en: "The AI says your answer is wrong and you disagree. What do you do?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Testar ou abrir a documentação", en: "Test it or open the documentation" }
+        explica: { pt: "A nota dela é uma opinião até alguém conferir.", en: "Its grade is an opinion until someone checks." }
+      - texto: { pt: "Aceitar, porque ela corrige melhor", en: "Accept it, since it grades better" }
+        explica: { pt: "Ela também erra.", en: "It makes mistakes too." }
+      - texto: { pt: "Insistir até ela concordar", en: "Insist until it agrees" }
+        explica: { pt: "No estudo, pressionar fez modelos mudarem de resposta. Concordar não prova nada.", en: "In the study, pushing made models change answers. Agreement proves nothing." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

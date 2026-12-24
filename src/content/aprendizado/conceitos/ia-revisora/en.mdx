@@ -1,0 +1,70 @@
+You wrote the function that splits the bill and want a second opinion:
+
+```python roda
+def split(total, people):
+    return [total // people] * people
+```
+
+## The request that pulls praise
+
+"I wrote this function, it came out clean, what do you think?" A [study on sycophancy in models](https://arxiv.org/html/2310.13548v4) saw feedback grow more positive when the user said they liked or wrote the text, and more negative when they said they disliked it. The texts judged were arguments, poems and maths solutions, not code, and the models were from 2023. Current ones may behave differently. The caution costs little.
+
+## The request that asks for proof
+
+```text
+Review this code. Criteria:
+1. The shares add up to the total.
+2. Nobody pays 2 cents more than
+   anyone else.
+3. Invalid input raises a clear error.
+For each problem, show an input that
+triggers it. If you find none, say
+what you tested.
+```
+
+The criteria come first and your opinion is absent. What matters is the input that triggers the bug: you do not have to believe it, only run it.
+
+<Palpite pergunta="With split(1000, 3), what do the shares add up to?">
+
+```python roda
+shares = split(1000, 3)
+print(shares, sum(shares))
+```
+
+```text saida
+[333, 333, 333] 999
+```
+
+Criterion 1 broke, and you saw it for yourself.
+
+</Palpite>
+
+## Fix it and turn it into a test
+
+```python roda
+def split(total, people):
+    share, rest = divmod(total, people)
+    return [share + 1] * rest + [share] * (people - rest)
+
+for total in (1000, 1001, 5, -1000):
+    assert sum(split(total, 3)) == total
+print(split(1000, 3))
+```
+
+```text saida
+[334, 333, 333]
+```
+
+The `assert` keeps the criterion. At the next change, this case reviews itself.
+
+## Distrust both directions
+
+A review can miss a bug and can report one that does not exist. In the same study, a plain "are you sure?" made models change answers, including right ones. So do not argue: run it.
+
+## When not to use it
+
+An AI review replaces neither tests nor the person who knows the business rule. Whether the extra cent goes to the first person or is drawn by lot is decided by whoever charges the bill. And do not paste code with passwords or customer data into a service you are not allowed to use for it.
+
+The most common mistake is asking to "improve the code". A different version comes back, and you do not know whether it is better.
+
+<ExpliqueVoce conceito="ia-revisora" lang="en" pergunta="Pick a function of yours and write three criteria a review should test." />
