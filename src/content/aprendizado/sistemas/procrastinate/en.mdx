@@ -1,0 +1,64 @@
+## The problem it solves
+
+Someone places an order in your shop. The PDF receipt takes four seconds to build, and nobody wants to stare at a spinner for that. So you write down "build the receipt for order 42", respond right away, and let another program make the PDF.
+
+That note has to live somewhere. The usual move is a dedicated service such as Redis or RabbitMQ. The Procrastinate authors say that running PostgreSQL well [is already work](https://github.com/procrastinate-org/procrastinate/blob/de0a2c0d270a0005d03161094267216fb41600fd/docs/discussions.md?plain=1#L15-L28), and that a second service doubles the bill: another backup, more monitoring, one more thing that goes down. So they put the queue in a table.
+
+A table doesn't know how to share out work. That is the problem in the drawing above.
+
+## What we ran
+
+Four real connections, a small table of our own and 0.3 s of work per job. The program is in [`experimentos/postgres_skip_locked.py`](https://github.com/felipebsa/concept-lab/blob/main/experimentos/postgres_skip_locked.py). This is the output on PostgreSQL 16:
+
+```text
+SELECT
+  worker 1  job 1  0.3 s
+  worker 2  job 1  0.3 s
+  worker 3  job 1  0.3 s
+  worker 4  job 1  0.3 s
+FOR UPDATE
+  worker 1  job 1  0.3 s
+  worker 2  job 4  1.2 s
+  worker 3  job 3  0.9 s
+  worker 4  job 2  0.6 s
+FOR UPDATE SKIP LOCKED
+  worker 1  job 4  0.3 s
+  worker 2  job 2  0.3 s
+  worker 3  job 1  0.3 s
+  worker 4  job 3  0.3 s
+```
+
+Who gets which job changes on every run. The rest doesn't: with no lock, the same job four times; with `FOR UPDATE`, one at a time; with `SKIP LOCKED`, all together.
+
+The whole difference is two words at the end of the query:
+
+```sql
+SELECT id FROM job
+WHERE status = 'todo'
+ORDER BY id LIMIT 1
+FOR UPDATE SKIP LOCKED;
+```
+
+## The question that tells users from readers
+
+<Palpite pergunta="The worker charged the card, and the power went out before it marked the job as done. What should the system do with that job?">
+
+The queue alone has no right answer. The job is stuck in `doing`, the heartbeat stopped, and the system knows someone died. It does **not** know whether the charge went through.
+
+Retry, and you may charge twice. Don't, and you may never charge. The fix lives inside the job: send the card company a unique key for that order, so a second attempt is recognised as the same one. That is called idempotency. The [Procrastinate docs](https://github.com/procrastinate-org/procrastinate/blob/de0a2c0d270a0005d03161094267216fb41600fd/docs/howto/production/retry_stalled_jobs.md?plain=1#L10-L15) show how to find stalled jobs; deciding whether they are safe to repeat is up to you.
+
+</Palpite>
+
+## Side by side with Nidaris
+
+Nidaris has no queue. The password recovery email goes out [after the response, in the same process](https://github.com/felipebsa/Nidaris/blob/aa5384ab89ee70c95060e2b6d914a9c3b5404ca1/backend/app/routes/landlord.py#L68-L79), using FastAPI's `BackgroundTasks`. If the process dies at that moment the job is gone, because it only existed in memory.
+
+In our opinion that is the right call here. Someone who didn't get the email asks for another. A stored queue starts to pay off when nobody will ask again: a receipt, a monthly charge, a due date reminder.
+
+## When not to copy it
+
+- **The database is already the bottleneck.** The queue will compete for the same connections and the same disk.
+- **Several systems need to read the same message.** Here, a job that is taken is consumed.
+- **Losing the job is no big deal.** Then `BackgroundTasks` does it with no table, no worker and no extra process to run.
+
+At the other extreme is Slack, which in 2017 reported [over 1.4 billion jobs on its busiest days](https://slack.engineering/scaling-slacks-job-queue/) and put Kafka in front of Redis. That is a different problem. Copying their answer for a thousand jobs a day means paying for a size you don't have.

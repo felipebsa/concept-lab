@@ -1,0 +1,55 @@
+## O problema que ele resolve
+
+O Nidaris cuida de imóveis, inquilinos, contratos e pagamentos. São dados amarrados: um contrato não existe sem imóvel, e um pagamento não existe sem contrato. Quando alguém exclui um imóvel, o que fazer com o resto?
+
+As respostas comuns são ruins cada uma do seu jeito. Apagar tudo em cascata não tem volta. Proibir a exclusão enquanto houver contrato deixa a pessoa presa. Marcar cada linha com "excluído" parece resolver, até a hora de desfazer: é a falha do primeiro modo do desenho.
+
+## O detalhe que faz funcionar
+
+São quatro colunas em cada tabela que pode ir para a lixeira ([`models/shelf.py`](https://github.com/felipebsa/Nidaris/blob/aa5384ab89ee70c95060e2b6d914a9c3b5404ca1/backend/app/models/shelf.py#L10-L15)):
+
+```python
+shelf         # vazio: em uso; senão, arquivo ou lixeira
+shelved_at    # quando saiu
+shelf_group   # o que saiu junto volta junto
+shelf_root    # o que a pessoa escolheu; o resto foi por consequência
+```
+
+O `shelf_group` guarda uma informação que quase todo sistema joga fora: **quais linhas saíram no mesmo gesto**. E o `shelf_root` diz qual delas a pessoa realmente escolheu. Por isso a lixeira mostra "Imóvel, com 1 contrato e 1 serviço", e não três itens soltos que ela não lembra de ter excluído.
+
+## O que rodamos
+
+O roteiro do desenho, no código do projeto e com PostgreSQL 16. Contrato 1 é o antigo, contrato 2 é o atual:
+
+```text
+start
+  in use: {'property': [1], 'contract': [1, 2], 'service': [1]}
+trash contract 1
+  in use: {'property': [1], 'contract': [2], 'service': [1]}
+trash property 1
+  in use: {'property': [], 'contract': [], 'service': []}
+restore property 1
+  in use: {'property': [1], 'contract': [2], 'service': [1]}
+```
+
+A primeira e a última linha são diferentes, e é isso que está certo: o contrato 1 continua na lixeira.
+
+<Palpite pergunta="O contrato foi para a lixeira. Enquanto isso, a pessoa alugou o mesmo imóvel para outro inquilino. Agora ela restaura o primeiro contrato. O que deveria acontecer?">
+
+Se ele voltasse como estava, haveria dois contratos ativos no mesmo imóvel e no mesmo período, que é justamente o que o sistema proíbe. Recusar a restauração também seria ruim: a pessoa quer o histórico de volta.
+
+O Nidaris devolve o contrato [como encerrado](https://github.com/felipebsa/Nidaris/blob/aa5384ab89ee70c95060e2b6d914a9c3b5404ca1/backend/app/core/shelf.py#L130-L134) e avisa quantos voltaram assim. Rodando:
+
+```text
+{'ended_contracts': 1}  {1: 'terminated', 2: 'active'}
+```
+
+A lição vale para qualquer "desfazer": o mundo andou enquanto o item estava guardado. Restaurar é uma ação nova e precisa passar pelas regras de hoje.
+
+</Palpite>
+
+## Quando não copiar
+
+- **Dado pessoal que alguém pediu para apagar.** Guardar "por via das dúvidas" é o contrário do pedido. Aqui a lixeira precisa de um fim de verdade.
+- **Tabelas soltas.** Se excluir uma linha não leva nada junto, uma coluna com a data de exclusão basta. O grupo só paga o próprio peso quando há dependência.
+- **Quando bastava perguntar.** Para algo barato de refazer, um "tem certeza?" ou alguns segundos para cancelar custam bem menos.
