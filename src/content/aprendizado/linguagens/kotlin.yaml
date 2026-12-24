@@ -1,0 +1,45 @@
+ordem: 12
+nome: Kotlin
+frase: { pt: "A linguagem do Android, que conversa com tudo de Java.", en: "The Android language, which works with everything Java." }
+oque:
+  pt: "Kotlin foi criada pela JetBrains para escrever menos do que em Java e usar as mesmas bibliotecas. O compilador obriga a tratar o valor que pode faltar, que é uma causa comum de app fechando sozinho. É a primeira escolha para app Android novo."
+  en: "Kotlin was created by JetBrains to write less than in Java while using the same libraries. The compiler makes you handle values that may be missing, a common reason apps close by themselves. It is the first choice for new Android apps."
+ficha:
+  desde: { pt: "Versão 1.0 em 2016", en: "Version 1.0 in 2016" }
+  roda: { pt: "Compila para a JVM, a mesma do Java, e também para outros destinos.", en: "Compiles for the JVM, the same as Java, and for other targets too." }
+  tipos: { pt: "Conferidos antes de rodar, inclusive o que pode ser nulo.", en: "Checked before running, including what may be null." }
+areas:
+  - nome: { pt: "Apps Android", en: "Android apps" }
+    forca: 3
+    faz: { pt: "Telas, câmera, notificação e dados guardados no aparelho.", en: "Screens, camera, notifications and data stored on the device." }
+    projeto: { pt: "Um app de gastos que funciona no modo avião.", en: "An expenses app that works in airplane mode." }
+    com: [android, sqlite]
+    carreira: mobile
+  - nome: { pt: "Servidor", en: "Servers" }
+    forca: 2
+    faz: { pt: "APIs com Spring, aproveitando o mundo Java com menos texto.", en: "APIs with Spring, using the Java world with less text." }
+    projeto: { pt: "A API que guarda os gastos do seu próprio app.", en: "The API that stores your own app's expenses." }
+    com: [spring, postgresql]
+    carreira: back-end
+  - nome: { pt: "Dividir código com o iPhone", en: "Sharing code with iPhone" }
+    forca: 2
+    faz: { pt: "O Kotlin Multiplatform reaproveita regras e rede entre Android e iOS.", en: "Kotlin Multiplatform reuses rules and networking between Android and iOS." }
+    projeto: { pt: "Leve só o cálculo do app para um módulo dividido, com testes.", en: "Move just the app's calculations into a shared module, with tests." }
+    com: [android, swift]
+limites:
+  - quando: { pt: "App só para iPhone", en: "iPhone-only apps" }
+    melhor: [swift]
+    porque: { pt: "As ferramentas da Apple partem do Swift.", en: "Apple's tooling starts from Swift." }
+  - quando: { pt: "Site", en: "Websites" }
+    melhor: [typescript]
+    porque: { pt: "O navegador e as bibliotecas de tela são do mundo JavaScript.", en: "Browsers and screen libraries belong to the JavaScript world." }
+passos:
+  - { pt: "Funções, classes, listas e valores que podem ser nulos.", en: "Functions, classes, lists and nullable values." }
+  - { pt: "Uma tela com Jetpack Compose.", en: "One screen with Jetpack Compose." }
+  - { pt: "Dados no aparelho e chamada de API com coroutines.", en: "On-device data and API calls with coroutines." }
+  - { pt: "Um app seu instalado no seu celular.", en: "An app of yours installed on your own phone." }
+usam:
+  - { nome: "Thunderbird (Android)", url: "https://github.com/thunderbird/thunderbird-android", oque: { pt: "App de e-mail.", en: "An email app." } }
+  - { nome: "Signal (Android)", url: "https://github.com/signalapp/Signal-Android", oque: { pt: "App de mensagens, com Kotlin e Java.", en: "A messaging app, with Kotlin and Java." } }
+trilhas: [logica]
+oficial: https://kotlinlang.org/docs/getting-started.html
