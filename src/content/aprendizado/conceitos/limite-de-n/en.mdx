@@ -1,0 +1,80 @@
+Before writing a line, you can tell whether an idea will pass. All it takes is one sum with the input size.
+
+## The problem without it
+
+You write a solution with two loops, test it with the sample in the statement, all good. You submit and get "time limit exceeded". The sample had 5 numbers. The judge's tests had 100 thousand.
+
+```python roda
+import math
+
+n = 100_000
+print("n log n:", round(n * math.log2(n)))
+print("n²:     ", n * n)
+```
+
+```text saida
+n log n: 1660964
+n²:      10000000000
+```
+
+One number is in the millions. The other is ten billion.
+
+## How to decide
+
+Start from a rough rule: a Python interpreter does somewhere in the **tens of millions** of simple steps per second. That is an order of magnitude, not a promise. It depends on the machine and on what each step does, so measure where the code will run:
+
+```python
+import time
+n, t = 10_000_000, time.perf_counter()
+total = 0
+for i in range(n):
+    total += i
+print(time.perf_counter() - t)
+```
+
+Then read the limit in the statement as a hint:
+
+| n up to | Cost that usually fits |
+| --- | --- |
+| 20 | O(2ⁿ) |
+| 500 | O(n³), with care in Python |
+| 5,000 | O(n²) |
+| 1,000,000 | O(n log n) or O(n) |
+| 10⁹ or more | O(log n) or a formula |
+
+<Palpite pergunta="n = 3,000 and you have a double loop. How many steps? Does it pass in 1 second?">
+
+9 million for the full square, or 4.5 million visiting each pair once. It should pass if the step is simple.
+
+</Palpite>
+
+## An analogy
+
+It is like checking that the sofa fits through the door before hauling it up the stairs. The measurement does not say how to carry it, it only rules out what will not fit. The comparison fails because here the "door" changes with language and machine.
+
+## Lowering the cost, one step at a time
+
+When the sum does not work out, there are known swaps:
+
+| If you have | Try | Becomes |
+| --- | --- | --- |
+| another loop to find the pair | dict of what you saw | O(n) |
+| adding the segment again | prefix or window | O(n) |
+| finding the smallest repeatedly | heap | O(n log n) |
+| trying values one by one | binary search on the answer | O(n log M) |
+
+Within the same cost, Python gains a lot from what is already done in C: `sum`, `sorted`, `Counter` and set operations run the loop outside the interpreter. That changes the constant, not the shape. It helps when you were close, and does not save an O(n²) with n at a million.
+
+When there are several sizes, write them all. With `n` orders and `m` products, a loop inside a loop is O(n·m). If `n` is 100 thousand and `m` is 10, it is fine. If both are 100 thousand, it is not.
+
+## When not to use it
+
+In an ordinary system the bottleneck is usually disk, network or database, and the table above does not apply to them. Optimizing a loop over 50 items only makes code worse. The most common mistake is forgetting memory: a 100 thousand by 100 thousand matrix has 10 billion cells and does not fit, whatever the time is.
+
+## How it gets asked
+
+**Common question:** "What if the input had a million items?"
+
+A good answer does the math out loud, says which part breaks first (time or memory) and only then proposes a change.
+
+<ExpliqueVoce conceito="limite-de-n" lang="en" pergunta="A statement says n ≤ 200,000. Which costs do you rule out, and why?" />

@@ -1,0 +1,62 @@
+O seu código passa com dez linhas de teste e trava com o cadastro real. Nada mudou no código, só o tamanho da entrada. O Big-O é o jeito de prever isso antes.
+
+## O problema sem ele
+
+Você tem uma lista de e-mails e quer saber se algum se repete. A primeira ideia é comparar cada um com todos os que vêm depois. Vamos contar as comparações:
+
+```python roda
+def comparacoes(n):
+    passos = 0
+    for i in range(n):
+        for j in range(i + 1, n):
+            passos += 1
+    return passos
+
+for n in (10, 100, 1000):
+    print(n, comparacoes(n))
+```
+
+<Palpite pergunta="A lista passou de 100 para 1000 itens, dez vezes mais. Quantas vezes mais comparações?">
+
+```text saida
+10 45
+100 4950
+1000 499500
+```
+
+Cerca de cem vezes mais. Dez vezes a entrada, cem vezes o trabalho.
+
+</Palpite>
+
+## O que muda
+
+Contar os passos exatos dá `n(n-1)/2`. O que importa é o formato: quando `n` é grande, o `n²` domina. Jogamos fora o `/2` e o `-n` e escrevemos **O(n²)**.
+
+Ler o código costuma bastar:
+
+| Formato | O que costuma causar | Dobrar n |
+| --- | --- | --- |
+| O(1) | acesso direto, `x[i]` | igual |
+| O(log n) | cortar ao meio | +1 passo |
+| O(n) | um laço pela entrada | dobra |
+| O(n log n) | ordenar | pouco mais que dobra |
+| O(n²) | laço dentro de laço | 4 vezes |
+| O(2ⁿ) | testar todos os subconjuntos | impraticável |
+
+Duas regras ajudam. Partes em sequência somam, e sobra a maior: um laço e depois um laço duplo é O(n²). Laços aninhados multiplicam, e cada um conta pelo que percorre: um laço de `n` dentro de um de `m` é O(n·m).
+
+## Uma analogia
+
+Procurar um nome numa sala. Perguntar a cada pessoa é O(n). Todo mundo apertar a mão de todo mundo é O(n²). A comparação falha porque pessoas fazem várias coisas ao mesmo tempo, e um programa simples faz um passo por vez.
+
+## Quando não usar
+
+Big-O não diz qual código é mais rápido com 20 itens. Com entrada pequena, a solução simples e legível ganha. Ele também não vê onde o tempo está de verdade: uma consulta ao banco dentro de um laço O(n) pesa muito mais que mil somas. O erro mais comum é chamar de "O(n)" uma linha como `if x in lista`, dentro de um laço. A linha tem um laço escondido.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual é a complexidade da sua solução, em tempo e em memória?"
+
+Uma boa resposta diz o que é `n`, dá o tempo, dá a memória extra e explica de onde vem cada um. Se há um jeito melhor, diga o que ele custa.
+
+<ExpliqueVoce conceito="o-que-e-big-o" lang="pt" pergunta="Explique para alguém que só mede tempo com relógio por que o Big-O ignora constantes, e quando isso engana." />

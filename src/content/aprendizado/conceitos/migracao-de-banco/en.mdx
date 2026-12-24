@@ -18,7 +18,7 @@ def downgrade() -> None:
 
 `upgrade` moves forward, `downgrade` goes back. `down_revision` links one to the previous, forming a queue. The database keeps the current version in the `alembic_version` table, and `alembic upgrade head` applies only what is missing.
 
-## Generating is not reviewing
+## The draft needs a review
 
 `alembic revision --autogenerate` compares models with the database and writes a draft. It helps, but it does not understand intent:
 
@@ -46,7 +46,7 @@ op.alter_column(table, 'value', type_=sa.Numeric(12, 2),
                 postgresql_using='round(value::numeric, 2)')
 ```
 
-Think of a building recipe with numbered stages: every building follows the same order. The analogy fails because "going back" does not always rebuild: dropping a column and going back does not bring the content.
+Think of building instructions with numbered stages: every building follows the same order. The analogy fails because "going back" does not always rebuild: drop a column, go back, and its content is still gone.
 
 ## Cautions
 

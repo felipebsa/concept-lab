@@ -1,0 +1,85 @@
+One room, several meeting requests. How do you fit the most of them? One simple rule works and others only seem to.
+
+## The way
+
+Always pick the meeting that **ends earliest** among those that still fit.
+
+```python roda
+meetings = [(9, 17), (9, 10), (10, 12), (11, 13),
+            (12, 14)]
+free, chosen = 0, []
+by_end = sorted(meetings, key=lambda m: m[1])
+for start, end in by_end:
+    if start >= free:
+        chosen.append((start, end))
+        free = end
+print(chosen)
+```
+
+<Palpite pergunta="Does the 9 to 17 meeting get in?">
+
+```text saida
+[(9, 10), (10, 12), (12, 14)]
+```
+
+No. It would hold the room all day.
+
+</Palpite>
+
+## Why it works
+
+Take any optimal solution. Swap its first meeting for the one that ends earliest of all. It ends sooner or at the same time, so the others still fit. The swap makes nothing worse. Repeating it, the optimal solution becomes the greedy one.
+
+This is the **exchange argument**, and it is what most answers are missing.
+
+## When it fails
+
+```python roda
+def greedy(coins, amount):
+    used = []
+    for c in sorted(coins, reverse=True):
+        while amount >= c:
+            used.append(c)
+            amount -= c
+    return used
+
+print(greedy([1, 3, 4], 6))
+```
+
+```text saida
+[4, 1, 1]
+```
+
+Two coins of 3 would do. Taking the 4 closed the door. This calls for [dynamic programming](/en/aprendizado/conceito/estado-transicao-e-caso-base). Compare both in the [coin animation](/en/aprendizado/algoritmos/troco).
+
+## An analogy
+
+A buffet where you always take the tastiest dish first. You may fill up before the one worth most. The comparison fails because taste changes, and the algorithm does not.
+
+## How to distrust a greedy rule
+
+Before believing a rule, try to break it. There is a mechanical way: write the brute force for tiny inputs, generate random cases and compare. One difference kills the idea, and the smallest case usually shows why.
+
+For meetings, three rules look reasonable:
+
+| Rule | Counterexample |
+| --- | --- |
+| starts earliest | (9, 17) blocks (10, 11) and (12, 13) |
+| shortest | (11, 13) blocks (9, 12) and (12, 15) |
+| ends earliest | none, there is a proof |
+
+The same problem changes nature with one detail. If each meeting **pays a different amount** and you want the largest total, ending early stops working: one long meeting may earn more than three short ones. That is dynamic programming.
+
+Everyday coins such as 1, 5, 10, 25 and 50 work with greedy. That is a property of this set, not of the method.
+
+## When not to use it
+
+When one choice restricts the next in a way you cannot prove harmless. The most common mistake is trusting the sample in the statement.
+
+## How it gets asked
+
+**Common question:** "Why is choosing by end time correct?"
+
+A good answer makes the exchange argument and shows a counterexample for "starts earliest".
+
+<ExpliqueVoce conceito="escolha-gulosa" lang="en" pergunta="Invent a coin set where greedy fails and show the amount." />

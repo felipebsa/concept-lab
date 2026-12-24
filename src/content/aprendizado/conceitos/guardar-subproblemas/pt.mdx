@@ -1,0 +1,86 @@
+Uma escada de 30 degraus. Você sobe de 1 ou de 2 por vez. De quantas maneiras diferentes dá para chegar ao topo?
+
+## O problema
+
+O último passo veio do degrau 29 ou do 28. Então `maneiras(30) = maneiras(29) + maneiras(28)`. Vira código direto:
+
+```python roda
+chamadas = 0
+
+def maneiras(n):
+    global chamadas
+    chamadas += 1
+    if n <= 1:
+        return 1
+    return maneiras(n - 1) + maneiras(n - 2)
+
+for n in (10, 20, 25):
+    chamadas = 0
+    print(n, maneiras(n), "chamadas:", chamadas)
+```
+
+<Palpite pergunta="De 20 para 25 degraus, quantas vezes mais chamadas?">
+
+```text saida
+10 89 chamadas: 177
+20 10946 chamadas: 21891
+25 121393 chamadas: 242785
+```
+
+Umas onze vezes mais, com só 5 degraus a mais.
+
+</Palpite>
+
+## Onde está o desperdício
+
+Para calcular `maneiras(25)`, o programa calcula `maneiras(23)` duas vezes, `maneiras(22)` três vezes, e assim por diante. São poucos valores diferentes, pedidos muitas vezes.
+
+## Anote a resposta
+
+```python roda
+from functools import cache
+
+calculos = 0
+
+@cache
+def com_memoria(n):
+    global calculos
+    calculos += 1
+    if n <= 1:
+        return 1
+    return com_memoria(n - 1) + com_memoria(n - 2)
+
+print(com_memoria(25), "cálculos:", calculos)
+```
+
+```text saida
+121393 cálculos: 26
+```
+
+De 242.785 chamadas para 26 cálculos. `@cache` guarda o resultado de cada argumento num dict. O custo passa de exponencial para O(n), com O(n) de memória.
+
+## Uma analogia
+
+Fazer uma conta difícil e deixar o resultado num papel colado na mesa. Falha se a conta depende de algo que muda, como a hora: o papel fica errado.
+
+## Como reconhecer a repetição
+
+Dois sinais precisam aparecer juntos. O problema se quebra em problemas menores **do mesmo tipo**, e esses menores **voltam** por caminhos diferentes. Na escada, chega-se ao degrau 23 de várias formas, e a resposta dele não depende de como se chegou. Essa independência é o que permite guardar.
+
+Quando a resposta depende do caminho, ou o caminho vira parte do argumento, ou não há o que reaproveitar. Se na escada for proibido dar dois passos de 2 seguidos, a chave deixa de ser só o degrau: passa a ser `(degrau, ultimo_passo)`. Continua pequeno e continua valendo a pena.
+
+Um detalhe de `@cache`: ele nunca esquece. Num servidor que roda por dias, com argumentos sempre novos, a memória só cresce. `functools.lru_cache(maxsize=1000)` limita o tamanho e descarta o menos usado recentemente.
+
+Para medir se valeu, `com_memoria.cache_info()` mostra quantas vezes a resposta já estava lá.
+
+## Quando não usar
+
+Se a função tem efeito (grava, envia) ou depende de dado externo, guardar a resposta esconde mudanças. Se os subproblemas não se repetem, o cache só ocupa memória. O erro mais comum é `n` grande estourar a pilha: a memória não diminui a profundidade da recursão. Aí preencha uma tabela num laço, o próximo conceito.
+
+## Como cobram isso
+
+**Pergunta comum:** "Sua solução é exponencial. Consegue melhorar?"
+
+Uma boa resposta aponta qual chamada se repete antes de falar em cache.
+
+<ExpliqueVoce conceito="guardar-subproblemas" lang="pt" pergunta="Desenhe as chamadas de maneiras(5) e marque as repetidas." />

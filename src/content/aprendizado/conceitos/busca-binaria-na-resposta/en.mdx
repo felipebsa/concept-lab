@@ -1,0 +1,72 @@
+You must copy stacks of files within 8 hours, one stack at a time, never two in the same hour. What is the lowest speed that manages it?
+
+## The problem
+
+Trying speed 1, 2, 3... works and may take millions of tests. There is no list to [binary search](/en/aprendizado/algoritmos/busca-binaria). Or is there?
+
+## The hidden list
+
+If speed `v` manages, so does `v + 1`. The answers form `no, no, no, yes, yes, yes`. We look for the first "yes".
+
+```python roda
+import math
+
+def hours(stacks, v):
+    return sum(math.ceil(s / v) for s in stacks)
+
+def min_speed(stacks, limit):
+    low, high = 1, max(stacks)
+    while low < high:
+        mid = (low + high) // 2
+        ok = hours(stacks, mid) <= limit
+        print(low, high, "test", mid, ok)
+        if ok:
+            high = mid
+        else:
+            low = mid + 1
+    return low
+
+print(min_speed([30, 11, 23, 4, 20], 8))
+```
+
+<Palpite pergunta="The biggest stack is 30. How many tests until it is found?">
+
+```text saida
+1 30 test 15 True
+1 15 test 8 False
+9 15 test 12 False
+13 15 test 14 False
+15
+```
+
+Four tests over thirty candidates.
+
+</Palpite>
+
+The cost is O(n log M): `n` stacks per test, `log M` tests, with `M` the biggest stack.
+
+## An analogy
+
+Adjusting a shower: turn halfway, feel, drop the wrong half. It fails because water takes time to change, and the program's test answers at once.
+
+## The three parts you must define
+
+**The range.** The lower bound is the smallest value that makes sense, here 1. The upper one must **certainly** work: the biggest stack, because at that speed each stack takes one hour. If the upper bound does not work, the method returns it anyway, and the answer is wrong. That happens when there are more stacks than hours.
+
+**The test.** A function that takes a candidate and answers yes or no. Write and check it on its own, before the search.
+
+**The loop form.** `while low < high`, with `high = mid` when it works and `low = mid + 1` when it does not. The range always shrinks, because `mid` rounds down and stays below `high`.
+
+For the opposite problem, the **largest** value that works, the roles swap: `low = mid` when it works and `high = mid - 1` when not. Then `mid` must round up, `(low + high + 1) // 2`, or with two candidates the loop does not move.
+
+## When not to use it
+
+If the test does not switch exactly once, the method returns garbage without warning. Before coding, say aloud: "if v works, does v+1 work?". The most common mistake is `low = mid`, which can loop forever.
+
+## How it gets asked
+
+**Common question:** "Find the smallest capacity, or speed, that meets the deadline."
+
+A good answer defines the range and the test, justifies the single switch and states the cost.
+
+<ExpliqueVoce conceito="busca-binaria-na-resposta" lang="en" pergunta="Which other problem of yours has the shape 'smallest value that still works'?" />

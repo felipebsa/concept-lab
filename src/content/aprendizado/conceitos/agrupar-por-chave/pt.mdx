@@ -1,0 +1,80 @@
+Contar responde "quantos". Às vezes você quer "quais": todos os pedidos de cada cliente, todas as palavras que são anagramas entre si.
+
+## O problema
+
+Comparar cada palavra com cada grupo já montado funciona e fica lento quando há muitos grupos. E a regra de "são parecidas?" é chata de escrever par a par.
+
+## A ideia
+
+Em vez de comparar dois a dois, dê a cada item um **crachá**. Quem tem o mesmo crachá fica junto. Para anagramas, o crachá são as letras em ordem:
+
+```python roda
+def cracha(palavra):
+    return "".join(sorted(palavra.lower()))
+
+for p in ["roma", "Amor", "ramo", "rato"]:
+    print(p, "->", cracha(p))
+```
+
+```text saida
+roma -> amor
+Amor -> amor
+ramo -> amor
+rato -> aort
+```
+
+Agora é um dict de listas:
+
+```python roda
+from collections import defaultdict
+
+grupos = defaultdict(list)
+for p in ["roma", "Amor", "ramo", "rato"]:
+    grupos[cracha(p)].append(p)
+print(list(grupos.values()))
+```
+
+<Palpite pergunta="Quantos grupos saem, e em que ordem?">
+
+```text saida
+[['roma', 'Amor', 'ramo'], ['rato']]
+```
+
+Dois, na ordem em que cada chave apareceu.
+
+</Palpite>
+
+Com `n` palavras de até `k` letras, o custo é O(n·k log k), por causa da ordenação de cada uma.
+
+## Uma analogia
+
+Separar correspondência por CEP: você não compara carta com carta, lê o CEP e põe na caixa. A comparação falha porque o CEP já vem escrito, e aqui é você que inventa o crachá.
+
+## Escolher a chave é escolher a regra
+
+O mesmo código agrupa coisas bem diferentes. Só o crachá muda.
+
+| Juntar | Chave |
+| --- | --- |
+| pedidos do mesmo mês | `(data.year, data.month)` |
+| anagramas | letras ordenadas |
+| pontos na mesma diagonal | `linha - coluna` |
+| e-mails sem diferença de maiúscula | `email.strip().lower()` |
+
+Há um teste para saber se a chave está boa, em duas direções. Dois itens que **devem** ficar juntos dão a mesma chave? Dois que **não devem** dão chaves diferentes? Uma chave só com o mês falha na segunda: junta janeiro de anos diferentes.
+
+Para anagramas há outra chave possível: a contagem de cada letra, como uma tupla de 26 números para texto de `a` a `z`. Custa O(k) por palavra em vez de O(k log k). Só compensa com palavras longas, e complica quando há acentos.
+
+E cuidado com `itertools.groupby`: ele só junta itens **vizinhos** com a mesma chave. Sem ordenar antes, o mesmo grupo aparece várias vezes.
+
+## Quando não usar
+
+Se "parecido" não é uma igualdade, o crachá não existe. "Preços com diferença de até 1 real" não cabe numa chave: ordene e compare vizinhos. O erro mais comum é esquecer de normalizar (maiúsculas, espaços, acentos) e separar o que deveria estar junto.
+
+## Como cobram isso
+
+**Pergunta comum:** "Agrupe as palavras que são anagramas."
+
+Uma boa resposta escolhe a chave, diz por que ela é igual dentro do grupo e diferente fora, e calcula O(n·k log k).
+
+<ExpliqueVoce conceito="agrupar-por-chave" lang="pt" pergunta="Que chave você usaria para agrupar e-mails que caem na mesma caixa? O que precisaria saber antes?" />

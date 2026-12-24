@@ -1,0 +1,52 @@
+id: estado-transicao-e-caso-base
+trilha: logica
+nivel: 3
+pergunta: {pt: 'Como montar uma programação dinâmica?', en: 'How do you set up a dynamic program?'}
+resposta: {pt: 'Responda três perguntas. Estado: o que preciso saber para descrever um pedaço do problema? Transição: como a resposta dele sai de pedaços menores? Caso base: qual pedaço já sei? Depois é preencher do menor para o maior.', en: 'Answer three questions. State: what do I need to know to describe a piece of the problem? Transition: how does its answer come from smaller pieces? Base case: which piece do I already know? Then fill from smallest to largest.'}
+cobrado:
+- entrevista
+- prova
+cobrado_porque: {pt: 'Quem sabe dizer estado, transição e caso base consegue atacar um problema que nunca viu.', en: 'If you can state the state, transition and base case, you can attack a problem you have never seen.'}
+portas: []
+prerequisitos:
+- guardar-subproblemas
+relacionados: []
+fontes:
+- titulo: 'LeetCode 322: Coin Change'
+  url: https://leetcode.com/problems/coin-change/
+  acessado: &id001 2026-12-24
+- titulo: 'Python: functools.cache e lru_cache'
+  url: https://docs.python.org/3/library/functools.html
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'No troco, o que é melhor[v]?', en: 'In coin change, what is best[v]?'}
+  alternativas:
+  - correta: true
+    texto: {pt: o menor número de moedas que soma v, en: the fewest coins that add up to v}
+    explica: {pt: 'Esse é o estado: o valor que falta.', en: 'That is the state: the amount.'}
+  - texto: {pt: a maior moeda que cabe em v, en: the largest coin that fits in v}
+    explica: {pt: Isso é o passo do guloso., en: That is the greedy step.}
+  - texto: {pt: o número de jeitos de somar v, en: the number of ways to add v}
+    explica: {pt: 'Seria outro problema, com outra transição.', en: That is another problem with another transition.}
+- pergunta: {pt: 'Qual é o caso base do troco?', en: 'What is the base case of coin change?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'melhor[0] = 0', en: 'best[0] = 0'}
+    explica: {pt: Somar zero não usa moeda., en: Adding up to zero uses no coin.}
+  - texto: {pt: 'melhor[1] = 1', en: 'best[1] = 1'}
+    explica: {pt: Só vale se houver moeda 1., en: Only true if there is a 1 coin.}
+  - texto: {pt: 'melhor[0] = 1', en: 'best[0] = 1'}
+    explica: {pt: Contaria uma moeda que não existe., en: It would count a coin that does not exist.}
+- pergunta: {pt: 'Por que preencher v do menor para o maior?', en: 'Why fill v from small to large?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Para os valores menores já estarem prontos quando forem usados, en: So smaller values are ready when used}
+    explica: {pt: A transição olha para trás., en: The transition looks backwards.}
+  - texto: {pt: Porque é mais rápido ordenar, en: Because sorting is faster}
+    explica: {pt: Não há ordenação., en: There is no sorting.}
+  - texto: {pt: Não importa a ordem, en: Order does not matter}
+    explica: {pt: 'Fora de ordem, usaria valores não calculados.', en: Out of order it would use values not yet computed.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

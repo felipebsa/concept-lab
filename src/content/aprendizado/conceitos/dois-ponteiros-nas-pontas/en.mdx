@@ -1,0 +1,80 @@
+In a sorted price list, which two add up to exactly 100? You can answer with no second loop and nothing stored.
+
+## The problem
+
+Trying every pair is O(n²). A [dict](/en/aprendizado/conceito/guardar-o-que-ja-viu) solves it in O(n) but uses memory. The list is already sorted, and that is worth something.
+
+## The idea
+
+One finger on the smallest, one on the largest. Look at the sum:
+
+```python roda
+def pair(prices, target):
+    l, r = 0, len(prices) - 1
+    while l < r:
+        total = prices[l] + prices[r]
+        a, b = prices[l], prices[r]
+        print(a, "+", b, "=", total)
+        if total == target:
+            return l, r
+        if total < target:
+            l += 1
+        else:
+            r -= 1
+
+print(pair([15, 30, 45, 70, 90], 100))
+```
+
+<Palpite pergunta="15 + 90 = 105. Which finger moves?">
+
+```text saida
+15 + 90 = 105
+15 + 70 = 85
+30 + 70 = 100
+(1, 3)
+```
+
+The right one, because the sum went over.
+
+</Palpite>
+
+## Why discarding is safe
+
+105 is over 100. The 90 was added to the **smallest** number there is. If it did not fit even then, 90 fits with none. It leaves the game for good. The same reasoning applies to the smallest when the sum is too low.
+
+This is the part people forget: the method is not "moving pointers", it is **proving an item can never be in the answer**.
+
+Step through the [two pointers animation](/en/aprendizado/algoritmos/dois-ponteiros).
+
+## The same shape elsewhere
+
+- Palindrome: compare the ends and close in.
+- Container with most water: move the **shorter** line. Moving the taller one only shrinks the width, while the height stays capped by the shorter.
+
+## An analogy
+
+Two people setting two speakers to a wanted total volume: one only turns up, the other only turns down. It fails because people go back; a pointer never does.
+
+## The other family: two in the same direction
+
+The pointers can also move forward together. One reads, the other writes. It is how you filter a list in place, without making another.
+
+To drop repeats from a **sorted** list, `write` marks where the next new value goes. `read` walks everything. When the value read differs from the last one written, copy it and advance `write`. At the end, the first `write` items are the answer. It costs O(n) time and O(1) memory.
+
+The same shape moves zeros to the end or merges two sorted lists, with one pointer on each.
+
+For **three** numbers adding to a target, sort, fix the first in a loop and run the two ends on the rest. That is O(n²), better than the O(n³) of three loops. Watch for repeated answers: skip values equal to the fixed one and to the ends after finding a triple.
+
+Before using it, say aloud what each pointer means. If you cannot, the index will slip.
+
+## When not to use it
+
+If the list is not sorted and you need the original positions, use a dict. The most common mistake is writing `while l <= r` and using the same item twice.
+
+## How it gets asked
+
+**Common question:** "The array is sorted. Can you solve it with O(1) memory?"
+
+A good answer proposes both ends and justifies why each discard is safe, not only how the code moves.
+
+<ExpliqueVoce conceito="dois-ponteiros-nas-pontas" lang="en" pergunta="In container with most water, why does moving the taller line never help?" />

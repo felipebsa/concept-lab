@@ -1,0 +1,95 @@
+Qual foi a sequência de 3 dias que mais vendeu? Somar cada trio do zero refaz quase toda a conta a cada passo.
+
+## O problema
+
+```python
+for i in range(len(vendas) - k + 1):
+    soma = sum(vendas[i:i + k])
+```
+
+São O(n·k) passos. Com um ano de dados por minuto e janela de um dia, isso pesa.
+
+## Tamanho fixo
+
+Do trio de um dia para o do dia seguinte, um número entra e um sai.
+
+```python roda
+def melhor_trecho(vendas, k):
+    soma = sum(vendas[:k])
+    melhor = soma
+    for i in range(k, len(vendas)):
+        soma += vendas[i] - vendas[i - k]
+        melhor = max(melhor, soma)
+        print("janela:", soma)
+    return melhor
+
+print(melhor_trecho([3, 5, 2, 8, 1, 4], 3))
+```
+
+<Palpite pergunta="A primeira janela é 3+5+2 = 10. Qual é a próxima, sem somar três números?">
+
+```text saida
+janela: 15
+janela: 11
+janela: 13
+15
+```
+
+10 + 8 − 3 = 15.
+
+</Palpite>
+
+## Tamanho variável
+
+"Maior trecho de um texto sem letra repetida." A direita avança sempre. Quando repete, a esquerda anda até consertar.
+
+```python roda
+def sem_repetir(texto):
+    dentro, e, maior = set(), 0, 0
+    for d, letra in enumerate(texto):
+        while letra in dentro:
+            dentro.remove(texto[e])
+            e += 1
+        dentro.add(letra)
+        maior = max(maior, d - e + 1)
+    return maior
+
+print(sem_repetir("abcabcbb"))
+```
+
+```text saida
+3
+```
+
+Há um `while` dentro do `for`, mas `e` só avança. Somando a execução inteira, ele roda no máximo `n` vezes. Total O(n). Veja na [animação de janela](/aprendizado/algoritmos/janela-deslizante).
+
+## Uma analogia
+
+A vista da janela do trem: entra paisagem pela frente e sai por trás. Falha porque a sua janela pode encolher e a do trem não.
+
+## O molde da janela variável
+
+Quase todos os exercícios cabem em quatro linhas de raciocínio:
+
+1. Avance a direita e **inclua** o item no estado.
+2. **Enquanto** a regra estiver quebrada, tire o item da esquerda.
+3. Agora a janela é válida: atualize a resposta.
+4. Repita.
+
+O que muda é o estado e a regra. Para "no máximo 2 letras diferentes", o estado é um dict de contagens e a regra é `len(contagem) > 2`. Ao tirar uma letra, apague a chave quando a contagem chegar a zero, senão o tamanho do dict fica errado.
+
+Quando o pedido é o **menor** trecho que cumpre algo, como soma de pelo menos 100 com valores positivos, a ordem inverte: enquanto a janela **cumpre**, anote o tamanho e encolha.
+
+O limite de requisições por minuto é a mesma ideia com tempo: guarde os horários num `deque`, descarte os que têm mais de 60 segundos e conte o que sobrou.
+
+## Quando não usar
+
+Se os itens do trecho podem não ser vizinhos, não é janela. Se há negativos e a regra é sobre a soma, encolher não garante nada: use [soma de prefixo](/aprendizado/conceito/soma-de-prefixo). O erro mais comum é esquecer de tirar da estrutura o item que saiu.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual o maior trecho sem caracteres repetidos?"
+
+Uma boa resposta diz o que a janela guarda, qual regra ela mantém e por que o total é O(n).
+
+<ExpliqueVoce conceito="janela-deslizante" lang="pt" pergunta="Que regra a janela do texto sem repetição mantém verdadeira o tempo todo?" />

@@ -1,0 +1,88 @@
+De casa ao trabalho há um caminho com dois trechos que leva 30 minutos e outro com três trechos que leva 12. O [BFS](/aprendizado/conceito/bfs-em-largura) escolheria o primeiro.
+
+## A ideia
+
+Mantenha a melhor distância conhecida até cada lugar. Pegue sempre o lugar **mais perto ainda não fechado** e veja se, passando por ele, algum vizinho fica mais barato.
+
+```python roda
+import heapq
+
+mapa = {"casa": {"A": 4, "B": 1},
+        "A": {"trabalho": 5},
+        "B": {"A": 2, "trabalho": 9},
+        "trabalho": {}}
+
+def dijkstra(inicio):
+    dist = {inicio: 0}
+    fila = [(0, inicio)]
+    while fila:
+        d, no = heapq.heappop(fila)
+        if d > dist[no]:
+            continue            # entrada velha
+        print("fecha", no, d)
+        for viz, peso in mapa[no].items():
+            nova = d + peso
+            if nova < dist.get(viz, float("inf")):
+                dist[viz] = nova
+                heapq.heappush(fila, (nova, viz))
+    return dist["trabalho"]
+
+print(dijkstra("casa"))
+```
+
+<Palpite pergunta="Em que ordem os lugares são fechados?">
+
+```text saida
+fecha casa 0
+fecha B 1
+fecha A 3
+fecha trabalho 8
+8
+```
+
+B antes de A. Ir a A passando por B custa 3, melhor que os 4 diretos.
+
+</Palpite>
+
+## Por que o primeiro fechado está certo
+
+Quando B sai com 1, qualquer outro caminho até B teria de passar por um lugar que já custa 1 ou mais, e somar um peso que não é negativo. Não tem como ficar menor. Essa é a escolha gulosa que dá certo, e o motivo de pesos negativos quebrarem tudo.
+
+## Custo
+
+Com um heap binário, O((V + E) log V), com `V` lugares e `E` ligações. O `heapq` não muda a prioridade de um item, então empurramos outro e ignoramos o velho.
+
+Veja as distâncias caindo na [animação de Dijkstra](/aprendizado/algoritmos/dijkstra).
+
+## Uma analogia
+
+Água se espalhando por canos de comprimentos diferentes: chega primeiro ao ponto mais próximo. Falha porque a água vai a todos ao mesmo tempo, e o programa fecha um por vez.
+
+## Acompanhe as distâncias
+
+Faça a mesma execução numa tabela. O `∞` quer dizer "ainda não sei chegar".
+
+| Passo | A | B | trabalho |
+| --- | ---: | ---: | ---: |
+| início | ∞ | ∞ | ∞ |
+| fecha casa | 4 | 1 | ∞ |
+| fecha B | 3 | 1 | 10 |
+| fecha A | 3 | 1 | 8 |
+
+A distância até A melhorou depois de já estar anotada, e a do trabalho melhorou duas vezes. Um número só vira definitivo quando o lugar é **fechado**. A fila ainda guarda as entradas velhas, `(4, A)` e `(10, trabalho)`, e o `if d > dist[no]` as descarta.
+
+O código devolve o tempo, não o trajeto. Para o trajeto, anote em um dict de onde veio cada melhora, `anterior[viz] = no`, e volte a partir do destino.
+
+Se só interessa um destino, pode parar assim que ele for fechado. O resultado já é o final, e o resto do mapa não precisa ser visitado.
+
+## Quando não usar
+
+Pesos iguais: BFS. Pesos negativos: Bellman-Ford. O erro mais comum é marcar o nó como fechado quando entra na fila, e não quando sai. No BFS isso é certo; aqui, a primeira chegada pode não ser a melhor.
+
+## Como cobram isso
+
+**Pergunta comum:** "Em quanto tempo um sinal alcança todos os computadores de uma rede?"
+
+Uma boa resposta calcula as distâncias e devolve a maior, tratando quem não é alcançado.
+
+<ExpliqueVoce conceito="dijkstra-e-pesos" lang="pt" pergunta="Monte um grafo com um peso negativo em que o método erra." />

@@ -1,0 +1,85 @@
+Seu editor acusa um parêntese sem par numa linha com cinco deles aninhados. Como ele sabe qual?
+
+## O problema
+
+Contar aberturas e fechamentos não basta: `([)]` tem a mesma quantidade de cada e está errado. O que importa é **quem abriu por último**.
+
+## Pilha
+
+Um monte em que você só mexe no topo. Cada abertura sobe. Cada fechamento precisa casar com o topo.
+
+```python roda
+def valido(texto):
+    pares = {")": "(", "]": "["}
+    pilha = []
+    for c in texto:
+        if c in "([":
+            pilha.append(c)
+        elif not pilha or pilha.pop() != pares[c]:
+            return False
+    return not pilha
+
+for t in ["([])", "([)]", "(()", ")"]:
+    print(t, valido(t))
+```
+
+<Palpite pergunta="Quais dos quatro textos são válidos?">
+
+```text saida
+([]) True
+([)] False
+(() False
+) False
+```
+
+Só o primeiro. Repare nas três maneiras de falhar: topo errado, sobra no fim e fechamento com a pilha vazia.
+
+</Palpite>
+
+Ande na [animação da pilha](/aprendizado/algoritmos/pilha-parenteses).
+
+## Fila
+
+Agora ao contrário: sai o mais antigo. Impressora, fila de tarefas, pessoas a visitar num grafo.
+
+```python roda
+from collections import deque
+
+fila = deque(["relatório", "foto", "boleto"])
+while fila:
+    print("imprimindo", fila.popleft())
+```
+
+```text saida
+imprimindo relatório
+imprimindo foto
+imprimindo boleto
+```
+
+A escolha entre as duas muda o comportamento de um programa inteiro: trocar fila por pilha transforma [busca em largura em profundidade](/aprendizado/conceito/bfs-em-largura).
+
+## Uma analogia
+
+Pilha de pratos e fila do caixa. A pilha de pratos falha como imagem quando alguém puxa um do meio: na estrutura isso não existe.
+
+## A pilha que você já usa
+
+Quando uma função chama outra, o programa precisa lembrar para onde voltar. Ele empilha. A última chamada é a primeira a terminar, e é essa pilha que aparece, linha a linha, num *traceback* do Python: a chamada mais antiga em cima e o erro embaixo.
+
+Por isso toda [recursão](/aprendizado/conceito/pilha-de-chamadas) pode virar um laço com uma pilha sua. Guarde na lista o que falta fazer, tire do fim, e empilhe os próximos.
+
+O botão Voltar do navegador também é o raciocínio da pilha, e o Avançar é uma segunda pilha: o que sai de uma entra na outra. Ao visitar uma página nova, a pilha do Avançar é esvaziada. Vale tentar escrever isso com duas listas, é um bom exercício de dez linhas.
+
+Uma variação que cobram é a **pilha monotônica**: para achar, para cada dia, o próximo dia mais quente, guarde na pilha os dias ainda sem resposta. Cada dia entra e sai uma vez, então o total é O(n).
+
+## Quando não usar
+
+Se você precisa achar um item pelo conteúdo ou pelo meio, nenhuma das duas serve. O erro mais comum é chamar `pop()` sem conferir se há algo, e tomar `IndexError`.
+
+## Como cobram isso
+
+**Pergunta comum:** "Dado um texto com parênteses, colchetes e chaves, diga se está bem formado."
+
+Uma boa resposta explica por que contar não basta e cobre os três casos de falha.
+
+<ExpliqueVoce conceito="pilha-e-fila" lang="pt" pergunta="Por que chamadas de função formam uma pilha e não uma fila?" />
