@@ -1,0 +1,77 @@
+The guest list still lets Ana in twice, once as `Ana@example.com` and once as `ana@example.com ` (with a space). You tried and did not get there. Between staying stuck and asking for the solution there are several rungs.
+
+## The ladder
+
+| Rung | What you ask for |
+| --- | --- |
+| 1. Question | A question that makes me see it |
+| 2. Place | Which line has the problem |
+| 3. Concept | The idea I am missing, not my case |
+| 4. Steps | The plan in plain words, no code |
+| 5. Code | Only the part I got stuck on |
+
+The order is our proposal, for you to adapt. What comes from research is the idea of a tutor that helps without handing over: in the [maths experiment](https://knowledge.wharton.upenn.edu/article/without-guardrails-generative-ai-can-harm-education/), the hint-giving tutor avoided the drop on the test that the plain chat caused.
+
+## The ladder on our case
+
+**Rung 1.** You write: "My function compares the email as it arrives. Ask me one question, without explaining." The reply could be: *to you, are `Ana@` and `ana@` the same person? And to `==`?*
+
+That is enough for many people. You answer it and try:
+
+```python roda
+def without_repeats(emails):
+    unique = []
+    for email in emails:
+        if email.strip().lower() not in unique:
+            unique.append(email)
+    return unique
+
+guests = ["Ana@example.com", "bia@example.com",
+          "ana@example.com "]
+```
+
+<Palpite pergunta="How many come out now?">
+
+```python roda
+print(len(without_repeats(guests)))
+```
+
+```text saida
+3
+```
+
+Still 3. The value is cleaned before the search, and the list stores the dirty text.
+
+</Palpite>
+
+**Rung 2.** "Still 3. Which line has the problem? Do not fix it." The answer points at the `if` and the `append`: one compares the clean form, the other stores the original.
+
+**Rung 3**, if needed: "What does it mean to normalise data before comparing it?" You get the idea, without your code. With it you write the fix. One option stores the clean form:
+
+```python roda
+def without_repeats(emails):
+    unique = []
+    for email in emails:
+        clean = email.strip().lower()
+        if clean not in unique:
+            unique.append(clean)
+    return unique
+
+print(without_repeats(guests))
+```
+
+```text saida
+['ana@example.com', 'bia@example.com']
+```
+
+## A decision that stays yours
+
+Lowercasing everything is a choice. Under the email standard, the part before the `@` [must be treated as case sensitive](https://datatracker.ietf.org/doc/html/draft-ietf-emailcore-as-07), although most providers do not distinguish. For a guest list, merging is usually right. To deliver the message, keep what the person typed and use the clean form only for comparing. An AI can write the `lower()` without mentioning there was a choice.
+
+## When not to use it
+
+The ladder costs messages and time. For a syntax error you recognise in five seconds, ask for the fix. And if after rung 3 the idea still makes no sense, stop climbing: ask for a worked example of another problem, study it and come back.
+
+The most common mistake is climbing without trying between rungs. Three hints in a row are the solution delivered in instalments.
+
+<ExpliqueVoce conceito="escada-de-pistas" lang="en" pergunta="Write the five rungs in your own words and say which one you usually start on today." />

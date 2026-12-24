@@ -1,0 +1,65 @@
+Ana gave her name at the start and, many messages later, the assistant asked again. Did the model "forget"? It only has what was **sent in this request**.
+
+## The window
+
+The [context window](https://platform.claude.com/docs/en/build-with-claude/context-windows) is all the text the model can consider when answering, including the answer itself: system instructions, messages, tool results. It is measured in tokens and has a limit. In December 2026, most Claude models have 1 million tokens, and some, such as Haiku 4.5, 200 thousand.
+
+Each API call carries whatever conversation the program chose to send. To fit, to cost less, or out of simplicity, many programs cut the start:
+
+```python roda
+history = [
+    "My name is Ana.",
+    "I want to swap a pair of trainers.",
+    "I bought them last week.",
+    "They are size 38.",
+    "What is the return period?",
+]
+
+def build_request(history, last):
+    return history[-last:]
+```
+
+<Palpite pergunta="With last=3, is the name in the request?">
+
+```python roda
+request = build_request(history, 3)
+print("Ana" in " ".join(request), len(request))
+```
+
+```text saida
+False 3
+```
+
+The name was left out. Nobody forgot: the program did not send it.
+
+</Palpite>
+
+## Keep what matters
+
+Store facts separately and always send them:
+
+```python roda
+facts = {"name": "Ana"}
+request = [f"Customer: {facts['name']}."] + build_request(history, 3)
+print(request[0])
+```
+
+```text saida
+Customer: Ana.
+```
+
+Another way is to summarise the start. A summary costs less, and may lose a detail that matters later.
+
+## An analogy
+
+It is like a clerk who changes shift on every message and only reads the folder you hand over.
+
+The comparison breaks at one point: a clerk notices something is missing and asks. A model may fill the gap with a guess.
+
+## When you need not trim
+
+If the conversation fits comfortably and the cost is fine, send it all. Trimming early is a shortcut that creates forgetting. And filling without judgement does not help either: the documentation warns accuracy can drop as tokens grow.
+
+The most common mistake is believing the model keeps the conversation between calls.
+
+<ExpliqueVoce conceito="janela-de-contexto" lang="en" pergunta="How would you design the sending of a long conversation so that you neither lose the customer's name nor pay for everything?" />

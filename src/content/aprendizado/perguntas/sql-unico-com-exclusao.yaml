@@ -1,0 +1,69 @@
+{
+ "id": "sql-unico-com-exclusao",
+ "tema": "sql",
+ "nivel": 3,
+ "tipo": "sql",
+ "carreiras": [
+  "backend",
+  "fullstack",
+  "dados"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O sistema só marca usuários como apagados. Como impedir dois e-mails iguais entre os ativos, e permitir recadastro?",
+    "en": "The system only marks users as deleted. How do you block duplicate emails among active ones and still allow re-registration?"
+   },
+   "trecho": {
+    "linguagem": "sql",
+    "codigo": "CREATE UNIQUE INDEX u_ativo ON u (email)\n  WHERE apagado_em IS NULL;",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no PostgreSQL 16 em 24/12/2026",
+     "en": "Run on PostgreSQL 16 on 24 Dec 2026"
+    },
+    "saida": "insere a@x.com            aceito\ninsere a@x.com de novo    ERROR: duplicate key value violates unique constraint \"u_ativo\"\nmarca como apagado\ninsere a@x.com            aceito",
+    "legenda": {
+     "pt": "A mesma sequência, na ordem.",
+     "en": "The same sequence, in order."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "Índice único parcial com `WHERE apagado_em IS NULL`.",
+     "en": "A partial unique index with `WHERE apagado_em IS NULL`."
+    },
+    {
+     "pt": "Um `UNIQUE (email)` comum impede o recadastro.",
+     "en": "A plain `UNIQUE (email)` blocks re-registration."
+    }
+   ],
+   "comentada": {
+    "pt": "O índice parcial só enxerga as linhas ativas. Juntar `apagado_em` na chave única não resolve: `NULL` não é igual a `NULL`, então dois ativos passariam (no PostgreSQL 15 em diante existe `NULLS NOT DISTINCT`, outra saída).\n",
+    "en": "The partial index only sees active rows. Adding `apagado_em` to a unique key does not work: `NULL` is not equal to `NULL`, so two active rows would pass (PostgreSQL 15 and later offer `NULLS NOT DISTINCT`, another way out).\n"
+   },
+   "erro_comum": {
+    "pt": "Conferir só no código, antes do `INSERT`.",
+    "en": "Checking only in code, before the `INSERT`."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "PostgreSQL: Partial Indexes",
+   "url": "https://www.postgresql.org/docs/current/indexes-partial.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

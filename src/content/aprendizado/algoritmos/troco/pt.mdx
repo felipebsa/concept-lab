@@ -1,0 +1,56 @@
+## A ideia: guardar para não refazer
+
+Para trocar 10 usando uma moeda de 5, falta trocar 5. E trocar 5 é um problema igual, só que menor. **Programação dinâmica** é isso: resolver primeiro os problemas pequenos, guardar cada resposta e montar as grandes com elas.
+
+Sem guardar, o mesmo problema é resolvido de novo o tempo todo. Com moedas de 1, 5 e 6, contamos quantas vezes cada jeito trabalha:
+
+| Valor | Chamadas sem guardar | Contas com a tabela |
+| ---: | ---: | ---: |
+| 10 | 48 | 30 |
+| 20 | 1.625 | 60 |
+| 30 | 53.936 | 90 |
+| 50 | 59.637.888 | 150 |
+
+O código não ficou mais esperto. Ele só parou de responder à mesma pergunta duas vezes.
+
+## Por que não pegar sempre a maior?
+
+Pegar a maior moeda que cabe é um método **guloso**: escolhe o que parece melhor agora e nunca volta atrás. Com moedas de 1, 2 e 5, ele acertou o caso da animação. Com 1, 5 e 6, trocar 10 dá cinco moedas, quando duas de 5 bastam.
+
+Nada no código avisa que a resposta é ruim. Por isso, um método guloso pede uma prova de que a escolha da vez nunca atrapalha as próximas. Sem essa prova, compare com a tabela.
+
+## Como reconhecer
+
+Dois sinais juntos costumam apontar para programação dinâmica:
+
+1. **A resposta grande usa respostas menores do mesmo problema.** Aqui: `best[a] = best[a - coin] + 1`.
+2. **Os problemas menores se repetem.** Trocar 4 aparece quando você tira 6 de 10, e também quando tira 5 de 9.
+
+As perguntas também dão pistas: "qual o menor número de...", "de quantos jeitos dá para...", "é possível chegar em...".
+
+## Como montar, em quatro perguntas
+
+- **O que cada casa guarda?** Diga em uma frase completa: "`best[a]` é o menor número de moedas que somam `a`". Se a frase não sai, o código também não vai sair.
+- **De onde cada casa sai?** De cada moeda que cabe, mais uma.
+- **Qual resposta eu já sei?** Trocar zero custa zero. Esqueça essa e a tabela inteira fica em `inf`, como no último caso da animação.
+- **Em que ordem preencher?** Do menor para o maior, porque cada casa precisa das anteriores.
+
+## Tabela ou recursão com memória?
+
+Os dois guardam respostas. A diferença é a direção:
+
+| | Tabela | Recursão com memória |
+| :--- | :--- | :--- |
+| Começa | Pelos menores | Pelo problema pedido |
+| Calcula | Todas as casas | Só as que precisar |
+| Risco | Errar a ordem | Estourar o limite de recursão |
+
+Em Python, a segunda pode ser só um `@cache` em cima da função recursiva. É um bom primeiro passo em entrevista: escreva a recursão, veja a repetição, guarde as respostas e, se precisar, passe para a tabela.
+
+## Um detalhe do custo
+
+O tempo depende do **valor**, e não só de quantas moedas existem. Trocar 1 milhão pede uma tabela com 1 milhão de casas, mesmo com três moedas.
+
+## Explique você
+
+Uma pessoa do time propõe pegar sempre o maior cupom de desconto primeiro, "porque é óbvio que dá o maior desconto". Que exemplo pequeno você montaria para testar se isso é verdade?

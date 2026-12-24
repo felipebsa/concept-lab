@@ -1,0 +1,53 @@
+id: conferir-a-fonte
+trilha: estudar-com-ia
+nivel: 1
+pergunta:
+  pt: "Como conferir um pacote, uma função ou uma fonte que a IA citou?"
+  en: "How do I check a package, function or source the AI cited?"
+resposta:
+  pt: "Abra o original: a documentação da versão que você usa, o registro oficial do pacote, o artigo. Ache o trecho que diz aquilo. Um estudo viu modelos recomendarem pacotes que não existem, então não instale nada só porque o nome parece certo."
+  en: "Open the original: the docs for your version, the official package registry, the article. Find the passage that says it. One study saw models recommend packages that do not exist, so do not install anything just because the name looks right."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "Quem instala dependência sugerida por IA precisa conferir se ela existe e é a que pensa."
+  en: "Anyone installing a dependency suggested by AI needs to check that it exists and is what they think."
+apelidos: { pt: ["slopsquatting"], en: ["slopsquatting"] }
+prerequisitos: [resposta-plausivel]
+relacionados: [ia-revisora]
+fontes:
+  - { titulo: "Spracklen e outros: We Have a Package for You! (arXiv 2406.10279)", url: "https://arxiv.org/abs/2406.10279", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "A IA sugere pip install de um nome que você nunca viu. O que fazer primeiro?"
+      en: "The AI suggests pip install for a name you have never seen. What first?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Procurar no registro e na documentação do projeto quem publica e desde quando", en: "Check the registry and the project's docs for who publishes it and since when" }
+        explica: { pt: "Existir não basta: alguém pode registrar um nome inventado.", en: "Existing is not enough: someone can register an invented name." }
+      - texto: { pt: "Instalar e ver se funciona", en: "Install it and see if it works" }
+        explica: { pt: "Instalar já pode rodar código de quem publicou.", en: "Installing can already run the publisher's code." }
+      - texto: { pt: "Perguntar à IA se o pacote existe", en: "Ask the AI whether the package exists" }
+        explica: { pt: "Quem inventou pode confirmar. Confira fora da conversa.", en: "Whatever invented it may confirm it. Check outside the chat." }
+  - pergunta:
+      pt: "O que prova que uma citação sustenta uma afirmação?"
+      en: "What shows that a citation supports a claim?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Achar no texto original o trecho que diz aquilo", en: "Finding in the original the passage that says it" }
+        explica: { pt: "Um link que abre pode falar de outra coisa.", en: "A link that opens may be about something else." }
+      - texto: { pt: "O link abrir", en: "The link opening" }
+        explica: { pt: "Abrir mostra que a página existe.", en: "Opening shows the page exists." }
+      - texto: { pt: "Ter autor e ano", en: "Having an author and a year" }
+        explica: { pt: "São fáceis de inventar.", en: "Those are easy to invent." }
+  - pergunta:
+      pt: "Você usa a versão 3.9 de uma linguagem e a documentação aberta é da 3.13. O que isso muda?"
+      en: "You use version 3.9 of a language and the open docs are for 3.13. What does it change?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Pode haver função que não existe na sua versão", en: "There may be a function that does not exist in your version" }
+        explica: { pt: "Escolha a versão na documentação.", en: "Pick the version in the docs." }
+      - texto: { pt: "Nada", en: "Nothing" }
+        explica: { pt: "Versões ganham e perdem recursos.", en: "Versions gain and lose features." }
+      - texto: { pt: "A documentação antiga está sempre errada", en: "Old docs are always wrong" }
+        explica: { pt: "Ela descreve aquela versão.", en: "They describe that version." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

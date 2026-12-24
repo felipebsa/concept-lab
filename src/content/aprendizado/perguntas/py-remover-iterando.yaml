@@ -1,0 +1,69 @@
+{
+ "id": "py-remover-iterando",
+ "tema": "logica",
+ "nivel": 2,
+ "tipo": "codigo",
+ "carreiras": [
+  "backend",
+  "dados",
+  "ia"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O que este código imprime?",
+    "en": "What does this code print?"
+   },
+   "trecho": {
+    "linguagem": "python",
+    "codigo": "n = [1, 2, 2, 3]\nfor x in n:\n    if x == 2:\n        n.remove(x)\nprint(n)",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Python 3.13 em 24/12/2026",
+     "en": "Run on Python 3.13 on 24 Dec 2026"
+    },
+    "saida": "[1, 2, 3]",
+    "legenda": {
+     "pt": "Saída real.",
+     "en": "Actual output."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "`[1, 2, 3]`: um dos 2 sobra.",
+     "en": "`[1, 2, 3]`: one of the 2s survives."
+    },
+    {
+     "pt": "Criar uma lista nova: `[x for x in n if x != 2]`.",
+     "en": "Build a new list: `[x for x in n if x != 2]`."
+    }
+   ],
+   "comentada": {
+    "pt": "O laço anda por posição. Ao remover o primeiro 2, os itens voltam uma casa e o segundo 2 passa para a posição já visitada.\n",
+    "en": "The loop walks by position. Removing the first 2 shifts items back and the second 2 lands on a position already visited.\n"
+   },
+   "erro_comum": {
+    "pt": "Responder `[1, 3]`.",
+    "en": "Answering `[1, 3]`."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Python tutorial: for statements",
+   "url": "https://docs.python.org/3/tutorial/controlflow.html#for-statements",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

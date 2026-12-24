@@ -1,0 +1,49 @@
+## Three ideas for the same problem
+
+- **Insertion:** takes one number at a time and walks it back until it finds its place, like sorting cards in your hand.
+- **Merge:** splits in half until each piece has one number, then joins pieces that are already sorted.
+- **Quick:** picks a pivot, puts the smaller ones before it and repeats on both sides. The pivot is already in its final place.
+
+## What changes as the list grows
+
+With eight numbers there is almost no difference. We ran the same code from this page and counted the comparisons:
+
+| List | Insertion | Merge | Quick, last pivot | Quick, middle pivot |
+| :--- | ---: | ---: | ---: | ---: |
+| 100 shuffled | 2,631 | 540 | 623 | 616 |
+| 1,000 shuffled | 253,622 | 8,715 | 11,006 | 10,887 |
+| 100 already sorted | 99 | 316 | 4,950 | 480 |
+| 1,000 already sorted | 999 | 4,932 | 499,500 | 7,987 |
+
+The shuffled rows are the average of five random lists. Look at the last row: insertion, which seemed the worst, becomes the best, and quicksort with the last pivot makes half a million comparisons.
+
+## Quicksort's worst day
+
+Quicksort is fast when the pivot splits the list into two similar pieces. With the last pivot and a list that is already sorted, one side is empty and the other gets everything else. Each round takes only one number out of the game.
+
+In Python this is not just slow. With 1,000 numbers already in order, the code on this page stops with `RecursionError`, because almost a thousand calls are nested inside each other.
+
+Sorted lists are common in real life: think of records that come from the database by date. Picking the middle pivot fixes that case. Picking a random pivot makes the worst case very unlikely for any list.
+
+## How to choose
+
+| Situation | Good choice | Why |
+| :--- | :--- | :--- |
+| Few items, or almost sorted | Insertion | Few comparisons and no extra memory |
+| You need a time guarantee | Merge | Always splits in half, with any list |
+| Ties must keep their order | Merge or insertion | Both are stable: they don't flip equal items |
+| Little memory, shuffled order | Quick with a random pivot | Swaps inside the list itself |
+
+**Stable** means that equal items stay in the order they arrived. It matters when you sort contracts by city and want to keep, inside each city, the order by date. In merge, this depends on one sign: `a[i] <= b[j]`. With `<`, ties would come from the right and the order would be lost.
+
+The count here is only about comparisons. Real time also depends on how often the data moves and how memory is read.
+
+## Day to day
+
+Use `sorted()` or `.sort()`. Python mixes two ideas from this page: it takes advantage of parts that are already sorted, extends the short ones with insertion and joins everything with merge. It also guarantees that the sort is stable.
+
+So why study it? Because interviews ask, and because the same choice shows up elsewhere: a simple method that wins the common case, one that never does badly, and a fast one with a bad day.
+
+## Explain it yourself
+
+Your system gets a list of 50 thousand payments that is already almost sorted. Someone suggests writing a quicksort with the last pivot "because it is the fastest". What do you answer?

@@ -1,0 +1,53 @@
+{
+ "id": "be-limite-de-pedidos",
+ "tema": "backend",
+ "nivel": 2,
+ "tipo": "trade-off",
+ "carreiras": [
+  "backend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Alguém tenta mil senhas por minuto na rota de login. O que você faz?",
+    "en": "Someone tries a thousand passwords a minute against the login route. What do you do?"
+   },
+   "boa_resposta": [
+    {
+     "pt": "Limitar por conta e por origem, respondendo 429 com `Retry-After`.",
+     "en": "Limit per account and per source, answering 429 with `Retry-After`."
+    },
+    {
+     "pt": "Não dizer se o e-mail existe.",
+     "en": "Do not reveal whether the email exists."
+    },
+    {
+     "pt": "Com vários servidores, o contador precisa ser compartilhado.",
+     "en": "With several servers the counter must be shared."
+    }
+   ],
+   "comentada": {
+    "pt": "Só por IP, muitos computadores atacam uma conta; só por conta, alguém bloqueia a vítima de propósito. Combine os dois e prefira atrasar a bloquear para sempre.\n",
+    "en": "Per IP only, many machines can attack one account; per account only, someone can lock the victim out on purpose. Combine both and prefer slowing down to locking forever.\n"
+   },
+   "erro_comum": {
+    "pt": "Contar na memória de cada processo.",
+    "en": "Counting in each process's memory."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "MDN: 429 Too Many Requests",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

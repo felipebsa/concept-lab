@@ -1,0 +1,62 @@
+Você precisa tirar o `.txt` do nome de um arquivo. Imagine que a IA responda: "use `rstrip('.txt')`". A resposta é inventada para o exemplo, mas o engano é real e antigo.
+
+```python roda
+def sem_extensao(nome):
+    return nome.rstrip(".txt")
+
+print(sem_extensao("planilha.txt"))
+```
+
+```text saida
+planilha
+```
+
+Passou. Você poderia parar aqui.
+
+## O caso que quebra
+
+<Palpite pergunta="O que sai com 'report.txt'?">
+
+```python roda
+print(sem_extensao("report.txt"))
+```
+
+```text saida
+repor
+```
+
+`rstrip` recebe um **conjunto de caracteres**, e não um sufixo. Ele vai tirando do fim tudo que estiver no conjunto `.`, `t`, `x`, até achar outra letra. O `t` de "report" também está lá.
+
+</Palpite>
+
+A dúvida é tão comum que a linguagem ganhou um método para isso. A [PEP 616](https://peps.python.org/pep-0616/), do Python 3.9, criou `removeprefix` e `removesuffix` justamente porque as pessoas esperavam que `lstrip` e `rstrip` removessem o pedaço inteiro.
+
+```python roda
+print("report.txt".removesuffix(".txt"))
+```
+
+```text saida
+report
+```
+
+## Por que parece certo
+
+A resposta errada é curta, usa um método que existe, com um nome que faz sentido, e passa no primeiro teste. O texto de um modelo não vem com um aviso de dúvida que dependa de estar certo. Quem precisa procurar o erro é você.
+
+## Como testar
+
+Antes de rodar, pergunte: **qual entrada faria essa afirmação ser falsa?** Para um método que "remove o final", tente um nome que termine com as mesmas letras. Para uma conta, o zero e o negativo. Para uma lista, vazia e repetida.
+
+## Uma analogia
+
+É como conferir o troco. Contar as notas que estão certas não basta: você procura a que falta.
+
+A comparação falha num ponto: no troco você sabe o total esperado. No código, muitas vezes precisa primeiro decidir qual é o resultado certo.
+
+## Quando não usar
+
+Não teste dez casos extremos para uma linha que só formata uma mensagem de log. Quanto mais caro o erro, mais casos vale a pena.
+
+O erro mais comum é testar com o exemplo que a própria IA deu.
+
+<ExpliqueVoce conceito="resposta-plausivel" lang="pt" pergunta="Invente uma entrada que quebraria uma afirmação que você ouviu de uma IA esta semana e explique por quê." />

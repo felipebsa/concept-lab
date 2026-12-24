@@ -1,0 +1,64 @@
+## Set meal or menu
+
+In REST the server prepares the plates. You ask for `/properties` and get what's on the plate, including what you won't eat. In GraphQL you write the order item by item.
+
+The kitchen doesn't disappear in either case. What changes is who decides what goes on the table.
+
+## The same screen, four times
+
+A list of 50 properties, with each one's name and owner. We built it in FastAPI with test data, and counted.
+
+| Approach | Network requests | Size | Database lookups |
+| --- | --- | --- | --- |
+| REST: `/properties`, then each owner | 6 | 9.7 kB | 6 |
+| GraphQL, only id and name | 1 | 1.7 kB | 1 |
+| GraphQL, with the owner | 1 | 3.0 kB | **51** |
+| GraphQL, with the owner and batching | 1 | 3.2 kB | 2 |
+
+The first two rows show the promise. Fewer requests and a fraction of the size, because nobody brought postcodes or creation dates.
+
+The third shows the bill. The code looked natural:
+
+```python
+@strawberry.type
+class Property:
+    owner_id: int
+
+    @strawberry.field
+    def owner(self) -> Owner:
+        return find_owner(self.owner_id)
+```
+
+That function runs once **for each property**. Whoever wrote the query can't see it, and neither can whoever wrote the function. It's the N+1 problem, and GraphQL invites it in.
+
+The fix is called a *DataLoader*: it waits a moment, gathers all the requested ids and does a single lookup. The fourth row uses it. It doesn't come switched on.
+
+## The error that arrives saying 200
+
+We asked for a field that doesn't exist:
+
+```text
+HTTP 200   {"data": null, "errors": [...]}
+```
+
+In REST a bad request usually shows up as 400 or 404, and any monitoring dashboard counts it. Here the network heard "all good". Your tools have to look inside the body.
+
+Caching has a similar difficulty. Since queries usually travel by `POST` to a single address, browsers and CDNs store nothing by themselves. The GraphQL documentation shows ways around it, such as sending queries by `GET` and registering known ones. It works, and it's extra effort.
+
+## The forgotten option
+
+Many people arrive at GraphQL because of one screen that makes six requests. There's a smaller step: **a route for that screen.** The Nidaris dashboard works this way (docstring translated):
+
+```python
+@router.get("", response_model=SchemaDashboard)
+def dashboard(month=None, db=Depends(get_db), cl=Depends(get_current_user)):
+    """Everything the home page shows, in a single request."""
+```
+
+One request, the right fields, and queries written for it. The flaw is coupling: when the screen changes, the route changes. When the same person looks after both sides, that costs little. With five apps from five teams, it costs a lot, and that's where GraphQL makes sense.
+
+## Three questions to decide
+
+1. **How many different clients are there?** One site is one. A site, an app and partners are three.
+2. **Are those asking the same as those serving?** If it's the same team, a new route is a five-minute conversation.
+3. **Who will look after the limits?** An open schema with no cost limit lets anyone build the query that takes the database down.

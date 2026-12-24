@@ -1,0 +1,21 @@
+/* Ciclo: a lista vira rabo e anel; dois aros andam por ela. */
+@layer components {
+  .cl { font-family: var(--mono); max-width: 36rem; margin-inline: auto; }
+  .cl svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .cl-fio { fill: none; stroke: var(--border-strong); stroke-width: 2; }
+  .cl marker path { fill: var(--border-strong); }
+  .cl text { text-anchor: middle; font: 600 13px var(--mono); fill: var(--ink); }
+  .cl-no circle { fill: var(--surface-sunken); transition: fill .16s; }
+  .cl-no.atual circle { fill: var(--primary); }
+  .cl-no.atual text { fill: var(--on-primary); }
+  .cl-no.errado circle { fill: var(--peach); }
+  .cl-no.errado text { fill: var(--on-peach); }
+  .cl-marca { transition: transform .6s var(--porta), opacity .16s; }
+  .cl-marca circle { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+  .cl-fast circle { stroke: var(--primary); stroke-dasharray: 7 4; }
+  .cl-marca text { font-size: 12px; }
+  .cl-fast text { fill: var(--primary); }
+  /* Durante a pergunta, os dois ponteiros saem de cena: a pessoa imagina o passo. */
+  .cl svg.fechada .cl-marca { opacity: .3 !important; }
+  .cl-pe { display: flex; justify-content: space-between; gap: 1rem; font-size: .85rem; color: var(--ink-muted); }
+}

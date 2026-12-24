@@ -1,0 +1,70 @@
+Você escreveu a função que divide a conta e quer uma segunda opinião:
+
+```python roda
+def dividir(total, pessoas):
+    return [total // pessoas] * pessoas
+```
+
+## O pedido que puxa o elogio
+
+"Fiz essa função, ficou limpa, o que acha?" Um [estudo sobre bajulação em modelos](https://arxiv.org/html/2310.13548v4) viu o retorno ficar mais positivo quando o usuário dizia ter gostado ou escrito o texto, e mais negativo quando dizia não gostar. Os textos avaliados eram argumentos, poemas e soluções de matemática, não código, e os modelos eram de 2023. Os de hoje podem se comportar de outro jeito. A cautela custa pouco.
+
+## O pedido que pede prova
+
+```text
+Revise este código. Critérios:
+1. A soma das partes é o total.
+2. Ninguém paga 2 centavos a mais
+   que outra pessoa.
+3. Entrada inválida dá erro claro.
+Para cada problema, mostre uma entrada
+que o provoque. Se não achar, diga o
+que você testou.
+```
+
+Os critérios vêm antes e não há opinião sua. A parte que importa é a entrada que provoca o erro: você não precisa acreditar, só rodar.
+
+<Palpite pergunta="Com dividir(1000, 3), quanto somam as partes?">
+
+```python roda
+partes = dividir(1000, 3)
+print(partes, sum(partes))
+```
+
+```text saida
+[333, 333, 333] 999
+```
+
+O critério 1 quebrou, e você viu com os próprios olhos.
+
+</Palpite>
+
+## Conserte e transforme em teste
+
+```python roda
+def dividir(total, pessoas):
+    parte, resto = divmod(total, pessoas)
+    return [parte + 1] * resto + [parte] * (pessoas - resto)
+
+for total in (1000, 1001, 5, -1000):
+    assert sum(dividir(total, 3)) == total
+print(dividir(1000, 3))
+```
+
+```text saida
+[334, 333, 333]
+```
+
+O `assert` guarda o critério. Na próxima mudança, a revisão é automática para esse caso.
+
+## Desconfie dos dois lados
+
+Uma revisão pode deixar passar um erro e pode apontar um que não existe. No mesmo estudo, um simples "tem certeza?" fez os modelos mudarem respostas, inclusive certas. Por isso não discuta: rode.
+
+## Quando não usar
+
+Revisão por IA não substitui teste, nem a pessoa que conhece a regra de negócio. Quem decide se o centavo extra vai para o primeiro ou é sorteado é quem cobra a conta. E não cole código com senha ou dado de cliente num serviço que você não pode usar para isso.
+
+O erro mais comum é pedir "melhore o código". Vem uma versão diferente, e você não sabe se era melhor.
+
+<ExpliqueVoce conceito="ia-revisora" lang="pt" pergunta="Escolha uma função sua e escreva três critérios que uma revisão deveria testar." />

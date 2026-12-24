@@ -1,0 +1,21 @@
+## A conta por trás
+
+Chame de total acumulado a soma de tudo desde o começo. A soma de um trecho é uma subtração de dois totais: o do fim menos o de antes do começo.
+
+Por isso a pergunta "que trechos terminando aqui somam `k`?" vira "quantas vezes o total `total - k` já apareceu?". E essa um [dicionário](/aprendizado/algoritmos/hash-map) responde na hora.
+
+## Onde se erra
+
+- **Esquecer o `{0: 1}`.** O total 0 representa o "antes de tudo". Sem ele, todo trecho que começa no primeiro número some da conta.
+- **Anotar antes de olhar.** O total atual encontra a si mesmo e conta um trecho vazio. Só aparece quando `k` é 0, que é o tipo de caso que um teste apressado não cobre.
+- **Guardar só se o total apareceu.** É preciso guardar **quantas vezes**, porque cada aparição é um trecho diferente.
+
+## Por que não usar janela deslizante
+
+A janela só funciona quando esticar o trecho sempre aumenta a soma. Com número negativo, isso deixa de ser verdade: a soma pode passar de `k` e voltar. A soma de prefixo não depende disso.
+
+Se a lista não muda e você só precisa da soma de vários trechos, guarde os totais numa lista. Cada consulta vira uma subtração.
+
+## Explique você
+
+O total agora é 10 e `k` é 7. Por que faz sentido procurar o número 3 no dicionário?

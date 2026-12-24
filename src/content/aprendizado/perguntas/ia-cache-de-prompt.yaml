@@ -1,0 +1,53 @@
+{
+ "id": "ia-cache-de-prompt",
+ "tema": "ia",
+ "nivel": 3,
+ "tipo": "conceito",
+ "carreiras": [
+  "ia",
+  "backend"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Você ligou o cache de prompt e a taxa de acerto é zero. O que suspeita?",
+    "en": "You turned on prompt caching and the hit rate is zero. What do you suspect?"
+   },
+   "boa_resposta": [
+    {
+     "pt": "Algo que muda a cada pedido no começo, como data e hora no texto de sistema.",
+     "en": "Something changing on every request near the start, such as a timestamp in the system prompt."
+    },
+    {
+     "pt": "O cache exige prefixo idêntico, e há um tamanho mínimo.",
+     "en": "Caching needs an identical prefix, and there is a minimum size."
+    },
+    {
+     "pt": "Pôr o que é fixo primeiro e o que varia no fim.",
+     "en": "Put stable content first and variable content last."
+    }
+   ],
+   "comentada": {
+    "pt": "Na API da Anthropic (consulta em 24/12/2026), a ordem é ferramentas, sistema e mensagens, e uma mudança invalida o que vem depois. Prompt curto demais não é guardado, sem erro. Olhe os campos de uso na resposta para confirmar.\n",
+    "en": "In Anthropic's API (checked 24 Dec 2026) the order is tools, system and messages, and a change invalidates what follows. A prompt below the minimum is not cached, without error. Check the usage fields in the response.\n"
+   },
+   "erro_comum": {
+    "pt": "Achar que o cache guarda a resposta: ele reaproveita o processamento da entrada.",
+    "en": "Thinking the cache stores the answer: it reuses the processing of the input."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Claude Docs: prompt caching",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

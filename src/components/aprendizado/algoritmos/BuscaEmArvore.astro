@@ -1,0 +1,24 @@
+---
+import type { Lang } from "../../../i18n/aprendizado";
+import { buscaEmArvore } from "../../../lib/aprendizado/algoritmos/busca-em-arvore.ts";
+import Palco from "./Palco.astro";
+
+const { lang } = Astro.props as { lang: Lang };
+const campos = buscaEmArvore.campos(buscaEmArvore.cenarios[0]!.entrada);
+const t = {
+  pt: { a: "Valores, na ordem de inserção", dica: "Até 10 números diferentes. O primeiro vira a raiz.", desafio: "Desafio: mude a ordem de inserção dos mesmos números para a busca do 80 olhar o mínimo de nós.", versao: "Código", alvo: "Alvo", v: ["Certo", "Com > no lugar de <"] },
+  en: { a: "Values, in insertion order", dica: "Up to 10 different numbers. The first becomes the root.", desafio: "Challenge: change the insertion order of the same numbers so that searching 80 looks at as few nodes as possible.", versao: "Code", alvo: "Target", v: ["Correct", "With > instead of <"] },
+}[lang];
+---
+<Palco peca={buscaEmArvore} lang={lang}>
+  <p class="algo-desafio">{t.desafio}</p>
+  <div class="algo-campos">
+    <label class="largo">{t.a}<input name="nums" type="text" value={campos.nums} autocomplete="off" spellcheck="false" aria-describedby="busca-em-arvore-dica" /></label>
+    <label>{t.alvo}<input name="alvo" type="text" value={campos.alvo} autocomplete="off" size="4" /></label>
+    <label>{t.versao}<select name="versao"><option value="certa">{t.v[0]}</option><option value="lado-trocado">{t.v[1]}</option></select></label>
+  </div>
+  <p class="algo-dica" id="busca-em-arvore-dica">{t.dica}</p>
+</Palco>
+<script>
+  import "../../../scripts/aprendizado/algoritmos/busca-em-arvore";
+</script>

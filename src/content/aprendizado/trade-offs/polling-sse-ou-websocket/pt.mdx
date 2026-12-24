@@ -1,0 +1,62 @@
+## Três jeitos de esperar uma encomenda
+
+Você pode descer à portaria de hora em hora e perguntar. Pode deixar o interfone ligado e esperar o porteiro avisar. Ou pode ficar em uma ligação aberta com ele, os dois falando.
+
+O primeiro é *polling*, o segundo é SSE, o terceiro é WebSocket. O terceiro é o mais completo, e ninguém fica em uma ligação de três horas por causa de um pacote.
+
+## O que medimos
+
+Um servidor FastAPI gerou 8 eventos, um a cada 2,3 segundos. Três clientes ouviram ao mesmo tempo, na mesma máquina.
+
+| Jeito | Pedidos feitos | Atraso médio | Maior atraso |
+| --- | --- | --- | --- |
+| Polling a cada 2 s | 11 | 1.232 ms | 1.991 ms |
+| SSE | 1 | 3 ms | |
+| WebSocket | 1 | 3 ms | |
+
+O polling atrasa no máximo um intervalo, e em média perto da metade. Escolher o intervalo é escolher o atraso.
+
+E olhe as duas últimas linhas: **SSE e WebSocket empataram.** Quem troca SSE por WebSocket esperando receber mais rápido não ganha nada. O que o WebSocket acrescenta é o outro sentido.
+
+## A conta do polling
+
+Muita gente descarta o polling por instinto. Faça a conta antes. Com 50 pessoas e uma pergunta a cada 10 segundos, são 5 pedidos por segundo, algo que um servidor pequeno nem percebe. Com 50 mil pessoas, são 5 mil por segundo, quase todos respondendo "nada mudou".
+
+Dois cuidados melhoram muito:
+
+- **Pare quando a aba estiver escondida.** O navegador avisa pelo evento `visibilitychange`.
+- **Pergunte só o que mudou.** Mande o último id que você tem, em vez de baixar a lista inteira.
+
+## SSE é menor do que parece
+
+Do lado da tela, são duas linhas:
+
+```js
+const eventos = new EventSource("/avisos");
+eventos.onmessage = (e) => mostrar(JSON.parse(e.data));
+```
+
+Do lado do servidor, é uma resposta de texto que não termina:
+
+```text
+id: 41
+data: {"tipo": "pagamento", "valor": 1500}
+
+```
+
+Se a conexão cai, o navegador reconecta sozinho. O campo `id` marca o último evento visto, e com ele o servidor pode mandar o que faltou. Isso só funciona se os eventos estiverem guardados em algum lugar.
+
+A pegadinha é antiga. Em HTTP/1.1, o navegador abre no máximo **6 conexões por domínio**, somando todas as abas. Uma pessoa com sete abas do seu sistema vê a sétima travar. Em HTTP/2 o limite padrão sobe para 100, então confira qual versão o seu servidor entrega.
+
+## O que muda quando a conexão fica aberta
+
+Vale para SSE e WebSocket, e é onde mora o trabalho:
+
+1. **Cada pessoa ocupa uma conexão.** Um servidor que reserva uma thread, ou uma conexão do banco, para cada uma delas acaba rápido.
+2. **O evento precisa achar a pessoa.** Com dois servidores, o pagamento registrado no A precisa avisar quem está conectado no B. Costuma entrar um canal no meio, como Redis ou `LISTEN/NOTIFY` do PostgreSQL.
+3. **O login envelhece.** A pessoa foi conferida ao conectar. Se perder o acesso uma hora depois, a conexão continua lá até alguém fechar.
+4. **Publicar uma versão nova derruba todo mundo**, e todos reconectam juntos. Espalhe a volta com uma espera sorteada.
+
+## O tempo real avisa, o banco lembra
+
+Trate a mensagem como um toque na campainha, e não como a encomenda. Grave a notificação no banco e use o canal só para dizer "tem novidade". Se o aviso se perder, a pessoa vê ao recarregar. Se o canal for a única cópia, o que se perde não volta.

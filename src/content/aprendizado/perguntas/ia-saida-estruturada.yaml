@@ -1,0 +1,77 @@
+{
+ "id": "ia-saida-estruturada",
+ "tema": "ia",
+ "nivel": 2,
+ "tipo": "codigo",
+ "carreiras": [
+  "ia",
+  "backend"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O modelo devolveu o JSON dentro de um bloco de texto e o código quebrou. Como tornar isso confiável?",
+    "en": "The model returned JSON wrapped in prose and the code broke. How do you make this reliable?"
+   },
+   "trecho": {
+    "linguagem": "python",
+    "codigo": "r = 'Claro! Aqui está:\\n```json\\n{\"total\": \"12,50\"}\\n```'\njson.loads(r)",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Python 3.13 em 24/12/2026",
+     "en": "Run on Python 3.13 on 24 Dec 2026"
+    },
+    "saida": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+    "legenda": {
+     "pt": "Erro real.",
+     "en": "Actual error."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "Usar o recurso de saída estruturada ou ferramentas do provedor, quando houver.",
+     "en": "Use the provider's structured output or tool feature, when available."
+    },
+    {
+     "pt": "Validar com um esquema no código, inclusive tipos e limites.",
+     "en": "Validate with a schema in code, including types and ranges."
+    },
+    {
+     "pt": "Ter um caminho para quando falha: repetir com o erro, ou desistir com aviso.",
+     "en": "Have a failure path: retry with the error, or give up with a message."
+    }
+   ],
+   "comentada": {
+    "pt": "A saída é entrada não confiável, como a de um formulário. Mesmo um JSON válido pode trazer `\"12,50\"` onde você esperava número. O esquema pega isso antes de o valor seguir.\n",
+    "en": "Output is untrusted input, like a form submission. Even valid JSON can carry `\"12,50\"` where you expected a number. The schema catches it before the value moves on.\n"
+   },
+   "erro_comum": {
+    "pt": "Extrair com expressão regular e seguir sem validar.",
+    "en": "Extracting with a regular expression and moving on without validation."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Claude Docs: tool use overview",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+   "acessado": "2026-12-24"
+  },
+  {
+   "titulo": "OWASP: LLM01 Prompt Injection (validar a saída com código)",
+   "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

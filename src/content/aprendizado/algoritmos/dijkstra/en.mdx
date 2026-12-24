@@ -1,0 +1,19 @@
+## The idea
+
+Among the open nodes, the one with the lowest known cost can no longer improve: any other way to it would go through a more expensive node and **only add to it**. So it gets closed.
+
+That sentence depends on costs not being negative. With a negative cost, a path that looks expensive now may become cheap later, and the node is already closed. That is what Bellman-Ford is for, slower at `O(V × E)`.
+
+## A queue with stale entries
+
+`heapq` cannot lower the cost of something already inside. The usual way out is to insert it again and, when the old entry comes out, ignore it because the node is closed. That is the `if node in done`.
+
+The queue is a [heap](/en/aprendizado/algoritmos/heap): that is why taking the cheapest costs `O(log n)`.
+
+## Where it shows up
+
+Routes on maps and networks, minimum cost between services, games. In interviews, the clue is "lowest cost" with different, non-negative weights.
+
+## Explain it yourself
+
+If every edge costs 1, which simpler algorithm gives the same result?
