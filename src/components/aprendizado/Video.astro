@@ -1,0 +1,27 @@
+---
+/**
+ * Um vídeo. Nada é pedido ao YouTube antes do toque: até lá há só o título e um botão.
+ * Sem JavaScript, fica o link.
+ */
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { enderecoDoPlayer, idDoYouTube } from "../../lib/aprendizado/video";
+
+interface Props { video: { titulo: string; canal: string; url: string; inicio?: number | undefined; proprio?: boolean | undefined }; lang: Lang }
+const { video: v, lang } = Astro.props;
+const t = ui[lang].video;
+const id = idDoYouTube(v.url);
+const link = id && v.inicio ? `https://www.youtube.com/watch?v=${id}&t=${v.inicio}s` : v.url;
+---
+<figure class="video" data-player={id ? enderecoDoPlayer(id, v.inicio) : undefined} data-pagefind-ignore>
+  {id && (
+    <button type="button" class="video-tocar" hidden>
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+      <span>{t.ver}<span class="sr-only">: {v.titulo}</span></span>
+      <small>{t.carrega}</small>
+    </button>
+  )}
+  <figcaption><a href={link}>{v.titulo}</a>, {v.canal}{v.proprio && <> · {t.proprio}</>}</figcaption>
+</figure>
+<script>
+  import "../../scripts/aprendizado/video";
+</script>

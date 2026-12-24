@@ -16,6 +16,7 @@ export const ui = {
     temaClaro: "Mudar para o tema claro",
     temaEscuro: "Mudar para o tema escuro",
     temaTrocar: "Trocar tema claro e escuro",
+    video: { ver: "Ver o vídeo aqui", carrega: "O YouTube só carrega depois do toque.", proprio: "vídeo do Felipe" },
     bancada: {
       testar: "Testar",
       rodar: "Rodar",
@@ -246,6 +247,7 @@ export const ui = {
     temaClaro: "Switch to light theme",
     temaEscuro: "Switch to dark theme",
     temaTrocar: "Toggle light and dark theme",
+    video: { ver: "Watch here", carrega: "YouTube loads only after you tap.", proprio: "video by Felipe" },
     bancada: {
       testar: "Try it",
       rodar: "Run",

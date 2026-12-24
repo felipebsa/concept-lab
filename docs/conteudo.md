@@ -11,6 +11,8 @@ src/content/aprendizado/
   conceitos/<id>/en.mdx          texto em inglês
 ```
 
+Vídeo: em `video` (aula) ou `videos` (conceito), com `titulo`, `canal`, `url`, `inicio` em segundos (opcional) e `proprio: true` para os do Felipe. Sem o campo, nada aparece. O player do YouTube só carrega ao tocar.
+
 O formato exato está em `src/lib/aprendizado/schema.ts`. Copie o conceito `injecao-de-dependencia` como ponto de partida.
 
 ## Cuidados
