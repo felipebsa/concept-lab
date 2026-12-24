@@ -60,7 +60,7 @@ def dispatch():
         sent.append(month)
         with db:
             db.execute(
-                f"update outbox set sent=1 "
+                "update outbox set sent=1 "
                 "where month=?", (month,))
 
 pay_with_outbox("06")
@@ -73,7 +73,7 @@ print(sent)
 ['06']
 ```
 
-If it dies after storing, the row stays pending and the next cycle sends it. If it dies after sending and before marking, it sends twice. So the receiver must be [idempotent](/en/aprendizado/conceito/repetir-sem-duplicar). The pattern is called *transactional outbox*.
+If it dies after storing, the row stays pending and the next cycle sends it. If it dies after sending and before marking, it sends twice. So the receiver must be [idempotent](/en/aprendizado/conceito/idempotencia). The pattern is called *transactional outbox*.
 
 A [queue in the database](/en/aprendizado/conceito/fila-no-banco) gives the same effect: enqueue the task inside the payment's transaction. Procrastinate's docs describe how to use your transaction's connection for it.
 
