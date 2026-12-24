@@ -55,6 +55,38 @@ Quando há um segundo provedor, a forma que você definiu é posta à prova. Se 
 
 **Erro comum:** colocar regra de negócio no tradutor, como decidir quem deve receber o aviso.
 
+## O que dá errado e o conserto
+
+O adapter também traduz a falha. Sem isso, o erro do provedor vaza:
+
+```python roda
+class ErroDoProvedor(Exception):
+    pass
+
+class FalhaNoEnvio(Exception):
+    pass
+
+def api_do_provedor(corpo):
+    raise ErroDoProvedor("503")
+
+def enviar(para):
+    try:
+        api_do_provedor({"to": [para]})
+    except ErroDoProvedor:
+        raise FalhaNoEnvio("tente depois")
+
+try:
+    enviar("a@exemplo.com")
+except FalhaNoEnvio as erro:
+    print(erro)
+```
+
+```text saida
+tente depois
+```
+
+Quem chama conhece só `FalhaNoEnvio`. Trocando de provedor, esse `except` continua valendo.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Como você isolaria um serviço externo?"

@@ -56,6 +56,32 @@ Layers also do not protect the database by themselves. If two requests pass the 
 
 **Common mistake:** calling "service" everything that did not fit elsewhere. The folder grows and nobody knows what to look for in it.
 
+## What goes wrong and the fix
+
+The common mistake is the rule returning a screen answer. When it returns only the reason, each entrance translates its own way:
+
+```python roda
+def check(taken):
+    return "taken" if taken else None
+
+def route(taken):
+    return 409 if check(taken) else 201
+
+def import_row(taken):
+    error = check(taken)
+    return "row skipped" if error else "ok"
+
+print(route(True))
+print(import_row(True))
+```
+
+```text saida
+409
+row skipped
+```
+
+The same rule serves route and spreadsheet. If it returned 409, the import would need to understand HTTP.
+
 ## How it gets asked
 
 **Common question:** "What goes in the service and what in the route?"

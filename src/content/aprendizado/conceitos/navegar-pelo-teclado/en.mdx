@@ -1,0 +1,78 @@
+Let go of the mouse and try to finish your screen's main task.
+
+## The problem
+
+The save button is a `div` with a click handler. With a mouse it works. With Tab it does not exist.
+
+## How it works
+
+We tested three versions of the same button in Chromium:
+
+```html
+<div onclick="save()">Save</div>
+<button onclick="save()">Save</button>
+<div role="button" tabindex="0"
+     onclick="save()">Save</div>
+```
+
+The `button` got focus and answered Enter and Space. The plain `div` got no focus. The third got focus, but Enter and Space did nothing. The test table:
+
+```python roda
+test = [("div", False, False),
+        ("button", True, True),
+        ("role", True, False)]
+
+for name, focus, fires in test:
+    print(name, focus and fires)
+```
+
+<Palpite pergunta="Which of the three works with the keyboard alone?">
+
+```text saida
+div False
+button True
+role False
+```
+
+Only the `button`. The `role` tells screen readers, but brings no behaviour.
+
+</Palpite>
+
+## An analogy
+
+A door that only opens by sensor, with no handle. The comparison breaks because the keyboard interface also serves voice software and other aids, not only typists.
+
+## When not to use it
+
+The criterion has one narrow exception: input that depends on the path of the hand, such as freehand drawing or signing. The rest of the screen still needs the keyboard. The most common mistake is `outline: none` with no replacement.
+
+## Going deeper
+
+Focus order follows HTML order. When CSS rearranges blocks on screen, focus jumps around. Write HTML in reading order.
+
+`:focus-visible` gives keyboard users a strong outline without marking a button clicked with the mouse:
+
+```css
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+```
+
+Menus and dialogs ask for more: move focus inside on open, close with Esc and return focus to what opened it. The `dialog` element opened with `showModal()` already helps.
+
+A "skip to content" link at the start avoids crossing the whole menu on each page.
+
+Automatic tools find only part of the problems. None knows whether the order makes sense.
+
+**Focus traps.** The worst flaw is entering a component and being unable to leave, such as an embedded map or editor that swallows Tab. Test going forward and back with Shift and Tab on each one. Another common flaw is focus going to something invisible: a menu closed with `opacity: 0` is still focusable. Truly hidden means `display: none`, `visibility: hidden` or the `inert` attribute.
+
+After deleting an item, decide where focus goes. If the focused element disappears, nothing else receives focus. We tested in Chromium: the next Tab still goes to the neighbour, but until then Enter does nothing and the outline is gone. Move focus to the next item or to the list heading.
+
+## How it gets asked
+
+**Common question:** "How do you test accessibility?"
+
+Start with the keyboard: focus order, visible focus, Enter, Space and Esc in dialogs. Then automatic tools and a screen reader.
+
+<ExpliqueVoce conceito="navegar-pelo-teclado" lang="en" pergunta="Go through a screen of yours with Tab. Where did focus vanish?" />

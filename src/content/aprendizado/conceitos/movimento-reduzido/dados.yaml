@@ -1,0 +1,33 @@
+id: movimento-reduzido
+trilha: design
+nivel: 1
+apelidos: {"pt": ["prefers-reduced-motion", "reduzir movimento"], "en": ["prefers-reduced-motion", "reduced motion"]}
+pergunta: {"pt": "O que fazer com quem pede menos movimento?", "en": "What about people who ask for less motion?"}
+resposta: {"pt": "O sistema operacional tem essa opção, e o CSS a lê com prefers-reduced-motion. Para essa pessoa, troque deslocamento e zoom por mudança simples ou nenhuma, sem tirar a informação.", "en": "The operating system has that setting, and CSS reads it with prefers-reduced-motion. For that person, replace movement and zoom with a simple change or none, without losing information."}
+cobrado: ["dia-a-dia"]
+cobrado_porque: {"pt": "Movimento grande pode causar enjoo e tontura em quem tem sensibilidade vestibular.", "en": "Large motion can cause nausea and dizziness for people with vestibular sensitivity."}
+portas: []
+prerequisitos: ["movimento-com-proposito"]
+relacionados: ["animar-transform-e-opacidade"]
+codigo: []
+fontes:
+  - {"titulo": "MDN: prefers-reduced-motion", "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion", "acessado": "2026-12-24"}
+  - {"titulo": "W3C: Understanding Animation from Interactions", "url": "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html", "acessado": "2026-12-24"}
+  - {"titulo": "W3C: Understanding Pause, Stop, Hide", "url": "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "O que prefers-reduced-motion: reduce indica?", "en": "What does prefers-reduced-motion: reduce indicate?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "A pessoa ativou a opção de menos movimento", "en": "The person turned on the reduce motion setting"}, "explica": {"pt": "É uma escolha dela no sistema.", "en": "It is their system choice."}}
+      - {"texto": {"pt": "O computador é lento", "en": "The computer is slow"}, "explica": {"pt": "Não mede desempenho.", "en": "It does not measure performance."}}
+      - {"texto": {"pt": "A bateria está fraca", "en": "The battery is low"}, "explica": {"pt": "Não tem relação.", "en": "Unrelated."}}
+  - pergunta: {"pt": "Uma animação mostra o progresso de um envio. O que fazer?", "en": "An animation shows upload progress. What to do?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Manter a informação, sem movimento grande", "en": "Keep the information, without large motion"}, "explica": {"pt": "Um número ou barra simples resolve.", "en": "A number or plain bar works."}}
+      - {"texto": {"pt": "Esconder o progresso", "en": "Hide progress"}, "explica": {"pt": "Tira informação.", "en": "It removes information."}}
+      - {"texto": {"pt": "Ignorar a preferência", "en": "Ignore the preference"}, "explica": {"pt": "Desrespeita o pedido.", "en": "It disregards the request."}}
+  - pergunta: {"pt": "Como testar sem mudar o sistema?", "en": "How to test without changing the system?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Emular a preferência nas ferramentas do navegador", "en": "Emulate the preference in browser tools"}, "explica": {"pt": "Os navegadores permitem simular.", "en": "Browsers can simulate it."}}
+      - {"texto": {"pt": "Não dá", "en": "You cannot"}, "explica": {"pt": "Dá, pelas ferramentas.", "en": "You can, with the tools."}}
+      - {"texto": {"pt": "Fechar a aba", "en": "Close the tab"}, "explica": {"pt": "Não testa nada.", "en": "It tests nothing."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
