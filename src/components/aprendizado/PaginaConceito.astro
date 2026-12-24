@@ -1,0 +1,30 @@
+---
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import Conceito from "./Conceito.astro";
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { conteudo } from "../../lib/aprendizado/conteudo";
+import { rotas, par } from "../../lib/aprendizado/rotas";
+import { traduz } from "../../lib/aprendizado/traduz";
+
+const { lang, id } = Astro.props as { lang: Lang; id: string };
+const t = ui[lang];
+const { trilhas, aulas, conceitos } = await conteudo();
+const conceito = conceitos.find((c) => c.id === id)!;
+const trilha = trilhas.find((x) => x.id === conceito.data.trilha)!;
+const emAulas = aulas.filter((a) => a.data.conceitos.includes(id));
+---
+<Aprendizado titulo={conceito.data.pergunta[lang]} descricao={conceito.data.resposta[lang]} lang={lang} enderecos={par((l) => rotas.conceito(l, id))}>
+  <div class="estudo">
+    <nav class="lateral" aria-label={t.apareceEm}>
+      <h2>{t.apareceEm}</h2>
+      <ul>{emAulas.map((a) => <li><a href={rotas.aula(lang, a.id)}>{traduz(a.data, lang).titulo}</a></li>)}</ul>
+    </nav>
+    <div class="leitura">
+      <p class="migalhas">
+        <a href={rotas.trilha(lang, trilha.id)}>{traduz(trilha.data, lang).nome}</a>
+        <span>{t.niveis[conceito.data.nivel]}</span>
+      </p>
+      <Conceito conceito={conceito} lang={lang} nivel={1} />
+    </div>
+  </div>
+</Aprendizado>

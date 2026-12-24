@@ -1,0 +1,42 @@
+---
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import Vazio from "./Vazio.astro";
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { conteudo } from "../../lib/aprendizado/conteudo";
+import { rotas, par } from "../../lib/aprendizado/rotas";
+import { traduz } from "../../lib/aprendizado/traduz";
+
+const { lang, id } = Astro.props as { lang: Lang; id: string };
+const t = ui[lang];
+const { trilhas, aulas } = await conteudo();
+const trilha = trilhas.find((x) => x.id === id)!;
+const dados = traduz(trilha.data, lang);
+const lista = trilha.data.aulas.map((a) => aulas.find((x) => x.id === `${id}/${a}`)!);
+---
+<Aprendizado titulo={dados.nome} descricao={dados.resumo} lang={lang} enderecos={par((l) => rotas.trilha(l, id))}>
+  <div class="estudo">
+    <nav class="lateral" aria-label={t.trilhas}>
+      <h2>{t.trilhas}</h2>
+      <ul>{trilhas.map((x) => <li><a href={rotas.trilha(lang, x.id)} aria-current={x.id === id ? "page" : undefined}>{traduz(x.data, lang).nome}</a></li>)}</ul>
+    </nav>
+    <div class="leitura">
+      <p class="migalhas"><a href={rotas.inicio(lang)}>{t.nome}</a> <span>{t.trilha}</span></p>
+      <h1 class="titulo-pagina">{dados.nome}</h1>
+      <p class="resumo">{dados.resumo}</p>
+      {lista.length === 0 ? (
+        <Vazio titulo={t.semAulasTitulo} texto={t.semAulasTexto} href={rotas.inicio(lang)} acao={t.verTrilhas} />
+      ) : (
+        // Cada aula é uma parada de um caminho, na ordem de estudo.
+        <ol class="caminho">
+          {lista.map((a) => (
+            <li>
+              <h2><a href={rotas.aula(lang, a.id)}>{traduz(a.data, lang).titulo}</a></h2>
+              <p>{traduz(a.data, lang).resumo}</p>
+              <p class="caminho-pe">{t.conceitos(a.data.conceitos.length)}</p>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  </div>
+</Aprendizado>
