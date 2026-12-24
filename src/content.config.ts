@@ -6,7 +6,7 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import type { z } from "astro/zod";
 import { etapa, dica, empresa, carreira } from "./lib/aprendizado/schema-carreira";
-import { algoritmo, conceito, aula, trilha, pergunta_banco, terminal, tradeOff } from "./lib/aprendizado/schema";
+import { algoritmo, aula, conceito, pergunta_banco, sistema, terminal, tradeOff, trilha } from "./lib/aprendizado/schema";
 
 const base = "src/content/aprendizado";
 const semExtensao = (arquivo: string) => arquivo.replace(/\.(yaml|mdx)$/, "");
@@ -53,6 +53,15 @@ export const collections = {
   // id: "<trade-off>/pt" ou "<trade-off>/en"
   tradeOffTextos: defineCollection({
     loader: glob({ pattern: "*/{pt,en}.mdx", base: `${base}/trade-offs`, generateId: ({ entry }) => semExtensao(entry) }),
+  }),
+  // id: nome da pasta
+  sistemas: defineCollection({
+    loader: glob({ pattern: "*/dados.yaml", base: `${base}/sistemas`, generateId: ({ entry }) => entry.split("/")[0]! }),
+    schema: sistema,
+  }),
+  // id: "<sistema>/pt" ou "<sistema>/en"
+  textosSistemas: defineCollection({
+    loader: glob({ pattern: "*/{pt,en}.mdx", base: `${base}/sistemas`, generateId: ({ entry }) => semExtensao(entry) }),
   }),
   // id: nome da pasta, igual ao `id` da peça em lib/aprendizado/algoritmos/
   algoritmos: defineCollection({

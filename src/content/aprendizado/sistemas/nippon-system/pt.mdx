@@ -1,0 +1,72 @@
+## O problema que ele resolve
+
+Quase todo tutorial de migração começa com um banco vazio. No trabalho, o comum é o contrário: o sistema nasceu com as tabelas criadas direto, já tem clientes, e um dia alguém precisa pôr uma coluna sem perder nada.
+
+O Nippon-System passou por isso. O [comentário na primeira migração](https://github.com/felipebsa/Nippon-System/blob/1f92d8172c994f04743c8d36c788201f349a4657/backend/alembic/versions/db15dbfea051_initial.py#L21-L23) conta a história em duas linhas: ela descreve o banco como ele estava em produção antes do Alembic, e a produção foi carimbada como se já tivesse passado por ela.
+
+```python
+# Baseline: schema as it existed in production before Alembic was added.
+# Production was stamped past this revision, so it only runs on fresh databases.
+def upgrade() -> None:
+```
+
+É um comentário que vale imitar. Ele não diz o que o código faz, diz o que você **não descobriria** lendo o código.
+
+## O que rodamos
+
+Um exemplo pequeno nosso, com o Alembic de verdade e SQLite, em [`experimentos/alembic_banco_existente.py`](https://github.com/felipebsa/concept-lab/blob/main/experimentos/alembic_banco_existente.py):
+
+```text
+# existing database, straight to upgrade
+$ alembic upgrade head
+  table clients already exists
+  clients['id', 'name']  rows=2  version=None
+# existing database, stamp first
+$ alembic stamp a1
+  ok
+  clients['id', 'name']  rows=2  version=a1
+$ alembic upgrade head
+  ok
+  clients['id', 'name', 'phone']  rows=2  version=a2
+# empty database
+$ alembic upgrade head
+  ok
+  clients['id', 'name', 'phone']  rows=0  version=a2
+```
+
+O carimbo é só isto: uma tabela chamada `alembic_version` com uma linha. O Alembic não olha as suas tabelas para saber onde está. Ele acredita no que está escrito ali.
+
+<Palpite pergunta="Você carimbou a versão errada: o banco está em a1, mas ficou escrito a2. O que acontece no próximo upgrade?">
+
+Nada, e esse é o problema. O Alembic lê `a2`, conclui que está em dia e não faz nada. A coluna não existe, nenhum erro aparece, e o sistema quebra quando alguém abrir a tela que usa a coluna.
+
+`alembic check` ajuda, porque compara os modelos com as tabelas de verdade em vez de confiar só no carimbo. O [README do projeto](https://github.com/felipebsa/Nippon-System/blob/1f92d8172c994f04743c8d36c788201f349a4657/README.md?plain=1#L155-L162) lista esse comando.
+
+</Palpite>
+
+## O mesmo autor, dois tamanhos de problema
+
+| | Nippon-System | Nidaris |
+| --- | --- | --- |
+| Quem usa | Uma oficina | Várias contas, separadas entre si |
+| Front-end | Arquivos prontos, sem build | Next.js, com painel e página pública |
+| Onde moram as regras | Nas rotas | Em `core`, usadas por várias rotas |
+| Banco | PostgreSQL com Alembic | PostgreSQL com Alembic |
+
+Na nossa opinião, a estrutura do Nippon combina com o tamanho dele. Uma camada a mais entre a rota e o banco só repassaria a chamada. E repare no que **não** muda com o tamanho: os dois têm migrações, porque os dois têm dados que não podem sumir.
+
+<Palpite pergunta="A oficina abre cinco filiais, e cada uma só pode ver os próprios clientes. O que muda primeiro: as pastas, o front-end ou o banco?">
+
+O banco. Cada cliente, veículo e serviço precisa dizer de qual filial é, e toda consulta precisa filtrar por isso. É a coluna que o Nidaris tem em cada tabela, junto com a função que responde "é seu?".
+
+Só depois disso as pastas mudam, porque agora existe uma regra usada por todas as rotas, e ela precisa morar em um lugar só. O front-end pode ficar como está.
+
+E a mudança chega por migração, em três passos: cria a coluna aceitando vazio, preenche as linhas antigas com a filial original e só então proíbe o vazio.
+
+</Palpite>
+
+## Quando não copiar
+
+- **Projeto que ainda não foi ao ar.** Não há o que carimbar. Comece com o Alembic e um banco vazio.
+- **Você não sabe como a produção está.** Tire a estrutura dela primeiro, com `pg_dump --schema-only`, e compare antes de carimbar.
+- **Front-end sem build em uma equipe grande.** A liberdade que ajuda uma pessoa vira quatro jeitos de fazer a mesma coisa.
