@@ -1,0 +1,69 @@
+{
+ "id": "py-gerador-esgota",
+ "tema": "logica",
+ "nivel": 2,
+ "tipo": "codigo",
+ "carreiras": [
+  "backend",
+  "dados",
+  "ia"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O que este código imprime?",
+    "en": "What does this code print?"
+   },
+   "trecho": {
+    "linguagem": "python",
+    "codigo": "g = (n * n for n in range(3))\nprint(sum(g), sum(g))",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Python 3.13 em 24/12/2026",
+     "en": "Run on Python 3.13 on 24 Dec 2026"
+    },
+    "saida": "5 0",
+    "legenda": {
+     "pt": "Saída real.",
+     "en": "Actual output."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "`5 0`: o gerador só pode ser percorrido uma vez.",
+     "en": "`5 0`: a generator can be consumed only once."
+    },
+    {
+     "pt": "Se precisar de duas passadas, guardar numa lista.",
+     "en": "If you need two passes, keep a list."
+    }
+   ],
+   "comentada": {
+    "pt": "A primeira `sum` consome os três valores. A segunda recebe um gerador já no fim e soma nada. Não há erro, e é isso que torna o defeito difícil de ver.\n",
+    "en": "The first `sum` consumes all three values. The second gets an exhausted generator and sums nothing. No error is raised, which makes the bug hard to see.\n"
+   },
+   "erro_comum": {
+    "pt": "Responder `5 5`.",
+    "en": "Answering `5 5`."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Python glossary: generator iterator",
+   "url": "https://docs.python.org/3/glossary.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

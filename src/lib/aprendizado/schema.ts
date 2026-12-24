@@ -125,6 +125,14 @@ export const pergunta_banco = z.strictObject({
   revisao,
 });
 
+/** Terminal simulado: comandos em ordem, com a saída gravada de uma execução real. */
+export const terminal = z.strictObject({
+  titulo: bi,
+  situacao: bi,
+  gravado: z.strictObject({ em: z.coerce.date(), ambiente: z.string().min(1), ajustes: bi.optional() }),
+  /** `pede` diz o objetivo sem dar o comando. `aceita` lista outros comandos com a mesma saída. */
+  passos: z.array(z.strictObject({ pede: bi, comando: z.string().min(1), aceita: z.array(z.string().min(1)).default([]), saida: z.string(), explica: bi })).min(2),
+});
 /** Uma escolha entre opções: o que cada uma dá, o que cobra e em que situação ela ganha. */
 const partes = conceito.shape;
 export const tradeOff = z
