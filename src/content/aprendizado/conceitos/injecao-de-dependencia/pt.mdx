@@ -1,0 +1,75 @@
+## O problema sem ela
+
+Imagine uma rota que abre a própria conexão:
+
+```python
+@app.get("/contratos")
+def listar():
+    db = SessionLocal()  # a rota decide qual banco usar
+    try:
+        return db.execute(select(Contract)).scalars().all()
+    finally:
+        db.close()
+```
+
+Funciona. O incômodo aparece depois. Para testar essa rota sem encostar no banco de verdade, você precisa editar a função ou trocar `SessionLocal` por baixo dos panos. E com trinta rotas, as quatro linhas de abrir e fechar estão copiadas trinta vezes.
+
+## Uma analogia
+
+Pense numa furadeira e numa tomada. A furadeira não fabrica energia: ela recebe pelo plugue, e por isso funciona na sua casa, na oficina ou num gerador.
+
+A analogia falha num ponto. A tomada tem um formato padronizado, que é uma abstração. Na injeção de dependência nada garante isso: você pode entregar um objeto concreto, soldado naquele fornecedor.
+
+## Como funciona
+
+1. Alguém declara o que precisa, em vez de criar.
+2. Outra parte do programa cria o objeto.
+3. Essa parte entrega o objeto pronto, pelo construtor ou como argumento.
+4. Se precisar limpar algo depois, quem criou é quem limpa.
+
+No FastAPI, o passo 1 é o `Depends`, e os passos 2 a 4 ficam com o framework.
+
+## No código real
+
+No Nidaris, quem sabe abrir e fechar a sessão é uma função só, em `database.py`:
+
+```python
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+```
+
+A rota de criar contrato só declara que precisa de uma sessão:
+
+```python
+def contract_create(contract: SchemaContractCreate, db: Session = Depends(get_db), cl=Depends(get_current_user)):
+```
+
+O `yield` entrega a sessão e deixa a função parada. Depois que a rota termina o trabalho, o `finally` fecha a sessão, inclusive quando dá erro.
+
+Repare que `get_current_user` também pede `Depends(get_db)`. Uma dependência pode ter as suas, e o FastAPI monta a cadeia.
+
+É isso que permite os testes do Nidaris trocarem o banco sem tocar em rota nenhuma:
+
+```python
+app.dependency_overrides[get_db] = override_get_db
+```
+
+## Quando não usar
+
+Não injete o que nunca vai ser trocado e não tem efeito fora do programa. Uma função que formata dinheiro pode ser chamada direto.
+
+O erro mais comum é achar que injetar já é desacoplar. Se o serviço declara `EnviadorSMTP`, ele continua preso ao SMTP, só que agora recebe o objeto de fora. Quem trata de para onde a dependência aponta é o DIP.
+
+## Como cobram isso
+
+**Pergunta típica:** "Qual a diferença entre injeção de dependência e inversão de dependência?"
+
+Uma boa resposta diz três coisas: DI é uma técnica para entregar o objeto; DIP é um princípio sobre quem depende de quem; e dá para ter a primeira sem a segunda. Um exemplo de cada lado fecha a resposta.
+
+## Explique você
+
+Sem olhar acima: por que o teste consegue trocar o banco do Nidaris sem mudar a rota de contratos?

@@ -1,0 +1,22 @@
+# Como o conteúdo é organizado
+
+O conceito é a unidade. A aula é uma sequência de conceitos, e um conceito nunca é escrito duas vezes.
+
+```
+src/content/aprendizado/
+  trilhas/<trilha>.yaml          ordem, nome, resumo, aulas, bloco en
+  aulas/<trilha>/<aula>.yaml     titulo, resumo, conceitos, video?, bloco en
+  conceitos/<id>/dados.yaml      pergunta, resposta, quiz, fontes...
+  conceitos/<id>/pt.mdx          texto em português
+  conceitos/<id>/en.mdx          texto em inglês
+```
+
+O formato exato está em `src/lib/aprendizado/schema.ts`. Copie o conceito `injecao-de-dependencia` como ponto de partida.
+
+## Cuidados
+
+- O `id` é igual ao nome da pasta e não muda depois de publicado.
+- Em `{ pt: ..., en: ... }` numa linha só, ponha aspas nos textos: uma vírgula solta quebra o YAML.
+- Se um `.mdx` tiver `import`, deixe uma linha em branco depois dele.
+- Nos textos, use `##` para as seções. A página ajusta o nível do título.
+- Prerequisito ou relacionado que ainda não existe dá aviso. Com `APRENDIZADO_ESTRITO=1` vira erro.

@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from "astro/config";
+import mdx from "@astrojs/mdx";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
@@ -7,5 +8,8 @@ export default defineConfig({
   site: process.env.URL,
   // Este repositório só tem a plataforma, então a raiz leva para ela.
   redirects: { "/": "/aprendizado" },
+  integrations: [mdx()],
+  // As cores do código vêm dos tokens (styles/aprendizado/codigo.css), nos dois temas.
+  markdown: { shikiConfig: { theme: "css-variables" } },
   vite: { plugins: [tailwindcss()] },
 });

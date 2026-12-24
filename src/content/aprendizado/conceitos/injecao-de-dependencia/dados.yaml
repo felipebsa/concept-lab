@@ -1,0 +1,77 @@
+id: injecao-de-dependencia
+trilha: arquitetura
+nivel: 1
+pergunta:
+  pt: O que é injeção de dependência?
+  en: What is dependency injection?
+resposta:
+  pt: É entregar pronto a uma função ou classe aquilo de que ela precisa, em vez de deixar que ela mesma crie. Quem usa deixa de decidir como criar, e por isso dá para trocar a peça num teste.
+  en: It means handing a function or class what it needs, ready to use, instead of letting it build it. The user no longer decides how to build it, so you can swap the piece in a test.
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: Toda rota de FastAPI que usa Depends para pegar o banco ou o usuário logado já faz isso.
+  en: Every FastAPI route that uses Depends to get the database or the logged-in user already does this.
+codigo:
+  - { repo: LocTis, caminho: backend/app/database.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "21-26" }
+  - { repo: LocTis, caminho: backend/app/routes/contract.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "34" }
+fontes:
+  - { titulo: "FastAPI: Dependencies", url: "https://fastapi.tiangolo.com/tutorial/dependencies/", acessado: 2026-12-23 }
+  - { titulo: "FastAPI: Sub-dependencies", url: "https://fastapi.tiangolo.com/tutorial/dependencies/sub-dependencies/", acessado: 2026-12-23 }
+  - { titulo: "FastAPI: Testing Dependencies with Overrides", url: "https://fastapi.tiangolo.com/advanced/testing-dependencies/", acessado: 2026-12-23 }
+  - { titulo: "Martin Fowler: Inversion of Control Containers and the Dependency Injection pattern", url: "https://martinfowler.com/articles/injection.html", acessado: 2026-12-23 }
+quiz:
+  - pergunta:
+      pt: Uma rota cria a própria sessão com SessionLocal() dentro da função. O que fica difícil?
+      en: A route creates its own session with SessionLocal() inside the function. What gets hard?
+    alternativas:
+      - correta: true
+        texto: { pt: "Usar outro banco no teste sem editar a rota", en: "Using another database in a test without editing the route" }
+        explica:
+          pt: A rota decidiu sozinha de onde vem o banco. Para mudar isso, você mexe nela ou remenda o módulo no teste.
+          en: The route decided on its own where the database comes from. To change that, you edit it or patch the module in the test.
+      - texto: { pt: "Fazer consultas com select()", en: "Running queries with select()" }
+        explica:
+          pt: A consulta funciona igual, porque a sessão é do mesmo tipo. O problema é quem a criou.
+          en: Queries work the same, because the session has the same type. The problem is who created it.
+      - texto: { pt: "Devolver a resposta em JSON", en: "Returning a JSON response" }
+        explica:
+          pt: A resposta não depende de como a sessão foi criada.
+          en: The response does not depend on how the session was created.
+  - pergunta:
+      pt: get_current_user e a rota pedem Depends(get_db). Quantas vezes get_db roda num pedido?
+      en: get_current_user and the route both ask for Depends(get_db). How many times does get_db run in one request?
+    alternativas:
+      - correta: true
+        texto: { pt: "Uma, e as duas recebem a mesma sessão", en: "Once, and both receive the same session" }
+        explica:
+          pt: O FastAPI guarda o resultado de uma dependência durante o pedido. Para chamar de novo, existe use_cache=False.
+          en: FastAPI caches a dependency's result for the duration of the request. To call it again there is use_cache=False.
+      - texto: { pt: "Duas, uma para cada Depends", en: "Twice, one per Depends" }
+        explica:
+          pt: Parece natural, porque Depends aparece duas vezes, mas o resultado é reaproveitado no mesmo pedido.
+          en: It looks that way because Depends appears twice, but the result is reused within the same request.
+      - texto: { pt: "Uma só enquanto o servidor estiver ligado", en: "Only once for as long as the server is up" }
+        explica:
+          pt: O cache vale para um pedido. O pedido seguinte chama get_db de novo.
+          en: The cache lasts for one request. The next request calls get_db again.
+  - pergunta:
+      pt: Você injeta um EnviadorSMTP concreto no serviço, pelo construtor. O que se pode afirmar?
+      en: You inject a concrete SMTPSender into the service through the constructor. What can you say?
+    alternativas:
+      - correta: true
+        texto: { pt: "Há injeção, mas o serviço ainda depende do detalhe", en: "There is injection, but the service still depends on the detail" }
+        explica:
+          pt: Injetar é o jeito de entregar. Inverter a dependência (DIP) exige que o serviço dependa de uma abstração que ele mesmo define.
+          en: Injection is how you deliver. Inverting the dependency (DIP) requires the service to depend on an abstraction it defines.
+      - texto: { pt: "O DIP está atendido, porque nada é criado dentro do serviço", en: "DIP is satisfied, because nothing is created inside the service" }
+        explica:
+          pt: Essa é a confusão mais comum. O tipo que o serviço declara continua sendo a classe concreta.
+          en: This is the most common mix-up. The type the service declares is still the concrete class.
+      - texto: { pt: "Não há injeção, porque falta um framework", en: "There is no injection, because a framework is missing" }
+        explica:
+          pt: Passar um argumento no construtor já é injeção. Framework só automatiza.
+          en: Passing an argument to the constructor is already injection. A framework only automates it.
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false
