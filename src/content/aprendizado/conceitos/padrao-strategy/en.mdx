@@ -54,6 +54,30 @@ Careful with money. The examples use integers and integer division, which drops 
 
 **Common mistake:** passing the whole using object into the strategy. It starts reading and changing fields, and swapping one for another stops being safe.
 
+## What goes wrong and the fix
+
+What goes wrong is a stored name with no matching rule. Check them all at once:
+
+```python roda
+RULES = {"fixed": lambda v: v + 100}
+stored = ["fixed", "percent"]
+
+missing = [n for n in stored
+           if n not in RULES]
+print(missing)
+
+RULES["percent"] = (
+    lambda v: v * 105 // 100)
+print(RULES["percent"](2000))
+```
+
+```text saida
+['percent']
+2100
+```
+
+As an automatic test, this list must be empty. It fails before a contract goes without adjustment.
+
 ## How it gets asked
 
 **Common question:** "How do you avoid a growing if?"

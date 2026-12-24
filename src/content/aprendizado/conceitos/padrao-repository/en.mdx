@@ -58,6 +58,35 @@ Performance is another point. An interface returning one object at a time invite
 
 **Common mistake:** a generic repository with `get`, `list`, `create`, `update` and `delete` for every table. It repeats the ORM with fewer features.
 
+## What goes wrong and the fix
+
+Returning the internal list lets the caller bypass the repository:
+
+```python roda
+class Contracts:
+    def __init__(self):
+        self._items = [1, 2]
+
+    def all_leaky(self):
+        return self._items
+
+    def all(self):
+        return list(self._items)
+
+repo = Contracts()
+repo.all().clear()
+print(len(repo.all()))
+repo.all_leaky().clear()
+print(len(repo.all()))
+```
+
+```text saida
+2
+0
+```
+
+The copy protects the collection. Saving and removing then happen only through methods.
+
 ## How it gets asked
 
 **Common question:** "Repository or ORM directly?"

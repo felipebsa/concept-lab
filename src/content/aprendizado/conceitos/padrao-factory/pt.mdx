@@ -54,6 +54,31 @@ O Factory Method do catálogo é outra coisa: a classe base define o processo e 
 
 **Erro comum:** uma factory que lê variáveis de ambiente, abre conexão e ainda envia. Ela deixa de montar e passa a fazer.
 
+## O que dá errado e o conserto
+
+A primeira factory aceitava qualquer nome. Esta falha alto:
+
+```python roda
+ENVIOS = {"producao": "rede",
+          "teste": "log"}
+
+def criar_envio(ambiente):
+    if ambiente not in ENVIOS:
+        raise ValueError(ambiente)
+    return ENVIOS[ambiente]
+
+try:
+    criar_envio("produçao")
+except ValueError as erro:
+    print("ambiente inválido:", erro)
+```
+
+```text saida
+ambiente inválido: produçao
+```
+
+O erro de digitação aparece na partida do programa, e não semanas depois, como e-mail que nunca chegou.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Onde você decide qual implementação usar?"
