@@ -75,6 +75,7 @@ test("tocando, para na pergunta, continua depois da resposta e termina no fim", 
   passarTempo();
   passarTempo();
   assert.deepEqual([vista().esperando, vista().tocando, temAgendado()], [true, true, false]);
+  tocador.avancar(); // insistir durante a pergunta não tira do modo automático
   tocador.responder("a");
   passarTempo();
   passarTempo();

@@ -112,7 +112,9 @@ export function criarTocador(
 
   return {
     situacao,
+    /** Com a pergunta aberta, só a resposta avança. */
     avancar() {
+      if (esperando) return;
       tocando = false;
       adiante();
     },

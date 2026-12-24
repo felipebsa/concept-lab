@@ -95,7 +95,8 @@
 
   .indice { padding: clamp(3.5rem, 9vw, 7rem) var(--m) 6rem; }
   .indice h2 { font: 800 clamp(3.4rem, 9vw, 8rem)/.8 var(--marca); text-transform: uppercase; letter-spacing: -.015em; color: var(--primary); }
-  .indice ol { margin: 2rem 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--border-strong); }
+  .indice + .indice { padding-top: 0; }
+  .indice :is(ol, ul) { margin: 2rem 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--border-strong); }
   .indice a { display: grid; gap: .5rem 2rem; align-items: baseline; padding: 1.4rem 0; border-top: 1px solid var(--border-strong); text-decoration: none; }
   .indice strong { font: 600 clamp(1.6rem, 3vw, 2.6rem)/1.05 var(--titulo); letter-spacing: -.04em; text-decoration: underline transparent 2px; text-underline-offset: .15em; transition: text-decoration-color .16s; }
   .indice a:hover strong { text-decoration-color: var(--primary); }
