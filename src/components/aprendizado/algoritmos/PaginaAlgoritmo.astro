@@ -3,13 +3,17 @@ import { getEntry, render } from "astro:content";
 import Aprendizado from "../../../layouts/Aprendizado.astro";
 import AvisoIA from "../AvisoIA.astro";
 import BuscaBinaria from "./BuscaBinaria.astro";
+import Ordenacoes from "./Ordenacoes.astro";
 import { ui, type Lang } from "../../../i18n/aprendizado";
 import { textos } from "../../../lib/aprendizado/algoritmos/textos.ts";
 import { rotas, par } from "../../../lib/aprendizado/rotas";
 import { traduz } from "../../../lib/aprendizado/traduz";
 
 /** Cada algoritmo novo entra aqui, com o mesmo nome da pasta dele em content/. */
-const pecas: Record<string, typeof BuscaBinaria> = { "busca-binaria": BuscaBinaria };
+const pecas: Record<string, typeof BuscaBinaria> = {
+  "busca-binaria": BuscaBinaria,
+  ordenacoes: Ordenacoes,
+};
 
 const { lang, id } = Astro.props as { lang: Lang; id: string };
 const t = ui[lang];
