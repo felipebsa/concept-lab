@@ -1,0 +1,42 @@
+id: banco-isolado-no-teste
+trilha: backend
+nivel: 2
+pergunta: { pt: "Por que o teste passa sozinho e falha na suíte?", en: "Why does the test pass alone and fail in the suite?" }
+resposta:
+  pt: "Porque um teste deixa dados que o outro encontra. Dê a cada um um banco limpo, ou uma transação desfeita no fim, com uma fixture que prepara antes e limpa depois do yield."
+  en: "Because one test leaves data another finds. Give each a clean database, or a transaction rolled back at the end, with a fixture that sets up before and cleans up after yield."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "Teste que depende de ordem é dor comum em equipe.", en: "Order-dependent tests are a common team pain." }
+apelidos: { pt: ["fixture", "conftest"], en: ["fixture", "conftest"] }
+prerequisitos: [o-que-testar]
+fontes:
+  - { titulo: "pytest: How to use fixtures", url: "https://docs.pytest.org/en/stable/how-to/fixtures.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Qual o escopo padrão de uma fixture no pytest?", en: "What is the default scope of a pytest fixture?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "function: uma nova por teste", en: "function: a new one per test" }
+        explica: { pt: "É o que isola.", en: "That is what isolates." }
+      - texto: { pt: "session: uma para tudo", en: "session: one for everything" }
+        explica: { pt: "Precisa ser pedido.", en: "It has to be asked for." }
+      - texto: { pt: "module", en: "module" }
+        explica: { pt: "Também precisa ser pedido.", en: "Also has to be asked for." }
+  - pergunta: { pt: "Onde fica a limpeza numa fixture com yield?", en: "Where is cleanup in a yield fixture?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Depois do yield", en: "After the yield" }
+        explica: { pt: "Roda quando o teste termina.", en: "It runs when the test ends." }
+      - texto: { pt: "Antes do yield", en: "Before the yield" }
+        explica: { pt: "Isso é a preparação.", en: "That is setup." }
+      - texto: { pt: "Num outro teste", en: "In another test" }
+        explica: { pt: "Acoplaria os testes.", en: "That would couple tests." }
+  - pergunta: { pt: "Testar em SQLite um sistema que usa PostgreSQL. O risco?", en: "Testing on SQLite a system that uses PostgreSQL. The risk?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Comportamentos diferem, como RLS e tipos", en: "Behaviour differs, such as RLS and types" }
+        explica: { pt: "O teste pode passar e a produção falhar.", en: "The test may pass and production fail." }
+      - texto: { pt: "Nenhum", en: "None" }
+        explica: { pt: "Há diferenças reais.", en: "There are real differences." }
+      - texto: { pt: "Só fica mais lento", en: "It just gets slower" }
+        explica: { pt: "Costuma ser mais rápido.", en: "It is usually faster." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

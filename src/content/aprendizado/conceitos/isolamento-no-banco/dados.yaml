@@ -1,0 +1,42 @@
+id: isolamento-no-banco
+trilha: backend
+nivel: 3
+pergunta: { pt: "E se o código esquecer o filtro? O banco pode segurar?", en: "What if the code forgets the filter? Can the database hold it?" }
+resposta:
+  pt: "Pode, com Row Level Security do PostgreSQL: uma política filtra as linhas mesmo sem WHERE. Mas superusuário ignora, e o dono da tabela também, salvo FORCE. A aplicação precisa conectar com um usuário comum."
+  en: "Yes, with PostgreSQL Row Level Security: a policy filters rows even with no WHERE. But superusers bypass it, and so does the table owner unless FORCE is set. The application must connect as an ordinary role."
+cobrado: [entrevista]
+cobrado_porque: { pt: "Aparece em entrevista sobre produtos com várias empresas.", en: "It appears in interviews about multi-company products." }
+prerequisitos: [filtro-por-cliente]
+relacionados: [transacao]
+fontes:
+  - { titulo: "PostgreSQL: Row Security Policies", url: "https://www.postgresql.org/docs/current/ddl-rowsecurity.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "RLS ligada, app conecta como dono da tabela, sem FORCE. Filtra?", en: "RLS on, app connects as table owner, no FORCE. Does it filter?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não", en: "No" }
+        explica: { pt: "O dono passa por cima por padrão.", en: "The owner bypasses by default." }
+      - texto: { pt: "Sim", en: "Yes" }
+        explica: { pt: "Só com FORCE.", en: "Only with FORCE." }
+      - texto: { pt: "Dá erro", en: "It errors" }
+        explica: { pt: "Devolve tudo em silêncio.", en: "It silently returns everything." }
+  - pergunta: { pt: "RLS ligada e nenhuma política. O que o usuário comum vê?", en: "RLS on and no policy. What does an ordinary role see?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Nada", en: "Nothing" }
+        explica: { pt: "O padrão é negar.", en: "The default is deny." }
+      - texto: { pt: "Tudo", en: "Everything" }
+        explica: { pt: "É o contrário.", en: "The opposite." }
+      - texto: { pt: "Só as primeiras linhas", en: "Only the first rows" }
+        explica: { pt: "Não existe isso.", en: "No such thing." }
+  - pergunta: { pt: "Para que serve o terceiro argumento true em set_config?", en: "What is the third argument true in set_config for?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Valer só na transação atual", en: "To last only the current transaction" }
+        explica: { pt: "Não sobra para o próximo pedido na conexão reaproveitada.", en: "Nothing is left for the next request on a pooled connection." }
+      - texto: { pt: "Ligar a RLS", en: "To switch RLS on" }
+        explica: { pt: "Isso é o ALTER TABLE.", en: "That is ALTER TABLE." }
+      - texto: { pt: "Ignorar erros", en: "To ignore errors" }
+        explica: { pt: "Não é isso.", en: "Not that." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

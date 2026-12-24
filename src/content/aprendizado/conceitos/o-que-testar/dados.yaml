@@ -1,0 +1,41 @@
+id: o-que-testar
+trilha: backend
+nivel: 1
+pergunta: { pt: "O que vale a pena testar num back-end?", en: "What is worth testing in a back end?" }
+resposta:
+  pt: "As regras que custam caro se quebrarem: cálculo, permissão, limites e o que acontece na falha. Cada teste prepara, age e afirma, e precisa ser capaz de falhar se a regra for quebrada."
+  en: "The rules that are costly if broken: calculation, permission, limits and what happens on failure. Each test arranges, acts and asserts, and must be able to fail if the rule is broken."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Entrevistas pedem para escrever casos de teste.", en: "Interviews ask you to write test cases." }
+relacionados: [criterio-de-pronto, banco-isolado-no-teste]
+fontes:
+  - { titulo: "pytest: How to use fixtures", url: "https://docs.pytest.org/en/stable/how-to/fixtures.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Um teste que passa com o código quebrado serve para quê?", en: "What is a test that passes with broken code for?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Para nada: não protege a regra", en: "Nothing: it protects no rule" }
+        explica: { pt: "Quebre o código e veja falhar.", en: "Break the code and watch it fail." }
+      - texto: { pt: "Para aumentar a confiança", en: "To raise confidence" }
+        explica: { pt: "Confiança falsa.", en: "False confidence." }
+      - texto: { pt: "Para documentar", en: "To document" }
+        explica: { pt: "Documenta algo que não é verificado.", en: "It documents something unverified." }
+  - pergunta: { pt: "Qual caso mais falta em testes de desconto?", en: "Which case is most often missing in discount tests?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Cupom maior que o total", en: "Coupon larger than the total" }
+        explica: { pt: "Os limites são onde quebra.", en: "Limits are where it breaks." }
+      - texto: { pt: "Cupom de 10 em 100", en: "A 10 coupon on 100" }
+        explica: { pt: "É o caso feliz, sempre presente.", en: "The happy case, always there." }
+      - texto: { pt: "Nome do cupom em maiúscula", en: "Coupon name in capitals" }
+        explica: { pt: "Menor risco.", en: "Lower risk." }
+  - pergunta: { pt: "O que significa preparar, agir, afirmar?", en: "What do arrange, act, assert mean?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Montar o cenário, chamar uma coisa, conferir o resultado", en: "Set the scene, call one thing, check the result" }
+        explica: { pt: "Fica claro o que falhou.", en: "It is clear what failed." }
+      - texto: { pt: "Três testes diferentes", en: "Three separate tests" }
+        explica: { pt: "É a estrutura de um.", en: "It is the structure of one." }
+      - texto: { pt: "Instalar, rodar, publicar", en: "Install, run, publish" }
+        explica: { pt: "Isso é o pipeline.", en: "That is the pipeline." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

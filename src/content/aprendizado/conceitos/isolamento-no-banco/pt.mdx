@@ -1,0 +1,61 @@
+O filtro no código depende de ninguém esquecer. O PostgreSQL pode filtrar por baixo.
+
+## A política
+
+```sql
+ALTER TABLE pedidos ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY por_loja ON pedidos
+  USING (loja = current_setting('app.loja', true));
+
+-- a cada pedido, dentro da transação:
+SELECT set_config('app.loja', 'a', true);
+```
+
+A política vale para toda consulta na tabela, com ou sem `WHERE`.
+
+## Rodado de verdade
+
+Executamos num PostgreSQL embutido (PGlite), com duas lojas e um usuário `app`:
+
+<Palpite pergunta="Ligada a política, o que o dono da tabela vê?">
+
+```text
+-- como superusuário
+[{"id":1,"loja":"a"},{"id":2,"loja":"b"}]
+-- como app, loja a
+[{"id":1,"loja":"a"}]
+-- como app, inserir na loja b
+ERRO: new row violates row-level security
+policy for table "pedidos"
+-- como app, sem loja definida
+[]
+-- como dono da tabela
+[{"id":1,"loja":"a"},{"id":2,"loja":"b"}]
+-- como dono, depois de FORCE
+[{"id":1,"loja":"a"}]
+```
+
+O dono vê **tudo**, até você pedir `FORCE ROW LEVEL SECURITY`.
+
+</Palpite>
+
+## Quem passa por cima
+
+A [documentação](https://www.postgresql.org/docs/current/ddl-rowsecurity.html) (lida em 24/12/2026): superusuários e papéis com `BYPASSRLS` sempre ignoram; o dono ignora, salvo `FORCE`. Então a aplicação conecta com um usuário que não é nenhum dos três, e as migrações usam outro.
+
+## O cuidado com a conexão reaproveitada
+
+Um pool entrega a mesma conexão a pedidos diferentes. Se `app.loja` for definido para a sessão inteira (terceiro argumento `false`, como no nosso teste), o próximo pedido pode herdar a loja anterior. Use `true` dentro de uma transação.
+
+## Onde a analogia falha
+
+É uma segunda fechadura. Falha porque ela se abre sozinha para quem tem a chave mestra, e é comum a aplicação estar com essa chave sem saber.
+
+## Quando não usar
+
+Com um banco por cliente, a separação já existe. A política também entra no plano de cada consulta, então meça e crie índice na coluna da loja.
+
+O erro mais comum é ligar a RLS, testar como superusuário, ver tudo e concluir que "não funciona", ou pior, testar pouco e achar que funciona.
+
+<ExpliqueVoce conceito="isolamento-no-banco" lang="pt" pergunta="Com que usuário a sua aplicação conecta no banco, e a RLS valeria para ele?" />

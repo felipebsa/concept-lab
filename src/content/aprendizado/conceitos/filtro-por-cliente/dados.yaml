@@ -1,0 +1,43 @@
+id: filtro-por-cliente
+trilha: backend
+nivel: 2
+pergunta: { pt: "Várias lojas no mesmo banco: o que separa uma da outra?", en: "Many shops in one database: what separates them?" }
+resposta:
+  pt: "Uma coluna de cliente em cada tabela e um filtro em toda consulta. Ponha o filtro num único ponto de acesso, tirado da sessão, porque uma consulta esquecida mostra o dado de outra loja."
+  en: "A tenant column on every table and a filter on every query. Put the filter in a single access point, taken from the session, because one forgotten query shows another shop's data."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Todo produto vendido a várias empresas precisa disso.", en: "Every product sold to several companies needs this." }
+apelidos: { pt: ["multi-tenant", "tenant_id"], en: ["multi-tenant", "tenant_id"] }
+prerequisitos: [autorizacao-por-dono]
+relacionados: [isolamento-no-banco]
+fontes:
+  - { titulo: "PostgreSQL: Row Security Policies", url: "https://www.postgresql.org/docs/current/ddl-rowsecurity.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Um relatório novo esquece o WHERE da loja. O que acontece?", en: "A new report forgets the shop WHERE. What happens?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Soma dados de todas as lojas, sem erro", en: "It sums every shop's data, with no error" }
+        explica: { pt: "Por isso passa despercebido.", en: "That is why it goes unnoticed." }
+      - texto: { pt: "O banco recusa", en: "The database refuses" }
+        explica: { pt: "Sem política no banco, não.", en: "Without a database policy, no." }
+      - texto: { pt: "Retorna vazio", en: "It returns empty" }
+        explica: { pt: "Sem filtro vem tudo.", en: "No filter returns everything." }
+  - pergunta: { pt: "De onde vem o id da loja?", en: "Where does the shop id come from?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Da sessão autenticada", en: "From the authenticated session" }
+        explica: { pt: "O cliente não escolhe.", en: "The client does not choose." }
+      - texto: { pt: "Do corpo do pedido", en: "From the request body" }
+        explica: { pt: "Qualquer um escreve o que quiser.", en: "Anyone writes what they like." }
+      - texto: { pt: "Da URL, sem conferir", en: "From the URL, unchecked" }
+        explica: { pt: "É trocar um número.", en: "Just change a number." }
+  - pergunta: { pt: "Qual separação custa mais para migrar o esquema?", en: "Which separation makes schema migrations costliest?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Um banco por cliente", en: "One database per customer" }
+        explica: { pt: "Cada migração roda N vezes.", en: "Each migration runs N times." }
+      - texto: { pt: "Coluna de cliente", en: "Tenant column" }
+        explica: { pt: "Roda uma vez.", en: "Runs once." }
+      - texto: { pt: "Nenhuma difere", en: "None differs" }
+        explica: { pt: "Diferem bastante.", en: "They differ a lot." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

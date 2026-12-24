@@ -1,0 +1,42 @@
+id: rota-servico-repositorio
+trilha: backend
+nivel: 2
+pergunta: { pt: "Onde escrever a regra de negócio num projeto de API?", en: "Where do you write the business rule in an API project?" }
+resposta:
+  pt: "Numa função de serviço que não conhece HTTP nem SQL. A rota traduz o pedido, o serviço decide e o repositório lê e grava. Assim a regra se testa sem subir a API e sem banco."
+  en: "In a service function that knows neither HTTP nor SQL. The route translates the request, the service decides and the repository reads and writes. The rule is then testable without the API or a database."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Perguntam como você organiza um projeto.", en: "People ask how you organize a project." }
+apelidos: { pt: ["camadas", "service repository"], en: ["layers", "service repository"] }
+relacionados: [injecao-de-dependencia]
+fontes:
+  - { titulo: "FastAPI: Bigger Applications", url: "https://fastapi.tiangolo.com/tutorial/bigger-applications/", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Onde vai a regra \"pedido acima de 1000 precisa de aprovação\"?", en: "Where does \"orders above 1000 need approval\" go?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "No serviço", en: "In the service" }
+        explica: { pt: "Vale venha o pedido de onde vier.", en: "It holds wherever the order comes from." }
+      - texto: { pt: "Na rota", en: "In the route" }
+        explica: { pt: "Outra entrada esqueceria a regra.", en: "Another entry point would forget it." }
+      - texto: { pt: "No arquivo main", en: "In main" }
+        explica: { pt: "main só liga as partes.", en: "main only wires things." }
+  - pergunta: { pt: "Para que serve APIRouter?", en: "What is APIRouter for?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Agrupar rotas em arquivos e incluí-las no app", en: "Grouping routes in files and including them in the app" }
+        explica: { pt: "Com prefixo e dependências comuns.", en: "With shared prefix and dependencies." }
+      - texto: { pt: "Acessar o banco", en: "Accessing the database" }
+        explica: { pt: "Não é o papel dele.", en: "Not its role." }
+      - texto: { pt: "Rodar em paralelo", en: "Running in parallel" }
+        explica: { pt: "Sem relação.", en: "Unrelated." }
+  - pergunta: { pt: "Um projeto com três rotas precisa de quatro camadas?", en: "Does a three-route project need four layers?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não; separe quando a regra começar a doer", en: "No; separate when the rule starts to hurt" }
+        explica: { pt: "Camada tem custo.", en: "A layer has a cost." }
+      - texto: { pt: "Sim, sempre", en: "Yes, always" }
+        explica: { pt: "Cerimônia sem ganho.", en: "Ceremony with no gain." }
+      - texto: { pt: "Só com PostgreSQL", en: "Only with PostgreSQL" }
+        explica: { pt: "Sem relação.", en: "Unrelated." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

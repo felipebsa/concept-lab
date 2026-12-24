@@ -1,0 +1,75 @@
+A database backup leaks. If the column is `password`, it is over. If it is its SHA-256, it is nearly over.
+
+## The trouble with a fast hash
+
+SHA-256 was built to be fast. The attacker hashes a list of common passwords and looks for matches in the table.
+
+```python roda
+import hashlib
+
+table = {
+    "ana": hashlib.sha256(b"football10").hexdigest(),
+    "bia": hashlib.sha256(b"football10").hexdigest(),
+}
+print(table["ana"] == table["bia"])
+
+for guess in ["123456", "password", "football10"]:
+    h = hashlib.sha256(guess.encode()).hexdigest()
+    who = [n for n, v in table.items() if v == h]
+    if who:
+        print(guess, who)
+```
+
+```text saida
+True
+football10 ['ana', 'bia']
+```
+
+One correct guess opened two accounts, and the equality already revealed the passwords matched.
+
+## Salt and cost
+
+```python roda
+import hmac, os
+
+def store(password):
+    salt = os.urandom(16)
+    h = hashlib.scrypt(password.encode(), salt=salt,
+                       n=2**14, r=8, p=1)
+    return salt, h
+
+def verify(password, salt, h):
+    new = hashlib.scrypt(password.encode(), salt=salt,
+                         n=2**14, r=8, p=1)
+    return hmac.compare_digest(new, h)
+
+a, b = store("football10"), store("football10")
+```
+
+<Palpite pergunta="Do a and b have the same hash? And does verify work with the wrong password?">
+
+```python roda
+print(a[1] == b[1])
+print(verify("football10", *a), verify("football11", *a))
+```
+
+```text saida
+False
+True False
+```
+
+The salt is drawn at random, so the same password gives different hashes. `compare_digest` compares in time that does not depend on where the sequences differ.
+
+</Palpite>
+
+The parameters above are **teaching values, small** so they run fast here. [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) (read on 2026-12-24) prefers Argon2id with at least 19 MiB, 2 iterations and parallelism 1; for scrypt the minimum is `n=2^17, r=8, p=1`. In production use a password library, which stores algorithm and parameters with the hash.
+
+## Where the analogy fails
+
+It is like a lock that is slow to open. It fails because the lock does not protect a weak password: `123456` falls in a few guesses, slow or not.
+
+## When not to do this
+
+If login can be delegated to a provider (Google, GitHub), storing no password at all is better. The most common mistake is inventing a scheme such as `sha256(password + "secret")`.
+
+<ExpliqueVoce conceito="guardar-senha" lang="en" pergunta="Explain what the salt solves and what it does not." />
