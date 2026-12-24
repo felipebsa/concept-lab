@@ -1,0 +1,74 @@
+Há quem passe mal com tela que desliza. Essa pessoa já avisou o computador.
+
+## O problema
+
+Uma página move o fundo, aproxima cartões e desliza seções. Para parte das pessoas, isso dá enjoo.
+
+## Como funciona
+
+O CSS pergunta ao sistema e adapta:
+
+```css
+.cartao { transition: transform .3s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cartao { transition: none; }
+}
+```
+
+A mesma decisão, escrita como regra que dá para testar:
+
+```python roda
+def efeito(pede_menos, tipo):
+    if not pede_menos:
+        return tipo
+    if tipo == "deslizar":
+        return "esmaecer"
+    return tipo
+
+print(efeito(False, "deslizar"))
+print(efeito(True, "deslizar"))
+print(efeito(True, "cor"))
+```
+
+<Palpite pergunta="Quem pede menos movimento perde a troca de cor?">
+
+```text saida
+deslizar
+esmaecer
+cor
+```
+
+Não. Cor não desloca nada. O objetivo é reduzir movimento, não apagar o retorno.
+
+</Palpite>
+
+## Uma analogia
+
+Uma rampa ao lado da escada: mesmo destino, outro caminho. A comparação falha porque a rampa é construída uma vez, e aqui cada animação nova precisa lembrar da regra.
+
+## Quando não usar
+
+Não use a preferência para tirar conteúdo. O erro mais comum é esconder com `opacity: 0` o que só a animação revelaria, e a página ficar em branco quando ela é desligada.
+
+## Indo mais fundo
+
+Comece pelo estado final. Escreva a página parada e legível, e só então acrescente o movimento dentro de `@media (prefers-reduced-motion: no-preference)`. Assim, quem pede menos movimento, um robô de busca e um script que falhou recebem o conteúdo inteiro.
+
+Animação feita em JavaScript não obedece ao CSS sozinha. O script precisa perguntar com `matchMedia('(prefers-reduced-motion: reduce)')` antes de iniciar.
+
+O critério do W3C sobre movimento disparado por interação é de nível AAA, e permite manter o que for essencial. Mesmo quando o projeto mira o nível AA, respeitar a preferência custa poucas linhas.
+
+Também vale para rolagem suave, vídeo que toca sozinho e efeito de profundidade ao mover o mouse.
+
+**Como conferir.** No Chrome, abra as ferramentas, procure o painel de renderização e emule `prefers-reduced-motion: reduce`. Recarregue a página do começo, não só depois de rolar: os erros de conteúdo invisível aparecem no carregamento. Percorra tudo e procure três coisas: blocos em branco, botões que sumiram e informação que só o movimento contava, como um aviso que apenas balançava. Para cada uma, dê um substituto parado, como texto, ícone ou cor acompanhada de texto.
+
+Vale oferecer também um controle na própria página, para quem não conhece a opção do sistema.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você trata acessibilidade em animações?"
+
+Cite a preferência, diga o que substitui o movimento e que o conteúdo aparece mesmo sem script.
+
+<ExpliqueVoce conceito="movimento-reduzido" lang="pt" pergunta="Que animação sua esconde conteúdo se for desligada?" />

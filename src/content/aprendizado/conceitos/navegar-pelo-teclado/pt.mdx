@@ -1,0 +1,78 @@
+Solte o mouse e tente completar a tarefa principal da sua tela.
+
+## O problema
+
+O botão de salvar é um `div` com clique. Com o mouse funciona. Com Tab, ele não existe.
+
+## Como funciona
+
+Testamos no Chromium três versões do mesmo botão:
+
+```html
+<div onclick="salvar()">Salvar</div>
+<button onclick="salvar()">Salvar</button>
+<div role="button" tabindex="0"
+     onclick="salvar()">Salvar</div>
+```
+
+O `button` recebeu foco e respondeu a Enter e Espaço. O `div` puro não recebeu foco. O terceiro recebeu foco, mas Enter e Espaço não fizeram nada. A tabela do teste:
+
+```python roda
+teste = [("div", False, False),
+         ("button", True, True),
+         ("role", True, False)]
+
+for nome, foco, aciona in teste:
+    print(nome, foco and aciona)
+```
+
+<Palpite pergunta="Qual dos três funciona só com o teclado?">
+
+```text saida
+div False
+button True
+role False
+```
+
+Só o `button`. O `role` avisa o leitor de tela, mas não traz o comportamento.
+
+</Palpite>
+
+## Uma analogia
+
+Uma porta que só abre por sensor, sem maçaneta. A comparação falha porque o teclado serve também a programas de voz e outros auxílios, não só a quem digita.
+
+## Quando não usar
+
+Não há caso em que dispensar o teclado seja boa ideia. O erro mais comum é `outline: none` sem substituto.
+
+## Indo mais fundo
+
+A ordem do foco segue a ordem do HTML. Quando o CSS reorganiza os blocos na tela, o foco pula de um lado para outro. Escreva o HTML na ordem de leitura.
+
+`:focus-visible` permite um contorno forte para quem usa teclado sem marcar o botão clicado com o mouse:
+
+```css
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+```
+
+Menus e diálogos pedem mais: levar o foco para dentro ao abrir, fechar com Esc e devolver o foco a quem abriu. O elemento `dialog`, aberto com `showModal()`, já ajuda nisso.
+
+Um link "pular para o conteúdo" no começo evita atravessar o menu inteiro em cada página.
+
+Ferramentas automáticas acham só parte dos problemas. Nenhuma sabe se a ordem faz sentido.
+
+**Armadilha de foco.** O pior defeito é entrar num componente e não conseguir sair, como um mapa ou um editor embutido que engole o Tab. Teste indo e voltando com Shift e Tab em cada um. Outro defeito comum é o foco ir para algo que não se vê: um menu fechado com `opacity: 0` continua focável. Escondido de verdade é com `display: none`, `visibility: hidden` ou o atributo `inert`.
+
+Depois de apagar um item, decida para onde o foco vai. Se o elemento focado some, a pessoa costuma voltar ao começo da página.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você testa acessibilidade?"
+
+Comece pelo teclado: ordem do foco, foco visível, Enter, Espaço e Esc nos diálogos. Depois ferramentas automáticas e leitor de tela.
+
+<ExpliqueVoce conceito="navegar-pelo-teclado" lang="pt" pergunta="Percorra uma tela sua com Tab. Onde o foco sumiu?" />

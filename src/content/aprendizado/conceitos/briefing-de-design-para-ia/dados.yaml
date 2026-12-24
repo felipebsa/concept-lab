@@ -1,0 +1,31 @@
+id: briefing-de-design-para-ia
+trilha: design
+nivel: 1
+apelidos: {"pt": ["prompt de design", "briefing"], "en": ["design prompt", "design brief"]}
+pergunta: {"pt": "O que dizer à IA para desenhar uma tela?", "en": "What do you tell an AI to design a screen?"}
+resposta: {"pt": "Quem usa, para fazer o quê, o conteúdo real, as restrições, uma referência com o que aproveitar dela e como conferir. Sem isso, o modelo preenche os vazios com o que é mais comum.", "en": "Who uses it, to do what, the real content, constraints, a reference with what to take from it and how to check. Without that, the model fills the gaps with the most common choice."}
+cobrado: ["dia-a-dia"]
+cobrado_porque: {"pt": "Pedir tela a uma IA virou rotina, e o resultado depende do pedido.", "en": "Asking an AI for screens is routine now, and the result depends on the request."}
+portas: []
+prerequisitos: []
+relacionados: ["cara-generica", "prompt-claro"]
+codigo: []
+fontes:
+  - {"titulo": "Anthropic: Prompting best practices", "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Qual pedido dá melhor ponto de partida?", "en": "Which request gives a better start?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Público, tarefa, conteúdo real e restrições", "en": "Audience, task, real content and constraints"}, "explica": {"pt": "O modelo tem do que decidir.", "en": "The model has something to decide from."}}
+      - {"texto": {"pt": "Faça um site bonito", "en": "Make a nice site"}, "explica": {"pt": "Bonito não diz para quem nem para quê.", "en": "Nice says neither for whom nor why."}}
+      - {"texto": {"pt": "Faça moderno e clean", "en": "Make it modern and clean"}, "explica": {"pt": "São palavras sem decisão.", "en": "Words with no decision."}}
+  - pergunta: {"pt": "Por que mandar o texto real?", "en": "Why send the real text?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "O desenho precisa caber no que existe", "en": "The design must fit what exists"}, "explica": {"pt": "Texto falso esconde títulos longos e listas vazias.", "en": "Fake text hides long titles and empty lists."}}
+      - {"texto": {"pt": "Para a IA ficar mais rápida", "en": "To make the AI faster"}, "explica": {"pt": "Não é sobre velocidade.", "en": "It is not about speed."}}
+      - {"texto": {"pt": "Não precisa", "en": "Not needed"}, "explica": {"pt": "O conteúdo decide o layout.", "en": "Content decides layout."}}
+  - pergunta: {"pt": "Como usar uma referência?", "en": "How to use a reference?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Dizer o que pegar e o que não pegar", "en": "Say what to take and what not to"}, "explica": {"pt": "Senão vira cópia ou nada.", "en": "Otherwise it becomes a copy or nothing."}}
+      - {"texto": {"pt": "Só colar o link", "en": "Just paste the link"}, "explica": {"pt": "O modelo não sabe o que te agradou.", "en": "The model does not know what you liked."}}
+      - {"texto": {"pt": "Pedir cópia exata", "en": "Ask for an exact copy"}, "explica": {"pt": "Não é seu e não serve ao seu caso.", "en": "It is not yours and may not fit."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

@@ -1,0 +1,71 @@
+Cinza claro em fundo branco parece elegante no monitor bom, à noite. No sol, some.
+
+## O problema
+
+O texto de apoio de um formulário está em cinza claro. Quem tem baixa visão, ou está na rua, não lê.
+
+## Como funciona
+
+A razão vai de 1 (iguais) a 21 (preto no branco). Dá para calcular:
+
+```python roda
+def luz(h):
+    c = [int(h[i:i+2], 16) / 255
+         for i in (0, 2, 4)]
+    r, g, b = [x / 12.92 if x <= .04045
+        else ((x + .055) / 1.055) ** 2.4
+        for x in c]
+    return .2126*r + .7152*g + .0722*b
+
+def no_branco(h):
+    return round(1.05 / (luz(h) + .05), 2)
+
+for cor in ("999999", "767676", "595959"):
+    print(cor, no_branco(cor))
+```
+
+<Palpite pergunta="Qual desses três cinzas passa em 4,5 no branco?">
+
+```text saida
+999999 2.85
+767676 4.54
+595959 7.0
+```
+
+`767676` passa por pouco e `595959` com folga. `999999` reprova, apesar de parecer legível numa tela boa.
+
+</Palpite>
+
+## Uma analogia
+
+Volume de voz numa sala com barulho. A comparação falha porque contraste não depende só das cores: letra fina e pequena piora o que o número não mostra.
+
+## Quando não usar
+
+O critério não se aplica a texto puramente decorativo nem a logotipos. O erro mais comum é medir só o tema claro.
+
+## Indo mais fundo
+
+Texto grande, para o critério, é a partir de 18 pontos, ou 14 pontos em negrito, o que dá cerca de 24 e 18,5 pixels.
+
+Três armadilhas:
+
+- **Fundo que varia.** Sobre foto ou degradê, a razão muda de um canto ao outro. Vale o pior ponto, e uma camada escura atrás do texto resolve.
+- **Transparência.** Texto com `opacity` tem a cor misturada ao fundo. Meça a cor que resulta, não a que está no CSS.
+- **Estado.** Texto de botão ao passar o mouse, link visitado e mensagem de erro também contam.
+
+Cor sozinha não deve carregar informação. Um campo com erro precisa de texto ou ícone além da borda vermelha, porque nem todos distinguem a cor.
+
+Um bom hábito é definir as cores em pares já conferidos (fundo e texto) e só usar os pares.
+
+**Onde medir.** As ferramentas do navegador mostram a razão ao inspecionar a cor de um texto, e há verificadores que recebem os dois códigos. Comece pelo que se lê mais: corpo do texto, rótulos, texto de apoio, texto de exemplo dos campos e botões desabilitados. Os desabilitados são exceção no critério, mas se a pessoa precisa ler para entender por que não pode clicar, deixe legível.
+
+Note que o mínimo não é o ideal. Um texto longo em 4,5 para 1 passa e ainda pode cansar. Para o corpo, prefira folga.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você garante que o texto é legível?"
+
+Cite os dois valores, diga que mede nos dois temas e sobre imagens, no ponto mais claro atrás do texto.
+
+<ExpliqueVoce conceito="contraste-de-texto" lang="pt" pergunta="Que texto cinza do seu projeto você ainda não mediu?" />

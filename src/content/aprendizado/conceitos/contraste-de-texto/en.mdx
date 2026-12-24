@@ -1,0 +1,71 @@
+Light grey on white looks elegant on a good monitor at night. In sunlight it vanishes.
+
+## The problem
+
+A form's helper text is light grey. People with low vision, or out in the street, cannot read it.
+
+## How it works
+
+The ratio goes from 1 (same) to 21 (black on white). You can compute it:
+
+```python roda
+def light(h):
+    c = [int(h[i:i+2], 16) / 255
+         for i in (0, 2, 4)]
+    r, g, b = [x / 12.92 if x <= .04045
+        else ((x + .055) / 1.055) ** 2.4
+        for x in c]
+    return .2126*r + .7152*g + .0722*b
+
+def on_white(h):
+    return round(1.05 / (light(h) + .05), 2)
+
+for tone in ("999999", "767676", "595959"):
+    print(tone, on_white(tone))
+```
+
+<Palpite pergunta="Which of these three greys passes 4.5 on white?">
+
+```text saida
+999999 2.85
+767676 4.54
+595959 7.0
+```
+
+`767676` passes narrowly and `595959` easily. `999999` fails, though it looks readable on a good screen.
+
+</Palpite>
+
+## An analogy
+
+Voice volume in a noisy room. The comparison breaks because contrast is not only colour: thin, small type makes things worse in ways the number does not show.
+
+## When not to use it
+
+The criterion does not apply to purely decorative text or logos. The most common mistake is measuring only the light theme.
+
+## Going deeper
+
+Large text, for the criterion, starts at 18 points, or 14 points bold, about 24 and 18.5 pixels.
+
+Three traps:
+
+- **Changing background.** Over a photo or gradient the ratio changes from corner to corner. The worst point counts, and a dark layer behind the text fixes it.
+- **Transparency.** Text with `opacity` has its colour mixed with the background. Measure the resulting colour, not the one in CSS.
+- **State.** Button text on hover, visited links and error messages count too.
+
+Colour alone should not carry information. A field with an error needs text or an icon besides the red border, because not everyone tells the colour apart.
+
+A good habit is defining colours as checked pairs (background and text) and using only the pairs.
+
+**Where to measure.** Browser tools show the ratio when you inspect a text colour, and there are checkers that take the two codes. Start with what is read most: body text, labels, helper text, field placeholders and disabled buttons. Disabled ones are exempt from the criterion, but if the person must read them to understand why they cannot click, keep them readable.
+
+Note that the minimum is not the ideal. A long text at 4.5 to 1 passes and can still tire. For body text, prefer headroom.
+
+## How it gets asked
+
+**Common question:** "How do you make sure text is readable?"
+
+Name both values, say you measure in both themes and over images, at the lightest point behind the text.
+
+<ExpliqueVoce conceito="contraste-de-texto" lang="en" pergunta="Which grey text in your project have you not measured?" />

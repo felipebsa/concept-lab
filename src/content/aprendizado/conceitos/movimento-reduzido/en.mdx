@@ -1,0 +1,74 @@
+Some people feel sick when the screen slides. They have already told their computer.
+
+## The problem
+
+A page moves the background, zooms cards and slides sections. For some people that causes nausea.
+
+## How it works
+
+CSS asks the system and adapts:
+
+```css
+.card { transition: transform .3s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+}
+```
+
+The same decision, written as a rule you can test:
+
+```python roda
+def effect(wants_less, kind):
+    if not wants_less:
+        return kind
+    if kind == "slide":
+        return "fade"
+    return kind
+
+print(effect(False, "slide"))
+print(effect(True, "slide"))
+print(effect(True, "colour"))
+```
+
+<Palpite pergunta="Does the person asking for less motion lose the colour change?">
+
+```text saida
+slide
+fade
+colour
+```
+
+No. Colour moves nothing. The goal is to reduce motion, not to remove feedback.
+
+</Palpite>
+
+## An analogy
+
+A ramp beside the stairs: same destination, another way. The comparison breaks because a ramp is built once, and here every new animation must remember the rule.
+
+## When not to use it
+
+Do not use the preference to remove content. The most common mistake is hiding with `opacity: 0` what only the animation would reveal, leaving a blank page when it is off.
+
+## Going deeper
+
+Start from the final state. Write the page still and readable, and only then add motion inside `@media (prefers-reduced-motion: no-preference)`. Then people who ask for less motion, a search robot and a failed script all get the whole content.
+
+Animation done in JavaScript does not obey CSS by itself. The script must ask with `matchMedia('(prefers-reduced-motion: reduce)')` before starting.
+
+The W3C criterion on motion triggered by interaction is level AAA, and allows keeping what is essential. Even when a project targets level AA, respecting the preference costs a few lines.
+
+It also applies to smooth scrolling, autoplaying video and depth effects that follow the mouse.
+
+**How to check.** In Chrome, open the developer tools, find the rendering panel and emulate `prefers-reduced-motion: reduce`. Reload from the start, not only after scrolling: invisible content bugs show up on load. Go through everything looking for three things: blank blocks, buttons that vanished and information only motion carried, such as a warning that merely shook. Give each a still substitute, such as text, an icon or colour with text.
+
+A control on the page itself is also worth offering, for people who do not know the system setting.
+
+## How it gets asked
+
+**Common question:** "How do you handle accessibility in animations?"
+
+Name the preference, say what replaces the movement and that content shows even without script.
+
+<ExpliqueVoce conceito="movimento-reduzido" lang="en" pergunta="Which animation of yours hides content if turned off?" />

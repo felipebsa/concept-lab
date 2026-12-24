@@ -1,0 +1,65 @@
+Movimento chama o olho antes de qualquer cor. Por isso precisa ter algo a dizer.
+
+## O problema
+
+Você salva um formulário e a linha nova aparece no meio da lista, de uma vez. Onde ela está? A pessoa relê tudo.
+
+## Como funciona
+
+Movimento liga o antes ao depois. Para saber o que animar, compare os dois estados:
+
+```python roda
+antes  = ["ana", "bia", "caio"]
+depois = ["ana", "duda", "bia", "caio"]
+
+entrou = [x for x in depois
+          if x not in antes]
+mudou = [x for x in antes
+         if antes.index(x)
+         != depois.index(x)]
+print("entrou:", entrou)
+print("desceu:", mudou)
+```
+
+<Palpite pergunta="Quantos itens precisam de movimento?">
+
+```text saida
+entrou: ['duda']
+desceu: ['bia', 'caio']
+```
+
+Três: um aparece e dois abrem espaço. `ana` fica parada, e ficar parada também informa.
+
+</Palpite>
+
+## Uma analogia
+
+Um garçom que coloca o prato na sua frente, em vez de ele surgir na mesa. A comparação falha porque o garçom você vê uma vez, e a interface repete o gesto o dia todo.
+
+## Quando não usar
+
+Em tarefas repetidas e densas, como preencher tabelas, quase nada deve se mover. O erro mais comum é animar tudo ao rolar a página, e o texto só aparecer depois que a pessoa já queria ler.
+
+## Indo mais fundo
+
+Três trabalhos que o movimento faz bem:
+
+- **Continuidade.** Um cartão que cresce até virar a tela de detalhe mostra que é o mesmo objeto.
+- **Retorno.** Um botão que afunda ao toque diz que o clique chegou, antes de o servidor responder.
+- **Atenção.** Um único elemento que se mexe é achado na hora. Dois competem, e dez não são nada.
+
+A duração segue o tamanho do trajeto e a frequência. Como ponto de partida, retornos de toque ficam em torno de 100 a 200 milissegundos, e trocas de tela um pouco acima. São costumes, não norma: teste no seu caso.
+
+A curva também comunica. O que entra costuma desacelerar no fim, como algo que chega e para. Movimento em velocidade constante parece mecânico.
+
+**Como revisar na prática.** Grave a tela enquanto faz a tarefa principal e assista em velocidade reduzida. Em cada movimento, escreva uma frase começando com "isto mostra que...". Se a frase não sair, tire a animação.
+
+Repare também no que acontece quando a pessoa é rápida. Um menu que ainda está abrindo precisa aceitar o clique, e fechar antes de terminar não pode deixar a tela num estado estranho. Animação nunca deve ser uma fila que o usuário espera. Se o servidor demora, mostre isso com um indicador, e não alongando a transição para disfarçar.
+
+## Como cobram isso
+
+**Pergunta comum:** "Quando você usaria animação?"
+
+Diga o que ela explica num caso concreto, quanto dura e o que acontece para quem prefere menos movimento.
+
+<ExpliqueVoce conceito="movimento-com-proposito" lang="pt" pergunta="Escolha uma animação de um site que você usa. O que se perderia sem ela?" />
