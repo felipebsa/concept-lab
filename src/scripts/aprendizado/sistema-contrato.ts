@@ -1,7 +1,7 @@
 /** Liga a página do caminho do contrato: monta o pedido, anda pelas portas, guarda as respostas achadas e roda a corrida. */
 import type { Lang } from "../../i18n/aprendizado";
 import { blocos, corridas, DURACAO } from "../../lib/aprendizado/sistema-contrato/corrida.ts";
-import { campos, corpo, estadoDa, pedidoInicial, portas, resolver, sqlDe, type Final, type Pedido, type Porta } from "../../lib/aprendizado/sistema-contrato/regras.ts";
+import { campos, corpo, estadoDa, httpDe, pedidoInicial, portas, resolver, sqlDe, type Final, type Pedido, type Porta } from "../../lib/aprendizado/sistema-contrato/regras.ts";
 import { contrato } from "../../lib/aprendizado/sistema-contrato/textos.ts";
 
 const parado = matchMedia("(prefers-reduced-motion: reduce)");
@@ -28,11 +28,7 @@ function ligarPedido(raiz: HTMLElement) {
   const ler = () => Object.fromEntries(campos.map((c) => [c, (form.elements.namedItem(c) as HTMLSelectElement).value])) as Pedido;
   const escrever = (p: Pedido) => campos.forEach((c) => ((form.elements.namedItem(c) as HTMLSelectElement).value = p[c]));
 
-  function mostrarHttp() {
-    const p = ler();
-    const login = p.login === "sem" ? "" : "Authorization: Bearer eyJhbGciOi…\n";
-    um("[data-http]").textContent = `POST /contract/register\n${login}Content-Type: application/json\n\n${JSON.stringify(corpo(p), null, 2)}`;
-  }
+  const mostrarHttp = () => (um("[data-http]").textContent = httpDe(ler()));
 
   function abrir(porta: Porta) {
     aberta = porta;

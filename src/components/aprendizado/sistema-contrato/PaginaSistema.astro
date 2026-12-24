@@ -12,7 +12,7 @@ import { comCodigo } from "../../../lib/aprendizado/algoritmos/textos.ts";
 import { conteudo } from "../../../lib/aprendizado/conteudo";
 import { rotas, par } from "../../../lib/aprendizado/rotas";
 import { contrato } from "../../../lib/aprendizado/sistema-contrato/textos.ts";
-import { finais, opcoes, pedidoInicial, portas, type Pedido, type Porta } from "../../../lib/aprendizado/sistema-contrato/regras.ts";
+import { finais, httpDe, opcoes, pedidoInicial, portas, type Pedido, type Porta } from "../../../lib/aprendizado/sistema-contrato/regras.ts";
 import nidaris from "../../../lib/aprendizado/sistema-contrato/codigo.json";
 
 const { lang } = Astro.props as { lang: Lang };
@@ -24,7 +24,7 @@ const codigoDe = (porta: Porta) => (nidaris.trechos as Record<string, { caminho:
 const partes = t.frase.split(/(\{\w+\})/).filter(Boolean);
 const status: Record<(typeof finais)[number], number> = { gravado: 201, "sem-identidade": 401, "dado-invalido": 422, "imovel-nao-existe": 404, "inquilino-nao-existe": 404, "ja-terminou": 400, "periodo-ocupado": 409, "banco-recusou": 400 };
 const fontes = [
-  { nome: "Nidaris: rota de contratos", url: `https://github.com/felipebsa/Nidaris/blob/${nidaris.commit}/backend/app/routes/contract.py` },
+  { nome: lang === "pt" ? "Nidaris: rota de contratos" : "Nidaris: contract route", url: `https://github.com/felipebsa/Nidaris/blob/${nidaris.commit}/backend/app/routes/contract.py` },
   { nome: "PostgreSQL: Explicit Locking", url: "https://www.postgresql.org/docs/current/explicit-locking.html" },
   { nome: "PostgreSQL: Range Types, Constraints on Ranges", url: "https://www.postgresql.org/docs/current/rangetypes.html" },
 ];
@@ -93,7 +93,7 @@ const fontes = [
                 <p set:html={comCodigo(d.sem)} />
               </div>
               <div class="ct-ideia">
-                {k ? <Code lang="python" theme="css-variables" code={k.codigo} /> : <pre class="codigo" translate="no" data-http></pre>}
+                {k ? <Code lang="python" theme="css-variables" code={k.codigo} /> : <pre class="codigo" translate="no" data-http>{httpDe(pedidoInicial)}</pre>}
                 <p class="ct-fonte">{k ? <a href={`https://github.com/felipebsa/Nidaris/blob/${nidaris.commit}/${k.caminho}#L${k.linhas.replace("-", "-L")}`}><span translate="no">{k.caminho}</span>, {k.linhas}</a> : t.pedido}</p>
                 <h3>{d.ideia}</h3>
                 <p set:html={comCodigo(d.explica)} />

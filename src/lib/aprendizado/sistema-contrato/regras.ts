@@ -120,3 +120,7 @@ export function sqlDe(consulta: Consulta, p: Pedido): string {
     rollback: "ROLLBACK",
   }[consulta];
 }
+
+/** O pedido HTTP que a tela envia, como texto. */
+export const httpDe = (p: Pedido) =>
+  `POST /contract/register\n${p.login === "sem" ? "" : "Authorization: Bearer eyJhbGciOi…\n"}Content-Type: application/json\n\n${JSON.stringify(corpo(p), null, 2)}`;
