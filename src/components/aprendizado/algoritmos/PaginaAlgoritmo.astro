@@ -7,6 +7,8 @@ import DoisPonteiros from "./DoisPonteiros.astro";
 import JanelaDeslizante from "./JanelaDeslizante.astro";
 import SomaDePrefixo from "./SomaDePrefixo.astro";
 import HashMap from "./HashMap.astro";
+import Dijkstra from "./Dijkstra.astro";
+import GradeBfsDfs from "./GradeBfsDfs.astro";
 import Heap from "./Heap.astro";
 import BuscaEmArvore from "./BuscaEmArvore.astro";
 import PercursosArvore from "./PercursosArvore.astro";
@@ -31,6 +33,8 @@ const pecas: Record<string, typeof BuscaBinaria> = {
   "percursos-arvore": PercursosArvore,
   "busca-em-arvore": BuscaEmArvore,
   "heap": Heap,
+  "grade-bfs-dfs": GradeBfsDfs,
+  "dijkstra": Dijkstra,
 };
 
 const { lang, id } = Astro.props as { lang: Lang; id: string };

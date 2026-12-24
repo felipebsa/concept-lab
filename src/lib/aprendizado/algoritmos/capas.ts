@@ -75,4 +75,22 @@ export const capas: Record<string, () => string> = {
     for (let i = 0; i < 7; i++) s += r(i * 30 + 46, 134, 28, 12, i === 0 ? "forte" : "vivo");
     return s;
   },
+  // Ondas saindo do começo, em volta de um muro.
+  "grade-bfs-dfs": () => {
+    let s = "";
+    for (let y = 0; y < 5; y++)
+      for (let x = 0; x < 10; x++) {
+        const d = Math.abs(x - 1) + Math.abs(y - 2);
+        s += r(x * 29 + 6, y * 28 + 6, 26, 25, x === 5 && y > 0 && y < 4 ? "piso" : d === 3 ? "forte" : d < 3 ? "vivo" : "fraco");
+      }
+    return s;
+  },
+  dijkstra: () => {
+    const p = [[30, 75], [110, 25], [110, 125], [200, 25], [200, 125], [272, 75]];
+    let s = [[0, 1], [0, 2], [2, 1], [1, 3], [2, 4], [3, 5], [4, 5], [1, 4]]
+      .map(([a, b]) => `<path d="M${p[a!]![0]} ${p[a!]![1]}L${p[b!]![0]} ${p[b!]![1]}" class="fraco" style="stroke-width:3"/>`)
+      .join("");
+    p.forEach(([x, y], i) => (s += `<circle cx="${x}" cy="${y}" r="17" class="${i === 0 || i === 2 ? "forte" : "vivo"}"/>`));
+    return s;
+  },
 };

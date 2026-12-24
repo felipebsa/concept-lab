@@ -1,3 +1,5 @@
+@import "./grade-bfs-dfs.css";
+@import "./dijkstra.css";
 @import "./arvore.css";
 @import "./ciclo-na-lista.css";
 @import "./inverter-lista.css";
@@ -16,4 +18,7 @@
 /* Em tela larga a coluna do código ganha espaço para a linha de 40 caracteres com o recuo. */
 @layer components {
   @media (min-width: 1280px) { .algo-bancada, .algo-embaixo { grid-template-columns: minmax(0, 1fr) 27rem; } }
+}
+@layer components {
+  .algo[data-algo="dijkstra"] .algo-codigo pre.astro-code, .algo[data-algo="grade-bfs-dfs"] .algo-codigo pre.astro-code { font-size: .74rem; line-height: 1.85; }
 }
