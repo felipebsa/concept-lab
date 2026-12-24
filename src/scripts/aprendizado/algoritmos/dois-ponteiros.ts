@@ -30,7 +30,7 @@ const montar: Montar<Estado> = (palco) => {
       if (l === r) p.textContent = atual && olhando ? String(e.nums[l]! * 2) : "";
       p.classList.toggle("atual", atual && olhando);
       p.classList.toggle("achou", atual && !!e.achou);
-      p.classList.toggle("perdido", fim === "falhou" && ((servia && !atual) || (atual && l === r)));
+      p.classList.toggle("perdido", fim === "falhou" && ((servia && !atual) || (atual && olhando && l === r)));
       // Durante a pergunta, o vidro cobre a linha e a coluna que podem sair.
       p.classList.toggle("fechada", esperando && !atual && (l === e.left || r === e.right));
     }

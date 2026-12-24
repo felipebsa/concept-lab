@@ -33,3 +33,16 @@ test("lê a entrada digitada e recusa o que não cabe no desenho", () => {
   assert.deepEqual(peca.ler({ s: " AbC1 ", versao: "certa" }), { entrada: { s: "abc1", versao: "certa" } });
   for (const s of ["", "a b", "<b>", "ação", "abcdefghijklm"]) assert.ok("erro" in peca.ler({ s }), s);
 });
+
+test("a resposta certa da pergunta é o número de letras que saem naquela volta", () => {
+  for (const e of casos()) {
+    const lista = passos(e);
+    lista.forEach((p, i) => {
+      if (!p.pergunta) return;
+      const antes = lista[i - 1]!.estado.left;
+      const fimDaVolta = lista.slice(i).find((x) => x.linhas.includes(8))!;
+      assert.equal(p.pergunta.certa, String(fimDaVolta.estado.left - antes), JSON.stringify(e));
+      assert.equal(new Set(p.pergunta.opcoes.map((o) => o.id)).size, p.pergunta.opcoes.length);
+    });
+  }
+});

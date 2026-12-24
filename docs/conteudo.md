@@ -77,6 +77,10 @@ revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
 
 Não diga que uma empresa fez a pergunta sem fonte que mostre isso.
 
+## Entrevistas e carreiras
+
+Um arquivo por etapa, dica e empresa em `content/aprendizado/entrevistas/`, e um por carreira em `content/aprendizado/carreiras/`. O formato está em `src/lib/aprendizado/schema-carreira.ts`. Ficha de empresa só com página da própria empresa, aberta e datada. Porcentagem só com a fonte na mesma tela.
+
 ## Código que roda na tela
 
 Num `.mdx` de conceito:
@@ -85,7 +89,7 @@ Num `.mdx` de conceito:
 <Bancada lang="pt" linguagem="sql" preparo={`create table t (n int); insert into t values (1), (2);`} codigo={`select sum(n) from t;`} />
 ```
 
-`preparo` roda antes, num banco vazio, a cada execução. É PostgreSQL de verdade (PGlite) no navegador. Rode o exemplo antes de publicar.
+`preparo` roda antes, num banco vazio, a cada execução. `linguagem` é `sql` (PostgreSQL de verdade, PGlite) ou `python` (Pyodide, só a biblioteca padrão, sem `input()` nem threads; use `await` direto no lugar de `asyncio.run()`, que falha em navegadores sem troca de pilha do WebAssembly). Rode o exemplo antes de publicar.
 
 ## Trade-offs
 
@@ -102,3 +106,7 @@ Uma escolha real por pasta, em `src/content/aprendizado/trade-offs/<id>/`: `dado
 ## Revisão
 
 `/aprendizado/revisar` usa as perguntas do `quiz` dos conceitos; não há nada extra a escrever. Cada pergunta é reconhecida pelo enunciado em português: mudar a ordem não perde o histórico, mudar o texto faz ela contar como nova.
+
+## Terminal simulado
+
+Um arquivo por sequência em `src/content/aprendizado/terminais/<id>.yaml` e, no `.mdx`, `<Terminal lang="pt" id="<id>" />`. A `saida` vem de uma execução real: rode os comandos numa pasta temporária, cole o que saiu e anote em `gravado` a data, o ambiente e qualquer troca feita (como o caminho da pasta). Em cada passo, `pede` diz o objetivo sem dar o comando, e `aceita` lista outros comandos com a mesma saída.

@@ -45,11 +45,13 @@ export function maiorSemRepetir(s: string) {
   return maior;
 }
 
-const opcoes = [
-  { id: "cresce", texto: t("A janela só cresce", "The window just grows") },
-  { id: "encolhe", texto: t("A esquerda sai até a repetida sair", "The left side shrinks until the repeat is out") },
-  { id: "zera", texto: t("Começa uma janela do zero aqui", "A new window starts from scratch here") },
-];
+/** Três palpites de quantas letras saem: o certo, tirar uma só e esvaziar a janela, com um vizinho se faltar. */
+function palpites(certa: number, janela: number) {
+  const quantas = [...new Set([certa, 1, janela, certa + 1, certa - 1])].filter((q) => q >= 1 && q <= janela).slice(0, 3);
+  return quantas
+    .sort((a, b) => a - b)
+    .map((q) => ({ id: String(q), texto: q === janela ? t(`${q}, a janela inteira`, `${q}, the whole window`) : t(q === 1 ? "1 letra" : `${q} letras`, q === 1 ? "1 letter" : `${q} letters`) }));
+}
 
 export function passos({ s, versao }: Entrada): Passo<Estado>[] {
   const seen = new Set<string>();
@@ -81,11 +83,13 @@ export function passos({ s, versao }: Entrada): Passo<Estado>[] {
       ? t(`Chega a letra '${c}', e já existe um '${c}' dentro da janela.`, `The letter '${c}' arrives, and there is already a '${c}' inside the window.`)
       : t(`Chega a letra '${c}'. Ela ainda não está na janela.`, `The letter '${c}' arrives. It is not in the window yet.`));
 
-    const pergunta = repetida
+    const saem = versao === "so-uma-vez" ? 1 : s.indexOf(c, left) - left + 1;
+    const opcoes = palpites(saem, right - left);
+    const pergunta = repetida && opcoes.length > 1
       ? {
-          texto: t(`Entrou um '${c}' repetido. O que o algoritmo faz?`, `A repeated '${c}' came in. What does the algorithm do?`),
+          texto: t(`Entrou um '${c}' repetido. Quantas letras este código tira da esquerda agora?`, `A repeated '${c}' came in. How many letters does this code take out on the left now?`),
           opcoes,
-          certa: "encolhe",
+          certa: String(saem),
         }
       : undefined;
 
@@ -96,7 +100,7 @@ export function passos({ s, versao }: Entrada): Passo<Estado>[] {
         passo([6], t(
           `\`seen.remove('${sai}')\` quebra com \`KeyError\`. O \`if\` deixou um '${sai}' repetido na janela, o \`set\` só guardava um, e ele já tinha saído.`,
           `\`seen.remove('${sai}')\` crashes with \`KeyError\`. The \`if\` left a repeated '${sai}' in the window, the \`set\` only held one, and it was already gone.`,
-        ), { ...(primeira ? { pergunta } : {}), fim: "falhou" });
+        ), { fim: "falhou" });
         return passos;
       }
       left++;
