@@ -10,15 +10,26 @@ export interface Cartao {
 }
 export type Agenda = Record<string, Cartao>;
 
-const DIA = 86_400_000;
-export const INTERVALOS = [0, 1, 3, 7, 21, 60].map((d) => d * DIA);
+export const DIAS = [0, 1, 3, 7, 21, 60];
+
+/**
+ * O vencimento é por dia, não por hora: quem revisa às 20h hoje e às 19h amanhã encontra a pergunta.
+ * O dia vira às 4h, para a revisão de madrugada contar no dia anterior.
+ */
+export function vencimento(agora: number, dias: number): number {
+  const d = new Date(agora);
+  if (d.getHours() < 4) d.setDate(d.getDate() - 1);
+  d.setHours(4, 0, 0, 0);
+  d.setDate(d.getDate() + dias);
+  return d.getTime();
+}
 
 export function anotar(cartao: Cartao | undefined, certo: boolean, agora: number): Cartao {
   if (!certo) return { caixa: 0, vence: agora, quando: agora };
   // Acertar de novo antes da hora não conta como lembrar depois de um intervalo.
   if (cartao && cartao.vence > agora) return { ...cartao, quando: agora };
-  const caixa = Math.min((cartao?.caixa ?? 0) + 1, INTERVALOS.length - 1);
-  return { caixa, vence: agora + INTERVALOS[caixa]!, quando: agora };
+  const caixa = Math.min((cartao?.caixa ?? 0) + 1, DIAS.length - 1);
+  return { caixa, vence: vencimento(agora, DIAS[caixa]!), quando: agora };
 }
 
 export interface Item {
