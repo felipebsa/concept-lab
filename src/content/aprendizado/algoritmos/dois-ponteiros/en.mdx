@@ -1,0 +1,22 @@
+## Why so many pairs can go at once
+
+On a sorted list, the sum of the two ends answers a question about many pairs at the same time:
+
+- **Too small.** The left number is already with the biggest partner available. If even that falls short, it works with nobody.
+- **Too big.** The right number is already with the smallest partner available. If that still goes over, it works with nobody.
+
+In the table, this erases one row or one column. There are fewer than `n` rows and columns to erase, so the loop makes at most `n - 1` sums. Testing pair by pair takes up to `n * (n - 1) / 2`, which is 499,500 for a thousand numbers.
+
+## Common mistakes
+
+- **An unsorted list.** The two sentences above stop being true, and the function can return `None` with the pair right there.
+- **`left <= right`.** The pointers can stop on the same position and use one number twice.
+- **Moving the pointer on the wrong side.** Moving `right` back when the sum is small only makes it smaller.
+
+## What if the list is not sorted?
+
+Sorting first costs `O(n log n)`, but it changes the positions: if the answer needs the original ones, keep each number with its index. The other way is a [dictionary](https://docs.python.org/3/library/stdtypes.html#mapping-types-dict) of the numbers already seen, which takes `O(n)` time and `O(n)` memory. In an interview, saying this trade-off out loud is worth as much as the code.
+
+## Explain it yourself
+
+The sum is below the target. Why is it safe to throw away **every** pair of the left number without testing any of them?

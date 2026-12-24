@@ -1,17 +1,12 @@
 ---
 /** Desenho parado de cada algoritmo na lista: a ideia dele em uma imagem. Decorativo, o nome está ao lado. */
 import { alturas, buscaBinaria } from "../../../lib/aprendizado/algoritmos/busca-binaria.ts";
-import { correr, fios, ordenacoes, tons } from "../../../lib/aprendizado/algoritmos/ordenacoes.ts";
-import "../../../styles/aprendizado/algoritmos/ordenacoes.css";
+import { capas } from "../../../lib/aprendizado/algoritmos/capas.ts";
 const { id } = Astro.props as { id: string };
 const { nums, alvo } = buscaBinaria.cenarios[0]!.entrada;
 const { colunas } = alturas(nums, alvo);
 const faixas = buscaBinaria.passos(buscaBinaria.cenarios[0]!.entrada).at(-1)!.estado.faixas;
 const alto = 90;
-
-const embaralhada = ordenacoes.cenarios[0]!.entrada.nums;
-const tear = correr(embaralhada, "merge").merge;
-const tom = tons(embaralhada);
 ---
 {id === "busca-binaria" && (
   <svg class="algo-capa" viewBox="0 0 300 150" aria-hidden="true">
@@ -23,8 +18,4 @@ const tom = tons(embaralhada);
     {faixas.map((f, i) => <rect x={f.left * 20 + 1} y={102 + i * 12} width={(f.right - f.left + 1) * 20 - 2} height="9" class={i === faixas.length - 1 ? "forte" : "vivo"} />)}
   </svg>
 )}
-{id === "ordenacoes" && (
-  <svg class="algo-capa od-capa" viewBox="0 0 300 150" aria-hidden="true">
-    <g transform={`translate(4 3) scale(${292 / tear.pares.length} 18)`}>{fios(tear).map((d, i) => <path d={d} style={`--tom:${tom[i]}`} vector-effect="non-scaling-stroke" />)}</g>
-  </svg>
-)}
+{capas[id] && <svg class="algo-capa" viewBox="0 0 300 150" aria-hidden="true" set:html={capas[id]!()} />}

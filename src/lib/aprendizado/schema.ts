@@ -125,6 +125,14 @@ export const pergunta_banco = z.strictObject({
   revisao,
 });
 
+/** Terminal simulado: comandos em ordem, com a saída gravada de uma execução real. */
+export const terminal = z.strictObject({
+  titulo: bi,
+  situacao: bi,
+  gravado: z.strictObject({ em: z.coerce.date(), ambiente: z.string().min(1), ajustes: bi.optional() }),
+  /** `pede` diz o objetivo sem dar o comando. `aceita` lista outros comandos com a mesma saída. */
+  passos: z.array(z.strictObject({ pede: bi, comando: z.string().min(1), aceita: z.array(z.string().min(1)).default([]), saida: z.string(), explica: bi })).min(2),
+});
 /** Uma escolha entre opções: o que cada uma dá, o que cobra e em que situação ela ganha. */
 const partes = conceito.shape;
 export const tradeOff = z
@@ -170,6 +178,69 @@ export const tradeOff = z
       if (!Object.values(s.vereditos).some((v) => v.nota === "melhor")) ctx.addIssue({ code: "custom", path, message: "marque ao menos uma opção como melhor" });
     });
   });
+
+/** Um desenho com lugares e peças que mudam de lugar. O texto de cada quadro diz o que acabou de acontecer. */
+const simulacao = z
+  .strictObject({
+    titulo: bi,
+    grupo: bi,
+    lugares: z.array(z.strictObject({ id: slug, nome: bi, largo: z.boolean().default(false) })).min(2),
+    // O que está escrito em cada peça. Texto simples quando é igual nos dois idiomas.
+    pecas: z.record(slug, z.union([z.string().min(1), bi])),
+    modos: z
+      .array(
+        z.strictObject({
+          id: slug,
+          nome: bi,
+          fim: bi,
+          falhou: z.boolean().default(false),
+          quadros: z
+            .array(
+              z.strictObject({
+                diz: bi,
+                pergunta: bi.optional(),
+                // Só os lugares que mudaram; os outros ficam como estavam. "tarefa-1#2!erro": cópia 2 da peça, em estado de erro.
+                em: z.record(slug, z.array(z.string().regex(/^[a-z0-9-]+(#\d+)?(!(agora|espera|feito|erro))?$/))).default({}),
+                notas: z.record(slug, bi).default({}),
+              }),
+            )
+            .min(2),
+        }),
+      )
+      .min(1),
+  })
+  .superRefine((s, ctx) => {
+    const lugares = new Set(s.lugares.map((l) => l.id));
+    for (const m of s.modos)
+      m.quadros.forEach((q, i) => {
+        for (const l of [...Object.keys(q.em), ...Object.keys(q.notas)]) if (!lugares.has(l)) ctx.addIssue({ code: "custom", message: `modo ${m.id}, quadro ${i + 1}: o lugar "${l}" não existe` });
+        for (const p of Object.values(q.em).flat()) if (!s.pecas[p.split(/[#!]/)[0]!]) ctx.addIssue({ code: "custom", message: `modo ${m.id}, quadro ${i + 1}: a peça "${p}" não existe` });
+      });
+  });
+
+const trechoDoSistema = z.strictObject({ caminho: z.string().min(1), linhas: z.string().regex(/^\d+(-\d+)?$/) });
+
+/** Um sistema de verdade, lido no código em um commit fixo. */
+export const sistema = z.strictObject({
+  id: slug,
+  ordem: z.number().int(),
+  nome: z.string().min(1),
+  origem: z.enum(["aberto", "felipe"]),
+  oque: bi,
+  pergunta: bi,
+  resposta: z.strictObject({ pt: z.string().min(1).max(280), en: z.string().min(1).max(280) }),
+  ensina: bi,
+  repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
+  commit: z.string().regex(/^[0-9a-f]{40}$/),
+  linguagem: z.string().min(1),
+  licenca: bi.optional(),
+  simulacao,
+  caminho: z.array(z.strictObject({ quem: bi, faz: bi, codigo: trechoDoSistema.optional() })).min(3),
+  decisoes: z.array(z.strictObject({ nome: bi, ganha: bi, paga: bi, codigo: trechoDoSistema.optional() })).min(3),
+  conceitos: z.array(slug).default([]),
+  fontes,
+  revisao,
+});
 
 /** Texto e dados em volta de um algoritmo animado. A animação fica em lib/aprendizado/algoritmos/. */
 export const algoritmo = z.strictObject({

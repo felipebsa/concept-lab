@@ -1,0 +1,26 @@
+---
+import { getCollection } from "astro:content";
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import "../../styles/aprendizado/carreira.css";
+import type { Lang } from "../../i18n/aprendizado";
+import { uiCarreira } from "../../i18n/aprendizado-carreira";
+import { rotasCarreira } from "../../lib/aprendizado/rotas-carreira";
+import { par } from "../../lib/aprendizado/rotas";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = uiCarreira[lang];
+const carreiras = (await getCollection("carreiras")).sort((a, b) => a.data.ordem - b.data.ordem);
+---
+<Aprendizado titulo={t.carreiras} descricao={t.carreirasResumo} lang={lang} enderecos={par(rotasCarreira.carreiras)}>
+  <div class="pagina">
+    <h1 class="titulo-pagina">{t.carreirasTitulo}</h1>
+    <p class="resumo">{t.carreirasResumo}</p>
+    <ul class="linhas">
+      {carreiras.map(({ id, data: c }) => (
+        <li><a class="linha" href={rotasCarreira.carreira(lang, id)}><strong>{c.gosto[lang]}</strong><span>{c.nome[lang]}</span></a></li>
+      ))}
+    </ul>
+    <p class="nota">{t.carreirasNota}</p>
+    <p class="saltos"><a class="botao" href={rotasCarreira.entrevistas(lang)}>{t.entrevistas}</a></p>
+  </div>
+</Aprendizado>

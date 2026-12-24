@@ -1,14 +1,15 @@
 ---
-/** Código real e fontes, no fim de um conceito ou de uma pergunta. */
+/** Código real, fontes e vídeos que ajudaram a aula, no fim de um conceito ou de uma pergunta. */
 import type { CollectionEntry } from "astro:content";
 import { ui, type Lang } from "../../i18n/aprendizado";
 interface Props {
   codigo: CollectionEntry<"conceitos">["data"]["codigo"];
   fontes: CollectionEntry<"conceitos">["data"]["fontes"];
+  videos?: CollectionEntry<"conceitos">["data"]["videos"];
   lang: Lang;
   nivel: 2 | 3;
 }
-const { codigo, fontes, lang, nivel } = Astro.props;
+const { codigo, fontes, videos = [], lang, nivel } = Astro.props;
 const t = ui[lang];
 const Titulo = `h${nivel}` as "h2" | "h3";
 const data = new Intl.DateTimeFormat(t.htmlLang, { timeZone: "UTC" });
@@ -29,3 +30,11 @@ const nomes: Record<string, string> = { LocTis: "Nidaris" };
 <ul>
   {fontes.map((f) => <li><a href={f.url}>{f.titulo}</a> ({t.consultado} {data.format(f.acessado)})</li>)}
 </ul>
+{videos.length > 0 && (
+  <>
+    <Titulo>{t.paraIrAlem}</Titulo>
+    <ul>
+      {videos.map((v) => <li><a href={v.url}>{v.titulo}</a>, {v.canal}</li>)}
+    </ul>
+  </>
+)}

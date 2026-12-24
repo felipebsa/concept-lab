@@ -1,0 +1,55 @@
+---
+import { getCollection } from "astro:content";
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import "../../styles/aprendizado/carreira.css";
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { uiCarreira } from "../../i18n/aprendizado-carreira";
+import { rotasCarreira } from "../../lib/aprendizado/rotas-carreira";
+import { par } from "../../lib/aprendizado/rotas";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = uiCarreira[lang];
+const data = new Intl.DateTimeFormat(ui[lang].htmlLang, { timeZone: "UTC" });
+const empresas = (await getCollection("empresas")).sort((a, b) => a.data.ordem - b.data.ordem);
+---
+<Aprendizado titulo={t.empresasTitulo} descricao={t.empresasResumo} lang={lang} enderecos={par(rotasCarreira.empresas)}>
+  <div class="pagina">
+    <p class="migalhas"><a href={rotasCarreira.entrevistas(lang)}>{t.entrevistas}</a> <span>{t.empresas}</span></p>
+    <h1 class="titulo-pagina">{t.empresasTitulo}</h1>
+    <p class="resumo">{t.empresasResumo}</p>
+    <p class="nota">{t.empresasNota}</p>
+
+    <ul class="linhas">
+      {empresas.map(({ id, data: e }) => (
+        <li>
+          <details id={id}>
+            <summary class="linha">
+              <strong translate="no">{e.nome}</strong>
+              <span>{t.ia[e.ia.regra]}</span>
+            </summary>
+            <div class="ficha">
+              <p>{e.resumo[lang]}</p>
+              {e.aviso && <p class="aviso">{e.aviso[lang]}</p>}
+              <h3>{t.comoEtapas}</h3>
+              <ol>{e.etapas.map((x) => <li>{x.nome[lang]}{x.detalhe && <span>{x.detalhe[lang]}</span>}</li>)}</ol>
+              <h3>{t.preparar}</h3>
+              <ul class="pontos">{e.preparar.map((p) => <li>{p[lang]}</li>)}</ul>
+              <h3>{t.regraIA}</h3>
+              <p>{e.ia.texto[lang]}</p>
+              <h3>{t.fontes}</h3>
+              <ul class="pontos">
+                {e.fontes.map((f) => (
+                  <li><a href={f.url}>{f.titulo}</a>{f.datada && `, ${t.datada} ${f.datada[lang]}`} ({t.consultado} {data.format(f.acessado)})</li>
+                ))}
+              </ul>
+            </div>
+          </details>
+        </li>
+      ))}
+    </ul>
+    <p class="nota">{t.semFicha}</p>
+
+    <h2 class="secao">{t.outrasIA}</h2>
+    <ul class="pontos">{t.outras.map((o) => <li><a href={o.url} translate="no">{o.nome}</a>: {o.texto}</li>)}</ul>
+  </div>
+</Aprendizado>

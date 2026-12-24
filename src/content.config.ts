@@ -4,12 +4,20 @@
  */
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
-import { algoritmo, conceito, aula, trilha, pergunta_banco, tradeOff } from "./lib/aprendizado/schema";
+import type { z } from "astro/zod";
+import { etapa, dica, empresa, carreira } from "./lib/aprendizado/schema-carreira";
+import { algoritmo, aula, conceito, pergunta_banco, sistema, terminal, tradeOff, trilha } from "./lib/aprendizado/schema";
 
 const base = "src/content/aprendizado";
 const semExtensao = (arquivo: string) => arquivo.replace(/\.(yaml|mdx)$/, "");
+const lista = <S extends z.ZodType>(pasta: string, schema: S) =>
+  defineCollection({ loader: glob({ pattern: "*.yaml", base: `${base}/${pasta}`, generateId: ({ entry }) => semExtensao(entry) }), schema });
 
 export const collections = {
+  etapas: lista("entrevistas/etapas", etapa),
+  dicas: lista("entrevistas/dicas", dica),
+  empresas: lista("entrevistas/empresas", empresa),
+  carreiras: lista("carreiras", carreira),
   trilhas: defineCollection({
     loader: glob({ pattern: "*.yaml", base: `${base}/trilhas`, generateId: ({ entry }) => semExtensao(entry) }),
     schema: trilha,
@@ -23,6 +31,10 @@ export const collections = {
   conceitos: defineCollection({
     loader: glob({ pattern: "*/dados.yaml", base: `${base}/conceitos`, generateId: ({ entry }) => entry.split("/")[0]! }),
     schema: conceito,
+  }),
+  terminais: defineCollection({
+    loader: glob({ pattern: "*.yaml", base: `${base}/terminais`, generateId: ({ entry }) => semExtensao(entry) }),
+    schema: terminal,
   }),
   // Banco de perguntas: um arquivo por pergunta ou sequência.
   perguntas: defineCollection({
@@ -41,6 +53,15 @@ export const collections = {
   // id: "<trade-off>/pt" ou "<trade-off>/en"
   tradeOffTextos: defineCollection({
     loader: glob({ pattern: "*/{pt,en}.mdx", base: `${base}/trade-offs`, generateId: ({ entry }) => semExtensao(entry) }),
+  }),
+  // id: nome da pasta
+  sistemas: defineCollection({
+    loader: glob({ pattern: "*/dados.yaml", base: `${base}/sistemas`, generateId: ({ entry }) => entry.split("/")[0]! }),
+    schema: sistema,
+  }),
+  // id: "<sistema>/pt" ou "<sistema>/en"
+  textosSistemas: defineCollection({
+    loader: glob({ pattern: "*/{pt,en}.mdx", base: `${base}/sistemas`, generateId: ({ entry }) => semExtensao(entry) }),
   }),
   // id: nome da pasta, igual ao `id` da peça em lib/aprendizado/algoritmos/
   algoritmos: defineCollection({
