@@ -1,0 +1,61 @@
+Sua transação lê o saldo da Ana, faz uma conta e lê de novo. Os dois números são diferentes, e ninguém errou.
+
+## O problema
+
+A conta da Ana tem R$ 500. Há duas conexões abertas, **A** e **B**. Gravamos esta sequência em um PostgreSQL 16 de verdade, porque a bancada da página tem uma conexão só.
+
+<Palpite pergunta="B muda o saldo para 100 e confirma. A, que já tinha lido 500, lê de novo. O que ela vê?">
+
+```text
+A> begin;
+A> select balance from accounts where id = 1;
+     500
+B> update accounts set balance = 100 where id = 1;
+A> select balance from accounts where id = 1;
+     100
+```
+
+100. No nível padrão, a segunda leitura já enxerga o que a B confirmou.
+
+</Palpite>
+
+## Os níveis
+
+O PostgreSQL usa **Read Committed** por padrão: cada comando vê o que foi confirmado **antes de ele começar**. Nunca vê mudança não confirmada, mas duas leituras podem diferir.
+
+Em **Repeatable Read**, a transação trabalha sobre uma foto tirada no seu primeiro comando:
+
+```text
+A> begin isolation level repeatable read;
+A> select balance from accounts where id = 1;
+     500
+B> update accounts set balance = 100 where id = 1;
+A> select balance from accounts where id = 1;
+     500
+A> update accounts set balance = balance - 50
+   where id = 1;
+ERROR:  could not serialize access due to
+        concurrent update
+```
+
+A leitura ficou estável. Em troca, ao tentar escrever uma linha que outra transação mudou, o banco aborta a sua. A regra do jogo é **refazer a transação inteira**, lendo de novo.
+
+| Nível | O que a transação vê | Custo |
+| --- | --- | --- |
+| Read Committed (padrão) | o confirmado, a cada comando | leituras podem mudar |
+| Repeatable Read | uma foto estável | pode abortar; repita |
+| Serializable | como se as transações fossem uma de cada vez | mais abortos; repita |
+
+Dois detalhes do PostgreSQL: o `read uncommitted` existe no nome, mas se comporta como `read committed`; e o Repeatable Read não permite leitura fantasma, embora o padrão SQL permita. Serializable não significa rodar uma por vez: elas rodam juntas, e o banco aborta a que quebraria a ilusão.
+
+Pense numa planilha compartilhada: no padrão, você vê as edições salvas dos outros a cada olhada; no Repeatable Read, imprimiu a planilha ao começar e trabalha no papel. A analogia falha quando você tenta escrever: o papel não avisa que ficou velho, o banco avisa.
+
+## Quando subir o nível
+
+A maioria das telas vive bem no padrão. Suba quando uma decisão depende de **várias leituras coerentes**, como um relatório de saldo e extrato. O erro comum é subir o nível e não tratar o erro de serialização: o que era corrida vira falha para quem usa. E para "ler e depois gravar" a mesma linha, uma [trava](/aprendizado/conceito/lock) costuma ser mais simples.
+
+## Como cobram isso
+
+**Pergunta comum:** "Quais os níveis de isolamento e qual o padrão do PostgreSQL?" Uma boa resposta dá o padrão, um exemplo de cada anomalia que importa e diz que os níveis altos exigem repetir a transação.
+
+<ExpliqueVoce conceito="isolamento" lang="pt" pergunta="Explique a diferença entre Read Committed e Repeatable Read usando as duas conexões." />

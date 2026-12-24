@@ -1,59 +1,119 @@
-Algumas coisas só fazem sentido juntas. Tirar dinheiro de uma conta sem pôr na outra é pior que não fazer nada.
+A Ana transfere R$ 600 para o Bruno, mas tem R$ 500. O débito é recusado, como deve ser. O Bruno, mesmo assim, fica com R$ 600 a mais.
 
-## O problema e a solução
+## O problema
 
-O `sqlite3` vem com o Python. Aqui a transferência falha no meio:
+Exemplo didático, com uma regra no banco: saldo não fica negativo.
 
-```python roda
-import sqlite3
-
-db = sqlite3.connect(":memory:")
-db.execute(
-    "create table conta (nome, saldo int)")
-db.execute(
-    "insert into conta values "
-    "('a', 100), ('b', 0)")
-db.commit()
-
-def saldos():
-    return db.execute(
-        "select nome, saldo from conta"
-    ).fetchall()
-
-try:
-    with db:
-        db.execute(
-            "update conta set saldo = saldo - 50"
-            " where nome = 'a'")
-        raise RuntimeError("caiu no meio")
-except RuntimeError as erro:
-    print(erro)
-print(saldos())
+```sql roda
+create table accounts (
+  id int primary key,
+  owner text not null,
+  balance int not null check (balance >= 0)
+);
+insert into accounts values
+  (1,'Ana',500), (2,'Bruno',300);
 ```
 
-<Palpite pergunta="A primeira atualização rodou. Quanto sobrou em 'a'?">
+Primeiro o crédito no Bruno, depois o débito na Ana, um comando por vez:
+
+```sql roda
+update accounts set balance = balance + 600 where id = 2;
+```
+
+```sql roda
+update accounts set balance = balance - 600 where id = 1;
+```
 
 ```text saida
-caiu no meio
-[('a', 100), ('b', 0)]
+ERROR: new row for relation "accounts" violates check constraint "accounts_balance_check"
+DETAIL: Failing row contains (1, Ana, -100).
 ```
 
-100. O `sqlite3` abriu a transação no primeiro `update`. Na saída do `with db:`, ele confirma se o bloco terminou e desfaz se saiu uma exceção.
+<Palpite pergunta="O débito falhou. Qual é o saldo do Bruno?">
+
+```sql roda
+select owner, balance from accounts order by id;
+```
+
+```text saida
+owner | balance
+------+--------
+Ana   | 500
+Bruno | 900
+(2 linhas)
+```
+
+900. O dinheiro apareceu do nada: o primeiro comando já estava confirmado.
 
 </Palpite>
 
-## Como funciona
+## Tudo ou nada
 
-1. A transação começa.
-2. Cada comando muda dados que ainda não são definitivos.
-3. **`commit`** torna tudo definitivo de uma vez.
-4. **`rollback`** descarta tudo.
+Sem pedir nada, o PostgreSQL confirma cada comando ao terminar. `begin` abre um bloco em que as mudanças só valem no `commit`; `rollback` desfaz.
 
-A letra A de **ACID** é essa: atomicidade. As outras são consistência, isolamento (o que uma transação enxerga da outra) e durabilidade (o confirmado sobrevive a uma queda).
+Vamos devolver o Bruno ao saldo certo e tentar de novo:
 
-## Uma analogia
+```sql roda
+update accounts set balance = 300 where id = 2;
+```
 
-Um rascunho que só vale quando você assina. A comparação falha porque várias pessoas rascunham ao mesmo tempo, e o que uma vê da outra depende do nível de isolamento.
+```sql roda
+begin;
+update accounts set balance = balance + 600 where id = 2;
+```
+
+```sql roda
+update accounts set balance = balance - 600 where id = 1;
+```
+
+```text saida
+ERROR: new row for relation "accounts" violates check constraint "accounts_balance_check"
+DETAIL: Failing row contains (1, Ana, -100).
+```
+
+Depois de um erro, a transação fica marcada, e o banco recusa o resto até ela acabar:
+
+```sql roda
+select 1;
+```
+
+```text saida
+ERROR: current transaction is aborted, commands ignored until end of transaction block
+```
+
+```sql roda
+commit;
+```
+
+```sql roda
+select owner, balance from accounts order by id;
+```
+
+```text saida
+owner | balance
+------+--------
+Ana   | 500
+Bruno | 300
+(2 linhas)
+```
+
+Mesmo com `commit`, nada ficou: o PostgreSQL transforma o `commit` de uma transação com erro em `rollback`. Os saldos voltaram ao que eram.
+
+É o que as letras de **ACID** começam a dizer: atomicidade (tudo ou nada), consistência (as regras valem ao fim), isolamento (o meio do caminho não vaza, assunto de [isolamento](/aprendizado/conceito/isolamento)) e durabilidade (confirmado fica, mesmo se a máquina cair).
+
+Pense num contrato que só vale com as duas assinaturas. A analogia falha porque o contrato não impede ninguém de ler o rascunho; a transação impede.
+
+<Bancada lang="pt" linguagem="sql" preparo={`create table accounts (
+  id int primary key,
+  owner text not null,
+  balance int not null check (balance >= 0)
+);
+insert into accounts values
+  (1,'Ana',500), (2,'Bruno',300);`} codigo={`begin;
+update accounts set balance = balance + 100 where id = 2;
+update accounts set balance = balance - 100 where id = 1;
+commit;
+select owner, balance from accounts order by id;`} />
 
 ## No código real
 
@@ -72,14 +132,12 @@ except IntegrityError:
 
 O `flush` envia o comando ao banco para obter o `id`, sem confirmar. Se as colunas falharem, a conta não fica pela metade.
 
-## Quando não serve
+## O que ela não desfaz
 
-Transação não desfaz o que saiu do banco: e-mail, cobrança, arquivo. Envie depois do `commit`, e pense no que fazer se o envio falhar. Transação longa segura travas e conexões. O erro mais comum é fazer `commit` a cada linha e perder a garantia.
+Um e-mail enviado, uma cobrança num serviço externo, um arquivo gravado: o `rollback` não alcança nada fora do banco. Faça esses efeitos depois do `commit`. E não deixe uma transação aberta enquanto espera a pessoa ou uma API: ela segura travas e atrapalha os outros.
 
 ## Como cobram isso
 
-**Pergunta comum:** "O que significa ACID?"
+**Pergunta comum:** "O que é ACID? Dê um exemplo." Uma boa resposta usa a transferência, explica atomicidade e isolamento com o que daria errado sem eles e não só recita as quatro palavras.
 
-Uma boa resposta explica cada letra com um exemplo do mesmo caso, como a transferência, e não só recita as palavras.
-
-<ExpliqueVoce conceito="transacao" lang="pt" pergunta="Onde você colocaria o commit num cadastro que grava o usuário, cria as preferências e envia boas-vindas?" />
+<ExpliqueVoce conceito="transacao" lang="pt" pergunta="Explique por que o Bruno ficou com R$ 900 e como a transação impede isso." />

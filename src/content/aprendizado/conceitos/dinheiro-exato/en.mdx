@@ -1,0 +1,88 @@
+A sum of a thousand R$ 0.10 services should be R$ 100. It is R$ 99.9999999999986.
+
+## The problem
+
+```sql roda
+select 0.1::float8 + 0.2::float8 as with_float,
+       0.1::numeric + 0.2::numeric as with_numeric;
+```
+
+<Palpite pergunta="Do both give 0.3?">
+
+```text saida
+with_float          | with_numeric
+--------------------+-------------
+0.30000000000000004 | 0.3
+(1 row)
+```
+
+No. The `float` leaves a leftover at the end.
+
+</Palpite>
+
+## Why
+
+`float8` (`double precision`) stores the number in base 2 with a fixed number of bits. Just as 1/3 does not fit in decimal places, 0.1 does not fit in binary ones: what stays is the nearest neighbor. In one operation the leftover is invisible; added a thousand times, it shows:
+
+```sql roda
+select sum(0.1::float8) as with_float,
+       sum(0.1::numeric) as with_numeric
+from generate_series(1, 1000);
+```
+
+```text saida
+with_float       | with_numeric
+-----------------+-------------
+99.9999999999986 | 100.0
+(1 row)
+```
+
+`numeric` computes in exact decimal. The PostgreSQL documentation recommends it for money. The other common way is an integer number of **cents**: `1050` for R$ 10.50.
+
+## Rounding is a decision
+
+Halves do not round the same in the two types:
+
+```sql roda
+select round(2.5::float8) as with_float,
+       round(2.5::numeric) as with_numeric;
+```
+
+```text saida
+with_float | with_numeric
+-----------+-------------
+2          | 3
+(1 row)
+```
+
+And division leaves a remainder. Three equal installments of R$ 100:
+
+```sql roda
+select round(100.00 / 3, 2) as installment,
+       round(100.00 / 3, 2) * 3 as total;
+```
+
+```text saida
+installment | total
+------------+------
+33.33       | 99.99
+(1 row)
+```
+
+One cent is missing, and the database does not know whose it is. The rule belongs to the business: the first installment takes the remainder, say. Write it in one place, so totals and parts use the same one.
+
+Think of a tape measure marked only in halves, quarters and eighths: a tenth always falls between two marks. The analogy fails because on the tape you see the error; with float, the printed number usually looks right.
+
+<Bancada lang="en" linguagem="sql" codigo={`select sum(0.1::float8) as with_float,
+       sum(0.1::numeric) as with_numeric
+from generate_series(1, 1000);`} />
+
+## When float is fine
+
+Physical measurements, statistics and charts accept tiny error and gain speed; there `float8` is the right choice. The common mistake is using `numeric` in the database and converting to float in code, losing it all on the way: read it as `Decimal` in Python.
+
+## How it gets asked
+
+**Common question:** "How do you store money?" A good answer says `numeric` or cents, explains why in one sentence and remembers the rounding rule and the leftover cent.
+
+<ExpliqueVoce conceito="dinheiro-exato" lang="en" pergunta="Explain to a colleague why the total came out as 99.9999999999986 and what you would change in the table." />

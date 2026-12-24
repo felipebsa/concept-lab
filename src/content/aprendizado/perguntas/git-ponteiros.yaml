@@ -1,0 +1,228 @@
+id: git-ponteiros
+tema: entrega
+nivel: 2
+tipo: conceito
+carreiras: [backend, frontend, fullstack, ia, dados, devops]
+sistema: Git
+titulo: { pt: "O que o Git guarda e o que ele move", en: "What Git stores and what it moves" }
+abertura:
+  pt: |
+    Quase todo susto com Git vem de decorar comandos sem o desenho por trás. E o desenho é pequeno: **conteúdo que nunca muda** e **ponteiros que se movem**.
+
+    Com essas duas ideias você prevê o que `--amend`, `push` e `--force` vão fazer antes de apertar Enter. Todas as saídas abaixo vieram do Git 2.43, em repositórios de teste.
+  en: |
+    Almost every scare with Git comes from memorising commands without the design behind them. And the design is small: **content that never changes** and **pointers that move**.
+
+    With those two ideas you can predict what `--amend`, `push` and `--force` will do before pressing Enter. All the output below came from Git 2.43, in test repositories.
+passos:
+  - id: arquivos-iguais
+    pergunta: { pt: "O mesmo arquivo está em duas pastas. Quanto espaço ele ocupa no Git?", en: "The same file sits in two folders. How much space does it take in Git?" }
+    boa_resposta:
+      - { pt: "O de um só. O nome do objeto é o hash do conteúdo, então conteúdo igual tem o mesmo nome.", en: "That of one. An object's name is the hash of its content, so equal content has the same name." }
+      - { pt: "O nome e a pasta ficam em outro objeto, a tree, que aponta para o conteúdo.", en: "The filename and folder live in another object, the tree, which points to the content." }
+      - { pt: "Se um arquivo guardado se corromper, o hash deixa de bater e o Git percebe.", en: "If a stored file gets corrupted, the hash no longer matches and Git notices." }
+    comentada:
+      pt: |
+        Em um sistema comum, você escolhe um nome e guarda algo dentro. No Git é ao contrário: **o conteúdo decide o próprio nome**. O hash é calculado de um cabeçalho curto (`blob`, o tamanho e um byte zero) seguido do conteúdo. Dá para refazer à mão em Python.
+
+        Disso saem três presentes: igual não se guarda duas vezes, comparar duas pastas enormes é comparar dois nomes, e o conteúdo se confere sozinho.
+
+        Fora do Git, a ideia aparece em camadas de imagem do Docker e em arquivos de site com hash no nome, `app.4f3a.js`, que o navegador pode guardar para sempre.
+      en: |
+        In an ordinary system you pick a name and store something under it. In Git it's the reverse: **the content decides its own name**. The hash is calculated from a short header (`blob`, the size and a zero byte) followed by the content. You can redo it by hand in Python.
+
+        Three gifts come from this: equal things aren't stored twice, comparing two huge folders means comparing two names, and content checks itself.
+
+        Outside Git, the idea shows up in Docker image layers and in website files with a hash in the name, `app.4f3a.js`, which the browser can keep forever.
+    prova:
+      comando: { pt: "O hash do texto \"ola\", pelo Git e por Python. Depois, dois arquivos iguais de 1,3 MB em um commit:", en: "The hash of the text \"ola\", by Git and by Python. Then two identical 1.3 MB files in one commit:" }
+      saida: |
+        git hash-object
+          4734ad1a2feb87cfb9cbd476caefafd6086be643
+        sha1(b"blob 4\0ola\n")
+          4734ad1a2feb87cfb9cbd476caefafd6086be643
+
+        objetos: 4
+          1 conteúdo, 2 pastas, 1 commit
+      legenda: { pt: "Dois arquivos na pasta, um conteúdo guardado.", en: "Four objects: 1 content, 2 folders, 1 commit. Two files in the folder, one content stored." }
+    erro_comum:
+      pt: "Dizer que o Git guarda diferenças entre versões. Ele guarda a versão inteira. As diferenças entram depois, na hora de compactar o disco."
+      en: "Saying Git stores the differences between versions. It stores the whole version. Differences come in later, when packing the disk."
+
+  - id: amend
+    pergunta: { pt: "Se um commit nunca muda, o que `git commit --amend` faz?", en: "If a commit never changes, what does `git commit --amend` do?" }
+    boa_resposta:
+      - { pt: "Cria outro commit, com outro hash, e move a branch para ele.", en: "It creates another commit, with another hash, and moves the branch to it." }
+      - { pt: "O antigo continua guardado, só que nenhuma branch aponta para ele.", en: "The old one is still stored, but no branch points to it." }
+      - { pt: "O `git reflog` mostra onde ele está, então dá para voltar.", en: "`git reflog` shows where it is, so you can go back." }
+      - { pt: "Quem já tinha baixado o antigo fica com uma história diferente da sua.", en: "Anyone who had already pulled the old one now has a different history from yours." }
+    comentada:
+      pt: |
+        "Reescrever a história" é um nome ruim. Nada é reescrito. Você escreve **outra** história e leva a etiqueta para ela. `rebase` faz o mesmo com vários commits.
+
+        É por isso que quase nada se perde. Antes de entrar em pânico depois de um `reset --hard` ou de um rebase torto:
+
+        ```bash
+        git reflog
+        git branch resgate HEAD@{1}
+        ```
+
+        Duas ressalvas honestas. O reflog é só do seu computador e as entradas vencem com o tempo. E mudança que nunca entrou em um commit nem no `git add` não está em lugar nenhum: essa se perde mesmo.
+      en: |
+        "Rewriting history" is a bad name. Nothing is rewritten. You write **another** history and move the label to it. `rebase` does the same with several commits.
+
+        That's why almost nothing gets lost. Before panicking after a `reset --hard` or a messy rebase:
+
+        ```bash
+        git reflog
+        git branch rescue HEAD@{1}
+        ```
+
+        Two honest caveats. The reflog exists only on your computer and its entries expire. And a change that never went into a commit or a `git add` isn't anywhere: that one really is lost.
+    prova:
+      comando: { pt: "Corrigir a mensagem do último commit e procurar o antigo:", en: "Fix the last commit's message and look for the old one:" }
+      saida: |
+        antes do amend     3307c6e
+        depois do amend    81ad8bb
+
+        git log -1 --format=%s 3307c6e
+          dois
+        git reflog
+          81ad8bb HEAD@{0}: commit (amend)
+          3307c6e HEAD@{1}: commit: dois
+      legenda: { pt: "O commit 3307c6e continua inteiro.", en: "\"Antes\" is before, \"depois\" after; \"dois\" is the old commit's message. Commit 3307c6e is still whole." }
+    erro_comum:
+      pt: "Usar `--amend` em um commit que os colegas já baixaram, e só descobrir no `push` recusado."
+      en: "Using `--amend` on a commit your colleagues already pulled, and only finding out when `push` is refused."
+
+  - id: push-recusado
+    pergunta: { pt: "Bia deu `push`. Ana, com um commit próprio, tenta também e é recusada. Por que o Git não junta sozinho?", en: "Bia pushed. Ana, with her own commit, tries too and is refused. Why doesn't Git merge it by itself?" }
+    boa_resposta:
+      - { pt: "O `push` quer só mover o ponteiro do servidor para a frente. O commit da Ana não tem o da Bia no passado dele.", en: "`push` only wants to move the server's pointer forward. Ana's commit doesn't have Bia's in its past." }
+      - { pt: "Mover assim faria o commit da Bia sumir da branch.", en: "Moving it like that would make Bia's commit vanish from the branch." }
+      - { pt: "Juntar pode dar conflito, e resolver conflito exige alguém que entenda o código.", en: "Merging may cause a conflict, and resolving one takes someone who understands the code." }
+      - { pt: "Ana busca, junta no computador dela, testa e envia de novo.", en: "Ana fetches, merges on her machine, tests and pushes again." }
+    comentada:
+      pt: |
+        A regra do servidor se chama *fast-forward*: só avança se o novo commit contiver o atual na história.
+
+        Por baixo há uma ideia que serve para qualquer sistema: **"troque para X, desde que ainda esteja em Y"**. O nome dela é *compare-and-swap*. Você já a viu em outros lugares:
+
+        - no Nidaris, a versão do quadro: se mudou desde que você abriu, o pedido é recusado;
+        - no SQLite, a gravação com foto velha;
+        - no SQL, `UPDATE ... WHERE id = 1 AND versao = 5`, que afeta zero linhas se alguém passou na frente.
+
+        Em todos, quem perde **busca o estado novo e decide de novo**. Ninguém é apagado sem saber.
+      en: |
+        The server's rule is called *fast-forward*: it only advances if the new commit contains the current one in its history.
+
+        Underneath is an idea that works in any system: **"change to X, as long as it's still at Y"**. It's called *compare-and-swap*. You've seen it elsewhere:
+
+        - in Nidaris, the board version: if it changed since you opened it, the request is refused;
+        - in SQLite, the write with a stale snapshot;
+        - in SQL, `UPDATE ... WHERE id = 1 AND version = 5`, which affects zero rows if someone got there first.
+
+        In all of them, the loser **fetches the new state and decides again**. Nobody is erased without knowing.
+    prova:
+      comando: { pt: "Bia envia primeiro. Depois, Ana, sem buscar:", en: "Bia pushes first. Then Ana, without fetching:" }
+      saida: |
+        ! [rejected]  main -> main (fetch first)
+        hint: Updates were rejected because
+        hint: the remote contains work that
+        hint: you do not have locally.
+      legenda: { pt: "A mensagem diz exatamente o que o ponteiro perderia. Quebramos as linhas para caber na tela.", en: "The message says exactly what the pointer would lose. Lines wrapped to fit the screen." }
+    erro_comum:
+      pt: "Ler \"rejected\" e colocar `--force`. A mensagem estava protegendo o trabalho de outra pessoa."
+      en: "Reading \"rejected\" and adding `--force`. The message was protecting someone else's work."
+
+  - id: force
+    pergunta: { pt: "O que exatamente o `--force` desliga? E o `--force-with-lease`?", en: "What exactly does `--force` switch off? And `--force-with-lease`?" }
+    boa_resposta:
+      - { pt: "`--force` desliga a conferência: o ponteiro vai para o seu commit, esteja onde estiver.", en: "`--force` switches off the check: the pointer goes to your commit, wherever it was." }
+      - { pt: "`--force-with-lease` troca só se o servidor ainda estiver onde o seu computador viu pela última vez.", en: "`--force-with-lease` moves it only if the server is still where your computer last saw it." }
+      - { pt: "Se você fez um `fetch` depois, ele acha que você já viu o trabalho do outro, e deixa passar.", en: "If you ran a `fetch` afterwards, it thinks you've already seen the other person's work and lets it through." }
+      - { pt: "`--force-if-includes`, somado a ele, fecha essa brecha.", en: "`--force-if-includes`, added to it, closes that gap." }
+    comentada:
+      pt: |
+        "Use `--force-with-lease`, que é seguro" é um bom conselho pela metade. Ele compara com `origin/main`, a anotação que o **seu** Git tem do servidor. E muitos editores fazem `fetch` sozinhos, de tempos em tempos. A anotação avança, você não olhou nada, e a proteção some.
+
+        A própria documentação avisa: a proteção é "trivialmente derrotada" se algo atualiza as referências no fundo.
+
+        ```bash
+        git push --force-with-lease \
+          --force-if-includes
+        ```
+
+        Agora ele também exige que o commit do servidor tenha passado pela sua branch. Dá para deixar ligado com `git config --global push.useForceIfIncludes true`.
+
+        Melhor ainda é a regra da equipe: forçar só na **sua** branch, e deixar a `main` protegida no servidor.
+      en: |
+        "Use `--force-with-lease`, it's safe" is good advice cut in half. It compares against `origin/main`, the note **your** Git keeps about the server. And many editors run `fetch` on their own from time to time. The note moves forward, you haven't looked at anything, and the protection is gone.
+
+        The documentation itself warns that the protection is "trivially defeated" if something updates refs in the background.
+
+        ```bash
+        git push --force-with-lease \
+          --force-if-includes
+        ```
+
+        Now it also requires that the server's commit has passed through your branch. You can leave it on with `git config --global push.useForceIfIncludes true`.
+
+        Better still is a team rule: force only on **your own** branch, and keep `main` protected on the server.
+    prova:
+      comando: { pt: "Ana enviou um commit. Bia, sem ele na branch dela, tenta forçar:", en: "Ana pushed a commit. Bia, without it in her branch, tries to force:" }
+      saida: |
+        sem fetch, --force-with-lease
+          rejected (stale info)
+
+        após fetch, com --force-if-includes
+          rejected (remote ref updated
+                    since checkout)
+
+        após fetch, só --force-with-lease
+          main -> main (forced update)
+          no servidor: bia, base
+      legenda: { pt: "Na última, o commit da Ana saiu da branch. Nenhum aviso apareceu.", en: "Cases: without fetch; after fetch with the extra flag; after fetch with lease only. In the last, the server's history is \"bia, base\": Ana's commit left the branch. No warning appeared." }
+    erro_comum:
+      pt: "Tratar `--force-with-lease` como sinônimo de seguro. Ele é uma conferência contra uma anotação que pode ter sido atualizada sem você ver."
+      en: "Treating `--force-with-lease` as a synonym for safe. It's a check against a note that may have been updated without you seeing."
+
+  - id: segredo
+    pergunta: { pt: "Alguém enviou uma senha e apagou o arquivo no commit seguinte. Resolveu?", en: "Someone committed a password and deleted the file in the next commit. Problem solved?" }
+    boa_resposta:
+      - { pt: "Não. O commit antigo continua existindo com o conteúdo inteiro.", en: "No. The old commit still exists with its full content." }
+      - { pt: "O primeiro passo é trocar a senha, porque ela já deve ser tratada como vazada.", en: "The first step is changing the password, because it must be treated as leaked." }
+      - { pt: "Limpar a história é o segundo, e não alcança quem já clonou.", en: "Cleaning the history comes second, and doesn't reach anyone who already cloned." }
+      - { pt: "Para não repetir: arquivo no `.gitignore` e uma varredura de segredos antes do push.", en: "To avoid a repeat: the file in `.gitignore` and a secret scan before pushing." }
+    comentada:
+      pt: |
+        É o outro lado de "nunca muda". O que protege seu trabalho também protege o erro.
+
+        A ordem importa. Muita gente gasta uma hora reescrevendo a história com a senha ainda válida. Em repositório público, há robôs procurando chaves o tempo todo. **Troque primeiro, limpe depois.**
+
+        A pergunta vale além do Git. Em qualquer sistema em que nada se apaga, como registros de auditoria e filas de eventos, pense antes no pedido de apagar um dado pessoal. Uma saída comum é guardar lá só um código, e deixar o dado em um lugar que aceita exclusão.
+      en: |
+        It's the other side of "never changes". What protects your work also protects the mistake.
+
+        Order matters. Many people spend an hour rewriting history while the password is still valid. On a public repository, bots look for keys all the time. **Change it first, clean up later.**
+
+        The question goes beyond Git. In any system where nothing is deleted, such as audit logs and event queues, think ahead about a request to erase personal data. A common way out is storing only a code there, and keeping the data somewhere that allows deletion.
+    prova:
+      comando: { pt: "Um commit coloca uma senha falsa, o seguinte apaga. Depois, git log --all -p -S SENHA:", en: "One commit adds a fake password, the next deletes it. Then git log --all -p -S SENHA:" }
+      saida: |
+        tira
+          -SENHA-FALSA-123
+        poe
+          +SENHA-FALSA-123
+      legenda: { pt: "O commit que apagou também mostra a senha.", en: "\"Tira\" (removes) and \"poe\" (adds) are the commit messages. The commit that deleted it shows the password too." }
+    erro_comum:
+      pt: "Tornar o repositório privado e seguir com a mesma senha."
+      en: "Making the repository private and carrying on with the same password."
+codigo:
+  - { repo: git/git, caminho: Documentation/gitdatamodel.adoc, commit: dec13ab65fd1479d0d70a320aeac692fd289dcf2, linhas: "27-32" }
+  - { repo: git/git, caminho: object-file.c, commit: dec13ab65fd1479d0d70a320aeac692fd289dcf2, linhas: "459-473" }
+  - { repo: git/git, caminho: refs/files-backend.c, commit: dec13ab65fd1479d0d70a320aeac692fd289dcf2, linhas: "2630-2687" }
+fontes:
+  - { titulo: "Git: a data model", url: "https://github.com/git/git/blob/dec13ab65fd1479d0d70a320aeac692fd289dcf2/Documentation/gitdatamodel.adoc", acessado: 2026-12-24 }
+  - { titulo: "Git: git-push, --force-with-lease", url: "https://github.com/git/git/blob/dec13ab65fd1479d0d70a320aeac692fd289dcf2/Documentation/git-push.adoc", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
