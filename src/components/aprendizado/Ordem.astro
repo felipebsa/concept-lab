@@ -1,0 +1,47 @@
+---
+/**
+ * A pessoa monta a ordem em que as coisas acontecem. Nos textos: <Ordem lang="pt" caso="pedido" />.
+ * Cada caso novo entra em `casos`, com os passos na ordem certa. Sem JavaScript, a ordem certa já aparece.
+ */
+import type { Lang } from "../../i18n/aprendizado";
+import { embaralhar } from "../../lib/aprendizado/embaralhar";
+interface Props { lang: Lang; caso: keyof typeof casos }
+const { lang, caso } = Astro.props;
+
+const casos = {
+  pedido: [
+    { pt: ["get_db abre a sessão", "O FastAPI resolve o Depends antes de chamar a rota."], en: ["get_db opens the session", "FastAPI resolves Depends before calling the route."] },
+    { pt: ["forgot_password roda", "add_task só guarda o envio. Nenhum e-mail sai aqui."], en: ["forgot_password runs", "add_task only stores the sending. No email goes out here."] },
+    { pt: ["A resposta 202 sai para a pessoa", "Ela já vê a tela, e o e-mail ainda nem começou."], en: ["The 202 response goes out", "The person already sees the screen, and the email has not even started."] },
+    { pt: ["send_reset_link envia o e-mail", "Se demorar ou falhar, a resposta já foi."], en: ["send_reset_link sends the email", "If it is slow or fails, the response is already gone."] },
+    { pt: ["get_db fecha a sessão", "O código depois do yield é o último a rodar."], en: ["get_db closes the session", "The code after yield is the last to run."] },
+  ],
+  cadastro: [
+    { pt: ["A API lê o corpo como JSON", "Se o texto estiver quebrado, a resposta é 422 antes de tudo."], en: ["The API reads the body as JSON", "If the text is broken, the answer is 422 before anything else."] },
+    { pt: ["Ela descobre quem está pedindo", "Sem token válido, 401."], en: ["It finds out who is asking", "Without a valid token, 401."] },
+    { pt: ["Os campos são conferidos", "Falta o cep ou o tipo não existe: 422."], en: ["The fields are checked", "Missing cep or unknown type: 422."] },
+    { pt: ["A rota grava no banco", "O dono vem do login, e não do que foi enviado."], en: ["The route writes to the database", "The owner comes from the login, not from what was sent."] },
+    { pt: ["A resposta 201 volta", "Só com os campos declarados no formato de saída."], en: ["The 201 response goes back", "Only with the fields declared in the output shape."] },
+  ],
+} satisfies Record<string, Record<Lang, [string, string]>[]>;
+
+const t = {
+  pt: { titulo: "Toque no que acontece primeiro, depois no seguinte", opcoes: "O que falta colocar", ordem: "Ordem montada", errado: "Ainda não: outra coisa acontece antes.", certo: "Certo.", fim: "Ordem completa.", refazer: "Montar de novo" },
+  en: { titulo: "Tap what happens first, then what comes next", opcoes: "Still to place", ordem: "Order so far", errado: "Not yet: something else happens before that.", certo: "Right.", fim: "Order complete.", refazer: "Start over" },
+}[lang];
+const passos = casos[caso].map((p, i) => ({ i, nome: p[lang][0]!, porque: p[lang][1]! }));
+---
+<div class="ordem" data-ordem data-errado={t.errado} data-certo={t.certo} data-fim={t.fim} role="group" aria-label={t.titulo}>
+  <p class="ordem-titulo">{t.titulo}</p>
+  <ol aria-label={t.ordem}>
+    {passos.map((p) => <li><b>{p.nome}</b><span>{p.porque}</span></li>)}
+  </ol>
+  <div class="ordem-opcoes" role="group" aria-label={t.opcoes} hidden>
+    {embaralhar(passos, `ordem-${caso}`).map((p) => <button type="button" class="botao" data-passo={p.i}>{p.nome}</button>)}
+  </div>
+  <p class="ordem-aviso" role="status"></p>
+  <button type="button" class="botao" data-refazer hidden>{t.refazer}</button>
+</div>
+<script>
+  import "../../scripts/aprendizado/ordem";
+</script>

@@ -1,0 +1,48 @@
+---
+/** Dois pedidos ao mesmo tempo, com as travas ligando e desligando. Tempos gravados em corrida.ts. */
+import type { Lang } from "../../../i18n/aprendizado";
+import { comCodigo } from "../../../lib/aprendizado/algoritmos/textos.ts";
+import { corridas } from "../../../lib/aprendizado/sistema-contrato/corrida.ts";
+import { contrato } from "../../../lib/aprendizado/sistema-contrato/textos.ts";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = contrato[lang].corrida;
+const estado = (chave: string) => `${t.conta}: ${chave[0] === "1" ? t.ligada : t.desligada}. ${t.imovel}: ${chave[1] === "1" ? t.ligada : t.desligada}.`;
+---
+<section class="cr" data-corrida aria-labelledby="cr-titulo">
+  <div class="cr-topo">
+    <h2 id="cr-titulo">{t.titulo}</h2>
+    <p>{t.texto}</p>
+  </div>
+  <div class="cr-mesa" data-mesa hidden>
+    <fieldset class="cr-travas">
+      <legend>{t.travas}</legend>
+      <label><input type="checkbox" role="switch" name="conta" checked /><i></i>{t.conta}</label>
+      <label><input type="checkbox" role="switch" name="imovel" checked /><i></i>{t.imovel}</label>
+    </fieldset>
+    <div class="cr-pistas" data-pistas>
+      {[t.pedidoA, t.pedidoB].map((nome, i) => (
+        <div class="cr-pista"><h3>{nome}</h3><div class="cr-trilho" data-trilho={i === 0 ? "a" : "b"}></div></div>
+      ))}
+    </div>
+    <div class="cr-pergunta" data-palpite>
+      <p id="cr-pergunta">{t.pergunta}</p>
+      <div role="group" aria-labelledby="cr-pergunta">
+        <button type="button" class="botao" data-ativos="1">{t.um}</button>
+        <button type="button" class="botao" data-ativos="2">{t.dois}</button>
+      </div>
+    </div>
+    <div class="cr-fim" data-fim hidden>
+      <div role="status"><p class="cr-palpite" data-certo></p><p data-veredito></p></div>
+      <button type="button" class="botao" data-rever>{t.rever}</button>
+    </div>
+  </div>
+  <noscript>
+    <p>{t.semScript}</p>
+    <dl class="cr-lista">{(["11", "10", "01", "00"] as const).map((k) => <><dt>{estado(k)}</dt><dd>{t.veredito[k]} ({corridas[k].a.status}, {corridas[k].b.status})</dd></>)}</dl>
+  </noscript>
+  <p class="cr-nota">{t.nota}</p>
+  <div class="cr-porque">
+    {t.porque.map(([p, r]) => <details><summary>{p}</summary><p set:html={comCodigo(r)} /></details>)}
+  </div>
+</section>

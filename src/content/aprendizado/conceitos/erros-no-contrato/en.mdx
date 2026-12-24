@@ -1,0 +1,153 @@
+Swapping a part looks safe when the methods have the same name. Then one day it fails.
+
+## The problem without it
+
+The password rule receives a ready-made mailer and replies the same way with or without an account, so nobody can find out who is registered. This is a teaching example. `serve` does what a web framework usually does with an error nobody handled: it answers 500.
+
+```python roda
+ACCOUNTS = {"ana@example.com"}
+LINK = "https://app.example.com/password/abc"
+REPLY = "If the account exists, the link will arrive shortly."
+
+class ResendError(Exception):
+    pass
+
+class ResendMailer:
+    def send_link(self, email, link):
+        raise ResendError("down")   # the service is down today
+
+def request_new_password(email, mailer):
+    if email in ACCOUNTS:
+        mailer.send_link(email, LINK)
+    return REPLY
+
+def serve(email, mailer):
+    try:
+        return 202, request_new_password(email, mailer)
+    except Exception:
+        return 500, "Internal error"
+
+print("with account:", serve("ana@example.com", ResendMailer()))
+print("without account:", serve("nobody@example.com", ResendMailer()))
+```
+
+<Palpite pergunta="The email service is down. What does each person get, and what can someone learn from that?">
+
+```text saida
+with account: (500, 'Internal error')
+without account: (202, 'If the account exists, the link will arrive shortly.')
+```
+
+Only people with an account see the error. During the outage, the screen started telling everyone who is registered, which is exactly what the rule was meant to hide.
+
+</Palpite>
+
+The test with the fake mailer was passing. The fake writes things down and never fails, so nobody noticed.
+
+## The first fix, and why it does not hold
+
+The reflex is to handle the error inside the rule:
+
+```python roda
+def request_new_password(email, mailer):
+    if email in ACCOUNTS:
+        try:
+            mailer.send_link(email, LINK)
+        except ResendError:
+            print("[log] the link was not sent")
+    return REPLY
+
+class SMTPError(Exception):
+    pass
+
+class SMTPMailer:
+    def send_link(self, email, link):
+        raise SMTPError("mailbox refused")
+
+print("Resend:", serve("ana@example.com", ResendMailer())[0])
+print("SMTP:", serve("ana@example.com", SMTPMailer())[0])
+```
+
+```text saida
+[log] the link was not sent
+Resend: 202
+SMTP: 500
+```
+
+With Resend, that worked. SMTP came in and the leak came back, because it fails under another name. And look at `except ResendError`: the rule knows Resend again. The arrow that [dependency inversion](/en/aprendizado/conceito/inversao-de-dependencia) had flipped came back in through the `except`.
+
+## Put the error in the contract
+
+The rule dictates the contract, so the rule names the failure. Each mailer translates its own error into that name:
+
+```python roda
+# password.py: failure is part of the contract
+class SendFailed(Exception):
+    """Every mailer raises this, and only this, when the link is not sent."""
+
+def request_new_password(email, mailer):
+    if email in ACCOUNTS:
+        try:
+            mailer.send_link(email, LINK)
+        except SendFailed as failure:
+            print("[log] cause:", type(failure.__cause__).__name__)
+    return REPLY
+
+# mailer_smtp.py: translates at the edge
+class SMTPMailer:
+    def send_link(self, email, link):
+        try:
+            raise SMTPError("mailbox refused")   # the real call would go here
+        except SMTPError as error:
+            raise SendFailed from error
+
+print("SMTP:", serve("ana@example.com", SMTPMailer()))
+```
+
+```text saida
+[log] cause: SMTPError
+SMTP: (202, 'If the account exists, the link will arrive shortly.')
+```
+
+`raise ... from error` keeps the original error in `__cause__`. The rule only knows the failure it named itself, and whoever investigates can still see the cause.
+
+## What else the contract promises
+
+The signature gives names and types. The rest of the deal does not show up in it, and that is where a swap usually breaks:
+
+- **Failure:** which errors come out, and whether calling again is safe.
+- **Time:** whether it answers at once or may hang for thirty seconds.
+- **Empty:** whether "not found" is `None`, an empty list or an error.
+- **Effect:** whether finishing without an error means the email was delivered or only joined a queue.
+
+Python does not check any of this, and neither does `Protocol`: it has nowhere to declare exceptions. Write it in the docstring and test it. The most useful test is a single one, run against **every** part: bring each mailer down and confirm that `SendFailed` comes out. The fake mailer takes part too, with a way to fail.
+
+If you have met SOLID, this is the L, for Liskov: the swapped part has to keep the promise, not just have the same methods.
+
+## In real code
+
+Nidaris chose a different promise: `send_reset_link` lets no HTTP failure through. The error becomes a log line, inside `mail.py`:
+
+```python
+    ).raise_for_status()
+except httpx.HTTPError as error:
+    logger.error("Falha ao enviar o e-mail de recuperação: %s", type(error).__name__)
+```
+
+`httpx.HTTPError` covers timeouts, dropped connections and error responses from the service. The sending also happens only after the response, in the background. That keeps the screen identical for everyone, even with the service down.
+
+The price: the person never learns that the email failed. Only the log knows. For this screen, which must not give anything away, that makes sense. For "send the invoice" it would not.
+
+## When not to use it
+
+Do not create your own exception for every error in the world. Translate at the edge what the rule knows how to react to. If nobody is going to do anything different, let the error rise and be seen.
+
+The most common mistake is the opposite: `except Exception: pass`. It hides the outage, and your typo along with it.
+
+## How it gets asked
+
+**Common question:** "You swapped one implementation for another with the same interface and the system broke. What might have happened?"
+
+A good answer goes beyond the signature: different errors, different timing, a different idea of empty. Then it says how to prevent it, with translation at the edge and the same test running against every implementation.
+
+<ExpliqueVoce conceito="erros-no-contrato" lang="en" pergunta="A function looks up a postcode in an external service. What does its contract need to say beyond taking a string and returning an address?" />

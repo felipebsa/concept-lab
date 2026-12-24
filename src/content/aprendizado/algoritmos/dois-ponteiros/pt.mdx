@@ -1,0 +1,22 @@
+## Por que dá para descartar tantos pares de uma vez
+
+Com a lista em ordem, a soma das pontas responde uma pergunta sobre muitos pares ao mesmo tempo:
+
+- **Deu pouco.** O número da esquerda já está com o maior parceiro disponível. Se nem assim chega, ele não serve com ninguém.
+- **Deu demais.** O número da direita já está com o menor parceiro disponível. Se ainda assim passa, ele não serve com ninguém.
+
+Na tabela, isso é apagar uma linha ou uma coluna. Como há menos de `n` linhas e colunas para apagar, o laço faz no máximo `n - 1` somas. Testar par por par faz até `n * (n - 1) / 2`, que para mil números são 499.500.
+
+## Onde se erra
+
+- **Lista fora de ordem.** As duas frases acima deixam de valer, e a função pode devolver `None` com o par ali.
+- **`left <= right`.** Os ponteiros podem parar na mesma posição e usar o mesmo número duas vezes.
+- **Mover o ponteiro do lado errado.** Recuar o `right` quando a soma é pequena só a diminui.
+
+## E se a lista não estiver em ordem?
+
+Ordenar primeiro custa `O(n log n)`, mas muda as posições: se a resposta precisa das posições originais, guarde cada número junto com o índice dele. A outra saída é um [dicionário](https://docs.python.org/3/library/stdtypes.html#mapping-types-dict) com os números já vistos, que resolve em `O(n)` de tempo e gasta `O(n)` de memória. Numa entrevista, dizer essa troca em voz alta vale tanto quanto o código.
+
+## Explique você
+
+A soma deu menos que o alvo. Por que é seguro jogar fora **todos** os pares do número da esquerda, sem testar nenhum deles?
