@@ -1,0 +1,42 @@
+id: paralelo-sem-colisao
+trilha: dev-com-ia
+nivel: 2
+pergunta: { pt: "Como rodar dois agentes no mesmo projeto sem um desfazer o outro?", en: "How do you run two agents on one project without one undoing the other?" }
+resposta:
+  pt: "Dando a cada um sua própria cópia de trabalho. Com git worktree, cada sessão tem uma pasta e um ramo, e o encontro das mudanças acontece depois, no merge, onde dá para revisar."
+  en: "By giving each its own working copy. With git worktree each session has a folder and a branch, and the changes meet later, at merge time, where they can be reviewed."
+cobrado: [dia-a-dia]
+apelidos: { pt: ["git worktree", "worktree"], en: ["git worktree", "worktree"] }
+relacionados: [subagente]
+fontes:
+  - { titulo: "Claude Code Docs: Run agents in parallel", url: "https://code.claude.com/docs/en/agents", acessado: 2026-12-24 }
+  - { titulo: "Claude Code Docs: Best practices for Claude Code", url: "https://code.claude.com/docs/en/best-practices", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "O que um worktree separa?", en: "What does a worktree separate?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "A pasta de arquivos e o ramo, no mesmo repositório", en: "The folder of files and the branch, in the same repository" }
+        explica: { pt: "Cada sessão edita a sua cópia.", en: "Each session edits its own copy." }
+      - texto: { pt: "Os modelos de IA", en: "The AI models" }
+        explica: { pt: "Não tem relação.", en: "Unrelated." }
+      - texto: { pt: "O banco de dados", en: "The database" }
+        explica: { pt: "O banco continua o mesmo.", en: "The database stays shared." }
+  - pergunta: { pt: "O que costuma faltar num worktree novo?", en: "What is usually missing in a new worktree?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Arquivos ignorados pelo git e dependências instaladas", en: "Git-ignored files and installed dependencies" }
+        explica: { pt: "É um checkout limpo.", en: "It is a clean checkout." }
+      - texto: { pt: "O histórico", en: "The history" }
+        explica: { pt: "Ele compartilha o mesmo repositório.", en: "It shares the same repository." }
+      - texto: { pt: "Os arquivos versionados", en: "The versioned files" }
+        explica: { pt: "Eles estão lá.", en: "They are there." }
+  - pergunta: { pt: "Dois worktrees mudam a mesma linha. O que acontece?", en: "Two worktrees change the same line. What happens?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Cada um trabalha em paz e o conflito aparece no merge", en: "Each works undisturbed and the conflict shows at merge" }
+        explica: { pt: "Separar adia o conflito, não o elimina.", en: "Separating delays the conflict, it does not remove it." }
+      - texto: { pt: "O git resolve sozinho sempre", en: "Git always resolves it alone" }
+        explica: { pt: "Nem sempre.", en: "Not always." }
+      - texto: { pt: "O segundo agente é bloqueado", en: "The second agent is blocked" }
+        explica: { pt: "Não há bloqueio.", en: "There is no lock." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

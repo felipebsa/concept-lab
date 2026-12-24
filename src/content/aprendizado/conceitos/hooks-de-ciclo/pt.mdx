@@ -1,0 +1,63 @@
+O agente edita o carrinho, diz "pronto" e vai embora. Os testes estavam quebrados. Você pediu no começo que ele os rodasse, e numa conversa de duas horas o pedido se perdeu.
+
+## O problema
+
+Lembrete depende de alguém lembrar. Quanto mais longa a sessão, mais fácil um passo sumir, e você só descobre quando o erro chega adiante.
+
+## Uma analogia
+
+É o alarme de porta aberta do carro: não confia na sua memória.
+
+A comparação falha num ponto: o alarme avisa uma pessoa. O hook pode mandar o agente de volta ao trabalho, e se o script estiver errado ele insiste numa coisa que não tem conserto.
+
+## Momentos
+
+| Evento | Quando | Uso |
+| :- | :- | :- |
+| `PreToolUse` | antes de agir | bloquear |
+| `PostToolUse` | depois de agir | formatar |
+| `Stop` | ao encerrar | conferir |
+
+A lista completa está na [documentação](https://code.claude.com/docs/en/hooks) (lida em 24/12/2026).
+
+## Testes antes de encerrar
+
+O script é comum. Este foi rodado com testes que falham:
+
+```bash
+#!/bin/bash
+if ! bash testes.sh >&2; then
+  echo "Os testes falharam. Conserte antes" \
+       "de encerrar." >&2
+  exit 2
+fi
+exit 0
+```
+
+```text
+falhou: total negativo
+Os testes falharam. Conserte antes de encerrar.
+código 2
+```
+
+A última linha é o código de saída. Ligado ao evento `Stop` em `.claude/settings.json`, o `2` impede o encerramento e o texto do stderr vai para o agente.
+
+<Palpite pergunta="Os testes dependem de um serviço fora do ar, que o agente não pode consertar. O que acontece?">
+
+Ele é mandado de volta, tenta algo, tenta encerrar, é barrado de novo. Há um limite de bloqueios seguidos que interrompe o ciclo, mas até lá gastam-se tempo e tokens, e o agente pode "consertar" o que não estava quebrado, como afrouxar um teste.
+
+Faça o script distinguir: se o serviço não responde, avise e saia com `0`.
+
+</Palpite>
+
+## Cuidados
+
+Um hook roda comandos na sua máquina com o seu usuário. Um arquivo de configuração vindo de um repositório desconhecido merece leitura antes.
+
+## Quando não usar
+
+Se a checagem leva dez minutos, rodá-la a cada encerramento mata o ritmo. Deixe para o CI, que a repete de qualquer jeito.
+
+O erro mais comum é fazer o hook falhar em silêncio: script sem permissão de execução ou caminho errado, e você segue achando que está protegido. Teste com a falha.
+
+<ExpliqueVoce conceito="hooks-de-ciclo" lang="pt" pergunta="Escolha uma checagem sua, diga em que evento ela roda e o que acontece se ela falhar por motivo alheio." />

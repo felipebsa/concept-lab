@@ -1,0 +1,58 @@
+Você pede: "descubra onde a loja calcula o frete". O agente abre trinta arquivos, cola trechos, segue pistas falsas. Acha a resposta. Só que agora a conversa está cheia disso, e a tarefa que importava, o cupom, ficou para trás.
+
+## O problema
+
+Tudo o que o agente lê fica no contexto e é reenviado a cada passo. Busca e log ocupam espaço, custam tokens e disputam atenção com o que você quer fazer.
+
+## Uma analogia
+
+É pedir a um colega: "vê onde o frete é calculado e me diz". Ele volta com três linhas.
+
+Ela falha aqui: o colega conhece o projeto e a conversa de ontem. O subagente começa sem nada disso, só com o que você escrever no pedido.
+
+## Como funciona
+
+Um [subagente](https://code.claude.com/docs/en/sub-agents) (documentação lida em 24/12/2026) roda numa janela de contexto própria, com instruções, ferramentas e permissões definidas. Só o resumo volta. Você pode criar os seus num arquivo em `.claude/agents/`:
+
+```markdown
+---
+name: revisor
+description: Revisa arquivos alterados contra
+  a especificação. Use antes de abrir o PR.
+tools: Read, Grep, Glob
+model: sonnet
+---
+
+Você revisa código que não escreveu. Aponte só
+o que afeta a correção. Ignore estilo.
+```
+
+`name` e `description` são os obrigatórios. `description` diz ao agente quando delegar, e o corpo vira o prompt de sistema. A linha `tools` é o que impede o revisor de editar.
+
+## O pedido é tudo o que ele sabe
+
+<Palpite pergunta="Você manda: 'revise o cupom'. O que o subagente não sabe?">
+
+Que o cupom não vale sobre o frete, que um pedido tem um cupom só e qual arquivo mudou. Essas frases estavam na sua conversa, que ele não vê. Um pedido bom leva junto:
+
+```text
+Revise src/cupom.py contra estas regras:
+- não desconta o frete;
+- total nunca fica negativo;
+- um cupom por pedido.
+Devolva só falhas com caso que as mostre.
+```
+
+</Palpite>
+
+## O que custa
+
+Cada subagente faz as próprias chamadas, que contam no mesmo limite de uso. A [documentação](https://code.claude.com/docs/en/best-practices) avisa que ele pode terminar mais devagar, porque junta de novo um contexto que você já tinha, e que delegar não torna a resposta mais esperta. O que se ganha é contexto limpo, paralelismo ou um olhar novo.
+
+## Quando não usar
+
+Em mudança pequena, em tarefa com muita ida e volta, ou quando as fases dependem do mesmo entendimento, fique na conversa principal.
+
+O erro mais comum é delegar com uma frase e culpar o subagente pelo resultado raso.
+
+<ExpliqueVoce conceito="subagente" lang="pt" pergunta="Escreva o pedido completo que você daria a um subagente para revisar uma mudança sua." />

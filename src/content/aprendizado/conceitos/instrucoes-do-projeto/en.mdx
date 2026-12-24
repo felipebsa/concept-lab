@@ -1,0 +1,61 @@
+Monday: "tests run with `npm test`, not `jest`". Tuesday, new session: the AI tries `jest`. You explain again. On Thursday it creates a routes file in the wrong folder, the same one as two weeks ago.
+
+## Why it forgets
+
+Each Claude Code session starts with an empty context window. What you explained yesterday is not there. In a team the problem multiplies: each person repeats the same corrections in different words, and the agent behaves differently for each.
+
+## An analogy
+
+It is the note on the fridge for whoever arrives at the house: where the key is, what not to switch on.
+
+The comparison fails in one place: a person reads the note once and remembers. The agent rereads the whole file in every session, and each line takes room in the conversation. A long note has a price.
+
+## How it is done
+
+A Markdown file at the project root, versioned in git. The [documentation](https://code.claude.com/docs/en/memory) (read on 2026-12-24) lists these places, from broadest to most specific:
+
+| Scope | File |
+| :- | :- |
+| Only you, every project | `~/.claude/CLAUDE.md` |
+| Team, this project | `./CLAUDE.md` |
+| Only you, this project | `./CLAUDE.local.md` |
+
+There is also an organisation level, managed by IT. Claude Code also reads `AGENTS.md`, the name other tools use.
+
+A teaching example for the shop:
+
+```markdown
+# Shop
+- Tests: `npm test`. Build: `npm run build`.
+- API routes live in `src/api/`.
+- Money in cents, always integers.
+- Never edit applied files in `migrations/`.
+```
+
+The `/init` command drafts a first version from the code. Keep what it could not discover by itself.
+
+## What goes in
+
+The documentation suggests adding a line when a mistake happens a second time, when a review catches something the agent should have known, or when you type yesterday's correction again. And keeping each file under **200 lines**: long ones use more context and are followed less.
+
+<Palpite pergunta="The file passed 500 lines. You split it into four and import the parts with @. Does the agent now use less context?">
+
+No. The line `@docs/database.md` expands the imported file along with CLAUDE.md, at the start. It is tidier for you and costs the same.
+
+To use less, what applies to only part of the code goes into a rule in `.claude/rules/` with a `paths` field, and a procedure goes into a skill. Both load only when used.
+
+</Palpite>
+
+## Contradictions
+
+If the root file says "use Zod" and a subfolder file says "validate by hand", the agent may pick either. Reread now and then and delete what went stale.
+
+To check what loaded, run `/context all` in a new session and look at the list under *Memory files*.
+
+## When not to use it
+
+For a throwaway script it is not worth it. And do not copy what the code already says: the dependency list is in `package.json`, and the copy will age and lie.
+
+The most common mistake is writing a manifesto of good practice. "Write clean code" changes nothing. "Money in cents" does.
+
+<ExpliqueVoce conceito="instrucoes-do-projeto" lang="en" pergunta="Write the five lines you would put in the instructions file of a project of yours and say which mistake each prevents." />

@@ -1,0 +1,42 @@
+id: o-que-e-uma-skill
+trilha: dev-com-ia
+nivel: 1
+pergunta: { pt: "Qual a diferença entre uma skill e o CLAUDE.md?", en: "What is the difference between a skill and CLAUDE.md?" }
+resposta:
+  pt: "O CLAUDE.md está sempre no contexto. Uma skill é uma pasta com um SKILL.md cuja descrição fica visível e cujo corpo só é carregado quando ela é usada. Serve para procedimento longo ou material de consulta."
+  en: "CLAUDE.md is always in context. A skill is a folder with a SKILL.md whose description stays visible and whose body loads only when used. It suits long procedures or reference material."
+cobrado: [dia-a-dia]
+apelidos: { pt: ["SKILL.md", "habilidade"], en: ["SKILL.md", "agent skill"] }
+relacionados: [descricao-que-aciona]
+fontes:
+  - { titulo: "Claude Code Docs: Extend Claude with skills", url: "https://code.claude.com/docs/en/skills", acessado: 2026-12-24 }
+  - { titulo: "What are skills? (vídeo oficial do Claude)", url: "https://www.youtube.com/watch?v=bjdBVZa66oU", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "O que fica no contexto antes de a skill ser usada?", en: "What is in context before the skill is used?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "A descrição", en: "The description" }
+        explica: { pt: "É por ela que o modelo sabe que existe.", en: "That is how the model knows it exists." }
+      - texto: { pt: "O arquivo inteiro", en: "The whole file" }
+        explica: { pt: "Isso seria um CLAUDE.md.", en: "That would be a CLAUDE.md." }
+      - texto: { pt: "Nada", en: "Nothing" }
+        explica: { pt: "Então ele não saberia escolhê-la.", en: "Then it could not choose it." }
+  - pergunta: { pt: "O que combina com uma skill?", en: "What fits a skill?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Os oito passos para publicar uma versão", en: "The eight steps to release a version" }
+        explica: { pt: "Procedimento usado de vez em quando.", en: "A procedure used now and then." }
+      - texto: { pt: "\"Os testes rodam com npm test\"", en: "\"Tests run with npm test\"" }
+        explica: { pt: "Fato de toda sessão: CLAUDE.md.", en: "An every-session fact: CLAUDE.md." }
+      - texto: { pt: "A senha do banco", en: "The database password" }
+        explica: { pt: "Segredo não vai para arquivo lido pelo modelo.", en: "Secrets do not go in files the model reads." }
+  - pergunta: { pt: "Você quer que só uma pessoa dispare a skill de publicação. O que usar?", en: "You want only a person to trigger the release skill. What do you use?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "disable-model-invocation: true", en: "disable-model-invocation: true" }
+        explica: { pt: "O modelo não a aciona sozinho.", en: "The model cannot invoke it on its own." }
+      - texto: { pt: "user-invocable: false", en: "user-invocable: false" }
+        explica: { pt: "É o contrário: só o modelo usa.", en: "The opposite: only the model uses it." }
+      - texto: { pt: "Um nome em maiúsculas", en: "A name in capitals" }
+        explica: { pt: "Não muda quem aciona.", en: "It does not change who invokes." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

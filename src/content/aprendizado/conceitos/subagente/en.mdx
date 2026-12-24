@@ -1,0 +1,58 @@
+You ask: "find where the shop computes shipping". The agent opens thirty files, pastes snippets, follows false leads. It finds the answer. But the conversation is now full of that, and the task that mattered, the coupon, got left behind.
+
+## The problem
+
+Everything the agent reads stays in context and is sent again at each step. Searches and logs take room, cost tokens and compete for attention with what you want done.
+
+## An analogy
+
+It is asking a colleague: "see where shipping is computed and tell me". They come back with three lines.
+
+It fails here: a colleague knows the project and yesterday's talk. A subagent starts with none of that, only what you write in the request.
+
+## How it works
+
+A [subagent](https://code.claude.com/docs/en/sub-agents) (documentation read on 2026-12-24) runs in its own context window, with set instructions, tools and permissions. Only the summary comes back. You can create your own as a file in `.claude/agents/`:
+
+```markdown
+---
+name: reviewer
+description: Reviews changed files against
+  the spec. Use before opening the PR.
+tools: Read, Grep, Glob
+model: sonnet
+---
+
+You review code you did not write. Report only
+what affects correctness. Skip style.
+```
+
+`name` and `description` are the required ones. `description` tells the agent when to delegate, and the body becomes the system prompt. The `tools` line is what stops the reviewer from editing.
+
+## The request is all it knows
+
+<Palpite pergunta="You send: 'review the coupon'. What does the subagent not know?">
+
+That the coupon does not discount shipping, that an order takes one coupon and which file changed. Those sentences were in your conversation, which it does not see. A good request carries them:
+
+```text
+Review src/coupon.py against these rules:
+- shipping is not discounted;
+- the total is never negative;
+- one coupon per order.
+Return only failures, each with a case.
+```
+
+</Palpite>
+
+## What it costs
+
+Each subagent makes its own calls, counted against the same usage. The [documentation](https://code.claude.com/docs/en/best-practices) warns it can end up slower, since it gathers again context you already had, and that delegating does not make the answer smarter. What you gain is a clean context, parallelism or fresh eyes.
+
+## When not to use it
+
+For a small change, a task with much back and forth, or phases that depend on the same understanding, stay in the main conversation.
+
+The most common mistake is delegating in one sentence and blaming the subagent for a shallow result.
+
+<ExpliqueVoce conceito="subagente" lang="en" pergunta="Write the full request you would give a subagent to review a change of yours." />

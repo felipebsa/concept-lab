@@ -1,0 +1,61 @@
+Segunda-feira: "os testes rodam com `npm test`, e não com `jest`". Terça, conversa nova: a IA tenta `jest`. Você explica de novo. Na quinta, ela cria um arquivo de rotas na pasta errada, a mesma de duas semanas atrás.
+
+## Por que ela esquece
+
+Cada sessão do Claude Code começa com a janela de contexto vazia. O que você explicou ontem não está lá. Numa equipe o problema multiplica: cada pessoa repete as mesmas correções, com palavras diferentes, e o agente se comporta de um jeito para cada uma.
+
+## Uma analogia
+
+É o bilhete na geladeira para quem chega à casa: onde fica a chave, o que não ligar.
+
+A comparação falha num ponto: a pessoa lê o bilhete uma vez e lembra. O agente relê o arquivo inteiro em toda sessão, e cada linha ocupa espaço na conversa. Bilhete longo tem preço.
+
+## Como se faz
+
+Um arquivo Markdown na raiz do projeto, versionado no git. A [documentação](https://code.claude.com/docs/en/memory) (lida em 24/12/2026) lista estes lugares, do mais amplo ao mais específico:
+
+| Alcance | Arquivo |
+| :- | :- |
+| Só você, todo projeto | `~/.claude/CLAUDE.md` |
+| Equipe, este projeto | `./CLAUDE.md` |
+| Só você, este projeto | `./CLAUDE.local.md` |
+
+Há ainda um nível de organização, gerido pela TI. O Claude Code também lê `AGENTS.md`, o nome usado por outras ferramentas.
+
+Um exemplo didático para a loja:
+
+```markdown
+# Loja
+- Testes: `npm test`. Build: `npm run build`.
+- Rotas da API em `src/api/`.
+- Valores em centavos, sempre inteiros.
+- Nunca edite `migrations/` já aplicadas.
+```
+
+O comando `/init` gera um primeiro rascunho olhando o código. Fique com o que ele não descobriria sozinho.
+
+## O que entra
+
+A documentação sugere acrescentar quando o erro se repete pela segunda vez, quando uma revisão pega algo que o agente deveria saber, ou quando você digita a mesma correção de ontem. E manter abaixo de **200 linhas** por arquivo: os longos gastam mais contexto e são menos seguidos.
+
+<Palpite pergunta="O arquivo passou de 500 linhas. Você corta em quatro e importa as partes com @. O agente passa a gastar menos contexto?">
+
+Não. A linha `@docs/banco.md` expande o arquivo importado junto com o CLAUDE.md, no começo. Fica mais organizado para você e custa o mesmo.
+
+Para gastar menos, o que só vale para parte do código vai para uma regra em `.claude/rules/` com o campo `paths`, e procedimento vai para uma skill. As duas só entram quando são usadas.
+
+</Palpite>
+
+## Contradições
+
+Se o arquivo da raiz diz "use Zod" e o de uma subpasta diz "valide à mão", o agente pode escolher qualquer um. Releia de tempos em tempos e apague o que envelheceu.
+
+Para conferir o que foi carregado, rode `/context all` numa sessão nova e veja a lista em *Memory files*.
+
+## Quando não usar
+
+Num script descartável, não vale a pena. E não copie para lá o que o código já diz: a lista de dependências está no `package.json`, e a cópia vai envelhecer e mentir.
+
+O erro mais comum é escrever um manifesto de boas práticas. "Escreva código limpo" não muda nada. "Valores em centavos" muda.
+
+<ExpliqueVoce conceito="instrucoes-do-projeto" lang="pt" pergunta="Escreva as cinco linhas que você poria no arquivo de instruções de um projeto seu e diga que erro cada uma evita." />

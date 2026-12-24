@@ -1,0 +1,41 @@
+id: plano-antes-do-codigo
+trilha: dev-com-ia
+nivel: 1
+pergunta: { pt: "Por que pedir um plano se a IA já pode escrever o código?", en: "Why ask for a plan if the AI can write the code right away?" }
+resposta:
+  pt: "Porque um mal-entendido no plano custa uma frase e no código custa revisar e desfazer. Peça para a IA explorar e propor antes de editar quando a mudança toca vários arquivos ou tem mais de um caminho."
+  en: "A misunderstanding in a plan costs a sentence; in code it costs reviewing and undoing. Ask the AI to explore and propose before editing when a change touches several files or has more than one path."
+cobrado: [dia-a-dia]
+apelidos: { pt: ["plan mode", "modo plano"], en: ["plan mode"] }
+relacionados: [criterio-de-pronto]
+fontes:
+  - { titulo: "Claude Code Docs: Choose a permission mode", url: "https://code.claude.com/docs/en/permission-modes", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "O que o modo plano faz com os arquivos?", en: "What does plan mode do to files?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Lê e propõe; edições pelas ferramentas de arquivo ficam bloqueadas até você aprovar", en: "It reads and proposes; file-tool edits are blocked until you approve" }
+        explica: { pt: "Mas um comando de shell ainda pode mudar arquivos.", en: "A shell command can still change files, though." }
+      - texto: { pt: "Garante que nada no disco muda", en: "It guarantees nothing on disk changes" }
+        explica: { pt: "Não: um comando rodado durante o plano pode mudar.", en: "No: a command run while planning can." }
+      - texto: { pt: "Edita tudo e mostra o resumo depois", en: "It edits everything and shows a summary after" }
+        explica: { pt: "É o contrário.", en: "It is the opposite." }
+  - pergunta: { pt: "Quando pular o plano?", en: "When do you skip the plan?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Quando a mudança cabe numa frase e se confere num olhar", en: "When the change fits in one sentence and is checked at a glance" }
+        explica: { pt: "O plano custaria mais que o conserto.", en: "The plan would cost more than the fix." }
+      - texto: { pt: "Sempre que houver pressa", en: "Whenever you are in a hurry" }
+        explica: { pt: "Pressa em mudança grande é onde mais custa.", en: "Rushing a large change is where it costs most." }
+      - texto: { pt: "Nunca", en: "Never" }
+        explica: { pt: "Trocar um texto não pede plano.", en: "Changing a label needs no plan." }
+  - pergunta: { pt: "O que conferir num plano?", en: "What do you check in a plan?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Quais arquivos, o que fica de fora e como será testado", en: "Which files, what stays out and how it will be tested" }
+        explica: { pt: "São os pontos onde o engano aparece.", en: "That is where mistakes show up." }
+      - texto: { pt: "Se ele é longo", en: "Whether it is long" }
+        explica: { pt: "Tamanho não diz se está certo.", en: "Length says nothing about correctness." }
+      - texto: { pt: "Se usa palavras técnicas", en: "Whether it uses technical words" }
+        explica: { pt: "Vocabulário não é prova.", en: "Vocabulary proves nothing." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

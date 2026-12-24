@@ -1,0 +1,41 @@
+id: hooks-de-ciclo
+trilha: dev-com-ia
+nivel: 2
+pergunta: { pt: "Como fazer uma checagem rodar sempre, sem lembrar a IA?", en: "How do you make a check always run, without reminding the AI?" }
+resposta:
+  pt: "Com um hook: um comando seu que o programa roda em um momento fixo. Depois de uma edição para formatar, ou na hora de encerrar para rodar os testes, saindo com código 2 para mandar o agente continuar."
+  en: "With a hook: a command of yours the program runs at a fixed moment. After an edit to format, or when the agent tries to finish to run the tests, exiting with code 2 to send it back to work."
+cobrado: [dia-a-dia]
+relacionados: [instrucao-nao-e-regra, criterio-de-pronto]
+fontes:
+  - { titulo: "Claude Code Docs: Hooks reference", url: "https://code.claude.com/docs/en/hooks", acessado: 2026-12-24 }
+  - { titulo: "Claude Code Docs: Best practices for Claude Code", url: "https://code.claude.com/docs/en/best-practices", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Qual evento serve para rodar o formatador depois de cada edição?", en: "Which event runs the formatter after each edit?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "PostToolUse", en: "PostToolUse" }
+        explica: { pt: "Roda depois que a ferramenta agiu.", en: "It runs after the tool acted." }
+      - texto: { pt: "PreToolUse", en: "PreToolUse" }
+        explica: { pt: "É antes: não há o que formatar ainda.", en: "That is before: nothing to format yet." }
+      - texto: { pt: "SessionEnd", en: "SessionEnd" }
+        explica: { pt: "Só no fim da sessão.", en: "Only at the end of the session." }
+  - pergunta: { pt: "No Stop, o que faz o código 2?", en: "On Stop, what does exit code 2 do?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Impede o agente de encerrar e entrega o stderr como motivo", en: "Stops the agent from finishing and hands stderr over as the reason" }
+        explica: { pt: "Ele volta ao trabalho.", en: "It goes back to work." }
+      - texto: { pt: "Apaga as alterações", en: "Deletes the changes" }
+        explica: { pt: "Hook não desfaz nada sozinho.", en: "A hook undoes nothing by itself." }
+      - texto: { pt: "Encerra com erro", en: "Ends with an error" }
+        explica: { pt: "É o contrário de encerrar.", en: "It is the opposite of ending." }
+  - pergunta: { pt: "Um PostToolUse sai com 2 após uma edição ruim. O arquivo volta ao que era?", en: "A PostToolUse exits 2 after a bad edit. Does the file go back?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não; o agente só recebe o aviso", en: "No; the agent only receives the notice" }
+        explica: { pt: "A edição já aconteceu.", en: "The edit already happened." }
+      - texto: { pt: "Sim, automaticamente", en: "Yes, automatically" }
+        explica: { pt: "Não há reversão.", en: "There is no rollback." }
+      - texto: { pt: "Só se for Python", en: "Only if it is Python" }
+        explica: { pt: "Linguagem não muda isso.", en: "Language does not change that." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

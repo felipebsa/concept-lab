@@ -1,0 +1,41 @@
+id: descricao-que-aciona
+trilha: dev-com-ia
+nivel: 2
+pergunta: { pt: "Por que a skill existe e a IA não a usa?", en: "Why does the skill exist and the AI not use it?" }
+resposta:
+  pt: "Porque o modelo escolhe pela descrição. Se ela não diz quando usar, com as palavras que as pessoas usam, ele não reconhece o pedido. Teste com pedidos que deveriam e que não deveriam acionar, em sessões novas."
+  en: "Because the model chooses from the description. If it does not say when to use it, in words people actually use, it does not recognise the request. Test with requests that should and should not trigger it, in fresh sessions."
+cobrado: [dia-a-dia]
+prerequisitos: [o-que-e-uma-skill]
+relacionados: [evals-com-casos]
+fontes:
+  - { titulo: "Claude Code Docs: Extend Claude with skills", url: "https://code.claude.com/docs/en/skills", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Qual descrição aciona melhor?", en: "Which description triggers better?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "\"Publica a loja. Use quando pedirem para lançar, publicar ou subir versão\"", en: "\"Releases the shop. Use when asked to ship, publish or cut a version\"" }
+        explica: { pt: "Diz o quê, quando e com quais palavras.", en: "Says what, when and in which words." }
+      - texto: { pt: "\"Ajuda com o projeto\"", en: "\"Helps with the project\"" }
+        explica: { pt: "Combina com tudo e com nada.", en: "Matches everything and nothing." }
+      - texto: { pt: "\"Skill v2 final\"", en: "\"Skill v2 final\"" }
+        explica: { pt: "Não descreve uso.", en: "Describes no use." }
+  - pergunta: { pt: "Por que testar pedidos que NÃO deveriam acionar?", en: "Why test requests that should NOT trigger?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Para achar descrição ampla demais", en: "To catch a description that is too broad" }
+        explica: { pt: "Acionar na hora errada também é erro.", en: "Triggering at the wrong time is a failure too." }
+      - texto: { pt: "Para gastar menos", en: "To spend less" }
+        explica: { pt: "Não é o objetivo do teste.", en: "That is not the point of the test." }
+      - texto: { pt: "Não é preciso", en: "It is not needed" }
+        explica: { pt: "Metade do problema fica escondida.", en: "Half the problem stays hidden." }
+  - pergunta: { pt: "Como saber se a skill melhora o resultado?", en: "How do you know the skill improves results?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Comparar sessões novas com ela ligada e desligada", en: "Compare fresh sessions with it on and off" }
+        explica: { pt: "A base de comparação revela o efeito.", en: "The baseline reveals the effect." }
+      - texto: { pt: "Perguntar à IA se gostou", en: "Ask the AI whether it liked it" }
+        explica: { pt: "Opinião não é medida.", en: "An opinion is not a measure." }
+      - texto: { pt: "Contar as linhas da skill", en: "Count the skill's lines" }
+        explica: { pt: "Tamanho não é efeito.", en: "Size is not effect." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

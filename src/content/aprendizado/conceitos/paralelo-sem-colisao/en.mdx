@@ -1,0 +1,58 @@
+One agent builds the coupon. Another, free shipping. Both in the same folder. The second runs the tests in the middle of the first one's edit, sees an error that is not its own and "fixes" the other's code.
+
+## The problem
+
+A folder has a single state. Each agent sees the others' half-done changes and reacts to them. You no longer know who changed what, and undoing one undoes the other.
+
+## An analogy
+
+It is two workbenches instead of one: each builds their part, and fitting them is a step of its own.
+
+It fails here: separate benches share nothing. Worktrees share the repository, and tests may share the network port and the database.
+
+## How it is done
+
+```bash
+git worktree add ../shop-coupon -b coupon
+git worktree list
+```
+
+```text
+/dev/shop         6ed7bf3 [main]
+/dev/shop-coupon  6ed7bf3 [coupon]
+```
+
+Editing the cart in `shop-coupon` changes nothing in `shop`. Claude Code can also create one for you:
+
+```bash
+claude -w coupon
+```
+
+<Palpite pergunta="The agent edited the worktree and you try: git worktree remove ../shop-coupon. What does git do?">
+
+It refuses:
+
+```text
+fatal: '../shop-coupon' contains modified or
+untracked files, use --force to delete it
+```
+
+That is a safeguard. Commit on the branch before removing. `--force` deletes work that existed only there.
+
+</Palpite>
+
+## What does not come along
+
+A worktree is a clean checkout: `.env` and `node_modules` are not there. The [documentation](https://code.claude.com/docs/en/best-practices) (read on 2026-12-24) suggests a `.worktreeinclude` file listing the ignored files to copy, and the install command in CLAUDE.md.
+
+Also agree what each agent touches. Two branches editing the same file end in a conflict, and a conflict resolved in a hurry is where bugs get in.
+
+There are other shapes, such as agent teams and scripted workflows, compared in [Run agents in parallel](https://code.claude.com/docs/en/agents). Several are experimental; check before relying on them.
+
+## When not to use it
+
+If one change depends on the other, do them in order. And three agents delivering at once only helps if you have time to review three.
+
+The most common mistake is measuring the gain by the number of agents. The limit is usually your review.
+
+<ExpliqueVoce conceito="paralelo-sem-colisao" lang="en" pergunta="Split a feature of yours into two parallel tasks and point out where they would still collide." />
