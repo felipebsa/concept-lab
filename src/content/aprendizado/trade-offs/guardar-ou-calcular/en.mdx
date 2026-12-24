@@ -1,0 +1,89 @@
+## Facts and conclusions
+
+Before deciding, separate two things that share the same screen.
+
+- A **fact** is something that happened: "on 5 March, R$ 1,500 came in". It doesn't change later.
+- A **conclusion** is something you draw from facts: "this year's total is R$ 4,500", "this rent is late".
+
+Facts must be stored, because nobody can recreate them. Conclusions can be rebuilt at any time. "Store or compute" is only a question for conclusions.
+
+## One project that does both
+
+The Nidaris rules file opens with this sentence, translated: "The charge isn't in the database: it's computed from the contract, and only the payment is stored."
+
+The rent's status comes from one line:
+
+```python
+"status": "paid" if payment else "late" if due < now else "open"
+```
+
+Look at `now`. At midnight, an open rent becomes late without anyone writing anything. A `status` column would need a robot awake every night just to keep up with the calendar.
+
+The amount paid goes the other way. When it's recorded, it is copied from the contract into the payment:
+
+```python
+amount = amount or contract.value + extra
+```
+
+It looks like duplicated data. It isn't: the contract says what is charged **today**, and the payment says what came in **that day**. If the rent goes up in April, March has to stay as it was.
+
+## What computing costs
+
+We built a table with 2 million payments from 5,000 owners, indexed by owner, in PostgreSQL 16.
+
+| Question | Compute | Read the stored value |
+| --- | --- | --- |
+| One owner's total (400 rows) | 0.18 ms | 0.09 ms |
+| The 10 owners with the highest total (2 million rows) | 358 ms | 0.9 ms |
+
+In the first row, storing saves about a tenth of a millisecond. Nobody notices, and you now have a total to keep right forever. In the second, the difference is almost 400 times.
+
+What matters is **how many rows the calculation has to read**. The size of the table matters little when an index leads straight to the right owner.
+
+## What the stored value charges
+
+**It goes wrong without telling you.** We corrected a payment by R$ 100 and, as a careless script would, forgot the total:
+
+```text
+drift: stored 936600.00 real 936500.00
+```
+
+No error, no log. The number is just wrong. If you store a conclusion, you need a check that recomputes and compares. Ours found the bad account:
+
+```sql
+SELECT landlord_id, s.total, p.total AS real
+FROM balance s
+JOIN (SELECT landlord_id, SUM(amount) AS total
+      FROM payments GROUP BY landlord_id) p USING (landlord_id)
+WHERE s.total <> p.total;
+```
+
+**It creates a line.** Twenty connections wrote five payments each, with 20 ms of work per transaction:
+
+| What each transaction does | Time for all 100 |
+| --- | --- |
+| Only inserts the payment | 0.13 s |
+| Inserts and adds to the total, one owner per connection | 0.17 s |
+| Inserts and adds to the total, all on the same owner | **2.17 s** |
+
+`UPDATE` locks the row until the commit. If everyone adds to the same one, each waits for those before. A hundred 20 ms transactions became a 2 second line. For a small account's balance, you never see it. For a global counter, "total store sales", you see it on the worst day of the year.
+
+## The middle road
+
+A materialized view stores a query's result and only changes when you tell it to:
+
+```sql
+CREATE MATERIALIZED VIEW revenue AS
+SELECT landlord_id, SUM(amount) AS total FROM payments GROUP BY landlord_id;
+
+REFRESH MATERIALIZED VIEW CONCURRENTLY revenue;
+```
+
+Rebuilding took 0.39 s. `CONCURRENTLY` lets people read the old version while the new one is built, and requires a unique index on the view. Drift never accumulates, because everything is rebuilt. In exchange, the number has an age. Show that age on screen: "updated at 2 pm".
+
+## The order we recommend
+
+1. Compute. Measure with data the size you expect to have.
+2. If it hurts, look for the missing index. See [cache or a better query](/en/aprendizado/trade-offs/cache-ou-consulta-melhor).
+3. If it still hurts and a delay is acceptable, rebuild on a schedule.
+4. If it must be exact and fast, store it in the same transaction and write the check the same day.
