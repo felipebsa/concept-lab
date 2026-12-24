@@ -1,0 +1,131 @@
+Procure no Nidaris a linha que chama `forgot_password`, a função que recebe o pedido de senha nova. Ela não existe. A função roda todos os dias e ninguém do projeto a chama.
+
+## O problema sem ela
+
+Vamos tentar viver sem isso. Você escreve o programa que atende os pedidos e chama cada função (exemplo didático):
+
+```python
+while True:
+    pedido = esperar_pedido()
+    if pedido.caminho == "/senha":
+        try:
+            banco = abrir_banco()
+            responder(202, pedir_nova_senha(pedido.email, banco))
+        except Exception:
+            responder(500, "erro")
+        finally:
+            banco.close()
+```
+
+Com uma rota, tudo bem. Na segunda, você copia o `try`, a abertura do banco e o `finally`. Na décima, uma delas esquece de fechar a conexão, e o defeito só aparece com muita gente usando. O laço é igual para todos, mas cada rota tem que acertar de novo.
+
+## O que se inverte
+
+Escreva o laço uma vez e deixe que **ele** chame as suas funções. Este é um framework em miniatura, e roda como está:
+
+```python roda
+rotas = {}
+
+def rota(caminho):
+    def guardar(funcao):
+        rotas[caminho] = funcao   # guarda, sem chamar
+        return funcao
+    return guardar
+
+def atender(caminho, email):      # o laço, escrito uma vez
+    print("abre o banco")
+    try:
+        return 202, rotas[caminho](email)
+    except Exception:
+        return 500, "erro"
+    finally:
+        print("fecha o banco")
+```
+
+O seu código fica só com a parte que é sua:
+
+```python roda
+@rota("/senha")
+def pedir_nova_senha(email):
+    print("regra da senha para", email)
+    return "Se a conta existir, o link chega em instantes."
+
+print("arquivo carregado")
+print(atender("/senha", "ana@exemplo.com"))
+```
+
+<Palpite pergunta="São cinco linhas impressas. Em que ordem elas aparecem?">
+
+```text saida
+arquivo carregado
+abre o banco
+regra da senha para ana@exemplo.com
+fecha o banco
+(202, 'Se a conta existir, o link chega em instantes.')
+```
+
+A linha `@rota("/senha")` rodou primeiro, mas só guardou a função. Por isso "arquivo carregado" aparece antes da regra. Quem decide a hora de chamar é `atender`.
+
+</Palpite>
+
+Isso é inversão de controle: em vez de o seu código chamar a biblioteca, o framework chama o seu código. É a diferença prática entre os dois. **A biblioteca você chama; o framework chama você.**
+
+## Uma analogia
+
+Você deixa o carro na oficina. Dá para ligar de hora em hora perguntando se ficou pronto, ou deixar o seu número e esperar a ligação. Deixar o número é registrar a função.
+
+A comparação falha num ponto: a oficina liga uma vez, no fim. Um framework chama a sua função a cada pedido, escolhe o que passar para ela e ainda decide o que fazer com o que ela devolve.
+
+## No código real
+
+A rota do Nidaris entrega funções para outros chamarem três vezes (trecho encurtado; o original está no fim da página):
+
+```python
+# 1. a própria rota
+@router.post("/forgot", status_code=202)
+# 2. quem abre o banco
+def forgot_password(..., db: Session = Depends(get_db)):
+    ...
+        # 3. o envio do e-mail
+        tasks.add_task(send_reset_link, landlord.email, ...)
+    return {"status": "ok"}
+```
+
+O item 3 guarda `send_reset_link` para depois da resposta. A pessoa não fica esperando o serviço de e-mail. Monte a ordem em que tudo acontece:
+
+<Ordem lang="pt" caso="pedido" />
+
+A ordem veio de uma execução com FastAPI 0.138.0, a versão usada no Nidaris, em 24/12/2026. O fechamento do banco já mudou de lugar entre versões do FastAPI. Esse é um custo da inversão: a ordem não está escrita no seu código.
+
+## Quando não usar
+
+Para um script que lê um arquivo e grava outro, chame as funções de cima para baixo. Qualquer pessoa lê e sabe o que vem depois. Só vale inverter quando muitos pontos precisam do mesmo laço em volta.
+
+O erro mais comum é chamar em vez de entregar:
+
+```python
+tasks.add_task(send_reset_link(email, token))   # errado: envia agora
+tasks.add_task(send_reset_link, email, token)   # certo: entrega para depois
+```
+
+Com parênteses, a função roda na hora, antes da resposta, e o que vai para a fila é o resultado dela. O mesmo vale para `Depends(get_db())`.
+
+## Injeção, inversão de dependência e inversão de controle
+
+Os três nomes andam juntos e respondem a perguntas diferentes:
+
+| Nome | A pergunta | No caso da senha |
+| --- | --- | --- |
+| Injeção de dependência | Como a peça chega? | O correio entra pelo construtor |
+| Inversão de dependência | Quem conhece quem? | O correio segue o contrato da regra |
+| Inversão de controle | Quem chama quem? | O FastAPI chama a rota |
+
+Injeção costuma ser um tipo de inversão de controle: a decisão de criar a peça saiu da mão de quem a usa.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença entre biblioteca e framework?"
+
+Uma boa resposta usa quem chama quem e dá um exemplo seu de cada lado. No Nidaris, `httpx` é biblioteca, porque o código chama `httpx.post`. O FastAPI é framework, porque chama as rotas.
+
+<ExpliqueVoce conceito="inversao-de-controle" lang="pt" pergunta="Escolha um framework que você já usou. Que função sua ele chama, quando ele chama e o que ele faz com o que ela devolve?" />

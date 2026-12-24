@@ -1,0 +1,96 @@
+id: fluxo-de-dependencia
+trilha: arquitetura
+nivel: 1
+apelidos: { pt: ["acoplamento", "dependency flow"], en: ["coupling"] }
+pergunta:
+  pt: "Para onde aponta uma dependência?"
+  en: "Which way does a dependency point?"
+resposta:
+  pt: "Do código que precisa para o código que ele conhece. Se a regra da senha monta os campos do Resend, a seta vai da regra para o Resend, e uma mudança no Resend pode quebrar a regra. Ela pode ser contrária ao caminho dos dados."
+  en: "From the code that needs to the code it knows. If the password rule builds Resend's fields, the arrow goes from the rule to Resend, and a change in Resend can break the rule. It may run opposite to the path of the data."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "É a pergunta por trás de \"se eu mexer aqui, o que quebra?\", em revisão de código e antes de trocar uma biblioteca."
+  en: "It is the question behind \"if I touch this, what breaks?\", in code review and before replacing a library."
+prerequisitos: []
+relacionados: [injecao-de-dependencia, inversao-de-dependencia]
+codigo:
+  - { repo: LocTis, caminho: backend/app/core/mail.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "1-28" }
+  - { repo: LocTis, caminho: backend/app/routes/landlord.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "18" }
+fontes:
+  - { titulo: "Robert C. Martin: The Dependency Inversion Principle (1996)", url: "https://cs.utexas.edu/~downing/papers/DIP-1996.pdf", acessado: 2026-12-24 }
+  - { titulo: "Brett L. Schuchert: DIP in the Wild", url: "https://martinfowler.com/articles/dipInTheWild.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "A regra lê a conta no banco. O dado vai do banco para a regra. Para onde aponta a dependência?"
+      en: "The rule reads the account from the database. The data goes from the database to the rule. Which way does the dependency point?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "Da regra para o banco"
+          en: "From the rule to the database"
+        explica:
+          pt: "A regra conhece a tabela e as colunas. O banco não sabe que a regra existe."
+          en: "The rule knows the table and the columns. The database has no idea the rule exists."
+      - texto:
+          pt: "Do banco para a regra, igual ao dado"
+          en: "From the database to the rule, like the data"
+        explica:
+          pt: "Essa é a confusão mais comum. O dado mostra por onde a informação passa. A dependência mostra quem precisa conhecer quem."
+          en: "This is the most common mix-up. Data shows where information travels. Dependency shows who has to know whom."
+      - texto:
+          pt: "Para os dois lados"
+          en: "Both ways"
+        explica:
+          pt: "Só haveria duas setas se o banco também conhecesse a regra. Isso seria um ciclo."
+          en: "There would be two arrows only if the database knew the rule as well. That would be a cycle."
+  - pergunta:
+      pt: "Você apagou o import do Resend e passou a receber o cliente pronto. A regra ainda escreve {\"to\": [email], \"subject\": ...}. A seta sumiu?"
+      en: "You deleted the Resend import and now receive the client ready-made. The rule still writes {\"to\": [email], \"subject\": ...}. Is the arrow gone?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "Não, porque a regra ainda conhece os campos do Resend"
+          en: "No, because the rule still knows Resend's fields"
+        explica:
+          pt: "Se o Resend mudar um campo, a regra quebra. O formato também é conhecimento."
+          en: "If Resend changes a field, the rule breaks. Knowing the format is knowledge too."
+      - texto:
+          pt: "Sim, sem import não há dependência"
+          en: "Yes, without an import there is no dependency"
+        explica:
+          pt: "O import é só a pista mais fácil. Criar, montar o formato e tratar os erros também contam."
+          en: "The import is only the easiest clue. Creating, building the format and handling the errors count too."
+      - texto:
+          pt: "Sim, porque agora existe injeção"
+          en: "Yes, because now there is injection"
+        explica:
+          pt: "Injeção muda como a peça chega. O que a regra sabe sobre ela continua igual."
+          en: "Injection changes how the part arrives. What the rule knows about it stays the same."
+  - pergunta:
+      pt: "Qual destas é a parte de alto nível da recuperação de senha?"
+      en: "Which of these is the high-level part of password recovery?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "Responder igual com ou sem conta"
+          en: "Giving the same reply with or without an account"
+        explica:
+          pt: "Continuaria verdade se você trocasse todas as ferramentas. É a razão de esse código existir."
+          en: "It would still be true if you replaced every tool. It is the reason this code exists."
+      - texto:
+          pt: "A chamada HTTP ao Resend, porque é a mais complicada"
+          en: "The HTTP call to Resend, because it is the most complicated"
+        explica:
+          pt: "Nível não mede dificuldade. A chamada é um mecanismo, e pode ser trocada sem mudar a regra."
+          en: "Level does not measure difficulty. The call is a mechanism and can be replaced without changing the rule."
+      - texto:
+          pt: "A tela, porque fica mais perto da pessoa"
+          en: "The screen, because it is closest to the person"
+        explica:
+          pt: "Estar perto da pessoa não torna algo alto nível. A tela também é um detalhe que pode mudar."
+          en: "Being close to the person does not make something high level. The screen is a detail that can change too."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

@@ -1,0 +1,131 @@
+Search Nidaris for the line that calls `forgot_password`, the function that handles a request for a new password. There isn't one. The function runs every day and nobody in the project calls it.
+
+## The problem without it
+
+Let's try living without this. You write the program that serves requests and calls each function (a teaching example):
+
+```python
+while True:
+    request = wait_for_request()
+    if request.path == "/password":
+        try:
+            db = open_database()
+            respond(202, request_new_password(request.email, db))
+        except Exception:
+            respond(500, "error")
+        finally:
+            db.close()
+```
+
+With one route, fine. For the second you copy the `try`, the database opening and the `finally`. By the tenth, one of them forgets to close the connection, and the fault only shows when many people are using it. The loop is the same for everyone, yet every route has to get it right again.
+
+## What gets inverted
+
+Write the loop once and let **it** call your functions. This is a framework in miniature, and it runs as is:
+
+```python roda
+routes = {}
+
+def route(path):
+    def store(function):
+        routes[path] = function   # stores it, without calling
+        return function
+    return store
+
+def serve(path, email):           # the loop, written once
+    print("open the database")
+    try:
+        return 202, routes[path](email)
+    except Exception:
+        return 500, "error"
+    finally:
+        print("close the database")
+```
+
+Your code keeps only the part that is yours:
+
+```python roda
+@route("/password")
+def request_new_password(email):
+    print("password rule for", email)
+    return "If the account exists, the link will arrive shortly."
+
+print("file loaded")
+print(serve("/password", "ana@example.com"))
+```
+
+<Palpite pergunta="Five lines get printed. In what order do they appear?">
+
+```text saida
+file loaded
+open the database
+password rule for ana@example.com
+close the database
+(202, 'If the account exists, the link will arrive shortly.')
+```
+
+The `@route("/password")` line ran first, but all it did was store the function. That is why "file loaded" shows up before the rule. `serve` is the one that decides when to call.
+
+</Palpite>
+
+This is inversion of control: instead of your code calling the library, the framework calls your code. It is the practical difference between the two. **You call a library; a framework calls you.**
+
+## An analogy
+
+You leave your car at the garage. You can ring every hour to ask whether it is ready, or leave your number and wait for the call. Leaving your number is registering the function.
+
+The comparison breaks in one place: the garage calls once, at the end. A framework calls your function on every request, picks what to pass to it and then decides what to do with whatever it returns.
+
+## In real code
+
+The Nidaris route hands functions over for someone else to call three times (shortened; the original is linked at the end of the page):
+
+```python
+# 1. the route itself
+@router.post("/forgot", status_code=202)
+# 2. who opens the database
+def forgot_password(..., db: Session = Depends(get_db)):
+    ...
+        # 3. sending the email
+        tasks.add_task(send_reset_link, landlord.email, ...)
+    return {"status": "ok"}
+```
+
+Number 3 keeps `send_reset_link` for after the response, so the person is not left waiting for the email service. Put everything in the order it happens:
+
+<Ordem lang="en" caso="pedido" />
+
+The order comes from a run on FastAPI 0.138.0, the version Nidaris uses, on 24 December 2026. The point where the database closes has moved between FastAPI versions. That is one cost of the inversion: the order is not written in your code.
+
+## When not to use it
+
+For a script that reads one file and writes another, call the functions from top to bottom. Anyone can read it and know what comes next. Inverting pays off only when many places need the same loop around them.
+
+The most common mistake is calling instead of handing over:
+
+```python
+tasks.add_task(send_reset_link(email, token))   # wrong: sends now
+tasks.add_task(send_reset_link, email, token)   # right: hands it over for later
+```
+
+With the parentheses, the function runs on the spot, before the response, and what goes into the queue is its result. The same goes for `Depends(get_db())`.
+
+## Injection, dependency inversion and inversion of control
+
+The three names travel together and answer different questions:
+
+| Name | The question | In the password case |
+| --- | --- | --- |
+| Dependency injection | How does the part arrive? | The mailer goes in through the constructor |
+| Dependency inversion | Who knows whom? | The mailer follows the rule's contract |
+| Inversion of control | Who calls whom? | FastAPI calls the route |
+
+Injection is usually one kind of inversion of control: the decision to create the part left the hands of whoever uses it.
+
+## How it gets asked
+
+**Common question:** "What is the difference between a library and a framework?"
+
+A good answer goes by who calls whom and gives an example of your own for each side. In Nidaris, `httpx` is a library, because the code calls `httpx.post`. FastAPI is a framework, because it calls the routes.
+
+<ExpliqueVoce conceito="inversao-de-controle" lang="en" pergunta="Pick a framework you have used. Which function of yours does it call, when does it call it, and what does it do with the return value?" />

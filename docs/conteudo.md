@@ -21,6 +21,19 @@ O formato exato está em `src/lib/aprendizado/schema.ts`. Copie o conceito `inje
 - Nos textos, use `##` para as seções. A página ajusta o nível do título.
 - Prerequisito ou relacionado que ainda não existe dá aviso. Com `APRENDIZADO_ESTRITO=1` vira erro.
 
+## Exemplos que rodam
+
+`npm test` executa os exemplos Python das aulas. Em cada `.mdx`, os blocos ` ```python roda ` são somados na ordem e executados, e o que eles imprimem precisa ser igual aos blocos ` ```text saida `, também somados. Use só a biblioteca padrão, sem rede. Um bloco ` ```python ` comum não é executado: deixe assim o trecho de repositório e o código errado de propósito.
+
+## Peças para os textos
+
+| Peça | Para quê |
+| --- | --- |
+| `<Palpite pergunta="...">resposta</Palpite>` | A pessoa escreve antes de ver. A saída do exemplo costuma ficar dentro |
+| `<ExpliqueVoce conceito="id" lang="pt" pergunta="..." />` | Fecha todo conceito: explicar e copiar o pedido para a IA |
+| `<Ordem lang="pt" caso="..." />` | Montar a ordem dos acontecimentos. Os casos ficam em `Ordem.astro` |
+| `<Setas lang="pt" arranjos="todos" />` | Só da aula de dependência: quais arquivos cada mudança alcança |
+
 ## Busca
 
 `npm run build` gera o índice (Pagefind) depois das páginas, um por idioma. Em `npm run dev` a busca avisa que não carregou: para testar, use `npm run build` e `npm run preview`.

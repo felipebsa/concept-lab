@@ -1,0 +1,153 @@
+Trocar uma peça parece seguro quando os métodos têm o mesmo nome. Até o dia em que ela falha.
+
+## O problema sem ele
+
+A regra da senha recebe um correio pronto e responde igual com ou sem conta, para ninguém descobrir quem está cadastrado. O exemplo é didático. `atender` faz o que um framework web costuma fazer com um erro que ninguém tratou: responde 500.
+
+```python roda
+CONTAS = {"ana@exemplo.com"}
+LINK = "https://app.exemplo.com/senha/abc"
+RESPOSTA = "Se a conta existir, o link chega em instantes."
+
+class ErroDoResend(Exception):
+    pass
+
+class CorreioResend:
+    def enviar_link(self, email, link):
+        raise ErroDoResend("fora do ar")   # hoje o serviço caiu
+
+def pedir_nova_senha(email, correio):
+    if email in CONTAS:
+        correio.enviar_link(email, LINK)
+    return RESPOSTA
+
+def atender(email, correio):
+    try:
+        return 202, pedir_nova_senha(email, correio)
+    except Exception:
+        return 500, "Erro interno"
+
+print("com conta:", atender("ana@exemplo.com", CorreioResend()))
+print("sem conta:", atender("ninguem@exemplo.com", CorreioResend()))
+```
+
+<Palpite pergunta="O serviço de e-mail caiu. O que cada pessoa recebe, e o que dá para descobrir com isso?">
+
+```text saida
+com conta: (500, 'Erro interno')
+sem conta: (202, 'Se a conta existir, o link chega em instantes.')
+```
+
+Só quem tem conta recebe o erro. Durante a queda, a tela passou a contar quem está cadastrado, que é justo o que a regra devia esconder.
+
+</Palpite>
+
+O teste com o correio de mentira passava. Ele anota e nunca falha, então ninguém viu.
+
+## A primeira correção, e por que ela não segura
+
+O reflexo é tratar o erro dentro da regra:
+
+```python roda
+def pedir_nova_senha(email, correio):
+    if email in CONTAS:
+        try:
+            correio.enviar_link(email, LINK)
+        except ErroDoResend:
+            print("[registro] o link não saiu")
+    return RESPOSTA
+
+class ErroDeSMTP(Exception):
+    pass
+
+class CorreioSMTP:
+    def enviar_link(self, email, link):
+        raise ErroDeSMTP("caixa recusou")
+
+print("Resend:", atender("ana@exemplo.com", CorreioResend())[0])
+print("SMTP:", atender("ana@exemplo.com", CorreioSMTP())[0])
+```
+
+```text saida
+[registro] o link não saiu
+Resend: 202
+SMTP: 500
+```
+
+Com o Resend, resolveu. Entrou o SMTP e o vazamento voltou, porque ele falha com outro nome. E repare no `except ErroDoResend`: a regra voltou a conhecer o Resend. A seta que a [inversão de dependência](/aprendizado/conceito/inversao-de-dependencia) tinha virado voltou pelo `except`.
+
+## Ponha o erro no contrato
+
+Quem dita o contrato é a regra, então é ela que dá nome à falha. Cada correio traduz o erro dele para esse nome:
+
+```python roda
+# senha.py: a falha faz parte do contrato
+class FalhaNoEnvio(Exception):
+    """Todo correio levanta esta, e só esta, quando o link não sai."""
+
+def pedir_nova_senha(email, correio):
+    if email in CONTAS:
+        try:
+            correio.enviar_link(email, LINK)
+        except FalhaNoEnvio as falha:
+            print("[registro] causa:", type(falha.__cause__).__name__)
+    return RESPOSTA
+
+# correio_smtp.py: traduz na borda
+class CorreioSMTP:
+    def enviar_link(self, email, link):
+        try:
+            raise ErroDeSMTP("caixa recusou")   # aqui iria a chamada real
+        except ErroDeSMTP as erro:
+            raise FalhaNoEnvio from erro
+
+print("SMTP:", atender("ana@exemplo.com", CorreioSMTP()))
+```
+
+```text saida
+[registro] causa: ErroDeSMTP
+SMTP: (202, 'Se a conta existir, o link chega em instantes.')
+```
+
+O `raise ... from erro` guarda o erro original em `__cause__`. A regra só conhece a falha que ela mesma nomeou, e quem investiga ainda vê a causa.
+
+## O que mais o contrato promete
+
+A assinatura diz os nomes e os tipos. O resto do combinado não aparece nela, e é onde a troca costuma quebrar:
+
+- **Falha:** quais erros saem, e se chamar de novo é seguro.
+- **Tempo:** se responde na hora ou pode travar por trinta segundos.
+- **Vazio:** se "não achei" é `None`, lista vazia ou erro.
+- **Efeito:** se, ao terminar sem erro, o e-mail foi entregue ou só entrou numa fila.
+
+O Python não confere isso, e o `Protocol` também não: ele não tem onde declarar exceções. Escreva na docstring e teste. O teste mais útil é um só, rodado contra **todas** as peças: derrube cada correio e confirme que sai `FalhaNoEnvio`. O correio de mentira também entra, com um modo de falhar.
+
+Se você já viu SOLID, isto é o L, de Liskov: a peça trocada precisa cumprir a promessa, e não só ter os mesmos métodos.
+
+## No código real
+
+O Nidaris escolheu outra promessa: `send_reset_link` não deixa passar nenhuma falha de HTTP. O erro é traduzido para uma linha de registro, dentro de `mail.py`:
+
+```python
+    ).raise_for_status()
+except httpx.HTTPError as error:
+    logger.error("Falha ao enviar o e-mail de recuperação: %s", type(error).__name__)
+```
+
+`httpx.HTTPError` cobre tempo esgotado, queda de conexão e resposta de erro do serviço. O envio também só acontece depois da resposta, em segundo plano. Assim a tela é igual para todo mundo, mesmo com o serviço fora do ar.
+
+O preço: a pessoa não fica sabendo que o e-mail falhou. Só o registro sabe. Para esta tela, que não pode contar nada, faz sentido. Para "enviar nota fiscal", não faria.
+
+## Quando não usar
+
+Não crie uma exceção sua para cada erro do mundo. Traduza na borda aquilo a que a regra sabe reagir. Se ninguém vai fazer nada diferente, deixe o erro subir e aparecer.
+
+O erro mais comum é o contrário: `except Exception: pass`. Ele esconde a queda do serviço e também o seu erro de digitação.
+
+## Como cobram isso
+
+**Pergunta comum:** "Você trocou uma implementação por outra com a mesma interface e o sistema quebrou. O que pode ter acontecido?"
+
+Uma boa resposta sai da assinatura: erros diferentes, tempo diferente, vazio diferente. Depois diz como evitar, com tradução na borda e o mesmo teste rodando contra todas as implementações.
+
+<ExpliqueVoce conceito="erros-no-contrato" lang="pt" pergunta="Uma função busca o CEP em um serviço externo. O que o contrato dela precisa dizer além de receber um texto e devolver um endereço?" />

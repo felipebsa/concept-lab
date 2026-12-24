@@ -1,0 +1,123 @@
+---
+/**
+ * O desenho da trilha de arquitetura: a seta que cruza a fronteira entre a regra e o detalhe.
+ * A pessoa marca os arquivos que acha que mudam e confere. `arranjos="antes"` mostra só a regra que conhece o Resend.
+ */
+import type { Lang } from "../../i18n/aprendizado";
+import { respostas, type Arranjo, type Arquivo, type Mudanca } from "../../lib/aprendizado/setas";
+interface Props { lang: Lang; arranjos: "antes" | "todos" }
+const { lang, arranjos } = Astro.props;
+
+const t = {
+  pt: {
+    arranjo: "Quem conhece quem",
+    antes: "A regra conhece o Resend",
+    depois: "O Resend segue o contrato",
+    oQueMudou: "O que mudou?",
+    mudancas: { troca: "Sai o Resend, entra o SMTP", campo: "O Resend muda o nome de um campo", nome: "O e-mail passa a dizer o nome da pessoa" },
+    marque: "Marque os arquivos que você acha que precisam mudar.",
+    conferir: "Conferir",
+    muda: "muda", fica: "fica igual",
+    ladoRegra: "A regra", ladoDetalhe: "O detalhe",
+    arquivos: { regra: "senha.py", teste: "test_senha.py", adaptador: "correio_resend.py", montagem: "main.py" },
+    regraAntes: "importa o Resend",
+    papel: { regra: "decide quem recebe o link", teste: "confere a regra", adaptador: "encaixa o Resend no contrato", montagem: "liga o programa" },
+    contrato: "contrato Correio", externo: "Resend", externoPapel: "serviço de fora",
+    setaAntes: "A regra depende do detalhe", setaDepois: "O detalhe depende da regra",
+    acertou: "Isso mesmo.", errou: "Compare com o que você marcou.",
+    tabela: "Ver todas as respostas", mudam: "Precisa mudar", porque: "Por quê",
+  },
+  en: {
+    arranjo: "Who knows whom",
+    antes: "The rule knows Resend",
+    depois: "Resend follows the contract",
+    oQueMudou: "What changed?",
+    mudancas: { troca: "Resend goes out, SMTP comes in", campo: "Resend renames a field", nome: "The email now includes the person's name" },
+    marque: "Mark the files you think will have to change.",
+    conferir: "Check",
+    muda: "changes", fica: "stays the same",
+    ladoRegra: "The rule", ladoDetalhe: "The detail",
+    arquivos: { regra: "password.py", teste: "test_password.py", adaptador: "mailer_resend.py", montagem: "main.py" },
+    regraAntes: "imports Resend",
+    papel: { regra: "decides who gets the link", teste: "checks the rule", adaptador: "fits Resend to the contract", montagem: "starts the program" },
+    contrato: "Mailer contract", externo: "Resend", externoPapel: "outside service",
+    setaAntes: "The rule depends on the detail", setaDepois: "The detail depends on the rule",
+    acertou: "Exactly.", errou: "Compare it with what you marked.",
+    tabela: "See every answer", mudam: "Has to change", porque: "Why",
+  },
+}[lang];
+const usados: Arranjo[] = arranjos === "antes" ? ["antes"] : ["antes", "depois"];
+const mudancas = Object.keys(t.mudancas) as Mudanca[];
+const grupo = `setas-${arranjos}`;
+const dados = Object.fromEntries(usados.map((a) => [a, Object.fromEntries(mudancas.map((m) => [m, { mudam: respostas[a][m].mudam, porque: respostas[a][m].porque[lang] }]))]));
+---
+{/* Uma caixa de arquivo é um botão que a pessoa marca. */}
+<figure class="setas" data-setas={JSON.stringify(dados)} data-arranjo="antes" data-muda={t.muda} data-fica={t.fica} data-acertou={t.acertou} data-errou={t.errou}>
+  <div class="setas-controles" data-so-script hidden>
+    {usados.length > 1 && (
+      <div role="group" aria-label={t.arranjo} class="setas-arranjos">
+        {usados.map((a) => <button type="button" class="botao" data-ver={a} aria-pressed={a === "antes" ? "true" : "false"}>{t[a]}</button>)}
+      </div>
+    )}
+    <fieldset>
+      <legend>{t.oQueMudou}</legend>
+      {mudancas.map((m, i) => <label><input type="radio" name={grupo} value={m} checked={i === 0} /> <span>{t.mudancas[m]}</span></label>)}
+    </fieldset>
+    <p>{t.marque}</p>
+  </div>
+
+  <div class="setas-desenho">
+    <div class="setas-lado">
+      <p>{t.ladoRegra}</p>
+      {(["regra", "teste"] as Arquivo[]).map((f) => (
+        <button type="button" class="setas-arquivo" data-arquivo={f} aria-pressed="false">
+          <b translate="no">{t.arquivos[f]}</b><span>{t.papel[f]}</span>
+          {f === "regra" && <em class="setas-import so-antes">{t.regraAntes}</em>}
+          {f === "regra" && <em class="so-depois">{t.contrato}</em>}
+          <i data-estado></i>
+        </button>
+      ))}
+    </div>
+    <div class="setas-seta">
+      <svg viewBox="0 0 80 16" width="80" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8h74M68 2l8 6-8 6" /></svg>
+      <span class="so-antes">{t.setaAntes}</span><span class="so-depois">{t.setaDepois}</span>
+    </div>
+    <div class="setas-lado">
+      <p>{t.ladoDetalhe}</p>
+      {usados.length > 1 && (
+        <button type="button" class="setas-arquivo so-depois" data-arquivo="adaptador" aria-pressed="false">
+          <b translate="no">{t.arquivos.adaptador}</b><span>{t.papel.adaptador}</span><i data-estado></i>
+        </button>
+      )}
+      <div class="setas-externo"><b translate="no">{t.externo}</b><span>{t.externoPapel}</span></div>
+    </div>
+    <button type="button" class="setas-arquivo setas-montagem" data-arquivo="montagem" aria-pressed="false">
+      <b translate="no">{t.arquivos.montagem}</b><span>{t.papel.montagem}</span><i data-estado></i>
+    </button>
+  </div>
+
+  <button type="button" class="botao botao-forte" data-conferir data-so-script hidden>{t.conferir}</button>
+  <p class="setas-retorno" role="status"></p>
+
+  <details>
+    <summary>{t.tabela}</summary>
+    {usados.map((a) => (
+      <table>
+        <caption>{t[a]}</caption>
+        <thead><tr><th scope="col">{t.oQueMudou}</th><th scope="col">{t.mudam}</th><th scope="col">{t.porque}</th></tr></thead>
+        <tbody>
+          {mudancas.map((m) => (
+            <tr>
+              <th scope="row">{t.mudancas[m]}</th>
+              <td>{respostas[a][m].mudam.map((f) => t.arquivos[f]).join(", ")}</td>
+              <td>{respostas[a][m].porque[lang]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ))}
+  </details>
+</figure>
+<script>
+  import "../../scripts/aprendizado/setas";
+</script>

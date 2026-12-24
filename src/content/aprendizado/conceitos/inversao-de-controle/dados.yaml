@@ -1,0 +1,98 @@
+id: inversao-de-controle
+trilha: arquitetura
+nivel: 2
+apelidos: { pt: ["IoC", "inversion of control", "princípio de Hollywood"], en: ["IoC", "Hollywood principle"] }
+pergunta:
+  pt: "Quem chama quem na inversão de controle?"
+  en: "Who calls whom in inversion of control?"
+resposta:
+  pt: "O framework chama o seu código. Você entrega uma função, e ele decide quando ela roda e com quais argumentos. Com uma biblioteca é o contrário: o seu código decide a hora e chama."
+  en: "The framework calls your code. You hand over a function, and it decides when the function runs and with which arguments. A library is the other way round: your code picks the moment and makes the call."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "A diferença entre biblioteca e framework é uma pergunta comum. No dia a dia, explica por que um código roda antes ou depois do que você esperava."
+  en: "The difference between a library and a framework is a common question. At work, it explains why some code runs earlier or later than you expected."
+prerequisitos: []
+relacionados: [injecao-de-dependencia, inversao-de-dependencia]
+codigo:
+  - { repo: LocTis, caminho: backend/app/routes/landlord.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "68-78" }
+  - { repo: LocTis, caminho: backend/app/database.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "21-26" }
+fontes:
+  - { titulo: "Martin Fowler: Inversion of Control", url: "https://martinfowler.com/bliki/InversionOfControl.html", acessado: 2026-12-24 }
+  - { titulo: "Martin Fowler: Inversion of Control Containers and the Dependency Injection pattern", url: "https://martinfowler.com/articles/injection.html", acessado: 2026-12-24 }
+  - { titulo: "FastAPI: Dependencies with yield", url: "https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/", acessado: 2026-12-24 }
+  - { titulo: "FastAPI: Background Tasks", url: "https://fastapi.tiangolo.com/tutorial/background-tasks/", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "tasks.add_task(send_reset_link(email, token)). O que acontece?"
+      en: "tasks.add_task(send_reset_link(email, token)). What happens?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "O e-mail sai na hora, antes da resposta"
+          en: "The email goes out on the spot, before the response"
+        explica:
+          pt: "Os parênteses chamam a função agora. O add_task recebe só o que ela devolveu."
+          en: "The parentheses call the function now. add_task only receives what it returned."
+      - texto:
+          pt: "O e-mail sai depois da resposta, como esperado"
+          en: "The email goes out after the response, as intended"
+        explica:
+          pt: "Seria assim sem os parênteses: add_task(send_reset_link, email, token)."
+          en: "That would be the case without the parentheses: add_task(send_reset_link, email, token)."
+      - texto:
+          pt: "O Python recusa a linha antes de rodar"
+          en: "Python rejects the line before running it"
+        explica:
+          pt: "A linha é válida para o Python, e é por isso que o erro passa despercebido."
+          en: "The line is valid Python, which is why the mistake goes unnoticed."
+  - pergunta:
+      pt: "No Nidaris, httpx é biblioteca e FastAPI é framework. Por quê?"
+      en: "In Nidaris, httpx is a library and FastAPI is a framework. Why?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "O código chama o httpx, e o FastAPI chama o código"
+          en: "The code calls httpx, and FastAPI calls the code"
+        explica:
+          pt: "É a direção da chamada que separa os dois."
+          en: "The direction of the call is what separates them."
+      - texto:
+          pt: "O FastAPI é maior e faz mais coisas"
+          en: "FastAPI is bigger and does more"
+        explica:
+          pt: "Tamanho não decide. O framework da aula tem menos de vinte linhas."
+          en: "Size does not decide. The framework in this lesson has fewer than twenty lines."
+      - texto:
+          pt: "O httpx só funciona dentro do FastAPI"
+          en: "httpx only works inside FastAPI"
+        explica:
+          pt: "Ele roda em qualquer programa Python. É você quem o chama."
+          en: "It runs in any Python program. You are the one who calls it."
+  - pergunta:
+      pt: "Um script lê um CSV e grava outro. Vale montar etapas registradas que um motor chama?"
+      en: "A script reads one CSV and writes another. Is it worth having registered steps that an engine calls?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "Não, chamar as funções em sequência é mais claro"
+          en: "No, calling the functions in sequence is clearer"
+        explica:
+          pt: "Não há um laço que se repete em volta de muitas partes. Você perderia a ordem visível sem ganhar nada."
+          en: "There is no loop repeated around many parts. You would lose the visible order and gain nothing."
+      - texto:
+          pt: "Sim, inverter o controle sempre desacopla"
+          en: "Yes, inverting control always decouples"
+        explica:
+          pt: "Ele tira a ordem de dentro do seu código. Sem muitos pontos para reaproveitar o laço, isso só atrapalha a leitura."
+          en: "It takes the order out of your code. Without many places to reuse the loop, that only makes it harder to read."
+      - texto:
+          pt: "Sim, porque assim roda mais rápido"
+          en: "Yes, because it runs faster that way"
+        explica:
+          pt: "O trabalho é o mesmo. Muda quem decide a ordem."
+          en: "The work is the same. What changes is who decides the order."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

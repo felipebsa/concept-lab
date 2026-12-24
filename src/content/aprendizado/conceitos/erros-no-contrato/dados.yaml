@@ -1,0 +1,99 @@
+id: erros-no-contrato
+trilha: arquitetura
+nivel: 2
+apelidos: { pt: ["tratamento de erros", "LSP", "substituição de Liskov"], en: ["error handling", "LSP", "Liskov substitution"] }
+pergunta:
+  pt: "O que quebra quando a peça trocada falha?"
+  en: "What breaks when the swapped part fails?"
+resposta:
+  pt: "Quebra quem contava com outro erro. A forma de falhar faz parte do contrato, mesmo sem aparecer na assinatura. Dê um nome à falha do lado da regra e faça cada peça traduzir o erro dela para esse nome."
+  en: "Whoever was counting on a different error. How a part fails belongs to the contract, even though the signature does not show it. Name the failure on the rule's side and make each part translate its own error into that name."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "Aparece ao trocar qualquer serviço externo. Em entrevista, é uma boa continuação para quem acabou de explicar interfaces ou SOLID."
+  en: "It comes up whenever you replace an external service. In an interview it is a natural follow-up for someone who has just explained interfaces or SOLID."
+prerequisitos: [inversao-de-dependencia]
+relacionados: [injecao-de-dependencia, fluxo-de-dependencia]
+codigo:
+  - { repo: LocTis, caminho: backend/app/core/mail.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "15-28" }
+  - { repo: LocTis, caminho: backend/app/routes/landlord.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "68-78" }
+fontes:
+  - { titulo: "Python: Errors and Exceptions", url: "https://docs.python.org/3/tutorial/errors", acessado: 2026-12-24 }
+  - { titulo: "HTTPX: Exceptions", url: "https://www.python-httpx.org/exceptions/", acessado: 2026-12-24 }
+  - { titulo: "Python typing: Protocols and structural subtyping", url: "https://typing.python.org/en/latest/reference/protocols.html", acessado: 2026-12-24 }
+videos:
+  - { titulo: "Dependency Injection, The Best Pattern", canal: "CodeAesthetic", url: "https://www.youtube.com/watch?v=J1f5b4vcxCQ" }
+quiz:
+  - pergunta:
+      pt: "A regra tem except ErroDoResend. Entra o SMTP, com os mesmos métodos. O que acontece quando ele falha?"
+      en: "The rule has except ResendError. SMTP comes in with the same methods. What happens when it fails?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "O erro passa direto pela regra e vira 500"
+          en: "The error goes straight past the rule and becomes a 500"
+        explica:
+          pt: "O except só pega o tipo que nomeia. Os métodos são iguais, mas a promessa de falha é outra."
+          en: "The except only catches the type it names. The methods match, but the failure promise is different."
+      - texto:
+          pt: "O except pega, porque os métodos são iguais"
+          en: "The except catches it, because the methods are the same"
+        explica:
+          pt: "O Python compara o tipo do erro. Ter os mesmos métodos não muda isso."
+          en: "Python compares the type of the error. Having the same methods does not change that."
+      - texto:
+          pt: "O verificador de tipos avisa antes de rodar"
+          en: "The type checker warns you before running"
+        explica:
+          pt: "Protocol não descreve exceções, então o mypy não tem como avisar."
+          en: "Protocol does not describe exceptions, so mypy has no way to warn you."
+  - pergunta:
+      pt: "Os testes com o correio de mentira passam, e em produção a queda do serviço vaza quem tem conta. O que faltou?"
+      en: "The tests with the fake mailer pass, and in production an outage reveals who has an account. What was missing?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "Um correio de mentira que também falha"
+          en: "A fake mailer that also fails"
+        explica:
+          pt: "A peça falsa cumpria só a metade boa do contrato. O caminho da falha nunca foi testado."
+          en: "The fake kept only the happy half of the contract. The failure path was never tested."
+      - texto:
+          pt: "Usar o serviço real em todos os testes"
+          en: "Using the real service in every test"
+        explica:
+          pt: "Ele quase nunca cai na hora do teste, então a falha continuaria sem ser vista."
+          en: "It hardly ever goes down during a test, so the failure would still go unseen."
+      - texto:
+          pt: "Um except Exception: pass na regra"
+          en: "An except Exception: pass in the rule"
+        explica:
+          pt: "Esconderia o vazamento, e também todo erro de programação dali em diante."
+          en: "It would hide the leak, and every programming mistake from then on too."
+  - pergunta:
+      pt: "Por que escrever raise FalhaNoEnvio from erro, com o from?"
+      en: "Why write raise SendFailed from error, with the from?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "Para a regra ver só a falha dela, sem perder a causa original"
+          en: "So the rule sees only its own failure, without losing the original cause"
+        explica:
+          pt: "A causa fica em __cause__ e aparece no traceback de quem investiga."
+          en: "The cause is kept in __cause__ and shows up in the traceback for whoever investigates."
+      - texto:
+          pt: "Para o Python tentar enviar de novo"
+          en: "So Python tries to send again"
+        explica:
+          pt: "O from só liga um erro ao outro. Tentar de novo é decisão sua, em código."
+          en: "from only links one error to the other. Retrying is your decision, in code."
+      - texto:
+          pt: "Para o erro não aparecer no registro"
+          en: "So the error does not show up in the log"
+        explica:
+          pt: "É o contrário: ele mantém a causa visível. Quem esconde é from None."
+          en: "It is the opposite: it keeps the cause visible. The one that hides it is from None."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

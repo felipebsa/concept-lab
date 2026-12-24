@@ -1,0 +1,124 @@
+id: inversao-de-dependencia
+trilha: arquitetura
+nivel: 2
+apelidos: { pt: ["DIP", "dependency inversion"], en: ["DIP"] }
+pergunta:
+  pt: "O que a inversão de dependência inverte?"
+  en: "What does dependency inversion invert?"
+resposta:
+  pt: "A seta entre a regra e o detalhe. Em vez de a regra conhecer o serviço de e-mail, ela escreve um contrato com o que precisa, e o serviço se encaixa nele. O contrato nasce da regra, e não de uma cópia dos métodos do serviço."
+  en: "The arrow between the rule and the detail. Instead of the rule knowing the email service, it writes a contract with what it needs, and the service is made to fit. The contract comes from the rule, not from a copy of the service's methods."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "É o D de SOLID, e a diferença entre DIP e injeção é uma pergunta comum. No dia a dia, ajuda a decidir quando uma interface vale o trabalho."
+  en: "It is the D in SOLID, and the difference between DIP and injection is a common question. At work, it helps you decide when an interface is worth the trouble."
+prerequisitos: [injecao-de-dependencia, fluxo-de-dependencia]
+relacionados: [inversao-de-controle, erros-no-contrato]
+codigo:
+  - { repo: LocTis, caminho: backend/app/core/mail.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "13-28" }
+  - { repo: LocTis, caminho: backend/app/routes/landlord.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "68-78" }
+  - { repo: LocTis, caminho: backend/tests/test_auth.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "113-125" }
+fontes:
+  - { titulo: "Robert C. Martin: The Dependency Inversion Principle (1996)", url: "https://cs.utexas.edu/~downing/papers/DIP-1996.pdf", acessado: 2026-12-24 }
+  - { titulo: "Brett L. Schuchert: DIP in the Wild", url: "https://martinfowler.com/articles/dipInTheWild.html", acessado: 2026-12-24 }
+  - { titulo: "Python typing: Protocols and structural subtyping", url: "https://typing.python.org/en/latest/reference/protocols.html", acessado: 2026-12-24 }
+videos:
+  - { titulo: "Princípios SOLID Pelos Olhos de um Dev Sr.", canal: "Augusto Galego", url: "https://www.youtube.com/watch?v=2yqHlJ2HbTo" }
+  - { titulo: "SOLID fica FÁCIL com Essas Ilustrações", canal: "Filipe Deschamps", url: "https://www.youtube.com/watch?v=6SfrO3D4dHM" }
+quiz:
+  - pergunta:
+      pt: "A regra recebe um cliente do Resend pelo construtor e chama cliente.send({\"to\": [email], ...}). O que há aqui?"
+      en: "The rule receives a Resend client through the constructor and calls client.send({\"to\": [email], ...}). What do we have here?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "Injeção, sem inversão de dependência"
+          en: "Injection, without dependency inversion"
+        explica:
+          pt: "A peça chega de fora, então há injeção. Mas a regra ainda monta os campos do Resend."
+          en: "The part comes from outside, so there is injection. But the rule still builds Resend's fields."
+      - texto:
+          pt: "As duas, porque nada é criado dentro da regra"
+          en: "Both, because nothing is created inside the rule"
+        explica:
+          pt: "Não criar é metade do caminho. A inversão pergunta o que a regra conhece, e ela conhece o Resend."
+          en: "Not creating is half of it. Inversion asks what the rule knows, and it knows Resend."
+      - texto:
+          pt: "Nenhuma, porque falta um framework"
+          en: "Neither, because there is no framework"
+        explica:
+          pt: "Receber pelo construtor já é injeção. Framework só automatiza a entrega."
+          en: "Receiving through the constructor is already injection. A framework only automates the delivery."
+  - pergunta:
+      pt: "Alguém cria a interface ClienteDeEmail com o método send(dados), igual ao do Resend. O que melhora ao trocar por SMTP?"
+      en: "Someone creates an EmailClient interface with a send(data) method, just like Resend's. What gets better when you switch to SMTP?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "Quase nada: a regra ainda monta os dados no formato do Resend"
+          en: "Hardly anything: the rule still builds the data in Resend's format"
+        explica:
+          pt: "O contrato foi copiado do detalhe. O SMTP teria que entender os campos do Resend."
+          en: "The contract was copied from the detail. SMTP would have to understand Resend's fields."
+      - texto:
+          pt: "Tudo: havendo interface, a dependência está invertida"
+          en: "Everything: with an interface in place, the dependency is inverted"
+        explica:
+          pt: "A interface não garante a inversão. Importa em que língua ela fala, a da regra ou a do detalhe."
+          en: "An interface does not guarantee inversion. What matters is whose language it speaks, the rule's or the detail's."
+      - texto:
+          pt: "O programa passa a conferir os dados ao rodar"
+          en: "The program starts checking the data at run time"
+        explica:
+          pt: "Protocol é conferido pelo verificador de tipos, antes de rodar. E ele não olha os campos dentro de um dict."
+          en: "Protocol is checked by the type checker, before running. And it does not look at the fields inside a dict."
+  - pergunta:
+      pt: "Com o contrato no lugar, o e-mail agora precisa levar o nome da pessoa. O que acontece?"
+      en: "With the contract in place, the email now has to include the person's name. What happens?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "O contrato muda, e todo correio muda junto"
+          en: "The contract changes, and every mailer changes with it"
+        explica:
+          pt: "A necessidade da regra mudou. O contrato protege da troca do detalhe, mas mudar o próprio contrato custa mais que antes."
+          en: "What the rule needs has changed. The contract protects you when the detail is swapped, but changing the contract itself costs more than before."
+      - texto:
+          pt: "Só muda o arquivo do Resend"
+          en: "Only the Resend file changes"
+        explica:
+          pt: "Isso valeria se o Resend mudasse um campo. Aqui a regra precisa entregar um dado novo."
+          en: "That would hold if Resend changed a field. Here the rule has to hand over a new piece of data."
+      - texto:
+          pt: "Nada muda, porque está tudo desacoplado"
+          en: "Nothing changes, because everything is decoupled"
+        explica:
+          pt: "Os dois lados ainda dependem do contrato. Quando ele muda, os dois sentem."
+          en: "Both sides still depend on the contract. When it changes, both feel it."
+  - pergunta:
+      pt: "Sistema pequeno, um serviço de e-mail só, e o teste já é fácil. O que você faz?"
+      en: "A small system, a single email service, and testing is already easy. What do you do?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "Chamo uma função com bom nome, como enviar_link(email, link)"
+          en: "Call a well-named function, such as send_link(email, link)"
+        explica:
+          pt: "Ela já esconde o detalhe em um arquivo só. Se a segunda peça aparecer, criar o contrato fica fácil."
+          en: "It already hides the detail in a single file. If a second part shows up, creating the contract is easy."
+      - texto:
+          pt: "Crio interface e adaptador, para o dia em que trocar"
+          en: "Create an interface and an adapter for the day you switch"
+        explica:
+          pt: "Você paga agora, em arquivos e saltos, por um dia que talvez não chegue."
+          en: "You pay now, in files and hops, for a day that may never come."
+      - texto:
+          pt: "Escrevo a chamada HTTP direto na regra, porque é pequeno"
+          en: "Write the HTTP call straight into the rule, because it is small"
+        explica:
+          pt: "Dispensar o contrato não obriga a misturar. Uma função separada custa quase nada."
+          en: "Skipping the contract does not force you to mix things. A separate function costs almost nothing."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false
