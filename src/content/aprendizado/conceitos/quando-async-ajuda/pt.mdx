@@ -1,0 +1,69 @@
+A tela do pedido chama estoque, frete e pagamento. Cada um leva um tempo, e a página demora a soma.
+
+## Uma fila e três juntas
+
+As pausas abaixo são curtas para rodar aqui. A ordem das linhas é o que importa.
+
+```python roda
+import asyncio
+
+async def chamar(nome, segundos):
+    print("começa", nome)
+    await asyncio.sleep(segundos)
+    print("termina", nome)
+    return nome
+
+async def em_fila():
+    await chamar("estoque", 0.03)
+    await chamar("frete", 0.01)
+
+asyncio.run(em_fila())
+```
+
+```text saida
+começa estoque
+termina estoque
+começa frete
+termina frete
+```
+
+<Palpite pergunta="Com gather, em que ordem aparecem as quatro linhas?">
+
+```python roda
+async def juntas():
+    r = await asyncio.gather(chamar("estoque", 0.03),
+                             chamar("frete", 0.01))
+    print(r)
+
+asyncio.run(juntas())
+```
+
+```text saida
+começa estoque
+começa frete
+termina frete
+termina estoque
+['estoque', 'frete']
+```
+
+As duas começam antes de qualquer uma terminar. O resultado vem na ordem em que você passou, não na de término.
+
+</Palpite>
+
+## O que está acontecendo
+
+Há **uma** linha de execução. Em cada `await` a tarefa devolve o controle ao laço de eventos, que toca outra. Sem `await`, ninguém mais roda.
+
+## Só junte o que é independente
+
+Se o frete depende do estoque, a fila é obrigatória. E juntar duzentas chamadas de uma vez pode derrubar o serviço do outro lado: limite quantas vão juntas.
+
+## Onde a analogia falha
+
+É a lanchonete em que você pega a senha e conversa enquanto espera, imagem da [documentação do FastAPI](https://fastapi.tiangolo.com/async/). Falha num ponto: conta pesada não é espera na fila, é você mesmo na chapa.
+
+## Quando não usar
+
+Sem espera, `async` só acrescenta complicação. O erro mais comum é escrever `async def` em tudo e continuar chamando um await depois do outro.
+
+<ExpliqueVoce conceito="quando-async-ajuda" lang="pt" pergunta="Numa rota sua, o que é espera e o que é processamento?" />

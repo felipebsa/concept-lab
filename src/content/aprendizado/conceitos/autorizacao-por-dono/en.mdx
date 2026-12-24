@@ -1,0 +1,65 @@
+Ana views `/orders/41` and, out of curiosity, opens `/orders/42`. Bia's order appears.
+
+## The difference in code
+
+```python roda
+orders = {
+    41: {"owner": "ana", "total": 50},
+    42: {"owner": "bia", "total": 80},
+}
+
+def view_loose(user, id):
+    return orders.get(id)
+
+def view(user, id):
+    o = orders.get(id)
+    if o is None or o["owner"] != user:
+        return None
+    return o
+```
+
+<Palpite pergunta="What does each function return when ana asks for 42 and 99?">
+
+```python roda
+for id in (42, 99):
+    print(id, view_loose("ana", id))
+    print(id, view("ana", id))
+```
+
+```text saida
+42 {'owner': 'bia', 'total': 80}
+42 None
+99 None
+99 None
+```
+
+The second answers the same for "not yours" and "does not exist".
+
+</Palpite>
+
+In the database, the filter is best made part of the query, not an `if` afterwards:
+
+```python
+select(Order).where(Order.id == id,
+                    Order.owner_id == user.id)
+```
+
+`user` comes from the session or verified token, **never** from the body or URL.
+
+## Roles
+
+An administrator may see everything. That rule lives in a single function called by every route, so it changes in one place. [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) advises denying by default and checking permission on every request.
+
+## Test the hostile case
+
+The test that matters is not "ana sees hers" but "ana does **not** see bia's", for reading, changing and deleting. That needs a test database holding two people's data.
+
+## Where the analogy fails
+
+It is the doorman who checks the badge but lets you open any locker. It fails because a locker is visible; a new route without the check goes unnoticed.
+
+## When it is not needed
+
+Public data, such as the catalogue, has no owner. The most common mistake is protecting the list and forgetting the detail route, or the reverse.
+
+<ExpliqueVoce conceito="autorizacao-por-dono" lang="en" pergunta="List the routes of a system of yours that take an id and say which check the owner." />

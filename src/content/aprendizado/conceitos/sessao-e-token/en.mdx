@@ -1,0 +1,90 @@
+HTTP remembers nothing. After login, each request has to carry something that proves who it is.
+
+## Session: the server keeps it
+
+```python roda
+import secrets
+
+sessions = {}
+
+def login(user):
+    sid = secrets.token_urlsafe(32)
+    sessions[sid] = user
+    return sid
+
+sid = login("ana")
+print(sessions.get(sid))
+del sessions[sid]
+print(sessions.get(sid))
+```
+
+```text saida
+ana
+None
+```
+
+Logging out is deleting a row. The price is a lookup on every request.
+
+## Signed token: the request carries it
+
+A JWT is three base64url parts: header, payload and signature. This is a hand-made HS256 so you can see inside:
+
+```python roda
+import base64, hashlib, hmac, json
+
+SECRET = b"study-only"
+
+def b64(b):
+    return base64.urlsafe_b64encode(b).rstrip(b"=")
+
+def sign(data):
+    head = b64(b'{"alg":"HS256"}')
+    body = b64(json.dumps(data).encode())
+    mac = hmac.new(SECRET, head + b"." + body,
+                   hashlib.sha256).digest()
+    return b".".join([head, body, b64(mac)]).decode()
+
+token = sign({"sub": "ana", "role": "customer"})
+body = token.split(".")[1]
+```
+
+<Palpite pergunta="Without the secret, can you read the content? And change 'customer' to 'admin'?">
+
+```python roda
+def read(p):
+    return base64.urlsafe_b64decode(p + "=" * (-len(p) % 4))
+
+def valid(t):
+    head, b, mac = t.split(".")
+    ok = hmac.new(SECRET, f"{head}.{b}".encode(),
+                  hashlib.sha256).digest()
+    return hmac.compare_digest(b64(ok).decode(), mac)
+
+print(read(body).decode())
+forged = token.replace(body, b64(
+    b'{"sub": "ana", "role": "admin"}').decode())
+print(valid(token), valid(forged))
+```
+
+```text saida
+{"sub": "ana", "role": "customer"}
+True False
+```
+
+Reading is free. Changing breaks the signature.
+
+</Palpite>
+
+This code leaves out `exp` and the `alg` check. In production use a library and pass the list of accepted algorithms, as [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html) advises (read on 2026-12-24).
+
+## Choosing
+
+The same page notes that stateless sessions make revoking, logging out and changing permissions hard. A short token and a denylist help, and the list brings back the lookup you wanted to avoid. The full comparison is in [session or JWT](/en/aprendizado/trade-offs/sessao-ou-jwt).
+
+## Where the analogy fails
+
+A JWT resembles a stamped badge. It fails because a person looks at a badge and may get suspicious; the server accepts any valid copy.
+
+The most common mistake is putting sensitive data in the payload believing it is encrypted.
+
+<ExpliqueVoce conceito="sessao-e-token" lang="en" pergunta="For an internal panel with ten users, which would you use and why?" />
