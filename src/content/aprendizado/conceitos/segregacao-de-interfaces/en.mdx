@@ -1,0 +1,63 @@
+Nobody should depend on what they do not use.
+
+## The problem
+
+The function that warns a tenant receives the provider's whole client: send, list, delete, bill. To test it you must fake everything.
+
+## How it works
+
+It asks only for what it uses. In Python a `Protocol` describes that for the type checker; at runtime the method just has to exist:
+
+```python roda
+class Fake:
+    def __init__(self):
+        self.sent = []
+
+    def send(self, to, text):
+        self.sent.append(to)
+
+def warn(mail, to):
+    mail.send(to, "rent is due")
+
+fake = Fake()
+warn(fake, "a@example.com")
+print(fake.sent)
+```
+
+<Palpite pergunta="The fake has one method. Does it work?">
+
+```text saida
+['a@example.com']
+```
+
+Yes, because `warn` only uses `send`. The fake has three useful lines.
+
+</Palpite>
+
+## An analogy
+
+A remote with only the buttons the room uses. The comparison breaks because here every room can ask for its own remote.
+
+## When not to use it
+
+An interface with a single use need not exist. The most common mistake is one interface per class.
+
+## Going deeper
+
+A big interface hurts at three moments. In **testing**, the fake must pretend methods nobody calls. In **swapping**, a second provider has to implement everything, including what it cannot do, and ends up raising, which leads straight to the Liskov problem. In **reading**, the signature does not say what the function really does: receiving the whole client allows deleting accounts.
+
+Asking for little is also protection. Whoever receives only `send` deletes nothing by accident.
+
+In languages with declared interfaces, you split by role: one to send, another to query, and one class may fulfil both. In Python you often do not even need that: passing the function itself, `mail.send`, is the smallest possible interface.
+
+How to choose the cut? Look at the callers. If one group of functions always uses methods A and B and another only C, there are two roles. If everyone uses everything, the interface is the right size, however big it looks.
+
+**Common mistake:** creating an interface per method before a second use exists, and spending more lines declaring than doing.
+
+## How it gets asked
+
+**Common question:** "What is interface segregation?"
+
+A good answer talks about the caller, shows the smaller fake and admits that splitting too much also hurts.
+
+<ExpliqueVoce conceito="segregacao-de-interfaces" lang="en" pergunta="Which function of yours takes a big object and uses only one method?" />

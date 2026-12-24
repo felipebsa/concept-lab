@@ -1,0 +1,31 @@
+id: segregacao-de-interfaces
+trilha: arquitetura
+nivel: 2
+apelidos: {"pt": ["ISP", "interfaces pequenas"], "en": ["ISP", "small interfaces"]}
+pergunta: {"pt": "Por que interfaces pequenas?", "en": "Why small interfaces?"}
+resposta: {"pt": "Quem depende de uma interface grande depende de métodos que não usa, e é arrastado quando eles mudam. Dividir por necessidade de quem usa deixa o teste e a troca mais fáceis.", "en": "Depending on a big interface means depending on methods you do not use, and being dragged along when they change. Splitting by what each caller needs eases testing and swapping."}
+cobrado: ["entrevista"]
+cobrado_porque: {"pt": "É o I de SOLID; a pergunta costuma vir junto de testes com dublês.", "en": "It is the I in SOLID; it often comes with testing and fakes."}
+portas: []
+prerequisitos: ["substituicao-de-liskov"]
+relacionados: ["inversao-de-dependencia"]
+codigo: []
+fontes:
+  - {"titulo": "Python docs: typing.Protocol", "url": "https://docs.python.org/3/library/typing.html#typing.Protocol", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Um teste precisa implementar dez métodos para usar um. O que indica?", "en": "A test must implement ten methods to use one. What does it suggest?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "A interface é grande demais para aquele uso", "en": "The interface is too big for that use"}, "explica": {"pt": "Peça só o que a função usa.", "en": "Ask only for what the function uses."}}
+      - {"texto": {"pt": "O teste está errado", "en": "The test is wrong"}, "explica": {"pt": "O desenho obriga o excesso.", "en": "The design forces the excess."}}
+      - {"texto": {"pt": "Falta herança", "en": "Inheritance is missing"}, "explica": {"pt": "Herança aumentaria o peso.", "en": "Inheritance would add weight."}}
+  - pergunta: {"pt": "Em Python, um Protocol exige herança?", "en": "In Python, does a Protocol require inheritance?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, basta ter os métodos", "en": "No, having the methods is enough"}, "explica": {"pt": "O verificador de tipos aceita pela estrutura.", "en": "The type checker accepts it structurally."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "Esse é o caso de classes abstratas comuns.", "en": "That is the case for ordinary abstract classes."}}
+      - {"texto": {"pt": "Só em testes", "en": "Only in tests"}, "explica": {"pt": "Vale em qualquer código.", "en": "It applies to any code."}}
+  - pergunta: {"pt": "Quem decide o tamanho da interface?", "en": "Who decides the size of the interface?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Quem a usa", "en": "Whoever uses it"}, "explica": {"pt": "A necessidade do chamador define o mínimo.", "en": "The caller's need defines the minimum."}}
+      - {"texto": {"pt": "Quem a implementa", "en": "Whoever implements it"}, "explica": {"pt": "Ele tende a expor tudo.", "en": "They tend to expose everything."}}
+      - {"texto": {"pt": "O banco", "en": "The database"}, "explica": {"pt": "Não é o lugar da decisão.", "en": "It is not where this is decided."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

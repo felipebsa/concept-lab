@@ -1,0 +1,80 @@
+Duas palavras resumem quase toda discussão de organização de código: coesão, dentro de um módulo, e acoplamento, entre eles.
+
+## O problema
+
+Uma tela de lista precisa de página, limite e total. Se cada rota calcular isso, há dez contas parecidas, e um dia uma delas erra o arredondamento.
+
+## Como funciona
+
+Junte o que é do mesmo assunto e exponha pouco:
+
+```python roda
+from math import ceil
+
+def paginar(itens, pagina, limite):
+    inicio = (pagina - 1) * limite
+    total = len(itens)
+    return {
+        "itens": itens[inicio:][:limite],
+        "paginas": max(1, ceil(total / limite)),
+    }
+
+print(paginar(list(range(7)), 3, 3))
+```
+
+<Palpite pergunta="7 itens, 3 por página, página 3. O que sai?">
+
+```text saida
+{'itens': [6], 'paginas': 3}
+```
+
+Quem chama não sabe a conta. Só sabe pedir página e limite.
+
+</Palpite>
+
+**Coesão:** tudo aqui é sobre paginar. **Acoplamento:** quem usa depende só dos dois argumentos e do formato da resposta.
+
+## No código real
+
+O Nidaris tem isso em `core/pagination.py`, com uma função só para contar e cortar:
+
+```python
+def paginate(db, query, pagination):
+    total = db.execute(
+        select(func.count())...
+    ).scalar_one()
+    items = db.execute(
+        query.limit(...).offset(...))
+```
+
+Os limites (24 por padrão, 100 no máximo) ficam no mesmo arquivo.
+
+## Uma analogia
+
+Uma tomada: o aparelho depende do formato dos pinos, e não da usina. A comparação falha porque o formato da tomada não muda, e o da sua função muda se você deixar.
+
+## Quando não separar
+
+Duas linhas usadas num lugar só não precisam de módulo. O erro mais comum é criar `utils`, que junta o que não tem relação: acoplamento com tudo e coesão nenhuma.
+
+## Indo mais fundo
+
+Coesão e acoplamento se medem com perguntas, não com régua.
+
+Para coesão: dá para descrever o módulo numa frase sem usar "e também"? Quando um arquivo muda, o resto dele costuma mudar junto?
+
+Para acoplamento: o que o outro lado precisa saber para chamar? Argumentos simples são o caso leve. Pior é depender da ordem em que as funções são chamadas, de uma variável global, ou do formato interno de um objeto. Nesses casos a assinatura parece pequena e a dependência é grande.
+
+No exemplo, trocar a lista por uma consulta ao banco mantém a ideia: quem chama continua pedindo página e limite. É assim que se percebe uma boa fronteira, pelo que pode mudar lá dentro sem avisar ninguém.
+
+Há um limite. Separar assuntos não elimina a conversa entre eles, e alguém precisa juntar as peças, em geral a rota ou o ponto que monta o programa. Esse lugar conhece muita gente, e tudo bem, desde que não tenha regra própria.
+
+**Erro comum:** unir dois trechos só porque se parecem hoje. Se mudam por motivos diferentes, a função comum vai ganhando parâmetros para atender os dois. Veja o [trade-off repetir ou abstrair](/aprendizado/trade-offs/repetir-ou-abstrair).
+
+## Como cobram isso
+
+**Pergunta comum:** "O que é alta coesão e baixo acoplamento?"
+
+Uma boa resposta define os dois, mostra um antes e depois, e admite que acoplamento zero não existe.
+
+<ExpliqueVoce conceito="separacao-de-assuntos" lang="pt" pergunta="Pegue um arquivo utils seu e proponha como dividir por assunto." />

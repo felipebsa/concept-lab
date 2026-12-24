@@ -1,0 +1,65 @@
+Muito desenho de círculo, uma regra só.
+
+## O problema
+
+O cálculo de multa importa o modelo do ORM e o objeto de requisição. Testá-lo pede banco e servidor.
+
+## Como funciona
+
+O centro usa tipos seus, e quem está fora converte:
+
+```python roda
+from dataclasses import dataclass
+
+@dataclass
+class Divida:             # centro
+    valor: int
+    dias: int
+
+def total(d: Divida):     # caso de uso
+    extra = d.valor * 2 // 100
+    return d.valor + extra * (d.dias > 0)
+
+def rota(corpo: dict):    # borda
+    return total(Divida(**corpo))
+
+print(rota({"valor": 500, "dias": 3}))
+```
+
+<Palpite pergunta="Qual parte sabe que os dados vieram num dicionário?">
+
+```text saida
+510
+```
+
+Só `rota`. O centro não muda se o dado vier de um arquivo.
+
+</Palpite>
+
+## Uma analogia
+
+Uma cebola: o miolo não toca a casca. A comparação falha porque a cebola não precisa chamar nada de fora, e o código sim, por meio de portas.
+
+## Quando não usar
+
+Em projeto pequeno, as conversões entre camadas viram a maior parte do código. O erro mais comum é copiar as pastas e manter os imports cruzados.
+
+## Indo mais fundo
+
+A regra de dependência fala de **código fonte**: quem escreve `import` de quem. Em execução, o caso de uso pode muito bem chamar o banco. O que ele não faz é importar o módulo do banco. Ele declara o que precisa, e quem monta o programa entrega a peça. É a inversão de dependência da [aula de fluxo](/aprendizado/aula/arquitetura/fluxo-de-dependencia) aplicada ao projeto todo.
+
+O preço aparece nas conversões. O dado chega como corpo de requisição, vira um tipo do centro, vira um modelo de banco. São três formas parecidas e um código que só copia campo. Em troca, renomear uma coluna não muda a regra, e mudar a resposta da API não muda a tabela.
+
+Dá para usar a ideia sem as pastas. Comece por uma regra que você quer testar sem banco: tire dela os imports de framework e passe valores. Se o resto do projeto continuar como está, tudo bem. Você protegeu o que valia a pena.
+
+Para conferir, abra os arquivos do centro e leia os imports. Se aparecer o nome do framework web, do ORM ou do provedor, a regra foi quebrada ali, não importa o nome da pasta.
+
+**Erro comum:** anotar as classes do centro com recursos do ORM "só desta vez".
+
+## Como cobram isso
+
+**Pergunta comum:** "Clean e hexagonal são a mesma coisa?"
+
+Compartilham a ideia de proteger o centro. O texto de Martin cita a hexagonal entre as inspirações e acrescenta anéis com nomes.
+
+<ExpliqueVoce conceito="clean-architecture" lang="pt" pergunta="Que import do seu código de regra aponta para fora?" />

@@ -1,0 +1,67 @@
+Pedir contratos como se fossem uma lista, sem saber onde estão.
+
+## O problema
+
+A mesma consulta de contratos ativos aparece em quatro rotas. Uma delas esquece o filtro de excluídos.
+
+## Como funciona
+
+Um lugar responde pelas buscas:
+
+```python roda
+class Contratos:
+    def __init__(self):
+        self._itens = []
+
+    def guardar(self, contrato):
+        self._itens.append(contrato)
+
+    def ativos(self):
+        return [c for c in self._itens
+                if c["ativo"]]
+
+repo = Contratos()
+repo.guardar({"id": 1, "ativo": True})
+repo.guardar({"id": 2, "ativo": False})
+print([c["id"] for c in repo.ativos()])
+```
+
+<Palpite pergunta="O contrato inativo aparece?">
+
+```text saida
+[1]
+```
+
+Não. O filtro mora no repository, e quem chama não precisa lembrar dele.
+
+</Palpite>
+
+Este é o de memória. O real teria a mesma interface e consultaria o banco.
+
+## Uma analogia
+
+O balcão de uma biblioteca: você pede o livro e não procura na estante. A comparação falha porque o banco faz junções e totais que um balcão simples não expressa.
+
+## Quando não usar
+
+Se a sessão do ORM já é suficiente, não embrulhe. O Nidaris não usa repository, e o isolamento por conta é feito por uma função de filtro. Veja o [trade-off](/aprendizado/trade-offs/repository-ou-orm-direto).
+
+## Indo mais fundo
+
+A interface boa fala do negócio: `ativos()`, `vencidos_em(mes)`. A ruim devolve o construtor de consultas para quem chamou montar o resto, e então o filtro volta a ficar espalhado.
+
+A versão em memória é útil para testar regras, mas ela não se comporta como o banco. Não recusa duplicados, não aplica chaves estrangeiras e não sofre com duas escritas ao mesmo tempo. Testes que dependem dessas coisas precisam do banco de verdade.
+
+Há também a pergunta de quem confirma a transação. Se cada método do repository faz `commit`, duas operações que deveriam ser uma ficam separadas, e uma falha no meio deixa metade gravada. O costume é o repository só ler e preparar, e quem conhece a operação inteira confirmar.
+
+Desempenho é outro ponto. Uma interface que devolve um objeto por vez convida a buscar os relacionados dentro de um laço, uma consulta por item. Se a tela precisa de contratos com inquilinos, ofereça um método que já traga os dois.
+
+**Erro comum:** um repository genérico com `get`, `list`, `create`, `update` e `delete` para toda tabela. Ele repete o ORM com menos recursos.
+
+## Como cobram isso
+
+**Pergunta comum:** "Repository ou ORM direto?"
+
+Depende de repetição e de teste. Diga o que ganharia no seu caso, e o que custaria.
+
+<ExpliqueVoce conceito="padrao-repository" lang="pt" pergunta="Que consulta sua se repete e deveria ter um dono?" />

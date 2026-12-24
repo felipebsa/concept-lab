@@ -1,0 +1,67 @@
+Ask for contracts as if they were a list, without knowing where they are.
+
+## The problem
+
+The same active-contracts query appears in four routes. One of them forgets the deleted filter.
+
+## How it works
+
+One place answers the lookups:
+
+```python roda
+class Contracts:
+    def __init__(self):
+        self._items = []
+
+    def save(self, contract):
+        self._items.append(contract)
+
+    def active(self):
+        return [c for c in self._items
+                if c["active"]]
+
+repo = Contracts()
+repo.save({"id": 1, "active": True})
+repo.save({"id": 2, "active": False})
+print([c["id"] for c in repo.active()])
+```
+
+<Palpite pergunta="Does the inactive contract show?">
+
+```text saida
+[1]
+```
+
+No. The filter lives in the repository, and callers need not remember it.
+
+</Palpite>
+
+This is the in-memory one. The real one would have the same interface and query the database.
+
+## An analogy
+
+A library desk: you ask for the book instead of searching shelves. The comparison breaks because databases do joins and totals a simple desk cannot express.
+
+## When not to use it
+
+If the ORM session is enough, do not wrap it. Nidaris has no repository, and account isolation is done by a filter function. See the [trade-off](/en/aprendizado/trade-offs/repository-ou-orm-direto).
+
+## Going deeper
+
+A good interface speaks the business: `active()`, `overdue_in(month)`. A bad one returns the query builder so the caller assembles the rest, and then the filter is scattered again.
+
+The in-memory version is useful for testing rules, but it does not behave like the database. It does not refuse duplicates, enforce foreign keys or suffer two writes at once. Tests depending on those need the real database.
+
+There is also the question of who commits the transaction. If each repository method calls `commit`, two operations that should be one are split, and a failure in between leaves half saved. The habit is that the repository only reads and prepares, and whoever knows the whole operation commits.
+
+Performance is another point. An interface returning one object at a time invites fetching related ones inside a loop, one query per item. If the screen needs contracts with tenants, offer a method that brings both.
+
+**Common mistake:** a generic repository with `get`, `list`, `create`, `update` and `delete` for every table. It repeats the ORM with fewer features.
+
+## How it gets asked
+
+**Common question:** "Repository or ORM directly?"
+
+It depends on repetition and testing. Say what you would gain in your case and what it would cost.
+
+<ExpliqueVoce conceito="padrao-repository" lang="en" pergunta="Which query of yours repeats and should have an owner?" />
