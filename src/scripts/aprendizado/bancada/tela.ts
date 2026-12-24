@@ -118,7 +118,9 @@ document.querySelectorAll<HTMLElement>("[data-bancada]").forEach((bancada) => {
     }
     if (minha !== vez) return; // a pessoa parou enquanto o editor baixava
     const atual = (motor ??= { worker: motores[linguagem]!() });
-    atual.worker.onerror = () => falhar(textos.erroCarregar!);
+    atual.worker.onerror = () => {
+      if (minha === vez && rodando) falhar(textos.erroCarregar!);
+    };
     atual.worker.onmessage = ({ data }: MessageEvent<Resposta>) => {
       if (minha !== vez) return;
       if (data.tipo === "falhou") return falhar(textos.erroCarregar!);
