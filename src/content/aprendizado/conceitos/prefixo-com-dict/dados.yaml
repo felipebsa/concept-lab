@@ -1,0 +1,52 @@
+id: prefixo-com-dict
+trilha: logica
+nivel: 3
+pergunta: {pt: 'Como contar os trechos que somam K, mesmo com negativos?', en: 'How do you count segments summing to K, even with negatives?'}
+resposta: {pt: 'Um trecho soma K quando o acumulado atual menos um acumulado anterior dá K. Guarde num dict quantas vezes cada acumulado apareceu e, a cada passo, some quantos valem atual menos K. Uma passada, O(n), e funciona com negativos.', en: 'A segment sums to K when the current total minus an earlier total equals K. Keep in a dict how often each total has appeared and, at each step, add how many equal current minus K. One pass, O(n), and it works with negatives.'}
+cobrado:
+- entrevista
+cobrado_porque: {pt: 'É um exercício conhecido que junta duas ideias, e separa quem decorou a janela de quem entende quando ela falha.', en: 'It is a well-known exercise joining two ideas, and it separates memorizing the window from knowing when it fails.'}
+portas: []
+prerequisitos:
+- soma-de-prefixo
+- guardar-o-que-ja-viu
+relacionados: []
+fontes:
+- titulo: 'LeetCode 560: Subarray Sum Equals K'
+  url: https://leetcode.com/problems/subarray-sum-equals-k/
+  acessado: &id001 2026-12-24
+- titulo: 'Python: itertools.accumulate'
+  url: https://docs.python.org/3/library/itertools.html
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'Por que o dict começa com {0: 1}?', en: 'Why does the dict start as {0: 1}?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Para contar os trechos que começam no primeiro item, en: To count segments starting at the first item}
+    explica: {pt: O prefixo vazio soma zero e apareceu uma vez., en: The empty prefix sums to zero and appeared once.}
+  - texto: {pt: Para evitar divisão por zero, en: To avoid division by zero}
+    explica: {pt: Não há divisão., en: There is no division.}
+  - texto: {pt: Porque K nunca é zero, en: Because K is never zero}
+    explica: {pt: 'K pode ser zero, e o código funciona.', en: 'K can be zero, and the code works.'}
+- pergunta: {pt: 'Por que a janela deslizante falha aqui?', en: 'Why does the sliding window fail here?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'Com negativos, crescer a janela pode diminuir a soma', en: 'With negatives, growing the window may lower the sum'}
+    explica: {pt: 'Sem esse sentido único, não se sabe quando encolher.', en: Without that one direction you cannot know when to shrink.}
+  - texto: {pt: Porque é lenta demais, en: Because it is too slow}
+    explica: {pt: É O(n). O problema é a resposta errada., en: It is O(n). The problem is a wrong answer.}
+  - texto: {pt: Porque K é desconhecido, en: Because K is unknown}
+    explica: {pt: K é dado., en: K is given.}
+- pergunta: {pt: 'O dict guarda contagens, e não só presença, porque:', en: 'The dict keeps counts, not just presence, because:'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'o mesmo acumulado pode ocorrer várias vezes, e cada uma é um trecho', en: 'the same total can occur many times, and each is a segment'}
+    explica: {pt: Com zeros ou negativos o total se repete., en: With zeros or negatives totals repeat.}
+  - texto: {pt: set não aceita inteiros, en: a set does not accept integers}
+    explica: {pt: Aceita., en: It does.}
+  - texto: {pt: é mais rápido, en: it is faster}
+    explica: {pt: A velocidade é a mesma; a resposta é que mudaria., en: Speed is the same; the answer would change.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

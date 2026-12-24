@@ -1,0 +1,57 @@
+id: dois-ponteiros-nas-pontas
+trilha: logica
+nivel: 2
+apelidos: {pt: [two pointers], en: [two pointers]}
+pergunta: {pt: 'Quando dois ponteiros nas pontas resolvem?', en: 'When do two pointers at the ends work?'}
+resposta: {pt: 'Quando os dados têm uma ordem que diz qual lado mover. Numa lista ordenada, se a soma das pontas ficou pequena, só subir o da esquerda ajuda; se ficou grande, só descer o da direita. Cada passo descarta um item: O(n), sem memória extra.', en: 'When the data has an order that tells you which side to move. In a sorted list, if the sum of the ends is too small, only moving the left one up helps; if too big, only moving the right one down. Each step discards an item: O(n), no extra memory.'}
+cobrado:
+- entrevista
+- prova
+cobrado_porque: {pt: 'É um dos padrões mais pedidos em problemas de vetor e texto, como palíndromo e par com soma.', en: 'It is one of the most requested patterns in array and string problems, such as palindromes and pair sums.'}
+portas: []
+prerequisitos:
+- o-que-e-big-o
+relacionados: []
+fontes:
+- titulo: 'LeetCode 167: Two Sum II, Input Array Is Sorted'
+  url: https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/
+  acessado: &id001 2026-12-24
+- titulo: 'Python: tutorial, estruturas de dados'
+  url: https://docs.python.org/3/tutorial/datastructures.html
+  acessado: *id001
+videos:
+- titulo: Two Pointers in 7 minutes
+  canal: AlgoMasterIO
+  url: https://www.youtube.com/watch?v=QzZ7nmouLTI
+quiz:
+- pergunta: {pt: 'Lista ordenada, soma das pontas menor que o alvo. O que fazer?', en: 'Sorted list, the sum of the ends is below the target. What now?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Avançar o ponteiro da esquerda, en: Advance the left pointer}
+    explica: {pt: O menor número não alcança o alvo nem com o maior disponível. Pode sair., en: The smallest number cannot reach the target even with the largest left. It can go.}
+  - texto: {pt: Recuar o da direita, en: Move the right one back}
+    explica: {pt: 'Isso diminui a soma, que já está pequena.', en: 'That lowers the sum, which is already too small.'}
+  - texto: {pt: Mover os dois, en: Move both}
+    explica: {pt: Pode pular o par certo., en: It may skip the right pair.}
+- pergunta: {pt: 'Por que o método não vale numa lista fora de ordem?', en: 'Why does the method fail on an unsorted list?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Mover um ponteiro já não garante soma maior ou menor, en: Moving a pointer no longer guarantees a bigger or smaller sum}
+    explica: {pt: 'Sem ordem, não dá para descartar ninguém com segurança.', en: Without order nothing can be discarded safely.}
+  - texto: {pt: Porque o Python não deixa, en: Because Python forbids it}
+    explica: {pt: O código roda. Só responde errado., en: The code runs. It just answers wrong.}
+  - texto: {pt: Porque fica O(n²), en: Because it becomes O(n²)}
+    explica: {pt: 'Continua O(n), com resposta possivelmente errada.', en: 'It stays O(n), with a possibly wrong answer.'}
+- pergunta: {pt: 'Ordenar só para usar dois ponteiros custa:', en: 'Sorting just to use two pointers costs:'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'O(n log n), e perde as posições originais', en: 'O(n log n), and the original positions are lost'}
+    explica: {pt: 'Se o problema pede posições, o dict costuma ser melhor.', en: 'If the problem asks for positions, a dict is usually better.'}
+  - texto: {pt: nada, en: nothing}
+    explica: {pt: Ordenar é o passo mais caro dessa solução., en: Sorting is the most expensive step of that solution.}
+  - texto: {pt: O(1), en: O(1)}
+    explica: {pt: Nenhuma ordenação geral é O(1)., en: No general sort is O(1).}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

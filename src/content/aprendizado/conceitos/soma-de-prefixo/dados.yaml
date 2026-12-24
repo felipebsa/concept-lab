@@ -1,0 +1,53 @@
+id: soma-de-prefixo
+trilha: logica
+nivel: 2
+apelidos: {pt: [prefix sum, soma acumulada], en: [prefix sum, running total]}
+pergunta: {pt: 'Como somar qualquer trecho em um passo?', en: 'How can any segment be summed in one step?'}
+resposta: {pt: 'Monte uma vez a lista das somas acumuladas, em O(n). Depois, a soma do trecho de i até j é acumulado[j+1] menos acumulado[i]: uma subtração. Vale quando há muitas perguntas e os dados não mudam entre elas.', en: 'Build the running totals once, in O(n). After that, the sum from i to j is total[j+1] minus total[i]: one subtraction. It pays off when there are many queries and the data does not change between them.'}
+cobrado:
+- entrevista
+- prova
+cobrado_porque: {pt: Aparece em problemas com várias consultas de intervalo e é base de muitas variações com dict e matriz., en: It shows up in problems with many range queries and is the base of many dict and matrix variations.}
+portas: []
+prerequisitos:
+- o-que-e-big-o
+relacionados: []
+fontes:
+- titulo: 'Python: itertools.accumulate'
+  url: https://docs.python.org/3/library/itertools.html
+  acessado: &id001 2026-12-24
+- titulo: 'LeetCode 303: Range Sum Query - Immutable'
+  url: https://leetcode.com/problems/range-sum-query-immutable/
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'acumulado = [0, 3, 8, 10, 18]. Qual a soma das posições 1 a 2 da lista original?', en: 'totals = [0, 3, 8, 10, 18]. What is the sum of positions 1 to 2 of the original list?'}
+  alternativas:
+  - correta: true
+    texto: {pt: '7', en: '7'}
+    explica: {pt: 'acumulado[3] - acumulado[1] = 10 - 3.', en: 'total[3] - total[1] = 10 - 3.'}
+  - texto: {pt: '10', en: '10'}
+    explica: {pt: É a soma das posições 0 a 2., en: That is the sum of positions 0 to 2.}
+  - texto: {pt: '5', en: '5'}
+    explica: {pt: É só o item da posição 1., en: That is just the item at position 1.}
+- pergunta: {pt: 'Para que serve o 0 no começo do acumulado?', en: 'What is the leading 0 in the totals for?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Para trechos que começam na posição 0 usarem a mesma conta, en: So segments starting at position 0 use the same formula}
+    explica: {pt: Sem ele seria preciso um if., en: Without it you would need an if.}
+  - texto: {pt: Para o Python não dar erro de divisão, en: So Python does not raise a division error}
+    explica: {pt: Não há divisão., en: There is no division.}
+  - texto: {pt: Para economizar memória, en: To save memory}
+    explica: {pt: Gasta uma posição a mais., en: It uses one more slot.}
+- pergunta: {pt: 'Os valores mudam a toda hora. A soma de prefixo:', en: 'Values change all the time. A prefix sum:'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'precisa ser refeita a partir do item mudado, O(n)', en: 'must be rebuilt from the changed item on, O(n)'}
+    explica: {pt: Para muitas mudanças há a árvore de Fenwick., en: For many updates there is the Fenwick tree.}
+  - texto: {pt: se atualiza sozinha, en: updates itself}
+    explica: {pt: 'É uma lista comum, calculada antes.', en: It is a plain list computed earlier.}
+  - texto: {pt: continua certa, en: stays correct}
+    explica: {pt: Os totais depois do item ficam velhos., en: Totals after that item go stale.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

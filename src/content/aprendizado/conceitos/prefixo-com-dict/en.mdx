@@ -1,0 +1,60 @@
+How many stretches of a bank statement add up to exactly 5? The statement has deposits and withdrawals, so there are negative numbers.
+
+## The problem
+
+A [sliding window](/en/aprendizado/conceito/janela-deslizante) shrinks when the sum goes over. With negatives, the next item may bring the sum back, and you already threw the start away.
+
+## The idea
+
+Segment = total now minus total before. We want it to be `k`. So we look in the past for the value `current - k`. Looking into the past is a job for a [dict](/en/aprendizado/conceito/guardar-o-que-ja-viu).
+
+```python roda
+def count(values, k):
+    seen = {0: 1}
+    current, found = 0, 0
+    for v in values:
+        current += v
+        found += seen.get(current - k, 0)
+        seen[current] = seen.get(current, 0) + 1
+        print(v, "sum", current, "found", found)
+    return found
+
+print(count([5, 2, -2, 3, 2], 5))
+```
+
+<Palpite pergunta="How many segments of [5, 2, -2, 3, 2] add up to 5? Count by hand first.">
+
+```text saida
+5 sum 5 found 1
+2 sum 7 found 1
+-2 sum 5 found 2
+3 sum 8 found 2
+2 sum 10 found 4
+4
+```
+
+They are `[5]`, `[5, 2, -2]`, `[2, -2, 3, 2]` and `[3, 2]`.
+
+</Palpite>
+
+At the last step the sum is 10 and 5 has appeared twice. Each appearance is a different start, which is why the dict **counts**.
+
+## The order of the lines
+
+Look up before storing the current total. If you store first, with `k = 0` you count an empty segment.
+
+## An analogy
+
+Distance markers on a road you drive back and forth. To find 5 km stretches, at each marker you ask how many times you passed marker "current minus 5". It fails because road distance does not go negative, and a sum does.
+
+## When not to use it
+
+If all values are positive and you want a single stretch, the window uses O(1) memory. The most common mistake is forgetting `{0: 1}` and losing the segments that start at the beginning.
+
+## How it gets asked
+
+**Common question:** "Count the subarrays with sum k."
+
+A good answer explains the subtraction identity before the code and justifies why a window does not work.
+
+<ExpliqueVoce conceito="prefixo-com-dict" lang="en" pergunta="Explain the line that adds seen.get(current - k, 0) without reading the code aloud." />

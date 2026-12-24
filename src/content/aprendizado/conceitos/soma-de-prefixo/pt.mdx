@@ -1,0 +1,58 @@
+Um painel pergunta: quanto vendeu do dia 3 ao 20? E do 10 ao 90? Mil vezes por minuto, sobre os mesmos dados.
+
+## O problema
+
+`sum(vendas[i:j + 1])` lê o trecho inteiro a cada pergunta. Com `q` perguntas sobre `n` dias, são até O(n·q) passos.
+
+## A ideia
+
+Anote o total **até ali** em cada ponto. O trecho vira a diferença de dois totais.
+
+```python roda
+from itertools import accumulate
+
+vendas = [3, 5, 2, 8, 1]
+acum = list(accumulate(vendas, initial=0))
+print(acum)
+
+def soma(i, j):          # dias i até j
+    return acum[j + 1] - acum[i]
+
+print(soma(1, 3), sum(vendas[1:4]))
+```
+
+<Palpite pergunta="Qual número você tira de qual para somar os dias 1 a 3?">
+
+```text saida
+[0, 3, 8, 10, 18, 19]
+15 15
+```
+
+18 − 3: tudo até o dia 3, menos o que veio antes do dia 1.
+
+</Palpite>
+
+`acum[k]` é a soma dos `k` primeiros itens. Por isso há um 0 na frente, e por isso o índice da direita é `j + 1`. Quase todo erro aqui é de um índice.
+
+| | Montar | Cada pergunta | Memória |
+| --- | --- | --- | --- |
+| `sum` do trecho | nada | O(n) | O(1) extra |
+| prefixo | O(n) | O(1) | O(n) |
+
+Acompanhe na [animação de soma de prefixo](/aprendizado/algoritmos/soma-de-prefixo).
+
+## Uma analogia
+
+O hodômetro do carro. Para saber quanto andou numa viagem, você não soma cada rua: subtrai a leitura da saída da leitura da chegada. Falha porque o hodômetro não deixa corrigir um trecho passado, e nem a lista pronta, sem refazer.
+
+## Quando não usar
+
+Para uma ou duas perguntas, `sum` é mais claro e não gasta memória. Se os dados mudam entre as perguntas, o acumulado envelhece. O erro mais comum é escrever `acum[j] - acum[i]` e perder o último item.
+
+## Como cobram isso
+
+**Pergunta comum:** "Responda muitas consultas de soma de intervalo num vetor fixo."
+
+Uma boa resposta separa o custo de preparar do custo de cada consulta.
+
+<ExpliqueVoce conceito="soma-de-prefixo" lang="pt" pergunta="A partir de quantas perguntas vale montar o acumulado? Do que depende?" />
