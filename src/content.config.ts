@@ -7,6 +7,7 @@ import { glob } from "astro/loaders";
 import type { z } from "astro/zod";
 import { etapa, dica, empresa, carreira } from "./lib/aprendizado/schema-carreira";
 import { noticia } from "./lib/aprendizado/schema-noticia";
+import { grafico } from "./lib/aprendizado/schema-mercado";
 import { algoritmo, aula, conceito, pergunta_banco, sistema, terminal, tradeOff, trilha } from "./lib/aprendizado/schema";
 import { algoritmo, aula, conceito, pergunta_banco, simulado, sistema, terminal, tradeOff, trilha } from "./lib/aprendizado/schema";
 
@@ -36,6 +37,7 @@ export const collections = {
   }),
   noticias: lista("noticias", noticia),
   simulados: lista("simulados", simulado),
+  mercado: lista("mercado", grafico),
   terminais: defineCollection({
     loader: glob({ pattern: "*.yaml", base: `${base}/terminais`, generateId: ({ entry }) => semExtensao(entry) }),
     schema: terminal,

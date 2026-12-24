@@ -134,3 +134,5 @@ Um arquivo por sequência em `src/content/aprendizado/terminais/<id>.yaml` e, no
 Notícias: `npm run noticias` cria rascunhos em `noticias/` a partir dos feeds do PostgreSQL, do Astro e do React. Só aparece no site a que tiver `revisado_por`, resumo próprio nos dois idiomas e pelo menos um conceito.
 
 Simulado: um arquivo em `simulados/<id>.yaml` (o conteúdo é JSON, que é YAML válido). Cada item é `{ pergunta: id-do-banco }` ou `{ id, enunciado, pontos }`. Pergunta citada que não existe para o build.
+
+Gráfico de mercado: um arquivo em `mercado/<id>.yaml`. `fonte`, `url`, `licenca`, `acessado`, `amostra` e `nao_diz` são obrigatórios; sem eles o build para. `medida` separa uso de vagas.
