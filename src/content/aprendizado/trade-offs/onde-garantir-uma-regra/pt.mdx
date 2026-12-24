@@ -1,0 +1,74 @@
+## O intervalo que ninguém vê
+
+Quase todo sistema tem um trecho com esta forma:
+
+```python
+if existe_conflito(db, imovel, inicio, fim):
+    raise HTTPException(409)
+db.add(Contract(...))
+db.commit()
+```
+
+Lido de cima para baixo, está certo. O problema é que ele não roda sozinho. O servidor atende várias requisições ao mesmo tempo, e o banco intercala as consultas delas. Avance passo a passo e troque a proteção:
+
+<DuasTransacoes lang="pt" />
+
+Sem proteção, no segundo passo, B não enxerga o contrato de A, porque A ainda não gravou. As duas respostas estavam certas quando foram dadas. O resultado está errado.
+
+Esse defeito se chama **condição de corrida**, e este formato, conferir e depois agir, é o mais comum. Aumentar a velocidade do código diminui o intervalo e não o elimina.
+
+## O que medimos
+
+Usamos o código do Nidaris com PostgreSQL 16. Um teste segura as duas requisições exatamente entre a conferência e a gravação. A coluna do meio traz os dois códigos HTTP recebidos.
+
+| Proteção | Respostas | Contratos gravados |
+| --- | --- | --- |
+| Nenhuma, só a conferência | 201 e 201 | 2 |
+| Trava com `FOR UPDATE` | 201 e 409 | 1 |
+| Só a constraint `EXCLUDE` | 201 e 400 | 1 |
+| Trava e constraint juntas | 201 e 409 | 1 |
+| `SERIALIZABLE`, sem trava | 201 e 500 | 1 |
+
+As três proteções salvam o dado. Elas diferem no que a segunda pessoa recebe.
+
+- Com a trava, a segunda requisição espera, confere de novo e responde o **409** que o programador escreveu: "este imóvel já tem contrato no período".
+- Com a constraint sozinha, o banco recusa, e o código cai em um tratamento genérico. Na rota do Nidaris, esse tratamento fala de datas inválidas. O dado está salvo, e a mensagem engana. Quem adiciona a constraint precisa também traduzir o erro dela.
+- Com `SERIALIZABLE`, o banco cancela uma transação e espera que você tente de novo. Sem essa repetição, sobra um **500**.
+
+Um detalhe que só apareceu rodando: em uma das execuções com a constraint sozinha, o banco respondeu com deadlock. Cada transação tinha gravado a sua linha e esperava a outra terminar. O PostgreSQL cancelou uma, então o dado continuou certo. Mais um erro para tratar.
+
+## Trava é acordo, constraint é lei
+
+`FOR UPDATE` só segura quem também pede a trava, ou quem tenta mudar aquela linha. Uma rota nova que esquece de pedir insere o contrato sem esperar ninguém. A trava mora no código, e protege enquanto todo o código lembrar dela.
+
+A constraint mora na tabela. Ela não sabe quem está gravando e não abre exceção.
+
+Por isso a combinação é forte: a trava organiza a fila e dá a mensagem boa, e a constraint garante o que ninguém lembrou.
+
+## A constraint que recusa intervalos
+
+`UNIQUE` não resolve períodos, porque dois intervalos diferentes podem se cruzar. O PostgreSQL tem a constraint de exclusão:
+
+```sql
+CREATE EXTENSION btree_gist;
+
+ALTER TABLE contracts ADD CONSTRAINT ex_contract_overlap
+EXCLUDE USING gist (
+  property_id WITH =,
+  tsrange(start_date, end_date) WITH &&
+) WHERE (status = 'ACTIVE' AND shelf IS NULL);
+```
+
+Em português: não podem existir duas linhas com o mesmo imóvel **e** períodos que se cruzam, entre os contratos ativos e em uso. O intervalo inclui o começo e exclui o fim, então um contrato que termina no dia 10 e outro que começa no dia 10 convivem. Rodamos essa constraint no esquema do Nidaris, e a renovação que começa no dia do término passou.
+
+Ela não existe hoje no projeto. É uma melhoria possível, mostrada aqui como estudo.
+
+## Quando cada uma decepciona
+
+- **Constraint** decepciona quando a regra precisa de uma conta ou de outra tabela. "O total de contratos não passa do limite do plano" não cabe nela.
+- **Trava** decepciona quando a transação é longa. Se você trava a linha e chama um gateway de pagamento que demora 8 segundos, todos esperam 8 segundos.
+- **`SERIALIZABLE`** decepciona quando alguém liga o nível e não escreve a repetição.
+
+## Uma pergunta para fazer sempre
+
+Diante de qualquer código com a forma "confere e depois grava", pergunte: **o que acontece se outra pessoa gravar bem aqui?** Aponte com o dedo para o intervalo. Se a resposta for "dado errado e nenhum aviso", você achou um defeito antes de ele aparecer.

@@ -18,6 +18,7 @@ const paginas = Object.keys(import.meta.glob("../../pages/aprendizado/*.astro"))
 const atalhos = (["revisar", "cobrados"] as const).filter((p) => paginas.some((arquivo) => arquivo.endsWith(`/${p}.astro`)));
 /** O que existe além das trilhas. Cada parte nova do site entra aqui com nome, resumo e endereço. */
 const mais = [
+  { nome: t.tradeOff.titulo, resumo: t.tradeOff.resumo, href: rotas.tradeOffs(lang) },
   { nome: algoritmos[lang].titulo, resumo: algoritmos[lang].resumo, href: rotas.algoritmos(lang) },
 ];
 ---
