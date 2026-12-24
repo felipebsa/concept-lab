@@ -76,12 +76,12 @@ passos:
     prova:
       comando: { pt: "Simulação nossa: mil partidas de 80 lances, um lance a cada 1 a 8 s, queda logo após o último:", en: "Our simulation: a thousand 80-move games, a move every 1 to 8 s, crash right after the last one:" }
       saida: |2
-                         gravações    lances perdidos
-                         por partida  mediana   máximo
-        cada lance       80              0         0
-        A, recomeça       0             80        80
-        B, com teto      10.4            4        11
-      legenda: { pt: "A economia da A é total, e a perda também.", en: "Columns: saves per game; moves lost, median and maximum. Rows: every move; A, restarts; B, with a ceiling. A's savings are total, and so is its loss." }
+                       perda   perda
+               grava   típica  máx.
+        cada    80         0      0
+        A        0        80     80
+        B       10.4       4     11
+      legenda: { pt: "Gravações por partida; lances perdidos na partida do meio e na pior. A economia da A é total, e a perda também.", en: "Columns: saves per game; moves lost, median and maximum. Rows: saving every move, A and B. A's savings are total, and so is its loss." }
     erro_comum:
       pt: "Olhar só o número do atraso. Pergunte o que acontece quando os eventos nunca param."
       en: "Looking only at the delay. Ask what happens when the events never stop."
@@ -135,9 +135,9 @@ passos:
     prova:
       comando: { pt: "Mudanças por segundo no mesmo registro, uma de cada vez:", en: "Changes per second on the same record, one at a time:" }
       saida: |
-        fila na memória              186352
-        FOR UPDATE + UPDATE + COMMIT   2786
-      legenda: { pt: "Só a segunda linha ainda existe depois de desligar a máquina.", en: "In-memory queue versus the database. Only the second line still exists after the machine is switched off." }
+        fila na memória      186352
+        trava e COMMIT         2786
+      legenda: { pt: "Só a segunda linha ainda existe depois de desligar a máquina.", en: "In-memory queue, then a row lock with COMMIT. Only the second line still exists after the machine is switched off." }
     erro_comum:
       pt: "Comparar só a velocidade. As duas linhas não entregam a mesma coisa."
       en: "Comparing only speed. The two lines don't deliver the same thing."
@@ -203,4 +203,6 @@ codigo:
   - { repo: lichess-org/lila, caminho: modules/round/src/main/GameProxy.scala, commit: ab2dba6d0846475e49b0a401fee1cc9136a070ed, linhas: "81-97" }
   - { repo: lichess-org/lila, caminho: modules/round/src/main/RoundAsyncActor.scala, commit: ab2dba6d0846475e49b0a401fee1cc9136a070ed, linhas: "322-334" }
   - { repo: lichess-org/lila, caminho: modules/round/src/main/RoundSocket.scala, commit: ab2dba6d0846475e49b0a401fee1cc9136a070ed, linhas: "238-268" }
+fontes:
+  - { titulo: "lila: README", url: "https://github.com/lichess-org/lila/blob/ab2dba6d0846475e49b0a401fee1cc9136a070ed/README.md", acessado: 2026-12-24 }
 revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

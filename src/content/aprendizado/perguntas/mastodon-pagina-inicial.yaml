@@ -22,7 +22,8 @@ passos:
       codigo: |
         SELECT s.id
         FROM statuses s
-        JOIN follows f ON f.target = s.account
+        JOIN follows f
+          ON f.target = s.account
         WHERE f.follower = 1
         ORDER BY s.id DESC
         LIMIT 20;
@@ -233,4 +234,7 @@ codigo:
   - { repo: mastodon/mastodon, caminho: app/lib/feed_manager.rb, commit: aa681189f3ef03f319cdb8674c3bdb623f6da4f1, linhas: "454-459" }
   - { repo: mastodon/mastodon, caminho: app/models/concerns/user/activity.rb, commit: aa681189f3ef03f319cdb8674c3bdb623f6da4f1, linhas: "6-16" }
   - { repo: mastodon/mastodon, caminho: lib/mastodon/snowflake.rb, commit: aa681189f3ef03f319cdb8674c3bdb623f6da4f1, linhas: "31-37" }
+fontes:
+  - { titulo: "PostgreSQL 16: LATERAL subqueries", url: "https://www.postgresql.org/docs/16/queries-table-expressions.html", acessado: 2026-12-24 }
+  - { titulo: "Mastodon: README", url: "https://github.com/mastodon/mastodon/blob/aa681189f3ef03f319cdb8674c3bdb623f6da4f1/README.md", acessado: 2026-12-24 }
 revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
