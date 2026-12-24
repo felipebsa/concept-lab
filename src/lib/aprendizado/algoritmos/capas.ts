@@ -1,5 +1,6 @@
 /** Desenho parado de cada algoritmo na lista (viewBox 300 x 150). Classes: vivo, forte, fraco, piso. */
 import { correr, fios, ordenacoes, tons } from "./ordenacoes.ts";
+import { resolver } from "./troco.ts";
 
 const r = (x: number, y: number, w: number, h: number, c: string) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${c}"/>`;
 
@@ -101,5 +102,17 @@ export const capas: Record<string, () => string> = {
     const tom = tons(nums);
     const linhas = fios(merge).map((d, i) => `<path class="fio" d="${d}" style="--tom:${tom[i]}" vector-effect="non-scaling-stroke"/>`).join("");
     return `<g transform="translate(4 3) scale(${292 / merge.pares.length} 18)">${linhas}</g>`;
+  },
+  // As casas da tabela e, em destaque, os dois saltos de 5 que trocam 10.
+  troco: () => {
+    const moedas = [1, 5, 6];
+    const { ultima } = resolver(moedas, 10);
+    let s = "";
+    for (let a = 1; a <= 10; a++) {
+      const m = ultima[a]!;
+      s += `<path class="arco${m === 5 && a % 5 === 0 ? " forte" : ""}" d="M${a * 27 + 15} 108A${m * 13.5} ${m * 15} 0 0 0 ${(a - m) * 27 + 15} 108"/>`;
+    }
+    for (let a = 0; a <= 10; a++) s += r(a * 27 + 3, 112, 24, 30, a % 5 === 0 ? "forte" : "vivo");
+    return s;
   },
 };

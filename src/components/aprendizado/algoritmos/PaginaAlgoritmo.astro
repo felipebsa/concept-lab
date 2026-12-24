@@ -16,6 +16,7 @@ import PercursosArvore from "./PercursosArvore.astro";
 import CicloNaLista from "./CicloNaLista.astro";
 import InverterLista from "./InverterLista.astro";
 import PilhaParenteses from "./PilhaParenteses.astro";
+import Troco from "./Troco.astro";
 import { ui, type Lang } from "../../../i18n/aprendizado";
 import { textos } from "../../../lib/aprendizado/algoritmos/textos.ts";
 import { rotas, par } from "../../../lib/aprendizado/rotas";
@@ -37,6 +38,7 @@ const pecas: Record<string, typeof BuscaBinaria> = {
   "heap": Heap,
   "grade-bfs-dfs": GradeBfsDfs,
   "dijkstra": Dijkstra,
+  troco: Troco,
 };
 
 const { lang, id } = Astro.props as { lang: Lang; id: string };
