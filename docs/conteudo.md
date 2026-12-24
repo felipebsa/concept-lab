@@ -128,3 +128,5 @@ Um sistema por pasta, em `src/content/aprendizado/sistemas/<id>/`: `dados.yaml`,
 
 Um arquivo por sequência em `src/content/aprendizado/terminais/<id>.yaml` e, no `.mdx`, `<Terminal lang="pt" id="<id>" />`. A `saida` vem de uma execução real: rode os comandos numa pasta temporária, cole o que saiu e anote em `gravado` a data, o ambiente e qualquer troca feita (como o caminho da pasta). Em cada passo, `pede` diz o objetivo sem dar o comando, e `aceita` lista outros comandos com a mesma saída.
 
+
+Notícias: `npm run noticias` cria rascunhos em `noticias/` a partir dos feeds do PostgreSQL, do Astro e do React. Só aparece no site a que tiver `revisado_por`, resumo próprio nos dois idiomas e pelo menos um conceito.

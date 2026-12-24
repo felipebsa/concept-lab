@@ -6,6 +6,7 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import type { z } from "astro/zod";
 import { etapa, dica, empresa, carreira } from "./lib/aprendizado/schema-carreira";
+import { noticia } from "./lib/aprendizado/schema-noticia";
 import { algoritmo, aula, conceito, pergunta_banco, sistema, terminal, tradeOff, trilha } from "./lib/aprendizado/schema";
 
 const base = "src/content/aprendizado";
@@ -32,6 +33,7 @@ export const collections = {
     loader: glob({ pattern: "*/dados.yaml", base: `${base}/conceitos`, generateId: ({ entry }) => entry.split("/")[0]! }),
     schema: conceito,
   }),
+  noticias: lista("noticias", noticia),
   terminais: defineCollection({
     loader: glob({ pattern: "*.yaml", base: `${base}/terminais`, generateId: ({ entry }) => semExtensao(entry) }),
     schema: terminal,
