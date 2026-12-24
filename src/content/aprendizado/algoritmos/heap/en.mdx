@@ -1,0 +1,18 @@
+## The tree that lives in a list
+
+There are no pointers. The parent of position `i` is at `(i - 1) // 2`, and the children at `2 * i + 1` and `2 * i + 2`. The tree is always complete, so its height is about `log2(n)`.
+
+## Priority queue
+
+The most common use: serve the most urgent first, not the oldest. Scheduled jobs, Dijkstra's algorithm and "top k" problems rely on it.
+
+In Python, do not write your own: use `heapq`, with `heappush` and `heappop`. It is a min-heap. To take the biggest first with numbers, a common trick is to store the negative.
+
+## Common mistakes
+
+- **Thinking the list is sorted.** Only the first item is guaranteed.
+- **Sinking through the first child.** The smaller of the two has to move up, or it ends up below a bigger sibling.
+
+## Explain it yourself
+
+To keep the 10 biggest of a million numbers, why does a **min**-heap of size 10 work?

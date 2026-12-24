@@ -1,6 +1,18 @@
 /** Desenho parado de cada algoritmo na lista (viewBox 300 x 150). Classes: vivo, forte, fraco, piso. */
 const r = (x: number, y: number, w: number, h: number, c: string) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${c}"/>`;
 
+/** Árvore de sete nós. `fortes` e `marcados` são posições em largura. */
+function arvore(fortes: number[], marcados: number[]) {
+  const p = [[150, 22], [80, 66], [220, 66], [45, 112], [115, 112], [185, 112], [255, 112]];
+  let s = "";
+  for (let i = 1; i < 7; i++) {
+    const [a, b] = [p[(i - 1) >> 1]!, p[i]!];
+    s += `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" class="fraco" style="stroke-width:3"/>`;
+  }
+  p.forEach(([x, y], i) => (s += `<circle cx="${x}" cy="${y}" r="15" class="${fortes.includes(i) ? "forte" : marcados.includes(i) ? "piso" : "vivo"}"/>`));
+  return s;
+}
+
 export const capas: Record<string, () => string> = {
   // A tabela de pares, com duas linhas e uma coluna já descartadas.
   "dois-ponteiros": () => {
@@ -54,6 +66,13 @@ export const capas: Record<string, () => string> = {
       const a = Math.PI + (i / 7) * Math.PI * 2;
       s += c(Math.round(220 + 55 * Math.cos(a)), Math.round(75 + 55 * Math.sin(a)), i === 3 ? "forte" : "vivo");
     }
+    return s;
+  },
+  "percursos-arvore": () => arvore([3], [0, 1, 2]),
+  "busca-em-arvore": () => arvore([6], [0, 2, 6]),
+  heap: () => {
+    let s = arvore([0], []);
+    for (let i = 0; i < 7; i++) s += r(i * 30 + 46, 134, 28, 12, i === 0 ? "forte" : "vivo");
     return s;
   },
 };

@@ -1,0 +1,16 @@
+## A altura manda
+
+O custo da busca é o número de níveis, não o número de nós. Com os valores chegando embaralhados, a árvore tende a ficar baixa. Chegando já em ordem, cada nó vira filho à direita do anterior, e a árvore vira uma lista.
+
+Por isso bibliotecas e bancos usam árvores que se equilibram sozinhas. O índice padrão do PostgreSQL é uma [B-tree](https://www.postgresql.org/docs/current/btree.html), uma parente larga e baixa desta árvore.
+
+## Onde se erra
+
+- **Validar só pai e filho.** Todos os valores da subárvore esquerda precisam ser menores que o nó, não apenas o filho.
+- **Supor que está equilibrada.** `O(log n)` só vale se estiver.
+
+Compare com a [busca binária](/aprendizado/algoritmos/busca-binaria): a ideia é a mesma, mas a árvore aceita inserir um valor novo sem empurrar os outros.
+
+## Explique você
+
+Que ordem de inserção dá a pior árvore possível?

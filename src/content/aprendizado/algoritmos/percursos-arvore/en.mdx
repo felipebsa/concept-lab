@@ -1,0 +1,17 @@
+## When to use each one
+
+| Traversal | Writes the node | Good for |
+| --- | --- | --- |
+| Pre-order | before its children | copying or saving the tree, listing folders with the name before the content |
+| In order | between its children | reading a search tree in increasing order |
+| Post-order | after its children | deleting, adding up folder sizes, evaluating expressions |
+
+## How to think about recursion
+
+Do not try to follow everything in your head. Ask one question: if the call on the child already works, what is left to do at this node? The base case is the node that does not exist.
+
+The open calls form a [stack](/en/aprendizado/algoritmos/pilha-parenteses). Its height is the height of the tree, and a very lopsided tree can blow past Python's recursion limit, which is 1000 by default.
+
+## Explain it yourself
+
+Why does an in-order traversal of a search tree come out sorted?

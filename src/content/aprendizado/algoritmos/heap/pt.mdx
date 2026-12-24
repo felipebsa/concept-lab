@@ -1,0 +1,18 @@
+## A árvore que mora numa lista
+
+Não há ponteiros. O pai da posição `i` está em `(i - 1) // 2`, e os filhos em `2 * i + 1` e `2 * i + 2`. A árvore é sempre completa, por isso a altura é cerca de `log2(n)`.
+
+## Fila de prioridade
+
+É o uso mais comum: atender primeiro o mais urgente, e não o mais antigo. Trabalhos agendados, o algoritmo de Dijkstra e os "k maiores" usam isso.
+
+Em Python, não escreva o seu: use `heapq`, com `heappush` e `heappop`. Ele é um heap mínimo. Para tirar o maior primeiro com números, um jeito comum é guardar o negativo.
+
+## Onde se erra
+
+- **Achar que a lista está em ordem.** Só o primeiro é garantido.
+- **Descer pelo primeiro filho.** O menor dos dois precisa subir, senão ele fica abaixo de um irmão maior.
+
+## Explique você
+
+Para guardar os 10 maiores de um milhão de números, por que um heap **mínimo** de tamanho 10 resolve?
