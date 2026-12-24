@@ -1,0 +1,62 @@
+Agora a loja quer que o assistente consulte o pedido e abra uma troca. O chat só fala. Precisa agir.
+
+## O laço
+
+O programa oferece ferramentas. O modelo responde com um pedido de ferramenta ou com o texto final. Um "modelo" de brinquedo, com roteiro fixo, mostra a mecânica:
+
+```python roda
+pedidos = {"1042": "entregue"}
+
+def consultar(numero):
+    return pedidos.get(numero, "não existe")
+
+FERRAMENTAS = {"consultar": consultar}
+
+def modelo(historico):
+    if not any(m[0] == "resultado" for m in historico):
+        return ("ferramenta", "consultar", "1042")
+    return ("texto", "O pedido 1042 foi " + historico[-1][1])
+```
+
+<Palpite pergunta="Quantas vezes o modelo é chamado neste laço?">
+
+```python roda
+historico = [("usuario", "cadê o 1042?")]
+while True:
+    resposta = modelo(historico)
+    if resposta[0] == "texto":
+        print(resposta[1])
+        break
+    _, nome, argumento = resposta
+    historico.append(("resultado", FERRAMENTAS[nome](argumento)))
+    print("executei", nome, argumento)
+```
+
+```text saida
+executei consultar 1042
+O pedido 1042 foi entregue
+```
+
+Duas: uma para pedir a ferramenta, outra para responder com o resultado.
+
+</Palpite>
+
+O modelo real não roda nada no seu banco: ele devolve o nome e os argumentos, e o seu código decide executar. Confira os argumentos como qualquer entrada.
+
+## Fluxo ou agente
+
+A [Anthropic separa](https://www.anthropic.com/research/building-effective-agents): num **fluxo**, o código define o caminho; num **agente**, o modelo decide o próximo passo. Ela aconselha começar pela solução mais simples, pois agentes trocam latência e custo por flexibilidade.
+
+## Uma analogia
+
+É um atendente que pede ao estoquista que busque algo e espera a resposta.
+
+A comparação falha num ponto: o atendente entende o que pediu. O modelo pode pedir com argumentos errados.
+
+## Quando não usar
+
+Se os passos são sempre os mesmos, escreva-os em código. É mais barato e mais fácil de testar.
+
+O erro mais comum é dar uma ferramenta ampla, como "rodar qualquer SQL".
+
+<ExpliqueVoce conceito="agente-e-um-laco" lang="pt" pergunta="Desenhe duas ferramentas para a loja e diga qual seria perigosa sem limites." />

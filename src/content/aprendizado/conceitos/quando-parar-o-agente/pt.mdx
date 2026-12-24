@@ -1,0 +1,59 @@
+Um bug faz a consulta de pedido devolver sempre "processando". O agente consulta de novo, e de novo. Cada volta custa dinheiro.
+
+## Travas no código
+
+```python roda
+def rodar(modelo, maximo=5):
+    vistas = set()
+    for volta in range(1, maximo + 1):
+        pedido = modelo()
+        if pedido == "fim":
+            return f"concluiu na volta {volta}"
+        if pedido in vistas:
+            return f"parou: repetiu na volta {volta}"
+        vistas.add(pedido)
+    return "parou: máximo de voltas"
+```
+
+<Palpite pergunta="Um modelo que sempre pede 'consultar 1042': quando para?">
+
+```python roda
+print(rodar(lambda: "consultar 1042"))
+```
+
+```text saida
+parou: repetiu na volta 2
+```
+
+A segunda volta já pede o mesmo, e o laço para.
+
+</Palpite>
+
+Um agente que varia os pedidos escapa dessa checagem, e por isso o máximo de voltas também existe:
+
+```python roda
+contador = iter(range(100))
+print(rodar(lambda: f"consultar {next(contador)}"))
+```
+
+```text saida
+parou: máximo de voltas
+```
+
+A [Anthropic sugere](https://www.anthropic.com/research/building-effective-agents) condições de parada, como um máximo de iterações, para manter o controle. Some limite de tempo e de gasto.
+
+Repetir pode ser legítimo, como esperar um processamento. Nesse caso, espere entre tentativas e conte-as, em vez de barrar a primeira repetição.
+
+## Uma analogia
+
+É o disjuntor de casa: desliga antes de o fio queimar.
+
+A comparação falha num ponto: o disjuntor não avisa por quê. O seu programa deve registrar o motivo.
+
+## Quando não exagerar
+
+Um limite de 2 voltas em uma tarefa de 10 passos só quebra o trabalho.
+
+O erro mais comum é não ter limite nenhum porque "no teste nunca aconteceu".
+
+<ExpliqueVoce conceito="quando-parar-o-agente" lang="pt" pergunta="Que limites você colocaria num agente que mexe com dinheiro e por quê?" />

@@ -1,0 +1,55 @@
+The assistant said a sale item can be returned. The policy says it cannot. Where was the error?
+
+## Log what was sent
+
+Without the saved request you guess. With it, there are two questions:
+
+1. Is the passage that answers among those sent? If not, the failure is in **retrieval**.
+2. If it is, does the answer respect it? If not, the failure is in **generation**.
+
+```python roda
+def diagnose(sent, expected, answer, fact):
+    if expected not in sent:
+        return "retrieval"
+    if fact not in answer:
+        return "generation"
+    return "ok"
+```
+
+<Palpite pergunta="Three cases: passage absent; present with a wrong answer; all right. What comes out?">
+
+```python roda
+right = "sale: no returns"
+print(diagnose([], right, "can return", "no returns"))
+print(diagnose([right], right, "can return", "no returns"))
+print(diagnose([right], right, "no returns on sale",
+               "no returns"))
+```
+
+```text saida
+retrieval
+generation
+ok
+```
+
+The text check is rudimentary, but it separates the stages.
+
+</Palpite>
+
+## Measure retrieval alone
+
+For each test case, note which passage should come back. Measure in how many it appears among the top. [Anthropic uses the same idea](https://www.anthropic.com/engineering/contextual-retrieval) when it talks about failure rate in the top 20. A trick to create cases: take a passage, ask a model for a question it answers, and see whether search returns it. Review the questions: generated ones tend to reuse the passage's words and make it too easy.
+
+## An analogy
+
+It is like a doctor: before the medicine, find out whether the problem is in the test or in the reading of it.
+
+The comparison breaks at one point: here you can redo the test as often as you like, for free on the search side.
+
+## When you need not
+
+In a conversation with no search, there is nothing to separate.
+
+The most common mistake is changing model to fix a search problem.
+
+<ExpliqueVoce conceito="depurar-rag" lang="en" pergunta="Describe how you would find out in five minutes which side an error in an assistant of yours is on." />

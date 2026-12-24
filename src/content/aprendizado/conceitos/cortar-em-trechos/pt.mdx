@@ -1,0 +1,64 @@
+A política de trocas da loja tem várias seções. Mandar tudo custa caro e distrai. Então se corta e se busca só o que importa. Este é o começo de um **RAG** (recuperar e depois gerar).
+
+## Cortar errado
+
+```python roda
+texto = ("Troca em 7 dias. Exceto itens "
+         "em promoção, que não têm troca.")
+
+def por_tamanho(texto, tam):
+    return [texto[i:i + tam]
+            for i in range(0, len(texto), tam)]
+
+for t in por_tamanho(texto, 17):
+    print(repr(t))
+```
+
+```text saida
+'Troca em 7 dias. '
+'Exceto itens em p'
+'romoção, que não '
+'têm troca.'
+```
+
+<Palpite pergunta="Se a busca trouxer só o primeiro pedaço, o que o assistente responde sobre um item em promoção?">
+
+Que há troca em 7 dias. A exceção ficou em outro pedaço. O corte por tamanho também partiu a palavra "promoção".
+
+</Palpite>
+
+## Cortar por sentido
+
+```python roda
+documento = ["# Trocas\nTroca em 7 dias. Exceto "
+             "promoção.", "# Entrega\n5 dias úteis."]
+
+for parte in documento:
+    titulo = parte.splitlines()[0]
+    print(titulo, "|", parte.splitlines()[1])
+```
+
+```text saida
+# Trocas | Troca em 7 dias. Exceto promoção.
+# Entrega | 5 dias úteis.
+```
+
+Cada trecho leva o título. A regra e a exceção ficam juntas. A [Anthropic descreve](https://www.anthropic.com/engineering/contextual-retrieval) trechos de em geral poucas centenas de tokens, e nota que tamanho, fronteira e sobreposição mudam o resultado. Ela também propõe prefixar cada trecho com uma frase de contexto sobre o documento de onde veio.
+
+## Antes de fazer RAG
+
+A mesma página diz que, se o acervo tem menos de 200 mil tokens (cerca de 500 páginas), dá para pôr tudo no pedido, com cache de prompt. Para a loja, pode ser o caso.
+
+## Uma analogia
+
+São as fichas de um arquivo: cada ficha precisa se explicar sozinha.
+
+A comparação falha num ponto: você folheia as fichas vizinhas. A busca traz só as que pontuam.
+
+## Quando não usar
+
+Quando tudo cabe, ou quando a pergunta exige o documento inteiro, como "o que mudou nesta política".
+
+O erro mais comum é cortar por número de caracteres sem olhar o resultado.
+
+<ExpliqueVoce conceito="cortar-em-trechos" lang="pt" pergunta="Pegue um documento seu e diga onde você cortaria e por quê." />

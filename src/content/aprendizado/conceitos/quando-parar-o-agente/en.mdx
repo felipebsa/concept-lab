@@ -1,0 +1,59 @@
+A bug makes the order lookup always return "processing". The agent asks again, and again. Each turn costs money.
+
+## Guards in code
+
+```python roda
+def run(model, maximum=5):
+    seen = set()
+    for turn in range(1, maximum + 1):
+        request = model()
+        if request == "done":
+            return f"finished on turn {turn}"
+        if request in seen:
+            return f"stopped: repeated on turn {turn}"
+        seen.add(request)
+    return "stopped: maximum turns"
+```
+
+<Palpite pergunta="A model that always asks 'lookup 1042': when does it stop?">
+
+```python roda
+print(run(lambda: "lookup 1042"))
+```
+
+```text saida
+stopped: repeated on turn 2
+```
+
+The second turn asks the same thing, and the loop stops.
+
+</Palpite>
+
+An agent that varies its requests escapes that check, which is why the maximum also exists:
+
+```python roda
+counter = iter(range(100))
+print(run(lambda: f"lookup {next(counter)}"))
+```
+
+```text saida
+stopped: maximum turns
+```
+
+[Anthropic suggests](https://www.anthropic.com/research/building-effective-agents) stopping conditions, such as a maximum number of iterations, to keep control. Add time and spend limits.
+
+Repeating can be legitimate, such as waiting for processing. In that case, wait between tries and count them instead of blocking the first repeat.
+
+## An analogy
+
+It is a household breaker: it cuts before the wire burns.
+
+The comparison breaks at one point: the breaker does not say why. Your program should log the reason.
+
+## When not to overdo it
+
+A two-turn limit on a ten-step task only breaks the work.
+
+The most common mistake is having no limit because "it never happened in testing".
+
+<ExpliqueVoce conceito="quando-parar-o-agente" lang="en" pergunta="What limits would you put on an agent that handles money, and why?" />

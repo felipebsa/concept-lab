@@ -1,0 +1,53 @@
+id: busca-hibrida-e-reranking
+trilha: ia
+nivel: 3
+pergunta:
+  pt: "Por que a busca por sentido erra o código do produto?"
+  en: "Why does meaning-based search miss the product code?"
+resposta:
+  pt: "Vetores captam sentido e podem borrar um identificador exato. A busca por palavra, como BM25, acha o código. Juntar as duas listas é a busca híbrida, e um reranker reordena os melhores antes de enviar ao modelo."
+  en: "Vectors capture meaning and can blur an exact identifier. Word search such as BM25 finds the code. Merging both lists is hybrid search, and a reranker reorders the best before sending them to the model."
+cobrado: [entrevista]
+cobrado_porque:
+  pt: "É o passo seguinte depois de um RAG ingênuo."
+  en: "It is the next step after a naive RAG."
+apelidos: { pt: ["BM25", "rank fusion"], en: ["BM25", "rank fusion"] }
+prerequisitos: [cortar-em-trechos]
+relacionados: [depurar-rag]
+fontes:
+  - { titulo: "Anthropic: Contextual Retrieval (set. 2024)", url: "https://www.anthropic.com/engineering/contextual-retrieval", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Qual busca acha melhor o código SKU-9912?"
+      en: "Which search finds the code SKU-9912 better?"
+    alternativas:
+      - correta: true
+        texto: { pt: "A por palavra", en: "Word search" }
+        explica: { pt: "Ela compara o termo exato.", en: "It compares the exact term." }
+      - texto: { pt: "A por sentido", en: "Meaning search" }
+        explica: { pt: "Pode trazer um código parecido.", en: "It may bring a similar code." }
+      - texto: { pt: "Nenhuma", en: "Neither" }
+        explica: { pt: "A por palavra acha.", en: "Word search finds it." }
+  - pergunta:
+      pt: "Na fusão por posição, um trecho que é 2º numa lista e 2º na outra, contra um que é 1º numa só, quem ganha com k=60?"
+      en: "With rank fusion, a passage 2nd in both lists against one 1st in only one: who wins with k=60?"
+    alternativas:
+      - correta: true
+        texto: { pt: "O que aparece nas duas", en: "The one in both" }
+        explica: { pt: "1/62 + 1/62 passa de 1/61.", en: "1/62 + 1/62 beats 1/61." }
+      - texto: { pt: "O primeiro de uma", en: "The first in one" }
+        explica: { pt: "Uma nota só soma menos.", en: "A single score adds less." }
+      - texto: { pt: "Empatam", en: "They tie" }
+        explica: { pt: "As somas são diferentes.", en: "The sums differ." }
+  - pergunta:
+      pt: "Qual é o custo de um reranker?"
+      en: "What does a reranker cost?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Um pouco de latência e de dinheiro", en: "Some latency and money" }
+        explica: { pt: "É outro modelo lendo os candidatos.", en: "It is another model reading the candidates." }
+      - texto: { pt: "Nada", en: "Nothing" }
+        explica: { pt: "Toda etapa custa.", en: "Every step costs." }
+      - texto: { pt: "Retreinar o LLM", en: "Retraining the LLM" }
+        explica: { pt: "Não mexe no LLM.", en: "The LLM is untouched." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
