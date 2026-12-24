@@ -1,0 +1,53 @@
+id: janela-de-contexto
+trilha: ia
+nivel: 1
+pergunta:
+  pt: "Por que o assistente esqueceu o nome que eu disse?"
+  en: "Why did the assistant forget the name I gave it?"
+resposta:
+  pt: "O modelo só usa o que vai no pedido daquela vez, dentro de um limite chamado janela de contexto. Se o programa cortou mensagens antigas para caber, o nome não foi enviado. O que precisa durar, o programa guarda e reenvia."
+  en: "The model only uses what is in that request, within a limit called the context window. If the program trimmed old messages to fit, the name was not sent. Whatever must last, the program stores and sends again."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "Toda conversa longa e todo agente precisam decidir o que manter na janela."
+  en: "Every long conversation and every agent has to decide what stays in the window."
+apelidos: { pt: ["contexto", "context window"], en: ["context window"] }
+prerequisitos: [token]
+relacionados: [prever-a-proxima]
+fontes:
+  - { titulo: "Claude: Context windows", url: "https://platform.claude.com/docs/en/build-with-claude/context-windows", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "No exemplo, o programa envia só as últimas 3 mensagens e o nome foi dito na primeira de 5. O que o modelo sabe do nome?"
+      en: "In the example the program sends only the last 3 messages and the name was said in the first of 5. What does the model know about the name?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Nada", en: "Nothing" }
+        explica: { pt: "A primeira mensagem não foi enviada.", en: "The first message was not sent." }
+      - texto: { pt: "Lembra porque já leu antes", en: "It remembers because it read it before" }
+        explica: { pt: "Cada pedido leva o que o modelo pode usar da conversa.", en: "Each request carries what the model can use of the conversation." }
+      - texto: { pt: "Descobre pelas outras mensagens", en: "It works it out from the other messages" }
+        explica: { pt: "Só se alguma delas citar o nome.", en: "Only if one of them mentions the name." }
+  - pergunta:
+      pt: "Na API do Claude, o que acontece se a entrada sozinha passa da janela?"
+      en: "In Claude's API, what happens if the input alone exceeds the window?"
+    alternativas:
+      - correta: true
+        texto: { pt: "A API devolve um erro", en: "The API returns an error" }
+        explica: { pt: "A documentação descreve um erro 400, prompt is too long. Cortar é decisão do seu programa.", en: "The docs describe a 400 error, prompt is too long. Trimming is your program's decision." }
+      - texto: { pt: "Ela corta o começo sozinha", en: "It trims the start on its own" }
+        explica: { pt: "Não nesse caso. Há recursos de compactação que você liga.", en: "Not in this case. There are compaction features you turn on." }
+      - texto: { pt: "A resposta fica mais curta", en: "The answer gets shorter" }
+        explica: { pt: "Sem caber, não há resposta.", en: "If it does not fit, there is no answer." }
+  - pergunta:
+      pt: "Encher a janela com tudo é sempre melhor?"
+      en: "Is filling the window with everything always better?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Não, a precisão pode cair com muito texto", en: "No, accuracy can drop with a lot of text" }
+        explica: { pt: "A documentação chama isso de context rot.", en: "The documentation calls it context rot." }
+      - texto: { pt: "Sim, mais contexto sempre ajuda", en: "Yes, more context always helps" }
+        explica: { pt: "O que é irrelevante atrapalha e custa.", en: "Irrelevant material gets in the way and costs." }
+      - texto: { pt: "Sim, se couber é de graça", en: "Yes, if it fits it is free" }
+        explica: { pt: "Cada token de entrada é cobrado.", en: "Every input token is billed." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

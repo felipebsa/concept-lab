@@ -1,0 +1,52 @@
+id: prever-a-proxima
+trilha: ia
+nivel: 1
+pergunta:
+  pt: "Como um modelo escreve uma resposta?"
+  en: "How does a model write an answer?"
+resposta:
+  pt: "Um token por vez: com o texto que tem, calcula quais pedaços são prováveis em seguida, escolhe um, junta ao texto e repete. Escrever fluente não garante que seja verdade, porque o alvo é o que combina com o texto."
+  en: "One token at a time: from the text so far it works out which chunks are likely next, picks one, appends it and repeats. Writing fluently does not guarantee truth, because the target is what fits the text."
+cobrado: [entrevista]
+cobrado_porque:
+  pt: "É a base para explicar alucinação, temperatura e por que o contexto muda a resposta."
+  en: "It is the basis for explaining hallucination, temperature and why context changes the answer."
+prerequisitos: [token]
+relacionados: [janela-de-contexto, resposta-plausivel]
+fontes:
+  - { titulo: "3Blue1Brown: Large Language Models explained briefly", url: "https://www.youtube.com/watch?v=LPZh9BOjkQs", acessado: 2026-12-23 }
+quiz:
+  - pergunta:
+      pt: "No modelo de brinquedo, o que vem depois de 'o' mais vezes?"
+      en: "In the toy model, what follows 'the' most often?"
+    alternativas:
+      - correta: true
+        texto: { pt: "gato", en: "cat" }
+        explica: { pt: "Aparece 2 vezes depois de 'o', e cachorro 1.", en: "It appears twice after 'the', and dog once." }
+      - texto: { pt: "cachorro", en: "dog" }
+        explica: { pt: "Só uma vez.", en: "Only once." }
+      - texto: { pt: "leite", en: "milk" }
+        explica: { pt: "Vem depois de 'bebe', e não de 'o'.", en: "It follows 'drinks', not 'the'." }
+  - pergunta:
+      pt: "O brinquedo nunca viu a palavra 'peixe'. O que acontece se você pedir o que vem depois dela?"
+      en: "The toy never saw the word 'fish'. What happens if you ask what follows it?"
+    alternativas:
+      - correta: true
+        texto: { pt: "A lista volta vazia", en: "The list comes back empty" }
+        explica: { pt: "Ele só conhece o que contou. Modelos grandes generalizam muito mais, por outro mecanismo.", en: "It only knows what it counted. Large models generalise far more, by another mechanism." }
+      - texto: { pt: "Ele pesquisa na internet", en: "It searches the web" }
+        explica: { pt: "Não há busca nenhuma nesse código.", en: "There is no search in that code." }
+      - texto: { pt: "Ele adivinha pela gramática", en: "It guesses from grammar" }
+        explica: { pt: "Ele não tem gramática, só contagens.", en: "It has no grammar, only counts." }
+  - pergunta:
+      pt: "Por que uma frase bem escrita pode estar errada?"
+      en: "Why can a well-written sentence be wrong?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Escolher o provável no texto não é checar um fato", en: "Picking what is likely in text is not checking a fact" }
+        explica: { pt: "Por isso se confere, como na aula de estudar com IA.", en: "That is why you check, as in the studying-with-AI lessons." }
+      - texto: { pt: "Porque o modelo mente de propósito", en: "Because the model lies on purpose" }
+        explica: { pt: "Não há intenção nesse mecanismo de prever.", en: "There is no intent in this predicting mechanism." }
+      - texto: { pt: "Porque só copia frases decoradas", en: "Because it only copies memorised sentences" }
+        explica: { pt: "Ele combina pedaços em frases novas.", en: "It combines chunks into new sentences." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
