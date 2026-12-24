@@ -1,0 +1,15 @@
+---
+/** Linha pequena: em que portas do sistema aberto o conceito aparece. Só em conceito com `portas`. */
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { portas, type Porta } from "../../lib/aprendizado/sistema";
+interface Props { lang: Lang; acesas: Porta[] }
+const { lang, acesas } = Astro.props;
+const t = ui[lang].sistema;
+const nomes = portas.filter((p) => acesas.includes(p)).map((p) => t.portas[p].nome);
+---
+{nomes.length > 0 && (
+  <p class="faixa">
+    <span class="faixa-portas" aria-hidden="true">{portas.map((p) => <i class:list={{ mora: acesas.includes(p) }} />)}</span>
+    {t.ondeFica} <b>{new Intl.ListFormat(ui[lang].htmlLang).format(nomes)}</b>
+  </p>
+)}

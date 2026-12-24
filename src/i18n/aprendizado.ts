@@ -16,6 +16,20 @@ export const ui = {
     temaClaro: "Mudar para o tema claro",
     temaEscuro: "Mudar para o tema escuro",
     temaTrocar: "Trocar tema claro e escuro",
+    escrevaPalpite: "Escreva seu palpite",
+    abrirPalpite: "Abrir e comparar",
+    fecharPalpite: "Esconder a resposta",
+    sistema: {
+      ondeFica: "No sistema aberto, aparece em",
+      portas: {
+        tela: { nome: "Tela", faz: "Alguém aperta “criar contrato” e a tela envia este pedido." },
+        login: { nome: "Login", faz: "O token diz quem está pedindo. Sem ele, ninguém passa." },
+        dados: { nome: "Dados", faz: "Cada campo precisa existir e ter o tipo certo." },
+        imovel: { nome: "Imóvel", faz: "O imóvel é de quem está pedindo?" },
+        inquilino: { nome: "Inquilino", faz: "O inquilino é de quem está pedindo?" },
+        banco: { nome: "Banco", faz: "O PostgreSQL faz a última conferência e grava." },
+      },
+    },
     tambemChamado: "Também chamado de",
     busca: {
       abrir: "Buscar",
@@ -86,6 +100,20 @@ export const ui = {
     temaClaro: "Switch to light theme",
     temaEscuro: "Switch to dark theme",
     temaTrocar: "Toggle light and dark theme",
+    escrevaPalpite: "Write your guess",
+    abrirPalpite: "Open and compare",
+    fecharPalpite: "Hide the answer",
+    sistema: {
+      ondeFica: "In the open system, it shows up in",
+      portas: {
+        tela: { nome: "Screen", faz: "Someone presses “create contract” and the screen sends this request." },
+        login: { nome: "Login", faz: "The token says who is asking. Without it, nobody gets through." },
+        dados: { nome: "Data", faz: "Every field has to be there, with the right type." },
+        imovel: { nome: "Property", faz: "Does the property belong to whoever is asking?" },
+        inquilino: { nome: "Tenant", faz: "Does the tenant belong to whoever is asking?" },
+        banco: { nome: "Database", faz: "PostgreSQL makes the last check and saves it." },
+      },
+    },
     tambemChamado: "Also called",
     busca: {
       abrir: "Search",

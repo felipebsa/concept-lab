@@ -7,8 +7,10 @@ import { getEntry, render, type CollectionEntry } from "astro:content";
 import { ui, type Lang } from "../../i18n/aprendizado";
 import { rotas } from "../../lib/aprendizado/rotas";
 import AvisoIA from "./AvisoIA.astro";
+import Faixa from "./Faixa.astro";
 import Quiz from "./Quiz.astro";
 import Troca from "./Troca.astro";
+import Palpite from "./Palpite.astro";
 import H3 from "./H3.astro";
 
 interface Props { conceito: CollectionEntry<"conceitos">; lang: Lang; nivel: 1 | 2 }
@@ -18,7 +20,7 @@ const c = conceito.data;
 const texto = (await getEntry("textos", `${conceito.id}/${lang}`))!;
 const { Content } = await render(texto);
 // Na aula o título do conceito é h2, então as seções do texto descem para h3.
-const componentes = nivel === 1 ? { Troca } : { Troca, h2: H3 };
+const componentes = nivel === 1 ? { Troca, Palpite } : { Troca, Palpite, h2: H3 };
 const Titulo = `h${nivel}` as "h1" | "h2";
 const Sub = `h${nivel + 1}` as "h2" | "h3";
 const data = new Intl.DateTimeFormat(t.htmlLang, { timeZone: "UTC" });
@@ -28,19 +30,21 @@ const nomes: Record<string, string> = { LocTis: "Nidaris" };
 <article id={conceito.id}>
   <Titulo class={nivel === 1 ? "titulo-pagina" : "titulo-conceito"}>{c.pergunta[lang]}</Titulo>
   <div class="resposta" data-pagefind-weight="3">
-    <b>{t.respostaCurta}</b>
+    <b class="so-leitor">{t.respostaCurta}</b>
     <p>{c.resposta[lang]}</p>
   </div>
   {c.apelidos[lang].length > 0 && <p class="apelidos" data-pagefind-weight="7">{t.tambemChamado}: <span translate="no">{c.apelidos[lang].join(", ")}</span></p>}
-  {c.cobrado.length > 0 && (
-    <div>
-      <ul class="etiquetas" aria-label={t.ondeCobram}>{c.cobrado.map((x) => <li>{t.cobrado[x]}</li>)}</ul>
-      <p class="resumo" style="font-size:1rem">{c.cobrado_porque?.[lang]}</p>
-    </div>
-  )}
+  <Faixa lang={lang} acesas={c.portas} />
   {!c.revisao.revisado_por_felipe && <AvisoIA lang={lang} />}
 
   <div class="prosa"><Content components={componentes} /></div>
+
+  {c.cobrado.length > 0 && (
+    <div class="onde-cobram">
+      <ul class="etiquetas" aria-label={t.ondeCobram}>{c.cobrado.map((x) => <li>{t.cobrado[x]}</li>)}</ul>
+      <p>{c.cobrado_porque?.[lang]}</p>
+    </div>
+  )}
 
   <Quiz id={conceito.id} perguntas={c.quiz} lang={lang} nivel={nivel === 1 ? 2 : 3} />
 
