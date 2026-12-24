@@ -1,0 +1,29 @@
+id: sql-indice-composto
+tema: sql
+nivel: 2
+tipo: sql
+carreiras: [backend, fullstack, dados]
+passos:
+  - id: principal
+    pergunta: { pt: "A consulta é `WHERE cliente_id = ? ORDER BY criado_em DESC LIMIT 10`. Que índice você cria?", en: "The query is `WHERE customer_id = ? ORDER BY created_at DESC LIMIT 10`. Which index do you create?" }
+    boa_resposta:
+      - { pt: "`(cliente_id, criado_em DESC)`: a igualdade vem primeiro e a ordem já sai pronta.", en: "`(customer_id, created_at DESC)`: equality comes first and the order comes out ready." }
+      - { pt: "Conferir com `EXPLAIN ANALYZE`, com volume parecido com o real.", en: "Check with `EXPLAIN ANALYZE`, on data of realistic size." }
+      - { pt: "Lembrar que índice custa espaço e deixa a escrita mais lenta.", en: "Remember that an index costs space and slows down writes." }
+    comentada:
+      pt: |
+        Pense no índice como uma lista ordenada por cliente e, dentro de cada cliente, por data. O banco vai até o cliente e lê só os 10 primeiros, sem ordenar nada. O PostgreSQL também lê o índice de trás para a frente, então `(cliente_id, criado_em)` serviria aqui; o que não pode mudar é a ordem das colunas.
+
+        ```sql
+        CREATE INDEX ON pedidos (cliente_id, criado_em DESC);
+        ```
+      en: |
+        Think of the index as a list sorted by customer and, within each customer, by date. The database jumps to the customer and reads just the first 10, sorting nothing. PostgreSQL can also read an index backwards, so `(customer_id, created_at)` would work here too; what must not change is the column order.
+
+        ```sql
+        CREATE INDEX ON orders (customer_id, created_at DESC);
+        ```
+    erro_comum: { pt: "Dizer que um índice nunca serve sem a primeira coluna. A partir do PostgreSQL 18, o skip scan pode usá-lo quando ela tem poucos valores distintos.", en: "Saying an index is never usable without its first column. Since PostgreSQL 18, skip scan can use it when that column has few distinct values." }
+fontes:
+  - { titulo: "PostgreSQL: Multicolumn Indexes", url: "https://www.postgresql.org/docs/current/indexes-multicolumn.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

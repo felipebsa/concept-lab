@@ -21,6 +21,23 @@ const pergunta = z.strictObject({
     .refine((a) => a.filter((x) => x.correta).length === 1, "marque exatamente uma alternativa como correta"),
 });
 
+const codigo = z
+  .array(
+    z.strictObject({
+      repo: z.string().min(1),
+      caminho: z.string().min(1),
+      commit: z.string().regex(/^[0-9a-f]{7,40}$/, "use o hash do commit, não o nome do ramo"),
+      linhas: z.string().regex(/^\d+(-\d+)?$/),
+    }),
+  )
+  .default([]);
+const fontes = z.array(z.strictObject({ titulo: z.string().min(1), url: z.url(), acessado: z.coerce.date() })).min(1);
+const revisao = z.strictObject({
+  escrito_por: z.enum(["ia", "felipe"]),
+  revisado_por_ia: z.boolean(),
+  revisado_por_felipe: z.boolean(),
+});
+
 export const conceito = z
   .strictObject({
     id: slug,
@@ -39,24 +56,11 @@ export const conceito = z
       .default({ pt: [], en: [] }),
     prerequisitos: z.array(slug).default([]),
     relacionados: z.array(slug).default([]),
-    codigo: z
-      .array(
-        z.strictObject({
-          repo: z.string().min(1),
-          caminho: z.string().min(1),
-          commit: z.string().regex(/^[0-9a-f]{7,40}$/, "use o hash do commit, não o nome do ramo"),
-          linhas: z.string().regex(/^\d+(-\d+)?$/),
-        }),
-      )
-      .default([]),
-    fontes: z.array(z.strictObject({ titulo: z.string().min(1), url: z.url(), acessado: z.coerce.date() })).min(1),
+    codigo,
+    fontes,
     videos: z.array(video).default([]),
     quiz: z.array(pergunta).min(3),
-    revisao: z.strictObject({
-      escrito_por: z.enum(["ia", "felipe"]),
-      revisado_por_ia: z.boolean(),
-      revisado_por_felipe: z.boolean(),
-    }),
+    revisao,
   })
   .refine((c) => c.cobrado.length === 0 || c.cobrado_porque, {
     path: ["cobrado_porque"],
@@ -79,6 +83,46 @@ export const aula = z.strictObject({
   en: z.strictObject({ titulo: z.string().min(1), resumo: z.string().min(1) }),
 });
 
+export const TEMAS = ["fundamentos", "arquitetura", "backend", "sql", "logica", "javascript", "frontend", "design", "web3d", "ia", "estudar-com-ia", "dev-com-ia", "entrega", "negocio", "c-cpp", "comportamental"] as const;
+export const TIPOS = ["conceito", "codigo", "sql", "system-design", "trade-off", "comportamental"] as const;
+export const CARREIRAS = ["backend", "frontend", "fullstack", "ia", "dados", "devops"] as const;
+
+/** Um passo é uma pergunta do entrevistador. O passo seguinte aprofunda o anterior. */
+const passo = z.strictObject({
+  // Não muda depois de publicado: é a chave da resposta que a pessoa escreveu.
+  id: slug,
+  pergunta: bi,
+  // Código mostrado junto da pergunta, antes de responder.
+  trecho: z.strictObject({ linguagem: z.string().min(1), codigo: z.string().min(1), legenda: bi }).optional(),
+  // Execução real que comprova a resposta. Só aparece depois de revelar.
+  prova: z.strictObject({ comando: bi, saida: z.string().min(1), legenda: bi }).optional(),
+  // O que precisa aparecer numa boa resposta, para a pessoa conferir a dela item por item.
+  boa_resposta: z.array(bi).min(2),
+  comentada: bi,
+  erro_comum: bi,
+});
+
+export const pergunta_banco = z.strictObject({
+  id: slug,
+  tema: z.enum(TEMAS),
+  nivel: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  tipo: z.enum(TIPOS),
+  carreiras: z.array(z.enum(CARREIRAS)).default([]),
+  conceitos: z.array(slug).default([]),
+  codigo,
+  titulo: bi.optional(),
+  // A situação antes da primeira pergunta.
+  abertura: bi.optional(),
+  // Sistema real de onde a sequência parte (ex.: "Nidaris").
+  sistema: z.string().min(1).optional(),
+  passos: z
+    .array(passo)
+    .min(1)
+    .refine((p) => new Set(p.map((x) => x.id)).size === p.length, "os ids dos passos precisam ser diferentes"),
+  fontes,
+  revisao,
+});
+
 /** Texto e dados em volta de um algoritmo animado. A animação fica em lib/aprendizado/algoritmos/. */
 export const algoritmo = z.strictObject({
   ordem: z.number().int(),
@@ -86,11 +130,7 @@ export const algoritmo = z.strictObject({
   resumo: z.string().min(1),
   custo: z.strictObject({ tempo: z.string().min(1), memoria: z.string().min(1) }),
   praticar: z.array(z.strictObject({ titulo: z.string().min(1), url: z.url() })).min(1),
-  fontes: z.array(z.strictObject({ titulo: z.string().min(1), url: z.url(), acessado: z.coerce.date() })).min(1),
-  revisao: z.strictObject({
-    escrito_por: z.enum(["ia", "felipe"]),
-    revisado_por_ia: z.boolean(),
-    revisado_por_felipe: z.boolean(),
-  }),
+  fontes,
+  revisao,
   en: z.strictObject({ nome: z.string().min(1), resumo: z.string().min(1) }),
 });

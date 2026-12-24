@@ -11,6 +11,8 @@ export const rotas = {
   conceito: (lang: Lang, id: string) => `${raiz(lang)}/conceito/${id}`,
   algoritmos: (lang: Lang) => `${raiz(lang)}/algoritmos`,
   algoritmo: (lang: Lang, id: string) => `${raiz(lang)}/algoritmos/${id}`,
+  perguntas: (lang: Lang) => `${raiz(lang)}/perguntas`,
+  pergunta: (lang: Lang, id: string) => `${raiz(lang)}/perguntas/${id}`,
 };
 
 /** O mesmo endereço nos dois idiomas, para o hreflang e o botão PT/EN. */
