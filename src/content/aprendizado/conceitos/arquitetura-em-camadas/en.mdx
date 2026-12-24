@@ -1,0 +1,65 @@
+It is the design almost every project adopts without naming it.
+
+## The problem
+
+The route validates, queries the database, computes the fine and builds the response in one block. Changing the screen requires understanding the query.
+
+## How it works
+
+Each layer talks to the one below and ignores the one above:
+
+```python roda
+DB = {7: 1000}
+
+def find(ident):          # data
+    return DB[ident]
+
+def with_fine(value):     # rule
+    return value + value * 2 // 100
+
+def screen(ident):        # presentation
+    total = with_fine(find(ident))
+    return f"Total: {total}"
+
+print(screen(7))
+```
+
+<Palpite pergunta="Which function knows a screen exists?">
+
+```text saida
+Total: 1020
+```
+
+The output comes from `screen`. `with_fine` knows neither screen nor database, so it can be tested alone.
+
+</Palpite>
+
+Nidaris has `routes`, `core` and `models`. Routes still query the database directly, a simple choice for its size.
+
+## An analogy
+
+A restaurant: dining room, kitchen, pantry. The comparison breaks because in code nothing stops the dining room opening the pantry.
+
+## When not to use it
+
+In a tiny CRUD, three layers just pass data along. The most common mistake is classes that only call the next one.
+
+## Going deeper
+
+What gives layers value is direction. The upper one calls the lower one, and the lower one does not know who called. If the rule function returns an HTTP status, it now knows about presentation, and no longer serves an import script.
+
+This applies to errors too. The rule should say "period taken" with a value or an exception of its own, and the route decides that means 409. Translation happens at the boundary.
+
+A sign the middle layer is decoration: each of its functions calls exactly one function below with the same arguments. Then the route may talk to data directly until there is a real rule. The opposite happens too: an eighty-line route with three business decisions is asking for the layer that does not exist.
+
+Layers also do not protect the database by themselves. If two requests pass the same check at once, both may proceed. Where to enforce each rule is another decision, covered in [where to enforce a rule](/en/aprendizado/trade-offs/onde-garantir-uma-regra).
+
+**Common mistake:** calling "service" everything that did not fit elsewhere. The folder grows and nobody knows what to look for in it.
+
+## How it gets asked
+
+**Common question:** "What goes in the service and what in the route?"
+
+In the route, what is HTTP; in the service or core, what would also hold in a script or an import.
+
+<ExpliqueVoce conceito="arquitetura-em-camadas" lang="en" pergunta="Take a route of yours and label each line screen, rule or data." />

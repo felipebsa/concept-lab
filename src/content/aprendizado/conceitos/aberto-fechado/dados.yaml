@@ -1,0 +1,31 @@
+id: aberto-fechado
+trilha: arquitetura
+nivel: 2
+apelidos: {"pt": ["OCP", "open closed"], "en": ["OCP", "open closed"]}
+pergunta: {"pt": "O que é o princípio aberto-fechado?", "en": "What is the open-closed principle?"}
+resposta: {"pt": "Poder acrescentar comportamento sem mexer no código que já funciona. Na prática, o ponto que varia vira uma peça trocável. Vale onde a variação já apareceu, não em todo lugar.", "en": "You can add behaviour without editing code that already works. In practice, the part that varies becomes a pluggable piece. Use it where variation has already appeared, not everywhere."}
+cobrado: ["entrevista"]
+cobrado_porque: {"pt": "É o O de SOLID, e pedem um exemplo concreto.", "en": "It is the O in SOLID, and they ask for a concrete example."}
+portas: []
+prerequisitos: ["responsabilidade-unica"]
+relacionados: ["padrao-strategy"]
+codigo: []
+fontes:
+  - {"titulo": "Robert C. Martin: The Open Closed Principle", "url": "https://blog.cleancoder.com/uncle-bob/2014/05/12/TheOpenClosedPrinciple.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Uma forma nova de multa chegou. No desenho aberto-fechado, o que se faz?", "en": "A new kind of fine arrives. In an open-closed design, what do you do?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Acrescentar uma regra nova", "en": "Add a new rule"}, "explica": {"pt": "O código que já funcionava não muda.", "en": "The working code does not change."}}
+      - {"texto": {"pt": "Acrescentar um elif no meio do cálculo", "en": "Add an elif inside the calculation"}, "explica": {"pt": "Editar o que funciona arrisca quebrar os outros casos.", "en": "Editing what works risks breaking other cases."}}
+      - {"texto": {"pt": "Copiar a função inteira", "en": "Copy the whole function"}, "explica": {"pt": "Cria duas versões para manter.", "en": "It creates two versions to maintain."}}
+  - pergunta: {"pt": "Aplicar OCP em todo if vale a pena?", "en": "Is applying OCP to every if worth it?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, só onde a variação aparece de verdade", "en": "No, only where variation really shows up"}, "explica": {"pt": "Cada ponto de extensão custa leitura.", "en": "Every extension point costs reading."}}
+      - {"texto": {"pt": "Sim, sempre", "en": "Yes, always"}, "explica": {"pt": "Gera peças para mudanças que não vêm.", "en": "It builds pieces for changes that never come."}}
+      - {"texto": {"pt": "Nunca", "en": "Never"}, "explica": {"pt": "Onde a lista cresce, ajuda muito.", "en": "Where the list grows, it helps a lot."}}
+  - pergunta: {"pt": "O que fica fechado?", "en": "What stays closed?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "O código que usa as regras", "en": "The code that uses the rules"}, "explica": {"pt": "Ele não muda quando surge uma regra.", "en": "It does not change when a rule appears."}}
+      - {"texto": {"pt": "O arquivo, para ninguém editar", "en": "The file, so nobody edits it"}, "explica": {"pt": "Não é sobre permissão.", "en": "It is not about permissions."}}
+      - {"texto": {"pt": "O banco de dados", "en": "The database"}, "explica": {"pt": "O princípio fala do código.", "en": "The principle is about code."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

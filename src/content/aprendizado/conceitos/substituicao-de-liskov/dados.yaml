@@ -1,0 +1,31 @@
+id: substituicao-de-liskov
+trilha: arquitetura
+nivel: 3
+apelidos: {"pt": ["LSP", "Liskov"], "en": ["LSP", "Liskov"]}
+pergunta: {"pt": "O que o princípio de Liskov pede?", "en": "What does the Liskov principle ask?"}
+resposta: {"pt": "Onde o código espera o tipo base, qualquer subtipo tem de funcionar sem surpresa. Se a subclasse recusa uma operação ou muda a promessa, a herança está errada, mesmo que compile.", "en": "Where code expects the base type, any subtype must work without surprises. If a subclass refuses an operation or changes the promise, the inheritance is wrong, even if it runs."}
+cobrado: ["entrevista"]
+cobrado_porque: {"pt": "É a letra de SOLID que mais separa quem decorou de quem entendeu.", "en": "It is the SOLID letter that best separates memorising from understanding."}
+portas: []
+prerequisitos: ["aberto-fechado"]
+relacionados: ["segregacao-de-interfaces"]
+codigo: []
+fontes:
+  - {"titulo": "Liskov e Wing: A Behavioral Notion of Subtyping", "url": "https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Uma subclasse lança erro num método que a base promete. O que isso quebra?", "en": "A subclass raises on a method the base promises. What does that break?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "O código que confia na base", "en": "The code that trusts the base"}, "explica": {"pt": "Ele chama o método e recebe um erro que não esperava.", "en": "It calls the method and gets an unexpected error."}}
+      - {"texto": {"pt": "Nada, é só uma exceção", "en": "Nothing, it is just an exception"}, "explica": {"pt": "Quem usa a base não sabia disso.", "en": "Users of the base did not know."}}
+      - {"texto": {"pt": "Só a velocidade", "en": "Only speed"}, "explica": {"pt": "O problema é de contrato.", "en": "The problem is the contract."}}
+  - pergunta: {"pt": "Como saber se B pode ser subtipo de A?", "en": "How do you know B can be a subtype of A?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "O que vale para A continua valendo para B", "en": "What holds for A still holds for B"}, "explica": {"pt": "É a ideia de Liskov e Wing.", "en": "It is Liskov and Wing's idea."}}
+      - {"texto": {"pt": "B tem os mesmos nomes de método", "en": "B has the same method names"}, "explica": {"pt": "Nome igual não garante comportamento.", "en": "Same names do not guarantee behaviour."}}
+      - {"texto": {"pt": "B é menor que A", "en": "B is smaller than A"}, "explica": {"pt": "Tamanho não entra.", "en": "Size is irrelevant."}}
+  - pergunta: {"pt": "Qual saída costuma resolver?", "en": "What usually fixes it?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Tirar a operação da base e usar composição", "en": "Take the operation off the base and compose"}, "explica": {"pt": "Cada tipo passa a prometer só o que cumpre.", "en": "Each type promises only what it keeps."}}
+      - {"texto": {"pt": "Capturar o erro em quem chama", "en": "Catch the error at the caller"}, "explica": {"pt": "Espalha o remendo.", "en": "It spreads the patch."}}
+      - {"texto": {"pt": "Ignorar a chamada em silêncio", "en": "Silently ignore the call"}, "explica": {"pt": "Esconde o problema.", "en": "It hides the problem."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

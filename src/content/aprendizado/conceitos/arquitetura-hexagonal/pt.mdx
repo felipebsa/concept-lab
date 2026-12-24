@@ -1,0 +1,66 @@
+O desenho tem seis lados por acaso. A ideia são portas e adaptadores.
+
+## O problema
+
+A regra de aviso de vencimento chama o provedor de e-mail direto. Para testá-la, o teste mandaria e-mail de verdade.
+
+## Como funciona
+
+O núcleo recebe de fora a função que envia:
+
+```python roda
+def avisar_vencidos(vencidos, enviar):
+    for email in vencidos:
+        enviar(email, "aluguel vencido")
+    return len(vencidos)
+
+caixa = []
+
+def em_memoria(para, texto):
+    caixa.append(para)
+
+print(avisar_vencidos(["a@exemplo.com"],
+                      em_memoria))
+print(caixa)
+```
+
+<Palpite pergunta="Algum e-mail saiu do computador?">
+
+```text saida
+1
+['a@exemplo.com']
+```
+
+Não. `enviar` é a porta, `em_memoria` é um adaptador, e o real seria outro.
+
+</Palpite>
+
+No Nidaris, `core/mail.py` concentra a chamada ao provedor numa função, `send_reset_link`. É um começo de adaptador, sem a porta formalizada.
+
+## Uma analogia
+
+Um notebook com portas USB: o aparelho muda, a porta não. A comparação falha porque o padrão USB é público, e a sua porta é você quem desenha.
+
+## Quando não usar
+
+Se há um só provedor e testes simples bastam, a indireção pesa. O erro mais comum é uma porta para cada classe.
+
+## Indo mais fundo
+
+Há dois lados. De um ficam os adaptadores que **chamam** o núcleo: a rota HTTP, um comando de terminal, um teste. Do outro, os que o núcleo **chama**: banco, e-mail, relógio. Nos dois casos o núcleo não sabe quem está do lado de lá.
+
+O relógio é um bom exemplo de porta esquecida. Uma regra que pergunta a data de hoje por conta própria dá um resultado diferente a cada dia, e o teste que passa em março falha em abril. Receber a data como argumento é a mesma ideia do `enviar`, em tamanho mínimo.
+
+A porta deve falar a língua do núcleo. `avisar(inquilino, divida)` é uma porta; `post(url, json)` é o provedor vazando para dentro, e trocar de provedor voltaria a mexer na regra.
+
+O adaptador falso não substitui o teste do real. Ele prova que a regra chama o que deve. Se o formato enviado ao provedor está certo, só um teste do adaptador verdadeiro, contra um servidor de teste ou uma resposta gravada, pode dizer.
+
+**Erro comum:** desenhar portas para tudo no primeiro dia. Comece por onde dói: o que é lento, custa dinheiro, depende da hora ou sai da sua máquina.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença para camadas?"
+
+Em camadas o banco fica embaixo. Aqui banco e tela são iguais: ambos ficam fora do núcleo e apontam para ele.
+
+<ExpliqueVoce conceito="arquitetura-hexagonal" lang="pt" pergunta="Que coisa de fora o seu código chama direto e atrapalha o teste?" />

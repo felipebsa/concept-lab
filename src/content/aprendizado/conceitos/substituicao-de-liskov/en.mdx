@@ -1,0 +1,72 @@
+Inheriting is promising. Liskov asks whether the child keeps everything the parent promised.
+
+## The problem
+
+There is a `Contract` class with `charge`. Someone creates `EndedContract` inheriting from it and makes `charge` raise. Every loop that charges contracts now breaks.
+
+## How it works
+
+See the mixed list:
+
+```python roda
+class Contract:
+    def charge(self):
+        return 1000
+
+class Ended(Contract):
+    def charge(self):
+        raise ValueError("ended")
+
+def total(contracts):
+    return sum(c.charge()
+               for c in contracts)
+
+try:
+    total([Contract(), Ended()])
+except ValueError as error:
+    print("broke:", error)
+```
+
+<Palpite pergunta="Does the total come out?">
+
+```text saida
+broke: ended
+```
+
+`total` was written trusting `Contract`. The subclass broke the promise.
+
+</Palpite>
+
+The fix is not a `try` in the loop. It is that an ended contract is not a chargeable `Contract`: keep it out of the list or make it another type.
+
+## An analogy
+
+A stand-in driver who cannot reverse: fine until someone needs it. The comparison breaks because the language does not spot the flaw by itself.
+
+## When not to use it
+
+With no inheritance there is nothing to violate. The most common mistake is inheriting to reuse code rather than because one is the other. See [inheritance or composition](/en/aprendizado/trade-offs/heranca-ou-composicao).
+
+## Going deeper
+
+A type's promise goes beyond method names. Three things belong to it:
+
+- **What it demands.** A child cannot ask for more than the parent, such as refusing zero when the parent accepts it.
+- **What it delivers.** It cannot return less, such as `None` where the parent always returns a number.
+- **What stays true.** If the parent guarantees the balance is never negative, the child does too.
+
+Python checks none of this at run time. The failure shows up in the user, far from the guilty class, as in the example, where `total` is what breaks. A type checker catches part of it, such as an incompatible signature, but not a new exception.
+
+A test helps: write the cases for the base type and run the same ones against every subtype. If any fails, the inheritance promises what it does not keep.
+
+The most common sign in code is scattered `isinstance` treating one child specially. Each is a place saying the subtype does not replace the base.
+
+**Common mistake:** emptying the method in the child with `pass` so that "it does not fail". The program goes on and the charge silently never happens, which is worse than the exception.
+
+## How it gets asked
+
+**Common question:** "Can Square inherit from Rectangle?"
+
+If a rectangle promises you can change width without touching height, a square cannot keep it. The answer depends on the promises, not the geometry.
+
+<ExpliqueVoce conceito="substituicao-de-liskov" lang="en" pergunta="Invent two classes where inheriting looks natural and breaks a promise." />

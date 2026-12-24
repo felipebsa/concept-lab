@@ -1,0 +1,74 @@
+Both are called "pattern", so they get mixed up. The difference is the size of the problem they solve.
+
+## The problem
+
+Someone says "we use the repository pattern" and another answers "our architecture is layered". They are talking about different scales.
+
+## How it works
+
+| | Architecture pattern | Design pattern |
+| --- | --- | --- |
+| Scope | the system | one spot in code |
+| Example | layers, client and server | strategy, adapter |
+| Cost to change | high | low |
+
+A **strategy** in Python can be just passing a function:
+
+```python roda
+def normal_shipping(weight):
+    return 10 + weight
+
+def free_shipping(weight):
+    return 0
+
+def total(price, weight, shipping):
+    return price + shipping(weight)
+
+print(total(100, 2, normal_shipping))
+print(total(100, 2, free_shipping))
+```
+
+<Palpite pergunta="With no if at all, what changes between the two calls?">
+
+```text saida
+112
+100
+```
+
+Only the function handed in. `total` does not know which rule it uses.
+
+</Palpite>
+
+A design pattern is an idea for a solution, not a snippet to copy. The same pattern takes different shapes in each language.
+
+## An analogy
+
+Town planning and joinery: the layout of a district and the joint of a drawer. The comparison breaks because in code, a joint repeated everywhere ends up shaping the district.
+
+## When not to use a pattern
+
+If there is one shipping rule and no second in sight, a direct calculation wins. The most common mistake is picking the pattern before having the problem, just to use the name.
+
+## Going deeper
+
+The two kinds fit together. A layered architecture says the rule does not know the database. A design pattern such as repository is one way to honour that at a specific spot. You can have the architecture without the pattern (the route reads data and passes plain values to the rule) and the pattern without the architecture (a repository the rule ignores).
+
+Three questions help classify:
+
+1. If I remove this, how many files change? A few suggests design; the whole project suggests architecture.
+2. Would the decision appear in the system sketch you draw on a whiteboard? If so, it is architectural.
+3. Does the name describe objects collaborating, or parts of the system and the path between them?
+
+Some names sit in the middle. MVC is called both, because it can organise one screen or the whole project. It is not worth fighting over the label: say which scope you mean.
+
+Knowing the name is for talking. "Put an adapter here" saves a paragraph, as long as both understand the same thing. When in doubt, describing what the code does is clearer than citing the pattern.
+
+**Common mistake:** answering "we use MVC" when asked about the architecture, without saying where the rules are or where data lives.
+
+## How it gets asked
+
+**Common question:** "What is the difference between architecture and design patterns?"
+
+A good answer talks about scope and cost of change, with one example each. Layers and strategy work well.
+
+<ExpliqueVoce conceito="padrao-arquitetural-e-de-design" lang="en" pergunta="Classify: MVC, factory, queues between services, adapter. Justify each." />

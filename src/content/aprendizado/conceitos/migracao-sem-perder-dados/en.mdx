@@ -1,0 +1,60 @@
+You want every customer to have a phone. You write the migration with `nullable=False` and run it in production, where some customers have none.
+
+## The problem
+
+Tested on PostgreSQL 16 with two customers, using Alembic 1.20:
+
+```py
+def upgrade() -> None:
+    op.add_column("clients", sa.Column(
+        "phone", sa.String(), nullable=False))
+
+def downgrade() -> None:
+    op.drop_column("clients", "phone")
+```
+
+<Palpite pergunta="The two old rows have no phone. What does the migration do?">
+
+```text
+psycopg.errors.NotNullViolation: column "phone" of
+relation "clients" contains null values
+```
+
+It fails, and the database stays as it was: in PostgreSQL this change runs inside a transaction.
+
+</Palpite>
+
+## In steps
+
+The pattern is usually called **expand and contract**:
+
+| Step | What changes | Does old code still work? |
+| --- | --- | --- |
+| 1. Expand | new column, nullable | yes |
+| 2. Write | new code starts filling it | yes |
+| 3. Backfill | a script completes old rows | yes |
+| 4. Contract | make it required | only if nobody writes without it |
+
+With `nullable=True`, the same migration passes, and old rows are left empty. Step 4 is another migration:
+
+```py
+op.alter_column("clients", "phone", nullable=False)
+```
+
+During a deploy, **old and new code run at the same time**. Each step has to serve both. That is why renaming becomes: create the new one, write both, copy, read from the new one, drop the old one later.
+
+Think of replacing a shop's floor without closing: one patch, people keep walking, then the next. The analogy fails because in a shop the customer sees the work; in a database, the error only shows to whoever tries to write.
+
+## Careful with big tables
+
+Updating millions of rows in one transaction locks and bloats the table; backfill in batches. And `ALTER TABLE` takes locks: run off peak and test on a copy with similar volume.
+
+## When you do not need all this
+
+In a project with no users, a direct migration is enough. The common mistake is applying the ceremony to everything, or nothing at all and finding out on deploy.
+
+## How it gets asked
+
+**Common question:** "How do you rename a column without downtime?" A good answer describes the steps, explains two versions running and batched backfills.
+
+<ExpliqueVoce conceito="migracao-sem-perder-dados" lang="en" pergunta="Describe the four steps to make phone required." />

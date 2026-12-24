@@ -1,0 +1,70 @@
+`GET /services` returned 30 items. Now there are 50,000, the screen freezes, and when you cut it into pages someone complains they saw the same service twice.
+
+## The problem
+
+Services, newest first. The screen asks two at a time.
+
+```python roda
+services = [105, 104, 103, 102, 101]
+
+def page_offset(skip, limit):
+    return services[skip:skip + limit]
+
+first = page_offset(0, 2)
+services.insert(0, 106)        # a new one arrived
+second = page_offset(2, 2)
+print(first, second)
+```
+
+<Palpite pergunta="What does the second page show?">
+
+```text saida
+[105, 104] [104, 103]
+```
+
+104 shows up again: the new item pushed everything down one place.
+
+</Palpite>
+
+## Offset and cursor
+
+**Offset** says "skip 2". A **cursor** says "give me what comes after 104", the last one the person saw:
+
+```python roda
+def page_cursor(after, limit):
+    rest = [s for s in services if s < after]
+    return rest[:limit]
+
+print(page_cursor(first[-1], 2))
+```
+
+```text saida
+[103, 102]
+```
+
+Insert whatever you like on top: the cursor does not move. In the database this is `where service_id < 104 order by service_id desc limit 2`, which an [index](/en/aprendizado/conceito/indice) serves without reading earlier pages. Offset, on the contrary, has to walk every skipped row. A cursor needs a [unique order](/en/aprendizado/conceito/ordem-do-resultado) and cannot jump to page 30.
+
+## Versions that do not break
+
+Whoever consumes the API was built for today's shape. Simple rules:
+
+- **Fine:** adding a field, a route or an optional parameter.
+- **Breaks:** removing or renaming a field, changing a type, making required what was optional.
+- **When breaking is unavoidable:** a new version (`/v2/services` or a header), with the old one alive for an announced period.
+
+Think of a restaurant menu: a new dish bothers nobody; renaming a favorite without notice does. The analogy fails because a waiter understands an order from context, and a program does not.
+
+<Bancada lang="en" linguagem="python" codigo={`items = [105, 104, 103, 102, 101]
+seen = items[0:2]
+items.insert(0, 106)
+print(seen, items[2:4])`} />
+
+## When not to paginate
+
+A list that always has a few dozen items does not need it. Still, set a maximum limit, so one request cannot bring the server down. Creating `/v2` for every tweak is also a mistake: each version is code to maintain.
+
+## How it gets asked
+
+**Common question:** "Offset or cursor?" A good answer asks whether the list changes and whether jumping pages is needed, and explains the cost of a large offset. There is a [trade-off](/en/aprendizado/trade-offs/offset-ou-cursor) about it.
+
+<ExpliqueVoce conceito="paginacao-e-versoes" lang="en" pergunta="Explain why 104 appeared twice and how a cursor solves it." />

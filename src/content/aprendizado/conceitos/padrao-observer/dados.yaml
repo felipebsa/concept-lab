@@ -1,0 +1,31 @@
+id: padrao-observer
+trilha: arquitetura
+nivel: 2
+apelidos: {"pt": ["observer", "eventos"], "en": ["observer", "events"]}
+pergunta: {"pt": "Para que serve o observer?", "en": "What is observer for?"}
+resposta: {"pt": "Avisar vários interessados quando algo acontece, sem que quem avisa conheça cada um. Novos ouvintes entram sem mudar o emissor. O preço é um fluxo mais difícil de seguir.", "en": "Telling several interested parties when something happens, without the sender knowing each. New listeners join without changing the emitter. The price is a flow that is harder to follow."}
+cobrado: ["entrevista"]
+cobrado_porque: {"pt": "Pedem para reconhecer o padrão num caso e dizer quando não usar.", "en": "They ask you to spot the pattern in a case and say when not to use it."}
+portas: []
+prerequisitos: ["aberto-fechado"]
+relacionados: ["padrao-strategy"]
+codigo: []
+fontes:
+  - {"titulo": "Refactoring Guru: Observer", "url": "https://refactoring.guru/design-patterns/observer", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Entrou um novo interessado no pagamento. O que muda?", "en": "A new party cares about payments. What changes?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Só a inscrição dele", "en": "Only its subscription"}, "explica": {"pt": "O emissor não é editado.", "en": "The emitter is not edited."}}
+      - {"texto": {"pt": "A função que registra o pagamento", "en": "The payment function"}, "explica": {"pt": "Era o que se queria evitar.", "en": "That is what you wanted to avoid."}}
+      - {"texto": {"pt": "O banco", "en": "The database"}, "explica": {"pt": "O padrão é sobre chamadas.", "en": "The pattern is about calls."}}
+  - pergunta: {"pt": "Um ouvinte lança erro numa lista simples em memória. O que acontece?", "en": "A listener raises in a plain in-memory list. What happens?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Os seguintes não são chamados", "en": "The following ones are not called"}, "explica": {"pt": "O erro sobe e interrompe o laço.", "en": "The error propagates and stops the loop."}}
+      - {"texto": {"pt": "Nada", "en": "Nothing"}, "explica": {"pt": "Sem tratamento, o erro sobe.", "en": "Unhandled, it propagates."}}
+      - {"texto": {"pt": "O pagamento se desfaz sozinho", "en": "The payment undoes itself"}, "explica": {"pt": "Nada desfaz sem código para isso.", "en": "Nothing undoes without code."}}
+  - pergunta: {"pt": "Observer em memória é uma fila de mensagens?", "en": "Is an in-memory observer a message queue?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, some se o processo cair", "en": "No, it is lost if the process dies"}, "explica": {"pt": "A fila guarda a mensagem fora.", "en": "A queue keeps the message outside."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "Não há persistência nem nova tentativa.", "en": "There is no persistence or retry."}}
+      - {"texto": {"pt": "Só com async", "en": "Only with async"}, "explica": {"pt": "Async não guarda nada.", "en": "Async stores nothing."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

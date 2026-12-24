@@ -1,0 +1,66 @@
+The six sides are incidental. The idea is ports and adapters.
+
+## The problem
+
+The overdue-notice rule calls the email provider directly. To test it, the test would send real email.
+
+## How it works
+
+The core receives the sending function from outside:
+
+```python roda
+def warn_overdue(overdue, send):
+    for email in overdue:
+        send(email, "rent overdue")
+    return len(overdue)
+
+outbox = []
+
+def in_memory(to, text):
+    outbox.append(to)
+
+print(warn_overdue(["a@example.com"],
+                   in_memory))
+print(outbox)
+```
+
+<Palpite pergunta="Did any email leave the computer?">
+
+```text saida
+1
+['a@example.com']
+```
+
+No. `send` is the port, `in_memory` is an adapter, and the real one would be another.
+
+</Palpite>
+
+In Nidaris, `core/mail.py` keeps the provider call in one function, `send_reset_link`. It is the start of an adapter, without a formal port.
+
+## An analogy
+
+A laptop with USB ports: devices change, the port does not. The comparison breaks because USB is a public standard and your port is one you design.
+
+## When not to use it
+
+With one provider and simple tests, the indirection weighs. The most common mistake is a port for every class.
+
+## Going deeper
+
+There are two sides. On one are the adapters that **call** the core: the HTTP route, a terminal command, a test. On the other, those the core **calls**: database, email, clock. In both cases the core does not know who is over there.
+
+The clock is a good example of a forgotten port. A rule that asks for today's date on its own gives a different result each day, and a test that passes in March fails in April. Receiving the date as an argument is the same idea as `send`, at minimum size.
+
+The port should speak the core's language. `warn(tenant, debt)` is a port; `post(url, json)` is the provider leaking inside, and changing provider would touch the rule again.
+
+The fake adapter does not replace testing the real one. It proves the rule calls what it should. Whether the shape sent to the provider is right only a test of the real adapter, against a test server or a recorded response, can tell.
+
+**Common mistake:** drawing ports for everything on day one. Start where it hurts: what is slow, costs money, depends on time or leaves your machine.
+
+## How it gets asked
+
+**Common question:** "How is it different from layers?"
+
+In layers the database sits at the bottom. Here database and screen are equals: both sit outside the core and point to it.
+
+<ExpliqueVoce conceito="arquitetura-hexagonal" lang="en" pergunta="What outside thing does your code call directly that hurts testing?" />

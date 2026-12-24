@@ -1,0 +1,71 @@
+Quem faz avisa; quem se importa escuta.
+
+## O problema
+
+Registrar um pagamento hoje também manda recibo e atualiza o painel. Cada nova reação mexe na função de pagamento.
+
+## Como funciona
+
+O emissor guarda uma lista de funções:
+
+```python roda
+ouvintes = []
+
+def pagar(valor):
+    for avisar in ouvintes:
+        avisar(valor)
+
+def recibo(valor):
+    print("recibo", valor)
+
+def painel(valor):
+    print("painel", valor)
+
+ouvintes.extend([recibo, painel])
+pagar(1500)
+```
+
+<Palpite pergunta="Em que ordem saem as linhas?">
+
+```text saida
+recibo 1500
+painel 1500
+```
+
+Na ordem de inscrição. `pagar` não sabe o que é recibo.
+
+</Palpite>
+
+Se `recibo` falhar, `painel` não roda. Decidir o que fazer com isso faz parte do padrão. Para não perder avisos, veja [na hora ou em fila](/aprendizado/trade-offs/na-hora-ou-em-fila).
+
+## Uma analogia
+
+Um mural: quem quer lê. A comparação falha porque aqui quem avisa espera cada leitor terminar.
+
+## Quando não usar
+
+Com um só interessado, chame direto: fica visível. O erro mais comum é uma teia de eventos que ninguém consegue seguir.
+
+## Indo mais fundo
+
+O ganho e o preço vêm do mesmo lugar: quem avisa não sabe quem escuta. Para acrescentar uma reação, ótimo. Para responder "o que acontece quando um pagamento é registrado?", é preciso procurar todas as inscrições.
+
+Três decisões precisam ser tomadas, mesmo que por omissão:
+
+- **Falha.** Isolar cada ouvinte num `try` deixa os outros rodarem, mas então o erro precisa ser registrado em algum lugar.
+- **Tempo.** Um ouvinte lento atrasa o pagamento inteiro, porque tudo roda em sequência.
+- **Transação.** Avisar antes de confirmar pode mandar recibo de um pagamento que foi desfeito. Avisar depois pode perder o recibo se o processo cair no intervalo.
+
+Se perder o aviso é inaceitável, grave a intenção junto com o pagamento, na mesma transação, e deixe outro processo enviar.
+
+A ordem de inscrição não deve importar. Se um ouvinte depende de outro ter rodado antes, isso é uma sequência, e uma função que chama os dois em ordem é mais honesta.
+
+**Erro comum:** inscrever a mesma função duas vezes, por rodar a montagem de novo, e mandar dois recibos.
+
+## Como cobram isso
+
+**Pergunta comum:** "Observer ou fila?"
+
+Observer em memória é simples e some com o processo. Fila persiste e tenta de novo, ao custo de operar mais uma peça.
+
+<ExpliqueVoce conceito="padrao-observer" lang="pt" pergunta="Que reação em cadeia do seu sistema poderia virar um aviso?" />

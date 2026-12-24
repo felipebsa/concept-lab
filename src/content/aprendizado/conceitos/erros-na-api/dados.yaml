@@ -1,0 +1,32 @@
+id: erros-na-api
+trilha: backend
+nivel: 2
+apelidos: {"pt": ["HTTPException", "500", "404"], "en": ["HTTPException", "500", "404"]}
+pergunta: {"pt": "Como responder erro numa API sem vazar o que não deve?", "en": "How do you return errors from an API without leaking what you should not?"}
+resposta: {"pt": "Levante HTTPException com o status certo para erros que o cliente pode corrigir; deixe o inesperado virar 500 genérico e registre os detalhes no servidor. A mensagem ajuda quem usa sem contar como o sistema é por dentro.", "en": "Raise HTTPException with the right status for errors the client can fix; let the unexpected become a generic 500 and log the details on the server. The message helps the caller without telling how the system works inside."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Tratamento de erros separa uma API de protótipo de uma de produção.", "en": "Error handling separates a prototype API from a production one."}
+portas: []
+prerequisitos: ["codigos-de-status"]
+relacionados: ["validacao-com-pydantic"]
+codigo:
+  - {"repo": "LocTis", "caminho": "backend/app/routes/property.py", "commit": "f233a6f555fa0fad7066b515d72b1b6524f9493b", "linhas": "57-62"}
+fontes:
+  - {"titulo": "FastAPI: Handling Errors", "url": "https://fastapi.tiangolo.com/tutorial/handling-errors/", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Uma divisão por zero não tratada na rota devolve ao cliente?", "en": "An unhandled division by zero in a route returns to the client?"}
+    alternativas:
+      - {"texto": {"pt": "500 com uma mensagem genérica", "en": "500 with a generic message"}, "explica": {"pt": "O rastro fica no log do servidor.", "en": "The traceback stays in the server log."}, "correta": true}
+      - {"texto": {"pt": "O rastro completo", "en": "The full traceback"}, "explica": {"pt": "Só em modo de depuração, que não deve ir à produção.", "en": "Only in debug mode, which must not reach production."}}
+      - {"texto": {"pt": "200", "en": "200"}, "explica": {"pt": "É uma falha do servidor.", "en": "It is a server failure."}}
+  - pergunta: {"pt": "Serviço 9 não existe. Que status?", "en": "Service 9 does not exist. Which status?"}
+    alternativas:
+      - {"texto": {"pt": "404", "en": "404"}, "explica": {"pt": "O recurso pedido não está lá.", "en": "The requested resource is not there."}, "correta": true}
+      - {"texto": {"pt": "500", "en": "500"}, "explica": {"pt": "Não houve falha do servidor.", "en": "The server did not fail."}}
+      - {"texto": {"pt": "200 com erro no corpo", "en": "200 with an error in the body"}, "explica": {"pt": "Cliente e monitoramento leriam como sucesso.", "en": "Clients and monitoring would read success."}}
+  - pergunta: {"pt": "Pedir o serviço de outro cliente. Muitas APIs respondem?", "en": "Asking for another customer's service. Many APIs answer?"}
+    alternativas:
+      - {"texto": {"pt": "404, para não confirmar que o registro existe", "en": "404, so as not to confirm the record exists"}, "explica": {"pt": "403 é válido, mas revela que há algo ali.", "en": "403 is valid but reveals something is there."}, "correta": true}
+      - {"texto": {"pt": "500", "en": "500"}, "explica": {"pt": "Não é falha do servidor.", "en": "It is not a server failure."}}
+      - {"texto": {"pt": "200 vazio", "en": "Empty 200"}, "explica": {"pt": "Confunde quem chama.", "en": "It confuses callers."}}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

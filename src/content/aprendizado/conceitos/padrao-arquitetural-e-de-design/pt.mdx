@@ -1,0 +1,74 @@
+Os dois se chamam "padrão", e por isso se confundem. A diferença é o tamanho do problema que resolvem.
+
+## O problema
+
+Alguém diz "usamos o padrão repository" e outro responde "nossa arquitetura é em camadas". Falam de coisas em escalas diferentes.
+
+## Como funciona
+
+| | Padrão de arquitetura | Design pattern |
+| --- | --- | --- |
+| Alcance | o sistema | um ponto do código |
+| Exemplo | camadas, cliente e servidor | strategy, adapter |
+| Trocar custa | muito | pouco |
+
+Um **strategy** em Python pode ser só passar uma função:
+
+```python roda
+def frete_normal(peso):
+    return 10 + peso
+
+def frete_gratis(peso):
+    return 0
+
+def total(preco, peso, frete):
+    return preco + frete(peso)
+
+print(total(100, 2, frete_normal))
+print(total(100, 2, frete_gratis))
+```
+
+<Palpite pergunta="Sem nenhum if, o que muda entre as duas chamadas?">
+
+```text saida
+112
+100
+```
+
+Só a função entregue. `total` não sabe qual regra usa.
+
+</Palpite>
+
+Um design pattern é uma ideia de solução, não um trecho para copiar. O mesmo padrão tem formas diferentes em cada linguagem.
+
+## Uma analogia
+
+Urbanismo e marcenaria: o plano do bairro e o encaixe de uma gaveta. A comparação falha porque, em código, um encaixe repetido em todo lugar acaba virando o desenho do bairro.
+
+## Quando não usar um padrão
+
+Se há uma regra de frete e não há segunda à vista, um cálculo direto vence. O erro mais comum é escolher o padrão antes de ter o problema, só para usar o nome.
+
+## Indo mais fundo
+
+Os dois tipos se encaixam. Uma arquitetura em camadas diz que a regra não conhece o banco. Um design pattern, como repository, é um dos jeitos de cumprir isso num ponto específico. É possível ter a arquitetura sem o padrão (a rota lê os dados e passa valores simples para a regra) e ter o padrão sem a arquitetura (um repository que a regra ignora).
+
+Três perguntas ajudam a classificar:
+
+1. Se eu remover isso, quantos arquivos mudam? Poucos sugerem design; o projeto inteiro sugere arquitetura.
+2. A decisão aparece no desenho do sistema que você faria num quadro? Se sim, é de arquitetura.
+3. O nome descreve objetos colaborando ou partes do sistema e o caminho entre elas?
+
+Alguns nomes ficam no meio. MVC é chamado de um e de outro, porque pode organizar uma tela ou o projeto todo. Não vale brigar pela etiqueta: diga o alcance que você tem em mente.
+
+Saber o nome serve para conversar. "Põe um adapter aqui" economiza um parágrafo, desde que os dois entendam o mesmo. Quando há dúvida, descrever o que o código faz é mais claro que citar o padrão.
+
+**Erro comum:** responder "usamos MVC" quando perguntam pela arquitetura, sem dizer onde ficam as regras nem onde os dados moram.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença entre padrão arquitetural e de projeto?"
+
+Uma boa resposta fala de alcance e custo de troca, e dá um exemplo de cada. Camadas e strategy servem bem.
+
+<ExpliqueVoce conceito="padrao-arquitetural-e-de-design" lang="pt" pergunta="Classifique: MVC, factory, filas entre serviços, adapter. Justifique cada um." />
