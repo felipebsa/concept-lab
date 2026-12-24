@@ -52,6 +52,22 @@ It is showing a new clerk three calls done well.
 
 The comparison breaks at one point: the clerk knows they are only examples. A model may take them as rules.
 
+## Choosing what to show
+
+Good examples cover the boundaries, not only the easy case. For the shop, include a request without an order number, an off-scope topic and an annoyed customer. The model learns from the example what to do when something is missing, which is where instructions tend to be vague.
+
+Vary the length and opening of the replies. If all three start with "Sure!", all the next ones will.
+
+Never use real customer data. An example with a true name, phone or address goes into every call and may surface in a reply to someone else. Invent them.
+
+Review the examples when the rule changes. An example saying "within 7 days" keeps teaching 7 after the policy became 10, even with the instruction updated, and the two texts then contradict each other in the same request.
+
+If possible, generate the example passage from the same data as the policy.
+
+## Test without the examples
+
+Run the same list of questions with and without the block of examples and compare the replies side by side. If tone and format do not change, the block is only costing tokens. If some cases get better and others worse, look at what the worse ones share: it is usually a topic no example covers, which the model forced into the nearest mould.
+
 ## When not to use them
 
 If a one-sentence instruction already works, examples only cost tokens. For a strict format, structured output is usually safer than examples.

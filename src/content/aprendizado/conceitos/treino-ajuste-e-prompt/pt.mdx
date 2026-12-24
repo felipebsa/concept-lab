@@ -69,6 +69,16 @@ O treino é o que a pessoa aprendeu na vida. O prompt é o recado colado na mesa
 
 A comparação falha num ponto: uma pessoa acaba decorando o recado. O modelo nunca decora por ler um prompt.
 
+## Três perguntas para saber onde mexer
+
+1. **A informação muda com que frequência?** Preço e estoque mudam: vão no pedido, lidos na hora.
+2. **É um jeito de responder, e não um dado?** Se instruções e exemplos não bastam, ajuste fino entra na conversa.
+3. **Alguém precisa saber de onde veio a resposta?** Com o dado no pedido, dá para mostrar o trecho. Com o dado dentro dos parâmetros, não.
+
+A terceira pesa quando há reclamação. Se o cliente diz que o assistente prometeu 30 dias, você quer abrir o registro do pedido e ver qual texto foi enviado. Guardar o pedido junto da resposta, sem dados pessoais desnecessários, torna o erro investigável.
+
+Repare também que uma correção digitada no chat vale enquanto está no texto enviado. Na conversa seguinte, ela só existe se o seu programa a incluir de novo.
+
 ## Quando não usar o prompt para tudo
 
 Se a instrução é enorme e repetida em toda chamada, custa tokens e pode confundir. Aí se mede se vale um documento buscado sob demanda, ou outra saída.

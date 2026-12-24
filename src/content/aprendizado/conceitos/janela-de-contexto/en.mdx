@@ -62,4 +62,12 @@ If the conversation fits comfortably and the cost is fine, send it all. Trimming
 
 The most common mistake is believing the model keeps the conversation between calls.
 
+## What counts inside the window
+
+Before sending, take stock of the request: system instructions, documents, tool results, history and the question. The reply needs room too. A request that fills the window leaves little for what the model will write.
+
+When the limit is passed, the API rejects the request with an error, and a program that does not handle it breaks precisely in the longest conversations, often those of the most tangled customers. It is worth testing your program with an artificially large history.
+
+There are three common strategies and each loses something. **Cutting the start** loses old facts. **Summarising** loses detail. **Keeping facts aside** requires deciding what a fact is, and that decision can be wrong. They combine: fixed facts, a summary of the middle and the latest messages in full.
+
 <ExpliqueVoce conceito="janela-de-contexto" lang="en" pergunta="How would you design the sending of a long conversation so that you neither lose the customer's name nor pay for everything?" />

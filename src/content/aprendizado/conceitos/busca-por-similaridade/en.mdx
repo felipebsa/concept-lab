@@ -57,6 +57,14 @@ It is asking a librarian for the book most like your description: they always br
 
 The comparison breaks at one point: a good librarian says "we do not have it". Ranking says nothing without the cut-off.
 
+## How many passages to send
+
+Search orders them; how many go in the request is still open. One is cheap and fails when the answer is split between the rule and the exception. Many bring the exception, plus text that distracts and costs.
+
+Measure with your own questions: for each, note which passage holds the answer and see where it ranks. If it usually comes first or second, three passages are plenty. If it comes eighth, raising the number hides a problem in search or in how the document was split.
+
+This measure separates two failures that look alike to the customer. If the right passage **was not retrieved**, the fix is in search. If it was retrieved and the answer came out wrong, it is in the request to the model. Without logging which passages were sent, you cannot tell which happened.
+
 ## When not to use it
 
 If the user is after an exact name or code, use text search, or both together.

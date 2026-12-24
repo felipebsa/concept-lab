@@ -50,4 +50,12 @@ In a short chat in an app, ignore tokens. They start to matter with long text, c
 
 The most common mistake is estimating from the word count and blowing past the limit.
 
+## A pocket calculation
+
+Suppose every reply from the assistant carries the whole conversation. On the first message a few dozen tokens go. On the twentieth, the nineteen earlier ones go plus the new one. What the customer just typed is a small fraction of what is sent.
+
+So when an API bill grows, looking only at the question misleads. Log the input and output counts the response itself reports and see which part dominates: fixed instructions, history or a pasted document.
+
+A useful habit before pasting a large file into a chat is to ask whether all of it needs to go. A thousand-line log where only twenty lines matter costs as a thousand, and the twenty get harder to find for whoever reads it, model or person.
+
 <ExpliqueVoce conceito="token" lang="en" pergunta="Explain to someone why a model may get the number of letters in a word wrong, using the idea of tokens." />
