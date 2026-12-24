@@ -1,0 +1,56 @@
+## Counting pages or leaving a bookmark
+
+To return to a book, you can remember "I was on sheet 212" or leave a bookmark. If someone tears sheets out of the beginning, number 212 now points to a different passage. The bookmark stays put.
+
+`OFFSET` is the number. A cursor is the bookmark.
+
+## The cost of skipping
+
+On a table with 2 million payments in PostgreSQL 16, we asked for 20 rows at deeper and deeper positions. Both queries returned the same rows.
+
+| Rows before the page | `OFFSET` | Cursor |
+| --- | --- | --- |
+| 1,000 | 0.3 ms | 0.1 ms |
+| 100,000 | 10 ms | 0.1 ms |
+| 1 million | 101 ms | 0.15 ms |
+| 1.9 million | 281 ms | 0.2 ms |
+
+The PostgreSQL documentation explains it: skipped rows still have to be computed inside the server. With a cursor, the index goes straight to the spot.
+
+Look at the first row too. With a thousand records, you can't see the difference. Switching to a cursor there would only take away the reader's "page 3 of 12".
+
+## The item that vanishes
+
+Slowness is the well-known part. This is the one people forget. A list from 1 to 10, three per page, highest first:
+
+```text
+page 1: 10, 9, 8
+
+11 and 12 arrive:   OFFSET → 9, 8, 7     cursor → 7, 6, 5
+9 is deleted:       OFFSET → 6, 5, 4     cursor → 7, 6, 5
+```
+
+When new rows arrive, `OFFSET` repeats 9 and 8. It's annoying, and you can see it. When a row is deleted, **7 never appears**. On a screen, maybe nobody notices. In a program copying data, it's one payment missing from the other system.
+
+## The tie
+
+Either way, sorting only by date is a trap. We put seven rows on the same day and asked for the second page with `WHERE day < '2026-12-01'`: **zero** rows came back. Every remaining row was from that same day, and the cursor skipped them all.
+
+The fix is to add something that never repeats:
+
+```sql
+SELECT * FROM payments
+WHERE (day, id) < ('2026-12-01', 5)
+ORDER BY day DESC, id DESC
+LIMIT 3;
+```
+
+`OFFSET` needs the same care: without a unique order, the database may return tied rows in a different sequence on the next page.
+
+## The price of the total
+
+Writing "page 3 of 12" means counting. Counting the 2 million took 74 ms, far more than fetching the first 20 rows. In Nidaris every page runs both queries, and with a few dozen records per owner that's no burden. On a huge table, many products replace the total with "more than 10,000 results", or just a next button.
+
+## If you expose it in an API
+
+Hand out the cursor as an opaque string that the client sends back without interpreting. That way you can change what's inside without breaking anyone. And validate what comes back: it arrives from outside, like any other parameter.

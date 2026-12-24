@@ -1,0 +1,62 @@
+## Three ways to wait for a parcel
+
+You can go down to the front desk every hour and ask. You can leave the intercom on and wait for the doorman to tell you. Or you can stay on an open call with them, both of you talking.
+
+The first is *polling*, the second is SSE, the third is WebSocket. The third is the most complete, and nobody stays on a three-hour call because of a parcel.
+
+## What we measured
+
+A FastAPI server produced 8 events, one every 2.3 seconds. Three clients listened at the same time, on the same machine.
+
+| Approach | Requests made | Average delay | Longest delay |
+| --- | --- | --- | --- |
+| Polling every 2 s | 11 | 1,232 ms | 1,991 ms |
+| SSE | 1 | 3 ms | |
+| WebSocket | 1 | 3 ms | |
+
+Polling is late by at most one interval, and by about half on average. Choosing the interval is choosing the delay.
+
+And look at the last two rows: **SSE and WebSocket tied.** Anyone swapping SSE for WebSocket hoping to receive things faster gains nothing. What WebSocket adds is the other direction.
+
+## The polling sums
+
+Many people dismiss polling by instinct. Do the sums first. With 50 people and one question every 10 seconds, that's 5 requests a second, which a small server won't even notice. With 50,000 people it's 5,000 a second, nearly all answering "nothing changed".
+
+Two habits help a lot:
+
+- **Stop while the tab is hidden.** The browser tells you through the `visibilitychange` event.
+- **Ask only for what changed.** Send the last id you have, instead of downloading the whole list.
+
+## SSE is smaller than it looks
+
+On the screen's side, it's two lines:
+
+```js
+const events = new EventSource("/notices");
+events.onmessage = (e) => show(JSON.parse(e.data));
+```
+
+On the server's side, it's a text response that never ends:
+
+```text
+id: 41
+data: {"type": "payment", "amount": 1500}
+
+```
+
+If the connection drops, the browser reconnects by itself. The `id` field marks the last event seen, and with it the server can send what was missed. That only works if the events are stored somewhere.
+
+The catch is an old one. Over HTTP/1.1 the browser opens at most **6 connections per domain**, across all tabs. Someone with seven tabs of your system sees the seventh hang. Over HTTP/2 the default limit rises to 100, so check which version your server delivers.
+
+## What changes when the connection stays open
+
+This applies to both SSE and WebSocket, and it's where the work is:
+
+1. **Each person holds a connection.** A server that reserves a thread, or a database connection, for each one runs out quickly.
+2. **The event has to find the person.** With two servers, a payment recorded on A must notify someone connected to B. A channel usually goes in between, such as Redis or PostgreSQL's `LISTEN/NOTIFY`.
+3. **The login ages.** The person was checked on connecting. If they lose access an hour later, the connection is still there until someone closes it.
+4. **Deploying a new version drops everyone**, and they all reconnect together. Spread the return with a random wait.
+
+## Real time announces, the database remembers
+
+Treat the message as a ring of the doorbell, not as the parcel. Save the notification in the database and use the channel only to say "there's news". If the announcement is lost, the person sees it on reloading. If the channel is the only copy, what's lost doesn't come back.

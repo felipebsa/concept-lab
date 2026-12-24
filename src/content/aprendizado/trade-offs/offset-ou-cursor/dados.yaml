@@ -1,0 +1,94 @@
+id: offset-ou-cursor
+ordem: 110
+tema: api
+nivel: 2
+pergunta: { pt: "Paginar por número de página ou por cursor?", en: "Paginate by page number or by cursor?" }
+resposta:
+  pt: "Número de página serve para listas de tamanho comum em que a pessoa quer pular para a página 7. Cursor serve para listas enormes, para rolagem sem fim e para dados que mudam durante a leitura. Nos dois, ordene por algo que nunca empate."
+  en: "Page numbers suit lists of ordinary size where people want to jump to page 7. Cursors suit huge lists, endless scrolling and data that changes while being read. Either way, sort by something that never ties."
+opcoes:
+  - id: offset
+    nome: { pt: "Número de página", en: "Page number" }
+    resumo: { pt: "`LIMIT 20 OFFSET 40`: pule 40 linhas e traga 20.", en: "`LIMIT 20 OFFSET 40`: skip 40 rows and bring 20." }
+    ganha:
+      - { pt: "Dá para mostrar \"página 3 de 12\" e pular para qualquer uma.", en: "You can show \"page 3 of 12\" and jump to any of them." }
+      - { pt: "Funciona com qualquer ordenação, sem preparar nada.", en: "It works with any sorting, with nothing to prepare." }
+    paga:
+      - { pt: "O banco lê e joga fora tudo o que foi pulado. A página do fundo é a mais lenta.", en: "The database reads and discards everything skipped. The deepest page is the slowest." }
+      - { pt: "Se entra ou sai uma linha no meio da leitura, um item se repete ou some.", en: "If a row arrives or leaves while someone is reading, an item repeats or vanishes." }
+    escolha: { pt: "a lista tem até alguns milhares de linhas e a pessoa navega por páginas.", en: "the list has up to a few thousand rows and people navigate by page." }
+  - id: cursor
+    nome: { pt: "Cursor", en: "Cursor" }
+    resumo: { pt: "`WHERE id < 981 LIMIT 20`: continue de onde parei.", en: "`WHERE id < 981 LIMIT 20`: carry on from where I stopped." }
+    ganha:
+      - { pt: "O índice leva direto ao ponto. A milésima página custa o mesmo que a segunda.", en: "The index goes straight to the spot. The thousandth page costs the same as the second." }
+      - { pt: "Linhas novas no topo não bagunçam o que já foi lido.", en: "New rows at the top don't disturb what was already read." }
+    paga:
+      - { pt: "Não há \"ir para a página 7\", só próxima e anterior.", en: "There's no \"go to page 7\", only next and previous." }
+      - { pt: "Cada ordenação precisa de um índice e de um critério de desempate.", en: "Each sort order needs an index and a tie-breaker." }
+    escolha: { pt: "a lista cresce sem limite, ou quem lê é um programa que precisa passar por tudo.", en: "the list grows without limit, or the reader is a program that must go through everything." }
+situacoes:
+  - caso:
+      pt: "Um dono de imóveis vê a lista dos seus 60 imóveis, 24 por página, e às vezes ordena pelo endereço."
+      en: "A property owner browses their 60 properties, 24 per page, sometimes sorted by address."
+    vereditos:
+      offset: { nota: melhor, porque: { pt: "São três páginas. Pular 48 linhas não custa nada, e ver \"3 de 3\" ajuda. É o que o Nidaris faz.", en: "That's three pages. Skipping 48 rows costs nothing, and seeing \"3 of 3\" helps. It's what Nidaris does." } }
+      cursor: { nota: evite, porque: { pt: "Você perderia o número da página e criaria um cursor por ordenação para resolver uma lentidão que não existe.", en: "You'd lose the page number and build a cursor per sort order to fix a slowness that doesn't exist." } }
+    muda:
+      se: { pt: "O maior cliente é uma imobiliária com 80 mil registros, e abre a última página toda manhã.", en: "The biggest customer is an agency with 80,000 records that opens the last page every morning." }
+      entao: { pt: "Antes de trocar, pergunte por que a última página. Talvez falte só inverter a ordem.", en: "Before switching, ask why the last page. Maybe all it needs is the reverse order." }
+  - caso:
+      pt: "Um aplicativo mostra um feed com rolagem sem fim. Chegam publicações novas a cada segundo."
+      en: "An app shows a feed with endless scrolling. New posts arrive every second."
+    vereditos:
+      cursor: { nota: melhor, porque: { pt: "Cada pedido diz \"depois desta publicação\". As novas entram no topo sem empurrar o que a pessoa está lendo.", en: "Each request says \"after this post\". New ones go in at the top without pushing what the person is reading." } }
+      offset: { nota: evite, porque: { pt: "Entraram duas publicações entre um pedido e outro? As duas últimas que a pessoa viu aparecem de novo.", en: "Two posts arrived between requests? The last two the person saw show up again." } }
+    muda:
+      se: { pt: "O feed é ordenado por relevância, e a nota muda a cada minuto.", en: "The feed is sorted by relevance, and the score changes every minute." }
+      entao: { pt: "O cursor aponta para uma posição que se move. Guarde a lista de ids da sessão por alguns minutos e pagine dentro dela.", en: "The cursor points to a position that moves. Store the session's list of ids for a few minutes and paginate inside it." }
+  - caso:
+      pt: "Um parceiro lê os 2 milhões de pagamentos pela API, toda noite, para copiar no sistema dele."
+      en: "A partner reads all 2 million payments through the API every night, to copy them into their system."
+    vereditos:
+      cursor: { nota: melhor, porque: { pt: "Se a conexão cair, ele continua do último id. E o tempo de cada página fica constante até o fim.", en: "If the connection drops, they resume from the last id. And each page takes the same time all the way to the end." } }
+      offset: { nota: evite, porque: { pt: "Cada página relê todas as anteriores. No nosso teste, a do fundo levou 281 ms, contra 0,2 ms com cursor.", en: "Each page rereads all the previous ones. In our test the deepest took 281 ms, against 0.2 ms with a cursor." } }
+    muda:
+      se: { pt: "Ele só precisa do que mudou desde ontem.", en: "They only need what changed since yesterday." }
+      entao: { pt: "O cursor vira a data de alteração junto com o id, e 2 milhões de linhas viram algumas centenas.", en: "The cursor becomes the change date plus the id, and 2 million rows become a few hundred." }
+fala:
+  pergunta: { pt: "Como você paginaria uma API?", en: "How would you paginate an API?" }
+  resposta:
+    pt: "Primeiro eu pergunto quem lê e qual o tamanho da lista. Para uma tela administrativa com poucas páginas, uso limit e offset, porque a pessoa quer o total e quer pular. Para um feed ou uma exportação, uso cursor: o cliente manda o último item que viu, e a consulta filtra a partir dele usando o índice. Nos dois casos a ordenação precisa ser única, então eu ordeno pela data e uso o id como desempate. Eu também limitaria o tamanho da página no servidor. E lembraria que mostrar o total exige contar, o que em tabela grande às vezes custa mais que a própria página."
+    en: "First I ask who reads it and how big the list is. For an admin screen with a few pages, I use limit and offset, because people want the total and want to jump. For a feed or an export, I use a cursor: the client sends the last item it saw, and the query filters from there using the index. Either way the sort must be unique, so I sort by date and use the id as a tie-breaker. I'd also cap the page size on the server. And I'd remember that showing the total means counting, which on a large table can cost more than the page itself."
+pedido:
+  pt: |
+    Preciso paginar esta lista: [qual]. Linhas hoje e em dois anos: [números]. Banco: [qual].
+
+    Quem lê: [pessoa em uma tela, rolagem sem fim, outro sistema].
+    Precisa mostrar o total ou pular para uma página: [sim ou não]. Ordenações possíveis: [liste].
+    A lista muda enquanto é lida: [com que frequência].
+
+    Antes de escrever código:
+    1. Recomende offset ou cursor para este caso e diga o que eu perco.
+    2. Garanta uma ordenação sem empate e mostre o índice que a sustenta.
+    3. Escreva um teste em que uma linha entra e outra sai entre a página 1 e a 2, e diga o resultado esperado.
+    4. Limite o tamanho da página no servidor.
+    5. Se eu pedir o total, mostre quanto custa contar.
+  en: |
+    I need to paginate this list: [which]. Rows today and in two years: [numbers]. Database: [which].
+
+    Who reads it: [a person on a screen, endless scroll, another system].
+    Must it show the total or jump to a page: [yes or no]. Possible sort orders: [list].
+    Does the list change while being read: [how often].
+
+    Before writing any code:
+    1. Recommend offset or cursor for this case and say what I lose.
+    2. Ensure a sort order with no ties and show the index behind it.
+    3. Write a test where one row arrives and another leaves between pages 1 and 2, and state the expected result.
+    4. Cap the page size on the server.
+    5. If I ask for the total, show what counting costs.
+codigo:
+  - { repo: Nidaris, caminho: backend/app/core/pagination.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "36-47" }
+fontes:
+  - { titulo: "PostgreSQL 16: LIMIT and OFFSET", url: "https://www.postgresql.org/docs/16/queries-limit.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

@@ -1,0 +1,65 @@
+## The shape is always there
+
+Document databases are often sold as "schemaless". But if your code reads `order.total`, it expects a `total` to exist and to be a number. That's a schema. The question is **who checks it**: the database, when saving, or your code, when reading, months later.
+
+## The same mistake, saved both ways
+
+We stored 200,000 orders in PostgreSQL 16, once in tables and once in a `jsonb` column with no rules at all. Then we tried to save three bad orders.
+
+| Bad order | Tables | Document |
+| --- | --- | --- |
+| `total` holding the text "ten" | Refused | Accepted |
+| A client who doesn't exist | Refused | Accepted |
+| A field spelled `totl` | No such column | Accepted |
+
+Right after, we asked for the sum of all totals:
+
+```text
+table      49900000.00
+document   InvalidTextRepresentation
+```
+
+The "ten" took down the whole report. The mistake happened on writing, and the bill arrived on reading, to someone else. The order with `totl` is worse: it doesn't even fail, it's just left out of the sum.
+
+You can put rules on documents. PostgreSQL accepts a `CHECK` on `jsonb`, and document databases have schema validation. They're optional, so they tend to be left for later.
+
+## Copied data
+
+In the document, the client's name went inside each order. Reading is great: everything comes together. Then the client changed their name.
+
+| | Rows changed | Time |
+| --- | --- | --- |
+| Tables | 1 | 0.8 ms |
+| Document | 202 | 42 ms |
+
+The time isn't alarming. The worry is the update stopping halfway and the client ending up with two names.
+
+Sometimes the copy is right. The delivery address on an old order **should** stay as it was. The rule is the same as in [store or compute](/en/aprendizado/trade-offs/guardar-ou-calcular): copy facts from the past, link live data.
+
+## The middle road, in Nidaris
+
+The property model has address, kind and status in columns, plus this field (comment translated):
+
+```python
+extra_data: Mapped[Optional[dict]] = mapped_column(JSONB)  # custom fields per kind of property
+```
+
+Number and block for a flat, other things for a warehouse. A new kind needs no migration.
+
+The cost shows up where the field is used. A contract's due day also lives in an `extra_data`, and the code reading it has to be suspicious (`dia_vencimento` means due day):
+
+```python
+day = (contract.extra_data or {}).get("dia_vencimento")
+return day if isinstance(day, int) and 1 <= day <= 31 else contract.start_date.day
+```
+
+That line does by hand what `CHECK (day BETWEEN 1 AND 31)` would do. **Our reading:** the field already has a rule and already takes part in calculations, two signs that it's ready to become a column.
+
+## When to promote a field
+
+- Someone filters or sorts by it on a screen.
+- It goes into a sum or a report.
+- There is such a thing as an invalid value, and you can say which.
+- It points to another record.
+
+The PostgreSQL documentation adds one more piece of advice: changing a part of the document locks the whole row. Two people editing different parts compete for the same record. Keep documents small.
