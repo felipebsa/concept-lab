@@ -1,0 +1,65 @@
+Finding a customer in a list of a million may take a million comparisons. In a `dict` it usually takes one. The trick is not to search.
+
+## The problem
+
+```python
+customers = [("ana", 10), ("bia", 7), ("caio", 3)]
+
+for name, points in customers:
+    if name == "caio":
+        print(points)
+```
+
+The time grows with the list. We want to go straight there.
+
+## How it works
+
+A `dict` keeps an array of positions. To know where `"caio"` lives, it computes `hash("caio")` and turns the number into a position. Let's imitate it with 8 positions and numeric keys, whose hash is the number itself:
+
+```python roda
+slots = [None] * 8
+for key in (10, 3, 18):
+    i = hash(key) % 8
+    while slots[i] is not None:
+        print(f"{key}: slot {i} taken")
+        i = (i + 1) % 8
+    slots[i] = key
+    print(f"{key} went to slot {i}")
+```
+
+<Palpite pergunta="10 % 8 is 2, and so is 18 % 8. What happens to 18?">
+
+```text saida
+10 went to slot 2
+3 went to slot 3
+18: slot 2 taken
+18: slot 3 taken
+18 went to slot 4
+```
+
+That is a **collision**. The rule is to find another slot. CPython uses a smarter probing sequence than "the next one", but the idea is the same.
+
+</Palpite>
+
+When the table gets too full, the dict builds a bigger one and redistributes. That keeps collisions rare.
+
+Two consequences:
+
+- The key must be immutable: a `tuple` works, a `list` does not.
+- A `dict` returns keys in insertion order, guaranteed since Python 3.7. A `set` promises no order.
+
+## An analogy
+
+A locker room where your locker number comes from a sum over your name. You do not open door after door. It fails because two names can give the same locker, so you need a rule for the second.
+
+## When not to use it
+
+If you need neighbors in order ("the next price above 50"), hashing does not help: use a sorted list with `bisect`. It also uses more memory than a list. The most common mistake is saying a dict is always O(1). It is O(1) **on average**; many collisions lead to O(n).
+
+## How it gets asked
+
+**Common question:** "How does a hash table work inside?"
+
+A good answer covers hash, position, collision, resizing, and the difference between average and worst case.
+
+<ExpliqueVoce conceito="dict-e-set-por-dentro" lang="en" pergunta="Why would changing a key after storing it make it disappear?" />

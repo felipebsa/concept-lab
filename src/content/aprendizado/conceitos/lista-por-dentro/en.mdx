@@ -1,0 +1,68 @@
+A support queue: customers join at the end and leave from the front. With a list, half of that work is free and the other half gets more expensive with every person who joins.
+
+## The problem
+
+```python
+queue = []
+queue.append("Ana")      # arrives: end
+queue.append("Bia")
+first = queue.pop(0)     # leaves: front
+```
+
+It works with two people. With a hundred thousand, each `pop(0)` shoves the other 99,999 one slot over.
+
+## How it works
+
+A CPython list is an array: one contiguous block with the references side by side. To read `queue[i]`, one bit of arithmetic from the start is enough.
+
+At the end, the block usually has slack. You can see the slack in the size in bytes, which rises in steps:
+
+```python roda
+import sys
+
+items, before, changes = [], 0, 0
+for i in range(1000):
+    items.append(i)
+    now = sys.getsizeof(items)
+    if now != before:
+        changes += 1
+        before = now
+print("appends:", len(items))
+print("times it grew:", changes)
+```
+
+<Palpite pergunta="In a thousand appends, about how many times did the block have to grow?">
+
+```text saida
+appends: 1000
+times it grew: 28
+```
+
+Only 28 times. Each time it grows, Python reserves slack in proportion to the size. The other hundreds of appends just fill the slack.
+
+</Palpite>
+
+There is no slack at the front. `pop(0)` and `insert(0, x)` move everything else.
+
+| Operation | Cost |
+| --- | --- |
+| `items[i]` | O(1) |
+| `items.append(x)`, `items.pop()` | O(1) amortized |
+| `items.insert(0, x)`, `items.pop(0)` | O(n) |
+| `x in items` | O(n) |
+
+## An analogy
+
+A row of numbered chairs. Taking the next empty one is quick. Taking the first forces the whole row to shift by a chair. The comparison fails when the block fills up: then the entire row moves to a bigger room.
+
+## When not to use it
+
+Do not use a list as a queue that leaves from the front. Use a `deque`, covered in [deque and heap](/en/aprendizado/conceito/deque-e-heap). The opposite holds too: for heavy access to the middle, the list beats the `deque`. The most common mistake is thinking "O(1) amortized" means no single append is ever slow.
+
+## How it gets asked
+
+**Common question:** "What does inserting at the front and at the end of a dynamic array cost? Why?"
+
+A good answer mentions the contiguous block, the slack at the end, and explains "amortized" in your own words.
+
+<ExpliqueVoce conceito="lista-por-dentro" lang="en" pergunta="Explain amortized without using the word average: why does reserving extra room solve it?" />

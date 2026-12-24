@@ -1,0 +1,69 @@
+A lista resolve quase tudo, até a ordem de saída importar. Se sai quem chegou primeiro, há uma estrutura melhor. Se sai o mais urgente, há outra.
+
+## O problema
+
+Um suporte atende por ordem de chegada. `lista.pop(0)` empurra a fila inteira a cada atendimento. Depois a regra muda: atender o mais urgente. Ordenar a lista a cada chamado novo funciona e desperdiça trabalho.
+
+## deque: as duas pontas
+
+```python roda
+from collections import deque
+
+fila = deque(["Ana", "Bia"])
+fila.append("Caio")
+print(fila.popleft())
+print(list(fila))
+```
+
+```text saida
+Ana
+['Bia', 'Caio']
+```
+
+`append` e `popleft` custam O(1). O preço: ler um item do meio é O(n).
+
+## heap: sempre o menor
+
+```python roda
+import heapq
+
+chamados = []
+heapq.heappush(chamados, (3, "trocar senha"))
+heapq.heappush(chamados, (1, "site fora do ar"))
+heapq.heappush(chamados, (2, "boleto errado"))
+
+print(chamados[0])
+while chamados:
+    print(heapq.heappop(chamados)[1])
+```
+
+<Palpite pergunta="Os chamados entraram na ordem 3, 1, 2. Em que ordem saem?">
+
+```text saida
+(1, 'site fora do ar')
+site fora do ar
+boleto errado
+trocar senha
+```
+
+Saem por prioridade. Por dentro, o heap é uma lista comum em que cada item `k` é menor ou igual aos itens `2k+1` e `2k+2`. Não está toda ordenada, e não precisa: só o topo importa.
+
+</Palpite>
+
+Para o **maior** primeiro, guarde o número negativo. Veja o heap se arrumando na [animação de heap](/aprendizado/algoritmos/heap).
+
+## Uma analogia
+
+O `deque` é a fila do pão. O heap é a triagem do pronto-socorro. A triagem falha como comparação porque médicos podem reavaliar um paciente, e o `heapq` não muda a prioridade de quem já está dentro.
+
+## Quando não usar
+
+Se você vai ordenar uma vez e só ler, `sorted` é mais simples que um heap. Se quer o menor uma única vez, `min` basta. O erro mais comum é percorrer o heap com `for` esperando ordem.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você pegaria os k maiores de um fluxo de dados?"
+
+Uma boa resposta mantém um heap mínimo de tamanho k, tira o menor quando passar de k e diz o custo: O(n log k).
+
+<ExpliqueVoce conceito="deque-e-heap" lang="pt" pergunta="Por que o heap não precisa manter tudo ordenado para entregar o menor?" />

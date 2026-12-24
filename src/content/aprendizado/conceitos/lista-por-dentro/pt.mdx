@@ -1,0 +1,68 @@
+Uma fila de atendimento: chega cliente no fim, sai cliente do começo. Com uma lista, metade desse trabalho é de graça e a outra metade fica mais cara a cada pessoa que entra.
+
+## O problema
+
+```python
+fila = []
+fila.append("Ana")     # chega: fim
+fila.append("Bia")
+proximo = fila.pop(0)  # sai: começo
+```
+
+Funciona com duas pessoas. Com cem mil, cada `pop(0)` empurra as outras 99.999 uma casa.
+
+## Como funciona
+
+A lista do CPython é um vetor: um bloco contínuo com as referências lado a lado. Para ler `fila[i]`, basta uma conta a partir do começo.
+
+No fim, o bloco costuma ter folga. Dá para ver a folga pelo tamanho em bytes, que sobe em degraus:
+
+```python roda
+import sys
+
+lista, antes, mudancas = [], 0, 0
+for i in range(1000):
+    lista.append(i)
+    agora = sys.getsizeof(lista)
+    if agora != antes:
+        mudancas += 1
+        antes = agora
+print("appends:", len(lista))
+print("vezes que cresceu:", mudancas)
+```
+
+<Palpite pergunta="Em mil appends, o bloco precisou crescer mais ou menos quantas vezes?">
+
+```text saida
+appends: 1000
+vezes que cresceu: 28
+```
+
+Só 28 vezes. Cada vez que cresce, o Python reserva folga proporcional ao tamanho. As outras centenas de appends só preenchem a folga.
+
+</Palpite>
+
+No começo não existe folga. `pop(0)` e `insert(0, x)` movem todo o resto.
+
+| Operação | Custo |
+| --- | --- |
+| `lista[i]` | O(1) |
+| `lista.append(x)`, `lista.pop()` | O(1) amortizado |
+| `lista.insert(0, x)`, `lista.pop(0)` | O(n) |
+| `x in lista` | O(n) |
+
+## Uma analogia
+
+Uma fileira de cadeiras numeradas. Sentar na próxima vazia é rápido. Sentar na primeira obriga a fileira inteira a pular uma cadeira. A comparação falha quando o bloco enche: aí a fileira toda se muda para uma sala maior.
+
+## Quando não usar
+
+Não use lista como fila que sai pelo começo. Troque por `deque`, o assunto de [deque e heap](/aprendizado/conceito/deque-e-heap). O contrário também vale: para acessar muito pelo meio, a lista ganha do `deque`. O erro mais comum é achar que "O(1) amortizado" quer dizer que nenhum append demora.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual é o custo de inserir no começo e no fim de um array dinâmico? Por quê?"
+
+Uma boa resposta fala do bloco contínuo, da folga no fim e explica "amortizado" com as próprias palavras.
+
+<ExpliqueVoce conceito="lista-por-dentro" lang="pt" pergunta="Explique amortizado sem usar a palavra média: por que reservar espaço a mais resolve?" />

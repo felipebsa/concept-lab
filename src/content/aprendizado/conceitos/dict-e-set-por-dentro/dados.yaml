@@ -1,0 +1,53 @@
+id: dict-e-set-por-dentro
+trilha: logica
+nivel: 2
+apelidos: {pt: [tabela hash, hash table], en: [hash table]}
+pergunta: {pt: 'Como um dict acha uma chave sem procurar?', en: 'How does a dict find a key without searching?'}
+resposta: {pt: 'Ele calcula um número a partir da chave (o hash) e usa esse número para escolher a posição num vetor. Na média, achar, inserir e apagar custam O(1). Por isso a chave precisa ser imutável. O set funciona do mesmo jeito, sem valores.', en: 'It computes a number from the key (the hash) and uses it to pick a position in an array. On average, finding, inserting and deleting cost O(1). That is why keys must be immutable. A set works the same way, without values.'}
+cobrado:
+- entrevista
+- dia-a-dia
+cobrado_porque: {pt: 'Explicar uma tabela hash, com colisão, é pergunta clássica de entrevista.', en: 'Explaining a hash table, collisions included, is a classic interview question.'}
+portas: []
+prerequisitos:
+- custo-escondido
+relacionados: []
+fontes:
+- titulo: 'Python: Design FAQ, como listas e dicionários são implementados'
+  url: https://docs.python.org/3/faq/design.html
+  acessado: &id001 2026-12-24
+- titulo: 'Python: tipos embutidos, dict e set'
+  url: https://docs.python.org/3/library/stdtypes.html
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'Por que uma lista não pode ser chave de dict?', en: 'Why can a list not be a dict key?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'Se ela mudasse, o hash mudaria e a chave não seria mais achada', en: 'If it changed, the hash would change and the key would be lost'}
+    explica: {pt: A posição foi escolhida pelo valor antigo. Use uma tupla., en: The position was chosen from the old value. Use a tuple.}
+  - texto: {pt: Listas são grandes demais, en: Lists are too big}
+    explica: {pt: Tamanho não é o motivo. Tuplas grandes servem., en: Size is not the reason. Big tuples work.}
+  - texto: {pt: Listas não podem ser comparadas, en: Lists cannot be compared}
+    explica: {pt: Podem. O problema é mudarem depois de guardadas., en: They can. The problem is changing after being stored.}
+- pergunta: {pt: 'Duas chaves diferentes caem na mesma posição. O que acontece?', en: 'Two different keys land on the same position. What happens?'}
+  alternativas:
+  - correta: true
+    texto: {pt: A tabela procura outra posição e compara as chaves para não confundi-las, en: The table probes another position and compares keys so they are not mixed up}
+    explica: {pt: 'Colisão é normal. O hash escolhe onde começar, a igualdade decide.', en: 'Collisions are normal. The hash picks where to start, equality decides.'}
+  - texto: {pt: A segunda apaga a primeira, en: The second erases the first}
+    explica: {pt: Só se as chaves forem iguais., en: Only if the keys are equal.}
+  - texto: {pt: O programa lança um erro, en: The program raises an error}
+    explica: {pt: Não há erro. É um caso previsto., en: No error. It is an expected case.}
+- pergunta: {pt: 'Qual destas perguntas o dict NÃO responde rápido?', en: 'Which of these can a dict NOT answer quickly?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'Qual é a menor chave acima de 50?', en: 'What is the smallest key above 50?'}
+    explica: {pt: 'O hash espalha as chaves. Para ordem, precisa ordenar ou usar outra estrutura.', en: Hashing scatters keys. For order you must sort or use another structure.}
+  - texto: {pt: 'Existe a chave ''ana''?', en: 'Is there a key ''ana''?'}
+    explica: {pt: Essa é a especialidade dele., en: That is its specialty.}
+  - texto: {pt: 'Qual é o valor da chave ''ana''?', en: 'What is the value of key ''ana''?'}
+    explica: {pt: 'Também direto, na média.', en: 'Also direct, on average.'}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false

@@ -1,0 +1,56 @@
+id: lista-por-dentro
+trilha: logica
+nivel: 2
+pergunta: {pt: 'Por que o append é barato e o insert no começo é caro?', en: 'Why is append cheap and inserting at the front expensive?'}
+resposta: {pt: 'A lista do Python é um bloco contínuo de referências. Ler pela posição é direto. No fim, quase sempre sobra espaço reservado, então append custa O(1) amortizado. No começo, todos os itens precisam andar uma casa: O(n).', en: 'A Python list is one contiguous block of references. Reading by position is direct. At the end there is usually spare room, so append costs O(1) amortized. At the front every item must shift one slot: O(n).'}
+cobrado:
+- entrevista
+- dia-a-dia
+cobrado_porque: {pt: 'Listas estão em todo código Python, e a diferença entre o começo e o fim é uma pergunta frequente sobre estruturas de dados.', en: 'Lists are in all Python code, and the difference between front and end is a usual data structure question.'}
+portas: []
+prerequisitos:
+- custo-escondido
+relacionados:
+- deque-e-heap
+fontes:
+- titulo: 'Python: Design FAQ, como listas e dicionários são implementados'
+  url: https://docs.python.org/3/faq/design.html
+  acessado: &id001 2026-12-24
+- titulo: 'CPython 3.13: Objects/listobject.c, como a lista cresce'
+  url: https://github.com/python/cpython/blob/v3.13.7/Objects/listobject.c
+  acessado: *id001
+- titulo: 'Python: collections.deque'
+  url: https://docs.python.org/3/library/collections.html
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'O que significa append ser O(1) amortizado?', en: 'What does it mean that append is O(1) amortized?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'Alguns appends copiam tudo, mas a média por item fica constante', en: 'Some appends copy everything, but the average per item stays constant'}
+    explica: {pt: 'O espaço cresce em proporção ao tamanho, então as cópias ficam raras.', en: 'Room grows in proportion to size, so copies become rare.'}
+  - texto: {pt: Todo append custa exatamente o mesmo, en: Every append costs exactly the same}
+    explica: {pt: 'Quando o espaço acaba, aquele append pode ter que mover a lista.', en: 'When the room runs out, that append may have to move the list.'}
+  - texto: {pt: A lista nunca precisa mudar de lugar, en: The list never has to move}
+    explica: {pt: 'Pode precisar, quando o bloco atual não comporta.', en: 'It may, when the current block cannot hold it.'}
+- pergunta: {pt: 'lista.insert(0, x) numa lista com 1 milhão de itens:', en: 'items.insert(0, x) on a list with 1 million items:'}
+  alternativas:
+  - correta: true
+    texto: {pt: desloca o milhão de referências, en: shifts the million references}
+    explica: {pt: Todos precisam abrir espaço para o novo., en: All of them must make room for the new one.}
+  - texto: {pt: 'é igual ao append, só muda o lado', en: 'is the same as append, just the other side'}
+    explica: {pt: 'O espaço de sobra fica no fim, não no começo.', en: 'The spare room is at the end, not at the front.'}
+  - texto: {pt: copia os objetos inteiros, en: copies the whole objects}
+    explica: {pt: Só as referências andam. Os objetos ficam onde estão., en: Only the references move. The objects stay put.}
+- pergunta: {pt: 'Por que lista[500_000] é tão rápido quanto lista[0]?', en: 'Why is items[500_000] as fast as items[0]?'}
+  alternativas:
+  - correta: true
+    texto: {pt: O endereço é calculado a partir do começo do bloco, en: The address is computed from the start of the block}
+    explica: {pt: Começo mais posição vezes o tamanho de uma referência., en: Start plus position times the size of one reference.}
+  - texto: {pt: O Python guarda um índice ordenado, en: Python keeps a sorted index}
+    explica: {pt: Não há índice nenhum. É só uma conta., en: There is no index. It is just arithmetic.}
+  - texto: {pt: Ele percorre muito rápido, en: It walks very fast}
+    explica: {pt: Não percorre., en: It does not walk.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false
