@@ -1,0 +1,194 @@
+id: nidaris-ajuste-que-some
+tema: backend
+nivel: 3
+tipo: trade-off
+carreiras: [backend, fullstack]
+sistema: Nidaris
+titulo: { pt: "O ajuste que some: atualização perdida", en: "The setting that vanishes: the lost update" }
+abertura:
+  pt: |
+    No Nidaris, cada pessoa arruma os blocos da página inicial e dos relatórios. As duas arrumações ficam em **uma coluna JSON só**, na linha da conta. A pessoa abre duas abas, arruma uma página em cada e salva as duas quase juntas.
+
+    A rota tem uma trava e uma opção com nome estranho. Você vai descobrir por que a trava sozinha não resolve.
+  en: |
+    In Nidaris, each person arranges the blocks on the home page and on the reports page. Both layouts live in **a single JSON column** on the account's row. Someone opens two tabs, arranges one page in each and saves both almost together.
+
+    The route has a lock and an option with an odd name. You will find out why the lock alone doesn't solve it.
+passos:
+  - id: o-que-se-perde
+    pergunta: { pt: "Sem trava nenhuma, o que a pessoa perde quando as duas abas salvam juntas?", en: "With no lock at all, what does the user lose when both tabs save together?" }
+    trecho:
+      linguagem: python
+      codigo: |
+        landlord.preferences = {**(landlord.preferences or {}), body.page: [block.model_dump() for block in body.blocks]}
+        db.commit()
+      legenda: { pt: "A gravação, sem a linha que vem antes dela", en: "The write, without the line that comes before it" }
+    boa_resposta:
+      - { pt: "As duas requisições leem o mesmo JSON antigo e cada uma acrescenta só a sua página.", en: "Both requests read the same old JSON, and each adds only its own page." }
+      - { pt: "A última a gravar substitui a coluna inteira e apaga a página da outra.", en: "The last one to write replaces the whole column and erases the other's page." }
+      - { pt: "Ninguém recebe erro: as duas respondem sucesso.", en: "Nobody gets an error: both answer success." }
+    comentada:
+      pt: |
+        O nome disso é **atualização perdida**. A forma é sempre a mesma: ler, mudar na memória, gravar tudo de volta.
+
+        O código parece cuidadoso, porque copia o que já existia com `**`. O cuidado vale para o que ele **leu**. Se o valor mudou depois da leitura, a cópia já nasceu velha.
+
+        A coluna JSON piora o caso. Se cada página fosse uma linha em outra tabela, as duas gravações tocariam linhas diferentes e não haveria disputa. Juntar tudo em um JSON é prático para ler, e o preço é que mudanças sem relação passam a disputar o mesmo lugar.
+      en: |
+        This is called a **lost update**. The shape is always the same: read, change in memory, write everything back.
+
+        The code looks careful, because it copies what was there with `**`. That care applies to what it **read**. If the value changed after the read, the copy was stale from birth.
+
+        The JSON column makes it worse. If each page were a row in another table, the two writes would touch different rows and nothing would compete. Putting everything in one JSON is handy for reading, and the price is that unrelated changes now compete for the same spot.
+    erro_comum:
+      pt: "Achar que a transação resolve. Cada requisição está em uma transação, e o ajuste some do mesmo jeito."
+      en: "Thinking the transaction takes care of it. Each request runs in a transaction, and the setting vanishes all the same."
+
+  - id: trava-nao-basta
+    pergunta: { pt: "O código trava a linha com `with_for_update()` e ainda pede `populate_existing=True`. O que acontece sem essa opção?", en: "The code locks the row with `with_for_update()` and also asks for `populate_existing=True`. What happens without that option?" }
+    trecho:
+      linguagem: python
+      codigo: |
+        def save_preferences(body: SchemaPreferences, db: Session = Depends(get_db), cl=Depends(get_current_user)):
+            landlord = db.execute(select(Landlord).where(Landlord.id == cl.id).with_for_update().execution_options(populate_existing=True)).scalar_one()
+            landlord.preferences = {**(landlord.preferences or {}), body.page: [block.model_dump() for block in body.blocks]}
+            db.commit()
+      legenda: { pt: "Nidaris, backend/app/routes/landlord.py, resumido. Repare em get_current_user.", en: "Nidaris, backend/app/routes/landlord.py, shortened. Look at get_current_user." }
+    boa_resposta:
+      - { pt: "`get_current_user` já carregou essa conta na mesma sessão, antes da trava.", en: "`get_current_user` already loaded this account in the same session, before the lock." }
+      - { pt: "O SQLAlchemy mantém um objeto por linha na sessão e, por padrão, não troca os valores que já carregou.", en: "SQLAlchemy keeps one object per row in the session and, by default, doesn't replace values it has already loaded." }
+      - { pt: "O banco devolve o valor novo, e o código usa o velho. A trava funciona, e o ajuste some mesmo assim.", en: "The database returns the new value and the code uses the old one. The lock works, and the setting still vanishes." }
+    comentada:
+      pt: |
+        Esta é a armadilha mais cara da sequência, porque o código **parece** certo e a consulta no banco **está** certa.
+
+        Acompanhe a segunda requisição:
+
+        1. `get_current_user` lê a conta para validar o login. O objeto entra na sessão com o JSON antigo.
+        2. O `SELECT ... FOR UPDATE` espera a primeira terminar e volta com o JSON **novo**.
+        3. O SQLAlchemy vê que a conta 1 já está na sessão. Para não apagar mudanças que você possa ter feito no objeto, ele descarta os valores que chegaram e devolve o objeto que já tinha.
+        4. O código mescla sobre o JSON antigo e grava.
+
+        Esse registro de objetos se chama **identity map**. Ele evita que a mesma linha vire dois objetos diferentes, o que é bom quase sempre. `populate_existing=True` diz: desta vez, confie no que veio do banco.
+
+        Por que as outras travas do Nidaris não precisam disso? Porque buscam só o `id`, `select(Landlord.id)`, e jogam fora. O que será decidido é lido **depois**, em outra consulta. Aqui, a linha travada e a linha lida são a mesma, e ela já estava na sessão.
+      en: |
+        This is the most expensive trap in the sequence, because the code **looks** right and the database query **is** right.
+
+        Follow the second request:
+
+        1. `get_current_user` reads the account to validate the login. The object enters the session with the old JSON.
+        2. `SELECT ... FOR UPDATE` waits for the first to finish and comes back with the **new** JSON.
+        3. SQLAlchemy sees that account 1 is already in the session. To avoid erasing changes you may have made to the object, it discards the values that arrived and returns the object it already had.
+        4. The code merges on top of the old JSON and writes.
+
+        This registry of objects is called the **identity map**. It stops one row from becoming two different objects, which is good almost all the time. `populate_existing=True` says: this time, trust what came from the database.
+
+        Why don't the other locks in Nidaris need it? Because they fetch only the `id`, `select(Landlord.id)`, and throw it away. What will be decided on is read **afterwards**, in another query. Here the locked row and the row being read are the same, and it was already in the session.
+    prova:
+      comando: { pt: "Duas abas salvam páginas diferentes ao mesmo tempo. O que sobra na coluna:", en: "Two tabs save different pages at the same time. What is left in the column:" }
+      saida: |
+        sem trava                      {'inicio': 1}
+        trava sem populate_existing    {'inicio': 1}
+        código do projeto              {'inicio': 1, 'relatorios': 1}
+      legenda: { pt: "A segunda linha é a que engana: a trava estava lá.", en: "Rows: no lock; lock without populate_existing; the project's code. The second is the deceptive one: the lock was there." }
+    erro_comum:
+      pt: "Revisar só o SQL gerado. O `FOR UPDATE` aparece no log, tudo parece certo, e o defeito está entre o banco e o objeto."
+      en: "Reviewing only the generated SQL. `FOR UPDATE` shows up in the log, everything looks fine, and the defect sits between the database and the object."
+
+  - id: sem-ler
+    pergunta: { pt: "Dá para resolver sem trava explícita e sem ler o valor antes?", en: "Can you solve it with no explicit lock and without reading the value first?" }
+    boa_resposta:
+      - { pt: "Sim: um `UPDATE` que mescla dentro do banco, com o operador `||` do `jsonb`.", en: "Yes: an `UPDATE` that merges inside the database, with the `jsonb` operator `||`." }
+      - { pt: "O próprio `UPDATE` trava a linha e, depois de esperar, calcula em cima do valor atual.", en: "The `UPDATE` itself locks the row and, after waiting, computes on top of the current value." }
+      - { pt: "Só serve quando a mudança cabe em uma expressão. Regra em Python continua pedindo leitura com trava.", en: "It only works when the change fits in one expression. A rule written in Python still needs a locked read." }
+    comentada:
+      pt: |
+        ```sql
+        UPDATE landlords
+        SET preferences = coalesce(preferences, '{}'::jsonb)
+                          || jsonb_build_object('relatorios', '[...]'::jsonb)
+        WHERE id = 1;
+        ```
+
+        A mudança passa a ser **uma instrução** em vez de um valor pronto. "Acrescente esta página" sobrevive a uma mudança no meio; "o valor agora é este" não.
+
+        É a mesma ideia de `SET saldo = saldo - 100`, que é seguro, contra ler o saldo, subtrair em Python e gravar o resultado, que não é.
+
+        **Qual escolher?** O `UPDATE` é menor e não depende do identity map. O código do projeto ganha em clareza para quem lê Python e aceita qualquer regra no meio. Com uma mescla tão simples, as duas são boas. Se amanhã salvar exigir conferir limites ou permissões, a versão com trava já está pronta para isso.
+      en: |
+        ```sql
+        UPDATE landlords
+        SET preferences = coalesce(preferences, '{}'::jsonb)
+                          || jsonb_build_object('reports', '[...]'::jsonb)
+        WHERE id = 1;
+        ```
+
+        The change becomes **an instruction** instead of a finished value. "Add this page" survives a change in the middle; "the value is now this" doesn't.
+
+        It is the same idea as `SET balance = balance - 100`, which is safe, versus reading the balance, subtracting in Python and writing the result, which isn't.
+
+        **Which one to pick?** The `UPDATE` is smaller and doesn't depend on the identity map. The project's code is clearer for someone who reads Python and accepts any rule in the middle. With a merge this simple, both are good. If saving later has to check limits or permissions, the locked version is ready for it.
+    prova:
+      comando: { pt: "O mesmo teste das duas abas, com o `UPDATE` que mescla no banco:", en: "The same two-tab test, with the `UPDATE` that merges in the database:" }
+      saida: |
+        {'inicio': 1, 'relatorios': 1}
+      legenda: { pt: "As duas páginas ficaram, sem `FOR UPDATE` no código.", en: "Both pages survived, with no `FOR UPDATE` in the code." }
+    erro_comum:
+      pt: "Achar que `||` mescla em profundidade. Ele troca as chaves do primeiro nível inteiras. Se duas abas mudarem blocos da **mesma** página, a última ainda vence."
+      en: "Thinking `||` merges deeply. It replaces whole top-level keys. If two tabs change blocks of the **same** page, the last one still wins."
+
+  - id: editar-por-dez-minutos
+    pergunta: { pt: "Agora é um contrato: duas pessoas abrem o mesmo formulário, editam por dez minutos e salvam. A trava ajuda?", en: "Now it is a contract: two people open the same form, edit for ten minutes and save. Does the lock help?" }
+    boa_resposta:
+      - { pt: "Não. A trava dura uma requisição, e a edição acontece entre duas: a que abriu e a que salvou.", en: "No. The lock lasts one request, and the editing happens between two: the one that opened and the one that saved." }
+      - { pt: "Segurar uma trava por dez minutos deixaria todos esperando, e a pessoa pode fechar a aba.", en: "Holding a lock for ten minutes would leave everyone waiting, and the person may just close the tab." }
+      - { pt: "A saída é o controle otimista: guardar uma versão, mandar de volta ao salvar e recusar se ela mudou.", en: "The way out is optimistic control: keep a version, send it back on save and refuse if it changed." }
+      - { pt: "É preciso decidir o que mostrar a quem perdeu, sem jogar fora o que a pessoa digitou.", en: "You have to decide what to show the one who lost, without throwing away what they typed." }
+    comentada:
+      pt: |
+        Há duas apostas possíveis:
+
+        - **Pessimista:** vai haver disputa, então travo antes. Boa para operações curtas dentro de uma requisição.
+        - **Otimista:** quase nunca há disputa, então só confiro no fim. Boa quando existe uma pessoa pensando no meio.
+
+        A otimista cabe em uma linha de SQL:
+
+        ```sql
+        UPDATE contracts SET value = 1800, version = version + 1
+        WHERE id = 7 AND version = 3;
+        ```
+
+        Se nenhuma linha mudou, alguém salvou antes. O SQLAlchemy faz essa conferência com `version_id_col`, e em HTTP a mesma ideia aparece como `ETag` com `If-Match`.
+
+        O difícil não é detectar, é o que vem depois. "Conflito, recarregue a página" joga fora dez minutos de trabalho. Melhor mostrar o que mudou e deixar a pessoa escolher.
+
+        E vale perguntar se o problema existe. Em um sistema em que cada conta tem um dono só, a última gravação vencer pode ser aceitável, desde que alguém tenha **decidido** isso.
+      en: |
+        There are two possible bets:
+
+        - **Pessimistic:** there will be competition, so I lock first. Good for short operations inside one request.
+        - **Optimistic:** there is hardly ever competition, so I only check at the end. Good when a person is thinking in the middle.
+
+        The optimistic one fits in a line of SQL:
+
+        ```sql
+        UPDATE contracts SET value = 1800, version = version + 1
+        WHERE id = 7 AND version = 3;
+        ```
+
+        If no row changed, someone saved before you. SQLAlchemy does this check with `version_id_col`, and in HTTP the same idea shows up as `ETag` with `If-Match`.
+
+        Detecting it isn't the hard part. What comes next is. "Conflict, reload the page" throws away ten minutes of work. Better to show what changed and let the person choose.
+
+        It is also worth asking whether the problem exists. In a system where each account has a single owner, letting the last write win can be acceptable, as long as someone **decided** that.
+    erro_comum:
+      pt: "Responder \"uso `FOR UPDATE`\" para qualquer disputa. Antes de escolher, pergunte: tem uma pessoa pensando no meio?"
+      en: "Answering \"I use `FOR UPDATE`\" for every conflict. Before choosing, ask: is there a person thinking in the middle?"
+codigo:
+  - { repo: Nidaris, caminho: backend/app/routes/landlord.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "117-124" }
+  - { repo: Nidaris, caminho: backend/app/core/security.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "76-80" }
+fontes:
+  - { titulo: "SQLAlchemy 2.0: ORM API Features for Querying, Populate Existing", url: "https://docs.sqlalchemy.org/en/20/orm/queryguide/api.html", acessado: 2026-12-24 }
+  - { titulo: "PostgreSQL 16: Transaction Isolation", url: "https://www.postgresql.org/docs/16/transaction-iso.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
