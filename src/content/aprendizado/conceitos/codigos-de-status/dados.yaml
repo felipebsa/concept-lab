@@ -1,0 +1,96 @@
+id: codigos-de-status
+trilha: fundamentos
+nivel: 1
+apelidos: { pt: ["status code", "erro 404", "erro 500", "401", "422"], en: ["HTTP status codes", "404", "500", "401", "422"] }
+pergunta:
+  pt: "O que o código de status quer dizer, e de quem é a culpa?"
+  en: "What does the status code mean, and whose fault is it?"
+resposta:
+  pt: "O primeiro dígito diz o rumo: 2 deu certo, 4 o problema está no pedido, 5 o servidor falhou. Com 4, repetir igual não adianta. Com 5, pode adiantar mais tarde, mas sem saber se a ação chegou a acontecer."
+  en: "The first digit gives the direction: 2 worked, 4 means the problem is in the request, 5 means the server failed. With a 4, repeating the same request does not help. With a 5 it may help later, but you cannot tell whether the action happened."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "É a primeira coisa que se olha quando algo falha. Em entrevista, 401 contra 403 e quando usar 422 aparecem em perguntas sobre REST."
+  en: "It is the first thing you look at when something fails. In interviews, 401 versus 403 and when to use 422 come up in REST questions."
+portas: [login, dados, imovel, banco]
+prerequisitos: [pedido-http]
+relacionados: [do-pedido-ao-banco, erros-no-contrato]
+codigo:
+  - { repo: LocTis, caminho: frontend/lib/api.ts, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "123-131" }
+fontes:
+  - { titulo: "MDN: HTTP response status codes", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status", acessado: 2026-12-24 }
+  - { titulo: "MDN: Window.fetch()", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/fetch", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "A tela recebe 422 ao salvar um imóvel. Ela deve tentar de novo sozinha?"
+      en: "The screen gets a 422 when saving a property. Should it retry on its own?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "Não. O mesmo pedido vai falhar igual; mostre o campo errado"
+          en: "No. The same request will fail the same way; show the wrong field"
+        explica:
+          pt: "Um 4xx diz que o problema está no que foi mandado."
+          en: "A 4xx says the problem is in what was sent."
+      - texto:
+          pt: "Sim, três vezes"
+          en: "Yes, three times"
+        explica:
+          pt: "Só gastaria o servidor. Os dados continuam os mesmos."
+          en: "It would only wear the server. The data is still the same."
+      - texto:
+          pt: "Sim, depois de fazer login de novo"
+          en: "Yes, after signing in again"
+        explica:
+          pt: "Login resolve o 401. O 422 é sobre os dados."
+          en: "Signing in solves a 401. A 422 is about the data."
+  - pergunta:
+      pt: "No Nidaris, o banco caiu. O que GET /health e GET /property/get/id/1 responderam?"
+      en: "In Nidaris, the database went down. What did GET /health and GET /property/get/id/1 answer?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "/health deu 200 e a busca do imóvel deu 500"
+          en: "/health gave 200 and the property lookup gave 500"
+        explica:
+          pt: "O /health só diz que o processo está de pé. Ele não consulta o banco."
+          en: "/health only says the process is up. It does not query the database."
+      - texto:
+          pt: "Os dois deram 500"
+          en: "Both gave 500"
+        explica:
+          pt: "Só quem precisa do banco falha."
+          en: "Only what needs the database fails."
+      - texto:
+          pt: "A busca deu 404, porque o imóvel sumiu"
+          en: "The lookup gave 404, because the property vanished"
+        explica:
+          pt: "O imóvel continua lá. O servidor é que não conseguiu perguntar."
+          en: "The property is still there. The server just could not ask."
+  - pergunta:
+      pt: "Um POST que cobra o cartão devolve 500. É seguro repetir?"
+      en: "A POST that charges a card returns 500. Is it safe to repeat?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "Não sem saber se a cobrança aconteceu antes da falha"
+          en: "Not without knowing whether the charge happened before the failure"
+        explica:
+          pt: "O 500 diz que algo quebrou, e não até onde o servidor chegou."
+          en: "A 500 says something broke, not how far the server got."
+      - texto:
+          pt: "Sim, 500 significa que nada foi feito"
+          en: "Yes, 500 means nothing was done"
+        explica:
+          pt: "A falha pode vir depois de gravar."
+          en: "The failure may come after the write."
+      - texto:
+          pt: "Sim, porque POST pode ser repetido sempre"
+          en: "Yes, because a POST can always be repeated"
+        explica:
+          pt: "É o contrário: cada POST pode criar mais uma coisa."
+          en: "It is the opposite: each POST may create one more thing."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: false
+  revisado_por_felipe: false
