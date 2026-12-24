@@ -1,0 +1,55 @@
+## The problem it solves
+
+Nidaris looks after properties, tenants, contracts and payments. The data is tied together: a contract can't exist without a property, nor a payment without a contract. When someone deletes a property, what happens to the rest?
+
+The common answers are each bad in their own way. Deleting everything in a cascade can't be undone. Forbidding the deletion while there are contracts leaves people stuck. Marking each row as "deleted" seems to work, until you have to undo it: that is the failure in the drawing's first mode.
+
+## The detail that makes it work
+
+There are four columns on every table that can go to the trash ([`models/shelf.py`](https://github.com/felipebsa/Nidaris/blob/aa5384ab89ee70c95060e2b6d914a9c3b5404ca1/backend/app/models/shelf.py#L10-L15)):
+
+```python
+shelf         # empty: in use; otherwise, archive or trash
+shelved_at    # when it left
+shelf_group   # what left together comes back together
+shelf_root    # what the person picked; the rest followed
+```
+
+`shelf_group` keeps something almost every system throws away: **which rows left in the same action**. And `shelf_root` says which of them the person actually picked. That is why the trash shows "Property, with 1 contract and 1 service" instead of three loose items nobody remembers deleting.
+
+## What we ran
+
+The script from the drawing, on the project's code with PostgreSQL 16. Contract 1 is the old one, contract 2 is the current one:
+
+```text
+start
+  in use: {'property': [1], 'contract': [1, 2], 'service': [1]}
+trash contract 1
+  in use: {'property': [1], 'contract': [2], 'service': [1]}
+trash property 1
+  in use: {'property': [], 'contract': [], 'service': []}
+restore property 1
+  in use: {'property': [1], 'contract': [2], 'service': [1]}
+```
+
+The first and last lines differ, and that is the right result: contract 1 is still in the trash.
+
+<Palpite pergunta="The contract went to the trash. Meanwhile, the person rented the same property to someone else. Now they restore the first contract. What should happen?">
+
+If it came back as it was, there would be two active contracts on the same property in the same period, which is exactly what the system forbids. Refusing the restore would be bad too: the person wants the history back.
+
+Nidaris returns the contract [as ended](https://github.com/felipebsa/Nidaris/blob/aa5384ab89ee70c95060e2b6d914a9c3b5404ca1/backend/app/core/shelf.py#L130-L134) and reports how many came back that way. Running it:
+
+```text
+{'ended_contracts': 1}  {1: 'terminated', 2: 'active'}
+```
+
+The lesson applies to any "undo": the world moved on while the item was shelved. Restoring is a new action, and it has to pass today's rules.
+
+</Palpite>
+
+## When not to copy it
+
+- **Personal data someone asked you to erase.** Keeping it "just in case" is the opposite of the request. Here the trash needs a real end.
+- **Standalone tables.** If deleting a row takes nothing with it, a deletion date column is enough. The group only earns its keep when there are dependencies.
+- **When asking was enough.** For something cheap to redo, an "are you sure?" or a few seconds to cancel costs far less.
