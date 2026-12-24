@@ -1,0 +1,41 @@
+id: passa-no-teste-falha-no-uso
+trilha: dev-com-ia
+nivel: 2
+pergunta: { pt: "O que procurar em um código que já passa nos testes?", en: "What do you look for in code that already passes the tests?" }
+resposta:
+  pt: "Os casos que os testes não perguntam: repetição do mesmo pedido, dois acessos ao mesmo tempo, vazio, limite, falha no meio e quem tem permissão. Leia o que mudou, inclusive os testes, e rode o caso que te preocupa."
+  en: "The cases the tests never ask: the same request repeated, two accesses at once, empty, boundary, failure halfway and who is allowed. Read what changed, tests included, and run the case that worries you."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Conferir código que você não escreveu é parte do trabalho com IA.", en: "Checking code you did not write is part of working with AI." }
+relacionados: [criterio-de-pronto, revisao-com-olhar-novo]
+fontes:
+  - { titulo: "Claude Code Docs: Best practices for Claude Code", url: "https://code.claude.com/docs/en/best-practices", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Um teste foi alterado no mesmo pedido que o código. O que fazer?", en: "A test changed in the same request as the code. What do you do?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Ler por que mudou antes de aceitar", en: "Read why it changed before accepting" }
+        explica: { pt: "Afrouxar teste também o deixa verde.", en: "Loosening a test also turns it green." }
+      - texto: { pt: "Aceitar, pois está verde", en: "Accept, since it is green" }
+        explica: { pt: "Verde pode ser porque a exigência caiu.", en: "It may be green because the requirement dropped." }
+      - texto: { pt: "Apagar o teste", en: "Delete the test" }
+        explica: { pt: "Perde a proteção.", en: "Loses the protection." }
+  - pergunta: { pt: "O cliente clica duas vezes em aplicar cupom. Qual teste de um clique pega o problema?", en: "The customer clicks apply coupon twice. Which one-click test catches it?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Nenhum", en: "None" }
+        explica: { pt: "É preciso repetir o pedido.", en: "The request has to be repeated." }
+      - texto: { pt: "O do caso normal", en: "The normal case" }
+        explica: { pt: "Ele chama uma vez.", en: "It calls once." }
+      - texto: { pt: "O de cupom maior que o total", en: "The coupon larger than total one" }
+        explica: { pt: "Não repete nada.", en: "It repeats nothing." }
+  - pergunta: { pt: "Qual prova vale mais sobre um caso duvidoso?", en: "Which evidence is worth most about a doubtful case?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Rodar o caso e ver a saída", en: "Running the case and seeing the output" }
+        explica: { pt: "É observação, não opinião.", en: "It is observation, not opinion." }
+      - texto: { pt: "A IA dizer que trata o caso", en: "The AI saying it handles the case" }
+        explica: { pt: "É uma afirmação.", en: "It is a claim." }
+      - texto: { pt: "O código ser curto", en: "The code being short" }
+        explica: { pt: "Curto também erra.", en: "Short code errs too." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

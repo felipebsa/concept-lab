@@ -1,0 +1,58 @@
+You denied reading `.env`. The agent, debugging a connection error, writes a script that prints the configuration. The database password appears in the chat. No rule was broken: the rule was not looking there.
+
+## The problem
+
+A rule about tools covers the routes the program can recognise. A terminal lets you create new ones. And the agent needs no bad intent: trying to solve the problem is enough.
+
+## An analogy
+
+It is locking the front door with the window open.
+
+It fails in one place: you can see your window. Here the routes are created on the spot, and listing them all never ends.
+
+## What the documentation says
+
+According to the [permissions](https://code.claude.com/docs/en/permissions) page (read on 2026-12-24), `Read` denies apply to the file tools and can apply to recognised commands such as `cat` and `sed`. What can slip through:
+
+- a command that reads without naming the file, such as `grep -r`;
+- a child process, such as a Python script.
+
+```python
+# slips past a Read(./.env) rule
+print(open(".env").read())
+```
+
+<Palpite pergunta="You also deny Bash(curl *). Can the agent no longer talk to the internet?">
+
+It can. The rule matches the command as written. The documentation notes that the same program called by full path, or inside `sh -c`, does not match, and there are tools other than `curl`.
+
+For the network, what does not depend on text is the sandbox's domain list.
+
+</Palpite>
+
+## Layers
+
+| Layer | What it holds |
+| :- | :- |
+| written instruction | almost nothing alone |
+| permission rule | the common route |
+| sandbox | files and network at OS level |
+| no secret there | all that does not exist |
+
+The [sandbox](https://code.claude.com/docs/en/permissions) restricts files and network for commands and their children. The documentation itself says it is not, on its own, a security boundary.
+
+The last row is the strongest: in development use test credentials with little reach. What is not on the machine cannot leak from it.
+
+## Outside text
+
+An issue, a page or a dependency file may carry hidden orders, the prompt injection of the [AI track](/en/aprendizado/conceito/prompt-injection). The [security](https://code.claude.com/docs/en/security) page says no system is immune and advises reviewing commands before approving and using a VM to run things that touch external content.
+
+A third-party project deserves the same care before you accept the trust prompt: settings inside it can run commands.
+
+## When not to overdo it
+
+To study in an exercise repository with no secrets, the default is enough. Effort should follow what there is to lose.
+
+The most common mistake is confusing "I have seen nothing wrong so far" with protection.
+
+<ExpliqueVoce conceito="alem-das-regras" lang="en" pergunta="List what your agent could read and send from your machine today and what you would change first." />

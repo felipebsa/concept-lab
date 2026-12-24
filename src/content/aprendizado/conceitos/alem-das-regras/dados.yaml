@@ -1,0 +1,43 @@
+id: alem-das-regras
+trilha: dev-com-ia
+nivel: 3
+pergunta: { pt: "Se eu neguei ler o .env, o agente não consegue ler?", en: "If I denied reading .env, can the agent not read it?" }
+resposta:
+  pt: "Consegue por outros caminhos. A negação vale para as ferramentas de arquivo e comandos reconhecidos, mas um script que abre o arquivo passa. Para fechar, use sandbox no sistema operacional e não deixe segredo ao alcance."
+  en: "It can, by other routes. The deny covers the file tools and recognised commands, but a script that opens the file gets through. To close it, use an OS-level sandbox and keep secrets out of reach."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Mostra se a pessoa sabe onde a proteção acaba.", en: "It shows whether someone knows where protection ends." }
+prerequisitos: [regras-de-permissao]
+relacionados: [prompt-injection, permissao-minima]
+fontes:
+  - { titulo: "Claude Code Docs: Configure permissions", url: "https://code.claude.com/docs/en/permissions", acessado: 2026-12-24 }
+  - { titulo: "Claude Code Docs: Security", url: "https://code.claude.com/docs/en/security", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Qual destes uma regra Read(./.env) pode não pegar?", en: "Which of these may a Read(./.env) rule miss?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Um script Python que abre o arquivo", en: "A Python script that opens the file" }
+        explica: { pt: "O comando não nomeia o arquivo ao analisador.", en: "The command does not name the file to the analyser." }
+      - texto: { pt: "A ferramenta de leitura", en: "The read tool" }
+        explica: { pt: "É o caso que a regra cobre.", en: "That is the case the rule covers." }
+      - texto: { pt: "cat .env", en: "cat .env" }
+        explica: { pt: "A documentação diz que comandos reconhecidos podem ser cobertos.", en: "The docs say recognised commands can be covered." }
+  - pergunta: { pt: "Uma página que o agente lê manda enviar o .env. O que protege?", en: "A page the agent reads says to send .env. What protects you?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "O agente não alcançar o segredo nem a rede livre", en: "The agent not reaching the secret or open network" }
+        explica: { pt: "Vale mesmo se ele for enganado.", en: "It holds even if fooled." }
+      - texto: { pt: "Pedir no prompt que ignore", en: "Asking in the prompt to ignore it" }
+        explica: { pt: "Ajuda pouco e não garante.", en: "Helps little and guarantees nothing." }
+      - texto: { pt: "O modelo ser bom", en: "The model being good" }
+        explica: { pt: "Nenhum é imune.", en: "None is immune." }
+  - pergunta: { pt: "O que o sandbox acrescenta?", en: "What does the sandbox add?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Limite do sistema operacional ao comando e seus filhos", en: "An OS limit on the command and its child processes" }
+        explica: { pt: "Não depende do texto do comando.", en: "It does not depend on the command text." }
+      - texto: { pt: "Um modelo mais cuidadoso", en: "A more careful model" }
+        explica: { pt: "Não muda o modelo.", en: "It does not change the model." }
+      - texto: { pt: "Perguntas mais frequentes", en: "More prompts" }
+        explica: { pt: "Não é esse o mecanismo.", en: "That is not the mechanism." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

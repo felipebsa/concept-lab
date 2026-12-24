@@ -1,0 +1,44 @@
+id: regras-de-permissao
+trilha: dev-com-ia
+nivel: 2
+pergunta: { pt: "Como decidir o que o agente faz sem perguntar?", en: "How do you decide what the agent does without asking?" }
+resposta:
+  pt: "Com modo de permissão e regras. No Claude Code, deny é avaliado antes de ask, e ask antes de allow; a primeira que casa decide. Libere o que é barato de desfazer, peça para o que sai da máquina e negue o que não pode acontecer."
+  en: "With a permission mode and rules. In Claude Code, deny is evaluated before ask, and ask before allow; the first match decides. Allow what is cheap to undo, ask for what leaves the machine, deny what must not happen."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "É a primeira pergunta sobre usar agentes numa empresa.", en: "It is the first question about using agents at a company." }
+apelidos: { pt: ["allow deny ask", "permissões"], en: ["allow deny ask", "permissions"] }
+prerequisitos: [instrucao-nao-e-regra]
+relacionados: [permissao-minima, alem-das-regras]
+fontes:
+  - { titulo: "Claude Code Docs: Configure permissions", url: "https://code.claude.com/docs/en/permissions", acessado: 2026-12-24 }
+  - { titulo: "Claude Code Docs: Choose a permission mode", url: "https://code.claude.com/docs/en/permission-modes", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Há allow Bash(git push *) e deny Bash(git *). O push roda?", en: "There is allow Bash(git push *) and deny Bash(git *). Does push run?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não", en: "No" }
+        explica: { pt: "Deny vem primeiro, mesmo sendo mais amplo.", en: "Deny comes first, even being broader." }
+      - texto: { pt: "Sim, a mais específica vence", en: "Yes, the more specific wins" }
+        explica: { pt: "Especificidade não muda a ordem.", en: "Specificity does not change the order." }
+      - texto: { pt: "Pergunta", en: "It asks" }
+        explica: { pt: "O deny já decidiu.", en: "The deny already decided." }
+  - pergunta: { pt: "Onde o modo bypassPermissions é aceitável?", en: "Where is bypassPermissions mode acceptable?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Num container ou VM isolado", en: "In an isolated container or VM" }
+        explica: { pt: "Onde o estrago fica contido.", en: "Where damage is contained." }
+      - texto: { pt: "No notebook com seus projetos", en: "On the laptop with your projects" }
+        explica: { pt: "Tudo fica ao alcance.", en: "Everything is within reach." }
+      - texto: { pt: "No servidor de produção", en: "On the production server" }
+        explica: { pt: "É o pior lugar.", en: "The worst place." }
+  - pergunta: { pt: "Quem aplica uma regra de permissão?", en: "Who enforces a permission rule?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "O Claude Code", en: "Claude Code" }
+        explica: { pt: "Texto no prompt não a muda.", en: "Prompt text does not change it." }
+      - texto: { pt: "O modelo", en: "The model" }
+        explica: { pt: "O modelo só pede a ação.", en: "The model only requests the action." }
+      - texto: { pt: "O sistema operacional", en: "The operating system" }
+        explica: { pt: "Isso é o sandbox.", en: "That is the sandbox." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

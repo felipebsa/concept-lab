@@ -1,0 +1,93 @@
+No meio de uma tarefa, o agente pergunta: "posso rodar este comando?". Depois outra vez. Na vigésima, você aperta sim sem ler. A vigésima primeira era um `git push` para o ramo principal.
+
+## O problema
+
+Perguntar tudo cansa e treina você a aprovar. Não perguntar nada entrega a máquina. É preciso separar antes, com calma, o que é seguro, o que merece olhar e o que nunca.
+
+## Uma analogia
+
+É o crachá de um prédio: algumas portas abrem sozinhas, outras pedem a recepção, algumas não abrem.
+
+Ela falha aqui: portas são poucas e conhecidas. Um terminal tem infinitas formas de chegar ao mesmo lugar, e a regra olha o texto do comando.
+
+## Modos
+
+| Modo | Sem perguntar |
+| :- | :- |
+| `default` | leituras |
+| `acceptEdits` | leituras e edições |
+| `plan` | leituras; não edita |
+| `auto` | quase tudo, com filtro |
+| `dontAsk` | só o já liberado |
+| `bypassPermissions` | quase tudo |
+
+A tabela resume a [documentação](https://code.claude.com/docs/en/permission-modes) (lida em 24/12/2026), e os detalhes mudam. O modo `bypassPermissions` é para container ou VM.
+
+## Regras
+
+Ficam em `.claude/settings.json`, e `/permissions` mostra as ativas:
+
+```json
+{
+  "permissions": {
+    "allow": ["Bash(npm test)"],
+    "ask": ["Bash(git push *)"],
+    "deny": ["Read(./.env)"]
+  }
+}
+```
+
+A [ordem](https://code.claude.com/docs/en/permissions) é **deny, depois ask, depois allow**. A primeira que casa decide, e uma regra mais específica não fura uma ampla. Um modelo didático da ordem, só com o comando:
+
+```python roda
+from fnmatch import fnmatch
+
+REGRAS = {
+    "deny": ["rm -rf *"],
+    "ask": ["git push *"],
+    "allow": ["npm test", "git *"],
+}
+
+def decidir(comando):
+    for tipo in ("deny", "ask", "allow"):
+        if any(fnmatch(comando, r) for r in REGRAS[tipo]):
+            return tipo
+    return "modo"
+
+for c in ["npm test", "git status", "ls"]:
+    print(c, "->", decidir(c))
+```
+
+```text saida
+npm test -> allow
+git status -> allow
+ls -> modo
+```
+
+"modo" quer dizer: nenhuma regra, vale o que o modo de permissão manda. O casamento real tem mais detalhes que o `fnmatch`.
+
+<Palpite pergunta="git push origin main casa com allow 'git *' e com ask 'git push *'. O que acontece?">
+
+```python roda
+print(decidir("git push origin main"))
+```
+
+```text saida
+ask
+```
+
+`ask` é avaliado antes de `allow`. Você é consultado, mesmo havendo uma liberação que também casa.
+
+</Palpite>
+
+## Como escolher
+
+Libere o que se desfaz e não sai da máquina: testes, leitura, build. Peça para o que publica ou apaga. Negue o que não deve acontecer nunca.
+
+## Quando não exagerar
+
+Uma lista enorme de negações dá trabalho e não fecha tudo. Para o resto, isole.
+
+O erro mais comum é liberar `Bash(*)` num dia de pressa e esquecer lá.
+
+<ExpliqueVoce conceito="regras-de-permissao" lang="pt" pergunta="Monte allow, ask e deny para um projeto seu e justifique cada linha pelo custo de desfazer." />

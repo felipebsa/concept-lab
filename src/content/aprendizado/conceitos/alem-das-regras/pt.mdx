@@ -1,0 +1,58 @@
+Você negou a leitura do `.env`. O agente, depurando um erro de conexão, escreve um script que imprime a configuração. A senha do banco aparece na conversa. A regra não foi violada: ela não olhava por ali.
+
+## O problema
+
+Uma regra sobre ferramentas cobre os caminhos que o programa sabe reconhecer. Um terminal permite criar caminhos novos. E o agente não precisa de má intenção: basta tentar resolver o problema.
+
+## Uma analogia
+
+É trancar a porta da frente com a janela aberta.
+
+Ela falha num ponto: você vê a sua janela. Aqui os caminhos são criados na hora, e listar todos não termina.
+
+## O que a documentação diz
+
+Segundo a página de [permissões](https://code.claude.com/docs/en/permissions) (lida em 24/12/2026), negações de `Read` valem para as ferramentas de arquivo e podem valer para comandos reconhecidos, como `cat` e `sed`. Podem escapar:
+
+- um comando que lê sem nomear o arquivo, como `grep -r`;
+- um processo filho, como um script Python.
+
+```python
+# escapa de uma regra Read(./.env)
+print(open(".env").read())
+```
+
+<Palpite pergunta="Você nega também Bash(curl *). O agente não consegue mais falar com a internet?">
+
+Consegue. A regra casa o comando como foi escrito. A documentação lembra que o mesmo programa chamado pelo caminho completo, ou dentro de `sh -c`, não casa, e que há outras ferramentas além do `curl`.
+
+Para rede, o que não depende do texto é a lista de domínios do sandbox.
+
+</Palpite>
+
+## Camadas
+
+| Camada | Segura o quê |
+| :- | :- |
+| instrução escrita | quase nada sozinha |
+| regra de permissão | o caminho comum |
+| sandbox | arquivo e rede no sistema |
+| sem segredo ali | tudo o que não existe |
+
+O [sandbox](https://code.claude.com/docs/en/permissions) restringe arquivos e rede dos comandos e de seus filhos. A própria documentação diz que ele não é, sozinho, uma fronteira de segurança.
+
+A última linha é a mais forte: em desenvolvimento, use credenciais de teste com pouco alcance. O que não está na máquina não vaza dela.
+
+## Texto de fora
+
+Uma issue, uma página ou um arquivo de dependência podem trazer ordens escondidas, a injeção de prompt da [trilha de IA](/aprendizado/conceito/prompt-injection). A página de [segurança](https://code.claude.com/docs/en/security) diz que nenhum sistema é imune e recomenda revisar comandos antes de aprovar e usar VM para rodar coisas que mexem com conteúdo externo.
+
+Projeto de terceiros merece o mesmo cuidado antes de aceitar o aviso de confiança: configurações dentro dele podem rodar comandos.
+
+## Quando não exagerar
+
+Para estudar num repositório de exercícios sem segredo, o padrão basta. O esforço deve seguir o que há a perder.
+
+O erro mais comum é confundir "não vi nada de errado até hoje" com proteção.
+
+<ExpliqueVoce conceito="alem-das-regras" lang="pt" pergunta="Liste o que o seu agente conseguiria ler e enviar hoje na sua máquina e o que mudaria primeiro." />
