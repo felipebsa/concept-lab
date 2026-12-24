@@ -133,7 +133,7 @@ passos:
 
         The comment beside it says, translated: "Decimal also refuses NaN and infinity". The database could have its own defence, `CHECK (value > 0 AND value <> 'NaN')`, for the day a script writes to it directly.
     prova:
-      comando: { pt: "Uma coluna `float8` com `CHECK (value > 0)`, e depois a mesma migração:", en: "A `float8` column with `CHECK (value > 0)`, then the same migration:" }
+      comando: { pt: "Uma coluna float8 com CHECK (value > 0), e depois a mesma migração:", en: "A float8 column with CHECK (value > 0), then the same migration:" }
       saida: |
         valor       INSERT    ALTER para numeric(12,2)
         NaN         ok        ok, continua NaN
@@ -178,7 +178,7 @@ passos:
 
         The table's size decides, not habit. **Measure on a copy with the real volume first.**
     prova:
-      comando: { pt: "3 milhões de linhas. Outra conexão pede uma única linha durante o `ALTER`:", en: "3 million rows. Another connection asks for a single row during the `ALTER`:" }
+      comando: { pt: "3 milhões de linhas. Outra conexão pede uma única linha durante o ALTER:", en: "3 million rows. Another connection asks for a single row during the ALTER:" }
       saida: |
         ALTER TABLE ... TYPE numeric(12,2)      4.72 s
         SELECT value ... LIMIT 1 esperou        4.45 s
@@ -218,7 +218,7 @@ passos:
 
         A common alternative is storing and sending whole cents: `150000`. Add, compare and send without surprises. The price is remembering to divide by 100 when displaying, and deciding what to do with currencies that have no cents.
     prova:
-      comando: { pt: "Um milhão de valores sorteados que cabem em `Numeric(12, 2)`, indo e voltando por JSON:", en: "A million random values that fit in `Numeric(12, 2)`, going through JSON and back:" }
+      comando: { pt: "Um milhão de valores sorteados que cabem em Numeric(12, 2), indo e voltando por JSON:", en: "A million random values that fit in Numeric(12, 2), going through JSON and back:" }
       saida: |
         diferentes: 0
       legenda: { pt: "Nenhum valor mudou no transporte.", en: "\"Diferentes\" means different. No value changed in transit." }

@@ -95,7 +95,7 @@ passos:
 
         Teams using Kafka or RabbitMQ usually solve it with an *outbox*: they save the message in a table of the same database, along with the order, and another process carries it to the queue. Notice that the solution is... a queue in the database. Procrastinate stops at that point and doesn't need the rest.
     prova:
-      comando: { pt: "Inserir pedido e tarefa, avisar com `NOTIFY` e desfazer. Depois, repetir com `COMMIT`:", en: "Insert an order and a job, send a `NOTIFY` and roll back. Then repeat with `COMMIT`:" }
+      comando: { pt: "Inserir pedido e tarefa, avisar com NOTIFY e desfazer. Depois, repetir com COMMIT:", en: "Insert an order and a job, send a NOTIFY and roll back. Then repeat with COMMIT:" }
       saida: |
         ROLLBACK
           pedidos: 0   tarefas: 0
@@ -129,7 +129,7 @@ passos:
 
         Whenever someone says "the event will tell us", ask: *and if the event doesn't arrive?*
     prova:
-      comando: { pt: "Um `NOTIFY` enviado antes de a outra conexão fazer `LISTEN`, e outro depois:", en: "One `NOTIFY` sent before the other connection runs `LISTEN`, and another after:" }
+      comando: { pt: "Um NOTIFY enviado antes de a outra conexão fazer LISTEN, e outro depois:", en: "One NOTIFY sent before the other connection runs LISTEN, and another after:" }
       saida: |
         enviados:   'antes de ouvir', 'confirmado'
         recebidos:  ['confirmado']
@@ -201,7 +201,7 @@ passos:
 
         Only then discuss changing tools. Good reasons to leave: several systems need to read the same message, there are so many jobs that the database's disk became the limit, or queue peaks disturb people using the site. "Everyone uses Kafka" isn't on the list.
     prova:
-      comando: { pt: "30 mil tarefas criadas e concluídas, e `VACUUM` no fim. Na segunda vez, outra conexão deixou uma transação aberta, em outra tabela:", en: "30,000 jobs created and finished, then `VACUUM`. The second time, another connection left a transaction open, on another table:" }
+      comando: { pt: "30 mil tarefas criadas e concluídas, e VACUUM no fim. Na segunda vez, outra conexão deixou uma transação aberta, em outra tabela:", en: "30,000 jobs created and finished, then VACUUM. The second time, another connection left a transaction open, on another table:" }
       saida: |2
                              normal    aberta
         30 mil tarefas       12.4 s    52.7 s

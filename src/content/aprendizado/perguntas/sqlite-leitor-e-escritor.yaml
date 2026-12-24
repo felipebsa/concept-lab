@@ -36,7 +36,7 @@ passos:
 
         When you catch yourself inventing temporary files, locks and indexes, you're rewriting a database.
     prova:
-      comando: { pt: "200 mil contas. O programa muda dados e é encerrado à força (`kill -9`) no meio:", en: "200,000 accounts. The program changes data and is killed (`kill -9`) halfway:" }
+      comando: { pt: "200 mil contas. O programa muda dados e é encerrado à força (kill -9) no meio:", en: "200,000 accounts. The program changes data and is killed (kill -9) halfway:" }
       saida: |
         JSON
           5888895 bytes  ->  1114251 bytes
@@ -74,7 +74,7 @@ passos:
 
         **Killing the program isn't the same as losing power.** The operating system stayed alive in the test. Against a power cut, the `synchronous` setting matters: in WAL with `NORMAL`, the documentation warns that the last committed transactions may be lost, without corrupting the file.
     prova:
-      comando: { pt: "2.000 inserções, um `COMMIT` para cada, na mesma máquina:", en: "2,000 inserts, one `COMMIT` each, on the same machine:" }
+      comando: { pt: "2.000 inserções, um COMMIT para cada, na mesma máquina:", en: "2,000 inserts, one COMMIT each, on the same machine:" }
       saida: |
         journal    synchronous    commits/s
         DELETE     FULL                1647
@@ -142,7 +142,7 @@ passos:
 
         `BEGIN IMMEDIATE` takes the writer's turn **before** reading. The read is current from the start, and the others wait in line. It plays the same role as `with_for_update()` in Nidaris, applied to the whole file.
     prova:
-      comando: { pt: "8 programas, cada um lê um contador e grava mais um, 200 vezes. `timeout` de 5 s, sem repetir quando recusado:", en: "8 programs, each reads a counter and writes it plus one, 200 times. 5 s `timeout`, no retry when refused:" }
+      comando: { pt: "8 programas, cada um lê um contador e grava mais um, 200 vezes. timeout de 5 s, sem repetir quando recusado:", en: "8 programs, each reads a counter and writes it plus one, 200 times. 5 s timeout, no retry when refused:" }
       saida: |2
                            recusas    contador
         BEGIN                 1391         209
@@ -193,7 +193,7 @@ passos:
 
         Three ways out, from simplest to strongest: let the database do the arithmetic, lock the row when reading with `FOR UPDATE`, or use `REPEATABLE READ` and retry when refused.
     prova:
-      comando: { pt: "O mesmo roteiro no PostgreSQL 16. A lê 100, B grava 70, A tira 10 com `saldo - 10`:", en: "The same script in PostgreSQL 16. A reads 100, B writes 70, A takes 10 with `saldo - 10`:" }
+      comando: { pt: "O mesmo roteiro no PostgreSQL 16. A lê 100, B grava 70, A tira 10 com saldo - 10:", en: "The same script in PostgreSQL 16. A reads 100, B writes 70, A takes 10 with saldo - 10:" }
       saida: |
         READ COMMITTED
           A grava: ok       final: 60
