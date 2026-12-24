@@ -69,6 +69,16 @@ Training is what a person learned over their life. The prompt is the note stuck 
 
 The comparison breaks at one point: a person ends up memorising the note. A model never memorises by reading a prompt.
 
+## Three questions to know where to act
+
+1. **How often does the information change?** Price and stock change: they go in the request, read at that moment.
+2. **Is it a way of answering rather than a fact?** If instructions and examples are not enough, fine-tuning enters the discussion.
+3. **Does someone need to know where the answer came from?** With the fact in the request, you can show the passage. With it inside the parameters, you cannot.
+
+The third matters when there is a complaint. If a customer says the assistant promised 30 days, you want to open the request log and see which text was sent. Storing the request with the reply, without unnecessary personal data, makes the error investigable.
+
+Note also that a correction typed in the chat lasts while it is in the text sent. In the next conversation it exists only if your program includes it again.
+
 ## When not to put everything in the prompt
 
 If the instruction is huge and repeated on every call, it costs tokens and may confuse. Then measure whether a document fetched on demand, or another way, is worth it.

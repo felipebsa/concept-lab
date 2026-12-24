@@ -1,0 +1,39 @@
+---
+/** O sistema aberto, caminho 3: listar serviços no Nidaris, comparado com o Nippon-System. */
+import { Code } from "astro:components";
+import Caminho from "./Caminho.astro";
+import Experimento from "./Experimento.astro";
+import type { Lang } from "../../../i18n/aprendizado";
+import { rotas } from "../../../lib/aprendizado/rotas";
+import { servicos, servicosCaminho } from "../../../lib/aprendizado/caminhos/servicos.ts";
+import { lista } from "../../../lib/aprendizado/caminhos/textos-servicos.ts";
+import codigo from "../../../lib/aprendizado/caminhos/codigo.json";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = lista[lang];
+const { nippon, nipponTela, ...portas } = codigo.servicos;
+const url = (x: typeof nippon) => `https://github.com/felipebsa/${x.repo}/blob/${x.commit}/${x.caminho}`;
+const fontes = [
+  { nome: lang === "pt" ? "Nidaris: rota de serviços" : "Nidaris: services route", url: url(portas.recorte) },
+  { nome: lang === "pt" ? "Nippon-System: rota de serviços" : "Nippon-System: services route", url: url(nippon) },
+  { nome: "PostgreSQL: LIMIT and OFFSET", url: "https://www.postgresql.org/docs/current/queries-limit.html" },
+];
+---
+<Caminho lang={lang} t={t} caminho={servicosCaminho} rota={rotas.caminhoServicos} codigo={portas} fontes={fontes} porLinha={3}>
+  <div slot="cena" class="cena ls" data-lista-cena>
+    <div class="cena-topo"><h2>{t.cena.titulo}</h2><p role="status"><b data-restam>60</b> <span data-lista-estado>{t.cena.antes}</span></p></div>
+    <ol class="ls-linhas" aria-hidden="true" translate="no">{servicos.map((s) => <li data-id={s.id}><i class="vidro-aceso" /><b>{s.id}</b></li>)}</ol>
+  </div>
+  <Experimento lang={lang} t={t.experimento} />
+  <div class="ls-codigos">
+    {[nippon, nipponTela].map((x) => (
+      <div>
+        <Code lang={x.caminho.endsWith(".js") ? "js" : "python"} theme="css-variables" code={x.codigo} />
+        <p class="ct-fonte"><a href={`${url(x)}#L${x.linhas.replace("-", "-L")}`}><span translate="no">{x.repo}/{x.caminho}</span>, {x.linhas}</a></p>
+      </div>
+    ))}
+  </div>
+</Caminho>
+<script>
+  import "../../../scripts/aprendizado/caminho-lista";
+</script>

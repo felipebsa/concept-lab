@@ -1,0 +1,85 @@
+Algumas coisas só fazem sentido juntas. Tirar dinheiro de uma conta sem pôr na outra é pior que não fazer nada.
+
+## O problema e a solução
+
+O `sqlite3` vem com o Python. Aqui a transferência falha no meio:
+
+```python roda
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute(
+    "create table conta (nome, saldo int)")
+db.execute(
+    "insert into conta values "
+    "('a', 100), ('b', 0)")
+db.commit()
+
+def saldos():
+    return db.execute(
+        "select nome, saldo from conta"
+    ).fetchall()
+
+try:
+    with db:
+        db.execute(
+            "update conta set saldo = saldo - 50"
+            " where nome = 'a'")
+        raise RuntimeError("caiu no meio")
+except RuntimeError as erro:
+    print(erro)
+print(saldos())
+```
+
+<Palpite pergunta="A primeira atualização rodou. Quanto sobrou em 'a'?">
+
+```text saida
+caiu no meio
+[('a', 100), ('b', 0)]
+```
+
+100. O `sqlite3` abriu a transação no primeiro `update`. Na saída do `with db:`, ele confirma se o bloco terminou e desfaz se saiu uma exceção.
+
+</Palpite>
+
+## Como funciona
+
+1. A transação começa.
+2. Cada comando muda dados que ainda não são definitivos.
+3. **`commit`** torna tudo definitivo de uma vez.
+4. **`rollback`** descarta tudo.
+
+A letra A de **ACID** é essa: atomicidade. As outras são consistência, isolamento (o que uma transação enxerga da outra) e durabilidade (o confirmado sobrevive a uma queda).
+
+## Uma analogia
+
+Um rascunho que só vale quando você assina. A comparação falha porque várias pessoas rascunham ao mesmo tempo, e o que uma vê da outra depende do nível de isolamento.
+
+## No código real
+
+No cadastro do Nidaris, criar a conta e criar as colunas do quadro são uma coisa só:
+
+```python
+db.add(post_landlord)
+try:
+    db.flush()
+    add_default_columns(db,
+                        post_landlord.id)
+    db.commit()
+except IntegrityError:
+    db.rollback()
+```
+
+O `flush` envia o comando ao banco para obter o `id`, sem confirmar. Se as colunas falharem, a conta não fica pela metade.
+
+## Quando não serve
+
+Transação não desfaz o que saiu do banco: e-mail, cobrança, arquivo. Envie depois do `commit`, e pense no que fazer se o envio falhar. Transação longa segura travas e conexões. O erro mais comum é fazer `commit` a cada linha e perder a garantia.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que significa ACID?"
+
+Uma boa resposta explica cada letra com um exemplo do mesmo caso, como a transferência, e não só recita as palavras.
+
+<ExpliqueVoce conceito="transacao" lang="pt" pergunta="Onde você colocaria o commit num cadastro que grava o usuário, cria as preferências e envia boas-vindas?" />

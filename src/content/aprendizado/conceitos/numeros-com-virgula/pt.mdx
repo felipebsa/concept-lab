@@ -1,0 +1,75 @@
+Você soma dois aluguéis e o total sai com uma fileira de dígitos no fim. Não é bug do Python. Quase toda linguagem faz o mesmo.
+
+## O problema
+
+```python roda
+print(0.1 + 0.2)
+print(0.1 + 0.2 == 0.3)
+```
+
+<Palpite pergunta="O que você acha que sai nas duas linhas?">
+
+```text saida
+0.30000000000000004
+False
+```
+
+Um `if total == esperado` pode falhar com valores que parecem iguais.
+
+</Palpite>
+
+## Como funciona
+
+O `float` guarda o número em **base 2**. Em base 10, 1/3 vira 0,333... e nunca acaba. Em base 2, 0,1 também nunca acaba. O computador guarda o mais próximo que cabe:
+
+```python roda
+from decimal import Decimal
+
+print(Decimal(0.1))
+```
+
+```text saida
+0.1000000000000000055511151231257827021181583404541015625
+```
+
+Esse é o número guardado quando você escreve `0.1`. O `Decimal` trabalha em base 10, desde que receba texto:
+
+```python roda
+a = Decimal("0.10")
+b = Decimal("0.20")
+print(a + b)
+print(a + b == Decimal("0.30"))
+```
+
+```text saida
+0.30
+True
+```
+
+## Uma analogia
+
+É medir com uma régua que só tem marcas de 1/2, 1/4, 1/8. Dá para chegar muito perto de 1/10, nunca exatamente. A comparação falha porque o computador tem dezenas de marcas, e o erro só aparece bem longe da vírgula.
+
+## No código real
+
+O Nidaris declara o dinheiro assim:
+
+```python
+MoneyInput = Annotated[
+    Decimal,
+    Field(max_digits=12, decimal_places=2)]
+```
+
+E a coluna do banco é `Numeric(12, 2)`: doze dígitos, dois depois da vírgula. Na resposta, o valor vira `float` de propósito, com o comentário de que um `Decimal` viraria texto no JSON. Isso está no [próximo assunto de JSON](/aprendizado/conceito/json-e-tipos).
+
+## Quando não usar Decimal
+
+Para medidas, gráficos e estatística, `float` é mais rápido e basta: o dado já é aproximado. Contar em centavos com inteiros também resolve dinheiro, com o custo de lembrar de dividir na hora de mostrar. O erro mais comum é criar o `Decimal` a partir de um `float`, que leva o erro junto. Para arredondar, decida a regra: `round(2.675, 2)` dá `2.67`, porque o número guardado é um pouco menor que 2,675.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você guardaria um preço?"
+
+Uma boa resposta diz que não usa `float`, cita `numeric` ou centavos inteiros e explica o porquê com o 0,1 + 0,2.
+
+<ExpliqueVoce conceito="numeros-com-virgula" lang="pt" pergunta="Explique para um colega por que o total do carrinho dele pode diferir um centavo do esperado." />

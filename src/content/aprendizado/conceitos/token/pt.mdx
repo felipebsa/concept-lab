@@ -44,6 +44,14 @@ O trecho não roda aqui, pois precisa de chave. O resultado é uma estimativa, q
 
 A comparação falha num ponto: as peças não são sílabas. São pedaços escolhidos por frequência em muito texto, e às vezes cortam onde nenhuma pessoa cortaria.
 
+## Uma conta de bolso
+
+Suponha que cada resposta do assistente leva junto a conversa inteira. Na primeira mensagem vão poucas dezenas de tokens. Na vigésima, vão as dezenove anteriores mais a nova. O texto que o cliente acabou de digitar é uma fração pequena do que é enviado.
+
+Por isso, quando uma conta de API cresce, olhar só a pergunta engana. Registre a contagem de entrada e de saída que a própria resposta informa e veja qual parte domina: instruções fixas, histórico ou documento colado.
+
+Um hábito útil antes de colar um arquivo grande num chat é perguntar se ele precisa ir inteiro. Um log de mil linhas em que só vinte interessam custa como mil, e as vinte ficam mais difíceis de achar para quem lê, modelo ou pessoa.
+
 ## Quando não precisa ligar
 
 Numa conversa curta num aplicativo, ignore tokens. Eles passam a importar quando há texto longo, custo por uso ou repetição em escala.

@@ -1,0 +1,49 @@
+## O problema que ele resolve
+
+Todo projeto web novo repete a mesma semana: login, banco, tela, envio de e-mail, testes, publicação. Este repositório entrega isso montado pela equipe do FastAPI. Serve para começar, e serve ainda mais para **ler**: cada arquivo é a resposta deles para uma pergunta que você também vai ter.
+
+Escolhemos uma dessas perguntas, porque ela aparece em qualquer sistema com mais de um usuário. Ana tem um item. Bia descobre o endereço e pede. E agora?
+
+## O que rodamos
+
+A mesma rota escrita de três jeitos, com um banco de verdade por trás. O programa é [`experimentos/fastapi_dono.py`](https://github.com/felipebsa/concept-lab/blob/main/experimentos/fastapi_dono.py):
+
+```text
+bia asks for      her own (2)  ana's (1)  missing (9)
+check-after       200          403        404
+in-the-query      200          404        404
+forgot-to-check   200          200        404
+
+with response_model    {"id":2,"title":"bicycle"}
+without response_model {"id":2,"owner":"bia","title":"bicycle","internal_note":"paid 300"}
+```
+
+A primeira linha é o jeito do template. A segunda é o do Nidaris. As duas protegem o item. A diferença está em comparar a segunda coluna com a terceira: no primeiro jeito, quem pergunta consegue distinguir "é de outro" de "não existe".
+
+A terceira linha é o erro. Repare na primeira coluna dela: **200, igual às outras**. Um teste que só pede os próprios itens passa. O teste que vale é o da coluna do meio.
+
+O fim da saída mostra outra proteção silenciosa. Sem `response_model`, a anotação interna saiu junto.
+
+<Palpite pergunta="Contar que um item existe é um problema?">
+
+Depende do que o endereço revela. Em `/items/8f3c...`, com um id sorteado, ninguém chega lá por tentativa, e o 403 ajuda quem abriu um link sem ter acesso. É o caso do template, que usa UUID.
+
+Em `/clinica/pacientes/maria@exemplo.com`, dizer 403 já contou tudo. E com ids em sequência, 403 e 404 permitem contar quantos registros o sistema tem.
+
+O GitHub escolheu o 404 para repositórios privados pelo mesmo motivo: [a documentação](https://docs.github.com/en/rest/using-the-rest-api/troubleshooting-the-rest-api) diz que é para não confirmar que eles existem.
+
+</Palpite>
+
+## Lado a lado com o Nidaris
+
+O Nidaris põe a pergunta dentro da consulta, em uma função só, [`in_use`](https://github.com/felipebsa/Nidaris/blob/aa5384ab89ee70c95060e2b6d914a9c3b5404ca1/backend/app/core/tenant.py#L18-L20), que as rotas reaproveitam. Ela confere o dono e se o registro está fora do arquivo e da lixeira.
+
+Na nossa opinião, com muitas tabelas e muitas contas esse caminho é mais seguro: fica mais fácil notar a falta de uma função conhecida do que a falta de um `if`. O template não está errado. Ele é um ponto de partida com uma tabela de exemplo.
+
+Existe um terceiro lugar: o próprio banco, com regras por linha no PostgreSQL. Aí nem uma rota esquecida vaza, mas a regra sai do Python e fica mais difícil de testar e de explicar.
+
+## Quando não copiar
+
+- **Seu sistema já tem dez tabelas.** Um `crud.py` e um `models.py` para tudo são ótimos com duas. Depois disso, separe por assunto.
+- **Você quer aprender do zero.** Ele traz muita coisa pronta de uma vez. Faça uma API pequena antes, e volte para comparar.
+- **As contas são de empresas, com vários usuários.** "O dono é a pessoa" deixa de servir, e a mudança passa por todas as consultas. Decida isso cedo.

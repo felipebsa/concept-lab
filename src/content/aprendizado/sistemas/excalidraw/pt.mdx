@@ -1,0 +1,48 @@
+## O problema que ele resolve
+
+Você e outra pessoa desenham no mesmo quadro. Se cada movimento esperasse a resposta de um servidor, o mouse pareceria preso em cola. Então cada tela muda na hora, sozinha, e avisa as outras depois.
+
+Isso cria a pergunta difícil: se as duas mudaram a mesma caixa antes de saber uma da outra, qual é a verdadeira? O pior resultado não é perder uma mudança. É cada pessoa ficar olhando para um desenho diferente, sem saber.
+
+## O que rodamos
+
+A regra do Excalidraw, resumida e executada nas duas telas. O programa é [`experimentos/excalidraw_desempate.mjs`](https://github.com/felipebsa/concept-lab/blob/main/experimentos/excalidraw_desempate.mjs):
+
+```text
+version only     ana sees x=50 black   bia sees x=0 green    DIFFERENT
+version + nonce  ana sees x=50 black   bia sees x=50 black   same
+```
+
+O sorteio não procura a mudança **melhor**. Ele só garante que todos escolham **a mesma**. A cor da Bia se perdeu nas duas telas, e isso conta como sucesso: as duas estão vendo a mesma coisa, e Bia pode pintar de novo.
+
+A regra real tem mais um caso, que tiramos do resumo: o elemento que você está criando ou redimensionando agora não é trocado debaixo do seu mouse.
+
+<Palpite pergunta="Por que não desempatar pela hora do computador, já que a mudança mais recente parece a mais justa?">
+
+Porque os relógios não concordam. Um computador dois minutos adiantado ganharia todas as disputas, e ninguém entenderia o motivo.
+
+A hora também pode empatar, e aí você precisaria de um desempate para o desempate. O sorteio é honesto: não finge saber quem foi primeiro.
+
+</Palpite>
+
+## Com um servidor que decide, fica mais fácil
+
+A Figma tem o mesmo problema e escolheu diferente. Segundo [o artigo deles](https://www.figma.com/blog/how-figmas-multiplayer-technology-works/), o servidor é a autoridade, e a ordem em que as mudanças chegam a ele resolve a disputa. A comparação é por propriedade: mover e pintar não brigam.
+
+O Excalidraw não pode copiar a primeira metade, porque o servidor dele não lê o desenho. Uma escolha de privacidade decidiu a arquitetura inteira.
+
+| | Excalidraw | Figma |
+| --- | --- | --- |
+| Quem decide | Cada navegador, com a mesma regra | O servidor |
+| Unidade da disputa | O elemento | A propriedade |
+| O servidor lê o conteúdo? | Não | Sim |
+
+## Lado a lado com o Nidaris
+
+No quadro do Nidaris, a ordem dos cartões também pode ser disputada, e lá existe um servidor que decide: [uma trava por conta](https://github.com/felipebsa/Nidaris/blob/aa5384ab89ee70c95060e2b6d914a9c3b5404ca1/backend/app/core/board.py#L32-L37) faz as mudanças passarem uma por vez. É mais simples, e basta, porque ali ninguém precisa mover cartões sem internet.
+
+## Quando não copiar
+
+- **Existe um servidor confiável que pode ler os dados.** Deixe ele decidir. Regra de junção no navegador só se paga com uso sem internet, tempo real ou sigilo.
+- **Perder uma mudança custa caro.** Em um texto longo ou em um valor de contrato, avise do conflito em vez de escolher em silêncio.
+- **O conteúdo precisa ser conferido.** Quem cifra tudo no navegador não consegue validar, moderar nem buscar no servidor.

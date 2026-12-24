@@ -1,0 +1,65 @@
+O assistente disse que item em promoção pode ser trocado. A política diz que não. Onde foi o erro?
+
+## Registre o que foi enviado
+
+Sem o pedido salvo, você adivinha. Com ele, são duas perguntas:
+
+1. O trecho que responde está entre os enviados? Se não, a falha é na **recuperação**.
+2. Se está, a resposta o respeita? Se não, a falha é na **geração**.
+
+```python roda
+def diagnostico(enviados, esperado, resposta, fato):
+    if esperado not in enviados:
+        return "recuperação"
+    if fato not in resposta:
+        return "geração"
+    return "ok"
+```
+
+<Palpite pergunta="Três casos: trecho ausente; trecho presente com resposta errada; tudo certo. O que sai?">
+
+```python roda
+certo = "promoção: sem troca"
+print(diagnostico([], certo, "pode trocar", "sem troca"))
+print(diagnostico([certo], certo, "pode trocar", "sem troca"))
+print(diagnostico([certo], certo, "sem troca em promoção",
+                  "sem troca"))
+```
+
+```text saida
+recuperação
+geração
+ok
+```
+
+A verificação por texto é rudimentar, mas separa as etapas.
+
+</Palpite>
+
+## Medir a recuperação sozinha
+
+Para cada caso de teste, anote qual trecho deve vir. Meça em quantos ele aparece entre os primeiros. A [Anthropic usa a mesma ideia](https://www.anthropic.com/engineering/contextual-retrieval) ao falar de taxa de falha nos 20 primeiros. Um truque para criar casos é pegar um trecho, pedir a um modelo uma pergunta que ele responda, e ver se a busca devolve o trecho. Revise as perguntas: perguntas geradas tendem a repetir as palavras do trecho e facilitam demais.
+
+## Uma analogia
+
+É como um médico: antes do remédio, descobre se o problema é no exame ou na leitura.
+
+A comparação falha num ponto: aqui você pode refazer o exame quantas vezes quiser, e testar só a busca custa pouco.
+
+## Depois do diagnóstico
+
+Cada resultado aponta um conjunto de suspeitos. Em **recuperação**: o trecho existe no índice? Está inteiro? A pergunta usa outras palavras? Procure o texto direto no índice antes de mexer no modelo, porque às vezes o documento nem foi carregado.
+
+Em **geração**: o trecho chegou junto de outro que o contradiz? Há muitos trechos irrelevantes? A instrução manda usar só o documento? Reproduza com o mesmo pedido salvo e mude uma coisa por vez.
+
+Há um terceiro caso que o código acima não separa: a política está errada ou não diz nada sobre o assunto. O conserto é escrever o documento, e nenhuma mudança técnica substitui isso.
+
+Cada erro investigado vira um caso de teste, com pergunta, trecho esperado e fato esperado. Em pouco tempo o conjunto reflete os problemas reais da loja.
+
+## Quando não precisa
+
+Numa conversa sem busca, não há o que separar.
+
+O erro mais comum é trocar de modelo para consertar um problema de busca.
+
+<ExpliqueVoce conceito="depurar-rag" lang="pt" pergunta="Descreva como você descobriria em cinco minutos de que lado está um erro de um assistente seu." />

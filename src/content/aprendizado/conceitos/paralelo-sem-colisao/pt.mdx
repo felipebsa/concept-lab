@@ -1,0 +1,68 @@
+Um agente faz o cupom. Outro, o frete grátis. Os dois na mesma pasta. O segundo roda os testes no meio de uma edição do primeiro, vê um erro que não é dele e "conserta" o código do outro.
+
+## O problema
+
+Uma pasta tem um estado só. Cada agente enxerga as mudanças pela metade dos outros e reage a elas. Você não sabe mais quem alterou o quê, e desfazer um desfaz o outro.
+
+## Uma analogia
+
+São duas bancadas em vez de uma: cada um monta a sua peça, e o encaixe é uma etapa própria.
+
+Ela falha aqui: bancadas separadas não dividem nada. Worktrees dividem o repositório, e testes podem dividir a porta de rede e o banco.
+
+## Como se faz
+
+```bash
+git worktree add ../loja-cupom -b cupom
+git worktree list
+```
+
+```text
+/dev/loja        6ed7bf3 [main]
+/dev/loja-cupom  6ed7bf3 [cupom]
+```
+
+Editar o carrinho em `loja-cupom` não muda nada em `loja`. O Claude Code também cria um para você:
+
+```bash
+claude -w cupom
+```
+
+<Palpite pergunta="O agente editou o worktree e você tenta: git worktree remove ../loja-cupom. O que o git faz?">
+
+Recusa. Este é o retorno, rodado aqui:
+
+```text
+fatal: '../loja-cupom' contains modified or
+untracked files, use --force to delete it
+```
+
+É uma proteção. Faça o commit no ramo antes de remover. `--force` apaga o trabalho que só existia ali.
+
+</Palpite>
+
+## O que não vem junto
+
+Um worktree é um checkout limpo: `.env` e `node_modules` não vão. A [documentação](https://code.claude.com/docs/en/best-practices) (lida em 24/12/2026) sugere um arquivo `.worktreeinclude` listando os ignorados que devem ser copiados, e o comando de instalação no CLAUDE.md.
+
+Também combine o que cada agente toca. Dois ramos mexendo no mesmo arquivo dão conflito no fim, e conflito resolvido às pressas é onde erros entram.
+
+Há outros formatos, como equipes de agentes e fluxos com script, comparados em [Run agents in parallel](https://code.claude.com/docs/en/agents). Vários são experimentais; confira antes de depender.
+
+## Juntar no fim
+
+Planeje o encontro antes de começar. Escolha qual ramo entra primeiro, rode os testes depois de cada merge e só então traga o próximo. Quando os dois entram juntos e algo quebra, você não sabe qual causou.
+
+Um merge sem conflito também pode estar errado. Um ramo renomeia uma função, o outro cria uma chamada nova ao nome antigo, em outro arquivo: o git junta sem reclamar e o programa quebra. Só rodar os testes, ou o programa, mostra isso.
+
+Cuide ainda do que não é arquivo. Dois servidores de desenvolvimento pedem a mesma porta, e duas suítes de teste podem apagar os dados uma da outra no mesmo banco. Dê a cada worktree sua porta e seu banco, ou rode os testes um de cada vez.
+
+Ao terminar, remova o worktree e o ramo que já entrou. Cópias antigas confundem, e um agente pode acabar editando a pasta errada.
+
+## Quando não usar
+
+Se uma mudança depende da outra, faça em sequência. E três agentes entregando ao mesmo tempo só ajudam se você tiver tempo de revisar três.
+
+O erro mais comum é medir o ganho pelo número de agentes. O limite costuma ser a sua revisão.
+
+<ExpliqueVoce conceito="paralelo-sem-colisao" lang="pt" pergunta="Divida uma funcionalidade sua em duas tarefas paralelas e aponte onde elas ainda colidiriam." />

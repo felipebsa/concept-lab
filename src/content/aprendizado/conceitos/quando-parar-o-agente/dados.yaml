@@ -1,0 +1,51 @@
+id: quando-parar-o-agente
+trilha: ia
+nivel: 2
+pergunta:
+  pt: "Como impedir que o agente rode para sempre?"
+  en: "How do you stop an agent from running forever?"
+resposta:
+  pt: "Com limites no código: número máximo de voltas, tempo, gasto e parada ao repetir a mesma chamada. Ao atingir o limite, o programa para, avisa e passa a uma pessoa. Não confie no modelo para se conter."
+  en: "With limits in code: a maximum number of turns, time, spend and a stop on repeating the same call. On hitting a limit, the program stops, reports and hands off to a person. Do not rely on the model to restrain itself."
+cobrado: [entrevista]
+cobrado_porque:
+  pt: "É o cuidado que separa protótipo de produção."
+  en: "It is what separates a prototype from production."
+prerequisitos: [agente-e-um-laco]
+fontes:
+  - { titulo: "Anthropic: Building effective agents", url: "https://www.anthropic.com/research/building-effective-agents", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Qual limite pega um agente que consulta o mesmo pedido sem parar?"
+      en: "Which limit catches an agent querying the same order forever?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Detectar a mesma chamada repetida e o máximo de voltas", en: "Detecting the repeated call and the maximum turns" }
+        explica: { pt: "Os dois cortam o ciclo.", en: "Both cut the cycle." }
+      - texto: { pt: "Um prompt pedindo para não repetir", en: "A prompt asking not to repeat" }
+        explica: { pt: "É um pedido, não uma trava.", en: "That is a request, not a guard." }
+      - texto: { pt: "Um modelo maior", en: "A bigger model" }
+        explica: { pt: "Não garante parada.", en: "It does not guarantee stopping." }
+  - pergunta:
+      pt: "Atingiu o limite. O que fazer?"
+      en: "The limit is hit. What now?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Parar, dizer que não concluiu e passar a alguém", en: "Stop, say it did not finish and hand off" }
+        explica: { pt: "Sem fingir sucesso.", en: "Without faking success." }
+      - texto: { pt: "Zerar o contador", en: "Reset the counter" }
+        explica: { pt: "Vira laço infinito.", en: "It becomes an endless loop." }
+      - texto: { pt: "Responder que deu certo", en: "Say it worked" }
+        explica: { pt: "Falso.", en: "False." }
+  - pergunta:
+      pt: "Por que limitar gasto além de voltas?"
+      en: "Why limit spend besides turns?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Cada volta pode crescer em tokens", en: "Each turn may grow in tokens" }
+        explica: { pt: "O histórico aumenta a cada resultado.", en: "History grows with every result." }
+      - texto: { pt: "Não precisa", en: "No need" }
+        explica: { pt: "Poucas voltas podem ser caras.", en: "Few turns can be costly." }
+      - texto: { pt: "Para o modelo ir mais rápido", en: "So the model goes faster" }
+        explica: { pt: "Não muda velocidade.", en: "It does not change speed." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

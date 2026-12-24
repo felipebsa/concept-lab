@@ -1,0 +1,69 @@
+A skill de publicação está no repositório. Alguém pede "sobe a versão nova pra mim" e o agente improvisa os passos, sem abrir a skill. A descrição dizia: "Fluxo de release".
+
+## O problema
+
+O erro é silencioso. Nada avisa que a skill foi ignorada: o trabalho sai, com um passo faltando, e você acredita que o procedimento foi seguido.
+
+## Como o modelo escolhe
+
+Só as descrições estão no contexto. O modelo compara o seu pedido com elas. "Fluxo de release" usa uma palavra que ninguém do time diz. A [documentação](https://code.claude.com/docs/en/skills) (lida em 24/12/2026) recomenda pôr o caso principal primeiro.
+
+## Uma analogia
+
+É o assunto de um e-mail: decide se ele será aberto.
+
+Ela falha num ponto: você pode buscar um e-mail ignorado mais tarde. O pedido atendido sem a skill já foi atendido.
+
+## Antes e depois
+
+```yaml
+# antes
+description: Fluxo de release.
+
+# depois
+description: Publica uma versão da loja. Use
+  quando pedirem para lançar, publicar,
+  subir versão ou fazer deploy.
+```
+
+## Teste como um código
+
+Monte duas listas e rode cada pedido numa **sessão nova**, porque a conversa anterior pode puxar a skill sozinha. Este modelo didático mostra como anotar o resultado:
+
+```python roda
+casos = [
+    ("sobe a versão nova", True, True),
+    ("publica a loja", True, True),
+    ("o que mudou no release 2?", False, True),
+    ("corrige o rodapé", False, False),
+]
+for pedido, deveria, acionou in casos:
+    if deveria != acionou:
+        print("falhou:", pedido)
+```
+
+```text saida
+falhou: o que mudou no release 2?
+```
+
+As duas colunas são o que você observou: se deveria acionar e se acionou.
+
+<Palpite pergunta="A pergunta sobre o release 2 acionou a skill de publicação. Por que isso é um problema, e o que mudar?">
+
+A pessoa queria ler, e o agente abriu um procedimento que altera coisas. A descrição precisa dizer o limite ("não use para perguntas sobre versões já publicadas"). E como publicar tem efeito real, `disable-model-invocation: true` resolve de vez: só `/publicar-versao` dispara.
+
+</Palpite>
+
+## Ela ajuda mesmo?
+
+Acionar não basta. Compare sessões novas com a skill ligada e desligada no mesmo pedido. Se o resultado é igual, ela só ocupa lista. Há um plugin, `skill-creator`, que automatiza esse ciclo. Se a skill não aparecer depois de criada, `/reload-skills` recarrega.
+
+Guarde as duas listas de pedidos junto da skill. Quando a descrição mudar, ou quando entrar uma skill parecida, rode as listas de novo: duas descrições próximas disputam o mesmo pedido, e a que ganhava antes pode deixar de ganhar.
+
+## Quando não exagerar
+
+Vinte casos de teste para uma skill de uso raro e sem risco custam mais que o problema. Dois que devem e dois que não devem já pegam o erro grosso.
+
+O erro mais comum é testar só com a frase que você mesmo usou para escrever a descrição. Ela sempre passa. Peça a outra pessoa para pedir do jeito dela.
+
+<ExpliqueVoce conceito="descricao-que-aciona" lang="pt" pergunta="Escreva uma descrição de skill e três pedidos que devem e três que não devem acioná-la." />

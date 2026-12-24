@@ -1,0 +1,67 @@
+JSON é o formato em que quase toda API conversa. Ele é pequeno de propósito, e o que não cabe nele se transforma no caminho.
+
+## O problema
+
+```python roda
+import json
+from decimal import Decimal
+
+ida = {1: (1, 2)}
+volta = json.loads(json.dumps(ida))
+print(volta)
+
+try:
+    json.dumps({"valor": Decimal("1500.00")})
+except TypeError as erro:
+    print(erro)
+```
+
+<Palpite pergunta="A chave 1 e a tupla voltam como eram?">
+
+```text saida
+{'1': [1, 2]}
+Object of type Decimal is not JSON serializable
+```
+
+Não. A chave virou texto e a tupla virou lista, sem aviso. O `Decimal` nem passa.
+
+</Palpite>
+
+## Como funciona
+
+JSON tem seis coisas: texto, número, `true`/`false`, `null`, lista e objeto. Não tem data, decimal exato, conjunto nem arquivo. Cada um deles precisa de um combinado: data como texto ISO 8601, dinheiro como texto ou número, arquivo em outra requisição.
+
+O número também tem pegadinhas. O `json` do Python escreve `NaN`, que o padrão não permite. E o JavaScript perde exatidão em inteiros muito grandes:
+
+```text
+> JSON.parse("9007199254740993")
+9007199254740992
+```
+
+## Uma analogia
+
+É como passar um bolo por um formulário de correio: cabe a receita, não o bolo. A comparação falha porque aqui ninguém avisa que algo mudou; o dado chega com cara de certo.
+
+## No código real
+
+O Nidaris usa `Decimal` por dentro e, na resposta do contrato, converte:
+
+```python
+value: float  # número no JSON;
+              # um Decimal viraria texto
+start_date: datetime
+```
+
+É uma escolha com custo: a tela recebe um número comum, fácil de somar, e perde a exatidão garantida. Para exibir um valor, serve. Se a tela fosse calcular cobrança, texto ou centavos seriam mais seguros.
+
+## Quando não usar JSON
+
+Para arquivos grandes, imagens ou volumes enormes de números, formatos binários ou envio de arquivo gastam menos. Para o resto, JSON ganha por qualquer um conseguir ler. O erro mais comum é confiar que o tipo sobrevive à viagem.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você trafega datas e dinheiro numa API?"
+
+Uma boa resposta escolhe um formato, diz o fuso das datas e explica o risco do `float`.
+
+<ExpliqueVoce conceito="json-e-tipos" lang="pt" pergunta="Desenhe o JSON de um contrato com valor, início e fim, e defenda o formato de cada campo." />

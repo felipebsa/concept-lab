@@ -1,0 +1,63 @@
+The shop's CLAUDE.md says: "never edit files in `migrations/`". Months later, in a long session about a database error, the agent edits an applied migration. The sentence was there.
+
+## Why it happens
+
+The [documentation](https://code.claude.com/docs/en/memory) (read on 2026-12-24) is direct: these files are **context**, not enforced configuration. The model reads the sentence and weighs it with everything else: the error on screen, your urgent request, a comment in the code. Most of the time it obeys. "Most of the time" is no good for database migrations.
+
+## An analogy
+
+It is the difference between a "keep out" sign and a locked door.
+
+It fails in one place: a locked door stops any entry. A tool rule stops the route it knows about. If the agent can reach the file another way, say a script that opens it, the rule may not see it. Lesson 6 returns to this.
+
+## The sentence becomes a program
+
+A **hook** is a command of yours that Claude Code runs at fixed moments. On `PreToolUse`, before a tool acts, it receives JSON describing what will be done. By exiting with code `2`, it blocks the action and its stderr text is delivered as the reason.
+
+```python roda
+import json
+
+def decide(event):
+    path = event["tool_input"].get("file_path", "")
+    if "/migrations/" in path:
+        return 2, "applied migrations are not edited"
+    return 0, ""
+
+event = {
+    "tool_name": "Edit",
+    "tool_input": {"file_path": "/shop/migrations/001.sql"},
+}
+print(*decide(event))
+```
+
+```text saida
+2 applied migrations are not edited
+```
+
+This snippet shows the decision. In a real hook the script reads the JSON from standard input, writes the reason to stderr and exits with the code. The wiring goes in `.claude/settings.json`, with a `matcher` that picks the tool.
+
+<Palpite pergunta="The script crashes and exits with code 1. Is the edit blocked?">
+
+No. Only `2` blocks. Any other non-zero code is an error that does not stop the action: it proceeds and a notice says the hook failed.
+
+So a safety hook has to be tested with failure, not only with the good case. The documentation offers `onFailure: "block"` so that a crash or timeout also blocks.
+
+</Palpite>
+
+## What to choose
+
+| The mistake is | Where it lives |
+| :- | :- |
+| cheap and visible in review | a sentence in the file |
+| costly or silent | a hook or permission rule |
+| unacceptable | also outside the agent: access, protected branch |
+
+When you turn a sentence into a hook, leave the sentence in the file: it explains why and keeps the agent from trying and being blocked without understanding.
+
+## When not to use it
+
+A hook for every preference jams the work and needs upkeep. Indentation is a job for the formatter, not for blocking.
+
+The most common mistake is finding the loose rule only after the damage, because capital letters felt like protection.
+
+<ExpliqueVoce conceito="instrucao-nao-e-regra" lang="en" pergunta="Split three rules of your project between a request in text and a block by program, and justify each by the cost of the mistake." />

@@ -1,0 +1,66 @@
+## The problem it solves
+
+Two people edit the same project on different computers, sometimes offline. You can't put a lock on a file that lives in someone else's house. Git accepts that both will move in parallel and sorts it out when they join.
+
+To do that it splits the world in two. On one side, objects that **never change** once created: file contents, folders and commits. On the other, a few names that **change all the time**: the branches. The [data model document](https://github.com/git/git/blob/dec13ab65fd1479d0d70a320aeac692fd289dcf2/Documentation/gitdatamodel.adoc?plain=1#L15-L32) explains this in a few pages and is the best way in.
+
+That already settles a common doubt: `git commit --amend` doesn't fix the commit. It creates another one and moves the branch. The old one is still there, loose.
+
+## What we ran
+
+The three attempts from the drawing, with one server and two clones in a temporary folder. The program is [`experimentos/git_push.py`](https://github.com/felipebsa/concept-lab/blob/main/experimentos/git_push.py):
+
+```text
+ana  git push origin main
+     8372e99..4e42eb4  main -> main
+     server: start <- ana
+bia  git push origin main
+     [rejected]        main -> main (fetch first)
+     server: start <- ana
+bia  git push --force-with-lease origin main
+     [rejected]        main -> main (stale info)
+     server: start <- ana
+bia  git push --force origin main
+     4e42eb4...a68a7cb main -> main (forced update)
+     server: start <- bia
+
+same content, two files
+     587be6b4c3f93f93c489c0111bba5596147a26cb copy.txt
+     587be6b4c3f93f93c489c0111bba5596147a26cb x.txt
+```
+
+What refused Bia's first two pushes was Git on her own computer. It asks the server where `main` is, compares, and doesn't even send the commits. That is why `--force` gets through: it turns off a check that was yours. For the server to refuse too, someone has to switch on a rule there, such as GitHub's branch protection.
+
+The end of the output shows the other half of the idea: two files with the same content have the same name, so Git stores just one.
+
+<Palpite pergunta="You pushed a password by mistake, deleted the file and made another commit. Is it out of the repository?">
+
+No. The new commit only says the file no longer exists **from there on**. The old one never changes, and anyone with the repository can reach the password in two commands.
+
+The fix that counts is changing the password. Rewriting history helps clean up, but it doesn't reach people who already cloned. What is a virtue in a history, losing nothing, is a flaw when something had to disappear.
+
+</Palpite>
+
+## The same idea in three systems
+
+"Only change it if it's still how I saw it" has a name: compare-and-swap. Once you recognise it, you find it everywhere.
+
+| Where | What it checks | What it says when it refuses |
+| --- | --- | --- |
+| `--force-with-lease` | Is the branch still at the commit I saw? | `stale info` |
+| SQLite in WAL mode | Has anyone written since I read? | `SQLITE_BUSY_SNAPSHOT` |
+| A table of yours | `UPDATE ... WHERE id = 7 AND version = 5` | 0 rows changed |
+
+The first one has a catch. "The commit I saw" means the one from your last `git fetch`, and some editors fetch on their own in the background. Git then thinks you saw something you never read. The [docs](https://git-scm.com/docs/git-push) warn about it and suggest adding `--force-if-includes`.
+
+None of them makes anyone wait. Whoever loses finds out right away, gets the new value and tries again. That works well when clashes are rare. When everyone touches the same thing all the time, people spend the day retrying, and a lock is cheaper.
+
+## Side by side with Nidaris
+
+Nidaris's trash follows a similar principle: taking out of use is not the same as deleting. In Git, whatever is left loose [only goes away after a while](https://github.com/git/git/blob/dec13ab65fd1479d0d70a320aeac692fd289dcf2/Documentation/gitdatamodel.adoc?plain=1#L243-L253), and until then `git reflog` helps you find a commit that dropped off your branch.
+
+## When not to copy it
+
+- **Personal data.** A history that never changes clashes with someone's request to be erased.
+- **Data that changes every second.** Keeping every version of a counter fills the disk with values nobody will read.
+- **Large files that don't resemble each other.** Each version of a video is nearly a whole video.

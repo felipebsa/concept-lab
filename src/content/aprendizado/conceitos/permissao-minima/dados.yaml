@@ -1,0 +1,43 @@
+id: permissao-minima
+trilha: ia
+nivel: 2
+pergunta: { pt: "Se o assistente for enganado, até onde o estrago vai?", en: "If the assistant is fooled, how far does the damage go?" }
+resposta:
+  pt: "Até onde as permissões dele vão. Dê só o necessário, deixe credenciais e ações de escrita no código, confira cada ação com regra fixa e peça aprovação humana para o que não se desfaz."
+  en: "As far as its permissions. Give only what is needed, keep credentials and write actions in code, check every action with a fixed rule and ask human approval for what cannot be undone."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "É a defesa que continua valendo quando o filtro falha.", en: "It is the defence that still holds when the filter fails." }
+apelidos: { pt: ["menor privilégio"], en: ["least privilege"] }
+prerequisitos: [prompt-injection]
+relacionados: [validar-antes-de-usar]
+fontes:
+  - { titulo: "OWASP: LLM01:2026 Prompt Injection", url: "https://genai.owasp.org/llm2026/llm012026-prompt-injection/", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "O assistente só lê pedidos. Uma injeção pede reembolso. O que acontece?", en: "The assistant can only read orders. An injection asks for a refund. What happens?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Nada financeiro, pois não há ferramenta de reembolso", en: "Nothing financial, since there is no refund tool" }
+        explica: { pt: "A ação não existe para ele.", en: "The action does not exist for it." }
+      - texto: { pt: "O reembolso sai", en: "The refund goes out" }
+        explica: { pt: "Não há como.", en: "There is no way." }
+      - texto: { pt: "O modelo trava", en: "The model freezes" }
+        explica: { pt: "Ele só pode responder.", en: "It can only reply." }
+  - pergunta: { pt: "Qual combinação é mais perigosa?", en: "Which combination is the most dangerous?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Ler conteúdo externo, acessar dado sensível e enviar para fora", en: "Reading external content, accessing sensitive data and sending it out" }
+        explica: { pt: "A OWASP aconselha não juntar os três sem supervisão.", en: "OWASP advises against combining all three without oversight." }
+      - texto: { pt: "Só ler o cardápio", en: "Only reading a menu" }
+        explica: { pt: "Pouco a perder.", en: "Little to lose." }
+      - texto: { pt: "Responder horários", en: "Answering opening hours" }
+        explica: { pt: "Sem dados sensíveis.", en: "No sensitive data." }
+  - pergunta: { pt: "Onde fica a senha do banco?", en: "Where does the database password live?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "No código ou cofre, fora do que o modelo lê", en: "In code or a secrets store, outside what the model reads" }
+        explica: { pt: "O que o modelo lê pode vazar.", en: "What the model reads can leak." }
+      - texto: { pt: "No prompt do sistema", en: "In the system prompt" }
+        explica: { pt: "Pode ser extraído.", en: "It can be extracted." }
+      - texto: { pt: "Na descrição da ferramenta", en: "In the tool description" }
+        explica: { pt: "O modelo lê.", en: "The model reads it." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

@@ -1,0 +1,95 @@
+The program no longer crashes. The monthly total started coming out wrong, and nobody knows since when.
+
+## The problem
+
+Someone got tired of the `KeyError` and "fixed" it:
+
+```python roda
+def monthly_value(contract):
+    try:
+        return contract["valor"]
+    except:
+        return 0
+
+contracts = [{"valor": 1500},
+             {"value": 900}]
+print(sum(map(monthly_value, contracts)))
+```
+
+<Palpite pergunta="The right total is 2400. What comes out?">
+
+```text saida
+1500
+```
+
+900 vanished without a line of warning.
+
+</Palpite>
+
+A bare `except` goes further:
+
+```python roda
+try:
+    raise KeyboardInterrupt
+except:
+    print("even Ctrl+C was caught")
+```
+
+```text saida
+even Ctrl+C was caught
+```
+
+## How to do it
+
+Catch what you know how to handle, and say what happened:
+
+```python roda
+def value_or_refuse(contract):
+    try:
+        return contract["valor"]
+    except KeyError as error:
+        raise ValueError(
+            "contract without value"
+        ) from error
+
+try:
+    value_or_refuse({"value": 900})
+except ValueError as error:
+    print(error, "|", repr(error.__cause__))
+```
+
+```text saida
+contract without value | KeyError('valor')
+```
+
+The message now speaks the language of the problem and the original cause is kept.
+
+## An analogy
+
+Taping over the oil light on a dashboard. The light goes out and the engine still has no oil. The comparison breaks in one place: in the car you remember taping it, and nobody remembers last year's `except`.
+
+## In real code
+
+The recovery email is sent after the response. Nidaris catches the HTTP library's error and logs it:
+
+```python
+except httpx.HTTPError as error:
+    logger.error(
+        "Falha ao enviar o e-mail "
+        "de recuperação: %s",
+        type(error).__name__)
+```
+
+Only the type goes to the log, without the address or link. An error of another kind is not caught and shows up.
+
+## When catching broadly is right
+
+At the edge of the program, to record whatever escaped and answer 500 without leaking detail, catching `Exception` is reasonable, provided you log it with the traceback (`logger.exception`). The most common mistake is a "temporary" `except: pass`.
+
+## How it gets asked
+
+**Common question:** "What is wrong with this snippet?", with a generic `except`.
+
+A good answer points at what gets hidden, proposes the specific type and says where the error should be recorded.
+
+<ExpliqueVoce conceito="erro-engolido" lang="en" pergunta="Find a generic except in your own code and say what it hides." />

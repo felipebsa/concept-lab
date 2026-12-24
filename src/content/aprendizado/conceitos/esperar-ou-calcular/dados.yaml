@@ -1,0 +1,78 @@
+id: esperar-ou-calcular
+trilha: fundamentos
+nivel: 3
+apelidos: { pt: ["GIL", "I/O bound", "CPU bound", "concorrência e paralelismo"], en: ["GIL", "I/O bound", "CPU bound", "concurrency and parallelism"] }
+pergunta:
+  pt: "Mais threads deixam o programa mais rápido?"
+  en: "Do more threads make a program faster?"
+resposta:
+  pt: "Depende do que ele faz. Se passa o tempo esperando rede ou banco, sim: as esperas acontecem juntas. Se passa calculando em Python comum, quase não: o GIL deixa uma thread executar Python por vez. Para cálculo, use vários processos."
+  en: "It depends on what it does. If it spends its time waiting for the network or database, yes: the waits overlap. If it spends it computing in plain Python, barely: the GIL lets one thread run Python at a time. For computation, use several processes."
+cobrado: [entrevista]
+cobrado_porque:
+  pt: "GIL e a diferença entre concorrência e paralelismo são perguntas comuns para vaga de Python."
+  en: "The GIL and concurrency versus parallelism are common questions for Python roles."
+portas: [banco]
+prerequisitos: [processo-e-thread]
+relacionados: [condicao-de-corrida]
+codigo: []
+fontes:
+  - { titulo: "Python: threading (GIL)", url: "https://docs.python.org/3.13/library/threading.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Uma rota passa 95% do tempo esperando o banco. O que ajuda a atender mais gente?"
+      en: "A route spends 95% of its time waiting for the database. What helps serve more people?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Sobrepor as esperas, com threads ou async", en: "Overlapping the waits, with threads or async" }
+        explica:
+          pt: "Enquanto uma espera, outra é atendida. O limite passa a ser o banco."
+          en: "While one waits, another is served. The limit becomes the database."
+      - texto: { pt: "Um processador mais rápido", en: "A faster processor" }
+        explica:
+          pt: "Só mexeria nos 5%."
+          en: "It would only touch the 5%."
+      - texto: { pt: "Nada, por causa do GIL", en: "Nothing, because of the GIL" }
+        explica:
+          pt: "A thread solta o GIL enquanto espera."
+          en: "A thread releases the GIL while it waits."
+  - pergunta:
+      pt: "Quatro cálculos pesados em Python puro, numa máquina de 4 núcleos. O que aproveita os núcleos?"
+      en: "Four heavy computations in pure Python on a 4-core machine. What uses the cores?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Quatro processos", en: "Four processes" }
+        explica:
+          pt: "Cada processo tem o próprio interpretador e o próprio GIL."
+          en: "Each process has its own interpreter and its own GIL."
+      - texto: { pt: "Quatro threads", en: "Four threads" }
+        explica:
+          pt: "No teste, ficaram perto de um de cada vez."
+          en: "In the test they stayed close to one at a time."
+      - texto: { pt: "Marcar a função como async", en: "Marking the function async" }
+        explica:
+          pt: "async organiza esperas e não divide cálculo entre núcleos."
+          en: "async organises waits and does not spread computation across cores."
+  - pergunta:
+      pt: "Qual é a diferença entre concorrência e paralelismo?"
+      en: "What is the difference between concurrency and parallelism?"
+    alternativas:
+      - correta: true
+        texto:
+          pt: "Concorrência é lidar com várias tarefas em andamento; paralelismo é executar várias no mesmo instante"
+          en: "Concurrency is handling several tasks in progress; parallelism is running several at the same instant"
+        explica:
+          pt: "Um só núcleo tem concorrência sem paralelismo."
+          en: "A single core has concurrency without parallelism."
+      - texto: { pt: "São sinônimos", en: "They are synonyms" }
+        explica:
+          pt: "As quatro threads de cálculo estavam em andamento sem executar juntas."
+          en: "The four computing threads were in progress without running together."
+      - texto: { pt: "Paralelismo só existe com várias máquinas", en: "Parallelism only exists with several machines" }
+        explica:
+          pt: "Vários núcleos de uma máquina já dão paralelismo."
+          en: "Several cores in one machine already give parallelism."
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

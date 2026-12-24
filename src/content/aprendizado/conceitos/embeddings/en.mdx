@@ -47,6 +47,16 @@ It is a map where similar sentences live in the same neighbourhood.
 
 The comparison breaks at one point: a map has two dimensions you can see. The embedding space has many and cannot be drawn.
 
+## What happens in practice
+
+Use has two phases. Beforehand, once: you compute the vector of each passage and store it beside the text. Then, on each question: compute its vector and compare with the stored ones.
+
+Three cautions follow. If the document changes, the vector must be recomputed, or search uses the old meaning. If you switch embedding models, recompute **everything**. And store the model name alongside, so you do not discover a mix only through strange results.
+
+Closeness is neither truth nor agreement. "We accept returns of used items" and "We do not accept returns of used items" talk about the same thing and tend to sit close. Search finds the passage on the topic. Reading what it asserts is the next step, and there a "not" can decide everything.
+
+When in doubt about a result, read the texts, not only the numbers. Print the question, the three closest passages and their scores. Seeing that "delivery time" climbed on a question about the return window explains more than any average.
+
 ## When not to use it
 
 To find an order code, a proper name or an exact number, word search is better. Closeness of meaning may return the similar instead of the identical.

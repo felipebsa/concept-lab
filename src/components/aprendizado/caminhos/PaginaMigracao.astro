@@ -1,0 +1,64 @@
+---
+/** O sistema aberto, caminho 4: a migração do quadro no Nidaris e a volta de uma migração do Nippon-System. */
+import { Code } from "astro:components";
+import Caminho from "./Caminho.astro";
+import Experimento from "./Experimento.astro";
+import type { Lang } from "../../../i18n/aprendizado";
+import { rotas } from "../../../lib/aprendizado/rotas";
+import { migracaoCaminho, servicos, situacoes } from "../../../lib/aprendizado/caminhos/migracao.ts";
+import { migracao } from "../../../lib/aprendizado/caminhos/textos-migracao.ts";
+import codigo from "../../../lib/aprendizado/caminhos/codigo.json";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = migracao[lang];
+const c = t.cena;
+const { nippon, nipponVolta, ...todos } = codigo.migracao;
+const { comando, ...passos } = todos;
+const url = (x: typeof nippon) => `https://github.com/felipebsa/${x.repo}/blob/${x.commit}/${x.caminho}`;
+const fontes = [
+  { nome: lang === "pt" ? "Nidaris: a migração do quadro" : "Nidaris: the board migration", url: url(passos.tabela) },
+  { nome: lang === "pt" ? "Nidaris: o comando que roda ao publicar" : "Nidaris: the command that runs on deploy", url: `${url(comando)}#L${comando.linhas}` },
+  { nome: lang === "pt" ? "Nippon-System: a migração do CPF" : "Nippon-System: the CPF migration", url: url(nippon) },
+  { nome: "PostgreSQL: ALTER TABLE", url: "https://www.postgresql.org/docs/current/sql-altertable.html" },
+  { nome: "PostgreSQL: CREATE INDEX", url: "https://www.postgresql.org/docs/current/sql-createindex.html" },
+  { nome: "MySQL: Statements That Cause an Implicit Commit", url: "https://dev.mysql.com/doc/refman/8.4/en/implicit-commit.html" },
+];
+---
+<Caminho lang={lang} t={t} caminho={migracaoCaminho} rota={rotas.caminhoMigracao} codigo={passos} fontes={fontes} porLinha={4}>
+  <div slot="cena" class="cena mg" data-banco>
+    <div class="cena-topo"><h2 class="so-leitor">{c.antes}</h2><p role="status" data-banco-estado>{c.antes}</p></div>
+    <div class="mg-tabelas">
+      <div>
+        <h3><span translate="no">services</span> {c.servicos}</h3>
+        <table>
+          <thead><tr><th scope="col">id</th><th scope="col">{c.colunas[0]}</th><th scope="col">{c.colunas[1]}</th><th scope="col" class="mg-nova"><span translate="no">column_id</span> <small data-regra>{c.regra["nao-existe"]}</small></th></tr></thead>
+          <tbody data-linhas>
+            {servicos.map((s) => <tr><td>{s.id}</td><td>{s.dono}</td><td>{c.situacoes[s.situacao]}</td><td class="mg-nova"></td></tr>)}
+          </tbody>
+        </table>
+        <p class="mg-nada" data-sem-linhas hidden>{c.semLinhas}</p>
+      </div>
+      <div data-quadro="fechado">
+        <h3><span translate="no">board_columns</span> {c.quadro}</h3>
+        <p class="mg-nada" data-sem-tabela>{c.naoExiste}</p>
+        <div class="mg-contas">
+          {[7, 8].map((n) => (
+            <div data-conta={n}><p>{c.conta.replace("{n}", String(n))}</p><ul>{situacoes.map((s) => <li><i class="vidro" /><span>{c.situacoes[s]}</span></li>)}</ul></div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+  <Experimento lang={lang} t={t.experimento} />
+  <div class="ls-codigos">
+    {[nippon, nipponVolta].map((x) => (
+      <div>
+        <Code lang="python" theme="css-variables" code={x.codigo} />
+        <p class="ct-fonte"><a href={`${url(x)}#L${x.linhas.replace("-", "-L")}`}><span translate="no">{x.repo}/{x.caminho}</span>, {x.linhas}</a></p>
+      </div>
+    ))}
+  </div>
+</Caminho>
+<script>
+  import "../../../scripts/aprendizado/caminho-migracao";
+</script>

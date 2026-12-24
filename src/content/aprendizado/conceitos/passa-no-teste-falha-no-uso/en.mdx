@@ -1,0 +1,97 @@
+The coupon is ready, three green tests. In the first week a customer pays R$ 40 on an R$ 100 order with an R$ 20 coupon. They clicked "apply" three times.
+
+## The problem
+
+Generated code tends to look clean: good names, comments, familiar structure. Looks lower your guard. And the tests, sometimes written by the same AI, ask what the code already answers.
+
+## An analogy
+
+It is checking a restaurant bill that arrived neatly printed. The sum may be right and the dish never ordered.
+
+It fails here: with a bill you know what you ate. With code, the list of what should happen is yours to build.
+
+## The double click
+
+```python roda
+class Cart:
+    def __init__(self, total):
+        self.total = total
+
+    def apply(self, discount):
+        self.total = max(self.total - discount, 0)
+
+c = Cart(100)
+c.apply(20)
+print("one click:", c.total)
+```
+
+```text saida
+one click: 80
+```
+
+The test passes. Now repeat the request:
+
+<Palpite pergunta="Two more clicks on the same coupon. What is the total?">
+
+```python roda
+c.apply(20)
+c.apply(20)
+print("three clicks:", c.total)
+```
+
+```text saida
+three clicks: 40
+```
+
+Each call discounts again. The fix is to remember what was applied:
+
+```python roda
+class OneCouponCart(Cart):
+    coupon = None
+
+    def apply(self, discount):
+        if self.coupon is None:
+            self.coupon = discount
+            super().apply(discount)
+
+c = OneCouponCart(100)
+for _ in range(3):
+    c.apply(20)
+print("three clicks:", c.total)
+```
+
+```text saida
+three clicks: 80
+```
+
+On a server with several processes this is still not enough: two simultaneous requests may both get past the `if`. The lock has to be in the database.
+
+</Palpite>
+
+## A list to ask
+
+- The same request arrives twice?
+- Two users at once?
+- Empty, zero, negative, huge?
+- Failure halfway: is half of it saved?
+- Can someone else do this to my order?
+
+## Read what changed
+
+Look at the whole diff, tests first: if an assertion vanished or got looser, green means nothing. Look too for what came in unasked: a new dependency, a config file, a `try` that swallows the error.
+
+If you do not understand a part, ask for an explanation and **check** the concrete case in it. A convincing explanation is not an execution.
+
+## Turn the finding into a test
+
+Each case you found in review is worth a test. The triple click takes three lines and stops the defect from returning when the cart is rewritten. Write the test first, watch it fail and only then ask for the fix: that way you know the test sees the problem.
+
+A test that has never failed proves nothing about what it covers.
+
+## When not to overdo it
+
+A static text page needs no concurrency test. Spend attention where the mistake costs: money, data, access.
+
+The most common mistake is reviewing only style, the easiest thing to see and the least likely to break.
+
+<ExpliqueVoce conceito="passa-no-teste-falha-no-uso" lang="en" pergunta="Take a function of yours that passes its tests and write the repeated, simultaneous and failure-halfway cases." />

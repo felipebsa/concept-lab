@@ -1,0 +1,92 @@
+id: mastodon
+ordem: 5
+nome: Mastodon
+origem: aberto
+oque: { pt: "Rede social em muitos servidores", en: "Social network across many servers" }
+pergunta:
+  pt: "Como uma rede social monta a sua página inicial tão rápido?"
+  en: "How does a social network build your home page so fast?"
+resposta:
+  pt: "Ela já estava pronta. Quando alguém publica, o sistema põe o número da publicação na lista de cada seguidor ativo. Abrir a página é só ler a sua lista."
+  en: "It was already built. When someone posts, the system adds the post's number to each active follower's list. Opening the page just reads your list."
+ensina:
+  pt: "Trabalhar na escrita ou na leitura, e quando nenhum dos dois é preciso."
+  en: "Doing the work on write or on read, and when you need neither."
+repo: mastodon/mastodon
+commit: aa681189f3ef03f319cdb8674c3bdb623f6da4f1
+linguagem: Ruby
+licenca: { pt: "AGPLv3", en: "AGPLv3" }
+simulacao:
+  titulo: { pt: "Léo publica, e três pessoas seguem Léo", en: "Leo posts, and three people follow him" }
+  grupo: { pt: "Quando o trabalho é feito", en: "When the work is done" }
+  lugares:
+    - { id: banco, nome: { pt: "Banco, todas as publicações", en: "Database, every post" }, largo: true }
+    - { id: ana, nome: { pt: "Ana, entrou hoje", en: "Ana, here today" } }
+    - { id: bia, nome: { pt: "Bia, entrou ontem", en: "Bia, here yesterday" } }
+    - { id: caio, nome: { pt: "Caio, sumido há um mês", en: "Caio, gone for a month" } }
+  pecas:
+    p1: "rui 101"
+    p2: "eva 102"
+    p3: "léo 103"
+  modos:
+    - id: leitura
+      nome: { pt: "Juntar na leitura", en: "Join on read" }
+      fim: { pt: "Publicar custou uma gravação. Cada abertura da página repete a busca inteira.", en: "Posting cost one write. Every page view repeats the whole search." }
+      quadros:
+        - diz: { pt: "Léo publica. O sistema grava uma linha e acabou.", en: "Leo posts. The system writes one row and is done." }
+          em: { banco: [p1, p2, "p3!agora"] }
+          pergunta: { pt: "Ana abre o aplicativo. Que trabalho falta fazer?", en: "Ana opens the app. What work is left?" }
+        - diz: { pt: "Achar quem Ana segue, buscar as publicações de cada um e ordenar. Agora, com ela esperando.", en: "Find who Ana follows, fetch each one's posts and sort them. Now, while she waits." }
+          em: { banco: [p1, p2, p3], ana: ["p3#2!agora", "p2#2!agora", "p1#2!agora"] }
+        - diz: { pt: "Ela puxa a tela para atualizar. Tudo de novo.", en: "She pulls to refresh. All over again." }
+          em: { ana: ["p3#2", "p2#2", "p1#2"] }
+          notas: { ana: { pt: "mesma busca, segunda vez", en: "same search, second time" } }
+    - id: escrita
+      nome: { pt: "Entregar na escrita", en: "Deliver on write" }
+      fim: { pt: "Ler ficou barato. Quem paga é a publicação: uma gravação por seguidor ativo.", en: "Reading became cheap. Posting pays: one write per active follower." }
+      quadros:
+        - diz: { pt: "Cada pessoa tem uma lista só dela, com números de publicações.", en: "Each person has a list of their own, holding post numbers." }
+          em: { banco: [p1, p2], ana: ["p2#2", "p1#2"], bia: ["p2#3"] }
+        - diz: { pt: "Léo publica e já recebe a resposta. A entrega fica para uma fila.", en: "Leo posts and gets his answer right away. Delivery goes to a queue." }
+          em: { banco: [p1, p2, "p3!agora"] }
+          pergunta: { pt: "Em quais listas a publicação entra?", en: "Which lists does the post go into?" }
+        - diz: { pt: "Nas de Ana e Bia. Caio não aparece há mais de 7 dias, e gravar para ele seria trabalho jogado fora.", en: "Ana's and Bia's. Caio hasn't been around for over 7 days, and writing for him would be wasted work." }
+          em: { banco: [p1, p2, p3], ana: ["p3#2!agora", "p2#2", "p1#2"], bia: ["p3#3!agora", "p2#3"] }
+        - diz: { pt: "Caio volta. A lista dele é refeita a partir do banco, uma vez.", en: "Caio comes back. His list is rebuilt from the database, once." }
+          em: { ana: ["p3#2", "p2#2", "p1#2"], bia: ["p3#3", "p2#3"], caio: ["p3#4!agora", "p1#4!agora"] }
+caminho:
+  - quem: { pt: "Quem publica", en: "The person posting" }
+    faz: { pt: "O sistema grava a publicação e agenda o resto. Ninguém espera a entrega.", en: "The system saves the post and schedules the rest. Nobody waits for delivery." }
+    codigo: { caminho: app/services/post_status_service.rb, linhas: "172-178" }
+  - quem: { pt: "O distribuidor", en: "The distributor" }
+    faz: { pt: "Lista os seguidores em lotes e cria uma tarefa para cada um.", en: "Lists the followers in batches and creates one job for each." }
+    codigo: { caminho: app/services/fan_out_on_write_service.rb, linhas: "101-107" }
+  - quem: { pt: "Cada tarefa", en: "Each job" }
+    faz: { pt: "Confere os filtros daquela pessoa e põe o número na lista dela, no Redis.", en: "Checks that person's filters and adds the number to their list, in Redis." }
+    codigo: { caminho: app/workers/feed_insert_worker.rb, linhas: "31-41" }
+  - quem: { pt: "A lista", en: "The list" }
+    faz: { pt: "É cortada em 800 itens. Quase ninguém rola além disso, e memória custa.", en: "Gets trimmed to 800 items. Few people scroll past that, and memory costs money." }
+    codigo: { caminho: app/lib/feed_manager.rb, linhas: "454-459" }
+  - quem: { pt: "Quem lê", en: "The reader" }
+    faz: { pt: "O sistema lê os números no Redis e busca as publicações no PostgreSQL.", en: "The system reads the numbers from Redis and fetches the posts from PostgreSQL." }
+    codigo: { caminho: app/models/feed.rb, linhas: "38-45" }
+decisoes:
+  - nome: { pt: "Entregar na escrita", en: "Delivering on write" }
+    ganha: { pt: "A página inicial é aberta muito mais vezes do que alguém publica. O trabalho é feito uma vez e aproveitado em cada leitura.", en: "The home page is opened far more often than anyone posts. The work is done once and reused on every read." }
+    paga: { pt: "Uma publicação vira tantas gravações quantos forem os seguidores ativos. Uma conta enorme enche a fila de todo mundo.", en: "One post becomes as many writes as there are active followers. A huge account fills everyone's queue." }
+    codigo: { caminho: app/services/fan_out_on_write_service.rb, linhas: "101-107" }
+  - nome: { pt: "Só quem apareceu em 7 dias", en: "Only people seen in 7 days" }
+    ganha: { pt: "Nada é gasto com contas abandonadas.", en: "Nothing is spent on abandoned accounts." }
+    paga: { pt: "Quem volta encontra a lista sendo refeita. A tela precisa saber mostrar \"ainda estou montando\".", en: "Whoever returns finds their list being rebuilt. The screen has to know how to say \"still putting this together\"." }
+    codigo: { caminho: app/models/concerns/user/activity.rb, linhas: "6-16" }
+  - nome: { pt: "Guardar o número, não o texto", en: "Storing the number, not the text" }
+    ganha: { pt: "Corrigir um erro de digitação muda um lugar só, e não milhares de listas.", en: "Fixing a typo changes one place, not thousands of lists." }
+    paga: { pt: "Montar a tela exige uma segunda busca, agora no banco.", en: "Building the screen takes a second lookup, this time in the database." }
+    codigo: { caminho: app/models/feed.rb, linhas: "38-45" }
+  - nome: { pt: "Desistir por um tempo de quem caiu", en: "Giving a fallen server a break" }
+    ganha: { pt: "O Mastodon entrega a outros servidores. Depois de 10 falhas, para de insistir com aquele por 60 segundos.", en: "Mastodon delivers to other servers. After 10 failures it stops trying that one for 60 seconds." }
+    paga: { pt: "Um servidor que já voltou espera um pouco mais pela mensagem.", en: "A server that is already back waits a little longer for its message." }
+    codigo: { caminho: app/workers/activitypub/delivery_worker.rb, linhas: "8-9" }
+fontes:
+  - { titulo: "Mastodon: README, Tech stack", url: "https://github.com/mastodon/mastodon/blob/aa681189f3ef03f319cdb8674c3bdb623f6da4f1/README.md?plain=1#L50-L53", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
