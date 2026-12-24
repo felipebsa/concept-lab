@@ -7,8 +7,8 @@ pergunta:
   pt: "Por que o Git recusa o seu push, e o que o --force desliga?"
   en: "Why does Git refuse your push, and what does --force switch off?"
 resposta:
-  pt: "Commits nunca mudam. O que se move é um ponteiro, a branch, e o servidor só o move para um commit que contém o atual. O `--force` desliga essa conferência, e o trabalho do outro sai da branch."
-  en: "Commits never change. What moves is a pointer, the branch, and the server only moves it to a commit that contains the current one. `--force` turns that check off, and the other person's work drops off the branch."
+  pt: "Commits nunca mudam. O que se move é um ponteiro, a branch, e o `git push` só o move para um commit que contém o atual. O `--force` desliga essa conferência, e o trabalho do outro sai da branch."
+  en: "Commits never change. What moves is a pointer, the branch, and `git push` only moves it to a commit that contains the current one. `--force` turns that check off, and the other person's work drops off the branch."
 ensina:
   pt: "Dado que nunca muda, ponteiro que muda e a troca que confere antes."
   en: "Data that never changes, a pointer that does, and a swap that checks first."
@@ -39,7 +39,7 @@ simulacao:
         - diz: { pt: "Ana envia primeiro. O commit dela vem depois de início, então a main anda.", en: "Ana pushes first. Her commit comes after start, so main moves forward." }
           em: { main: ["inicio#3", "ana#2!agora"] }
           pergunta: { pt: "Agora Bia envia. O commit dela sabe que o da Ana existe?", en: "Now Bia pushes. Does her commit know Ana's exists?" }
-        - diz: { pt: "Não. Mover a main para ele deixaria o commit da Ana para trás, e o servidor recusa: fetch first.", en: "No. Moving main there would leave Ana's commit behind, so the server refuses: fetch first." }
+        - diz: { pt: "Não. Mover a main para ele deixaria o commit da Ana para trás. O Git da Bia percebe e nem envia: fetch first.", en: "No. Moving main there would leave Ana's commit behind. Bia's Git notices and sends nothing: fetch first." }
           em: { main: ["inicio#3", "ana#2"], bia: ["inicio#2", "bia!erro"] }
         - diz: { pt: "Bia busca e junta. O commit de junção tem os dois como pais.", en: "Bia fetches and merges. The merge commit has both as parents." }
           em: { bia: ["inicio#2", bia, "ana#3", "juncao!agora"] }
@@ -93,4 +93,4 @@ decisoes:
 fontes:
   - { titulo: "Git: gitdatamodel", url: "https://github.com/git/git/blob/dec13ab65fd1479d0d70a320aeac692fd289dcf2/Documentation/gitdatamodel.adoc", acessado: 2026-12-24 }
   - { titulo: "Git: git-push", url: "https://git-scm.com/docs/git-push", acessado: 2026-12-24 }
-revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

@@ -29,6 +29,8 @@ same content, two files
      587be6b4c3f93f93c489c0111bba5596147a26cb x.txt
 ```
 
+What refused Bia's first two pushes was Git on her own computer. It asks the server where `main` is, compares, and doesn't even send the commits. That is why `--force` gets through: it turns off a check that was yours. For the server to refuse too, someone has to switch on a rule there, such as GitHub's branch protection.
+
 The end of the output shows the other half of the idea: two files with the same content have the same name, so Git stores just one.
 
 <Palpite pergunta="You pushed a password by mistake, deleted the file and made another commit. Is it out of the repository?">
