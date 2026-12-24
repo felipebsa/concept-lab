@@ -1,0 +1,237 @@
+id: nidaris-uma-conta-nao-ve-a-outra
+tema: backend
+nivel: 2
+tipo: projeto
+carreiras: [backend, fullstack]
+sistema: Nidaris
+titulo: { pt: "Uma conta nunca vê os dados da outra", en: "One account never sees another's data" }
+abertura:
+  pt: |
+    O Nidaris atende muitos donos de imóveis no mesmo banco, nas mesmas tabelas. O contrato 7 é de uma pessoa, o 8 é de outra. O login diz quem você é. Falta alguém conferir, em cada rota, o que é seu.
+
+    A autorização por objeto é o primeiro item da lista da OWASP de riscos em APIs. Vamos ver como um sistema se protege e, principalmente, como **provar** que está protegido.
+  en: |
+    Nidaris serves many property owners in the same database, in the same tables. Contract 7 belongs to one person, contract 8 to another. Logging in says who you are. Something still has to check, in every route, what is yours.
+
+    Object-level authorisation is the first item on OWASP's list of API risks. Let's see how a system protects itself and, above all, how to **prove** that it is protected.
+passos:
+  - id: login-nao-basta
+    pergunta: { pt: "A rota exige login e busca o contrato pelo id da URL. O que falta?", en: "The route requires a login and fetches the contract by the id in the URL. What is missing?" }
+    trecho:
+      linguagem: python
+      codigo: |
+        # versão com defeito, escrita para este exercício
+        @router.get("/contract/{id}")
+        def contract_get(id: int, db=Depends(get_db), cl=Depends(get_current_user)):
+            return db.get(Contract, id)
+    boa_resposta:
+      - { pt: "Falta conferir se o contrato é de quem pediu.", en: "It doesn't check whether the contract belongs to the person asking." }
+      - { pt: "Qualquer pessoa com conta troca o 7 por 8 na URL e lê o contrato de outra.", en: "Anyone with an account changes 7 to 8 in the URL and reads someone else's contract." }
+      - { pt: "Login responde \"quem é você\". Autorização responde \"isto é seu\".", en: "Login answers \"who are you\". Authorisation answers \"is this yours\"." }
+      - { pt: "O filtro deve ir na consulta, junto com o id.", en: "The filter belongs in the query, next to the id." }
+    comentada:
+      pt: |
+        A falha tem dois nomes comuns: IDOR e, na lista da OWASP para APIs, *Broken Object Level Authorization*. Ela é frequente porque **nada parece quebrado**. A rota funciona, os testes de uso normal passam, e o log mostra um 200.
+
+        O conserto põe o dono na própria busca:
+
+        ```python
+        select(Contract).where(Contract.id == id, Contract.landlord_id == cl.id)
+        ```
+
+        Buscar primeiro e conferir depois também funciona. Só que deixa o registro alheio na memória, a um `return` esquecido de sair. Na consulta, o que não é seu nem chega.
+
+        Repare de onde vem `cl.id`: do token conferido, nunca de um campo que a pessoa envia.
+      en: |
+        The flaw has two common names: IDOR and, in OWASP's list for APIs, *Broken Object Level Authorization*. It's frequent because **nothing looks broken**. The route works, tests for normal use pass, and the log shows a 200.
+
+        The fix puts the owner in the lookup itself:
+
+        ```python
+        select(Contract).where(Contract.id == id, Contract.landlord_id == cl.id)
+        ```
+
+        Fetching first and checking later works too. But it leaves someone else's record in memory, one forgotten `return` away from leaking. In the query, what isn't yours never arrives.
+
+        Notice where `cl.id` comes from: the verified token, never a field the person sends.
+    erro_comum:
+      pt: "Trocar o id por um UUID e dar o assunto por resolvido. Dificulta adivinhar, e um link compartilhado ou um log entrega o código do mesmo jeito."
+      en: "Switching the id to a UUID and calling it solved. It makes guessing harder, and a shared link or a log gives the code away all the same."
+
+  - id: 404-ou-403
+    pergunta: { pt: "A pessoa pede o contrato de outra conta. A resposta deve ser 403 ou 404?", en: "Someone asks for another account's contract. Should the answer be 403 or 404?" }
+    boa_resposta:
+      - { pt: "404, quando a existência do registro também não é da conta dela.", en: "404, when the record's existence is none of their business either." }
+      - { pt: "403 confirma que o contrato 8 existe. Repetindo, dá para contar os registros de todo mundo.", en: "403 confirms that contract 8 exists. Repeat it and you can count everyone's records." }
+      - { pt: "403 é útil quando a pessoa já sabe que aquilo existe, como um documento da própria equipe.", en: "403 is useful when the person already knows the thing exists, such as a document from their own team." }
+    comentada:
+      pt: |
+        Com o filtro na consulta, o 404 sai de graça. Para o código, "não existe" e "não é seu" são o mesmo resultado vazio. Não há um `if` a mais para esquecer.
+
+        A escolha tem um preço no suporte. Quando alguém diz "aparece que não existe", você não sabe se o endereço está errado ou se a pessoa entrou com outra conta. Registre a diferença no log interno, e mantenha a resposta igual.
+
+        Em um sistema de equipe, é diferente. Se o colega abriu um link e não tem permissão, "peça acesso à Marina" ajuda, e um 404 só confunde.
+      en: |
+        With the filter in the query, 404 comes for free. To the code, "doesn't exist" and "isn't yours" are the same empty result. There is no extra `if` to forget.
+
+        The choice has a cost in support. When someone says "it tells me it doesn't exist", you can't tell whether the address is wrong or they used another account. Record the difference in the internal log, and keep the response the same.
+
+        In a team system it's different. If a colleague opened a link and lacks permission, "ask Marina for access" helps, and a 404 only confuses.
+    erro_comum:
+      pt: "Decorar \"403 é o certo\". O status depende do que você quer revelar."
+      en: "Memorising \"403 is correct\". The status depends on what you want to reveal."
+
+  - id: id-no-corpo
+    pergunta: { pt: "Todas as buscas têm o filtro. Que outro id pode vir de outra conta?", en: "Every lookup has the filter. Which other id could come from another account?" }
+    trecho:
+      linguagem: python
+      codigo: |
+        query_p = select(Property).where(and_(Property.id==contract.property_id, in_use(Property, cl.id)))
+        get_query_p = db.execute(query_p).scalar_one_or_none()
+        if get_query_p is None:
+            raise HTTPException(status_code=404, detail="not exist this property id")
+      legenda: { pt: "Nidaris, backend/app/routes/contract.py, ao criar um contrato", en: "Nidaris, backend/app/routes/contract.py, when creating a contract" }
+    boa_resposta:
+      - { pt: "Os ids dentro do corpo: o contrato é meu, mas `property_id` pode apontar para o imóvel de outra pessoa.", en: "The ids inside the body: the contract is mine, but `property_id` could point at someone else's property." }
+      - { pt: "Sem a conferência, a resposta poderia trazer o nome e o endereço do imóvel alheio.", en: "Without the check, the response could bring back someone else's property name and address." }
+      - { pt: "A chave estrangeira não ajuda. Ela só confere que o imóvel existe.", en: "The foreign key doesn't help. It only checks that the property exists." }
+      - { pt: "Vale para criar, para editar e para listas de ids.", en: "It applies to creating, editing and lists of ids." }
+    comentada:
+      pt: |
+        Quase todo mundo lembra do id da URL. O id do **corpo** é o esquecido, porque a sensação é de estar criando algo próprio.
+
+        O Nidaris busca o imóvel e o cliente com o filtro do dono antes de gravar. Nas operações com vários registros, a regra é ainda mais firme: um id de fora recusa o pedido **inteiro**, em vez de pular o item calado.
+
+        Dá para levar essa garantia ao banco, com uma chave estrangeira de duas colunas:
+
+        ```sql
+        FOREIGN KEY (landlord_id, property_id) REFERENCES properties (landlord_id, id)
+        ```
+
+        Agora o contrato e o imóvel precisam ter o **mesmo dono**, por qualquer caminho. Pede um `UNIQUE (landlord_id, id)` na tabela de imóveis. O Nidaris não tem essa chave hoje. É uma melhoria possível, mostrada aqui como estudo.
+      en: |
+        Almost everyone remembers the id in the URL. The one in the **body** gets forgotten, because it feels like you're creating something of your own.
+
+        Nidaris looks up the property and the client with the owner filter before saving. For operations on several records the rule is even stricter: one outside id refuses the **whole** request, instead of silently skipping the item.
+
+        You can take that guarantee to the database, with a two-column foreign key:
+
+        ```sql
+        FOREIGN KEY (landlord_id, property_id) REFERENCES properties (landlord_id, id)
+        ```
+
+        Now the contract and the property must have the **same owner**, through any path. It needs a `UNIQUE (landlord_id, id)` on the properties table. Nidaris doesn't have this key today. It's a possible improvement, shown here for study.
+    prova:
+      comando: { pt: "Em tabelas de teste, um contrato da conta 1 apontando para o imóvel da conta 2:", en: "In test tables, a contract from account 1 pointing to account 2's property:" }
+      saida: |
+        chave simples     aceito
+        chave composta    ForeignKeyViolation
+      legenda: { pt: "A chave simples só pergunta se o imóvel existe.", en: "\"Simples\" is a one-column key, \"composta\" a two-column key; \"aceito\" means accepted. The simple key only asks whether the property exists." }
+    erro_comum:
+      pt: "Conferir o dono ao criar e esquecer no `PUT`. Editar também aceita um `property_id` novo."
+      en: "Checking the owner when creating and forgetting it in `PUT`. Editing accepts a new `property_id` too."
+
+  - id: provar
+    pergunta: { pt: "Como você provaria que nenhuma rota esqueceu o filtro?", en: "How would you prove that no route forgot the filter?" }
+    boa_resposta:
+      - { pt: "Um teste com duas contas: a primeira cria, a segunda tenta ler, mudar e apagar, e recebe 404.", en: "A test with two accounts: the first creates, the second tries to read, change and delete, and gets 404." }
+      - { pt: "Depois confere que o registro da primeira continua igual.", en: "Then it checks that the first one's record hasn't changed." }
+      - { pt: "Para saber se os testes servem, quebre o filtro de propósito e veja se eles falham.", en: "To know whether the tests are any good, break the filter on purpose and see if they fail." }
+      - { pt: "Inclua listagens, totais, exportação e operações em lote.", en: "Include listings, totals, exports and batch operations." }
+    comentada:
+      pt: |
+        Teste que nunca falhou não provou nada ainda. Então fizemos o que a pergunta pede: em uma cópia do Nidaris, tiramos a comparação do dono de dentro de `in_use`, a função que quase todas as consultas usam.
+
+        ```python
+        def in_use(model, landlord_id: int):
+            return and_(model.shelf.is_(None))   # sem o dono, de propósito
+        ```
+
+        A suíte tinha 247 testes passando. Com o filtro quebrado, **17 falharam**, em 12 dos arquivos de teste. Quadro, clientes, contratos, exportação para Excel, anotações, paginação, pagamentos, imóveis, serviços, lixeira e imposto reclamaram.
+
+        Isso diz duas coisas. A proteção está em um lugar só, e por isso uma linha derruba tudo. E os testes notariam no mesmo dia.
+
+        Esse método tem nome: **teste de mutação**. Existem ferramentas que fazem centenas dessas trocas sozinhas. Para uma regra importante, fazer uma vez à mão já ensina muito.
+      en: |
+        A test that has never failed hasn't proved anything yet. So we did what the question asks: in a copy of Nidaris, we removed the owner comparison from inside `in_use`, the function almost every query relies on.
+
+        ```python
+        def in_use(model, landlord_id: int):
+            return and_(model.shelf.is_(None))   # without the owner, on purpose
+        ```
+
+        The suite had 247 passing tests. With the filter broken, **17 failed**, in 12 of the test files. The board, clients, contracts, Excel export, notes, pagination, payments, properties, services, trash and tax all complained.
+
+        That says two things. The protection lives in a single place, which is why one line brings it all down. And the tests would notice the same day.
+
+        The method has a name: **mutation testing**. There are tools that make hundreds of these swaps on their own. For an important rule, doing it once by hand already teaches a lot.
+    prova:
+      comando: { pt: "A suíte do Nidaris em uma cópia, antes e depois de quebrar o filtro:", en: "The Nidaris suite in a copy, before and after breaking the filter:" }
+      saida: |
+        antes     247 passed
+        depois    17 failed, 230 passed
+
+        FAILED tests/test_contract.py::test_other_landlord_cant_see - assert 200 == 404
+        FAILED tests/test_pagination.py::test_pagination_only_counts_own_records
+        FAILED tests/test_tax.py::test_tax_is_private
+        ...
+      legenda: { pt: "O 200 no lugar do 404 é o vazamento acontecendo, dentro do teste.", en: "\"Antes\" is before, \"depois\" is after. The 200 in place of a 404 is the leak happening, inside the test." }
+    erro_comum:
+      pt: "Testar só a rota de buscar por id. Vazamento em total, em planilha e em busca por texto é o que passa despercebido."
+      en: "Testing only the fetch-by-id route. Leaks in totals, spreadsheets and text search are the ones that go unnoticed."
+
+  - id: banco-como-rede
+    pergunta: { pt: "Dá para o banco recusar mesmo quando o código esquece o filtro?", en: "Can the database refuse even when the code forgets the filter?" }
+    boa_resposta:
+      - { pt: "Sim, com segurança por linha: uma política na tabela que filtra toda consulta.", en: "Yes, with row-level security: a policy on the table that filters every query." }
+      - { pt: "A cada transação, o código diz ao banco qual é a conta.", en: "In each transaction, the code tells the database which account it is." }
+      - { pt: "O usuário do programa não pode ser o dono da tabela nem superusuário, porque eles passam por cima.", en: "The program's user can't be the table's owner or a superuser, because those bypass it." }
+      - { pt: "O preço é mais uma coisa para configurar, testar e lembrar em rotinas internas.", en: "The price is one more thing to configure, test and remember in internal jobs." }
+    comentada:
+      pt: |
+        ```sql
+        ALTER TABLE properties ENABLE ROW LEVEL SECURITY;
+        CREATE POLICY so_do_dono ON properties
+          USING (landlord_id = current_setting('app.conta')::int);
+        ```
+
+        E, no começo de cada transação, `SET LOCAL app.conta = '1'`.
+
+        O `LOCAL` importa muito. As conexões são reaproveitadas entre pessoas. Um `SET` comum continuaria valendo para a próxima, e a proteção viraria o vazamento.
+
+        A armadilha mais comum é testar com o usuário errado. O dono da tabela ignora a política, a não ser que você peça `FORCE ROW LEVEL SECURITY`. Muita gente liga, vê tudo funcionando e não percebe que nada está sendo filtrado.
+
+        **Vale a pena?** Nossa leitura: em um sistema pequeno, com o filtro em um lugar e testes que comprovadamente falham sem ele, dá para viver sem. Com várias equipes, dados sensíveis ou gente consultando o banco direto, a rede de segurança passa a valer o custo.
+      en: |
+        ```sql
+        ALTER TABLE properties ENABLE ROW LEVEL SECURITY;
+        CREATE POLICY owner_only ON properties
+          USING (landlord_id = current_setting('app.account')::int);
+        ```
+
+        And, at the start of each transaction, `SET LOCAL app.account = '1'`.
+
+        The `LOCAL` matters a great deal. Connections are reused between people. A plain `SET` would still apply to the next one, and the protection would become the leak.
+
+        The most common trap is testing with the wrong user. The table's owner ignores the policy unless you ask for `FORCE ROW LEVEL SECURITY`. Many people switch it on, see everything working and don't realise nothing is being filtered.
+
+        **Is it worth it?** Our reading: in a small system, with the filter in one place and tests proven to fail without it, you can live without. With several teams, sensitive data or people querying the database directly, the safety net starts to be worth its cost.
+    prova:
+      comando: { pt: "Tabela de teste com um imóvel de cada conta. A conexão se apresenta como conta 1:", en: "A test table with one property per account. The connection presents itself as account 1:" }
+      saida: |
+        SELECT sem WHERE                    [(1, 'casa da Ana')]
+        UPDATE no imóvel da conta 2         0 linhas
+        INSERT em nome da conta 2           InsufficientPrivilege
+        SELECT com o dono da tabela         2 linhas
+      legenda: { pt: "A última linha é a armadilha: para o dono da tabela, a política não vale.", en: "Rows: a SELECT with no WHERE; an UPDATE on account 2's property (0 rows); an INSERT on behalf of account 2; a SELECT as the table's owner (2 rows). The last is the trap: the policy doesn't apply to the table's owner." }
+    erro_comum:
+      pt: "Tirar os filtros do código porque \"o banco cuida\". Eles ainda deixam a consulta usar o índice e a intenção clara para quem lê."
+      en: "Removing the filters from the code because \"the database handles it\". They still let the query use the index and make the intent clear to the reader."
+codigo:
+  - { repo: Nidaris, caminho: backend/app/core/tenant.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "18-31" }
+  - { repo: Nidaris, caminho: backend/app/routes/contract.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "34-45" }
+  - { repo: Nidaris, caminho: backend/tests/test_shelf.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "183-196" }
+fontes:
+  - { titulo: "OWASP API Security 2023: Broken Object Level Authorization", url: "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/", acessado: 2026-12-24 }
+  - { titulo: "PostgreSQL 16: Row Security Policies", url: "https://www.postgresql.org/docs/16/ddl-rowsecurity.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

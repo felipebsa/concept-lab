@@ -1,0 +1,279 @@
+id: nidaris-dinheiro
+tema: sql
+nivel: 2
+tipo: conceito
+carreiras: [backend, fullstack, dados]
+sistema: Nidaris
+titulo: { pt: "Trocar o tipo do dinheiro com o sistema no ar", en: "Changing the type of money in a live system" }
+abertura:
+  pt: |
+    No começo, o Nidaris guardava o valor do contrato em uma coluna `Float`. Depois, uma migração trocou para `Numeric(12, 2)`.
+
+    São duas linhas de SQL. Por trás delas estão um tipo que não sabe escrever 0,1, um valor que passa em qualquer conferência e uma trava que para a tela de todo mundo.
+  en: |
+    At first, Nidaris stored a contract's amount in a `Float` column. Later, a migration changed it to `Numeric(12, 2)`.
+
+    It's two lines of SQL. Behind them are a type that can't write 0.1, a value that passes every check, and a lock that freezes everyone's screen.
+passos:
+  - id: por-que-nao-float
+    pergunta: { pt: "O que há de errado em guardar R$ 0,10 em um `float`?", en: "What is wrong with storing R$ 0.10 in a `float`?" }
+    boa_resposta:
+      - { pt: "O `float` guarda frações em base 2, e 0,1 não tem forma exata nessa base. Fica um valor muito próximo.", en: "A `float` stores fractions in base 2, and 0.1 has no exact form in that base. What is stored is a very close value." }
+      - { pt: "A sobra é minúscula em um valor e aparece em somas longas e em comparações com `=`.", en: "The leftover is tiny in one value and shows up in long sums and in comparisons with `=`." }
+      - { pt: "`numeric` guarda em base 10, então centavos são exatos.", en: "`numeric` stores in base 10, so cents are exact." }
+    comentada:
+      pt: |
+        Tente escrever um terço em decimal: 0,3333... Em algum ponto você para, e o que ficou no papel já não é um terço. Com o computador acontece o mesmo com **um décimo**, porque ele escreve em base 2.
+
+        O perigo não está em um aluguel. Está em `WHERE total = 0.3`, que não acha a linha, e no relatório que soma um milhão delas e termina em 99.999,999999.
+
+        Uma nota de atualidade. O exemplo clássico, `sum([0.1] * 10)`, dava 0,9999999999999999 em Python. Desde o 3.12, o `sum` compensa o erro e devolve 1,0. Somando com `+=` em um laço, a sobra continua lá. Rode o exemplo antes de usá-lo em uma entrevista.
+
+        `float` não é um tipo ruim. Para temperatura, posição na tela ou média, o erro é menor que o da própria medida, e ele é bem mais rápido.
+      en: |
+        Try writing one third in decimal: 0.3333... At some point you stop, and what's on paper is no longer a third. The computer has the same trouble with **one tenth**, because it writes in base 2.
+
+        The danger isn't in one rent. It's in `WHERE total = 0.3`, which doesn't find the row, and in the report that adds up a million of them and ends at 99,999.999999.
+
+        A note to keep current. The classic example, `sum([0.1] * 10)`, used to give 0.9999999999999999 in Python. Since 3.12, `sum` compensates for the error and returns 1.0. Adding with `+=` in a loop still leaves the leftover. Run the example before using it in an interview.
+
+        `float` isn't a bad type. For temperature, screen position or averages, its error is smaller than that of the measurement itself, and it's much faster.
+    prova:
+      comando: { pt: "No PostgreSQL 16 e no Python 3.13:", en: "In PostgreSQL 16 and Python 3.13:" }
+      saida: |
+        SELECT 0.1::float8 + 0.2::float8        0.30000000000000004
+        ... = 0.3::float8                       false
+        0.1::numeric + 0.2::numeric = 0.3       true
+
+        soma de 1 milhão de 0.1   float8        99999.99999938629
+                                  numeric       100000.0
+
+        Python: laço com +=                     0.9999999999999999
+                sum([0.1] * 10)                 1.0
+      legenda: { pt: "As duas últimas linhas somam os mesmos dez valores.", en: "\"Soma de 1 milhão\" is the sum of one million; \"laço\" is a loop. The last two lines add the same ten values." }
+    erro_comum:
+      pt: "Dizer que `float` \"arredonda para duas casas\". Ele tem cerca de 15 algarismos corretos. O problema é a casa decimal exata não existir, e não a falta de casas."
+      en: "Saying `float` \"rounds to two places\". It holds about 15 correct digits. The problem is that the exact decimal doesn't exist, not a shortage of places."
+
+  - id: ler-a-migracao
+    pergunta: { pt: "Leia a migração. O que faz a parte `postgresql_using`, e que valor antigo pode mudar?", en: "Read the migration. What does `postgresql_using` do, and which old value could change?" }
+    trecho:
+      linguagem: python
+      codigo: |
+        for table in ('contracts', 'services'):
+            op.alter_column(table, 'value', type_=sa.Numeric(12, 2), existing_type=sa.Float(),
+                            existing_nullable=False, postgresql_using='round(value::numeric, 2)')
+      legenda: { pt: "Nidaris, migração d5f1b7c3e8a2", en: "Nidaris, migration d5f1b7c3e8a2" }
+    boa_resposta:
+      - { pt: "Diz ao banco como converter cada valor antigo no novo.", en: "It tells the database how to turn each old value into the new one." }
+      - { pt: "A conversão para `numeric` já aproveita só os algarismos confiáveis, então 0,1 volta a ser 0,1.", en: "The conversion to `numeric` keeps only the reliable digits, so 0.1 becomes 0.1 again." }
+      - { pt: "Quem tinha mais de duas casas é arredondado. 1500,005 vira 1500,01.", en: "Anything with more than two places is rounded. 1500.005 becomes 1500.01." }
+      - { pt: "Antes de rodar, vale contar quantas linhas vão mudar de valor.", en: "Before running it, it's worth counting how many rows will change value." }
+    comentada:
+      pt: |
+        Uma migração de tipo é também uma migração de **dados**. A pergunta que protege é: *alguma linha vai sair diferente do que entrou?*
+
+        ```sql
+        SELECT count(*) FROM contracts
+        WHERE value::numeric <> round(value::numeric, 2);
+        ```
+
+        Se der zero, ninguém perde nada. Se der 40, alguém precisa olhar as 40 antes, porque depois a informação sumiu.
+
+        O caminho de volta mostra isso. O `downgrade` troca o tipo para `Float`, e o centésimo arredondado não reaparece. Reverter o esquema não reverte o dado.
+
+        Repare no começo da mesma migração: antes de pôr os e-mails em minúsculas, ela procura contas que ficariam iguais e **para com uma mensagem** se achar. Decidir qual conta fica é trabalho de gente.
+      en: |
+        A type migration is also a **data** migration. The question that protects you is: *will any row come out different from how it went in?*
+
+        ```sql
+        SELECT count(*) FROM contracts
+        WHERE value::numeric <> round(value::numeric, 2);
+        ```
+
+        If it's zero, nobody loses anything. If it's 40, someone needs to look at those 40 first, because afterwards the information is gone.
+
+        The way back shows this. The `downgrade` changes the type to `Float`, and the rounded fraction doesn't reappear. Reverting the schema doesn't revert the data.
+
+        Look at the start of the same migration: before lowercasing emails, it searches for accounts that would become identical and **stops with a message** if it finds any. Deciding which account stays is a job for a person.
+    erro_comum:
+      pt: "Confiar no `downgrade` como desfazer. Para dado alterado, o desfazer é o backup ou uma coluna antiga guardada."
+      en: "Trusting `downgrade` as an undo. For changed data, the undo is a backup or an old column you kept."
+
+  - id: valor-que-passa
+    pergunta: { pt: "A tabela tem `CHECK (value > 0)`. Existe um valor absurdo que passa por ele?", en: "The table has `CHECK (value > 0)`. Is there an absurd value that gets past it?" }
+    boa_resposta:
+      - { pt: "Sim: `NaN`, \"não é um número\". No PostgreSQL ele é considerado maior que todos os outros.", en: "Yes: `NaN`, \"not a number\". In PostgreSQL it counts as greater than every other value." }
+      - { pt: "`NaN` também sobrevive à troca para `numeric`, e qualquer soma com ele vira `NaN`.", en: "`NaN` also survives the change to `numeric`, and any sum including it becomes `NaN`." }
+      - { pt: "Infinito passa no `CHECK` do `float` e faz a migração falhar, o que é bom: você fica sabendo.", en: "Infinity passes the `float` `CHECK` and makes the migration fail, which is good: you find out." }
+      - { pt: "A entrada da API deve recusar os dois antes do banco.", en: "The API's input should refuse both before the database." }
+    comentada:
+      pt: |
+        `NaN` nasce de contas sem resposta, como infinito menos infinito, e às vezes chega por uma planilha. Em quase toda linguagem, `NaN > 0` é falso. O PostgreSQL precisa ordenar e indexar os valores, então escolheu colocar o `NaN` acima de todos. Com isso, `NaN > 0` é **verdadeiro**.
+
+        Basta um para estragar o total do mês inteiro.
+
+        No Nidaris, a porta de entrada resolve:
+
+        ```python
+        MoneyInput = Annotated[Decimal, Field(max_digits=12, decimal_places=2)]
+        ```
+
+        O comentário ao lado diz: "Decimal também recusa NaN e infinito". O banco poderia ter a própria defesa, `CHECK (value > 0 AND value <> 'NaN')`, para o dia em que um script gravar direto.
+      en: |
+        `NaN` comes from calculations with no answer, such as infinity minus infinity, and sometimes arrives through a spreadsheet. In almost every language, `NaN > 0` is false. PostgreSQL has to sort and index values, so it chose to place `NaN` above them all. That makes `NaN > 0` **true**.
+
+        One is enough to ruin the whole month's total.
+
+        In Nidaris, the front door handles it:
+
+        ```python
+        MoneyInput = Annotated[Decimal, Field(max_digits=12, decimal_places=2)]
+        ```
+
+        The comment beside it says, translated: "Decimal also refuses NaN and infinity". The database could have its own defence, `CHECK (value > 0 AND value <> 'NaN')`, for the day a script writes to it directly.
+    prova:
+      comando: { pt: "Uma coluna `float8` com `CHECK (value > 0)`, e depois a mesma migração:", en: "A `float8` column with `CHECK (value > 0)`, then the same migration:" }
+      saida: |
+        valor       INSERT    ALTER para numeric(12,2)
+        NaN         ok        ok, continua NaN
+        Infinity    ok        NumericValueOutOfRange
+        1e12        ok        NumericValueOutOfRange
+        1500.005    ok        ok, vira 1500.01
+      legenda: { pt: "Só o NaN atravessa tudo sem fazer barulho.", en: "\"Continua NaN\" means it stays NaN; \"vira\" means it becomes. Only NaN goes through everything without a sound." }
+    erro_comum:
+      pt: "Achar que `CHECK (value > 0)` garante um número. Ele garante o que a comparação do banco responde, e isso inclui o `NaN`."
+      en: "Thinking `CHECK (value > 0)` guarantees a number. It guarantees whatever the database's comparison answers, and that includes `NaN`."
+
+  - id: trava-da-migracao
+    pergunta: { pt: "A tabela tem 3 milhões de linhas e o site está no ar. O que as pessoas sentem durante o `ALTER`?", en: "The table has 3 million rows and the site is live. What do people feel during the `ALTER`?" }
+    boa_resposta:
+      - { pt: "Trocar de `float` para `numeric` reescreve a tabela inteira, com os índices.", en: "Changing from `float` to `numeric` rewrites the whole table, indexes included." }
+      - { pt: "Durante a reescrita, a trava `ACCESS EXCLUSIVE` segura até quem só quer ler.", en: "During the rewrite, the `ACCESS EXCLUSIVE` lock holds up even those who only want to read." }
+      - { pt: "Em tabela pequena são milissegundos. Em tabela grande, faça em etapas.", en: "On a small table it's milliseconds. On a large one, do it in stages." }
+      - { pt: "Um `lock_timeout` evita que a migração, esperando a vez, forme fila atrás dela.", en: "A `lock_timeout` keeps the waiting migration from building a queue behind it." }
+    comentada:
+      pt: |
+        O caminho sem parar o site se chama **expandir e contrair**:
+
+        1. Criar uma coluna nova, `value_new numeric(12,2)`, que aceita vazio. É instantâneo.
+        2. Publicar o código que grava nas duas.
+        3. Copiar os valores antigos em lotes pequenos, com pausa entre eles.
+        4. Conferir que as duas batem e passar a ler da nova.
+        5. Parar de gravar na antiga e apagar a coluna.
+
+        São cinco passos no lugar de um. No Nidaris, um dono tem dezenas de contratos, e a migração direta é a escolha certa. Usar o caminho longo ali seria trabalho sem ganho.
+
+        O tamanho da tabela decide, e não o costume. **Meça em uma cópia com o volume real antes.**
+      en: |
+        The way to do it without stopping the site is called **expand and contract**:
+
+        1. Create a new column, `value_new numeric(12,2)`, that accepts nulls. It's instant.
+        2. Deploy code that writes to both.
+        3. Copy the old values in small batches, pausing between them.
+        4. Check that both match and start reading from the new one.
+        5. Stop writing to the old one and drop the column.
+
+        That's five steps instead of one. In Nidaris an owner has dozens of contracts, and the direct migration is the right choice. Taking the long road there would be work for no gain.
+
+        The table's size decides, not habit. **Measure on a copy with the real volume first.**
+    prova:
+      comando: { pt: "3 milhões de linhas. Outra conexão pede uma única linha durante o `ALTER`:", en: "3 million rows. Another connection asks for a single row during the `ALTER`:" }
+      saida: |
+        ALTER TABLE ... TYPE numeric(12,2)      4.72 s
+        SELECT value ... LIMIT 1 esperou        4.45 s
+      legenda: { pt: "Uma leitura que leva menos de 1 ms ficou presa até a migração acabar.", en: "\"Esperou\" means waited. A read that takes under 1 ms was stuck until the migration finished." }
+    erro_comum:
+      pt: "Testar a migração em um banco com dez linhas e concluir que é rápida."
+      en: "Testing the migration on a database with ten rows and concluding it's fast."
+
+  - id: a-api-devolve-float
+    pergunta: { pt: "O banco agora é exato, mas a resposta da API declara `value: float`. Isso estraga tudo?", en: "The database is now exact, but the API response declares `value: float`. Does that ruin everything?" }
+    trecho:
+      linguagem: python
+      codigo: |
+        class SchemaContractResponse(CardFields):
+            value: float  # número no JSON; um Decimal viraria texto
+      legenda: { pt: "Nidaris, backend/app/schemas/contract.py", en: "Nidaris, backend/app/schemas/contract.py. The comment says: a number in JSON; a Decimal would become text." }
+    boa_resposta:
+      - { pt: "Não, para mostrar. Um `float` reproduz até 15 algarismos, e `Numeric(12, 2)` tem no máximo 12.", en: "Not for display. A `float` reproduces up to 15 digits, and `Numeric(12, 2)` has at most 12." }
+      - { pt: "O risco volta quando alguém faz conta com esses números na tela.", en: "The risk returns when someone does arithmetic with those numbers on the screen." }
+      - { pt: "Então as contas ficam no servidor, com `Decimal`, e a tela só formata.", en: "So the arithmetic stays on the server, with `Decimal`, and the screen only formats." }
+      - { pt: "Enviar texto ou centavos inteiros também é válido, e obriga quem recebe a pensar.", en: "Sending text or whole cents is also valid, and forces the receiver to think." }
+    comentada:
+      pt: |
+        JSON tem um tipo de número só, e o JavaScript o lê como `float`. O Pydantic, por padrão, transforma `Decimal` em texto, `"1500.00"`, para não perder nada. O projeto escolheu número, e escreveu o motivo ao lado.
+
+        A escolha se sustenta por uma conta: o maior valor tem 12 algarismos e cabe com folga nos 15 que um `float` devolve sem mudar. Testamos um milhão de valores na ida e na volta, e nenhum mudou.
+
+        O que não vale é somar cem aluguéis no navegador e exibir o total. **Transportar é seguro, calcular não é.**
+
+        Uma alternativa comum é guardar e enviar centavos inteiros: `150000`. Some, compare e envie sem susto. O preço é lembrar de dividir por 100 ao mostrar, e decidir o que fazer com moedas sem centavos.
+      en: |
+        JSON has a single number type, and JavaScript reads it as a `float`. Pydantic, by default, turns `Decimal` into text, `"1500.00"`, so nothing is lost. The project chose a number and wrote the reason next to it.
+
+        The choice holds because of some arithmetic: the largest value has 12 digits and fits comfortably within the 15 that a `float` returns unchanged. We sent a million values there and back, and none changed.
+
+        What isn't fine is adding up a hundred rents in the browser and showing the total. **Transporting is safe, calculating isn't.**
+
+        A common alternative is storing and sending whole cents: `150000`. Add, compare and send without surprises. The price is remembering to divide by 100 when displaying, and deciding what to do with currencies that have no cents.
+    prova:
+      comando: { pt: "Um milhão de valores sorteados que cabem em `Numeric(12, 2)`, indo e voltando por JSON:", en: "A million random values that fit in `Numeric(12, 2)`, going through JSON and back:" }
+      saida: |
+        diferentes: 0
+      legenda: { pt: "Nenhum valor mudou no transporte.", en: "\"Diferentes\" means different. No value changed in transit." }
+    erro_comum:
+      pt: "Criar o `Decimal` a partir de um `float`: `Decimal(0.1)` guarda 0,1000000000000000055. Use texto, `Decimal(\"0.1\")`."
+      en: "Creating a `Decimal` from a `float`: `Decimal(0.1)` stores 0.1000000000000000055. Use text, `Decimal(\"0.1\")`."
+
+  - id: dividir
+    pergunta: { pt: "Com `Decimal`, divida R$ 100 em três parcelas. Quanto a pessoa paga no fim?", en: "Using `Decimal`, split R$ 100 into three instalments. How much does the person pay in the end?" }
+    boa_resposta:
+      - { pt: "Três vezes 33,33 dá 99,99. Falta um centavo.", en: "Three times 33.33 is 99.99. One cent is missing." }
+      - { pt: "Tipo exato não evita sobra de divisão. É preciso uma regra para ela.", en: "An exact type doesn't prevent a division remainder. You need a rule for it." }
+      - { pt: "O comum é distribuir: 33,34 + 33,33 + 33,33.", en: "The usual approach is to spread it: 33.34 + 33.33 + 33.33." }
+      - { pt: "O teste confere que a soma das partes é igual ao total.", en: "The test checks that the parts add up to the total." }
+    comentada:
+      pt: |
+        ```python
+        def parcelas(total: Decimal, n: int) -> list[Decimal]:
+            centavos = int(total * 100)
+            base, sobra = divmod(centavos, n)
+            return [Decimal(base + (i < sobra)) / 100 for i in range(n)]
+        ```
+
+        `parcelas(Decimal("100"), 3)` dá 33,34, 33,33 e 33,33.
+
+        Quem fica com o centavo a mais é uma decisão de negócio: a primeira parcela, a última, o cliente ou a empresa. O código precisa que alguém diga.
+
+        O mesmo cuidado vale para desconto rateado entre itens e para imposto calculado por linha contra imposto calculado no total. Os dois jeitos dão resultados diferentes, e a lei costuma dizer qual usar.
+      en: |
+        ```python
+        def instalments(total: Decimal, n: int) -> list[Decimal]:
+            cents = int(total * 100)
+            base, left = divmod(cents, n)
+            return [Decimal(base + (i < left)) / 100 for i in range(n)]
+        ```
+
+        `instalments(Decimal("100"), 3)` gives 33.34, 33.33 and 33.33.
+
+        Who gets the extra cent is a business decision: the first instalment, the last, the customer or the company. The code needs someone to say.
+
+        The same care applies to a discount spread across items, and to tax calculated per line versus tax calculated on the total. The two give different results, and the law usually says which to use.
+    prova:
+      comando: { pt: "As duas formas de dividir:", en: "Both ways of splitting:" }
+      saida: |
+        33.33 x 3                  99.99
+        3334 + 3333 + 3333         10000 centavos
+      legenda: { pt: "A primeira perde um centavo em toda venda parcelada em três.", en: "\"Centavos\" are cents. The first loses one cent on every sale of this size split in three." }
+    erro_comum:
+      pt: "Responder só \"use Decimal\". Ele resolve a representação. A regra da sobra continua sendo sua."
+      en: "Answering only \"use Decimal\". It solves the representation. The rule for the remainder is still yours."
+codigo:
+  - { repo: Nidaris, caminho: backend/alembic/versions/d5f1b7c3e8a2_normalize_emails_and_money.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "21-36" }
+  - { repo: Nidaris, caminho: backend/app/core/money.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "6-7" }
+  - { repo: Nidaris, caminho: backend/app/schemas/contract.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "39-44" }
+fontes:
+  - { titulo: "PostgreSQL 16: Numeric Types", url: "https://www.postgresql.org/docs/16/datatype-numeric.html", acessado: 2026-12-24 }
+  - { titulo: "PostgreSQL 16: ALTER TABLE", url: "https://www.postgresql.org/docs/16/sql-altertable.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
