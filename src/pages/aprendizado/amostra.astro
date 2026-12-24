@@ -1,5 +1,6 @@
 ---
 /** Página de amostra do sistema visual (tarefa F04). Fora da busca e sem link no site. */
+import Bancada from "../../components/aprendizado/Bancada.astro";
 import Aprendizado from "../../layouts/Aprendizado.astro";
 import AvisoIA from "../../components/aprendizado/AvisoIA.astro";
 import Vazio from "../../components/aprendizado/Vazio.astro";
@@ -21,6 +22,7 @@ const exemplo = (await getEntry("conceitos", "injecao-de-dependencia"))!;
         <p>Texto corrido com <code>codigo_no_meio</code> e <a href="#estados">um link</a>.</p>
         <Code lang="python" theme="css-variables" code={'def get_db():\n    db = SessionLocal()  # abre\n    try:\n        yield db\n    finally:\n        db.close()'} />
       </div>
+      <Bancada lang="pt" linguagem="sql" preparo={"create table pedidos (id serial primary key, cliente text, status text, total numeric);\ninsert into pedidos (cliente, status, total) values ('Ana','pago',120), ('Ana','pago',250), ('Bia','aberto',90), ('Caio','pago',null);"} codigo={"select cliente, count(*) as pedidos, sum(total) as soma\nfrom pedidos\nwhere status = 'pago'\ngroup by cliente\norder by cliente;"} />
       <Troca lang="pt" />
       <Quiz id="amostra" perguntas={exemplo.data.quiz} lang="pt" nivel={2} />
       <div id="estados" style="display:grid;gap:1rem;margin-top:3rem">
