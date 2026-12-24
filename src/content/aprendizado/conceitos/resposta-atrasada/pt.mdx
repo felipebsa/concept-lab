@@ -1,0 +1,48 @@
+O campo diz `cafe` e a lista mostra o que veio para `ca`.
+
+## Fabricando o atraso
+
+A resposta de `ca` demora 80 ms, a de `cafe`, 20 ms.
+
+```jsx
+useEffect(() => {
+  let velho = false;
+  busca(q).then((r) => {
+    if (!velho) setRes(r);
+  });
+  return () => { velho = true; };
+}, [q]);
+```
+
+<Palpite pergunta="Sem a linha do return, o que fica na tela?">
+
+Rodamos as duas versões com React 19.3.1:
+
+```text
+sem limpeza
+  cafe: resultado de ca
+com limpeza
+  cafe: resultado de cafe
+```
+
+A resposta antiga chegou por último e venceu.
+
+</Palpite>
+
+Para não desperdiçar rede, passe um `signal` ao [fetch](/aprendizado/conceito/fetch-e-erros-http) e chame `abort()` na limpeza. [React](https://react.dev/learn/you-might-not-need-an-effect) (lida em 24/12/2026).
+
+## Por que a limpeza resolve
+
+Cada execução do efeito tem a sua própria variável `velho`. Quando `q` muda, o React roda a limpeza da execução anterior, que marca só a variável dela, e depois roda o efeito novo. A resposta antiga chega, encontra `velho` verdadeiro e é descartada.
+
+A mesma flag cobre o componente que saiu da tela antes da resposta. Falta tratar o resto: enquanto espera, mostre que está carregando; se der erro, diga, e não deixe o resultado anterior parecendo atual. Esperar a pessoa parar de digitar reduz pedidos, mas não garante a ordem: a flag continua necessária.
+
+## Onde a analogia falha
+
+É pedir dois cafés e trocar de ideia: quando o primeiro chega, você recusa. Falha porque o primeiro pode chegar depois do segundo, e é esse o problema.
+
+## Quando não usar
+
+Uma biblioteca de dados ou o carregamento do framework já resolvem ordem e cache. O erro mais comum é buscar em efeito sem limpeza nem tratamento de erro.
+
+<ExpliqueVoce conceito="resposta-atrasada" lang="pt" pergunta="Que telas suas buscam de novo quando o usuário digita?" />

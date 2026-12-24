@@ -1,0 +1,41 @@
+id: context
+trilha: frontend
+nivel: 2
+pergunta: { pt: "Quando usar context no lugar de props?", en: "When do you use context instead of props?" }
+resposta:
+  pt: "Quando um dado precisa chegar fundo, em muitos lugares, e passar por props ficou penoso. Tente antes props ou children. Quem lê o context renderiza de novo quando o valor muda de referência."
+  en: "When data must reach deep, in many places, and passing props got painful. Try props or children first. Readers of a context render again when the value changes reference."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Perguntam quando usar e o custo.", en: "People ask when to use it and its cost." }
+prerequisitos: [props]
+fontes:
+  - { titulo: "React: Passing Data Deeply with Context", url: "https://react.dev/learn/passing-data-deeply-with-context", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "O valor é um objeto criado a cada render do provedor. Quem lê...", en: "The value is an object created on each provider render. Readers..." }
+    alternativas:
+      - correta: true
+        texto: { pt: "Renderizam sempre, mesmo sem mudar o campo que usam", en: "Always render, even if the field they use is unchanged" }
+        explica: { pt: "A referência é nova.", en: "The reference is new." }
+      - texto: { pt: "Só se o campo usado mudar", en: "Only if their field changes" }
+        explica: { pt: "O context não olha campos.", en: "Context does not look at fields." }
+      - texto: { pt: "Nunca", en: "Never" }
+        explica: { pt: "Renderizam.", en: "They do." }
+  - pergunta: { pt: "O que tentar antes de context?", en: "What to try before context?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Props e children", en: "Props and children" }
+        explica: { pt: "Fluxo explícito.", en: "Explicit flow." }
+      - texto: { pt: "Variável global", en: "A global variable" }
+        explica: { pt: "O React não vê.", en: "React does not see it." }
+      - texto: { pt: "localStorage", en: "localStorage" }
+        explica: { pt: "Não redesenha.", en: "It does not redraw." }
+  - pergunta: { pt: "Context é um gerenciador de estado?", en: "Is context a state manager?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não; só transporta um valor", en: "No; it only carries a value" }
+        explica: { pt: "O estado continua em useState ou reducer.", en: "State still lives in useState or a reducer." }
+      - texto: { pt: "Sim", en: "Yes" }
+        explica: { pt: "Ele não guarda nada sozinho.", en: "It stores nothing by itself." }
+      - texto: { pt: "Só com memo", en: "Only with memo" }
+        explica: { pt: "Não.", en: "No." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

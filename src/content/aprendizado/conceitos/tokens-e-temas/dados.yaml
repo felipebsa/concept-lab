@@ -1,0 +1,42 @@
+id: tokens-e-temas
+trilha: frontend
+nivel: 2
+pergunta: { pt: "Como criar a cor da marca e um modo escuro no Tailwind 4?", en: "How do you add a brand colour and a dark mode in Tailwind 4?" }
+resposta:
+  pt: "Uma variável em @theme cria a utilitária e a variável CSS. O dark: segue o sistema por padrão; para um botão, redefina a variante com @custom-variant e ponha a classe dark no html."
+  en: "A variable in @theme creates both the utility and the CSS variable. dark: follows the system by default; for a toggle, redefine the variant with @custom-variant and put the dark class on html."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "Todo site com marca própria precisa disso.", en: "Every branded site needs it." }
+prerequisitos: [classes-utilitarias]
+fontes:
+  - { titulo: "Tailwind CSS: Theme variables", url: "https://tailwindcss.com/docs/theme", acessado: 2026-12-24 }
+  - { titulo: "Tailwind CSS: Dark mode", url: "https://tailwindcss.com/docs/dark-mode", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "--color-marca em @theme cria o quê?", en: "What does --color-marca in @theme create?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "bg-marca, text-marca e var(--color-marca)", en: "bg-marca, text-marca and var(--color-marca)" }
+        explica: { pt: "Classe e variável.", en: "Class and variable." }
+      - texto: { pt: "Só a variável", en: "Only the variable" }
+        explica: { pt: "Isso é :root.", en: "That is :root." }
+      - texto: { pt: "Um arquivo de config", en: "A config file" }
+        explica: { pt: "O v4 usa CSS.", en: "v4 uses CSS." }
+  - pergunta: { pt: "Sem configurar nada, dark: reage a quê?", en: "With no setup, what does dark: react to?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "À preferência do sistema", en: "The system preference" }
+        explica: { pt: "prefers-color-scheme.", en: "prefers-color-scheme." }
+      - texto: { pt: "À classe dark", en: "The dark class" }
+        explica: { pt: "Precisa de @custom-variant.", en: "Needs @custom-variant." }
+      - texto: { pt: "Ao horário", en: "Time of day" }
+        explica: { pt: "Não.", en: "No." }
+  - pergunta: { pt: "Onde fica a configuração no v4?", en: "Where is configuration in v4?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "No CSS", en: "In CSS" }
+        explica: { pt: "@theme.", en: "@theme." }
+      - texto: { pt: "Só no tailwind.config.js", en: "Only in tailwind.config.js" }
+        explica: { pt: "Era o v3.", en: "That was v3." }
+      - texto: { pt: "No HTML", en: "In HTML" }
+        explica: { pt: "Não.", en: "No." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

@@ -1,0 +1,51 @@
+The brand green is written in forty places as `#2f6f5e`.
+
+## A name for the colour
+
+```css
+@import "tailwindcss";
+
+@theme {
+  --color-marca: #2f6f5e;
+}
+```
+
+<Palpite pergunta="What CSS comes from bg-marca? And from dark:bg-black with no dark mode setup?">
+
+Compiled with 4.3.5:
+
+```css
+.bg-marca { background-color:
+  var(--color-marca); }
+@media (prefers-color-scheme: dark) {
+  .dark\:bg-black { background-color:
+    var(--color-black); }
+}
+```
+
+</Palpite>
+
+## With a toggle
+
+```css
+@custom-variant dark
+  (&:where(.dark, .dark *));
+```
+
+Now `dark:` applies under an element with the `dark` class. Remembering the choice is your JavaScript's job. Tutorials with `tailwind.config.js` are v3. [Theme](https://tailwindcss.com/docs/theme), [dark mode](https://tailwindcss.com/docs/dark-mode) (read on 2026-12-24).
+
+## Name by role
+
+`--color-brand` survives a change from green to blue; `--color-green` does not. For themes the same idea goes further: `background`, `text` and `border` change value in dark mode, and the HTML writes `bg-background` once.
+
+Check both modes with measured contrast, not by eye: a grey that reads well in light often vanishes in dark. The Chrome inspector can emulate `prefers-color-scheme` without changing the system. If there is a toggle, consider three choices: light, dark and follow the system. And apply the class before the first paint, or the page flashes light.
+
+## Where the analogy fails
+
+A token is a paint name in a catalogue: swap the tin and the whole house changes. It fails because naming by look (`green`) ages badly when the brand changes.
+
+## When not to use it
+
+A value used once can stay in brackets. The most common mistake is `dark:` on every element instead of switching variable values.
+
+<ExpliqueVoce conceito="tokens-e-temas" lang="en" pergunta="List the three values that repeat most in your CSS." />

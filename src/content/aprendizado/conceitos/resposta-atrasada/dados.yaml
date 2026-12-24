@@ -1,0 +1,41 @@
+id: resposta-atrasada
+trilha: frontend
+nivel: 3
+pergunta: { pt: "Por que a busca mostra o resultado de um texto antigo?", en: "Why does the search show results for old text?" }
+resposta:
+  pt: "Porque as respostas podem voltar fora de ordem. No efeito, marque como velho na limpeza e ignore a resposta antiga, ou cancele com AbortController."
+  en: "Because responses can come back out of order. In the effect, mark it stale in the cleanup and ignore the old response, or cancel with AbortController."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "Defeito intermitente comum em telas de busca.", en: "A common intermittent bug in search screens." }
+prerequisitos: [quando-usar-efeito]
+fontes:
+  - { titulo: "React: You Might Not Need an Effect", url: "https://react.dev/learn/you-might-not-need-an-effect", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Quando roda a limpeza de um efeito?", en: "When does an effect's cleanup run?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Antes da próxima execução e ao desmontar", en: "Before the next run and on unmount" }
+        explica: { pt: "Por isso marca a anterior.", en: "So it flags the previous one." }
+      - texto: { pt: "Depois da resposta chegar", en: "After the response arrives" }
+        explica: { pt: "Não depende dela.", en: "It does not depend on it." }
+      - texto: { pt: "Nunca sozinha", en: "Never by itself" }
+        explica: { pt: "O React chama.", en: "React calls it." }
+  - pergunta: { pt: "A flag velho cancela o pedido na rede?", en: "Does the stale flag cancel the request?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não; só ignora a resposta", en: "No; it only ignores the response" }
+        explica: { pt: "Para cancelar, AbortController.", en: "To cancel, AbortController." }
+      - texto: { pt: "Sim", en: "Yes" }
+        explica: { pt: "O pedido segue.", en: "The request goes on." }
+      - texto: { pt: "Só em GET", en: "Only on GET" }
+        explica: { pt: "Não.", en: "No." }
+  - pergunta: { pt: "Testar em rede local rápida pega o defeito?", en: "Does testing on a fast local network catch it?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Raramente", en: "Rarely" }
+        explica: { pt: "A ordem quase nunca troca.", en: "Order almost never swaps." }
+      - texto: { pt: "Sempre", en: "Always" }
+        explica: { pt: "Depende do atraso.", en: "Depends on delay." }
+      - texto: { pt: "Nunca acontece em produção", en: "It never happens in production" }
+        explica: { pt: "Acontece.", en: "It does." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

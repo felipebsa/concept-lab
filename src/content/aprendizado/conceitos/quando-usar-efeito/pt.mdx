@@ -1,0 +1,46 @@
+O total do carrinho aparece 0 por um instante.
+
+## Com e sem efeito
+
+```jsx
+// com efeito
+const [total, setTotal] = useState(0);
+useEffect(() => {
+  setTotal(somar(itens));
+}, [itens]);
+
+// sem efeito
+const total = somar(itens);
+```
+
+<Palpite pergunta="Com itens 50 e 30, que totais cada versão mostra?">
+
+React 19.3.1:
+
+```text
+com efeito: total 0
+com efeito: total 80
+sem efeito: total 80
+```
+
+A primeira renderizou duas vezes, a primeira delas errada.
+
+</Palpite>
+
+[React](https://react.dev/learn/you-might-not-need-an-effect) (lida em 24/12/2026): cálculo caro vai em `useMemo`, e zerar estado ao trocar de item se faz com `key`.
+
+## A pergunta que decide
+
+Pergunte por que o código precisa rodar. "Porque o componente apareceu na tela" aponta para efeito: abrir uma conexão, assinar um evento, desenhar num mapa de terceiro. "Porque a pessoa fez algo" aponta para o tratador. "Porque um dado mudou e outro depende dele" aponta para calcular no render.
+
+Todo efeito que abre algo precisa fechar na limpeza. Em desenvolvimento, com `StrictMode`, o React monta, desmonta e monta de novo para mostrar limpeza faltando. Se o seu pedido aparece duas vezes na aba de rede só em desenvolvimento, é isso, e a correção é a limpeza, não desligar o modo.
+
+## Onde a analogia falha
+
+Estado derivado é anotar a soma num papel à parte. Falha porque o papel desatualizado aqui chega a ser desenhado na tela antes da correção.
+
+## Quando não usar
+
+Precisa de efeito para temporizador, assinatura, mapa de terceiro e log de visita. O erro mais comum é encadear efeitos que atualizam estado uns para os outros.
+
+<ExpliqueVoce conceito="quando-usar-efeito" lang="pt" pergunta="Para cada efeito seu, diga qual sistema externo ele sincroniza." />

@@ -1,0 +1,40 @@
+id: modelo-de-caixa
+trilha: frontend
+nivel: 1
+pergunta: { pt: "Por que um elemento de 200px ocupa 250px?", en: "Why does a 200px element take 250px?" }
+resposta:
+  pt: "Por padrão, width vale só para o conteúdo, e padding e borda somam por fora. Com box-sizing: border-box, os 200px incluem os dois. A margem fica de fora nos dois casos."
+  en: "By default width covers only the content, and padding and border are added outside. With box-sizing: border-box the 200px include both. Margin stays outside either way."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "É a causa comum de layout estourando.", en: "A common cause of overflowing layouts." }
+fontes:
+  - { titulo: "MDN: box-sizing", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/box-sizing", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "width 100px, padding 10px, sem borda, padrão. Largura visível?", en: "width 100px, padding 10px, no border, default. Visible width?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "120px", en: "120px" }
+        explica: { pt: "10 de cada lado.", en: "10 on each side." }
+      - texto: { pt: "100px", en: "100px" }
+        explica: { pt: "Só com border-box.", en: "Only with border-box." }
+      - texto: { pt: "110px", en: "110px" }
+        explica: { pt: "São dois lados.", en: "There are two sides." }
+  - pergunta: { pt: "Com border-box, o que encolhe quando o padding cresce?", en: "With border-box, what shrinks when padding grows?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "O conteúdo", en: "The content" }
+        explica: { pt: "A largura total fica fixa.", en: "Total width stays fixed." }
+      - texto: { pt: "A borda", en: "The border" }
+        explica: { pt: "Ela não muda.", en: "It does not change." }
+      - texto: { pt: "A margem", en: "The margin" }
+        explica: { pt: "Fica fora da conta.", en: "It is outside the sum." }
+  - pergunta: { pt: "A margem entra na largura com border-box?", en: "Does margin count in the width with border-box?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não", en: "No" }
+        explica: { pt: "Nunca entra.", en: "It never does." }
+      - texto: { pt: "Sim", en: "Yes" }
+        explica: { pt: "Só padding e borda.", en: "Only padding and border." }
+      - texto: { pt: "Só na horizontal", en: "Only horizontally" }
+        explica: { pt: "Não.", en: "No." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
