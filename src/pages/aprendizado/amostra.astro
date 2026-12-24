@@ -23,6 +23,7 @@ const exemplo = (await getEntry("conceitos", "injecao-de-dependencia"))!;
         <Code lang="python" theme="css-variables" code={'def get_db():\n    db = SessionLocal()  # abre\n    try:\n        yield db\n    finally:\n        db.close()'} />
       </div>
       <Bancada lang="pt" linguagem="sql" preparo={"create table pedidos (id serial primary key, cliente text, status text, total numeric);\ninsert into pedidos (cliente, status, total) values ('Ana','pago',120), ('Ana','pago',250), ('Bia','aberto',90), ('Caio','pago',null);"} codigo={"select cliente, count(*) as pedidos, sum(total) as soma\nfrom pedidos\nwhere status = 'pago'\ngroup by cliente\norder by cliente;"} />
+      <Bancada lang="pt" linguagem="python" codigo={"def saudar(nome, visitas=[]):\n    visitas.append(nome)\n    return visitas\n\nprint(saudar('Ana'), saudar('Bia'))"} />
       <Troca lang="pt" />
       <Quiz id="amostra" perguntas={exemplo.data.quiz} lang="pt" nivel={2} />
       <div id="estados" style="display:grid;gap:1rem;margin-top:3rem">
