@@ -1,0 +1,82 @@
+The assistant invented a 15-day return. The real rule is in a one-line document. How do you use that to catch the invention?
+
+## The request
+
+[Claude's documentation](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md) suggests, among other things: allow "I do not know", ask for literal quotes and tell it to use only the given document.
+
+```text
+Use only the document below.
+If it does not answer, say "I don't
+know". Before the answer, copy the
+sentence that supports it.
+
+<document>...</document>
+```
+
+## The guard in code
+
+The request is an instruction. The code checks:
+
+```python roda
+document = "Returns within 7 days, unworn."
+
+def check(quote, document):
+    return quote != "" and quote in document
+
+print(check("Returns within 7 days", document))
+print(check("Returns within 15 days", document))
+```
+
+```text saida
+True
+False
+```
+
+<Palpite pergunta="The model quotes 'Returns within 7 days' and answers: 'you have 15 days'. Does the guard pass?">
+
+```python roda
+quote = "Returns within 7 days"
+reply = "You have 15 days."
+print(check(quote, document))
+```
+
+```text saida
+True
+```
+
+It passes. The quote exists and the answer does not come from it. You can add another check (do the numbers in the answer appear in the quote?) and something the code does not understand still remains.
+
+</Palpite>
+
+```python roda
+import re
+
+def numbers_match(reply, quote):
+    found = re.findall(r"\d+", reply)
+    return all(n in re.findall(r"\d+", quote)
+               for n in found)
+
+print(numbers_match(reply, quote))
+```
+
+```text saida
+False
+```
+
+## What else helps
+
+Run the same request a few times and compare: answers that disagree call for caution. The documentation lists this and warns that the techniques **reduce a lot but do not eliminate**. Validate what matters.
+
+## An analogy
+
+It is a till that only takes a note after the machine checks it. The machine catches crude forgeries.
+
+The comparison breaks at one point: the machine looks at the whole note. The guard above only looks at the passage and the numbers.
+
+## When not to use it
+
+For a brainstorming chat, demanding quotes blocks everything with no gain. Use it where there is a source and a cost to being wrong.
+
+The most common mistake is trusting the guard and no longer looking at what passes.
+
+<ExpliqueVoce conceito="reduzir-alucinacao" lang="en" pergunta="Describe two guards and one error both would let through." />

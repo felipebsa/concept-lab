@@ -1,0 +1,53 @@
+id: reduzir-alucinacao
+trilha: ia
+nivel: 2
+pergunta:
+  pt: "Como fazer o sistema pegar a invenção antes do cliente?"
+  en: "How can the system catch the invention before the customer does?"
+resposta:
+  pt: "Dê a fonte no pedido, permita a resposta não sei, peça a citação literal e confira no código se ela existe mesmo no documento. Isso reduz e não elimina: o que é caro de errar ainda precisa de uma pessoa."
+  en: "Give the source in the request, allow I do not know as an answer, ask for a literal quote and check in code that it really is in the document. This reduces and does not remove it: costly errors still need a person."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "Qualquer assistente com documento próprio precisa de uma dessas travas."
+  en: "Any assistant over your own documents needs one of these guards."
+apelidos: { pt: ["grounding"], en: ["grounding"] }
+prerequisitos: [por-que-alucina]
+relacionados: [conferir-a-fonte]
+fontes:
+  - { titulo: "Claude: Reduce hallucinations", url: "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "A citação devolvida pelo modelo existe no documento. O que isso garante?"
+      en: "The quote the model returned is in the document. What does that guarantee?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Só que o trecho existe, não que a conclusão segue dele", en: "Only that the passage exists, not that the conclusion follows from it" }
+        explica: { pt: "Um trecho real pode ser mal interpretado.", en: "A real passage can be misread." }
+      - texto: { pt: "Que a resposta está certa", en: "That the answer is right" }
+        explica: { pt: "No exemplo da aula, o trecho sobre 7 dias existe e a resposta diz 15.", en: "In the lesson's example the 7-day passage exists and the answer says 15." }
+      - texto: { pt: "Nada", en: "Nothing" }
+        explica: { pt: "Pega citação inventada, o que já é útil.", en: "It catches invented quotes, which already helps." }
+  - pergunta:
+      pt: "Por que permitir 'não sei' no pedido?"
+      en: "Why allow 'I do not know' in the request?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Dá uma saída além de inventar", en: "It offers a way out other than inventing" }
+        explica: { pt: "A documentação do Claude cita isso como forma de reduzir informação falsa.", en: "Claude's docs name it as a way to reduce false information." }
+      - texto: { pt: "Faz o modelo aprender", en: "It makes the model learn" }
+        explica: { pt: "Não altera o modelo.", en: "It does not alter the model." }
+      - texto: { pt: "Economiza tokens", en: "It saves tokens" }
+        explica: { pt: "Não é o motivo.", en: "That is not the reason." }
+  - pergunta:
+      pt: "Uma resposta sobre reembolso de R$ 2.000. O que fazer além das travas?"
+      en: "An answer about a refund of 2,000. What beyond the guards?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Passar por uma pessoa", en: "Route it to a person" }
+        explica: { pt: "O custo do erro é alto.", en: "The cost of an error is high." }
+      - texto: { pt: "Perguntar duas vezes ao modelo", en: "Ask the model twice" }
+        explica: { pt: "Ajuda a perceber divergência, e não decide.", en: "It helps spot disagreement, and decides nothing." }
+      - texto: { pt: "Nada, as travas bastam", en: "Nothing, the guards are enough" }
+        explica: { pt: "A própria documentação diz que não eliminam.", en: "The docs themselves say they do not eliminate it." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

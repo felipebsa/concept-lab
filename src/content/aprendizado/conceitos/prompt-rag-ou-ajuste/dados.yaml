@@ -1,0 +1,54 @@
+id: prompt-rag-ou-ajuste
+trilha: ia
+nivel: 2
+pergunta:
+  pt: "Prompt, busca de documentos ou ajuste fino?"
+  en: "Prompt, document retrieval or fine-tuning?"
+resposta:
+  pt: "Comece no prompt e meça com um conjunto de perguntas. Falta de informação pede contexto, como RAG. Comportamento inconsistente com a informação presente é candidato a ajuste fino. Confira antes se o fornecedor ainda oferece isso."
+  en: "Start with the prompt and measure with a set of questions. Missing information calls for context, such as RAG. Inconsistent behaviour with the information present is a candidate for fine-tuning. First check the provider still offers it."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "É a decisão de arquitetura mais comum em projeto com LLM."
+  en: "It is the most common architecture decision in an LLM project."
+apelidos: { pt: ["RAG ou fine-tuning"], en: ["RAG vs fine-tuning"] }
+prerequisitos: [treino-ajuste-e-prompt]
+relacionados: [janela-de-contexto]
+fontes:
+  - { titulo: "OpenAI: Optimizing LLM accuracy", url: "https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy.md", acessado: 2026-12-24 }
+  - { titulo: "OpenAI: Model optimization (aviso de encerramento do fine-tuning por autosserviço)", url: "https://developers.openai.com/api/docs/guides/model-optimization", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "O assistente não sabe o preço novo de um produto. Qual é o diagnóstico?"
+      en: "The assistant does not know a product's new price. What is the diagnosis?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Falta contexto: o dado precisa chegar no pedido", en: "Missing context: the data has to arrive in the request" }
+        explica: { pt: "Preço muda e não está no treino.", en: "Prices change and are not in training." }
+      - texto: { pt: "Falta ajuste fino", en: "Missing fine-tuning" }
+        explica: { pt: "Treinar um preço que muda é caro e envelhece rápido.", en: "Training a changing price is costly and ages fast." }
+      - texto: { pt: "Falta um modelo maior", en: "Needs a bigger model" }
+        explica: { pt: "Um modelo maior também não viu o preço.", en: "A bigger model has not seen the price either." }
+  - pergunta:
+      pt: "A informação está no pedido, mas o formato da resposta sai cada vez diferente. O que testar?"
+      en: "The information is in the request but the answer's format differs each time. What to try?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Instruções e exemplos no prompt, ou saída estruturada, e só depois ajuste fino", en: "Instructions and examples in the prompt, or structured output, and only then fine-tuning" }
+        explica: { pt: "É comportamento, não conhecimento.", en: "It is behaviour, not knowledge." }
+      - texto: { pt: "Buscar mais documentos", en: "Retrieving more documents" }
+        explica: { pt: "Mais texto pode piorar um problema de formato.", en: "More text can worsen a format problem." }
+      - texto: { pt: "Trocar o banco de dados", en: "Changing the database" }
+        explica: { pt: "Não tem relação.", en: "Unrelated." }
+  - pergunta:
+      pt: "Antes de mudar qualquer coisa, o que você precisa ter?"
+      en: "Before changing anything, what do you need?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Um conjunto de perguntas com resposta esperada", en: "A set of questions with expected answers" }
+        explica: { pt: "Sem ele não há como saber se melhorou.", en: "Without it you cannot tell if it improved." }
+      - texto: { pt: "Um servidor próprio", en: "Your own server" }
+        explica: { pt: "Não é requisito.", en: "Not a requirement." }
+      - texto: { pt: "Um prompt bem longo", en: "A very long prompt" }
+        explica: { pt: "Tamanho não é medida.", en: "Length is not a measure." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

@@ -1,0 +1,82 @@
+O assistente inventou uma troca em 15 dias. A regra real está num documento de uma linha. Como usar isso para pegar a invenção?
+
+## O pedido
+
+A [documentação do Claude](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md) sugere, entre outras coisas: permitir o "não sei", pedir citações literais e mandar usar só o documento dado.
+
+```text
+Use só o documento abaixo.
+Se ele não responder, diga "não sei".
+Antes da resposta, copie a frase do
+documento que a sustenta.
+
+<documento>...</documento>
+```
+
+## A trava no código
+
+O pedido é uma instrução. O código confere:
+
+```python roda
+documento = "Troca em até 7 dias, sem uso."
+
+def conferir(citacao, documento):
+    return citacao != "" and citacao in documento
+
+print(conferir("Troca em até 7 dias", documento))
+print(conferir("Troca em até 15 dias", documento))
+```
+
+```text saida
+True
+False
+```
+
+<Palpite pergunta="O modelo cita 'Troca em até 7 dias' e responde: 'você tem 15 dias'. A trava passa?">
+
+```python roda
+citacao = "Troca em até 7 dias"
+resposta = "Você tem 15 dias."
+print(conferir(citacao, documento))
+```
+
+```text saida
+True
+```
+
+Passa. A citação existe e a resposta não vem dela. Dá para somar outra conferência (os números da resposta aparecem na citação?) e ainda assim sobra o que o código não entende.
+
+</Palpite>
+
+```python roda
+import re
+
+def numeros_batem(resposta, citacao):
+    achados = re.findall(r"\d+", resposta)
+    return all(n in re.findall(r"\d+", citacao)
+               for n in achados)
+
+print(numeros_batem(resposta, citacao))
+```
+
+```text saida
+False
+```
+
+## O que mais ajuda
+
+Rodar o mesmo pedido algumas vezes e comparar: respostas que divergem pedem cautela. A documentação lista isso e avisa que as técnicas **reduzem muito, mas não eliminam**. Valide o que é importante.
+
+## Uma analogia
+
+É um caixa que só aceita nota depois de passar na máquina. A máquina pega falsificações grosseiras.
+
+A comparação falha num ponto: a máquina olha a nota inteira. A trava acima olha só o trecho e os números.
+
+## Quando não usar
+
+Para uma conversa de sugestões, exigir citação trava tudo sem ganho. Use onde há uma fonte e um custo em errar.
+
+O erro mais comum é confiar na trava e parar de olhar os casos que passam.
+
+<ExpliqueVoce conceito="reduzir-alucinacao" lang="pt" pergunta="Descreva duas travas e um erro que as duas deixariam passar." />

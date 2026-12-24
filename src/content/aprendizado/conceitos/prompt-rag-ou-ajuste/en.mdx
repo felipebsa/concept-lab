@@ -1,0 +1,59 @@
+The shop's assistant gets the return period wrong. Someone on the team suggests: "let's fine-tune it". Before agreeing, look at what it gets wrong.
+
+## Diagnosis before cure
+
+[OpenAI's guide](https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy.md) separates two axes:
+
+| What is wrong | Example | Path |
+| --- | --- | --- |
+| Missing information | Period, price, stock | Put the data in the request (RAG) |
+| Unstable behaviour | Format and tone change | Instructions, examples, then fine-tuning |
+
+The two can be combined. The guide recommends starting with the prompt and building a set of questions with right answers to measure with.
+
+<Palpite pergunta="The period changed from 30 to 7 days. Which row of the table?">
+
+The first. The period is data that changes. Fine-tuning would bake in a number that may be wrong tomorrow.
+
+</Palpite>
+
+## Measure first
+
+No tool needed. A list and a function already help:
+
+```python roda
+cases = [("What is the return period?", "7")]
+
+def answer(question, period):
+    return f"The return period is {period} days."
+
+def hits(period):
+    return sum(expected in answer(q, period)
+               for q, expected in cases)
+
+print(hits(30), hits(7))
+```
+
+```text saida
+0 1
+```
+
+Here the "model" is a fixed function, only to show the shape: the cases stay, and each change is compared against them.
+
+## A change that alters the maths
+
+OpenAI's [model optimisation page](https://developers.openai.com/api/docs/guides/model-optimization) says **self-serve fine-tuning shut down on 15 December 2026**. Already fine-tuned models keep answering while their base model exists (checked 2026-12-24). Other providers have their own rules. So "let's fine-tune" starts with "on which service, and does it still offer it?".
+
+## An analogy
+
+It is like a new counter: first you hand the clerk the manual. You only retrain them if, with the manual in hand, they still serve customers the wrong way.
+
+The comparison breaks at one point: a paper manual is read by choice. With a model, a manual that is too long may be partly ignored.
+
+## When to do none of this
+
+If a rule fits in code, use code. The return period can be computed and inserted by an `if`, without asking the model.
+
+The most common mistake is choosing the technique before measuring the error.
+
+<ExpliqueVoce conceito="prompt-rag-ou-ajuste" lang="en" pergunta="Give one problem solved by context and one where fine-tuning would make sense, and justify both." />
