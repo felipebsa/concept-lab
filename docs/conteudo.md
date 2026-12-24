@@ -47,6 +47,7 @@ passos:                # cada passo aprofunda o anterior; pergunta simples tem u
     pergunta: { pt: "...", en: "..." }
     trecho: { linguagem: python, codigo: "...", legenda: { pt: "...", en: "..." } }   # opcional, antes de responder
     prova: { comando: { pt: "...", en: "..." }, saida: "...", legenda: { pt: "...", en: "..." } }   # opcional, depois; saída real
+    simulacao: duas-transacoes   # opcional, aparece com a resposta
     boa_resposta:      # 2 ou mais pontos que a pessoa confere na resposta dela
       - { pt: "...", en: "..." }
       - { pt: "...", en: "..." }
@@ -74,3 +75,7 @@ Uma escolha real por pasta, em `src/content/aprendizado/trade-offs/<id>/`: `dado
 - `fala` é a defesa em voz alta, de um minuto. `pedido` dá as restrições à IA e cobra o preço de cada opção; o que a pessoa troca fica entre colchetes.
 - O texto traz medida ou execução própria quando fala de peso, velocidade, erro ou concorrência. Opinião é marcada como leitura nossa.
 - `<DuasTransacoes lang="pt" />` mostra duas requisições no mesmo instante, com quatro proteções.
+
+## Revisão
+
+`/aprendizado/revisar` usa as perguntas do `quiz` dos conceitos; não há nada extra a escrever. Cada pergunta é reconhecida pelo enunciado em português: mudar a ordem não perde o histórico, mudar o texto faz ela contar como nova.

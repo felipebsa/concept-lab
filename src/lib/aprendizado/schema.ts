@@ -94,6 +94,8 @@ const passo = z.strictObject({
   pergunta: bi,
   // Código mostrado junto da pergunta, antes de responder.
   trecho: z.strictObject({ linguagem: z.string().min(1), codigo: z.string().min(1), legenda: bi }).optional(),
+  // Simulação que a pessoa controla. Aparece junto da resposta, para não entregar o jogo antes.
+  simulacao: z.enum(["duas-transacoes"]).optional(),
   // Execução real que comprova a resposta. Só aparece depois de revelar.
   prova: z.strictObject({ comando: bi, saida: z.string().min(1), legenda: bi }).optional(),
   // O que precisa aparecer numa boa resposta, para a pessoa conferir a dela item por item.

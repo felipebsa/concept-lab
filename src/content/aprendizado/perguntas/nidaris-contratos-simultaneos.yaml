@@ -1,0 +1,391 @@
+id: nidaris-contratos-simultaneos
+tema: backend
+nivel: 3
+tipo: trade-off
+carreiras: [backend, fullstack]
+sistema: Nidaris
+titulo: { pt: "Dois contratos para o mesmo imóvel, no mesmo segundo", en: "Two contracts for the same property, in the same second" }
+abertura:
+  pt: |
+    O Nidaris é um sistema de aluguéis. Uma regra dele parece simples: **um imóvel não pode ter dois contratos ativos no mesmo período**.
+
+    Você vai defender esse código como se o tivesse escrito. As sete perguntas vão do "por que essa linha existe" até o ponto em que a resposta óbvia deixa de valer. Tudo o que está em "Rodando de verdade" foi executado com o código do projeto e PostgreSQL 16, em 24/12/2026.
+  en: |
+    Nidaris is a rentals system. One of its rules looks simple: **a property can't have two active contracts in the same period**.
+
+    You will defend this code as if you had written it. The seven questions go from "why does this line exist" to the point where the obvious answer stops being true. Everything under "A real run" was executed with the project's code and PostgreSQL 16, on 24 December 2026.
+passos:
+  - id: por-que-travar
+    pergunta: { pt: "Por que existe um `with_for_update()` antes de procurar contratos sobrepostos?", en: "Why is there a `with_for_update()` before looking for overlapping contracts?" }
+    trecho:
+      linguagem: python
+      codigo: |
+        # trava o imóvel até o commit: dois cadastros simultâneos não passam juntos pela conferência
+        db.execute(select(Property.id).where(and_(Property.id == property_id, in_use(Property, landlord_id))).with_for_update())
+        if overlapping_contract(db, landlord_id, property_id, start_date, end_date, contract_id) is not None:
+            raise HTTPException(status_code=409, detail="Property already has an active contract in this period")
+      legenda: { pt: "Nidaris, backend/app/routes/contract.py, linhas 28 a 31", en: "Nidaris, backend/app/routes/contract.py, lines 28 to 31" }
+    boa_resposta:
+      - { pt: "Entre conferir e gravar existe um intervalo, e outra requisição pode conferir dentro dele.", en: "There is a gap between checking and writing, and another request can run its check inside it." }
+      - { pt: "O `FOR UPDATE` trava a linha do imóvel até o fim da transação. Quem pede a mesma trava espera.", en: "`FOR UPDATE` locks the property's row until the transaction ends. Anyone asking for the same lock waits." }
+      - { pt: "Trava-se o imóvel porque o contrato novo ainda não existe, e não dá para travar uma linha que não existe.", en: "The property is locked because the new contract doesn't exist yet, and you can't lock a row that doesn't exist." }
+    comentada:
+      pt: |
+        A conferência sozinha está certa e mesmo assim não protege. Ela responde "há conflito **agora**?", e a gravação acontece um pouco depois.
+
+        O `SELECT ... FOR UPDATE` muda isso. Ele não serve para ler o imóvel: o resultado nem é usado. Serve para pegar uma **senha de atendimento**. Só uma transação por vez segura a trava daquela linha, e ela só é solta no `commit` ou no `rollback`.
+
+        A parte que mais mostra entendimento é a escolha da linha. A regra é sobre contratos, então por que travar o imóvel?
+
+        - Travar os contratos existentes não resolve. Se o imóvel não tem nenhum contrato, a consulta não devolve linha, e nada é travado. Justo no primeiro contrato, que é o caso mais comum, não haveria proteção.
+        - O imóvel existe sempre, e todo contrato aponta para um. Ele é o ponto por onde os dois pedidos passam.
+
+        A regra geral: **trave a linha que é dona do assunto, não a que está sendo criada**.
+      en: |
+        The check on its own is correct and still doesn't protect anything. It answers "is there a conflict **now**?", and the write happens a little later.
+
+        `SELECT ... FOR UPDATE` changes that. It isn't there to read the property: the result isn't even used. It is there to take a **numbered ticket**. Only one transaction at a time holds the lock on that row, and it is released only on `commit` or `rollback`.
+
+        The part that shows real understanding is which row gets locked. The rule is about contracts, so why lock the property?
+
+        - Locking the existing contracts doesn't work. If the property has no contracts, the query returns no rows and nothing gets locked. The very first contract, which is the most common case, would have no protection.
+        - The property always exists, and every contract points to one. It is the spot both requests have to pass through.
+
+        The general rule: **lock the row that owns the subject, not the one being created**.
+    erro_comum:
+      pt: "Dizer que o `FOR UPDATE` \"impede inserir contratos\". Ele não olha a tabela de contratos. Só segura quem pede a trava daquele imóvel ou tenta alterar a linha dele."
+      en: "Saying that `FOR UPDATE` \"stops contracts from being inserted\". It doesn't look at the contracts table. It only holds back those who ask for that property's lock or try to change its row."
+
+  - id: duas-requisicoes
+    pergunta: { pt: "Duas requisições chegam juntas. Conte o que acontece com cada uma, passo a passo.", en: "Two requests arrive together. Tell me what happens to each one, step by step." }
+    simulacao: duas-transacoes
+    boa_resposta:
+      - { pt: "A primeira pega a trava, confere, grava e confirma. A segunda fica parada no `FOR UPDATE`.", en: "The first takes the lock, checks, writes and commits. The second is stuck at `FOR UPDATE`." }
+      - { pt: "Quando a primeira confirma, a segunda recebe a trava e só então confere.", en: "When the first commits, the second gets the lock and only then runs its check." }
+      - { pt: "Em `READ COMMITTED`, cada comando enxerga o que já foi confirmado quando ele começa. Por isso a segunda vê o contrato novo e responde 409.", en: "Under `READ COMMITTED`, each statement sees what was committed when it starts. That is why the second one sees the new contract and answers 409." }
+    comentada:
+      pt: |
+        Muita gente para em "a segunda espera". Falta a metade que faz funcionar: **por que a segunda enxerga o contrato da primeira**, se a transação dela começou antes?
+
+        A resposta está no nível de isolamento. O padrão do PostgreSQL é `READ COMMITTED`, e nele a foto dos dados é tirada **a cada comando**, não uma vez por transação. A segunda requisição faz dois comandos:
+
+        1. O `SELECT ... FOR UPDATE`, que fica esperando.
+        2. O `SELECT` que procura contratos sobrepostos. Ele só começa depois da espera, então a foto dele já tem o contrato da primeira.
+
+        Isso também explica a ordem do código. Se a conferência viesse **antes** da trava, ela usaria uma foto velha, e a espera não serviria para nada. Trave primeiro, confira depois.
+
+        E se a primeira desistir, com um `rollback`? A trava é solta do mesmo jeito, a segunda confere, não acha conflito e grava. Ninguém é recusado por causa de um contrato que não chegou a existir.
+      en: |
+        Many people stop at "the second one waits". The half that makes it work is missing: **why does the second one see the first one's contract**, if its transaction started earlier?
+
+        The answer is the isolation level. PostgreSQL defaults to `READ COMMITTED`, where the snapshot of the data is taken **for each statement**, not once per transaction. The second request runs two statements:
+
+        1. The `SELECT ... FOR UPDATE`, which waits.
+        2. The `SELECT` that looks for overlapping contracts. It starts only after the wait, so its snapshot already includes the first one's contract.
+
+        This also explains the order of the code. If the check came **before** the lock, it would use an old snapshot and the wait would be pointless. Lock first, check second.
+
+        What if the first one gives up, with a `rollback`? The lock is released all the same, the second one checks, finds no conflict and writes. Nobody gets refused because of a contract that never came to exist.
+    erro_comum:
+      pt: "Achar que a segunda requisição recebe um erro assim que encontra a trava. Por padrão ela espera, sem limite de tempo. Para falhar na hora existe o `NOWAIT`."
+      en: "Thinking the second request gets an error as soon as it hits the lock. By default it waits, with no time limit. To fail right away there is `NOWAIT`."
+
+  - id: teste
+    pergunta: { pt: "Se removêssemos o bloqueio, que teste você criaria para demonstrar o problema?", en: "If we removed the lock, what test would you write to demonstrate the problem?" }
+    boa_resposta:
+      - { pt: "Um teste que faz dois pedidos ao mesmo tempo, com threads, contra um PostgreSQL de verdade.", en: "A test that makes two requests at the same time, with threads, against a real PostgreSQL." }
+      - { pt: "Forçar o encontro: segurar as duas entre a conferência e a gravação, com uma barreira, para não depender de sorte.", en: "Force the meeting: hold both between the check and the write, with a barrier, so it doesn't depend on luck." }
+      - { pt: "Afirmar o resultado: um 201 e um 409. Sem a proteção, saem dois 201, e o teste falha.", en: "Assert the outcome: one 201 and one 409. Without the protection you get two 201s and the test fails." }
+      - { pt: "Dar um tempo limite à barreira, porque com o código certo a segunda nunca chega até ela.", en: "Give the barrier a timeout, because with correct code the second request never reaches it." }
+    comentada:
+      pt: |
+        O teste ingênuo dispara dois pedidos e torce. Ele tem um defeito sério: quando passa, você não sabe se o código está certo ou se os pedidos não se cruzaram. Sem as travas e sem forçar nada, o problema apareceu em 83 de 100 tentativas. Nas outras 17, um código quebrado passaria.
+
+        A saída é controlar o tempo. Uma `Barrier(2)` segura cada thread até a outra chegar no mesmo ponto:
+
+        ```python
+        meeting = Barrier(2, timeout=2)
+        check = routes.overlapping_contract
+
+        def check_and_wait(*args):
+            found = check(*args)
+            try:
+                meeting.wait()  # só segue quando as duas já conferiram
+            except BrokenBarrierError:
+                pass  # a outra está presa na trava: é o esperado
+            return found
+
+        monkeypatch.setattr(routes, "overlapping_contract", check_and_wait)
+
+        with ThreadPoolExecutor(2) as pool:
+            calls = [pool.submit(client.post, "/contract/register", json=body, headers=auth_headers) for _ in range(2)]
+            codes = sorted(call.result().status_code for call in calls)
+
+        assert codes == [201, 409]
+        ```
+
+        Leia o que acontece em cada caso:
+
+        - **Sem proteção**, as duas conferem, as duas chegam à barreira, a barreira abre e as duas gravam. Saem dois 201, sempre.
+        - **Com a trava**, a segunda está parada no banco e nunca chega. Depois de 2 segundos a barreira desiste, a primeira grava, e a segunda acorda e recebe 409.
+
+        O tempo limite não é um detalhe. Sem ele, o código certo travaria o teste para sempre.
+
+        Dois cuidados: SQLite não serve, porque não tem trava de linha. E o teste precisa **falhar** pelo menos uma vez na sua frente. Tire a proteção, veja vermelho, ponha de volta. Teste que você nunca viu falhar ainda não provou nada.
+      en: |
+        The naive test fires two requests and hopes. It has a serious flaw: when it passes, you can't tell whether the code is right or the requests simply missed each other. Without the locks and without forcing anything, the problem showed up in 83 of 100 attempts. In the other 17, broken code would have passed.
+
+        The way out is to control time. A `Barrier(2)` holds each thread until the other reaches the same point:
+
+        ```python
+        meeting = Barrier(2, timeout=2)
+        check = routes.overlapping_contract
+
+        def check_and_wait(*args):
+            found = check(*args)
+            try:
+                meeting.wait()  # continues only when both have checked
+            except BrokenBarrierError:
+                pass  # the other one is stuck at the lock: expected
+            return found
+
+        monkeypatch.setattr(routes, "overlapping_contract", check_and_wait)
+
+        with ThreadPoolExecutor(2) as pool:
+            calls = [pool.submit(client.post, "/contract/register", json=body, headers=auth_headers) for _ in range(2)]
+            codes = sorted(call.result().status_code for call in calls)
+
+        assert codes == [201, 409]
+        ```
+
+        Read what happens in each case:
+
+        - **With no protection**, both check, both reach the barrier, the barrier opens and both write. Two 201s, every time.
+        - **With the lock**, the second is stuck in the database and never arrives. After 2 seconds the barrier gives up, the first one writes, and the second wakes up and gets a 409.
+
+        The timeout is not a detail. Without it, correct code would hang the test forever.
+
+        Two cautions: SQLite won't do, because it has no row locks. And the test has to **fail** at least once in front of you. Remove the protection, see red, put it back. A test you have never seen fail hasn't proved anything yet.
+    prova:
+      comando: { pt: "O teste acima, primeiro com o código do projeto e depois sem nenhuma trava:", en: "The test above, first with the project's code and then with no locks at all:" }
+      saida: |
+        $ pytest -q tests/test_contratos_simultaneos.py      # código atual
+        1 passed in 2.81s
+
+        $ pytest -q tests/test_contratos_simultaneos.py      # sem as travas
+        E       assert [201, 201] == [201, 409]
+        E         At index 1 diff: 201 != 409
+        1 failed in 0.84s
+      legenda: { pt: "Os 2 segundos a mais do primeiro são o tempo limite da barreira: a segunda requisição não chegou, porque estava na fila da trava. Saída resumida.", en: "The extra 2 seconds in the first run are the barrier's timeout: the second request never arrived, because it was queuing for the lock. Output trimmed." }
+    erro_comum:
+      pt: "Pôr um `sleep` no código do sistema para \"dar tempo\" de acontecer. O teste fica lento, continua dependendo de sorte, e o `sleep` pode ir para produção."
+      en: "Adding a `sleep` to the application code to \"give it time\" to happen. The test gets slow, still depends on luck, and the `sleep` can end up in production."
+
+  - id: o-teste-ainda-passa
+    pergunta: { pt: "Você apaga só a linha do `with_for_update()` mostrada no começo, roda o seu teste, e ele continua passando. O que você conclui?", en: "You delete only the `with_for_update()` line shown at the start, run your test, and it still passes. What do you conclude?" }
+    trecho:
+      linguagem: python
+      codigo: |
+        @router.post("/register", status_code=201, response_model=SchemaContractResponse)
+        def contract_create(contract: SchemaContractCreate, db: Session = Depends(get_db), cl=Depends(get_current_user)):
+            lock_account(db, cl.id)
+            query_p = select(Property).where(and_(Property.id==contract.property_id, in_use(Property, cl.id)))
+      legenda: { pt: "Nidaris, backend/app/routes/contract.py, linhas 33 a 36. A pista está aqui.", en: "Nidaris, backend/app/routes/contract.py, lines 33 to 36. The clue is here." }
+    boa_resposta:
+      - { pt: "Não concluir que a trava é inútil nem que o teste está errado antes de procurar o que mais protege.", en: "Not concluding that the lock is useless, or that the test is wrong, before looking for what else is protecting you." }
+      - { pt: "`lock_account` já trava a linha da conta no começo da rota. As duas requisições são da mesma conta, então entram em fila ali.", en: "`lock_account` already locks the account's row at the start of the route. Both requests come from the same account, so they queue there." }
+      - { pt: "Provar com experimento: tirar uma trava, tirar a outra, tirar as duas.", en: "Prove it with an experiment: remove one lock, remove the other, remove both." }
+    comentada:
+      pt: |
+        Esta é a pergunta que separa quem decorou de quem investiga. A resposta decorada, "sem o `with_for_update()` entram dois contratos", está **errada para este código**. Nós rodamos para conferir.
+
+        Um imóvel pertence a uma conta só. Toda rota que cria, edita, ativa ou renova contrato chama `lock_account` primeiro, que faz um `FOR UPDATE` na linha do locador. Dois pedidos para o mesmo imóvel são, por força, da mesma conta, e o segundo já para nessa trava. Quando chega a vez da trava do imóvel, não há mais disputa.
+
+        O histórico do Git conta como isso aconteceu. A trava do imóvel veio primeiro, para resolver a corrida dos contratos. A da conta passou a valer nas rotas de contrato no dia seguinte, junto com a lixeira, para resolver outro problema: um contrato não pode nascer em um imóvel que está indo para o lixo. A segunda proteção cobriu a primeira sem ninguém planejar.
+
+        O método vale mais que a descoberta. Quando você tira uma proteção e nada quebra, há três explicações: o teste não exercita o caso, existe outra proteção, ou ela era mesmo desnecessária. Mudar **uma coisa por vez** diz qual é.
+      en: |
+        This is the question that separates memorising from investigating. The memorised answer, "without `with_for_update()` two contracts get in", is **wrong for this code**. We ran it to check.
+
+        A property belongs to a single account. Every route that creates, edits, activates or renews a contract calls `lock_account` first, which runs a `FOR UPDATE` on the landlord's row. Two requests for the same property necessarily come from the same account, so the second one already stops at that lock. By the time the property lock comes up, nobody is competing any more.
+
+        The Git history tells how this happened. The property lock came first, to fix the contracts race. The account lock was added to the contract routes the next day, along with the trash feature, to fix a different problem: a contract must not be born on a property that is on its way to the trash. The second protection covered the first without anyone planning it.
+
+        The method is worth more than the finding. When you remove a protection and nothing breaks, there are three explanations: the test doesn't exercise the case, another protection exists, or it really was unnecessary. Changing **one thing at a time** tells you which.
+    prova:
+      comando: { pt: "O mesmo teste com cada combinação de travas:", en: "The same test with each combination of locks:" }
+      saida: |
+        código atual (duas travas)     [201, 409]   ativos: 1
+        sem a trava do imóvel          [201, 409]   ativos: 1
+        sem a trava da conta           [201, 409]   ativos: 1
+        sem nenhuma das duas           [201, 201]   ativos: 2
+      legenda: { pt: "Qualquer uma das duas basta. O defeito só aparece sem as duas.", en: "Rows, top to bottom: both locks, no property lock, no account lock, neither. Either lock is enough. The defect only shows up without both." }
+    erro_comum:
+      pt: "Afirmar o que o código faz a partir de uma linha isolada. Numa entrevista sobre o seu projeto, \"deixa eu ver quem mais trava antes\" vale mais que uma resposta rápida."
+      en: "Claiming what the code does from a single line. In an interview about your own project, \"let me check what else locks before this\" is worth more than a quick answer."
+
+  - id: duas-travas
+    pergunta: { pt: "Então a trava do imóvel é redundante. Você apagaria? E qual o custo de travar a conta inteira?", en: "So the property lock is redundant. Would you delete it? And what does it cost to lock the whole account?" }
+    trecho:
+      linguagem: python
+      codigo: |
+        def lock_account(db: Session, landlord_id: int):
+            """Uma mudança por vez nos quadros, no arquivo e na lixeira de cada conta. [...]"""
+            db.execute(select(Landlord.id).where(Landlord.id == landlord_id).with_for_update())
+      legenda: { pt: "Nidaris, backend/app/core/board.py, linhas 32 a 37, com o comentário resumido", en: "Nidaris, backend/app/core/board.py, lines 32 to 37, docstring shortened" }
+    boa_resposta:
+      - { pt: "Manter ou apagar são defensáveis, desde que o motivo fique escrito e o teste cubra a regra.", en: "Keeping it and deleting it are both defensible, as long as the reason is written down and a test covers the rule." }
+      - { pt: "Trava larga é mais simples e protege mais casos, mas põe em fila mudanças que não disputam nada.", en: "A wide lock is simpler and covers more cases, but queues up changes that don't compete with each other." }
+      - { pt: "O custo depende de quantas pessoas usam a mesma conta e de quanto tempo a transação dura.", en: "The cost depends on how many people use the same account and how long the transaction lasts." }
+      - { pt: "Quem trava mais de uma linha precisa travar sempre na mesma ordem, para não criar deadlock.", en: "Whoever locks more than one row must always lock in the same order, to avoid deadlocks." }
+    comentada:
+      pt: |
+        **Apagar ou não.** A favor de apagar: menos uma consulta, e o leitor não precisa entender duas travas. A favor de manter: `check_active_contract` continua correta sozinha, mesmo se uma rota futura esquecer `lock_account`. Nossa leitura é manter, e dizer no comentário que a trava da conta já cobre as rotas atuais. O que não dá é não saber que são duas.
+
+        **O preço da trava larga.** Travar a conta põe em fila tudo o que mexe em quadros, lixeira e contratos daquele locador. Para um locador sozinho, com transações de milissegundos, ninguém nota. Para uma imobiliária com 40 funcionários na mesma conta, dois contratos de imóveis diferentes esperariam um pelo outro sem motivo.
+
+        **Um efeito escondido.** O `FOR UPDATE` é a trava mais forte. Quando alguém grava uma linha com chave estrangeira para a conta, como uma nota ou um pagamento, o PostgreSQL pega uma trava leve na linha da conta, para garantir que ela não suma. O `FOR UPDATE` bloqueia até essa. Resultado: enquanto um contrato está sendo gravado, uma **nota** daquela conta também espera, embora não tenha relação com ele.
+
+        Existe uma versão mais fraca, `FOR NO KEY UPDATE`. Ela continua impedindo duas mudanças ao mesmo tempo e deixa a chave estrangeira passar. No SQLAlchemy é `with_for_update(key_share=True)`. Para uma trava que só organiza a fila, costuma ser a escolha mais precisa.
+
+        **A ordem.** Aqui é sempre conta, depois imóvel. Se uma rota fizesse o contrário, duas requisições poderiam segurar uma trava cada e esperar a da outra. O PostgreSQL percebe e cancela uma delas.
+      en: |
+        **Delete it or not.** For deleting: one less query, and readers don't have to understand two locks. For keeping: `check_active_contract` stays correct on its own, even if a future route forgets `lock_account`. Our reading is to keep it, and say in the comment that the account lock already covers today's routes. What you can't do is not know there are two.
+
+        **The price of a wide lock.** Locking the account queues everything that touches that landlord's boards, trash and contracts. For a single landlord with transactions lasting milliseconds, nobody notices. For an agency with 40 employees on one account, two contracts for different properties would wait for each other for no reason.
+
+        **A hidden effect.** `FOR UPDATE` is the strongest row lock. When someone writes a row with a foreign key to the account, such as a note or a payment, PostgreSQL takes a light lock on the account's row to make sure it doesn't disappear. `FOR UPDATE` blocks even that one. So while a contract is being written, a **note** in that account waits too, although the two are unrelated.
+
+        There is a weaker version, `FOR NO KEY UPDATE`. It still prevents two changes at once and lets the foreign key check through. In SQLAlchemy it is `with_for_update(key_share=True)`. For a lock that only organises a queue, it is usually the more precise choice.
+
+        **The order.** Here it is always account, then property. If one route did the opposite, two requests could each hold one lock and wait for the other's. PostgreSQL notices and cancels one of them.
+    prova:
+      comando: { pt: "Uma transação segura a linha da conta. Outra tenta gravar uma nota da mesma conta, com limite de espera de 500 ms:", en: "One transaction holds the account's row. Another tries to write a note for the same account, with a 500 ms wait limit:" }
+      saida: |
+        conta travada com FOR UPDATE           nota: LockNotAvailable
+                                               canceling statement due to lock timeout
+        conta travada com FOR NO KEY UPDATE    nota gravada
+      legenda: { pt: "A nota não tem relação com o contrato e mesmo assim ficou presa no primeiro caso.", en: "First line: account locked with FOR UPDATE, the note times out. Last line: with FOR NO KEY UPDATE, the note is stored." }
+    erro_comum:
+      pt: "Tratar \"trava maior\" como \"mais seguro\". Ela protege mais coisas e também para mais coisas."
+      en: "Treating \"bigger lock\" as \"safer\". It protects more things and also stops more things."
+
+  - id: isolamento
+    pergunta: { pt: "Um colega troca o isolamento do banco para `REPEATABLE READ`, \"para ficar mais seguro\", e mantém as duas travas. O que muda?", en: "A colleague switches the database isolation to `REPEATABLE READ`, \"to be safer\", and keeps both locks. What changes?" }
+    boa_resposta:
+      - { pt: "A foto dos dados passa a ser uma só para a transação inteira, tirada no primeiro comando.", en: "The snapshot of the data becomes a single one for the whole transaction, taken at the first statement." }
+      - { pt: "A segunda requisição espera a trava, mas confere com a foto velha e não vê o contrato da primeira.", en: "The second request waits for the lock but checks with the old snapshot, and doesn't see the first one's contract." }
+      - { pt: "O nível \"mais forte\" pode deixar passar dois contratos, onde o mais fraco deixava um.", en: "The \"stronger\" level can let two contracts through where the weaker one let in one." }
+      - { pt: "Trava e nível de isolamento são uma decisão só. Mudou um, teste de novo o outro.", en: "Lock and isolation level are a single decision. Change one, test the other again." }
+    comentada:
+      pt: |
+        Volte à segunda pergunta. A trava funcionava porque, em `READ COMMITTED`, a conferência tira uma foto **nova** depois da espera. Em `REPEATABLE READ`, a transação inteira usa a foto do primeiro comando. No Nidaris, o primeiro comando é a leitura do usuário logado, antes de qualquer trava.
+
+        Então a segunda requisição espera com educação, recebe a trava, confere com uma foto de antes da espera e não vê nada. **A fila funcionou, e a decisão foi tomada com dado velho.**
+
+        O resultado depende de um detalhe que assusta:
+
+        - **Imóvel disponível.** A primeira requisição muda o status dele para alugado, ou seja, altera a linha. O PostgreSQL percebe que a segunda quer travar uma linha mudada depois da foto e cancela, com erro 500. O dado se salva por sorte.
+        - **Imóvel que já consta como alugado**, por um contrato de outro período. O status não muda, a linha é só travada, e não há o que detectar. **Os dois contratos entram.**
+
+        A documentação do PostgreSQL faz essa distinção: o erro vem se a outra transação "atualizou ou apagou a linha, e não apenas a travou".
+
+        `SERIALIZABLE` pega os dois casos, porque acompanha também o que cada transação leu. Em troca, exige repetir a transação cancelada.
+      en: |
+        Go back to the second question. The lock worked because, under `READ COMMITTED`, the check takes a **fresh** snapshot after the wait. Under `REPEATABLE READ`, the whole transaction uses the snapshot from its first statement. In Nidaris the first statement reads the logged-in user, before any lock.
+
+        So the second request waits politely, gets the lock, checks against a snapshot from before the wait and sees nothing. **The queue worked, and the decision was made on stale data.**
+
+        The outcome depends on a scary detail:
+
+        - **Property available.** The first request changes its status to rented, so it modifies the row. PostgreSQL notices that the second wants to lock a row changed after its snapshot and cancels it, with a 500. The data is saved by luck.
+        - **Property already marked as rented**, because of a contract in another period. The status doesn't change, the row is only locked, and there is nothing to detect. **Both contracts get in.**
+
+        The PostgreSQL docs draw this line: the error comes if the other transaction "actually updated or deleted the row, not just locked it".
+
+        `SERIALIZABLE` catches both cases, because it also tracks what each transaction read. In exchange, it requires retrying the cancelled transaction.
+    prova:
+      comando: { pt: "O teste das duas requisições, com as duas travas no lugar, mudando só o nível de isolamento:", en: "The two-request test, with both locks in place, changing only the isolation level:" }
+      saida: |
+        READ COMMITTED    imóvel disponível       [201, 409]
+        REPEATABLE READ   imóvel disponível       [201, 500]
+        REPEATABLE READ   imóvel já alugado       [201, 201]   <- dois contratos sobrepostos
+        SERIALIZABLE      imóvel disponível       [201, 500]
+        SERIALIZABLE      imóvel já alugado       [201, 500]
+      legenda: { pt: "\"Já alugado\" quer dizer que havia um contrato ativo em outro período, sem conflito com os dois novos.", en: "\"Disponível\" means available and \"já alugado\" means already rented: there was an active contract in another period, with no conflict with the two new ones. The third line stored two overlapping contracts." }
+    erro_comum:
+      pt: "Pensar nos níveis de isolamento como uma escada em que subir só ajuda. Cada nível muda o que o seu código enxerga, e código escrito para um pode quebrar em outro."
+      en: "Thinking of isolation levels as a ladder where going up can only help. Each level changes what your code sees, and code written for one can break on another."
+
+  - id: garantia-no-banco
+    pergunta: { pt: "Amanhã um script vai importar contratos direto no banco, sem passar pela API. Como você mantém a regra?", en: "Tomorrow a script will import contracts straight into the database, bypassing the API. How do you keep the rule?" }
+    boa_resposta:
+      - { pt: "A trava é um acordo do código da API. O script não participa dele.", en: "The lock is an agreement inside the API's code. The script isn't part of it." }
+      - { pt: "Uma constraint de exclusão por imóvel e período faz o banco recusar o cruzamento, venha de onde vier.", en: "An exclusion constraint on property and period makes the database refuse overlaps, wherever they come from." }
+      - { pt: "Antes de criar, procurar conflitos que já existam. Depois, traduzir o erro novo para um 409 claro.", en: "Before adding it, look for conflicts that already exist. Afterwards, translate the new error into a clear 409." }
+      - { pt: "Manter a trava: ela dá a boa mensagem e protege o status do imóvel, que a constraint não vê.", en: "Keep the lock: it gives the good message and protects the property's status, which the constraint can't see." }
+    comentada:
+      pt: |
+        Aqui a resposta muda de lugar: da rota para a tabela.
+
+        ```sql
+        CREATE EXTENSION btree_gist;
+
+        ALTER TABLE contracts ADD CONSTRAINT ex_contract_overlap
+        EXCLUDE USING gist (
+          property_id WITH =,
+          tsrange(start_date, end_date) WITH &&
+        ) WHERE (status = 'ACTIVE' AND shelf IS NULL);
+        ```
+
+        Três detalhes mostram que a constraint foi pensada para **este** sistema:
+
+        - O `WHERE` repete a regra da aplicação: só contam contratos ativos e fora do arquivo e da lixeira. Sem ele, um contrato encerrado bloquearia um novo.
+        - `tsrange` inclui o começo e exclui o fim. É o mesmo critério do código, que compara com `<` e `>`. Assim a renovação que começa no dia do término continua permitida.
+        - `btree_gist` é necessária porque o índice GiST, sozinho, não sabe comparar um número com `=`.
+
+        **O que ainda falta.** Na rota de cadastro, qualquer `IntegrityError` vira a mensagem "end_date must be greater than start_date". Com a constraint nova, um conflito que escapasse da trava mostraria essa mensagem, que não tem nada a ver. É preciso olhar o nome da constraint no erro e responder 409.
+
+        **Como apresentar.** Nenhuma das duas camadas é exagero, porque cada uma falha onde a outra segura. A trava falha com quem não a conhece. A constraint falha em explicar o motivo a uma pessoa e em cuidar do status do imóvel. Esta constraint é uma sugestão de estudo: ela não existe no projeto hoje.
+      en: |
+        Here the answer moves: from the route to the table.
+
+        ```sql
+        CREATE EXTENSION btree_gist;
+
+        ALTER TABLE contracts ADD CONSTRAINT ex_contract_overlap
+        EXCLUDE USING gist (
+          property_id WITH =,
+          tsrange(start_date, end_date) WITH &&
+        ) WHERE (status = 'ACTIVE' AND shelf IS NULL);
+        ```
+
+        Three details show the constraint was designed for **this** system:
+
+        - The `WHERE` repeats the application's rule: only contracts that are active and outside the archive and trash count. Without it, a finished contract would block a new one.
+        - `tsrange` includes the start and excludes the end. That matches the code, which compares with `<` and `>`. So a renewal starting on the end date is still allowed.
+        - `btree_gist` is needed because a GiST index on its own can't compare a number with `=`.
+
+        **What is still missing.** In the create route, any `IntegrityError` becomes the message "end_date must be greater than start_date". With the new constraint, a conflict that slipped past the lock would show that unrelated message. You need to look at the constraint name in the error and answer 409.
+
+        **How to present it.** Neither layer is overkill, because each one fails where the other holds. The lock fails with anyone who doesn't know about it. The constraint fails at explaining the reason to a person and at looking after the property's status. This constraint is a study suggestion: the project doesn't have it today.
+    prova:
+      comando: { pt: "Com a constraint criada no banco de teste e as duas travas removidas do código:", en: "With the constraint created in the test database and both locks removed from the code:" }
+      saida: |
+        duas requisições juntas, 40 vezes      [201, 400] em 40, sempre 1 contrato
+        renovação no dia do término            201
+        gravação direta, sem passar pela API   ExclusionViolation: conflicting key value violates
+                                               exclusion constraint "ex_contract_overlap"
+      legenda: { pt: "O 400 é o tratamento genérico descrito acima. Em outra execução, fora destas 40, o banco resolveu a disputa com um deadlock: uma transação cancelada, e o dado certo.", en: "Lines: two requests together, 40 times, always one contract; a renewal on the end date, 201; a direct write that bypasses the API, refused. The 400 is the generic handling described above. In another run, outside these 40, the database settled the race with a deadlock: one transaction cancelled, and correct data." }
+    erro_comum:
+      pt: "Trocar a trava pela constraint e apagar a conferência. A regra continua valendo, e a pessoa passa a receber um erro que não explica o que fazer."
+      en: "Replacing the lock with the constraint and deleting the check. The rule still holds, and the user now gets an error that doesn't say what to do."
+codigo:
+  - { repo: Nidaris, caminho: backend/app/routes/contract.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "23-69" }
+  - { repo: Nidaris, caminho: backend/app/core/contracts.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "14-25" }
+  - { repo: Nidaris, caminho: backend/app/core/board.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "32-37" }
+fontes:
+  - { titulo: "PostgreSQL 16: Explicit Locking", url: "https://www.postgresql.org/docs/16/explicit-locking.html", acessado: 2026-12-24 }
+  - { titulo: "PostgreSQL 16: Transaction Isolation", url: "https://www.postgresql.org/docs/16/transaction-iso.html", acessado: 2026-12-24 }
+  - { titulo: "PostgreSQL 16: Range Types, Constraints on Ranges", url: "https://www.postgresql.org/docs/16/rangetypes.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

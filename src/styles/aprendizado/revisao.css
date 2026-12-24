@@ -1,0 +1,21 @@
+/* Tela de revisão. Usa o quiz e a resposta curta das telas de estudo. */
+@layer components {
+  .revisao-estado { margin-top: 1.5rem; font-size: .9rem; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .revisao-estado:empty { display: none; }
+  .revisao .quiz { margin-top: .75rem; }
+  .revisao .banco-meta { margin-bottom: .75rem; font: 500 .95rem/1.4 "Inter Variable", system-ui, sans-serif; }
+  .revisao .quiz legend { font-size: 1.25rem; line-height: 1.4; }
+  .revisao .quiz legend:focus { outline: none; }
+  .revisao .quiz .botao[hidden] { display: none; }
+  .revisao-depois > * { margin-top: 1rem; }
+  .revisao-depois a, .revisao-fim a { color: var(--primary); }
+  .revisao-nota { font-size: .95rem; color: var(--ink-muted); }
+  .revisao-fim { margin-top: 1.5rem; }
+  .revisao-fim h2 { font-size: 1.5rem; font-weight: 650; letter-spacing: -.02em; }
+  .revisao-fim h2:focus { outline: none; }
+  .revisao-fim h3 { font-size: 1.05rem; font-weight: 650; margin-top: 1.75rem; }
+  .revisao-fim ul { list-style: none; padding: 0; margin-bottom: 1.5rem; }
+  .revisao-fim li { padding: .75rem 0; border-bottom: 1px solid var(--border); }
+  .revisao-fim li span { display: block; font-size: .95rem; color: var(--ink-muted); }
+  .revisao-fim > p, .revisao-fim > .botao { margin-top: 1rem; }
+}
