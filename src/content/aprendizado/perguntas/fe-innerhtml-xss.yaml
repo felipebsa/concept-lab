@@ -1,0 +1,68 @@
+{
+ "id": "fe-innerhtml-xss",
+ "tema": "frontend",
+ "nivel": 2,
+ "tipo": "codigo",
+ "carreiras": [
+  "frontend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O nome vem do usuário e vai para a tela com `innerHTML`. Qual o risco?",
+    "en": "A user-provided name goes on screen via `innerHTML`. What is the risk?"
+   },
+   "trecho": {
+    "linguagem": "javascript",
+    "codigo": "const nome = '<img src=nao onerror=\"window.x=1\">';\nsaida.innerHTML = nome;   // e depois\nsaida.textContent = nome;",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Chromium em 24/12/2026",
+     "en": "Run on Chromium on 24 Dec 2026"
+    },
+    "saida": "com innerHTML:   o onerror rodou\ncom textContent: apareceu como texto",
+    "legenda": {
+     "pt": "Resultado real.",
+     "en": "Actual result."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "O texto pode virar HTML que executa código (XSS).",
+     "en": "The text can become HTML that runs code (XSS)."
+    },
+    {
+     "pt": "Usar `textContent`; se precisar de HTML, sanitizar.",
+     "en": "Use `textContent`; if HTML is needed, sanitise it."
+    }
+   ],
+   "comentada": {
+    "pt": "`<script>` inserido por `innerHTML` não roda, mas um `<img>` com `onerror` roda. `textContent` trata tudo como texto.\n",
+    "en": "A `<script>` inserted by `innerHTML` does not run, but an `<img>` with `onerror` does. `textContent` treats everything as text.\n"
+   },
+   "erro_comum": {
+    "pt": "Achar que bloquear a palavra `script` resolve.",
+    "en": "Thinking blocking the word `script` is enough."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "MDN: innerHTML, security considerations",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

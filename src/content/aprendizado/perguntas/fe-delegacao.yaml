@@ -1,0 +1,68 @@
+{
+ "id": "fe-delegacao",
+ "tema": "frontend",
+ "nivel": 2,
+ "tipo": "codigo",
+ "carreiras": [
+  "frontend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Os botões criados depois não respondem ao clique. Por quê, e como resolver?",
+    "en": "Buttons added later ignore clicks. Why, and how do you fix it?"
+   },
+   "trecho": {
+    "linguagem": "javascript",
+    "codigo": "lista.querySelectorAll('button')\n  .forEach(b => b.addEventListener('click', contar));\nlista.insertAdjacentHTML('beforeend', '<li><button>dois</button></li>');\n// clicar no botão novo",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Chromium em 24/12/2026",
+     "en": "Run on Chromium on 24 Dec 2026"
+    },
+    "saida": "ouvinte em cada botão: 0 cliques contados\nouvinte na lista:      1 clique contado",
+    "legenda": {
+     "pt": "Resultado real.",
+     "en": "Actual result."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "O ouvinte foi ligado só aos botões que existiam.",
+     "en": "Listeners were attached only to the buttons that existed."
+    },
+    {
+     "pt": "Ouvir no elemento pai e usar `event.target.closest`.",
+     "en": "Listen on the parent and use `event.target.closest`."
+    }
+   ],
+   "comentada": {
+    "pt": "O clique sobe do alvo até os ancestrais. Um ouvinte no pai cobre os filhos atuais e futuros. `closest` resolve o clique num ícone dentro do botão.\n",
+    "en": "A click bubbles from the target through its ancestors. One listener on the parent covers current and future children. `closest` handles a click on an icon inside the button.\n"
+   },
+   "erro_comum": {
+    "pt": "Religar todos os ouvintes a cada item novo e acabar com cliques contados duas vezes.",
+    "en": "Rebinding every listener per new item and ending up with double counts."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "MDN: Event bubbling",
+   "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

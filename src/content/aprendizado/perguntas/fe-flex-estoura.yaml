@@ -1,0 +1,68 @@
+{
+ "id": "fe-flex-estoura",
+ "tema": "frontend",
+ "nivel": 3,
+ "tipo": "codigo",
+ "carreiras": [
+  "frontend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Uma coluna flex com código longo empurra o layout para fora, apesar do `overflow: auto`. Por quê?",
+    "en": "A flex column with long code pushes the layout wide despite `overflow: auto`. Why?"
+   },
+   "trecho": {
+    "linguagem": "css",
+    "codigo": ".f { display: flex; width: 300px; }\n.f > div { flex: 1; }\n.f pre { overflow: auto; }\n/* a primeira coluna tem um pre com 200 letras sem espaço */",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Chromium em 24/12/2026",
+     "en": "Run on Chromium on 24 Dec 2026"
+    },
+    "saida": "coluna sem min-width:  1565px\ncoluna com min-width:0: 150px",
+    "legenda": {
+     "pt": "Resultado real.",
+     "en": "Actual result."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "Item flex tem `min-width: auto` e não encolhe abaixo do conteúdo.",
+     "en": "A flex item has `min-width: auto` and will not shrink below its content."
+    },
+    {
+     "pt": "Pôr `min-width: 0` no item.",
+     "en": "Set `min-width: 0` on the item."
+    }
+   ],
+   "comentada": {
+    "pt": "O `overflow` está no `pre`, mas quem não encolhe é o pai, o item flex. Com `min-width: 0` ele respeita a divisão do espaço e o `pre` passa a rolar.\n",
+    "en": "The `overflow` is on the `pre`, but what refuses to shrink is its parent, the flex item. With `min-width: 0` it respects the split and the `pre` scrolls.\n"
+   },
+   "erro_comum": {
+    "pt": "Esconder a rolagem com `overflow: hidden` no `body`.",
+    "en": "Hiding the scroll with `overflow: hidden` on `body`."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "MDN: min-width",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/min-width",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}
