@@ -1,0 +1,21 @@
+## A ideia que se repete em muitos problemas
+
+Testar todos os trechos de um texto é caro: um texto de mil letras tem mais de 500 mil. A janela evita isso porque aproveita o que já sabe. Se `left..right` não tem repetição, ao avançar o `right` só existe **uma** letra nova para conferir.
+
+A frase que continua verdadeira no fim de cada volta: **dentro da janela não há letra repetida, e `seen` tem exatamente as letras dela**.
+
+Há um `while` dentro de um `for`, mas o tempo continua `O(n)`. O `left` nunca volta, então cada letra sai no máximo uma vez, somando todas as voltas.
+
+## Onde se erra
+
+- **`if` no lugar de `while`.** Tirar uma letra só não basta quando a repetida está no meio da janela. Em `abba`, o código devolve 3 e a resposta é 2.
+- **`right - left` sem o `+ 1`.** A diferença entre duas posições conta os intervalos, não as letras.
+- **Mexer em `left` sem tirar a letra de `seen`.** O conjunto passa a mentir sobre o que está na janela.
+
+## Como reconhecer
+
+Pense em janela quando o problema pede o maior ou o menor **trecho seguido** que respeita uma condição, e esticar ou encolher o trecho muda a condição sempre no mesmo sentido. Com números negativos numa soma, isso deixa de valer, e a saída costuma ser a soma de prefixo.
+
+## Explique você
+
+Por que este algoritmo é `O(n)` se existe um laço dentro do outro?

@@ -1,0 +1,225 @@
+id: nidaris-pagamento-do-mes
+tema: backend
+nivel: 2
+tipo: trade-off
+carreiras: [backend, fullstack]
+sistema: Nidaris
+titulo: { pt: "Um aluguel, um pagamento: o clique duplo e o lote", en: "One rent, one payment: the double click and the batch" }
+abertura:
+  pt: |
+    No Nidaris, o locador marca o aluguel do mês como recebido. Dá para marcar um só ou vários de uma vez. **Cada contrato tem no máximo um pagamento por mês.**
+
+    O sistema garante isso sem nenhuma trava. As perguntas mostram por que aqui a constraint basta, e onde ela ainda exige cuidado.
+  en: |
+    In Nidaris, a landlord marks the month's rent as received. They can mark one or several at once. **Each contract has at most one payment per month.**
+
+    The system guarantees this without any lock. The questions show why a constraint is enough here, and where it still needs care.
+passos:
+  - id: sem-conferir-antes
+    pergunta: { pt: "A rota não procura se o pagamento já existe. Ela grava e trata o erro. Por que isso é melhor que conferir antes?", en: "The route doesn't look for an existing payment. It writes and handles the error. Why is that better than checking first?" }
+    trecho:
+      linguagem: python
+      codigo: |
+        db_payment = Payment(**payment_values(contract, payment.month, paid_at, payment.amount))
+        db.add(db_payment)
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            raise HTTPException(status_code=409, detail="Rent already received in this month")
+      legenda: { pt: "Nidaris, backend/app/routes/payment.py. O modelo tem UniqueConstraint(\"contract_id\", \"month\").", en: "Nidaris, backend/app/routes/payment.py. The model has UniqueConstraint(\"contract_id\", \"month\")." }
+    boa_resposta:
+      - { pt: "A constraint decide no momento da gravação, então não existe intervalo entre conferir e gravar.", en: "The constraint decides at the moment of writing, so there is no gap between checking and writing." }
+      - { pt: "Conferir antes seria uma consulta a mais, e o `except` continuaria necessário.", en: "Checking first would cost one more query, and the `except` would still be needed." }
+      - { pt: "A regra cabe em uma frase sobre as linhas da tabela, que é o caso ideal para constraint.", en: "The rule fits in one sentence about the table's rows, which is the ideal case for a constraint." }
+    comentada:
+      pt: |
+        Compare com os contratos sobrepostos, em que o sistema trava uma linha. Lá a regra envolve intervalos e muda também o status do imóvel. Aqui a regra é "não repete", e o PostgreSQL já sabe garantir isso.
+
+        Existem dois estilos para esse tipo de código:
+
+        - **Pedir licença:** consultar, decidir, gravar.
+        - **Pedir desculpa:** gravar e tratar a recusa.
+
+        Com um banco que recusa, o segundo é mais curto e mais correto. O primeiro só acrescenta algo quando você quer uma mensagem mais rica do que o erro permite. O cadastro de conta do Nidaris faz os dois: confere o e-mail para responder cedo, e trata o `IntegrityError` para o caso em que dois cadastros passam juntos.
+
+        Quando a rota é apertada duas vezes, a segunda gravação **espera** a primeira terminar. O banco não pode recusar antes, porque a primeira ainda pode desistir. Se ela confirma, a segunda recebe o erro. Se ela desiste, a segunda entra.
+      en: |
+        Compare this with overlapping contracts, where the system locks a row. There the rule involves ranges and also changes the property's status. Here the rule is "no repeats", and PostgreSQL already knows how to guarantee that.
+
+        There are two styles for this kind of code:
+
+        - **Ask permission:** query, decide, write.
+        - **Ask forgiveness:** write and handle the refusal.
+
+        With a database that refuses, the second is shorter and more correct. The first only adds something when you want a richer message than the error allows. Sign-up in Nidaris does both: it checks the email to answer early, and handles `IntegrityError` for the case where two sign-ups get through together.
+
+        When the button is pressed twice, the second write **waits** for the first to finish. The database can't refuse any earlier, because the first might still give up. If it commits, the second gets the error. If it gives up, the second goes in.
+    prova:
+      comando: { pt: "Dois cliques ao mesmo tempo no mesmo aluguel, 30 vezes, com o código do projeto e PostgreSQL 16:", en: "Two clicks at once on the same rent, 30 times, with the project's code and PostgreSQL 16:" }
+      saida: |
+        [201, 409]   30 de 30
+        pagamentos gravados em cada rodada: 1
+      legenda: { pt: "Rodado em 24/12/2026.", en: "30 out of 30, and exactly one payment stored in each round. Run on 24 December 2026." }
+    erro_comum:
+      pt: "Desligar o botão na tela depois do primeiro clique e considerar resolvido. Ajuda a pessoa, mas não cobre duas abas, uma rede que repete o envio ou outro cliente da API."
+      en: "Disabling the button after the first click and calling it solved. It helps the user, but it doesn't cover two tabs, a network that resends, or another API client."
+
+  - id: conflito-ou-silencio
+    pergunta: { pt: "Marcar um aluguel já pago devolve 409. Marcar vários, com um já pago no meio, devolve 201 e ignora o repetido. Isso é incoerente?", en: "Marking one rent that is already paid returns 409. Marking several, with one already paid among them, returns 201 and skips the repeat. Is that inconsistent?" }
+    trecho:
+      linguagem: python
+      codigo: |
+        rows = [payment_values(contracts[contract_id], month, today()) for contract_id, month in sorted(wanted)]
+        created = db.execute(insert(Payment).values(rows).on_conflict_do_nothing(constraint="uq_payment_contract_month").returning(Payment)).scalars().all()
+        db.commit()
+        return created
+      legenda: { pt: "Nidaris, backend/app/routes/payment.py, linhas 64 a 67", en: "Nidaris, backend/app/routes/payment.py, lines 64 to 67" }
+    boa_resposta:
+      - { pt: "São intenções diferentes. Uma pede \"grave este pagamento\"; a outra pede \"deixe estes aluguéis como recebidos\".", en: "The intentions differ. One asks \"record this payment\"; the other asks \"leave these rents as received\"." }
+      - { pt: "No lote, recusar tudo por causa de um repetido obrigaria a pessoa a procurar qual.", en: "In the batch, refusing everything because of one repeat would force the user to hunt for it." }
+      - { pt: "A resposta traz só os criados, então a tela consegue dizer o que de fato mudou.", en: "The response contains only the created ones, so the screen can say what actually changed." }
+    comentada:
+      pt: |
+        A pergunta testa se você enxerga a API pelo lado de quem chama.
+
+        No pagamento **único**, a pessoa pode ter digitado valor e data. Se já existe um pagamento com outro valor, engolir o pedido em silêncio esconderia que a informação dela foi descartada. O 409 avisa.
+
+        No **lote**, ninguém digitou valores: vale o do contrato. O desejo é um estado final, "estes estão recebidos". Repetir o pedido leva ao mesmo estado, e isso tem nome: operação **idempotente**. É o que deixa a tela tentar de novo com segurança depois de uma queda de internet.
+
+        `ON CONFLICT DO NOTHING` combina com isso, e tem um detalhe que decide a resposta: `RETURNING` só devolve as linhas **gravadas**. Se a tela espera receber um item por aluguel enviado, vai achar que os repetidos falharam. É um contrato que precisa estar claro para quem usa a API.
+      en: |
+        This question tests whether you can see the API from the caller's side.
+
+        In the **single** payment, the user may have typed an amount and a date. If a payment with another amount already exists, silently swallowing the request would hide that their information was thrown away. The 409 tells them.
+
+        In the **batch**, nobody typed amounts: the contract's value applies. What they want is an end state, "these are received". Repeating the request leads to the same state, and that has a name: an **idempotent** operation. It is what lets the screen retry safely after a dropped connection.
+
+        `ON CONFLICT DO NOTHING` fits that, with one detail that decides the response: `RETURNING` only gives back the rows that were **written**. If the screen expects one item per rent sent, it will think the repeats failed. That contract has to be clear to whoever uses the API.
+    erro_comum:
+      pt: "Usar `ON CONFLICT DO NOTHING` em tudo para \"não dar erro\". Onde a pessoa mandou um dado diferente do gravado, o silêncio vira perda de informação."
+      en: "Using `ON CONFLICT DO NOTHING` everywhere so that \"nothing errors\". Where the user sent something different from what is stored, silence becomes lost information."
+
+  - id: lote-com-try
+    pergunta: { pt: "Alguém propõe fazer o lote com um `for`, um `try` e um `except IntegrityError` por aluguel. O que acontece depois do primeiro repetido?", en: "Someone suggests doing the batch with a `for`, a `try` and an `except IntegrityError` per rent. What happens after the first repeat?" }
+    boa_resposta:
+      - { pt: "O erro invalida a transação inteira. As gravações seguintes também falham.", en: "The error invalidates the whole transaction. The writes that follow fail too." }
+      - { pt: "Um `rollback()` no `except` apagaria os que já tinham entrado no mesmo lote.", en: "A `rollback()` in the `except` would wipe out the ones already added in the same batch." }
+      - { pt: "Para continuar, cada tentativa precisa de um SAVEPOINT, com `begin_nested()`.", en: "To carry on, each attempt needs a SAVEPOINT, with `begin_nested()`." }
+    comentada:
+      pt: |
+        No PostgreSQL, depois de um erro a transação fica em estado de falha: nada mais roda nela até um `rollback`. O SQLAlchemy repete essa regra na sessão. O laço parece tratar cada item em separado, mas todos dividem a mesma transação.
+
+        As saídas, da pior para a melhor neste caso:
+
+        1. **`commit` a cada item.** Funciona, e perde a garantia de tudo ou nada: se o servidor cair no meio, metade entrou.
+        2. **SAVEPOINT por item.** O erro desfaz só até aquele ponto. Correto, com uma ida ao banco por aluguel, mais as do savepoint.
+        3. **Um `INSERT` só, com `ON CONFLICT DO NOTHING`.** Não chega a existir erro, e é um comando para 1 ou 100 aluguéis.
+
+        O SAVEPOINT continua útil quando cada item faz mais de uma operação, ou quando você quer explicar por que cada um falhou.
+      en: |
+        In PostgreSQL, after an error the transaction is in a failed state: nothing else runs in it until a `rollback`. SQLAlchemy applies the same rule to the session. The loop looks as if it handles each item separately, but they all share one transaction.
+
+        The ways out, from worst to best in this case:
+
+        1. **`commit` per item.** It works, and it gives up all-or-nothing: if the server dies halfway, half of them are in.
+        2. **A SAVEPOINT per item.** The error undoes only up to that point. Correct, with one trip to the database per rent plus the savepoint's own.
+        3. **A single `INSERT` with `ON CONFLICT DO NOTHING`.** There is never an error, and it is one command for 1 or 100 rents.
+
+        A SAVEPOINT is still useful when each item does more than one operation, or when you want to explain why each one failed.
+    prova:
+      comando: { pt: "Dois aluguéis, o primeiro já pago. Laço com `try` simples e depois com `begin_nested()`:", en: "Two rents, the first already paid. A loop with a plain `try`, then with `begin_nested()`:" }
+      saida: |
+        try simples
+          aluguel 1   IntegrityError: UniqueViolation
+          aluguel 2   PendingRollbackError
+
+        begin_nested()
+          aluguel 1   IntegrityError
+          aluguel 2   gravado
+      legenda: { pt: "O aluguel 2 não tinha problema nenhum. No primeiro laço, falhou por causa do vizinho.", en: "Rent 2 had nothing wrong with it. In the first loop it failed because of its neighbour; with a savepoint it was stored." }
+    erro_comum:
+      pt: "Pôr `except: pass` no laço. O segundo erro some junto, e o lote responde sucesso com aluguéis faltando."
+      en: "Writing `except: pass` in the loop. The second error disappears too, and the batch reports success with rents missing."
+
+  - id: por-que-ordenar
+    pergunta: { pt: "Por que o código passa por `sorted(wanted)`? A ordem não muda o resultado.", en: "Why does the code go through `sorted(wanted)`? The order doesn't change the result." }
+    boa_resposta:
+      - { pt: "`wanted` é um `set`, sem ordem definida. Dois lotes iguais poderiam gravar em ordens diferentes.", en: "`wanted` is a `set`, with no defined order. Two identical batches could write in different orders." }
+      - { pt: "Cada linha gravada segura um lugar na constraint até o commit, como uma trava.", en: "Each written row holds its place in the constraint until commit, like a lock." }
+      - { pt: "Ordens opostas permitem que cada transação espere a outra: deadlock. Uma ordem fixa evita.", en: "Opposite orders let each transaction wait for the other: a deadlock. A fixed order prevents it." }
+    comentada:
+      pt: |
+        Aqui não há `FOR UPDATE`, e mesmo assim existe espera. Quem tenta gravar uma chave que outra transação já gravou, e ainda não confirmou, precisa esperar para saber se houve conflito. Isso vale também para `ON CONFLICT DO NOTHING`.
+
+        Imagine dois lotes com os aluguéis 1 e 2:
+
+        - O lote A grava o 1. O lote B grava o 2.
+        - A tenta o 2 e espera B. B tenta o 1 e espera A.
+
+        Ninguém anda. O PostgreSQL detecta e cancela um dos dois. Se todos gravam na mesma ordem, o segundo lote para logo no primeiro item, espera, e depois segue. Fila no lugar de nó.
+
+        **Com que frequência isso aconteceria aqui?** Fomos medir, e a resposta honesta é: raramente. Com um comando por aluguel e um encontro forçado, o deadlock aparece. Com um `INSERT` só, como no código, rodamos 150 rodadas de lotes de 30 em ordens opostas e não vimos nenhum. O intervalo é pequeno demais. O `sorted` custa quase nada e elimina o caso raro, então vale. Só não diga que "sem ele quebra": diga que sem ele **pode** quebrar, e quanto.
+      en: |
+        There is no `FOR UPDATE` here, and there is still waiting. Whoever tries to write a key that another transaction has written but not committed has to wait to find out if there is a conflict. That holds for `ON CONFLICT DO NOTHING` too.
+
+        Picture two batches with rents 1 and 2:
+
+        - Batch A writes 1. Batch B writes 2.
+        - A tries 2 and waits for B. B tries 1 and waits for A.
+
+        Nobody moves. PostgreSQL detects it and cancels one of them. If everyone writes in the same order, the second batch stops at the very first item, waits, and then carries on. A queue instead of a knot.
+
+        **How often would it happen here?** We measured it, and the honest answer is: rarely. With one command per rent and a forced meeting, the deadlock shows up. With a single `INSERT`, as in the code, we ran 150 rounds of 30-row batches in opposite orders and saw none. The gap is too small. `sorted` costs almost nothing and removes the rare case, so it is worth it. Just don't say "it breaks without it": say that without it, it **can** break, and how often.
+    prova:
+      comando: { pt: "Dois lotes ao mesmo tempo, com `ON CONFLICT DO NOTHING`:", en: "Two batches at the same time, with `ON CONFLICT DO NOTHING`:" }
+      saida: |
+        um comando por aluguel, encontro forçado
+          ordens opostas    ['DeadlockDetected', 'ok']
+          mesma ordem       ['ok', 'ok']
+
+        um INSERT com 30 linhas, 150 rodadas
+          ordens opostas    300 ok, 0 deadlock
+      legenda: { pt: "O risco existe, e neste código é pequeno. Os dois fatos cabem na mesma resposta.", en: "First block: one command per rent, forced meeting, opposite orders then same order. Second block: one 30-row INSERT, 150 rounds, opposite orders, no deadlocks. The risk is real, and in this code it is small." }
+    erro_comum:
+      pt: "Achar que deadlock só acontece com `FOR UPDATE`. Qualquer gravação que espera outra serve: `UPDATE`, `DELETE` ou chave única."
+      en: "Thinking deadlocks only happen with `FOR UPDATE`. Any write that waits for another will do: `UPDATE`, `DELETE` or a unique key."
+
+  - id: pagamento-parcial
+    pergunta: { pt: "O inquilino pagou metade hoje e metade na semana que vem. O que essa constraint faz, e como você mudaria o modelo?", en: "The tenant paid half today and half next week. What does this constraint do, and how would you change the model?" }
+    boa_resposta:
+      - { pt: "O segundo pagamento é recusado. A constraint guarda uma decisão de negócio: um aluguel é recebido de uma vez.", en: "The second payment is refused. The constraint holds a business decision: a rent is received in one go." }
+      - { pt: "Permitir parcelas muda o significado de \"pago\": deixa de ser existe ou não existe e vira uma soma.", en: "Allowing instalments changes what \"paid\" means: it stops being exists or doesn't, and becomes a sum." }
+      - { pt: "Sem a constraint, o clique duplo volta a ser problema. Cada recebimento precisa de outra identidade, como uma chave enviada pelo cliente.", en: "Without the constraint, the double click is a problem again. Each receipt needs another identity, such as a key sent by the client." }
+      - { pt: "Antes de mudar, perguntar a quem usa se isso acontece mesmo.", en: "Before changing it, ask the users whether this actually happens." }
+    comentada:
+      pt: |
+        Uma constraint boa protege a regra de hoje e dificulta a de amanhã. É a troca que você aceitou ao criá-la.
+
+        Para aceitar parcelas, três coisas mudam juntas:
+
+        - **Os dados.** Sai o único por contrato e mês. Entra um recebimento por linha.
+        - **A pergunta "está pago?".** Hoje basta existir uma linha. Depois, é preciso somar e comparar com o devido. Toda tela que mostra atraso muda.
+        - **A proteção contra repetição.** "Mesmo contrato e mês" não identifica mais um repetido. Duas parcelas de R$ 500 são legítimas; um clique duplo de R$ 500 não é, e os dados são iguais. Quem sabe a diferença é quem clicou. Por isso a tela gera uma **chave de idempotência** por tentativa, e a constraint única passa para essa chave.
+
+        A opção mais simples merece ir para a mesa: manter como está e deixar a pessoa editar o valor recebido, com uma nota. Se um inquilino em cem paga em partes, talvez seja a melhor resposta. Você só descobre perguntando.
+      en: |
+        A good constraint protects today's rule and gets in the way of tomorrow's. That is the trade you accepted when you created it.
+
+        To accept instalments, three things change together:
+
+        - **The data.** Unique per contract and month goes away. One row per receipt comes in.
+        - **The question "is it paid?".** Today a row existing is enough. Afterwards you have to add up and compare with what is owed. Every screen that shows late rents changes.
+        - **The protection against repeats.** "Same contract and month" no longer identifies a repeat. Two instalments of R$ 500 are legitimate; a double click of R$ 500 is not, and the data is identical. Only the one who clicked knows the difference. So the screen generates an **idempotency key** per attempt, and the unique constraint moves to that key.
+
+        The simplest option deserves a place at the table: keep it as it is and let the user edit the received amount, with a note. If one tenant in a hundred pays in parts, that may be the best answer. You only find out by asking.
+    erro_comum:
+      pt: "Apagar a constraint para liberar a parcela e não pôr nada no lugar. O pedido novo funciona, e o clique duplo volta a gravar dois pagamentos."
+      en: "Dropping the constraint to allow instalments and putting nothing in its place. The new feature works, and the double click stores two payments again."
+codigo:
+  - { repo: Nidaris, caminho: backend/app/routes/payment.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "30-67" }
+  - { repo: Nidaris, caminho: backend/app/models/payment.py, commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1, linhas: "10-26" }
+fontes:
+  - { titulo: "PostgreSQL 16: INSERT, ON CONFLICT", url: "https://www.postgresql.org/docs/16/sql-insert.html", acessado: 2026-12-24 }
+  - { titulo: "PostgreSQL 16: Explicit Locking, Deadlocks", url: "https://www.postgresql.org/docs/16/explicit-locking.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

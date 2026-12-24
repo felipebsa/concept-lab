@@ -1,0 +1,23 @@
+---
+import type { Lang } from "../../../i18n/aprendizado";
+import { janelaDeslizante } from "../../../lib/aprendizado/algoritmos/janela-deslizante.ts";
+import Palco from "./Palco.astro";
+
+const { lang } = Astro.props as { lang: Lang };
+const campos = janelaDeslizante.campos(janelaDeslizante.cenarios[0]!.entrada);
+const t = {
+  pt: { s: "Texto", dica: "Até 12 letras sem acento ou números, sem espaços.", desafio: "Desafio: ache um texto em que o código com if dê a resposta certa, mesmo tendo letra repetida.", versao: "Código", certa: "Certo", umaVez: "Com if no lugar de while", um: "Sem o + 1" },
+  en: { s: "Text", dica: "Up to 12 unaccented letters or digits, with no spaces.", desafio: "Challenge: find a text with a repeated letter where the code with if still gets the right answer.", versao: "Code", certa: "Correct", umaVez: "With if instead of while", um: "Without the + 1" },
+}[lang];
+---
+<Palco peca={janelaDeslizante} lang={lang}>
+  <p class="algo-desafio">{t.desafio}</p>
+  <div class="algo-campos">
+    <label class="largo">{t.s}<input name="s" type="text" value={campos.s} autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="jd-dica" /></label>
+    <label>{t.versao}<select name="versao"><option value="certa">{t.certa}</option><option value="so-uma-vez">{t.umaVez}</option><option value="sem-mais-um">{t.um}</option></select></label>
+  </div>
+  <p class="algo-dica" id="jd-dica">{t.dica}</p>
+</Palco>
+<script>
+  import "../../../scripts/aprendizado/algoritmos/janela-deslizante";
+</script>
