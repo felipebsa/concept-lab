@@ -15,11 +15,11 @@ Quem vem hoje e quem ainda não confirmou.
   & .boas { font-size: 18px; margin-bottom: 40px; }
   & ul { list-style: none; }
   & li { display: flex; justify-content: space-between; gap: 1rem; padding: 8px 0; border-bottom: 1px solid var(--border); }
-  & .estado { display: none; }
+  & .estado, & .titulo { display: none; }
 `} html={`
-  <h3>Bem-vinda, sua agenda</h3><p class="boas">Que bom te ver de novo por aqui!</p><ul><li><span>09:30 Ana, Civic</span><span class="estado">✓ confirmado</span></li><li><span>11:00 Bruno, HB20</span><span class="estado">● confirmar</span></li><li><span>14:00 Carla, Onix</span><span class="estado">✓ confirmado</span></li></ul>
+  <h3><span class="saudacao">Bem-vinda, sua agenda</span><span class="titulo">Agenda de hoje</span></h3><p class="boas">Que bom te ver de novo por aqui!</p><ul><li><span>09:30 Ana, Civic</span><span class="estado">✓ confirmado</span></li><li><span>11:00 Bruno, HB20</span><span class="estado">● confirmar</span></li><li><span>14:00 Carla, Onix</span><span class="estado">✓ confirmado</span></li></ul>
 `} passos={[
-  { nome: "Encolher o título", motivo: "O título diz o que é a tela, e não dá boas-vindas. As boas-vindas somem.", css: "& h3 { font-size: 18px; } & .boas { display: none; }" },
+  { nome: "Encolher o título", motivo: "O título diz o que é a tela, e não dá boas-vindas. As boas-vindas somem.", css: "& h3 { font-size: 18px; } & .titulo { display: inline; } & .saudacao, & .boas { display: none; }" },
   { nome: "Mostrar o que pede ação", motivo: "A situação aparece em texto e símbolo, para a dona ver quem confirmar.", css: "& .estado { display: inline; font-size: .85rem; color: var(--ink-muted); white-space: nowrap; }" }
 ]} legenda="Exemplo didático com clientes inventados." />
 

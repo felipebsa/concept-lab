@@ -41,13 +41,15 @@ With `2vw` alone the text does not grow at all. With `clamp` it grows by only a 
 ## What to use
 
 - **`rem`** for text. It is the root size, which follows the reader's preference, per [MDN](https://developer.mozilla.org/docs/Web/CSS/length).
-- **For fluid sizes**, `clamp()` with a floor in `rem`, a middle value adding `rem` and `vw`, and a ceiling at least twice the floor. That last rule is from [MDN](https://developer.mozilla.org/docs/Web/CSS/clamp%28%29).
+- **For fluid sizes**, `clamp()` with a floor in `rem`, a middle value adding `rem` and `vw`, and a ceiling between 2 and 2.5 times the floor.
 
 ```css
 h1 { font-size: clamp(2rem, 1.5rem + 2.5vw, 4rem); }
 ```
 
-[WCAG criterion 1.4.4](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) (level AA) asks that text can grow to 200% without losing content or function. [Adrian Roselli](https://adrianroselli.com/2019/12/responsive-type-and-zoom.html) is more cautious than the twice-the-floor rule: none of the fluid type techniques he reviewed is guaranteed to pass. So test with zoom.
+That range joins two pieces of advice that pull in opposite directions. [MDN](https://developer.mozilla.org/docs/Web/CSS/clamp%28%29) asks for a ceiling at least twice the floor. [Maxwell Barvian](https://www.smashingmagazine.com/2023/11/addressing-accessibility-concerns-fluid-type/) did the sum at maximum zoom, 500%, and arrived at a ceiling of at most 2.5 times the floor. The model above shows why: under zoom the window shrinks and the text drops from ceiling to floor. The further apart they are, the more zoom is spent just getting back to the original size.
+
+[WCAG criterion 1.4.4](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) (level AA) asks that text can grow to 200% without losing content or function. [Adrian Roselli](https://adrianroselli.com/2019/12/responsive-type-and-zoom.html) is more cautious: he prefers no ceiling at all, and says no fluid type technique is guaranteed to pass. Some browsers stop before 500%. So test with zoom.
 
 Think of a ruler drawn on a rubber band. If the band shrinks as you bring the magnifier closer, the magnifier does not help. The comparison breaks because `rem` is not a rubber band: it simply ignores the window width.
 
@@ -60,7 +62,7 @@ strong { font-size: clamp(2.4rem, 12.2vw, 5rem); }
 #clientes strong { font-size: clamp(5rem, 25vw, 8rem); }
 ```
 
-The first has a ceiling slightly above twice the floor. In the second, 8rem is less than twice 5rem. These are huge words, readable already at the floor, but it is the kind of line worth testing with zoom.
+The first has a ceiling slightly above twice the floor and fits the range. In the second, 8rem is 1.6 times 5rem: below what MDN asks and within Barvian's limit. When rules disagree, the zoom test decides.
 
 ## When not to use fluid type
 

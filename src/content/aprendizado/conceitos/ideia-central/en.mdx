@@ -13,12 +13,13 @@ It turns scratched paint into paint that reflects. A strip showing before and af
 <Camadas lang="en" base={`
   & .h { display: grid; gap: 10px; }
   & h3 { font-size: 26px; line-height: 1.15; }
+  & .nova { display: none; }
   & .pintura { height: 90px; display: none; }
   & .b { justify-self: start; border-radius: 99px; padding: 8px 16px; font-weight: 600; background: var(--primary); color: var(--on-primary); }
 `} html={`
-  <div class="h"><h3>Quality and trust</h3><p>We take care of your car with dedication.</p><div class="pintura"><span></span></div><span class="b">Learn more</span></div>
+  <div class="h"><h3><span class="antiga">Quality and trust</span><span class="nova">Your car reflects again</span></h3><p>We take care of your car with dedication.</p><div class="pintura"><span></span></div><span class="b">Learn more</span></div>
 `} passos={[
-  { nome: "A title that fits only here", motivo: "The generic sentence goes. The result the customer wants to see comes in. This is only text, so the next steps give it a drawing.", css: "& h3 { font-size: 0; } & h3::after { content: 'Your car reflects again'; font-size: 26px; }" },
+  { nome: "A title that fits only here", motivo: "The generic sentence goes. The result the customer wants to see comes in. This is only text, so the next steps give it a drawing.", css: "& .antiga { display: none; } & .nova { display: inline; }" },
   { nome: "The scratched paint", motivo: "A dull panel appears. It is the problem, visible.", css: "& .pintura { display: flex; background: repeating-linear-gradient(115deg, var(--surface-sunken) 0 6px, var(--border) 6px 7px); }" },
   { nome: "Half polished", motivo: "The other half reflects. The picture already explains the service.", css: "& .pintura span { flex: 0 0 55%; background: linear-gradient(100deg, var(--brown), var(--primary) 45%, var(--sage) 52%, var(--primary) 60%, var(--brown)); }" }
 ]} legenda="Teaching example drawn in CSS. A real site would use photos of the shop's own work." />

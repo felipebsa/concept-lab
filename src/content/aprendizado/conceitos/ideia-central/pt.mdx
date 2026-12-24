@@ -13,12 +13,13 @@ Ela transforma pintura riscada em pintura que reflete. Uma faixa que mostra o an
 <Camadas lang="pt" base={`
   & .h { display: grid; gap: 10px; }
   & h3 { font-size: 26px; line-height: 1.15; }
+  & .nova { display: none; }
   & .pintura { height: 90px; display: none; }
   & .b { justify-self: start; border-radius: 99px; padding: 8px 16px; font-weight: 600; background: var(--primary); color: var(--on-primary); }
 `} html={`
-  <div class="h"><h3>Qualidade e confiança</h3><p>Cuidamos do seu carro com dedicação.</p><div class="pintura"><span></span></div><span class="b">Saiba mais</span></div>
+  <div class="h"><h3><span class="antiga">Qualidade e confiança</span><span class="nova">Seu carro volta a refletir</span></h3><p>Cuidamos do seu carro com dedicação.</p><div class="pintura"><span></span></div><span class="b">Saiba mais</span></div>
 `} passos={[
-  { nome: "Um título que só serve aqui", motivo: "Sai a frase genérica. Entra o resultado que o cliente quer ver. A troca é só de texto, por isso os passos seguintes dão o desenho.", css: "& h3 { font-size: 0; } & h3::after { content: 'Seu carro volta a refletir'; font-size: 26px; }" },
+  { nome: "Um título que só serve aqui", motivo: "Sai a frase genérica. Entra o resultado que o cliente quer ver. A troca é só de texto, por isso os passos seguintes dão o desenho.", css: "& .antiga { display: none; } & .nova { display: inline; }" },
   { nome: "A pintura riscada", motivo: "Aparece um pedaço de lataria fosca. É o problema, visível.", css: "& .pintura { display: flex; background: repeating-linear-gradient(115deg, var(--surface-sunken) 0 6px, var(--border) 6px 7px); }" },
   { nome: "Metade polida", motivo: "A outra metade reflete. A imagem já explica o serviço.", css: "& .pintura span { flex: 0 0 55%; background: linear-gradient(100deg, var(--brown), var(--primary) 45%, var(--sage) 52%, var(--primary) 60%, var(--brown)); }" }
 ]} legenda="Exemplo didático desenhado em CSS. Um site real usaria foto do próprio trabalho." />

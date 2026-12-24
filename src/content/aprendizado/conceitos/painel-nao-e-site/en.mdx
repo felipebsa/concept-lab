@@ -15,11 +15,11 @@ Who comes today and who has not confirmed yet.
   & .boas { font-size: 18px; margin-bottom: 40px; }
   & ul { list-style: none; }
   & li { display: flex; justify-content: space-between; gap: 1rem; padding: 8px 0; border-bottom: 1px solid var(--border); }
-  & .estado { display: none; }
+  & .estado, & .titulo { display: none; }
 `} html={`
-  <h3>Welcome, your schedule</h3><p class="boas">So good to see you back!</p><ul><li><span>09:30 Ana, Civic</span><span class="estado">✓ confirmed</span></li><li><span>11:00 Bruno, HB20</span><span class="estado">● confirm</span></li><li><span>14:00 Carla, Onix</span><span class="estado">✓ confirmed</span></li></ul>
+  <h3><span class="saudacao">Welcome, your schedule</span><span class="titulo">Today's schedule</span></h3><p class="boas">So good to see you back!</p><ul><li><span>09:30 Ana, Civic</span><span class="estado">✓ confirmed</span></li><li><span>11:00 Bruno, HB20</span><span class="estado">● confirm</span></li><li><span>14:00 Carla, Onix</span><span class="estado">✓ confirmed</span></li></ul>
 `} passos={[
-  { nome: "Shrink the title", motivo: "The title says what the screen is instead of welcoming. The welcome goes.", css: "& h3 { font-size: 18px; } & .boas { display: none; }" },
+  { nome: "Shrink the title", motivo: "The title says what the screen is instead of welcoming. The welcome goes.", css: "& h3 { font-size: 18px; } & .titulo { display: inline; } & .saudacao, & .boas { display: none; }" },
   { nome: "Show what needs action", motivo: "Status appears as text and symbol, so the owner sees who to confirm.", css: "& .estado { display: inline; font-size: .85rem; color: var(--ink-muted); white-space: nowrap; }" }
 ]} legenda="Teaching example with made-up customers." />
 

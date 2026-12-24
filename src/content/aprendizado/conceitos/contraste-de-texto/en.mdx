@@ -6,7 +6,7 @@ Legibility depends on the difference in lightness between letter and background.
 
 <Palpite pergunta="White on amber, or near black on amber: what does each measure?">
 
-The sum below shows: white barely passes 1.8 and dark passes 8.
+The sum below shows: white stays at 1.9 and dark passes 8.
 
 </Palpite>
 
@@ -56,7 +56,7 @@ dark on amber 8.309
   <p class="nota">Free cancellation up to 24 hours before.</p>
 `} passos={[
   { nome: "Button text", motivo: "Near black on amber: from 1.9 to 8.3. The brand color stays.", css: "& .b { color: #22241a; }" },
-  { nome: "Supporting text", motivo: "The gray #b4b4b4 becomes #5d6050, which measures 6.5 on white. Still softer than the title, and now readable.", css: "& .nota { color: #5d6050; }" },
+  { nome: "Supporting text", motivo: "The gray #b4b4b4 becomes #5d6050, which measures 6.45 on white. Still softer than the title, and now readable.", css: "& .nota { color: #5d6050; }" },
 ]} legenda="Teaching example with fixed colors, so the result is the same in both themes." />
 
 ## The limits
@@ -82,6 +82,10 @@ Running the numbers: light brown `#5e4731` on the light background measures 7.48
 
 ## When the sum is not enough
 
-Text over a photo or gradient changes background letter by letter. Measure at the lightest spot, or put a dark layer behind it. The common mistake is measuring only in the light theme.
+- **Photo or gradient.** The background changes letter by letter. Measure at the worst spot: the lightest one behind light text, the darkest one behind dark text. A flat layer between photo and text fixes it.
+- **Transparency.** Text with `opacity` mixes with the background. Measure the resulting color, not the one in the CSS.
+- **State.** Hovered buttons, visited links, error messages and field placeholders count too.
+
+The common mistake is measuring only in the light theme. A good habit is to store colors as checked pairs, background and text, and use only the pairs.
 
 <ExpliqueVoce conceito="contraste-de-texto" lang="en" pergunta="Why does #777 fail and #767676 pass if they look the same?" />

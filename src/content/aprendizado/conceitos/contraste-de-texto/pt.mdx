@@ -6,7 +6,7 @@ Legibilidade depende da diferença de claridade entre a letra e o fundo. O olho 
 
 <Palpite pergunta="Branco sobre âmbar, ou quase preto sobre âmbar: quanto mede cada um?">
 
-A conta abaixo mostra: o branco mal passa de 1,8 e o escuro passa de 8.
+A conta abaixo mostra: o branco fica em 1,9 e o escuro passa de 8.
 
 </Palpite>
 
@@ -56,7 +56,7 @@ escuro no ambar 8.309
   <p class="nota">Cancelamento grátis até 24 horas antes.</p>
 `} passos={[
   { nome: "Texto do botão", motivo: "Quase preto sobre o âmbar: de 1,9 para 8,3. A cor da marca continua lá.", css: "& .b { color: #22241a; }" },
-  { nome: "Texto de apoio", motivo: "O cinza #b4b4b4 vira #5d6050, que mede 6,5 no branco. Continua mais fraco que o título, e agora se lê.", css: "& .nota { color: #5d6050; }" },
+  { nome: "Texto de apoio", motivo: "O cinza #b4b4b4 vira #5d6050, que mede 6,45 no branco. Continua mais fraco que o título, e agora se lê.", css: "& .nota { color: #5d6050; }" },
 ]} legenda="Exemplo didático com cores fixas, para o resultado ser o mesmo nos dois temas." />
 
 ## Os limites
@@ -82,6 +82,10 @@ Calculando: o marrom claro `#5e4731` no fundo claro mede 7,48:1. O marrom do tem
 
 ## Quando a conta não basta
 
-Texto sobre foto ou degradê muda de fundo a cada letra. Meça no ponto mais claro, ou ponha uma camada escura por trás. O erro comum é medir só no tema claro.
+- **Foto ou degradê.** O fundo muda a cada letra. Meça no pior ponto: o mais claro atrás de texto claro, o mais escuro atrás de texto escuro. Uma camada lisa entre a foto e o texto resolve.
+- **Transparência.** Texto com `opacity` se mistura ao fundo. Meça a cor que resulta, e não a que está no CSS.
+- **Estado.** Botão com o mouse em cima, link visitado, mensagem de erro e texto de exemplo do campo também contam.
+
+O erro comum é medir só no tema claro. Um bom hábito é guardar as cores em pares já conferidos, fundo e texto, e só usar os pares.
 
 <ExpliqueVoce conceito="contraste-de-texto" lang="pt" pergunta="Por que #777 reprova e #767676 passa, se parecem iguais?" />

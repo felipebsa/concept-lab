@@ -41,13 +41,15 @@ Com `2vw` sozinho a letra não cresce nada. Com o `clamp` cresce só um terço. 
 ## O que usar
 
 - **`rem`** para texto. É o tamanho da raiz, que segue a preferência da pessoa, segundo a [MDN](https://developer.mozilla.org/docs/Web/CSS/length).
-- **Para tamanho fluido**, `clamp()` com um piso em `rem`, um valor que soma `rem` e `vw`, e um teto pelo menos duas vezes o piso. Essa última regra é da [MDN](https://developer.mozilla.org/docs/Web/CSS/clamp%28%29).
+- **Para tamanho fluido**, `clamp()` com um piso em `rem`, um valor que soma `rem` e `vw`, e um teto entre 2 e 2,5 vezes o piso.
 
 ```css
 h1 { font-size: clamp(2rem, 1.5rem + 2.5vw, 4rem); }
 ```
 
-O critério [1.4.4 das WCAG](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) (nível AA) pede que o texto possa crescer até 200% sem perder conteúdo nem função. [Adrian Roselli](https://adrianroselli.com/2019/12/responsive-type-and-zoom.html) é mais cauteloso que a regra do dobro: nenhuma técnica de tamanho fluido que ele avaliou garante passar. Então teste com zoom.
+Essa faixa junta duas recomendações que puxam para lados opostos. A [MDN](https://developer.mozilla.org/docs/Web/CSS/clamp%28%29) pede um teto de pelo menos o dobro do piso. [Maxwell Barvian](https://www.smashingmagazine.com/2023/11/addressing-accessibility-concerns-fluid-type/) fez a conta com o zoom no máximo, 500%, e chegou a um teto de até 2,5 vezes o piso. O motivo aparece no modelo acima: com zoom, a janela encolhe e a letra desce do teto para o piso. Quanto mais longe um do outro, mais zoom se gasta só para voltar ao tamanho de antes.
+
+O critério [1.4.4 das WCAG](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) (nível AA) pede que o texto possa crescer até 200% sem perder conteúdo nem função. [Adrian Roselli](https://adrianroselli.com/2019/12/responsive-type-and-zoom.html) é mais cauteloso: prefere não pôr teto nenhum, e diz que nenhuma técnica de tamanho fluido garante passar. Há navegador que para antes de 500%. Então teste com zoom.
 
 Pense numa régua desenhada num elástico. Se o elástico encolhe quando você aproxima a lupa, a lupa não ajuda. A comparação falha porque o `rem` não é um elástico: ele só ignora a largura da janela.
 
@@ -60,7 +62,7 @@ strong { font-size: clamp(2.4rem, 12.2vw, 5rem); }
 #clientes strong { font-size: clamp(5rem, 25vw, 8rem); }
 ```
 
-O primeiro tem o teto um pouco acima do dobro do piso. No segundo, 8rem é menos que o dobro de 5rem. São palavras enormes, já legíveis no piso, mas é o tipo de linha que vale testar com zoom.
+O primeiro tem o teto um pouco acima do dobro do piso e cabe na faixa. No segundo, 8rem é 1,6 vez 5rem: fica abaixo do que a MDN pede e dentro do limite de Barvian. Quando as regras discordam, quem decide é o teste com zoom.
 
 ## Quando não usar tamanho fluido
 
