@@ -1,0 +1,50 @@
+id: conta-de-guardanapo
+trilha: arquitetura
+nivel: 2
+pergunta: {pt: 'Como estimar a carga sem ter números?', en: 'How do you estimate load with no numbers?'}
+resposta: {pt: 'Suponha em voz alta, multiplique e arredonde. Usuários por dia, ações por usuário, bytes por registro. Divida por 86.400 para ter a média por segundo e multiplique por um fator de pico. O que importa é a ordem de grandeza, que decide o desenho.', en: 'State assumptions aloud, multiply and round. Users per day, actions per user, bytes per record. Divide by 86,400 for the average per second and multiply by a peak factor. What matters is the order of magnitude, which decides the design.'}
+cobrado:
+- entrevista
+cobrado_porque: {pt: Estimativa de pedidos por segundo e de armazenamento costuma abrir a parte numérica de um system design., en: Estimating requests per second and storage usually opens the numeric part of a system design.}
+portas: []
+prerequisitos: []
+relacionados: []
+fontes:
+- titulo: 'Banco Central: Manual de Tempos do Pix'
+  url: https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/IX_ManualdeTemposdoPix.pdf
+  acessado: &id001 2026-12-24
+- titulo: 'OpenAI: Scaling PostgreSQL'
+  url: https://openai.com/index/scaling-postgresql/
+  acessado: *id001
+quiz:
+- pergunta: {pt: '1 milhão de pedidos por dia dá, em média, cerca de:', en: '1 million requests a day is on average about:'}
+  alternativas:
+  - correta: true
+    texto: {pt: 12 por segundo, en: 12 per second}
+    explica: {pt: 1.000.000 / 86.400., en: '1,000,000 / 86,400.'}
+  - texto: {pt: 1.000 por segundo, en: '1,000 per second'}
+    explica: {pt: Seriam 86 milhões por dia., en: That would be 86 million a day.}
+  - texto: {pt: 1 por segundo, en: 1 per second}
+    explica: {pt: Seriam 86 mil por dia., en: That would be 86 thousand a day.}
+- pergunta: {pt: 'Por que multiplicar a média por um fator de pico?', en: 'Why multiply the average by a peak factor?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Porque os pedidos não chegam espalhados por igual, en: Because requests do not arrive evenly spread}
+    explica: {pt: No dia 5 ou ao meio-dia há muito mais., en: On the 5th or at noon there are far more.}
+  - texto: {pt: Para arredondar para cima, en: To round up}
+    explica: {pt: O motivo é a concentração., en: The reason is concentration.}
+  - texto: {pt: Porque o banco é lento, en: Because the database is slow}
+    explica: {pt: 'O pico é do tráfego, não do banco.', en: 'The peak belongs to traffic, not the database.'}
+- pergunta: {pt: 'A estimativa deu 3 pedidos por segundo. Isso indica:', en: 'The estimate gives 3 requests per second. That suggests:'}
+  alternativas:
+  - correta: true
+    texto: {pt: que um desenho simples basta por ora, en: that a simple design is enough for now}
+    explica: {pt: Não há motivo para distribuir., en: There is no reason to distribute.}
+  - texto: {pt: que é preciso sharding, en: that sharding is needed}
+    explica: {pt: Está longe disso., en: Far from it.}
+  - texto: {pt: que a conta está errada, en: that the math is wrong}
+    explica: {pt: Muitos sistemas vivem assim., en: Many systems live like this.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

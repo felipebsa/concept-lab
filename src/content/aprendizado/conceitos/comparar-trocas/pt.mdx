@@ -1,0 +1,68 @@
+Duas pessoas discutem se o relatório deve ser calculado na hora ou guardado pronto. A discussão dura uma hora porque cada uma imagina um caso diferente.
+
+## Primeiro, o caso
+
+Antes das opções, escreva o que se exige. Perguntas úteis:
+
+- Quanto atraso o dado aceita?
+- Quantas vezes é lido, e quantas muda?
+- O que acontece se estiver errado?
+- Quem vai manter?
+
+## Depois, uma tabela honesta
+
+Relatório lido 200 vezes ao dia, dados que mudam 30 vezes ao dia, erro visível mas sem prejuízo:
+
+| Opção | Dá | Cobra |
+| --- | --- | --- |
+| Calcular na hora | sempre certo, nada novo | 200 consultas pesadas |
+| Guardar e invalidar | leitura barata | todo caminho de escrita precisa lembrar |
+| Guardar com prazo de 5 min | leitura barata, simples | até 5 minutos de atraso |
+
+<Palpite pergunta="Qual você escolheria? E se o relatório decidisse uma cobrança?">
+
+Com atraso aceitável, o prazo de 5 minutos. Se decide uma cobrança, calcular na hora: o dado velho custa dinheiro.
+
+</Palpite>
+
+A resposta mudou sem que nenhuma opção mudasse. Mudou o **caso**.
+
+## A frase que fecha
+
+"Escolho X porque o caso exige Y. Abro mão de Z. Mudaria de ideia se W."
+
+Se você não consegue dizer o Z, ainda não entendeu o preço. Se não consegue dizer o W, está defendendo um gosto.
+
+Há vários casos resolvidos assim na seção de [trade-offs](/aprendizado/trade-offs).
+
+## Uma analogia
+
+Escolher um veículo: moto, carro ou caminhão. Sem saber o que vai ser carregado, a discussão não termina. Falha porque trocar de veículo é fácil, e trocar de arquitetura não.
+
+## Reversível ou não
+
+Nem toda escolha merece o mesmo cuidado. Separe as que você desfaz numa tarde das que ficam anos.
+
+| Fácil de voltar | Difícil de voltar |
+| --- | --- |
+| biblioteca usada em um arquivo | o banco de dados |
+| nome de uma pasta | o formato de uma API que outros usam |
+| um cache com prazo | dividir em vários serviços |
+
+Para as da esquerda, decida rápido e aprenda usando. Para as da direita, vale um dia de estudo, um protótipo que teste a dúvida principal e o [registro escrito](/aprendizado/conceito/registrar-uma-decisao).
+
+Há também como transformar uma difícil em fácil: esconder a escolha atrás de uma interface pequena, ou mudar aos poucos, uma rota de cada vez. Isso tem preço, e só compensa quando a dúvida é real.
+
+Cuidado com o argumento do futuro. "Um dia vamos precisar" só conta se você disser qual dia: que número, medido onde, faria a opção atual deixar de servir.
+
+## Quando não usar
+
+Decisões baratas de desfazer: escolha e siga. O erro mais comum é montar uma tabela com notas de 1 a 5 que soma o que você já queria.
+
+## Como cobram isso
+
+**Pergunta comum:** "Por que você usou isso e não aquilo?"
+
+Uma boa resposta começa pela exigência, não pela ferramenta, e admite um ponto em que a outra opção era melhor.
+
+<ExpliqueVoce conceito="comparar-trocas" lang="pt" pergunta="Pegue uma escolha sua e complete: escolhi X porque Y; abro mão de Z; mudaria se W." />

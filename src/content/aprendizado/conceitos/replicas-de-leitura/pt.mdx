@@ -1,0 +1,74 @@
+Para aliviar o banco, as leituras passaram a ir para uma cópia. No mesmo dia, um dono cadastra um imóvel, volta à lista e não o vê.
+
+## O atraso
+
+```python roda
+principal, replica, pendente = [], [], []
+
+def salvar(item):
+    principal.append(item)
+    pendente.append(item)
+
+def replicar():
+    while pendente:
+        replica.append(pendente.pop(0))
+
+salvar("Casa da Rua A")
+print("lendo da réplica:", replica)
+replicar()
+print("lendo da réplica:", replica)
+```
+
+<Palpite pergunta="Logo depois de salvar, a lista mostra o imóvel?">
+
+```text saida
+lendo da réplica: []
+lendo da réplica: ['Casa da Rua A']
+```
+
+Ainda não. Ele existe, só não chegou.
+
+</Palpite>
+
+A documentação do PostgreSQL diz que o atraso costuma ficar abaixo de um segundo se a réplica der conta. Um segundo basta para a pessoa voltar à lista.
+
+## Três saídas
+
+| Saída | Dá | Cobra |
+| --- | --- | --- |
+| Ler do principal quem acabou de escrever | a pessoa vê o que fez | mais lógica para decidir de onde ler |
+| Replicação síncrona | o commit espera a réplica | cada escrita fica mais lenta, no mínimo uma ida e volta |
+| Aceitar o atraso | simplicidade | só serve onde ninguém se importa |
+
+Para o commit esperar a réplica também **mostrar** o dado, a configuração precisa ser a mais estrita; a síncrona comum garante que ele foi gravado lá, não que já aparece.
+
+## Uma analogia
+
+Um mural em duas filiais: o aviso é pregado na sede e um mensageiro leva a cópia. Quem olha a filial antes vê o mural velho. Falha porque o mensageiro real atrasa horas, e aqui são milissegundos, o que torna o erro raro e difícil de achar.
+
+## Escrever é o limite que sobra
+
+Réplicas multiplicam a capacidade de ler porque cada uma guarda **tudo**. Pelo mesmo motivo, não ajudam a escrever: toda gravação precisa ser aplicada em todas.
+
+Quando a escrita é o problema, as saídas são outras, em ordem de custo:
+
+1. Gravar menos: juntar gravações, tirar o que ninguém lê, revisar índices, que encarecem cada escrita.
+2. Uma máquina maior para o principal.
+3. Levar uma carga separável, como logs, para outro banco.
+4. Dividir os dados entre vários principais, o *sharding*.
+
+A divisão é o último recurso porque muda o código: é preciso escolher a chave (a imobiliária, por exemplo), e consultas ou transações que cruzam duas partes ficam difíceis ou impossíveis.
+
+A réplica também serve para outra coisa: assumir se o principal cair. Essa troca precisa ser ensaiada, e com replicação assíncrona as últimas gravações podem se perder nela.
+
+## Quando não usar
+
+Se a carga é de escrita, réplica não resolve. Se o banco está folgado, é complexidade sem ganho. O erro mais comum é mandar **todas** as leituras para a réplica, inclusive as que decidem uma cobrança. A OpenAI descreve um principal com perto de 50 réplicas, num serviço que lê muito mais do que escreve.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como escalar um banco que só recebe cada vez mais leituras?"
+
+Uma boa resposta propõe réplica, cita o atraso antes de ser perguntada e diz quais leituras ficam no principal.
+
+<ExpliqueVoce conceito="replicas-de-leitura" lang="pt" pergunta="Quais telas de um sistema de aluguel não podem ler de uma réplica?" />
