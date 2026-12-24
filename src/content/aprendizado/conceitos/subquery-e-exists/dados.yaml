@@ -1,0 +1,31 @@
+id: subquery-e-exists
+trilha: sql
+nivel: 2
+apelidos: {"pt": ["EXISTS", "IN", "subconsulta"], "en": ["EXISTS", "IN"]}
+pergunta: {"pt": "Subquery, IN ou EXISTS: quando usar cada um?", "en": "Subquery, IN or EXISTS: when to use each?"}
+resposta: {"pt": "Uma subquery que devolve um valor serve onde caberia um número. IN compara com uma lista. EXISTS só pergunta se há pelo menos uma linha, e combina com NOT EXISTS para achar quem não tem nada.", "en": "A subquery returning one value fits where a number would. IN compares against a list. EXISTS only asks whether at least one row exists, and pairs with NOT EXISTS to find who has nothing."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Aparece nos exercícios de SQL e em listagens como 'clientes que nunca compraram'.", "en": "It appears in SQL exercises and in lists such as 'customers who never bought'."}
+portas: ["banco"]
+relacionados: ["not-in-com-null"]
+codigo:
+  - {"repo": "sql-study", "caminho": "04-subqueries.sql", "commit": "39b4fc5414b27645085928b7f327ed4c548373e9", "linhas": "1-19"}
+fontes:
+  - {"titulo": "PostgreSQL 19: Subquery Expressions", "url": "https://www.postgresql.org/docs/current/functions-subquery.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Qual consulta lista clientes que têm pelo menos um serviço, sem repetir nomes?", "en": "Which query lists customers with at least one service, without repeating names?"}
+    alternativas:
+      - {"texto": {"pt": "where exists (select 1 from services s where s.client_id = c.client_id)", "en": "where exists (select 1 from services s where s.client_id = c.client_id)"}, "explica": {"pt": "EXISTS responde sim ou não por cliente, então cada um sai uma vez.", "en": "EXISTS answers yes or no per customer, so each comes out once."}, "correta": true}
+      - {"texto": {"pt": "join services s on s.client_id = c.client_id", "en": "join services s on s.client_id = c.client_id"}, "explica": {"pt": "A Ana sairia duas vezes, uma por serviço.", "en": "Ana would come out twice, once per service."}}
+      - {"texto": {"pt": "where c.client_id = (select client_id from services)", "en": "where c.client_id = (select client_id from services)"}, "explica": {"pt": "Com várias linhas na subquery, o = dá erro.", "en": "With several rows in the subquery, = raises an error."}}
+  - pergunta: {"pt": "select (select value from services where client_id = 1) devolve?", "en": "select (select value from services where client_id = 1) returns?"}
+    alternativas:
+      - {"texto": {"pt": "Erro: a subquery devolveu mais de uma linha", "en": "Error: the subquery returned more than one row"}, "explica": {"pt": "A Ana tem dois serviços, e um lugar de um valor não aceita dois.", "en": "Ana has two services, and a one-value slot does not take two."}, "correta": true}
+      - {"texto": {"pt": "O primeiro valor", "en": "The first value"}, "explica": {"pt": "O banco não escolhe sozinho.", "en": "The database does not choose on its own."}}
+      - {"texto": {"pt": "A soma", "en": "The sum"}, "explica": {"pt": "Para somar, escreva sum(value).", "en": "To add up, write sum(value)."}}
+  - pergunta: {"pt": "Dentro do EXISTS, escrever select 1 ou select * muda o resultado?", "en": "Inside EXISTS, does select 1 versus select * change the result?"}
+    alternativas:
+      - {"texto": {"pt": "Não, só importa se há linha", "en": "No, only whether a row exists"}, "explica": {"pt": "A documentação chama a lista de saída de sem importância.", "en": "The documentation calls the output list unimportant."}, "correta": true}
+      - {"texto": {"pt": "Sim, select * é mais lento sempre", "en": "Yes, select * is always slower"}, "explica": {"pt": "As colunas não são usadas.", "en": "The columns are not used."}}
+      - {"texto": {"pt": "Sim, select 1 devolve um", "en": "Yes, select 1 returns one"}, "explica": {"pt": "EXISTS devolve verdadeiro ou falso, e não os dados.", "en": "EXISTS returns true or false, not the data."}}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

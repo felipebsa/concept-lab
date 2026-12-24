@@ -1,0 +1,31 @@
+id: ultimo-por-grupo
+trilha: sql
+nivel: 3
+apelidos: {"pt": ["último por grupo", "DISTINCT ON", "greatest-n-per-group"], "en": ["latest per group", "DISTINCT ON", "greatest-n-per-group"]}
+pergunta: {"pt": "Como pegar o serviço mais recente de cada cliente?", "en": "How do you get each customer's latest service?"}
+resposta: {"pt": "Numere as linhas por cliente, da mais nova para a mais antiga, e fique com a posição 1. No PostgreSQL, DISTINCT ON faz o mesmo de forma curta. Em ambos, desempate por uma coluna única.", "en": "Number the rows per customer, newest first, and keep position 1. In PostgreSQL, DISTINCT ON does the same more briefly. In both, break ties with a unique column."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "'Último pedido de cada cliente' é um pedido frequente e pergunta clássica.", "en": "'Each customer's last order' is a frequent request and a classic question."}
+portas: ["banco"]
+prerequisitos: ["row-number-rank-dense-rank"]
+relacionados: ["cte"]
+fontes:
+  - {"titulo": "PostgreSQL 19: Window Functions", "url": "https://www.postgresql.org/docs/current/functions-window.html", "acessado": "2026-12-24"}
+  - {"titulo": "PostgreSQL 19: SELECT", "url": "https://www.postgresql.org/docs/current/sql-select.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Por que max(day) com group by client não basta?", "en": "Why is max(day) with group by client not enough?"}
+    alternativas:
+      - {"texto": {"pt": "Dá a data, mas não o resto da linha", "en": "It gives the date, not the rest of the row"}, "explica": {"pt": "O valor e o id daquela linha ficam de fora do grupo.", "en": "That row's value and id are left out of the group."}, "correta": true}
+      - {"texto": {"pt": "max não funciona com datas", "en": "max does not work with dates"}, "explica": {"pt": "Funciona.", "en": "It does."}}
+      - {"texto": {"pt": "group by não aceita cliente", "en": "group by does not accept client"}, "explica": {"pt": "Aceita.", "en": "It does."}}
+  - pergunta: {"pt": "Onde se filtra row_number() = 1?", "en": "Where do you filter row_number() = 1?"}
+    alternativas:
+      - {"texto": {"pt": "Numa consulta de fora", "en": "In an outer query"}, "explica": {"pt": "A janela é calculada depois do WHERE.", "en": "The window is computed after WHERE."}, "correta": true}
+      - {"texto": {"pt": "No WHERE da mesma consulta", "en": "In the WHERE of the same query"}, "explica": {"pt": "O PostgreSQL recusa.", "en": "PostgreSQL refuses."}}
+      - {"texto": {"pt": "No HAVING", "en": "In HAVING"}, "explica": {"pt": "HAVING também vem antes da janela.", "en": "HAVING also comes before the window."}}
+  - pergunta: {"pt": "Em DISTINCT ON (client), o que o ORDER BY precisa?", "en": "With DISTINCT ON (client), what must ORDER BY do?"}
+    alternativas:
+      - {"texto": {"pt": "Começar por client e depois dizer qual linha vence", "en": "Start with client, then say which row wins"}, "explica": {"pt": "DISTINCT ON guarda a primeira linha de cada client na ordem pedida.", "en": "DISTINCT ON keeps the first row of each client in that order."}, "correta": true}
+      - {"texto": {"pt": "Não precisa existir", "en": "It need not exist"}, "explica": {"pt": "Sem ORDER BY, a linha escolhida é imprevisível.", "en": "Without ORDER BY the chosen row is unpredictable."}}
+      - {"texto": {"pt": "Ordenar só por day", "en": "Sort only by day"}, "explica": {"pt": "O PostgreSQL exige que a ordem comece pela expressão do DISTINCT ON.", "en": "PostgreSQL requires the order to start with the DISTINCT ON expression."}}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

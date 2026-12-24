@@ -1,0 +1,106 @@
+A pergunta do dono é: "quais clientes gastam mais que a média **por cliente**?". Para responder, primeiro você soma por cliente e só depois calcula a média das somas. São dois passos, e o SQL aninhado fica difícil de ler.
+
+## O problema
+
+```sql roda
+create table clients (
+  client_id int primary key, name text not null
+);
+create table services (
+  service_id int primary key,
+  client_id int references clients,
+  value numeric(10,2) not null
+);
+insert into clients values (1,'Ana'), (2,'Bruno'), (3,'Carla');
+insert into services values
+  (101,1,450), (102,1,1200), (103,2,80),
+  (104,null,300);
+```
+
+Em uma só consulta, com subqueries dentro de subqueries:
+
+```sql roda
+select client_id, sum(value) as total
+from services
+where client_id is not null
+group by client_id
+having sum(value) > (
+  select avg(total) from (
+    select sum(value) as total from services
+    where client_id is not null
+    group by client_id
+  ) as por_cliente
+);
+```
+
+```text saida
+client_id | total
+----------+--------
+1         | 1650.00
+(1 linha)
+```
+
+Funciona. Repare que o mesmo cálculo foi escrito duas vezes.
+
+## Dando nome aos passos
+
+O `WITH` define um resultado intermediário com um nome. Depois, você o usa como se fosse uma tabela:
+
+```sql roda
+with totais as (
+  select client_id, sum(value) as total
+  from services
+  where client_id is not null
+  group by client_id
+)
+select c.name, t.total
+from totais t
+join clients c using (client_id)
+where t.total > (select avg(total) from totais);
+```
+
+<Palpite pergunta="Quais clientes passam da média das somas? Ana gastou 1650, Bruno 80.">
+
+```text saida
+name | total
+-----+--------
+Ana  | 1650.00
+(1 linha)
+```
+
+A média de 1650 e 80 é 865, e só a Ana passa.
+
+</Palpite>
+
+Agora se lê de cima para baixo: primeiro os totais, depois a comparação. O nome `totais` vale só para esta consulta; depois do ponto e vírgula ele não existe.
+
+Pense em rascunho numa folha: você calcula o subtotal, dá um nome e usa adiante. A analogia falha porque o banco não é obrigado a calcular o rascunho primeiro. No PostgreSQL, uma CTE sem efeito colateral, usada uma vez, costuma ser fundida à consulta principal, e os filtros de fora entram nela. Usada mais de uma vez, como aqui, ela é calculada à parte. `MATERIALIZED` e `NOT MATERIALIZED` pedem um ou outro comportamento.
+
+<Bancada lang="pt" linguagem="sql" preparo={`create table clients (
+  client_id int primary key, name text not null
+);
+create table services (
+  service_id int primary key,
+  client_id int references clients,
+  value numeric(10,2) not null
+);
+insert into clients values (1,'Ana'), (2,'Bruno'), (3,'Carla');
+insert into services values
+  (101,1,450), (102,1,1200), (103,2,80),
+  (104,null,300);`} codigo={`with totais as (
+  select client_id, sum(value) as total
+  from services
+  where client_id is not null
+  group by client_id
+)
+select * from totais order by total desc;`} />
+
+## Quando não usar
+
+Uma CTE para um filtro de uma linha só faz a consulta crescer sem ganho. E não a use como remendo de desempenho sem medir: compare com `EXPLAIN`. O erro comum é encadear muitas CTEs que ninguém consegue testar sozinhas; se um passo ficou grande, rode o `select` dele separado enquanto escreve.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença entre CTE e subquery?" Uma boa resposta diz que as duas podem dar o mesmo resultado, que a CTE dá nome e reaproveitamento, permite recursão com `WITH RECURSIVE`, e que desempenho depende do plano.
+
+<ExpliqueVoce conceito="cte" lang="pt" pergunta="Reescreva em voz alta a consulta aninhada em passos com nome e diga o que cada passo devolve." />

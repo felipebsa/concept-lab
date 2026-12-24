@@ -1,0 +1,52 @@
+id: prompt-claro
+trilha: ia
+nivel: 1
+pergunta:
+  pt: "O que faz um pedido funcionar?"
+  en: "What makes a request work?"
+resposta:
+  pt: "Dizer o que uma pessoa nova na equipe precisaria saber: quem lê, o que se quer, por que, o que não fazer e o formato. Um teste simples: um colega sem contexto entenderia o pedido?"
+  en: "Saying what a new person on the team would need: who reads it, what is wanted, why, what not to do and the format. A simple test: would a colleague with no context understand the request?"
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "Qualquer uso de IA em trabalho começa pelo pedido."
+  en: "Any use of AI at work starts with the request."
+apelidos: { pt: ["engenharia de prompt"], en: ["prompt engineering"] }
+relacionados: [exemplos-no-prompt, janela-de-contexto]
+fontes:
+  - { titulo: "Claude: Prompting best practices", url: "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Qual instrução ajuda mais o modelo a generalizar?"
+      en: "Which instruction helps the model generalise most?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Responda curto, porque o cliente lê no celular", en: "Answer briefly, because the customer reads on a phone" }
+        explica: { pt: "O motivo permite decidir casos que você não listou.", en: "The reason lets it decide cases you did not list." }
+      - texto: { pt: "SEMPRE responda curto!!!", en: "ALWAYS answer briefly!!!" }
+        explica: { pt: "Ênfase não explica quando um texto longo seria útil.", en: "Emphasis does not explain when a long text would help." }
+      - texto: { pt: "Seja bom", en: "Be good" }
+        explica: { pt: "Não diz nada verificável.", en: "It says nothing checkable." }
+  - pergunta:
+      pt: "Qual é o teste do colega?"
+      en: "What is the colleague test?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Mostrar o pedido a alguém sem contexto e ver se ele entende", en: "Show the request to someone without context and see if they understand" }
+        explica: { pt: "Se a pessoa ficaria perdida, o modelo também.", en: "If they would be lost, so would the model." }
+      - texto: { pt: "Pedir a um colega para escrever por você", en: "Asking a colleague to write it" }
+        explica: { pt: "O teste é de clareza.", en: "The test is about clarity." }
+      - texto: { pt: "Pedir ao modelo se está claro", en: "Asking the model if it is clear" }
+        explica: { pt: "Ele tende a dizer que sim.", en: "It tends to say yes." }
+  - pergunta:
+      pt: "Onde colocar um documento longo, segundo a documentação do Claude?"
+      en: "Where to put a long document, per Claude's docs?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Antes da pergunta e das instruções", en: "Before the question and instructions" }
+        explica: { pt: "A página diz que a pergunta no fim pode melhorar a qualidade.", en: "The page says putting the query at the end can improve quality." }
+      - texto: { pt: "Depois de tudo", en: "After everything" }
+        explica: { pt: "O contrário do recomendado para textos longos.", en: "The opposite of the advice for long texts." }
+      - texto: { pt: "Tanto faz", en: "It does not matter" }
+        explica: { pt: "A posição importa em textos longos.", en: "Position matters in long texts." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

@@ -1,0 +1,61 @@
+You asked the shop's assistant for "friendly, short" answers and "friendly" came out ten ways. Describing tone is hard. Showing it is easier.
+
+## Tagged examples
+
+```text
+<examples>
+<example>
+Q: Can I swap the size?
+A: Yes, within 7 days, unworn.
+</example>
+<example>
+Q: Where is my order?
+A: Send me the order number and
+I will check.
+</example>
+<example>
+Q: Do you sell bags?
+A: Only shoes. Can I help with an
+order or a return?
+</example>
+</examples>
+```
+
+Three topics, one of them a refusal. [Claude's documentation](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) suggests 3 to 5 examples, relevant, diverse and tagged.
+
+<Palpite pergunta="And if all three examples were about returns?">
+
+The model might treat any question as a return, or repeat the same sentence template. What you did not want copied gets copied too.
+
+</Palpite>
+
+## Check the variety
+
+```python roda
+examples = [
+    ("return", "Can I swap the size?"),
+    ("order", "Where is my order?"),
+    ("other", "Do you sell bags?"),
+]
+
+topics = {topic for topic, _ in examples}
+print(len(topics), "topics in", len(examples))
+```
+
+```text saida
+3 topics in 3
+```
+
+## An analogy
+
+It is showing a new clerk three calls done well.
+
+The comparison breaks at one point: the clerk knows they are only examples. A model may take them as rules.
+
+## When not to use them
+
+If a one-sentence instruction already works, examples only cost tokens. For a strict format, structured output is usually safer than examples.
+
+The most common mistake is a single example, which turns into a template.
+
+<ExpliqueVoce conceito="exemplos-no-prompt" lang="en" pergunta="Write three varied examples for an assistant of yours and say what each teaches." />
