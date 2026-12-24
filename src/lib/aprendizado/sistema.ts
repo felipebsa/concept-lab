@@ -20,8 +20,8 @@ export const trechos: Record<Porta, { linhas: string[]; forte: number; fonte?: R
     forte: 0,
   },
   login: {
-    linhas: ["def get_current_user(token, db):", "    landlord = landlord_from_token(", '        token, "access", db)', "    if landlord is None:", "        raise HTTPException(", "            status_code=401)", "    return landlord"],
-    forte: 3,
+    linhas: ["def get_current_user(", "    token: str = Depends(oauth2_scheme),", "    db: Session = Depends(get_db)):", "", "    landlord = landlord_from_token(...)", "    if landlord is None:", "        raise HTTPException(status_code=401)"],
+    forte: 1,
     fonte: fonte("backend/app/core/security.py", "77-81"),
   },
   dados: {
@@ -56,6 +56,20 @@ export const pedidos = [
 ] as const satisfies { id: string; para: Porta; status: number }[];
 export type Pedido = (typeof pedidos)[number]["id"];
 
-/** O palpite comparado com o que acontece: 0 acertou, -1 o pedido parou antes, 1 foi mais longe. */
-export const comparar = (palpite: Porta, para: Porta): -1 | 0 | 1 =>
-  Math.sign(portas.indexOf(para) - portas.indexOf(palpite)) as -1 | 0 | 1;
+/** O mesmo aluguel em cada porta: texto na tela e no pedido, número exato depois que os dados são conferidos. */
+export const aluguel: Record<Porta, string> = {
+  tela: "R$ 1.500,00",
+  login: '"value": 1500',
+  dados: "Decimal(1500)",
+  imovel: "Decimal(1500)",
+  inquilino: "Decimal(1500)",
+  banco: "1500.00",
+};
+
+export const respostas: Record<(typeof pedidos)[number]["status"], string> = {
+  201: "201 Created",
+  400: "400 Bad Request",
+  401: "401 Unauthorized",
+  404: "404 Not Found",
+  422: "422 Unprocessable Content",
+};
