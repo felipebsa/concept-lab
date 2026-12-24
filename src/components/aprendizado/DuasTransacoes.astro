@@ -1,0 +1,151 @@
+---
+/**
+ * Duas requisições no mesmo instante, passo a passo, com quatro proteções. Os desfechos são os que saíram ao rodar o código do Nidaris.
+ * Sem JavaScript, as quatro linhas do tempo aparecem inteiras.
+ */
+import type { Lang } from "../../i18n/aprendizado";
+const { lang } = Astro.props as { lang: Lang };
+type Passo = { quem: "a" | "b"; texto: string; estado?: "espera" | "parou" | "gravou"; contratos?: number; pergunta?: string };
+type Modo = { id: string; nome: string; passos: Passo[]; fim: string };
+const textos: Record<Lang, { titulo: string; grupo: string; a: string; b: string; contratos: string; proximo: string; recomecar: string; modos: Modo[] }> = {
+  pt: {
+    titulo: "Duas requisições para o mesmo imóvel, no mesmo instante",
+    grupo: "Proteção",
+    a: "Requisição A",
+    b: "Requisição B",
+    contratos: "Contratos no banco",
+    proximo: "Próximo passo",
+    recomecar: "Recomeçar",
+    modos: [
+      {
+        id: "nenhuma", nome: "Nenhuma", fim: "Dois contratos para o mesmo imóvel, e as duas pessoas receberam 201. Nenhum erro foi registrado.",
+        passos: [
+          { quem: "a", texto: "Há contrato no período? Não." },
+          { quem: "b", texto: "Há contrato no período? Não." },
+          { quem: "a", texto: "Grava e confirma. 201.", estado: "gravou", contratos: 1, pergunta: "B já conferiu. Ela vai conferir de novo antes de gravar?" },
+          { quem: "b", texto: "Grava e confirma. 201.", estado: "gravou", contratos: 2 },
+        ],
+      },
+      {
+        id: "trava", nome: "Travar a linha", fim: "Um contrato. B esperou, conferiu depois de A e recebeu o 409 que o código escreveu.",
+        passos: [
+          { quem: "a", texto: "Trava a linha do imóvel." },
+          { quem: "b", texto: "Pede a mesma trava. Espera.", estado: "espera" },
+          { quem: "a", texto: "Há contrato no período? Não." },
+          { quem: "a", texto: "Grava e confirma. 201. A trava é solta.", estado: "gravou", contratos: 1, pergunta: "B vai acordar agora. O que ela enxerga quando conferir?" },
+          { quem: "b", texto: "Recebe a trava. Há contrato no período? Sim." },
+          { quem: "b", texto: "Recusa. 409.", estado: "parou" },
+        ],
+      },
+      {
+        id: "constraint", nome: "Constraint", fim: "Um contrato. O banco recusou o segundo, e cabe ao código traduzir o erro para uma mensagem que ajude.",
+        passos: [
+          { quem: "a", texto: "Há contrato no período? Não." },
+          { quem: "b", texto: "Há contrato no período? Não." },
+          { quem: "a", texto: "Grava, ainda sem confirmar." },
+          { quem: "b", texto: "Tenta gravar. O banco vê o cruzamento e faz B esperar.", estado: "espera", pergunta: "Por que o banco espera, em vez de recusar na hora?" },
+          { quem: "a", texto: "Confirma. 201.", estado: "gravou", contratos: 1 },
+          { quem: "b", texto: "O banco recusa: exclusion constraint.", estado: "parou" },
+        ],
+      },
+      {
+        id: "serializavel", nome: "SERIALIZABLE", fim: "Um contrato. B não fez nada errado e foi cancelada mesmo assim. Sem repetição automática, a pessoa vê um erro 500.",
+        passos: [
+          { quem: "a", texto: "Há contrato no período? Não." },
+          { quem: "b", texto: "Há contrato no período? Não." },
+          { quem: "a", texto: "Grava e confirma. 201.", estado: "gravou", contratos: 1, pergunta: "O que B leu ainda é verdade?" },
+          { quem: "b", texto: "Tenta gravar. O banco nota que a leitura de B ficou velha." },
+          { quem: "b", texto: "Cancelada, erro 40001. Precisa repetir do começo.", estado: "parou" },
+        ],
+      },
+    ],
+  },
+  en: {
+    titulo: "Two requests for the same property, at the same instant",
+    grupo: "Protection",
+    a: "Request A",
+    b: "Request B",
+    contratos: "Contracts in the database",
+    proximo: "Next step",
+    recomecar: "Start over",
+    modos: [
+      {
+        id: "nenhuma", nome: "None", fim: "Two contracts for the same property, and both people got a 201. No error was logged.",
+        passos: [
+          { quem: "a", texto: "Any contract in this period? No." },
+          { quem: "b", texto: "Any contract in this period? No." },
+          { quem: "a", texto: "Writes and commits. 201.", estado: "gravou", contratos: 1, pergunta: "B has already checked. Will it check again before writing?" },
+          { quem: "b", texto: "Writes and commits. 201.", estado: "gravou", contratos: 2 },
+        ],
+      },
+      {
+        id: "trava", nome: "Lock the row", fim: "One contract. B waited, checked after A and got the 409 the code wrote.",
+        passos: [
+          { quem: "a", texto: "Locks the property row." },
+          { quem: "b", texto: "Asks for the same lock. Waits.", estado: "espera" },
+          { quem: "a", texto: "Any contract in this period? No." },
+          { quem: "a", texto: "Writes and commits. 201. The lock is released.", estado: "gravou", contratos: 1, pergunta: "B is about to wake up. What will it see when it checks?" },
+          { quem: "b", texto: "Gets the lock. Any contract in this period? Yes." },
+          { quem: "b", texto: "Refuses. 409.", estado: "parou" },
+        ],
+      },
+      {
+        id: "constraint", nome: "Constraint", fim: "One contract. The database refused the second one, and it is up to the code to turn the error into a helpful message.",
+        passos: [
+          { quem: "a", texto: "Any contract in this period? No." },
+          { quem: "b", texto: "Any contract in this period? No." },
+          { quem: "a", texto: "Writes, not committed yet." },
+          { quem: "b", texto: "Tries to write. The database sees the overlap and makes B wait.", estado: "espera", pergunta: "Why does the database wait instead of refusing right away?" },
+          { quem: "a", texto: "Commits. 201.", estado: "gravou", contratos: 1 },
+          { quem: "b", texto: "The database refuses: exclusion constraint.", estado: "parou" },
+        ],
+      },
+      {
+        id: "serializavel", nome: "SERIALIZABLE", fim: "One contract. B did nothing wrong and was cancelled anyway. Without an automatic retry, the user sees a 500.",
+        passos: [
+          { quem: "a", texto: "Any contract in this period? No." },
+          { quem: "b", texto: "Any contract in this period? No." },
+          { quem: "a", texto: "Writes and commits. 201.", estado: "gravou", contratos: 1, pergunta: "Is what B read still true?" },
+          { quem: "b", texto: "Tries to write. The database notices that B's read is stale." },
+          { quem: "b", texto: "Cancelled, error 40001. It has to retry from the start.", estado: "parou" },
+        ],
+      },
+    ],
+  },
+};
+const t = textos[lang];
+---
+<figure class="duas" data-duas data-proximo={t.proximo} data-recomecar={t.recomecar}>
+  <figcaption>{t.titulo}</figcaption>
+  <div class="duas-modos" role="group" aria-label={t.grupo} hidden>
+    {t.modos.map((m, i) => <button type="button" class="botao" aria-pressed={i === 0 ? "true" : "false"} data-modo={m.id}>{m.nome}</button>)}
+  </div>
+  {t.modos.map((m) => {
+    let contratos = 0;
+    return (
+      <div class="duas-linha" data-linha={m.id}>
+        <p class="duas-nome">{m.nome}</p>
+        <div class="duas-quem" aria-hidden="true"><span>{t.a}</span><span>{t.b}</span></div>
+        <ol>
+          {m.passos.map((p) => {
+            contratos = p.contratos ?? contratos;
+            return (
+              <li data-quem={p.quem} data-estado={p.estado} data-contratos={contratos} data-pergunta={p.pergunta}>
+                <span class="sr-only">{p.quem === "a" ? t.a : t.b}: </span>{p.texto}
+              </li>
+            );
+          })}
+        </ol>
+        <p class="duas-fim" data-invalido={contratos > 1 ? "" : undefined}>{m.fim}</p>
+      </div>
+    );
+  })}
+  <div class="duas-pe" hidden>
+    <p><span>{t.contratos}</span> <output>0</output></p>
+    <button type="button" class="botao botao-forte" data-avancar>{t.proximo}</button>
+    <p class="duas-pergunta" aria-live="polite"></p>
+  </div>
+</figure>
+<script>
+  import "../../scripts/aprendizado/duas-transacoes";
+</script>
