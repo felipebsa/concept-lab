@@ -1,0 +1,62 @@
+## The problem it solves
+
+You are halfway through a sales report. The program has added up January and is on February when someone corrects a January sale. If the database showed the correction mid-read, half the report would be from before and half from after. The total would match nothing.
+
+You could lock everything: while you read, nobody writes. That works, and everyone waits for you.
+
+WAL mode (write-ahead log) finds a third way out. It is off by default and takes one line to turn on: `PRAGMA journal_mode = WAL`. Anything new goes to the end of another file, and each reader keeps a mark: "for me, the world ends here". The [comment in the code itself](https://github.com/sqlite/sqlite/blob/9c488afe6367398d55235aa8cc542c7fada4f2d0/src/wal.c#L108-L117) explains the rule in ten lines.
+
+## What we ran
+
+Two connections to the same file, using nothing but Python's standard library. You can repeat it with [`experimentos/sqlite_wal.py`](https://github.com/felipebsa/concept-lab/blob/main/experimentos/sqlite_wal.py):
+
+```text
+A  BEGIN                                      ok
+A  SELECT balance FROM account                100
+B  UPDATE account SET balance = 70            ok
+A  SELECT balance FROM account                100
+A  UPDATE account SET balance = balance - 10  SQLITE_BUSY_SNAPSHOT
+A  ROLLBACK                                   ok
+A  BEGIN IMMEDIATE                            ok
+B  BEGIN IMMEDIATE                            SQLITE_BUSY
+A  UPDATE account SET balance = balance - 10  ok
+A  COMMIT                                     ok
+B  SELECT balance FROM account                60
+```
+
+Notice the two different refusals. `SQLITE_BUSY_SNAPSHOT` says **what you read is stale**: waiting won't help, you have to start over. `SQLITE_BUSY` says **someone else is writing right now**: there, waiting a little does help.
+
+<Palpite pergunta="In PostgreSQL, with the default settings, A reads 100, B writes 70 and A asks to subtract 10. Does it refuse too?">
+
+No. The default level, `READ COMMITTED`, accepts it and lands on 60. The `UPDATE` looks at the row again at write time and does 70 minus 10. In `REPEATABLE READ`, which promises a frozen picture like the WAL's, it refuses:
+
+```text
+READ COMMITTED
+  A reads 100
+  B sets balance = 70
+  A subtracts 10: ok, final 60
+REPEATABLE READ
+  A reads 100
+  B sets balance = 70
+  A subtracts 10: could not serialize access due to concurrent update
+```
+
+Be careful with the first part. It only worked because the maths happened **inside** the database, with `balance - 10`. If the program read 100, computed 90 and wrote 90, B's change would vanish without a warning.
+
+</Palpite>
+
+## Layers with a reason
+
+The README lists the main files, and each layer only talks to its neighbour. In our opinion it is one of the best examples of layering you can read, because each layer exists for a technical reason. The last one proves it: SQLite runs on Linux and Windows by swapping the piece that talks to the operating system. It is the same idea as dependency inversion, in C.
+
+Compare that with a project whose `controller`, `service` and `repository` just pass the call along. If you deleted a layer and nothing got harder, it had no reason to be there.
+
+## When to use it, according to the authors
+
+[Their page](https://sqlite.org/whentouse.html) says a site with fewer than 100,000 hits a day should work fine with SQLite, and calls that number conservative. It also says when to leave: data on the other side of a network, many people writing at once, or a huge volume.
+
+Nidaris and Nippon-System use PostgreSQL. In Nippon, the API and the database are separate services, so the network rule settles it on its own.
+
+## When not to copy it
+
+One tempting idea is to use SQLite in tests, because it is fast, and PostgreSQL in production. You just saw the price: the same sequence is refused by SQLite in WAL mode and accepted by PostgreSQL with its default settings. The test would pass and the bug would show up with customers. Nidaris runs its tests on PostgreSQL, and we agree with that choice.

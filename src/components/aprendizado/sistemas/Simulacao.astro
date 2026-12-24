@@ -20,6 +20,11 @@ const estreitos = s.lugares.filter((l) => !l.largo).length;
       {modos.map((m, i) => <button type="button" class="botao" aria-pressed={i === 0 ? "true" : "false"} data-modo={m.id}>{m.nome[lang]}</button>)}
     </div>
   )}
+  <div class="sim-pe" hidden>
+    <button type="button" class="botao" data-voltar>{t.voltar}</button>
+    <span class="sim-conta"></span>
+    <button type="button" class="botao sim-avancar" data-avancar>{t.proximo}</button>
+  </div>
   <div class="sim-palco">
     {modos.map((m) => (
       <section class="sim-modo" data-de={m.id} aria-label={m.nome[lang]}>
@@ -35,7 +40,7 @@ const estreitos = s.lugares.filter((l) => !l.largo).length;
                     {d[l.id]!.map((p) => (
                       <li class="sim-peca" data-chave={p.chave} data-estado={p.estado} translate="no">{nome(p.id)}{p.estado && <span class="sr-only"> ({t.estados[p.estado]})</span>}</li>
                     ))}
-                    {d[l.id]!.length === 0 && <li class="sim-vazio">{t.vazio}</li>}
+                    {d[l.id]!.length === 0 && !m.quadros[i]!.notas[l.id] && <li class="sim-vazio">{t.vazio}</li>}
                   </ul>
                   {m.quadros[i]!.notas[l.id] && <p class="sim-nota">{m.quadros[i]!.notas[l.id]![lang]}</p>}
                 </div>
@@ -46,11 +51,6 @@ const estreitos = s.lugares.filter((l) => !l.largo).length;
         <p class="sim-fim" data-falhou={m.falhou ? "" : undefined}>{m.fim[lang]}</p>
       </section>
     ))}
-  </div>
-  <div class="sim-pe" hidden>
-    <button type="button" class="botao" data-voltar>{t.voltar}</button>
-    <span class="sim-conta"></span>
-    <button type="button" class="botao sim-avancar" data-avancar>{t.proximo}</button>
   </div>
 </figure>
 <script>

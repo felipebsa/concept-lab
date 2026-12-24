@@ -1,0 +1,115 @@
+id: procrastinate
+ordem: 4
+nome: Procrastinate
+origem: aberto
+oque: { pt: "Fila de tarefas em Python", en: "Task queue in Python" }
+pergunta:
+  pt: "Como quatro trabalhadores dividem uma fila sem pegar a mesma tarefa?"
+  en: "How do four workers share one queue without taking the same job?"
+resposta:
+  pt: "Cada um tranca a linha que escolheu e pula as que já estão trancadas. No PostgreSQL isso é `FOR UPDATE SKIP LOCKED`, e com ele a fila cabe no banco que você já tem."
+  en: "Each one locks the row it picked and skips rows already locked. In PostgreSQL that is `FOR UPDATE SKIP LOCKED`, and with it the queue fits in the database you already run."
+ensina:
+  pt: "Travas, regra garantida no banco e o que fazer quando alguém cai no meio da tarefa."
+  en: "Locks, rules enforced by the database, and what to do when someone crashes mid-job."
+repo: procrastinate-org/procrastinate
+commit: de0a2c0d270a0005d03161094267216fb41600fd
+linguagem: Python
+simulacao:
+  titulo: { pt: "Quatro trabalhadores, quatro tarefas, no mesmo instante", en: "Four workers, four jobs, at the same instant" }
+  grupo: { pt: "Como cada um escolhe a tarefa", en: "How each one picks a job" }
+  lugares:
+    - { id: fila, nome: { pt: "Fila, no banco", en: "Queue, in the database" }, largo: true }
+    - { id: a, nome: { pt: "Trabalhador 1", en: "Worker 1" } }
+    - { id: b, nome: { pt: "Trabalhador 2", en: "Worker 2" } }
+    - { id: c, nome: { pt: "Trabalhador 3", en: "Worker 3" } }
+    - { id: d, nome: { pt: "Trabalhador 4", en: "Worker 4" } }
+  pecas:
+    t1: { pt: "tarefa 1", en: "job 1" }
+    t2: { pt: "tarefa 2", en: "job 2" }
+    t3: { pt: "tarefa 3", en: "job 3" }
+    t4: { pt: "tarefa 4", en: "job 4" }
+  modos:
+    - id: sem-trava
+      nome: { pt: "Só SELECT", en: "Plain SELECT" }
+      falhou: true
+      fim: { pt: "A tarefa 1 rodou quatro vezes. Se ela cobrasse um cartão, seriam quatro cobranças.", en: "Job 1 ran four times. If it charged a card, that would be four charges." }
+      quadros:
+        - diz: { pt: "Os quatro perguntam: qual é a primeira tarefa a fazer?", en: "All four ask: what is the first job to do?" }
+          pergunta: { pt: "Que tarefa cada um recebe?", en: "Which job does each one get?" }
+          em: { fila: [t1, t2, t3, t4] }
+        - diz: { pt: "Ler não reserva nada. Todos recebem a mesma linha.", en: "Reading reserves nothing. They all get the same row." }
+          em: { fila: [t2, t3, t4], a: ["t1!agora"], b: ["t1#2!agora"], c: ["t1#3!agora"], d: ["t1#4!agora"] }
+        - diz: { pt: "Passou 0,3 s. Os quatro terminaram a mesma tarefa, e três ficaram sem fazer.", en: "0.3 s later, all four finished the same job, and three were never touched." }
+          em: { a: ["t1!feito"], b: ["t1#2!erro"], c: ["t1#3!erro"], d: ["t1#4!erro"] }
+    - id: for-update
+      nome: { pt: "FOR UPDATE", en: "FOR UPDATE" }
+      fim: { pt: "Certo, mas em fila indiana: o último terminou em 1,2 s. Quatro trabalhadores renderam o mesmo que um.", en: "Correct, but single file: the last one finished at 1.2 s. Four workers did the work of one." }
+      quadros:
+        - diz: { pt: "Agora a leitura também tranca a linha até o fim da transação.", en: "Now reading also locks the row until the transaction ends." }
+          pergunta: { pt: "O primeiro trancou a tarefa 1. O que os outros três fazem?", en: "The first one locked job 1. What do the other three do?" }
+          em: { fila: [t1, t2, t3, t4] }
+        - diz: { pt: "Todos queriam a tarefa 1. Um entrou, três esperam por ela, com três tarefas livres ao lado.", en: "They all wanted job 1. One got it, three wait for it, with three free jobs right there." }
+          em: { fila: [t2, t3, t4], a: ["t1!agora"] }
+          notas: { b: { pt: "esperando a tarefa 1", en: "waiting for job 1" }, c: { pt: "esperando a tarefa 1", en: "waiting for job 1" }, d: { pt: "esperando a tarefa 1", en: "waiting for job 1" } }
+        - diz: { pt: "0,3 s. A trava solta, o banco vê que a tarefa 1 já não está livre, e o próximo passa para a 2.", en: "0.3 s. The lock is released, the database sees job 1 is taken, and the next worker moves on to 2." }
+          em: { fila: [t3, t4], a: ["t1!feito"], b: ["t2!agora"] }
+          notas: { c: { pt: "esperando", en: "waiting" }, d: { pt: "esperando", en: "waiting" } }
+        - diz: { pt: "0,6 s. Mais um.", en: "0.6 s. One more." }
+          em: { fila: [t4], b: ["t2!feito"], c: ["t3!agora"] }
+          notas: { d: { pt: "esperando", en: "waiting" } }
+        - diz: { pt: "1,2 s. Só agora a última tarefa termina.", en: "1.2 s. Only now does the last job finish." }
+          em: { fila: [], c: ["t3!feito"], d: ["t4!feito"] }
+    - id: skip-locked
+      nome: { pt: "SKIP LOCKED", en: "SKIP LOCKED" }
+      fim: { pt: "Certo e em paralelo: tudo pronto em 0,3 s.", en: "Correct and in parallel: everything done in 0.3 s." }
+      quadros:
+        - diz: { pt: "Mesma trava, com uma ordem a mais: linha trancada, pule.", en: "Same lock, one more instruction: if a row is locked, skip it." }
+          pergunta: { pt: "E agora, quem espera?", en: "Who waits now?" }
+          em: { fila: [t1, t2, t3, t4] }
+        - diz: { pt: "Ninguém. Cada um fica com a primeira linha livre que encontrou.", en: "Nobody. Each one takes the first free row it finds." }
+          em: { fila: [], a: ["t1!agora"], b: ["t2!agora"], c: ["t3!agora"], d: ["t4!agora"] }
+        - diz: { pt: "0,3 s. As quatro terminam juntas.", en: "0.3 s. All four finish together." }
+          em: { a: ["t1!feito"], b: ["t2!feito"], c: ["t3!feito"], d: ["t4!feito"] }
+caminho:
+  - quem: { pt: "O seu sistema", en: "Your system" }
+    faz: { pt: "Grava uma linha com `status = 'todo'`. Isso já é entrar na fila.", en: "Writes a row with `status = 'todo'`. That is joining the queue." }
+    codigo: { caminho: procrastinate/sql/schema.sql, linhas: "71-86" }
+  - quem: { pt: "Um gatilho do banco", en: "A database trigger" }
+    faz: { pt: "Avisa quem está ouvindo com `pg_notify`: chegou tarefa.", en: "Tells whoever is listening through `pg_notify`: a job arrived." }
+    codigo: { caminho: procrastinate/sql/schema.sql, linhas: "446-458" }
+  - quem: { pt: "O trabalhador", en: "The worker" }
+    faz: { pt: "Acorda pelo aviso. Se o aviso se perder, acorda sozinho depois de 5 segundos e olha a fila.", en: "Wakes up on the notification. If it gets lost, the worker wakes up on its own after 5 seconds and checks the queue." }
+    codigo: { caminho: procrastinate/worker.py, linhas: "772-779" }
+  - quem: { pt: "O PostgreSQL", en: "PostgreSQL" }
+    faz: { pt: "Escolhe uma linha livre com `SKIP LOCKED` e a marca como `doing` no mesmo comando.", en: "Picks a free row with `SKIP LOCKED` and marks it `doing` in the same statement." }
+    codigo: { caminho: procrastinate/sql/schema.sql, linhas: "274-284" }
+  - quem: { pt: "O trabalhador, no fim", en: "The worker, at the end" }
+    faz: { pt: "Grava o resultado. Se falhou, uma regra decide se tenta de novo e quanto espera.", en: "Saves the result. If it failed, a rule decides whether to retry and how long to wait." }
+    codigo: { caminho: procrastinate/retry.py, linhas: "194-208" }
+decisoes:
+  - nome: { pt: "A fila mora no banco", en: "The queue lives in the database" }
+    ganha: { pt: "O pedido e a tarefa podem entrar na mesma transação: ou os dois existem, ou nenhum. E não há outro serviço para vigiar.", en: "The order and the job can go in the same transaction: either both exist or neither does. And there is no other service to watch." }
+    paga: { pt: "A fila disputa disco, conexões e limpeza com o resto do sistema. Isto é conclusão nossa, não medimos no projeto.", en: "The queue competes with the rest of the system for disk, connections and cleanup. That is our own conclusion; we didn't measure it in the project." }
+    codigo: { caminho: docs/howto/production/external_connection.md, linhas: "8-13" }
+  - nome: { pt: "Pular linhas trancadas", en: "Skipping locked rows" }
+    ganha: { pt: "Ninguém espera por uma tarefa que outro já pegou.", en: "Nobody waits for a job someone else already took." }
+    paga: { pt: "A leitura fica incompleta de propósito. A documentação do PostgreSQL avisa que isso não serve para uso geral e cita filas como o caso certo. Um relatório com `SKIP LOCKED` esconderia linhas.", en: "The read is incomplete on purpose. The PostgreSQL docs warn it is not suitable for general use and name queues as the right case. A report using `SKIP LOCKED` would hide rows." }
+    codigo: { caminho: procrastinate/sql/schema.sql, linhas: "274-284" }
+  - nome: { pt: "Aviso e olhada periódica, os dois", en: "A notification and a periodic check, both" }
+    ganha: { pt: "Rápido quando o aviso chega, correto quando ele se perde.", en: "Fast when the notification arrives, correct when it gets lost." }
+    paga: { pt: "Uma consulta a cada 5 segundos por trabalhador, mesmo sem nada para fazer.", en: "One query every 5 seconds per worker, even with nothing to do." }
+    codigo: { caminho: procrastinate/worker.py, linhas: "772-779" }
+  - nome: { pt: "Uma regra repetida no índice", en: "A rule repeated in an index" }
+    ganha: { pt: "Tarefas com o mesmo `lock` não podem rodar juntas. A consulta já evita isso, e um índice único recusa se ela falhar.", en: "Jobs that share a `lock` can't run together. The query already avoids it, and a unique index refuses if the query ever fails." }
+    paga: { pt: "A regra vive em dois lugares. O código precisa entender a recusa do banco como \"não achei tarefa\", e não como erro.", en: "The rule lives in two places. The code has to read the database's refusal as \"no job found\", not as an error." }
+    codigo: { caminho: procrastinate/sql/schema.sql, linhas: "106-109" }
+  - nome: { pt: "Batimento a cada 10 segundos", en: "A heartbeat every 10 seconds" }
+    ganha: { pt: "Dá para saber que um trabalhador morreu com uma tarefa na mão.", en: "You can tell that a worker died with a job in its hands." }
+    paga: { pt: "Saber que ele morreu não diz se a tarefa terminou. Quem repete precisa aguentar a segunda vez.", en: "Knowing it died doesn't tell you whether the job finished. Anything you retry has to survive running twice." }
+    codigo: { caminho: procrastinate/worker.py, linhas: "49-50" }
+fontes:
+  - { titulo: "Procrastinate: discussions", url: "https://github.com/procrastinate-org/procrastinate/blob/de0a2c0d270a0005d03161094267216fb41600fd/docs/discussions.md?plain=1#L15-L28", acessado: 2026-12-24 }
+  - { titulo: "Procrastinate: retry stalled jobs", url: "https://github.com/procrastinate-org/procrastinate/blob/de0a2c0d270a0005d03161094267216fb41600fd/docs/howto/production/retry_stalled_jobs.md?plain=1#L10-L15", acessado: 2026-12-24 }
+  - { titulo: "PostgreSQL: SELECT, The Locking Clause", url: "https://www.postgresql.org/docs/current/sql-select.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

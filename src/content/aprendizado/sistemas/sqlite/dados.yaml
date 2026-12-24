@@ -1,0 +1,102 @@
+id: sqlite
+ordem: 9
+nome: SQLite
+origem: aberto
+oque: { pt: "Banco de dados dentro do programa", en: "A database inside your program" }
+pergunta:
+  pt: "Como alguém grava enquanto você lê, e nada muda na sua tela?"
+  en: "How can someone write while you read, and nothing changes on your screen?"
+resposta:
+  pt: "A gravação não mexe no arquivo que você está lendo: vai para o fim de outro, o WAL. Quem começou a ler antes anota até onde o WAL ia e ignora o resto."
+  en: "The write doesn't touch the file you are reading: it goes to the end of another one, the WAL. Whoever started reading earlier noted where the WAL ended and ignores the rest."
+ensina:
+  pt: "Leitura e gravação ao mesmo tempo, camadas com motivo e quando um servidor é demais."
+  en: "Reading and writing at once, layers that have a reason, and when a server is too much."
+repo: sqlite/sqlite
+commit: 9c488afe6367398d55235aa8cc542c7fada4f2d0
+linguagem: C
+licenca: { pt: "domínio público", en: "public domain" }
+simulacao:
+  titulo: { pt: "Saldo de 100, duas conexões abertas", en: "A balance of 100, two open connections" }
+  grupo: { pt: "O que A faz depois de ler", en: "What A does after reading" }
+  lugares:
+    - { id: arquivo, nome: { pt: "banco.db, o arquivo principal", en: "banco.db, the main file" } }
+    - { id: wal, nome: { pt: "banco.db-wal, só cresce no fim", en: "banco.db-wal, only grows at the end" } }
+    - { id: a, nome: { pt: "Conexão A", en: "Connection A" } }
+    - { id: b, nome: { pt: "Conexão B", en: "Connection B" } }
+  pecas:
+    s100: { pt: "saldo 100", en: "balance 100" }
+    s70: { pt: "saldo 70", en: "balance 70" }
+    s60: { pt: "saldo 60", en: "balance 60" }
+    ve100: { pt: "vê 100", en: "sees 100" }
+    ve70: { pt: "vê 70", en: "sees 70" }
+    menos: { pt: "tirar 10", en: "subtract 10" }
+  modos:
+    - id: so-ler
+      nome: { pt: "Só lê", en: "Only reads" }
+      fim: { pt: "Ninguém esperou ninguém. A viu um retrato coerente do começo ao fim.", en: "Nobody waited for anybody. A saw one consistent picture from start to finish." }
+      quadros:
+        - diz: { pt: "A começa a ler e anota: o WAL está vazio.", en: "A starts reading and makes a note: the WAL is empty." }
+          em: { arquivo: [s100], a: ["ve100!agora"] }
+          pergunta: { pt: "B vai gravar 70. Onde esse valor vai parar?", en: "B is about to write 70. Where does that value go?" }
+        - diz: { pt: "No fim do WAL. O arquivo principal continua com 100.", en: "At the end of the WAL. The main file still says 100." }
+          em: { wal: ["s70!agora"], a: [ve100] }
+          notas: { b: { pt: "gravou, sem esperar A", en: "wrote, without waiting for A" } }
+          pergunta: { pt: "A lê de novo, na mesma transação. O que aparece?", en: "A reads again, in the same transaction. What shows up?" }
+        - diz: { pt: "100. A só olha até a marca que anotou, e o 70 veio depois dela.", en: "100. A only looks up to its own mark, and the 70 came after it." }
+          em: { wal: [s70], a: ["ve100!agora"] }
+          notas: { wal: { pt: "a marca de A está antes deste registro", en: "A's mark sits before this record" } }
+        - diz: { pt: "A termina. Quem começar a ler agora anota uma marca nova e vê 70.", en: "A finishes. Whoever starts reading now makes a new mark and sees 70." }
+          em: { a: [], b: ["ve70!agora"] }
+        - diz: { pt: "Mais tarde, o conteúdo do WAL volta ao arquivo principal. Isso se chama checkpoint.", en: "Later, the WAL's content is copied back into the main file. That is a checkpoint." }
+          em: { arquivo: ["s70!agora"], wal: [], b: [ve70] }
+    - id: gravar
+      nome: { pt: "Lê e depois grava", en: "Reads, then writes" }
+      fim: { pt: "O banco recusou A e nada se perdeu. Refeita do começo, a conta dá 60.", en: "The database refused A and nothing was lost. Started over, the answer is 60." }
+      quadros:
+        - diz: { pt: "A começa a ler e vê 100.", en: "A starts reading and sees 100." }
+          em: { arquivo: [s100], a: ["ve100!agora"] }
+        - diz: { pt: "B grava 70.", en: "B writes 70." }
+          em: { wal: ["s70!agora"], a: [ve100] }
+          pergunta: { pt: "A quer tirar 10 do saldo que viu. Se o banco aceitasse, quanto daria?", en: "A wants to subtract 10 from the balance it saw. If the database allowed it, what would it be?" }
+        - diz: { pt: "Daria 90, e a mudança de B sumiria. O SQLite percebe que o retrato de A está velho e recusa: SQLITE_BUSY_SNAPSHOT.", en: "It would be 90, and B's change would vanish. SQLite notices A's picture is stale and refuses: SQLITE_BUSY_SNAPSHOT." }
+          em: { wal: [s70], a: [ve100, "menos!erro"] }
+        - diz: { pt: "A desfaz e recomeça. Agora vê 70.", en: "A rolls back and starts over. Now it sees 70." }
+          em: { a: ["ve70!agora"] }
+        - diz: { pt: "Tira 10 do valor certo e grava 60 no fim do WAL.", en: "It subtracts 10 from the right value and writes 60 at the end of the WAL." }
+          em: { wal: [s70, "s60!agora"], a: [] }
+caminho:
+  - quem: { pt: "O leitor de SQL", en: "The SQL parser" }
+    faz: { pt: "Confere a gramática e transforma o texto em uma estrutura (`parse.y`).", en: "Checks the grammar and turns the text into a structure (`parse.y`)." }
+    codigo: { caminho: README.md, linhas: "325-368" }
+  - quem: { pt: "O planejador", en: "The planner" }
+    faz: { pt: "Decide como buscar: por qual índice, em que ordem (`where.c`).", en: "Decides how to search: which index, in what order (`where.c`)." }
+  - quem: { pt: "A máquina virtual", en: "The virtual machine" }
+    faz: { pt: "Executa as instruções que saíram do plano (`vdbe.c`). Escreva `EXPLAIN` antes de uma consulta e você vê cada uma.", en: "Runs the instructions produced by the plan (`vdbe.c`). Put `EXPLAIN` before a query and you see each one." }
+  - quem: { pt: "A árvore", en: "The tree" }
+    faz: { pt: "Acha a linha certa dentro da tabela ou do índice (`btree.c`).", en: "Finds the right row inside the table or index (`btree.c`)." }
+  - quem: { pt: "O paginador e o WAL", en: "The pager and the WAL" }
+    faz: { pt: "Entregam a página: a do WAL, se houver uma dentro da sua marca, ou a do arquivo principal.", en: "Hand over the page: from the WAL if there is one within your mark, otherwise from the main file." }
+    codigo: { caminho: src/wal.c, linhas: "108-117" }
+  - quem: { pt: "O sistema operacional", en: "The operating system" }
+    faz: { pt: "Lê e grava no disco, atrás de uma interface que dá para trocar (`os_unix.c`, `os_win.c`).", en: "Reads and writes the disk, behind an interface you can swap (`os_unix.c`, `os_win.c`)." }
+decisoes:
+  - nome: { pt: "Ser uma biblioteca, não um servidor", en: "Being a library, not a server" }
+    ganha: { pt: "Nada para instalar, configurar ou manter no ar. O banco abre junto com o programa.", en: "Nothing to install, configure or keep running. The database opens with your program." }
+    paga: { pt: "Outra máquina não fala com ele direto. Se o programa e os dados ficam em lugares diferentes, os próprios autores mandam escolher um banco com servidor.", en: "Another machine can't talk to it directly. If the program and the data live in different places, the authors themselves tell you to pick a client/server database." }
+  - nome: { pt: "Gravar no fim, em outro arquivo", en: "Writing at the end, in another file" }
+    ganha: { pt: "Quem lê não segura quem grava, e quem grava não segura quem lê.", en: "Readers don't hold up the writer, and the writer doesn't hold up readers." }
+    paga: { pt: "O WAL cresce e precisa voltar para o arquivo principal de tempos em tempos: por padrão, quando chega a 1.000 páginas. E não funciona em pasta de rede.", en: "The WAL grows and has to be copied back into the main file now and then: by default, once it reaches 1,000 pages. And it doesn't work on a network folder." }
+    codigo: { caminho: src/sqliteLimit.h, linhas: "164-170" }
+  - nome: { pt: "Um escritor por vez", en: "One writer at a time" }
+    ganha: { pt: "As gravações formam uma fila só, sem duas pessoas mexendo na mesma página.", en: "Writes form a single line, with no two people changing the same page." }
+    paga: { pt: "Muita gente gravando ao mesmo tempo espera ou recebe `SQLITE_BUSY`. O seu código precisa saber esperar e repetir.", en: "Many people writing at once either wait or get `SQLITE_BUSY`. Your code has to know how to wait and retry." }
+    codigo: { caminho: src/wal.c, linhas: "3830-3836" }
+  - nome: { pt: "Testar a queda, não só o acerto", en: "Testing the crash, not just the success" }
+    ganha: { pt: "Eles simulam falta de memória, erro de disco e queda no meio da gravação, e conferem que o arquivo continua são.", en: "They simulate running out of memory, disk errors and crashes mid-write, and check the file is still sound." }
+    paga: { pt: "Uma montanha de teste: segundo o projeto, 590 linhas para cada linha do banco (versão 3.42.0).", en: "A mountain of tests: by the project's count, 590 lines for every line of the database (version 3.42.0)." }
+fontes:
+  - { titulo: "SQLite: Write-Ahead Logging", url: "https://sqlite.org/wal.html", acessado: 2026-12-24 }
+  - { titulo: "SQLite: Appropriate Uses For SQLite", url: "https://sqlite.org/whentouse.html", acessado: 2026-12-24 }
+  - { titulo: "SQLite: How SQLite Is Tested", url: "https://sqlite.org/testing.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

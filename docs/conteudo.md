@@ -89,3 +89,15 @@ Uma escolha real por pasta, em `src/content/aprendizado/trade-offs/<id>/`: `dado
 ## Revisão
 
 `/aprendizado/revisar` usa as perguntas do `quiz` dos conceitos; não há nada extra a escrever. Cada pergunta é reconhecida pelo enunciado em português: mudar a ordem não perde o histórico, mudar o texto faz ela contar como nova.
+
+## Sistemas reais
+
+Um sistema por pasta, em `src/content/aprendizado/sistemas/<id>/`: `dados.yaml`, `pt.mdx` e `en.mdx`. Copie `procrastinate`.
+
+- Leia o código em um `commit` fixo. `caminho` e `linhas` viram links para ele. O que não está no código é marcado como conclusão ou opinião nossa.
+- `simulacao` é o desenho que anda. `lugares` são as caixas e `pecas` é o que se move. Cada quadro cita só os lugares que mudaram. `"t1!agora"` põe a peça em destaque; os outros estados são `espera`, `feito` e `erro`. Se a mesma peça aparece em dois lugares, a cópia leva número: `"t1#2"`.
+- Mostre pelo menos um jeito em que dá errado, com `falhou: true` quando o final é ruim. `pergunta` vai no quadro anterior ao que ela esconde.
+- `decisoes`: toda decisão tem `paga`. Se não achou o preço, ainda não terminou de ler.
+- Afirmação sobre concorrência, velocidade ou erro vem de um programa em `experimentos/`, com a saída real na página.
+- Sistemas do Felipe: nunca cite falha aberta nem dado de cliente.
+- As sequências do banco de perguntas com `sistema` igual ao `nome` aparecem sozinhas no fim da página.
