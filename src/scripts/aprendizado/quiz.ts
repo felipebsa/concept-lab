@@ -12,11 +12,13 @@ document.querySelectorAll<HTMLElement>("[data-quiz]").forEach((quiz) => {
     const limpar = () => {
       retorno.textContent = "";
       retorno.removeAttribute("data-certo");
+      botao.removeAttribute("aria-disabled");
       botao.textContent = textos.conferir!;
     };
     grupo.addEventListener("change", limpar);
 
     botao.addEventListener("click", () => {
+      if (retorno.dataset.certo === "true") return; // já contou: clicar de novo não soma outro acerto
       const escolhida = grupo.querySelector<HTMLInputElement>("input:checked");
       if (retorno.dataset.certo === "false") {
         if (escolhida) escolhida.checked = false;
@@ -34,7 +36,8 @@ document.querySelectorAll<HTMLElement>("[data-quiz]").forEach((quiz) => {
       titulo.innerHTML = ICONE(certo ? "M4 12l5 5L20 6" : "M6 6l12 12M18 6L6 18");
       titulo.append(certo ? textos.certo! : textos.errado!);
       retorno.replaceChildren(titulo, escolhida.dataset.explica!);
-      if (!certo) botao.textContent = textos.refazer!;
+      if (certo) botao.setAttribute("aria-disabled", "true");
+      else botao.textContent = textos.refazer!;
       quiz.dispatchEvent(new CustomEvent("resposta", { bubbles: true, detail: { conceito: textos.quiz, certo } }));
     });
   });

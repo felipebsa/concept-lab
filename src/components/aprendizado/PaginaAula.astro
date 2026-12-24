@@ -18,16 +18,6 @@ const irmas = trilha.data.aulas.map((a) => aulas.find((x) => x.id === `${trilha.
 ---
 <Aprendizado titulo={dados.titulo} descricao={dados.resumo} lang={lang} enderecos={par((l) => rotas.aula(l, id))}>
   <div class="estudo">
-    <nav class="lateral" aria-label={t.nestaAula}>
-      <h2>{t.nestaAula}</h2>
-      <ol>{daAula.map((c) => <li><a href={`#${c.id}`}>{c.data.pergunta[lang]}</a></li>)}</ol>
-      {irmas.length > 1 && (
-        <>
-          <h2>{t.aulas}</h2>
-          <ol>{irmas.map((a) => <li><a href={rotas.aula(lang, a.id)} aria-current={a.id === id ? "page" : undefined}>{traduz(a.data, lang).titulo}</a></li>)}</ol>
-        </>
-      )}
-    </nav>
     <div class="leitura">
       {/* Na busca, a aula é o título, o resumo e as perguntas. O texto dos conceitos já está nas páginas deles. */}
       <div data-pagefind-body data-pagefind-filter="tipo:aula" data-pagefind-meta="tipo[data-tipo], trilha[data-trilha]" data-tipo="aula" data-trilha={traduz(trilha.data, lang).nome}>
@@ -53,5 +43,15 @@ const irmas = trilha.data.aulas.map((a) => aulas.find((x) => x.id === `${trilha.
 
       {daAula.map((c) => <div class="na-aula"><Conceito conceito={c} lang={lang} nivel={2} /></div>)}
     </div>
+    <nav class="lateral" aria-label={t.nestaAula}>
+      <h2>{t.nestaAula}</h2>
+      <ol>{daAula.map((c) => <li><a href={`#${c.id}`}>{c.data.pergunta[lang]}</a></li>)}</ol>
+      {irmas.length > 1 && (
+        <>
+          <h2>{t.aulas}</h2>
+          <ol>{irmas.map((a) => <li><a href={rotas.aula(lang, a.id)} aria-current={a.id === id ? "page" : undefined}>{traduz(a.data, lang).titulo}</a></li>)}</ol>
+        </>
+      )}
+    </nav>
   </div>
 </Aprendizado>

@@ -11,10 +11,6 @@ const exemplo = (await getEntry("conceitos", "injecao-de-dependencia"))!;
 ---
 <Aprendizado titulo="Amostra" lang="pt" enderecos={{ pt: "/aprendizado/amostra", en: "/en/aprendizado" }} indexar={false}>
   <div class="estudo">
-    <nav class="lateral" aria-label="Exemplo de menu">
-      <h2>Menu lateral</h2>
-      <ol><li><a href="#leitura" aria-current="true">Item atual</a></li><li><a href="#estados">Outro item</a></li></ol>
-    </nav>
     <div class="leitura">
       <p class="migalhas"><a href="/aprendizado">Trilha</a> <span>Básico</span></p>
       <h1 class="titulo-pagina">Título de página</h1>
@@ -32,5 +28,9 @@ const exemplo = (await getEntry("conceitos", "injecao-de-dependencia"))!;
         <Vazio titulo="Não carregou" texto="Estado de erro. Recarregue a página." erro />
       </div>
     </div>
+    <nav class="lateral" aria-label="Exemplo de menu">
+      <h2>Menu lateral</h2>
+      <ol><li><a href="#leitura" aria-current="true">Item atual</a></li><li><a href="#estados">Outro item</a></li></ol>
+    </nav>
   </div>
 </Aprendizado>
