@@ -25,6 +25,8 @@ O formato exato está em `src/lib/aprendizado/schema.ts`. Copie o conceito `inje
 
 `npm test` executa os exemplos Python das aulas. Em cada `.mdx`, os blocos ` ```python roda ` são somados na ordem e executados, e o que eles imprimem precisa ser igual aos blocos ` ```text saida `, também somados. Um bloco ` ```text ` logo depois de um ` ```python ` aparece colado nele, com o título "Saída". Use só a biblioteca padrão, sem rede. Um bloco ` ```python ` comum não é executado: deixe assim o trecho de repositório e o código errado de propósito.
 
+Em SQL é igual: os blocos ` ```sql roda ` de um `.mdx` dividem um banco vazio (PGlite, o mesmo PostgreSQL da tela) e rodam na ordem. O `text saida` traz as tabelas e os erros como o teste escreve (`tests/apoio-sql.ts`): `NULL` por extenso e `(2 linhas)` no fim (`(2 rows)` no `en.mdx`). Um comando que dá erro cancela o bloco inteiro, então deixe o erro num bloco só dele.
+
 ## Peças para os textos
 
 | Peça | Para quê |
