@@ -16,6 +16,16 @@ export const ui = {
     temaClaro: "Mudar para o tema claro",
     temaEscuro: "Mudar para o tema escuro",
     temaTrocar: "Trocar tema claro e escuro",
+    cobrados: {
+      titulo: "O que sempre cobram",
+      resumo: "Os conceitos que aparecem em entrevista, no dia a dia e em prova, com o motivo de cada um.",
+      filtro: "Onde é cobrado",
+      um: "1 conceito",
+      varios: "{n} conceitos",
+      porque: "Por que cobram:",
+      vazio: "Ainda não há conceitos marcados.",
+      vazioFiltro: "Nenhum conceito marcado para esse filtro por enquanto.",
+    },
     bancada: {
       testar: "Testar",
       rodar: "Rodar",
@@ -241,6 +251,16 @@ export const ui = {
     temaClaro: "Switch to light theme",
     temaEscuro: "Switch to dark theme",
     temaTrocar: "Toggle light and dark theme",
+    cobrados: {
+      titulo: "What always comes up",
+      resumo: "The concepts that show up in interviews, daily work and exams, and why.",
+      filtro: "Where it comes up",
+      um: "1 concept",
+      varios: "{n} concepts",
+      porque: "Why it comes up:",
+      vazio: "No concepts marked yet.",
+      vazioFiltro: "No concept is marked for this filter yet.",
+    },
     bancada: {
       testar: "Try it",
       rodar: "Run",
