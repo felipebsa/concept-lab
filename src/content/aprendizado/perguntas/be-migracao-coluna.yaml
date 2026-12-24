@@ -1,0 +1,59 @@
+{
+ "id": "be-migracao-coluna",
+ "tema": "backend",
+ "nivel": 3,
+ "tipo": "trade-off",
+ "carreiras": [
+  "backend",
+  "fullstack",
+  "devops"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Você precisa renomear uma coluna de uma tabela grande sem parar o sistema. Quais são os passos?",
+    "en": "You must rename a column on a large table without downtime. What are the steps?"
+   },
+   "boa_resposta": [
+    {
+     "pt": "Criar a coluna nova aceitando vazio e publicar código que escreve nas duas.",
+     "en": "Add the new column as nullable and ship code that writes both."
+    },
+    {
+     "pt": "Copiar os dados antigos em lotes, passar a ler da nova e conferir.",
+     "en": "Backfill in batches, switch reads to the new one and verify."
+    },
+    {
+     "pt": "Parar de escrever na antiga e apagá-la em outra entrega.",
+     "en": "Stop writing the old one and drop it in a later release."
+    }
+   ],
+   "comentada": {
+    "pt": "É o padrão de expandir, migrar e contrair. Cada passo pode voltar atrás sozinho. O `RENAME COLUMN` em si pede um bloqueio exclusivo, mas o problema maior é que, durante a publicação, o código antigo ainda procura o nome antigo.\n",
+    "en": "This is expand, migrate, contract. Each step can be rolled back on its own. `RENAME COLUMN` itself takes an exclusive lock, but the bigger problem is that during a rollout the old code still asks for the old name.\n"
+   },
+   "erro_comum": {
+    "pt": "Renomear direto numa única entrega.",
+    "en": "Renaming directly in a single release."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Martin Fowler: Parallel Change",
+   "url": "https://martinfowler.com/bliki/ParallelChange.html",
+   "acessado": "2026-12-24"
+  },
+  {
+   "titulo": "PostgreSQL: ALTER TABLE",
+   "url": "https://www.postgresql.org/docs/current/sql-altertable.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

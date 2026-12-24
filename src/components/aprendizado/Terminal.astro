@@ -1,0 +1,47 @@
+---
+/**
+ * Terminal simulado: a pessoa digita os comandos em ordem e vê a saída gravada de uma execução real.
+ * Sem JavaScript, a sequência inteira fica na página.
+ *
+ *   <Terminal lang="pt" id="git-primeiro-commit" />
+ */
+import { getEntry } from "astro:content";
+import { ui, type Lang } from "../../i18n/aprendizado";
+
+const { id, lang } = Astro.props as { id: string; lang: Lang };
+const t = ui[lang].terminal;
+const entrada = await getEntry("terminais", id);
+if (!entrada) throw new Error(`Terminal "${id}" não existe em content/aprendizado/terminais/`);
+const d = entrada.data;
+const data = new Intl.DateTimeFormat(ui[lang].htmlLang, { timeZone: "UTC" }).format(d.gravado.em);
+const aviso = t.aviso.replace("{ambiente}", d.gravado.ambiente).replace("{data}", data);
+---
+<figure class="terminal" data-pagefind-ignore data-terminal data-textos={JSON.stringify(t)}>
+  <figcaption>
+    <b>{d.titulo[lang]}</b>
+    <span>{d.situacao[lang]}</span>
+  </figcaption>
+  <ol class="terminal-tela" translate="no" tabindex="0" aria-live="polite">
+    {d.passos.map((p) => (
+      <li data-aceita={JSON.stringify([p.comando, ...p.aceita])}>
+        <p class="terminal-pede" translate="yes">{p.pede[lang]}</p>
+        <code class="terminal-comando">{p.comando}</code>
+        {p.saida ? <pre>{p.saida.trimEnd()}</pre> : <span class="terminal-vazio">{t.semSaida}</span>}
+        <p class="terminal-explica" translate="yes">{p.explica[lang]}</p>
+      </li>
+    ))}
+  </ol>
+  <p class="terminal-estado" role="status"></p>
+  <form class="terminal-entrada" hidden>
+    <label><span class="so-leitor">{t.campo}</span><span aria-hidden="true">$</span><input type="text" name="comando" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder={`${t.campo}…`} /></label>
+    <button type="submit" class="botao">{t.enviar}</button>
+  </form>
+  <div class="terminal-ajuda" hidden>
+    <button type="button" class="botao" data-usar>{t.usar}</button>
+    <button type="button" class="botao" data-recomecar hidden>{t.recomecar}</button>
+  </div>
+  <p class="terminal-aviso">{aviso} {d.gravado.ajustes?.[lang]}</p>
+</figure>
+<script>
+  import "../../scripts/aprendizado/terminal";
+</script>

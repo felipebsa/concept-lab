@@ -1,0 +1,65 @@
+{
+ "id": "sql-isolamento",
+ "tema": "sql",
+ "nivel": 3,
+ "tipo": "conceito",
+ "carreiras": [
+  "backend",
+  "fullstack",
+  "dados"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O que muda entre Read Committed e Repeatable Read no PostgreSQL?",
+    "en": "What differs between Read Committed and Repeatable Read in PostgreSQL?"
+   },
+   "prova": {
+    "comando": {
+     "pt": "Outra conexão grava 99 entre as duas leituras, PostgreSQL 16, 24/12/2026",
+     "en": "Another connection writes 99 between the two reads, PostgreSQL 16, 24 Dec 2026"
+    },
+    "saida": "read committed:  primeira 10, segunda 99\nrepeatable read: primeira 10, segunda 10",
+    "legenda": {
+     "pt": "Só o primeiro nível enxergou a gravação.",
+     "en": "Only the first level saw the write."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "Read Committed: cada comando vê o que estava confirmado quando começou.",
+     "en": "Read Committed: each statement sees what was committed when it began."
+    },
+    {
+     "pt": "Repeatable Read: a transação toda vê a mesma foto, sem linhas fantasmas no PostgreSQL.",
+     "en": "Repeatable Read: the whole transaction sees one snapshot, with no phantom rows in PostgreSQL."
+    },
+    {
+     "pt": "Repeatable Read pode falhar ao atualizar, e a aplicação precisa repetir a transação.",
+     "en": "Repeatable Read can fail on update, and the application must retry the transaction."
+    }
+   ],
+   "comentada": {
+    "pt": "A foto é tirada por comando no primeiro e uma vez só no segundo. Um relatório com várias consultas que precisam bater entre si pede Repeatable Read. Anomalias de serialização ainda são possíveis; para essas existe Serializable, que também exige repetir.\n",
+    "en": "The snapshot is per statement in the first and once per transaction in the second. A report with several queries that must agree needs Repeatable Read. Serialization anomalies are still possible; Serializable covers those and also requires retries.\n"
+   },
+   "erro_comum": {
+    "pt": "Citar a tabela do padrão SQL como se todo banco se comportasse igual.",
+    "en": "Quoting the SQL standard table as if every database behaved the same."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "PostgreSQL: Transaction Isolation",
+   "url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "id": "be-teste-o-que",
+ "tema": "backend",
+ "nivel": 2,
+ "tipo": "trade-off",
+ "carreiras": [
+  "backend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Você tem uma tarde para testar um módulo de contratos sem nenhum teste. Por onde começa?",
+    "en": "You have one afternoon to test a contracts module with no tests. Where do you start?"
+   },
+   "boa_resposta": [
+    {
+     "pt": "Pelo que custa caro se quebrar: valor, permissão, mudança de estado.",
+     "en": "Where breakage is expensive: money, permissions, state changes."
+    },
+    {
+     "pt": "Poucos testes pela rota, com banco isolado, e testes pequenos para regra com muitos casos.",
+     "en": "A few route-level tests with an isolated database, small tests for rules with many cases."
+    },
+    {
+     "pt": "Um teste para cada defeito que já aconteceu.",
+     "en": "A test for each bug that already happened."
+    }
+   ],
+   "comentada": {
+    "pt": "O tempo é pouco, então a ordem é o risco, não o arquivo. Teste o que se vê por fora (entrada e saída), para que uma refatoração não quebre os testes. Um dublê que imita mal o banco pode passar verde com o sistema errado.\n",
+    "en": "Time is short, so order by risk, not by file. Test observable behaviour (input and output), so refactoring does not break the tests. A double that mimics the database badly can stay green while the system is wrong.\n"
+   },
+   "erro_comum": {
+    "pt": "Perseguir porcentagem de cobertura testando o que é fácil.",
+    "en": "Chasing coverage percentage by testing what is easy."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Martin Fowler: The Practical Test Pyramid",
+   "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}
