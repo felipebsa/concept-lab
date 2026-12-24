@@ -1,0 +1,135 @@
+A oficina quer uma lista de clientes e seus carros. Você junta as duas tabelas e a Carla, que se cadastrou e ainda não trouxe o carro, some sem aviso. Nada deu erro.
+
+## O problema
+
+Três tabelas: clientes, carros e serviços. O exemplo é didático, no desenho do [sql-study](https://github.com/felipebsa/sql-study).
+
+```sql roda
+create table clients (
+  client_id int primary key, name text not null
+);
+create table vehicles (
+  vehicle_id int primary key,
+  client_id int not null references clients,
+  model text not null
+);
+create table services (
+  service_id int primary key,
+  vehicle_id int not null references vehicles,
+  title text not null,
+  value numeric(10,2) not null
+);
+insert into clients values (1,'Ana'), (2,'Bruno'), (3,'Carla');
+insert into vehicles values
+  (10,1,'Civic'), (11,1,'Corolla'), (12,2,'HB20');
+insert into services values
+  (101,10,'Polimento',450),
+  (102,10,'Vitrificação',1200),
+  (103,12,'Lavagem',80);
+
+select c.name, v.model
+from clients c
+join vehicles v on v.client_id = c.client_id
+order by c.name, v.model;
+```
+
+<Palpite pergunta="Quantas linhas saem? A Carla aparece?">
+
+```text saida
+name  | model
+------+--------
+Ana   | Civic
+Ana   | Corolla
+Bruno | HB20
+(3 linhas)
+```
+
+Três linhas, sem Carla. E a Ana aparece duas vezes: o `JOIN` devolve **uma linha por par encontrado**, não uma por cliente.
+
+</Palpite>
+
+## As duas perguntas que um JOIN responde
+
+`JOIN` sem adjetivo é `INNER JOIN`: "quais pares existem?". Quem não achou par, dos dois lados, fica fora.
+
+`LEFT JOIN` é "todos os da esquerda, com o par se houver". Primeiro faz o mesmo do `INNER`; depois acrescenta cada linha da esquerda que ficou sozinha, com `NULL` nas colunas da direita.
+
+```sql roda
+select c.name, v.model
+from clients c
+left join vehicles v on v.client_id = c.client_id
+order by c.name, v.model;
+```
+
+```text saida
+name  | model
+------+--------
+Ana   | Civic
+Ana   | Corolla
+Bruno | HB20
+Carla | NULL
+(4 linhas)
+```
+
+A regra que resolve a maioria dos casos: **quem não pode sumir vai à esquerda**. Existem também `RIGHT JOIN` (o espelho do `LEFT`) e `FULL JOIN` (guarda os órfãos dos dois lados), mas quase sempre dá para escrever como `LEFT`.
+
+Pense numa festa de casais. O `INNER JOIN` é a lista dos casais presentes. O `LEFT JOIN` é a lista de todos os convidados, com o acompanhante ao lado ou um espaço vazio. A comparação falha num ponto: numa festa cada pessoa leva no máximo um par, e aqui uma linha pode ter vários e aparecer repetida.
+
+## Usando o NULL de propósito
+
+O `NULL` que o `LEFT JOIN` cria serve para achar quem não tem par:
+
+```sql roda
+select c.name
+from clients c
+left join vehicles v on v.client_id = c.client_id
+where v.vehicle_id is null;
+```
+
+```text saida
+name
+-----
+Carla
+(1 linha)
+```
+
+Use `is null`, e uma coluna que nunca é nula na tabela da direita, como a chave. Com `= null` a condição nunca é verdadeira.
+
+<Bancada lang="pt" linguagem="sql" preparo={`create table clients (
+  client_id int primary key, name text not null
+);
+create table vehicles (
+  vehicle_id int primary key,
+  client_id int not null references clients,
+  model text not null
+);
+create table services (
+  service_id int primary key,
+  vehicle_id int not null references vehicles,
+  title text not null,
+  value numeric(10,2) not null
+);
+insert into clients values (1,'Ana'), (2,'Bruno'), (3,'Carla');
+insert into vehicles values
+  (10,1,'Civic'), (11,1,'Corolla'), (12,2,'HB20');
+insert into services values
+  (101,10,'Polimento',450),
+  (102,10,'Vitrificação',1200),
+  (103,12,'Lavagem',80);`} codigo={`select c.name, v.model
+from clients c
+left join vehicles v on v.client_id = c.client_id
+order by c.name, v.model;`} />
+
+## Quando não usar LEFT JOIN
+
+Trocar todo `JOIN` por `LEFT JOIN` "para não perder nada" parece seguro e não é. Se um serviço sem carro é um erro no banco, o `INNER` deixa isso claro para quem lê; o `LEFT` mascara, e o `NULL` segue para as contas e para a tela. Uma [chave estrangeira](https://www.postgresql.org/docs/current/ddl-constraints.html) com `not null` garante o par, e aí o `INNER` é a escolha honesta.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença entre `INNER JOIN` e `LEFT JOIN`? Como listar clientes sem pedidos?" Uma boa resposta usa um exemplo com alguém sem par, mostra o `is null` e avisa que o número de linhas cresce quando há vários pares.
+
+<ExpliqueVoce conceito="inner-e-left-join" lang="pt" pergunta="Explique para um colega por que a Carla sumiu da primeira lista e como trazê-la de volta sem perder ninguém." />
+
+## Para ir além
+
+O vídeo [6 SQL Joins you MUST know!](https://www.youtube.com/watch?v=Yh4CrPHVBdE), de Anton Putra, anima o resultado linha a linha.

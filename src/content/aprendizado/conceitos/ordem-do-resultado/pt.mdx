@@ -1,0 +1,103 @@
+Uma lista que "sempre veio em ordem" é um bug esperando a data para acontecer. A oficina lista os clientes na tela e, por meses, eles aparecem na ordem do cadastro. Ninguém pediu isso ao banco.
+
+## O problema
+
+```sql roda
+create table clients (
+  client_id int primary key,
+  name text not null
+);
+insert into clients values
+  (1,'Ana'), (2,'Bruno'), (3,'Carla');
+
+select name from clients;
+```
+
+```text saida
+name
+-----
+Ana
+Bruno
+Carla
+(3 linhas)
+```
+
+Ana primeiro, como foi inserida. Agora ela muda o sobrenome.
+
+<Palpite pergunta="Depois do UPDATE, em que posição a Ana aparece no mesmo SELECT?">
+
+```sql roda
+update clients set name = 'Ana Souza'
+where client_id = 1;
+
+select name from clients;
+```
+
+```text saida
+name
+---------
+Bruno
+Carla
+Ana Souza
+(3 linhas)
+```
+
+Foi para o fim. A consulta não mudou nem uma vírgula.
+
+</Palpite>
+
+## Por que isso acontece
+
+No PostgreSQL, atualizar uma linha grava uma **versão nova** dela. Numa tabela pequena, lida do começo ao fim, essa versão nova pode aparecer depois das outras. Em uma tabela grande, o planejador ainda pode escolher um índice hoje e uma leitura completa amanhã, e cada caminho entrega as linhas numa ordem.
+
+A documentação é direta: sem `ORDER BY`, as linhas voltam na ordem que o sistema achar mais rápida de produzir. Não existe "ordem natural" da tabela.
+
+## Empate também é ordem solta
+
+Pedir `ORDER BY` não basta se duas linhas empatam. Três serviços, dois do mesmo preço:
+
+```sql roda
+create table services (
+  service_id int primary key,
+  title text not null,
+  value numeric(10,2) not null
+);
+insert into services values
+  (101,'Polimento',450),
+  (102,'Vitrificação',1200),
+  (105,'Polimento',450);
+
+select service_id, title, value
+from services
+order by value desc, service_id
+limit 2;
+```
+
+```text saida
+service_id | title        | value
+-----------+--------------+--------
+102        | Vitrificação | 1200.00
+101        | Polimento    | 450.00
+(2 linhas)
+```
+
+Sem o `service_id` no fim, o segundo lugar poderia ser o 101 ou o 105. Com `LIMIT` e `OFFSET`, isso significa um item que aparece em duas páginas e outro que some. A regra prática: **termine o `ORDER BY` por uma coluna única**.
+
+Pense numa fila de banco sem senha. Na maior parte dos dias ela anda por chegada, por costume. No dia em que abre um segundo caixa, o costume acaba. A comparação falha porque a fila de pessoas tem memória de quem chegou primeiro, e a tabela não guarda nada disso que você possa cobrar.
+
+<Bancada lang="pt" linguagem="sql" preparo={`create table services (service_id int primary key, title text, value numeric(10,2));
+insert into services values (101,'Polimento',450),
+  (102,'Vitrificação',1200), (105,'Polimento',450);`} codigo={`select service_id, title, value
+from services
+order by value desc, service_id
+limit 2;`} />
+
+## Quando não se preocupar
+
+Se o resultado vai para uma soma, um conjunto ou uma exportação em que a ordem não importa, não peça ordem: ordenar custa trabalho, e em tabelas grandes custa memória e disco. Um `ORDER BY` sem motivo é o outro lado do erro.
+
+## Como cobram isso
+
+**Pergunta comum:** "Sua listagem paginada está repetindo itens. Por onde você começa?" Uma boa resposta olha o `ORDER BY`, pergunta se ele é único e propõe o desempate. Depois, se o volume cresce, discute paginação por cursor, no trade-off entre offset e cursor.
+
+<ExpliqueVoce conceito="ordem-do-resultado" lang="pt" pergunta="Um colega diz que não precisa de ORDER BY porque a tabela sempre voltou em ordem. Como você convence, com um exemplo?" />

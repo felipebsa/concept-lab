@@ -1,0 +1,112 @@
+Você quer quanto cada cliente gastou. Basta trocar "um serviço por linha" por "um cliente por linha", e o banco passa a exigir que você diga como juntar o resto.
+
+## O problema
+
+Os serviços da oficina, um por linha (exemplo didático):
+
+```sql roda
+create table services (
+  service_id int primary key,
+  client text not null,
+  title text not null,
+  value numeric(10,2) not null,
+  discount numeric(10,2)
+);
+insert into services values
+  (101,'Ana','Polimento',450,50),
+  (102,'Ana','Vitrificação',1200,null),
+  (103,'Bruno','Lavagem',80,null),
+  (104,'Bruno','Polimento',450,0),
+  (105,'Carla','Polimento',450,null);
+```
+
+```sql roda
+select client, title, sum(value)
+from services
+group by client;
+```
+
+<Palpite pergunta="A Ana fez Polimento e Vitrificação. Qual título o banco põe na linha dela?">
+
+```text saida
+ERROR: column "services.title" must appear in the GROUP BY clause or be used in an aggregate function
+```
+
+Nenhum. Ele recusa a consulta.
+
+</Palpite>
+
+## O grupo é uma linha só
+
+`GROUP BY client` junta as linhas em um pacote por cliente. Do pacote sai **uma** linha. `client` é igual em todas as linhas do pacote, então pode aparecer. `sum(value)` calcula um número do pacote inteiro. Já `title` tem dois valores diferentes na Ana. Qual deles seria "o título"? O banco não chuta.
+
+```sql roda
+select client,
+       count(*) as servicos,
+       sum(value) as total
+from services
+group by client
+order by total desc;
+```
+
+```text saida
+client | servicos | total
+-------+----------+--------
+Ana    | 2        | 1650.00
+Bruno  | 2        | 530.00
+Carla  | 1        | 450.00
+(3 linhas)
+```
+
+Se você quer o título também, escolha o que ele significa. Todos juntos, numa lista:
+
+```sql roda
+select client,
+       string_agg(title, ', ' order by service_id) as titulos,
+       sum(value) as total
+from services
+group by client
+order by client;
+```
+
+```text saida
+client | titulos                 | total
+-------+-------------------------+--------
+Ana    | Polimento, Vitrificação | 1650.00
+Bruno  | Lavagem, Polimento      | 530.00
+Carla  | Polimento               | 450.00
+(3 linhas)
+```
+
+Ou um grupo mais fino: `group by client, title` dá uma linha por cliente **e** serviço.
+
+Pense num arquivo de gavetas. Cada gaveta é um grupo e você só pode colar na frente dela uma informação que valha para tudo dentro: o nome do cliente, o total. A analogia falha em um caso: o PostgreSQL deixa você citar outras colunas da mesma tabela quando agrupa pela chave primária dela, porque a chave já define a linha.
+
+<Bancada lang="pt" linguagem="sql" preparo={`create table services (
+  service_id int primary key,
+  client text not null,
+  title text not null,
+  value numeric(10,2) not null,
+  discount numeric(10,2)
+);
+insert into services values
+  (101,'Ana','Polimento',450,50),
+  (102,'Ana','Vitrificação',1200,null),
+  (103,'Bruno','Lavagem',80,null),
+  (104,'Bruno','Polimento',450,0),
+  (105,'Carla','Polimento',450,null);`} codigo={`select client,
+       count(*) as servicos,
+       sum(value) as total
+from services
+group by client
+order by total desc;`} />
+
+## Quando não agrupar
+
+Se você quer cada serviço **e** o total do cliente ao lado, `GROUP BY` atrapalha, porque apaga as linhas. O caminho é a [função de janela](/aprendizado/conceito/funcao-de-janela). O erro comum é "consertar" o erro do banco colocando todas as colunas no `GROUP BY`: a consulta passa e cada grupo vira uma linha só, sem somar nada.
+
+## Como cobram isso
+
+**Pergunta comum:** "Liste o total por cliente, só quem passou de R$ 500." Uma boa resposta usa `GROUP BY`, filtra o total com `HAVING` e explica o que acontece com as outras colunas.
+
+<ExpliqueVoce conceito="group-by" lang="pt" pergunta="Explique para um colega por que title não pode aparecer ao lado de sum(value) sem estar no GROUP BY." />

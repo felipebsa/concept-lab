@@ -1,0 +1,47 @@
+The three names sound like marketing. The practical difference is: when something breaks, whose problem is it?
+
+## The problem
+
+You want to publish an API and a database. You can rent an empty machine or hand your code to a platform. Price and work change.
+
+## How it works
+
+| Layer | Own machine | IaaS | PaaS | SaaS |
+| --- | --- | --- | --- | --- |
+| Building and hardware | you | provider | provider | provider |
+| Operating system | you | you | provider | provider |
+| Deploying and scaling | you | you | provider | provider |
+| Code | you | you | you | provider |
+| Your data and access | you | you | you | you |
+
+The last row does not change: you pick the password and who may see the data.
+
+## An analogy
+
+Cooking at home, renting a kitchen, ordering meals from your recipe, eating out. The comparison breaks because in the cloud the models mix within one system.
+
+## In real code
+
+The Nidaris backend ships a `Dockerfile`:
+
+```text
+FROM python:3.12-slim
+...
+EXPOSE 8000
+CMD ["sh", "-c", "... uvicorn app.main:app
+  --host 0.0.0.0 --port ${PORT:-8000}"]
+```
+
+(Trimmed.) The port comes from `PORT`, set by the host, and is 8000 when absent. The image works on your computer and on a platform that runs containers.
+
+## How to choose
+
+Start with the one that is least work and does the job. Move to IaaS when you need something the platform will not allow, or when the bill justifies the time spent operating. The most common mistake is assuming the provider backs up and restores the way you imagine: check, and test a restore.
+
+## How it gets asked
+
+**Common question:** "IaaS, PaaS or SaaS: give an example of each."
+
+A good answer explains by responsibility, not only by product names.
+
+<ExpliqueVoce conceito="quem-cuida-do-que" lang="en" pergunta="For a system with a single developer, which model do you pick and what do you accept losing with it?" />
