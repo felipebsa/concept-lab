@@ -29,10 +29,11 @@ const lista = trilha.data.aulas.map((a) => aulas.find((x) => x.id === `${id}/${a
         // Cada aula é uma parada de um caminho, na ordem de estudo.
         <ol class="caminho">
           {lista.map((a) => (
-            <li>
+            // data-texto1, data-texto2...: a frase pronta, no idioma da página, para cada quantidade estudada.
+            <li data-conceitos={a.data.conceitos.join(" ")} {...Object.fromEntries(a.data.conceitos.map((_, i) => [`data-texto${i + 1}`, t.progresso(i + 1, a.data.conceitos.length)]))}>
               <h2><a href={rotas.aula(lang, a.id)}>{traduz(a.data, lang).titulo}</a></h2>
               <p>{traduz(a.data, lang).resumo}</p>
-              <p class="caminho-pe">{t.conceitos(a.data.conceitos.length)}</p>
+              <p class="caminho-pe" data-progresso>{t.conceitos(a.data.conceitos.length)}</p>
             </li>
           ))}
         </ol>

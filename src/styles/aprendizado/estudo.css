@@ -91,3 +91,9 @@
   .caminho p { color: var(--ink-muted); margin-top: .4rem; }
   .caminho .caminho-pe { font: 500 .8rem var(--mono); }
 }
+
+@layer components {
+  .marcar { margin-top: 1rem; }
+  .marcar[hidden] { display: none; }
+  .marcar[aria-pressed="false"] svg { opacity: .35; }
+}
