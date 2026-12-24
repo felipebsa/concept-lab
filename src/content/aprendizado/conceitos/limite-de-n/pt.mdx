@@ -1,0 +1,80 @@
+Antes de escrever qualquer linha, dá para saber se uma ideia vai passar. Basta uma conta com o tamanho da entrada.
+
+## O problema sem isso
+
+Você escreve a solução com dois laços, testa com o exemplo do enunciado, tudo certo. Envia e recebe "tempo excedido". O exemplo tinha 5 números. Os testes do avaliador, 100 mil.
+
+```python roda
+import math
+
+n = 100_000
+print("n log n:", round(n * math.log2(n)))
+print("n²:     ", n * n)
+```
+
+```text saida
+n log n: 1660964
+n²:      10000000000
+```
+
+Um número é a casa dos milhões. O outro, dez bilhões.
+
+## Como decidir
+
+Use uma regra grosseira de partida: um interpretador Python faz na casa das **dezenas de milhões** de passos simples por segundo. É uma ordem de grandeza, não uma promessa. Varia com a máquina e com o que há dentro do passo, por isso meça no computador onde vai rodar:
+
+```python
+import time
+n, t = 10_000_000, time.perf_counter()
+total = 0
+for i in range(n):
+    total += i
+print(time.perf_counter() - t)
+```
+
+Depois leia o limite do enunciado como uma dica:
+
+| n até | Custo que costuma caber |
+| --- | --- |
+| 20 | O(2ⁿ) |
+| 500 | O(n³), com cuidado em Python |
+| 5.000 | O(n²) |
+| 1.000.000 | O(n log n) ou O(n) |
+| 10⁹ ou mais | O(log n) ou uma fórmula |
+
+<Palpite pergunta="n = 3.000 e você tem um laço duplo. Quantos passos? Passa em 1 segundo?">
+
+São 9 milhões no quadrado, ou 4,5 milhões olhando cada par uma vez. Deve passar, se o passo for simples.
+
+</Palpite>
+
+## Uma analogia
+
+É como conferir se o sofá passa na porta antes de carregá-lo pela escada. A medida não diz como carregar, só elimina o que não cabe. A comparação falha porque aqui a "porta" muda com a linguagem e a máquina.
+
+## Reduzir o custo, um degrau de cada vez
+
+Quando a conta não fecha, há trocas conhecidas:
+
+| Se você tem | Tente | Fica |
+| --- | --- | --- |
+| procurar o par com outro laço | dict do que já viu | O(n) |
+| somar o trecho de novo | prefixo ou janela | O(n) |
+| achar o menor repetidas vezes | heap | O(n log n) |
+| testar valores um a um | busca binária na resposta | O(n log M) |
+
+Dentro do mesmo custo, Python ganha muito ao usar o que já é feito em C: `sum`, `sorted`, `Counter` e operações de set fazem o laço fora do interpretador. Isso muda a constante, não a forma. Serve quando faltou pouco, e não salva um O(n²) com n de um milhão.
+
+Quando há vários tamanhos, escreva todos. Com `n` pedidos e `m` produtos, um laço dentro do outro é O(n·m). Se `n` é 100 mil e `m` é 10, está ótimo. Se os dois são 100 mil, não está.
+
+## Quando não usar
+
+Num sistema comum, o gargalo costuma ser disco, rede ou banco, e a tabela acima não vale para eles. Otimizar um laço de 50 itens só deixa o código pior. O erro mais comum é esquecer a memória: uma matriz de 100 mil por 100 mil tem 10 bilhões de posições e não cabe, qualquer que seja o tempo.
+
+## Como cobram isso
+
+**Pergunta comum:** "E se a entrada tivesse um milhão de itens?"
+
+Uma boa resposta faz a conta em voz alta, diz qual parte estoura primeiro (tempo ou memória) e só então propõe a mudança.
+
+<ExpliqueVoce conceito="limite-de-n" lang="pt" pergunta="Um enunciado diz n ≤ 200.000. Que custos você descarta e por quê?" />

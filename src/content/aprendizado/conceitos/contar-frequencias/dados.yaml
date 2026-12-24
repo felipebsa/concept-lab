@@ -1,0 +1,50 @@
+id: contar-frequencias
+trilha: logica
+nivel: 1
+pergunta: {pt: 'Como contar quantas vezes cada coisa aparece?', en: 'How do you count how often each thing appears?'}
+resposta: {pt: 'Um dict em que a chave é a coisa e o valor é a contagem. Uma passada só, O(n). Em Python, collections.Counter já faz isso e ainda entrega os mais comuns.', en: 'A dict where the key is the thing and the value is its count. A single pass, O(n). In Python, collections.Counter does it and also returns the most common ones.'}
+cobrado:
+- entrevista
+- dia-a-dia
+- prova
+cobrado_porque: {pt: 'Anagramas, item mais frequente e primeiro caractere único são exercícios comuns, e contar é rotina em relatórios.', en: 'Anagrams, most frequent item and first unique character are common exercises, and counting is routine in reports.'}
+portas: []
+prerequisitos:
+- dict-e-set-por-dentro
+relacionados: []
+fontes:
+- titulo: 'Python: collections, Counter e defaultdict'
+  url: https://docs.python.org/3/library/collections.html
+  acessado: 2026-12-24
+quiz:
+- pergunta: {pt: 'Como saber se duas palavras são anagramas?', en: 'How can you tell whether two words are anagrams?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Comparar as contagens de letras das duas, en: Compare the letter counts of both}
+    explica: {pt: 'Mesmas letras, mesmas quantidades. O(n).', en: 'Same letters, same amounts. O(n).'}
+  - texto: {pt: Ver se têm o mesmo tamanho, en: Check they have the same length}
+    explica: {pt: 'É necessário, não suficiente.', en: 'Necessary, not sufficient.'}
+  - texto: {pt: Comparar os conjuntos de letras, en: Compare the sets of letters}
+    explica: {pt: 'O set perde as repetições: ''aab'' e ''abb'' dariam iguais.', en: 'A set loses repeats: ''aab'' and ''abb'' would match.'}
+- pergunta: {pt: 'Counter(''abc'')[''z''] devolve:', en: 'Counter(''abc'')[''z''] returns:'}
+  alternativas:
+  - correta: true
+    texto: {pt: '0', en: '0'}
+    explica: {pt: Counter devolve zero para o que não viu., en: Counter returns zero for unseen items.}
+  - texto: {pt: um KeyError, en: a KeyError}
+    explica: {pt: É o que um dict comum faria., en: That is what a plain dict does.}
+  - texto: {pt: None, en: None}
+    explica: {pt: Não. A contagem de algo ausente é zero., en: No. The count of something missing is zero.}
+- pergunta: {pt: 'Contar com lista.count(x) para cada x distinto custa:', en: 'Counting with items.count(x) for each distinct x costs:'}
+  alternativas:
+  - correta: true
+    texto: {pt: O(n²) no pior caso, en: O(n²) in the worst case}
+    explica: {pt: Cada count percorre a lista toda., en: Each count walks the whole list.}
+  - texto: {pt: O(n), en: O(n)}
+    explica: {pt: Só um count é O(n). Muitos se multiplicam., en: One count is O(n). Many multiply.}
+  - texto: {pt: O(1), en: O(1)}
+    explica: {pt: 'count não tem atalho: precisa olhar todos.', en: 'count has no shortcut: it must look at all.'}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

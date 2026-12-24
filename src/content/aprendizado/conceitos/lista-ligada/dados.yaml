@@ -1,0 +1,56 @@
+id: lista-ligada
+trilha: logica
+nivel: 2
+apelidos: {pt: [linked list], en: []}
+pergunta: {pt: 'O que uma lista ligada troca com o vetor?', en: 'What does a linked list trade against an array?'}
+resposta: {pt: 'Cada nó guarda um valor e a referência ao próximo. Inserir ou remover depois de um nó que você já tem é O(1), porque só muda referências. Em troca, chegar à posição i é O(n), e os nós ficam espalhados na memória.', en: 'Each node holds a value and a reference to the next. Inserting or removing after a node you already hold is O(1), since only references change. In exchange, reaching position i is O(n), and the nodes are scattered in memory.'}
+cobrado:
+- entrevista
+- prova
+cobrado_porque: {pt: Inverter a lista e achar ciclo são exercícios clássicos para ver se a pessoa raciocina com referências., en: Reversing a list and finding a cycle are classic exercises to check reasoning with references.}
+portas: []
+prerequisitos:
+- lista-por-dentro
+relacionados: []
+fontes:
+- titulo: 'LeetCode 206: Reverse Linked List'
+  url: https://leetcode.com/problems/reverse-linked-list/
+  acessado: &id001 2026-12-24
+- titulo: 'LeetCode 141: Linked List Cycle'
+  url: https://leetcode.com/problems/linked-list-cycle/
+  acessado: *id001
+- titulo: 'Python: collections.deque'
+  url: https://docs.python.org/3/library/collections.html
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'Inserir depois de um nó que você já tem na mão custa:', en: 'Inserting after a node you already hold costs:'}
+  alternativas:
+  - correta: true
+    texto: {pt: O(1), en: O(1)}
+    explica: {pt: Duas referências mudam., en: Two references change.}
+  - texto: {pt: O(n), en: O(n)}
+    explica: {pt: Seria se fosse preciso procurar o nó antes., en: That is if you had to find the node first.}
+  - texto: {pt: O(n²), en: O(n²)}
+    explica: {pt: Não há laço nenhum., en: There is no loop at all.}
+- pergunta: {pt: 'Ao inverter, por que guardar seguinte = no.prox antes?', en: 'When reversing, why save following = node.next first?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Porque a próxima linha sobrescreve no.prox, en: Because the next line overwrites node.next}
+    explica: {pt: 'Sem a cópia, o resto da lista se perde.', en: Without the copy the rest of the list is lost.}
+  - texto: {pt: Para ir mais rápido, en: To go faster}
+    explica: {pt: Não é questão de velocidade., en: It is not about speed.}
+  - texto: {pt: Porque o Python exige, en: Because Python requires it}
+    explica: {pt: A linguagem não exige nada disso., en: The language requires no such thing.}
+- pergunta: {pt: 'Na detecção de ciclo com dois ponteiros, se há ciclo:', en: 'In two-pointer cycle detection, if there is a cycle:'}
+  alternativas:
+  - correta: true
+    texto: {pt: o rápido alcança o lento dentro do ciclo, en: the fast one catches the slow one inside the cycle}
+    explica: {pt: A distância entre eles diminui uma casa por passo., en: The gap between them shrinks by one each step.}
+  - texto: {pt: o rápido chega ao fim, en: the fast one reaches the end}
+    explica: {pt: Com ciclo não há fim., en: With a cycle there is no end.}
+  - texto: {pt: o lento para, en: the slow one stops}
+    explica: {pt: Os dois continuam andando., en: Both keep moving.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

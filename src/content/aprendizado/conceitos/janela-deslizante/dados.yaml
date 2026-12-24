@@ -1,0 +1,58 @@
+id: janela-deslizante
+trilha: logica
+nivel: 2
+apelidos: {pt: [sliding window], en: [sliding window]}
+pergunta: {pt: 'O que a janela deslizante economiza?', en: 'What does a sliding window save?'}
+resposta: {pt: 'Ela evita recalcular um trecho do zero. Ao andar uma casa, some o item que entra e tire o que sai. Para trechos de tamanho fixo k, o custo cai de O(n·k) para O(n). Quando o tamanho varia, a direita cresce e a esquerda encolhe até a regra valer de novo.', en: 'It avoids recomputing a segment from scratch. When moving one step, add the item that enters and remove the one that leaves. For fixed segments of size k, cost drops from O(n·k) to O(n). When the size varies, the right end grows and the left shrinks until the rule holds again.'}
+cobrado:
+- entrevista
+- prova
+- dia-a-dia
+cobrado_porque: {pt: 'Trecho máximo ou mínimo aparece muito em entrevista, e limitar requisições por minuto usa a mesma ideia.', en: 'Longest or shortest segment questions are frequent, and per-minute request limiting uses the same idea.'}
+portas: []
+prerequisitos:
+- dois-ponteiros-nas-pontas
+relacionados: []
+fontes:
+- titulo: 'LeetCode 3: Longest Substring Without Repeating Characters'
+  url: https://leetcode.com/problems/longest-substring-without-repeating-characters/
+  acessado: &id001 2026-12-24
+- titulo: 'Python: tutorial, estruturas de dados'
+  url: https://docs.python.org/3/tutorial/datastructures.html
+  acessado: *id001
+videos:
+- titulo: Two Pointers in 7 minutes
+  canal: AlgoMasterIO
+  url: https://www.youtube.com/watch?v=QzZ7nmouLTI
+quiz:
+- pergunta: {pt: 'Na janela de tamanho fixo, ao andar uma casa:', en: 'In a fixed-size window, when moving one step:'}
+  alternativas:
+  - correta: true
+    texto: {pt: soma o que entrou e subtrai o que saiu, en: add what entered and subtract what left}
+    explica: {pt: 'Duas operações, qualquer que seja k.', en: 'Two operations, whatever k is.'}
+  - texto: {pt: soma os k itens de novo, en: add the k items again}
+    explica: {pt: É o que a janela evita., en: That is what the window avoids.}
+  - texto: {pt: ordena a janela, en: sort the window}
+    explica: {pt: A soma não precisa de ordem., en: A sum needs no order.}
+- pergunta: {pt: 'Há um while dentro do for. Por que ainda é O(n)?', en: 'There is a while inside the for. Why is it still O(n)?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'A esquerda só avança, no máximo n vezes no total', en: 'The left end only advances, at most n times overall'}
+    explica: {pt: 'Conta-se o total do while, não por volta do for.', en: 'Count the while across the whole run, not per turn of the for.'}
+  - texto: {pt: Porque o while nunca executa, en: Because the while never runs}
+    explica: {pt: Executa. Só não se repete sem limite., en: It does run. It just cannot repeat without bound.}
+  - texto: {pt: 'Não é O(n), é O(n²)', en: 'It is not O(n), it is O(n²)'}
+    explica: {pt: Só seria se a esquerda voltasse para trás., en: Only if the left end moved backwards.}
+- pergunta: {pt: 'Soma de trecho com números negativos e tamanho livre:', en: 'Segment sums with negative numbers and free size:'}
+  alternativas:
+  - correta: true
+    texto: {pt: a janela variável pode errar, en: a variable window can get it wrong}
+    explica: {pt: Aumentar a janela já não garante soma maior. Veja soma de prefixo., en: Growing the window no longer guarantees a bigger sum. See prefix sums.}
+  - texto: {pt: a janela funciona igual, en: the window works the same}
+    explica: {pt: A regra de encolher depende de a soma só crescer., en: The shrinking rule relies on the sum only growing.}
+  - texto: {pt: não há solução, en: there is no solution}
+    explica: {pt: 'Há, com soma de prefixo.', en: 'There is, with prefix sums.'}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

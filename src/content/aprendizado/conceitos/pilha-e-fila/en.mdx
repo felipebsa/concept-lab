@@ -1,0 +1,85 @@
+Your editor flags an unmatched bracket on a line with five nested ones. How does it know which?
+
+## The problem
+
+Counting openings and closings is not enough: `([)]` has the same number of each and is wrong. What matters is **who opened last**.
+
+## Stack
+
+A pile where you only touch the top. Each opening goes on. Each closing must match the top.
+
+```python roda
+def valid(text):
+    pairs = {")": "(", "]": "["}
+    stack = []
+    for c in text:
+        if c in "([":
+            stack.append(c)
+        elif not stack or stack.pop() != pairs[c]:
+            return False
+    return not stack
+
+for t in ["([])", "([)]", "(()", ")"]:
+    print(t, valid(t))
+```
+
+<Palpite pergunta="Which of the four strings are valid?">
+
+```text saida
+([]) True
+([)] False
+(() False
+) False
+```
+
+Only the first. Notice the three ways to fail: wrong top, leftovers at the end, and a closing with an empty stack.
+
+</Palpite>
+
+Step through the [stack animation](/en/aprendizado/algoritmos/pilha-parenteses).
+
+## Queue
+
+Now the other way round: the oldest leaves. A printer, a job queue, people to visit in a graph.
+
+```python roda
+from collections import deque
+
+queue = deque(["report", "photo", "invoice"])
+while queue:
+    print("printing", queue.popleft())
+```
+
+```text saida
+printing report
+printing photo
+printing invoice
+```
+
+The choice between them changes how a whole program behaves: swapping the queue for a stack turns [breadth-first search into depth-first](/en/aprendizado/conceito/bfs-em-largura).
+
+## An analogy
+
+A stack of plates and a checkout line. The plates fail as a picture when someone pulls one from the middle: the structure has no such thing.
+
+## The stack you already use
+
+When a function calls another, the program must remember where to return. It stacks. The last call is the first to finish, and that stack is what a Python traceback shows line by line: the oldest call on top and the error at the bottom.
+
+That is why any [recursion](/en/aprendizado/conceito/pilha-de-chamadas) can become a loop with a stack of your own. Keep the pending work in a list, take from the end, and push what comes next.
+
+A browser's Back button is stack reasoning too, and Forward is a second stack: what leaves one enters the other. On visiting a new page, the Forward stack is emptied. Try writing it with two lists, a good ten-line exercise.
+
+A variation that gets asked is the **monotonic stack**: to find, for each day, the next warmer day, keep on the stack the days still without an answer. Each day goes in and out once, so the total is O(n).
+
+## When not to use them
+
+If you need to find an item by content or from the middle, neither one fits. The most common mistake is calling `pop()` without checking there is something, and getting an `IndexError`.
+
+## How it gets asked
+
+**Common question:** "Given text with parentheses, brackets and braces, say whether it is well formed."
+
+A good answer explains why counting is not enough and covers the three failure cases.
+
+<ExpliqueVoce conceito="pilha-e-fila" lang="en" pergunta="Why do function calls form a stack and not a queue?" />

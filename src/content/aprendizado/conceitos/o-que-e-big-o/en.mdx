@@ -1,0 +1,62 @@
+Your code passes with ten lines of test data and freezes on the real records. The code did not change, only the size of the input. Big-O is how you see that coming.
+
+## The problem without it
+
+You have a list of emails and want to know whether any of them repeats. The first idea is to compare each one with every one after it. Let's count the comparisons:
+
+```python roda
+def comparisons(n):
+    steps = 0
+    for i in range(n):
+        for j in range(i + 1, n):
+            steps += 1
+    return steps
+
+for n in (10, 100, 1000):
+    print(n, comparisons(n))
+```
+
+<Palpite pergunta="The list went from 100 to 1000 items, ten times more. How many times more comparisons?">
+
+```text saida
+10 45
+100 4950
+1000 499500
+```
+
+About a hundred times more. Ten times the input, a hundred times the work.
+
+</Palpite>
+
+## What changes
+
+The exact step count is `n(n-1)/2`. What matters is the shape: when `n` is large, `n²` dominates. We drop the `/2` and the `-n` and write **O(n²)**.
+
+Reading the code is usually enough:
+
+| Shape | What usually causes it | Double n |
+| --- | --- | --- |
+| O(1) | direct access, `x[i]` | same |
+| O(log n) | cutting in half | +1 step |
+| O(n) | one loop over the input | doubles |
+| O(n log n) | sorting | a bit more than doubles |
+| O(n²) | loop inside a loop | 4 times |
+| O(2ⁿ) | trying every subset | impractical |
+
+Two rules help. Parts in sequence add up and the largest one remains: a loop followed by a double loop is O(n²). Nested loops multiply, and each counts what it walks: a loop of `n` inside a loop of `m` is O(n·m).
+
+## An analogy
+
+Looking for a name in a room. Asking each person is O(n). Everyone shaking hands with everyone is O(n²). The comparison fails because people do several things at once, and a simple program does one step at a time.
+
+## When not to use it
+
+Big-O does not say which code is faster with 20 items. On small input, the simple and readable solution wins. It also does not see where the time really goes: one database query inside an O(n) loop weighs far more than a thousand additions. The most common mistake is calling a loop "O(n)" when it contains `if x in items`. That line hides a loop.
+
+## How it gets asked
+
+**Common question:** "What is the time and memory complexity of your solution?"
+
+A good answer says what `n` is, gives the time, gives the extra memory and explains where each comes from. If there is a better way, say what it costs.
+
+<ExpliqueVoce conceito="o-que-e-big-o" lang="en" pergunta="Explain to someone who only times code with a stopwatch why Big-O ignores constants, and when that misleads." />
