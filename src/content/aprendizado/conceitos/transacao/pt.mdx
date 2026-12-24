@@ -1,0 +1,126 @@
+A Ana transfere R$ 600 para o Bruno, mas tem R$ 500. O débito é recusado, como deve ser. O Bruno, mesmo assim, fica com R$ 600 a mais.
+
+## O problema
+
+Exemplo didático, com uma regra no banco: saldo não fica negativo.
+
+```sql roda
+create table accounts (
+  id int primary key,
+  owner text not null,
+  balance int not null check (balance >= 0)
+);
+insert into accounts values
+  (1,'Ana',500), (2,'Bruno',300);
+```
+
+Primeiro o crédito no Bruno, depois o débito na Ana, um comando por vez:
+
+```sql roda
+update accounts set balance = balance + 600 where id = 2;
+```
+
+```sql roda
+update accounts set balance = balance - 600 where id = 1;
+```
+
+```text saida
+ERROR: new row for relation "accounts" violates check constraint "accounts_balance_check"
+DETAIL: Failing row contains (1, Ana, -100).
+```
+
+<Palpite pergunta="O débito falhou. Qual é o saldo do Bruno?">
+
+```sql roda
+select owner, balance from accounts order by id;
+```
+
+```text saida
+owner | balance
+------+--------
+Ana   | 500
+Bruno | 900
+(2 linhas)
+```
+
+900. O dinheiro apareceu do nada: o primeiro comando já estava confirmado.
+
+</Palpite>
+
+## Tudo ou nada
+
+Sem pedir nada, o PostgreSQL confirma cada comando ao terminar. `begin` abre um bloco em que as mudanças só valem no `commit`; `rollback` desfaz.
+
+Vamos devolver o Bruno ao saldo certo e tentar de novo:
+
+```sql roda
+update accounts set balance = 300 where id = 2;
+```
+
+```sql roda
+begin;
+update accounts set balance = balance + 600 where id = 2;
+```
+
+```sql roda
+update accounts set balance = balance - 600 where id = 1;
+```
+
+```text saida
+ERROR: new row for relation "accounts" violates check constraint "accounts_balance_check"
+DETAIL: Failing row contains (1, Ana, -100).
+```
+
+Depois de um erro, a transação fica marcada, e o banco recusa o resto até ela acabar:
+
+```sql roda
+select 1;
+```
+
+```text saida
+ERROR: current transaction is aborted, commands ignored until end of transaction block
+```
+
+```sql roda
+commit;
+```
+
+```sql roda
+select owner, balance from accounts order by id;
+```
+
+```text saida
+owner | balance
+------+--------
+Ana   | 500
+Bruno | 300
+(2 linhas)
+```
+
+Mesmo com `commit`, nada ficou: o PostgreSQL transforma o `commit` de uma transação com erro em `rollback`. Os saldos voltaram ao que eram.
+
+É o que as letras de **ACID** começam a dizer: atomicidade (tudo ou nada), consistência (as regras valem ao fim), isolamento (o meio do caminho não vaza, assunto do [próximo conceito](/aprendizado/conceito/isolamento)) e durabilidade (confirmado fica, mesmo se a máquina cair).
+
+Pense num contrato que só vale com as duas assinaturas. A analogia falha porque o contrato não impede ninguém de ler o rascunho; a transação impede.
+
+<Bancada lang="pt" linguagem="sql" preparo={`create table accounts (
+  id int primary key,
+  owner text not null,
+  balance int not null check (balance >= 0)
+);
+insert into accounts values
+  (1,'Ana',500), (2,'Bruno',300);`} codigo={`begin;
+update accounts set balance = balance + 100 where id = 2;
+update accounts set balance = balance - 100 where id = 1;
+commit;
+select owner, balance from accounts order by id;`} />
+
+## O que ela não desfaz
+
+Um e-mail enviado, uma cobrança num serviço externo, um arquivo gravado: o `rollback` não alcança nada fora do banco. Faça esses efeitos depois do `commit`. E não deixe uma transação aberta enquanto espera a pessoa ou uma API: ela segura travas e atrapalha os outros.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que é ACID? Dê um exemplo." Uma boa resposta usa a transferência, explica atomicidade e isolamento com o que daria errado sem eles e não só recita as quatro palavras.
+
+<ExpliqueVoce conceito="transacao" lang="pt" pergunta="Explique por que o Bruno ficou com R$ 900 e como a transação impede isso." />

@@ -1,0 +1,30 @@
+id: isolamento
+trilha: sql
+nivel: 3
+apelidos: {"pt": ["read committed", "repeatable read", "serializable"], "en": ["read committed", "repeatable read", "serializable"]}
+pergunta: {"pt": "O que uma transação enxerga enquanto outra escreve?", "en": "What does a transaction see while another one writes?"}
+resposta: {"pt": "Depende do nível. No padrão do PostgreSQL, Read Committed, cada comando vê o que já foi confirmado, e duas leituras podem diferir. Em Repeatable Read a transação vê uma foto do começo e pode falhar ao escrever: tente de novo.", "en": "It depends on the level. In PostgreSQL's default, Read Committed, each statement sees what is committed, so two reads may differ. In Repeatable Read the transaction sees a snapshot and may fail on write: retry."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Níveis de isolamento aparecem em entrevistas de back-end.", "en": "Isolation levels show up in back-end interviews."}
+portas: ["banco"]
+prerequisitos: ["transacao"]
+relacionados: ["lock"]
+fontes:
+  - {"titulo": "PostgreSQL 19: Transaction Isolation", "url": "https://www.postgresql.org/docs/current/transaction-iso.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "No nível padrão, ler o saldo duas vezes na mesma transação dá sempre o mesmo?", "en": "At the default level, does reading the balance twice in one transaction always match?"}
+    alternativas:
+      - {"texto": {"pt": "Não, outra transação pode confirmar entre as duas", "en": "No, another transaction may commit in between"}, "explica": {"pt": "Cada comando olha o que já foi confirmado naquele instante.", "en": "Each statement looks at what is committed at that moment."}, "correta": true}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "Isso é Repeatable Read ou acima.", "en": "That is Repeatable Read or above."}}
+      - {"texto": {"pt": "Só se houver índice", "en": "Only with an index"}, "explica": {"pt": "Índice não muda a visibilidade.", "en": "Indexes do not change visibility."}}
+  - pergunta: {"pt": "Em Repeatable Read, o que fazer com could not serialize access?", "en": "In Repeatable Read, what to do with could not serialize access?"}
+    alternativas:
+      - {"texto": {"pt": "Refazer a transação inteira", "en": "Retry the whole transaction"}, "explica": {"pt": "A leitura precisa ser feita de novo, com dados novos.", "en": "The reads must be redone with fresh data."}, "correta": true}
+      - {"texto": {"pt": "Repetir só o último comando", "en": "Retry only the last statement"}, "explica": {"pt": "A transação está abortada, e as leituras são velhas.", "en": "The transaction is aborted and its reads are stale."}}
+      - {"texto": {"pt": "Ignorar", "en": "Ignore it"}, "explica": {"pt": "A escrita não aconteceu.", "en": "The write did not happen."}}
+  - pergunta: {"pt": "No PostgreSQL, Repeatable Read permite leitura fantasma?", "en": "In PostgreSQL, does Repeatable Read allow phantom reads?"}
+    alternativas:
+      - {"texto": {"pt": "Não, embora o padrão SQL permita", "en": "No, although the SQL standard allows it"}, "explica": {"pt": "A implementação é mais forte que o mínimo do padrão.", "en": "The implementation is stronger than the standard's minimum."}, "correta": true}
+      - {"texto": {"pt": "Sim, sempre", "en": "Yes, always"}, "explica": {"pt": "É o que o padrão admite, não o que o PostgreSQL faz.", "en": "That is what the standard allows, not what PostgreSQL does."}}
+      - {"texto": {"pt": "Só em tabelas grandes", "en": "Only on big tables"}, "explica": {"pt": "O tamanho não importa.", "en": "Size does not matter."}}
+revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}
