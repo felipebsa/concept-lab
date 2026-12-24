@@ -1,0 +1,52 @@
+id: embeddings
+trilha: ia
+nivel: 2
+pergunta:
+  pt: "Como um computador compara o significado de duas frases?"
+  en: "How does a computer compare the meaning of two sentences?"
+resposta:
+  pt: "Um modelo transforma cada texto numa lista de números, o embedding. Textos de sentido próximo ficam com vetores próximos. A comparação vira conta, e acha devolução quando o documento fala em troca."
+  en: "A model turns each text into a list of numbers, the embedding. Texts close in meaning get close vectors. Comparison becomes arithmetic, and finds returns when the document says exchange."
+cobrado: [entrevista]
+cobrado_porque:
+  pt: "Embeddings são a base de RAG e de busca semântica."
+  en: "Embeddings underpin RAG and semantic search."
+apelidos: { pt: ["vetor", "busca semântica"], en: ["vector", "semantic search"] }
+relacionados: [busca-por-similaridade]
+fontes:
+  - { titulo: "OpenAI: Embeddings", url: "https://developers.openai.com/api/docs/guides/embeddings", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "O que um embedding é?"
+      en: "What is an embedding?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Uma lista de números que representa um texto", en: "A list of numbers representing a text" }
+        explica: { pt: "Um modelo a calcula.", en: "A model computes it." }
+      - texto: { pt: "Um resumo do texto", en: "A summary of the text" }
+        explica: { pt: "Não se lê como texto.", en: "It cannot be read as text." }
+      - texto: { pt: "Um token", en: "A token" }
+        explica: { pt: "Token é pedaço de entrada; embedding é vetor.", en: "A token is an input chunk; an embedding is a vector." }
+  - pergunta:
+      pt: "Com os vetores de brinquedo, 'devolução' fica mais perto de quê?"
+      en: "With the toy vectors, 'return' is closest to what?"
+    alternativas:
+      - correta: true
+        texto: { pt: "troca", en: "exchange" }
+        explica: { pt: "Os dois eixos inventados apontam parecido.", en: "The two invented axes point alike." }
+      - texto: { pt: "entrega", en: "delivery" }
+        explica: { pt: "Aponta para outro eixo.", en: "It points along another axis." }
+      - texto: { pt: "nenhum", en: "none" }
+        explica: { pt: "A conta sempre ordena.", en: "The maths always ranks." }
+  - pergunta:
+      pt: "Os números dos eixos num embedding real têm nome?"
+      en: "Do the axes of a real embedding have names?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Em geral não dá para nomear cada um", en: "Usually you cannot name each one" }
+        explica: { pt: "No brinquedo eles têm nome só para você ver.", en: "In the toy they are named so you can see." }
+      - texto: { pt: "Sim, cada um é uma palavra", en: "Yes, each is a word" }
+        explica: { pt: "O vetor inteiro representa o texto.", en: "The whole vector represents the text." }
+      - texto: { pt: "Sim, são letras", en: "Yes, they are letters" }
+        explica: { pt: "Não.", en: "No." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

@@ -1,0 +1,66 @@
+A loja tem dezenas de trechos de políticas. A pergunta é "posso devolver um tênis?". Qual trecho vai no pedido ao modelo?
+
+## Ordenar por proximidade
+
+Guarde o vetor de cada trecho e compare com o da pergunta. Os vetores abaixo são inventados, como no conceito anterior:
+
+```python roda
+def proximidade(a, b):
+    ponto = sum(x * y for x, y in zip(a, b))
+    norma = lambda v: sum(x * x for x in v) ** .5
+    return ponto / (norma(a) * norma(b))
+
+acervo = {
+    "Troca em até 7 dias.": (0.9, 0.2),
+    "Entrega em 5 dias.": (0.1, 0.9),
+}
+
+def buscar(vetor, minimo=-1.0):
+    notas = [(round(proximidade(vetor, v), 2), t)
+             for t, v in acervo.items()]
+    return [n for n in sorted(notas, reverse=True)
+            if n[0] >= minimo]
+
+print(buscar((1.0, 0.1)))
+```
+
+```text saida
+[(0.99, 'Troca em até 7 dias.'), (0.21, 'Entrega em 5 dias.')]
+```
+
+<Palpite pergunta="Uma pergunta sobre um assunto que não está no acervo, com vetor (-1, 0.35). O que sai sem corte e com corte 0.5?">
+
+```python roda
+estranha = (-1.0, 0.35)
+print(buscar(estranha))
+print(buscar(estranha, minimo=0.5))
+```
+
+```text saida
+[(0.22, 'Entrega em 5 dias.'), (-0.85, 'Troca em até 7 dias.')]
+[]
+```
+
+Sem corte, o assunto errado fica em primeiro. Com corte, o resultado é vazio, e o assistente pode dizer que não sabe.
+
+</Palpite>
+
+O valor 0.5 é arbitrário neste brinquedo. Com um modelo real, o corte se escolhe testando perguntas com resposta conhecida, porque a escala varia.
+
+## Para muitos trechos
+
+Comparar um por um funciona para poucos. Para muitos, bancos com índice vetorial fazem a busca aproximada, que troca um pouco de precisão por velocidade. A aula de RAG continua daqui.
+
+## Uma analogia
+
+É como pedir a um bibliotecário o livro mais parecido com o que você descreveu: ele sempre traz um.
+
+A comparação falha num ponto: um bom bibliotecário diz "não temos". A ordenação não diz nada sem o corte.
+
+## Quando não usar
+
+Se o usuário procura um nome exato ou um código, use busca por texto, ou as duas juntas.
+
+O erro mais comum é entregar o primeiro colocado ao modelo sem olhar a nota.
+
+<ExpliqueVoce conceito="busca-por-similaridade" lang="pt" pergunta="Por que um corte é necessário e como você escolheria o valor dele?" />

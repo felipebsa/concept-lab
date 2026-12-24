@@ -1,0 +1,66 @@
+The shop has dozens of policy passages. The question is "can I return a trainer?". Which passage goes into the request to the model?
+
+## Rank by closeness
+
+Store each passage's vector and compare with the question's. The vectors below are made up, as in the previous concept:
+
+```python roda
+def closeness(a, b):
+    dot = sum(x * y for x, y in zip(a, b))
+    norm = lambda v: sum(x * x for x in v) ** .5
+    return dot / (norm(a) * norm(b))
+
+collection = {
+    "Exchange within 7 days.": (0.9, 0.2),
+    "Delivery in 5 days.": (0.1, 0.9),
+}
+
+def search(vector, minimum=-1.0):
+    scores = [(round(closeness(vector, v), 2), t)
+              for t, v in collection.items()]
+    return [s for s in sorted(scores, reverse=True)
+            if s[0] >= minimum]
+
+print(search((1.0, 0.1)))
+```
+
+```text saida
+[(0.99, 'Exchange within 7 days.'), (0.21, 'Delivery in 5 days.')]
+```
+
+<Palpite pergunta="A question about something not in the collection, with vector (-1, 0.35). What comes out without a cut-off and with cut-off 0.5?">
+
+```python roda
+odd = (-1.0, 0.35)
+print(search(odd))
+print(search(odd, minimum=0.5))
+```
+
+```text saida
+[(0.22, 'Delivery in 5 days.'), (-0.85, 'Exchange within 7 days.')]
+[]
+```
+
+Without a cut-off the wrong topic ranks first. With it the result is empty, and the assistant can say it does not know.
+
+</Palpite>
+
+The value 0.5 is arbitrary in this toy. With a real model you choose the cut-off by testing questions with known answers, because the scale varies.
+
+## For many passages
+
+Comparing one by one works for a few. For many, databases with a vector index do approximate search, trading a little precision for speed. The RAG lesson carries on from here.
+
+## An analogy
+
+It is asking a librarian for the book most like your description: they always bring one.
+
+The comparison breaks at one point: a good librarian says "we do not have it". Ranking says nothing without the cut-off.
+
+## When not to use it
+
+If the user is after an exact name or code, use text search, or both together.
+
+The most common mistake is handing the top result to the model without looking at its score.
+
+<ExpliqueVoce conceito="busca-por-similaridade" lang="en" pergunta="Why is a cut-off needed and how would you choose its value?" />
