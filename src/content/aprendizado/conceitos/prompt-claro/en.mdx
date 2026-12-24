@@ -1,0 +1,68 @@
+The shop assistant's request was: "Answer the customers." The result: long paragraphs, slang and answers about things the shop does not sell. The case is made up for teaching.
+
+## Improve in steps
+
+**Step 1, who and where.** "You serve customers of a shoe shop through the site chat."
+
+**Step 2, why.** "Keep answers short, because most people read on a phone."
+
+**Step 3, the limit.** "Answer only about orders, returns and sizes. For anything else, say you cannot help."
+
+**Step 4, the format.** "At most three sentences, no emoji."
+
+[Claude's documentation](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) suggests thinking of the model as a new employee with little context and doing the colleague test: if an outsider would be confused by the request, the model would be too.
+
+<Palpite pergunta="Which step do you think prevents most off-topic answers?">
+
+Step 3, because it says what to do with everything left out. Without it, the model tries to be useful on any subject.
+
+</Palpite>
+
+## Separate the parts
+
+When there are instructions, a document and a question, mark each part:
+
+```text
+<instructions>
+Answer only from the document.
+</instructions>
+<document>
+Returns within 7 days, unworn.
+</document>
+<question>Can I return worn?</question>
+```
+
+The tags help the model not to read the document as an instruction. They help, with no guarantee: if the document comes from outside, an order hidden in it may still be followed. For long texts, the same page suggests the document first and the question last.
+
+## Measure, do not feel
+
+A simple test of the three-sentence limit:
+
+```python roda
+def sentences(text):
+    return sum(text.count(p) for p in ".!?")
+
+reply = ("Yes, within 7 days. "
+         "The pair must be unworn.")
+print(sentences(reply) <= 3)
+```
+
+```text saida
+True
+```
+
+The count is crude (abbreviations confuse it), but it runs on every answer.
+
+## An analogy
+
+It is a briefing for someone who joined the team today.
+
+The comparison breaks at one point: the newcomer asks when they do not understand. The model answers with what it has.
+
+## When not to overdo it
+
+A one-line request is fine for a casual chat. Long rules for a simple task cost tokens and may contradict each other.
+
+The most common mistake is listing prohibitions and never saying what you want.
+
+<ExpliqueVoce conceito="prompt-claro" lang="en" pergunta="Rewrite 'Answer the customers' with who, why, limit and format." />

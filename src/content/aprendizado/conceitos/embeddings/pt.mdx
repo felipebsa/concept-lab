@@ -1,0 +1,56 @@
+O documento da loja diz "troca em até 7 dias". A cliente escreve "posso devolver?". Uma busca por palavra não acha nada, porque "devolver" não está lá.
+
+## A ideia
+
+Um **embedding** é uma lista de números que um modelo calcula para um texto, feita para que textos de sentido próximo fiquem próximos. O [guia da OpenAI](https://developers.openai.com/api/docs/guides/embeddings) descreve assim: distâncias pequenas indicam textos mais relacionados. Ele informa, por exemplo, 1536 números por padrão no modelo `text-embedding-3-small` (consulta em 24/12/2026).
+
+## Um brinquedo com dois eixos
+
+Os vetores abaixo são **inventados** para você enxergar. Um modelo real aprende centenas ou milhares de eixos sem nome.
+
+```python roda
+# (quer desfazer a compra?, fala de envio?)
+vetores = {
+    "troca": (0.9, 0.2),
+    "entrega": (0.1, 0.9),
+    "devolução": (1.0, 0.1),
+}
+
+def proximidade(a, b):
+    ponto = sum(x * y for x, y in zip(a, b))
+    norma = lambda v: sum(x * x for x in v) ** .5
+    return ponto / (norma(a) * norma(b))
+```
+
+<Palpite pergunta="Qual das duas fica mais perto de 'devolução'?">
+
+```python roda
+alvo = vetores["devolução"]
+for nome in ("troca", "entrega"):
+    print(nome, round(proximidade(alvo, vetores[nome]), 2))
+```
+
+```text saida
+troca 0.99
+entrega 0.21
+```
+
+"troca" ganha, mesmo sendo outra palavra.
+
+</Palpite>
+
+A função é a **similaridade do cosseno**: compara a direção dos vetores, com 1 para a mesma direção. É a que os exemplos do guia usam.
+
+## Uma analogia
+
+É um mapa onde frases parecidas moram no mesmo bairro.
+
+A comparação falha num ponto: um mapa tem duas dimensões que você vê. O espaço dos embeddings tem muitas e não se desenha.
+
+## Quando não usar
+
+Para achar um código de pedido, um nome próprio ou um número exato, a busca por palavra é melhor. Proximidade de sentido pode devolver o parecido em vez do igual.
+
+O erro mais comum é comparar vetores de modelos diferentes. Cada modelo tem o seu espaço.
+
+<ExpliqueVoce conceito="embeddings" lang="pt" pergunta="Por que 'devolver' acha um texto sobre 'troca' com embeddings e não com busca por palavra?" />

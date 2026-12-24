@@ -1,0 +1,78 @@
+A loja mudou o prazo de troca de 30 para 7 dias. Você diz isso ao assistente numa conversa, ele responde certo, e no dia seguinte volta ao prazo antigo. O caso é didático.
+
+## Três coisas diferentes
+
+- **Pré-treino:** o modelo ajusta seus parâmetros em quantidades enormes de texto. Vem pronto.
+- **Ajuste fino:** um treino extra, menor, com exemplos da sua tarefa. Muda o modelo.
+- **Prompt:** texto que vai junto no pedido. Não muda o modelo.
+
+## Um brinquedo
+
+Um "modelo" que só conta qual palavra segue qual:
+
+```python roda
+from collections import Counter, defaultdict
+
+def treinar(modelo, texto):
+    palavras = texto.split()
+    for a, b in zip(palavras, palavras[1:]):
+        modelo[a][b] += 1
+
+def prever(modelo, palavra):
+    return modelo[palavra].most_common(1)[0][0]
+
+modelo = defaultdict(Counter)
+treinar(modelo, "prazo de 30 dias . prazo de 30 dias .")
+print(prever(modelo, "de"))
+```
+
+```text saida
+30
+```
+
+<Palpite pergunta="Agora chamamos prever várias vezes e depois treinamos 3 vezes a frase nova. O que sai?">
+
+```python roda
+for _ in range(5):
+    prever(modelo, "de")
+print(prever(modelo, "de"))
+
+for _ in range(3):
+    treinar(modelo, "prazo de 7 dias .")
+print(prever(modelo, "de"))
+```
+
+```text saida
+30
+7
+```
+
+Perguntar muitas vezes não mudou nada. Só o treino mudou: 3 ocorrências de "7" passaram as 2 de "30".
+
+</Palpite>
+
+Um modelo de verdade não é uma tabela, e o ajuste fino não troca um número por outro desse jeito. O brinquedo mostra só a diferença entre ler o que o modelo tem e alterá-lo.
+
+## Então como a loja atualiza o prazo?
+
+O caminho simples é pôr a regra atual no pedido, sempre, vinda de um lugar que você edita:
+
+```python
+instrucao = f"Prazo de troca atual: {prazo} dias."
+```
+
+Muda o número no banco e a próxima resposta já usa o novo.
+
+## Uma analogia
+
+O treino é o que a pessoa aprendeu na vida. O prompt é o recado colado na mesa dela hoje. Tire o recado e ela volta ao que sabia.
+
+A comparação falha num ponto: uma pessoa acaba decorando o recado. O modelo nunca decora por ler um prompt.
+
+## Quando não usar o prompt para tudo
+
+Se a instrução é enorme e repetida em toda chamada, custa tokens e pode confundir. Aí se mede se vale um documento buscado sob demanda, ou outra saída.
+
+O erro mais comum é achar que corrigir na conversa ensina o modelo.
+
+<ExpliqueVoce conceito="treino-ajuste-e-prompt" lang="pt" pergunta="Um colega diz: já expliquei a regra ao modelo ontem. O que você responde e o que propõe?" />
