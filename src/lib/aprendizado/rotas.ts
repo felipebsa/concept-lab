@@ -24,6 +24,11 @@ export const rotas = {
   sistema: (lang: Lang, id: string) => `${raiz(lang)}/sistemas/${id}`,
   perguntas: (lang: Lang) => `${raiz(lang)}/perguntas`,
   pergunta: (lang: Lang, id: string) => `${raiz(lang)}/perguntas/${id}`,
+  stacks: (lang: Lang) => `${raiz(lang)}/stacks`,
+  /** Ferramenta não tem página: o link abre a ficha dela no painel. */
+  tecnologia: (lang: Lang, id: string) => `${raiz(lang)}/stacks#${id}`,
+  linguagem: (lang: Lang, id: string) => `${raiz(lang)}/stacks/${id}`,
+  compararLinguagens: (lang: Lang) => `${raiz(lang)}/stacks/mesma-tarefa`,
   tradeOffs: (lang: Lang) => `${raiz(lang)}/trade-offs`,
   tradeOff: (lang: Lang, id: string) => `${raiz(lang)}/trade-offs/${id}`,
 };

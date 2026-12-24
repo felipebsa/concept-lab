@@ -3,11 +3,12 @@
  * O formato está explicado em docs/conteudo.md.
  */
 import { defineCollection } from "astro:content";
-import { glob } from "astro/loaders";
+import { file, glob } from "astro/loaders";
 import type { z } from "astro/zod";
 import { etapa, dica, empresa, carreira } from "./lib/aprendizado/schema-carreira";
 import { noticia } from "./lib/aprendizado/schema-noticia";
 import { grafico } from "./lib/aprendizado/schema-mercado";
+import { linguagem, tecnologia, caminhoStack } from "./lib/aprendizado/schema-stack";
 import { algoritmo, aula, conceito, pergunta_banco, simulado, sistema, terminal, tradeOff, trilha } from "./lib/aprendizado/schema";
 
 const base = "src/content/aprendizado";
@@ -20,6 +21,11 @@ export const collections = {
   dicas: lista("entrevistas/dicas", dica),
   empresas: lista("entrevistas/empresas", empresa),
   carreiras: lista("carreiras", carreira),
+  linguagens: lista("linguagens", linguagem),
+  // Um arquivo só, com o id como chave.
+  tecnologias: defineCollection({ loader: file(`${base}/tecnologias.yaml`), schema: tecnologia }),
+  // id: o da carreira
+  caminhosStack: defineCollection({ loader: file(`${base}/caminhos-stack.yaml`), schema: caminhoStack }),
   trilhas: defineCollection({
     loader: glob({ pattern: "*.yaml", base: `${base}/trilhas`, generateId: ({ entry }) => semExtensao(entry) }),
     schema: trilha,

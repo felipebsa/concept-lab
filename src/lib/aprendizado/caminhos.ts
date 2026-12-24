@@ -15,3 +15,4 @@ export const caminhosConceito = async () => (await conteudo()).conceitos.map((c)
 export const caminhosTradeOff = async () => (await tradeOffs()).map((t) => ({ params: { id: t.id } }));
 export const caminhosAlgoritmo = async () => (await getCollection("algoritmos")).map((a) => ({ params: { id: a.id } }));
 export const caminhosSistema = async () => (await sistemas()).map((s) => ({ params: { id: s.id } }));
+export const caminhosLinguagem = async () => (await getCollection("linguagens")).map((l) => ({ params: { id: l.id } }));
