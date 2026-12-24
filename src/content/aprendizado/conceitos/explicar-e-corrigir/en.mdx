@@ -1,0 +1,63 @@
+The guest list now works: the function cleans each email with `.strip().lower()` and stores the clean form. You followed every step. Is that understanding or recognising?
+
+## Explain without looking
+
+Close the code and write, in three or four sentences, what the function does and **why**. For instance: "It goes through the emails, removes spaces and capitals and only keeps those not yet in the list, so the order of arrival stays."
+
+Research reviews of study techniques rate [explaining to yourself as moderately useful](https://www.psychologicalscience.org/journals/pspi/1529100612453266/), and testing yourself as highly useful. That is why the explanation ends in a test.
+
+## Predict a new case
+
+```python roda
+def clean(email):
+    return email.strip().lower()
+
+a = clean("ana@example.com")
+```
+
+<Palpite pergunta="What is clean('ana @example.com') == a, with a space before the @?">
+
+```python roda
+print(clean("ana @example.com") == a)
+```
+
+```text saida
+False
+```
+
+`strip` only removes spaces at the ends. If your explanation was "it removes the spaces", it was wider than the code.
+
+</Palpite>
+
+## Ask for correction, not a rewrite
+
+```text
+I will explain a function. Do not rewrite
+my explanation.
+1. Point out what is wrong or vague.
+2. Give me an input that breaks what I
+   said, without telling me the result.
+
+Code: <paste it here>
+My explanation: <paste it here>
+```
+
+Predict the result for the input you get, then run it. Python decides, not the conversation. If the AI says it is all correct, ask for a hard case anyway: praise tests nothing.
+
+## An analogy
+
+It is like giving a visitor directions. When you have to say it, "turn over there" will not do, and you find you do not know the street's name.
+
+The comparison breaks at one point. A visitor asks when they do not follow. The AI may fill in what you left vague on its own and carry on as if it were clear. That is why the request tells it to point at the vague parts.
+
+## Close the loop
+
+Try, ask for a hint, explain and correct. At the end, note what you got wrong in one line ("`strip` is only the ends") and try a similar problem another day. Another variation fits here: removing repeats from a list of phone numbers, with brackets and dashes. The idea is the same, the clean-up changes.
+
+## When not to use it
+
+Explaining everything is tiring and pays little. Keep it for what you will use again or explain to someone else. A configuration option does not need an essay.
+
+The most common mistake is explaining while looking at the code and narrating it line by line. That is reading aloud. Say what goes in, what comes out, why each decision exists and what breaks without it.
+
+<ExpliqueVoce conceito="explicar-e-corrigir" lang="en" pergunta="Explain the without_repeats function to someone who has never seen it and name an input it still treats as different when it perhaps should not." />

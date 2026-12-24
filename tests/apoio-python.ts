@@ -23,6 +23,7 @@ for caso in casos:
     sys.settrace(rastro)
     try: retorno, terminou = funcao(*caso["args"]), True
     except Parou: retorno, terminou = None, False
+    except Exception: retorno, terminou = None, False
     finally: sys.settrace(None)
     saida.append({"linhas": linhas, "retorno": retorno, "terminou": terminou})
 json.dump(saida, sys.stdout)

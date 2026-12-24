@@ -1,0 +1,31 @@
+/* Janela deslizante: a fita de letras, a moldura que estica e encolhe, e uma faixa por volta do laço. */
+@layer components {
+  .jd { --passo: calc(100% / var(--n)); font-family: var(--mono); max-width: 42rem; margin-inline: auto; }
+  .jd-fita { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); padding-block: 6px; }
+  .jd-letra { display: grid; justify-items: center; gap: .1rem; padding: .7rem 0 .4rem; margin-inline: 1px; background: var(--surface-sunken); transition: background-color .25s, color .25s; }
+  .jd-letra b { font-size: clamp(1.1rem, 4.5vw, 2rem); font-weight: 650; line-height: 1.2; }
+  .jd-letra small { font-size: .7rem; color: var(--ink-muted); }
+  .jd-letra.saiu { background: none; box-shadow: inset 0 0 0 1px var(--border); }
+  .jd-letra.saiu b { color: var(--ink-muted); font-weight: 450; }
+  .jd-letra.chegou { background: var(--primary); color: var(--on-primary); }
+  .jd-letra.repetida { background: var(--peach); color: var(--on-peach); }
+  .jd-letra.chegou small, .jd-letra.repetida small { color: inherit; }
+  .jd-janela { position: absolute; inset-block: 0; left: calc(var(--de, 0) * var(--passo)); width: calc(var(--quantos, 1) * var(--passo)); border: 3px solid var(--ink); pointer-events: none; transition: left .6s var(--porta), width .6s var(--porta); }
+  .jd-janela::after { content: ""; position: absolute; inset: auto 0 0; height: 40%; background: repeating-linear-gradient(90deg, rgb(255 255 255 / .16) 0 2px, transparent 2px 6px), var(--border-strong); opacity: 0; transform: scaleY(0); transform-origin: bottom; transition: transform .5s var(--porta), opacity .16s .3s; }
+  .jd-janela.fechada::after { opacity: .92; transform: scaleY(1); transition: transform .5s var(--porta); }
+  .jd-placar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3rem; margin-top: .6rem; color: var(--ink-muted); }
+  .jd-placar p { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+  .jd-set { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+  .jd-set::before { content: "{"; margin-left: .3rem; }
+  .jd-set::after { content: "}"; }
+  .jd-set i { min-width: 1.7rem; padding: .15rem 0; text-align: center; font-style: normal; font-weight: 650; background: var(--primary-soft); color: var(--ink); }
+  .jd-best { flex: none; }
+  .jd-best b { display: inline-block; min-width: 2.2rem; margin-left: .3rem; font-size: 1.8rem; text-align: center; color: var(--ink); }
+  .jd-titulo { margin: .6rem 0 .4rem; font-size: .85rem; color: var(--ink-muted); }
+  .jd-voltas { display: grid; gap: 2px; }
+  .jd-volta { position: relative; height: clamp(.95rem, 2.1svh, 1.2rem); }
+  .jd-volta span { position: absolute; inset-block: 0; left: calc(var(--de, 0) * var(--passo) + 1px); width: calc(var(--quantos, 1) * var(--passo) - 2px); display: grid; place-items: center; font-size: .75rem; font-weight: 600; line-height: 1; background: var(--surface-sunken); opacity: 0; transition: opacity .16s; }
+  .jd-volta.vista span { opacity: 1; }
+  .jd-volta.recorde span { background: var(--primary); color: var(--on-primary); }
+  .jd-volta.repete span { background: var(--peach); color: var(--on-peach); }
+}

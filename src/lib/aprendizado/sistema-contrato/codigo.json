@@ -1,0 +1,50 @@
+{
+  "commit": "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1",
+  "trechos": {
+    "fila": {
+      "caminho": "backend/app/core/request_queue.py",
+      "linhas": "52-58",
+      "codigo": "limit = MAX_IMPORT_BODY if importing else MAX_BODY if signed else MAX_ANONYMOUS_BODY\nlength = headers.get(\"content-length\", \"0\")\nif not length.isdecimal() or int(length) > limit:\n    return await refuse(413, \"Request too large\")\ntry:\n    async with asyncio.timeout(IMPORT_TIMEOUT if importing else BODY_TIMEOUT):\n        body = await self.read(receive, limit)"
+    },
+    "login": {
+      "caminho": "backend/app/core/security.py",
+      "linhas": "57-64",
+      "codigo": "def landlord_from_token(token: str, use: str, db: Session) -> Landlord | None:\n    payload = read_token(token)\n    if payload is None or payload.get(\"use\") != use:\n        return None\n    landlord = db.get(Landlord, int(payload[\"sub\"]))\n    if landlord is None or payload.get(\"pwd\") != password_mark(landlord):\n        return None\n    return landlord"
+    },
+    "dados": {
+      "caminho": "backend/app/schemas/contract.py",
+      "linhas": "11-19",
+      "codigo": "class SchemaContractCreate(BaseModel):\n    property_id: int\n    client_id: int\n    value: MoneyInput\n    start_date: ContractDate\n    end_date: ContractDate\n    status: ContractStatus\n    extra_data: ExtraData\n    priority: Priority = Priority.NORMAL"
+    },
+    "vez": {
+      "caminho": "backend/app/core/board.py",
+      "linhas": "32-37",
+      "codigo": "def lock_account(db: Session, landlord_id: int):\n    \"\"\"Uma mudança por vez nos quadros, no arquivo e na lixeira de cada conta. Sem isso, duas exclusões simultâneas\n    poderiam apagar as duas últimas colunas de um status, um cartão poderia entrar em uma coluna que está sendo excluída,\n    ou um contrato novo poderia nascer em um imóvel que está indo para a lixeira.\n    \"\"\"\n    db.execute(select(Landlord.id).where(Landlord.id == landlord_id).with_for_update())"
+    },
+    "imovel": {
+      "caminho": "backend/app/routes/contract.py",
+      "linhas": "36-39",
+      "codigo": "query_p = select(Property).where(and_(Property.id==contract.property_id, in_use(Property, cl.id)))\nget_query_p = db.execute(query_p).scalar_one_or_none()\nif get_query_p is None:\n    raise HTTPException(status_code=404, detail=\"not exist this property id\")"
+    },
+    "inquilino": {
+      "caminho": "backend/app/routes/contract.py",
+      "linhas": "41-44",
+      "codigo": "query_c = select(Client).where(and_(Client.id==contract.client_id, in_use(Client, cl.id)))\nget_query_c = db.execute(query_c).scalar_one_or_none()\nif get_query_c is None:\n    raise HTTPException(status_code=404, detail=\"not exist this client id\")"
+    },
+    "periodo": {
+      "caminho": "backend/app/routes/contract.py",
+      "linhas": "23-31",
+      "codigo": "def check_active_contract(db: Session, landlord_id: int, property_id: int, start_date: datetime, end_date: datetime, contract_id: Optional[int] = None):\n    \"\"\"Um contrato ativo não pode já ter terminado nem dividir o período com outro ativo do mesmo imóvel.\"\"\"\n    if end_date.date() < today():\n        raise HTTPException(status_code=400, detail=\"An active contract cannot have an end_date in the past\")\n\n    # trava o imóvel até o commit: dois cadastros simultâneos não passam juntos pela conferência\n    db.execute(select(Property.id).where(and_(Property.id == property_id, in_use(Property, landlord_id))).with_for_update())\n    if overlapping_contract(db, landlord_id, property_id, start_date, end_date, contract_id) is not None:\n        raise HTTPException(status_code=409, detail=\"Property already has an active contract in this period\")"
+    },
+    "banco": {
+      "caminho": "backend/app/routes/contract.py",
+      "linhas": "60-68",
+      "codigo": "db.add(db_contract)\ntry:\n    if contract.status == ContractStatus.ACTIVE:  # um rascunho ou contrato antigo não muda o imóvel\n        sync_property_status(db, contract.property_id)\n    db.commit()\n    db.refresh(db_contract)\nexcept IntegrityError:\n    db.rollback()\n    raise HTTPException(status_code=400, detail=\"Invalid data: end_date must be greater than start_date and value must be greater than zero.\")"
+    },
+    "resposta": {
+      "caminho": "backend/app/schemas/contract.py",
+      "linhas": "39-51",
+      "codigo": "class SchemaContractResponse(CardFields):\n    id: int\n    landlord_id: int\n    property_id: int\n    client_id: int\n    value: float  # número no JSON; um Decimal viraria texto\n    start_date: datetime\n    end_date: datetime\n    status: ContractStatus\n    extra_data: Optional[dict]\n    created_at: datetime\n\n    model_config=ConfigDict(from_attributes=True)"
+    }
+  }
+}

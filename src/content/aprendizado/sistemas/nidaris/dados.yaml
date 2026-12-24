@@ -1,0 +1,94 @@
+id: nidaris
+ordem: 1
+nome: Nidaris
+origem: felipe
+oque: { pt: "Sistema para quem aluga imóveis", en: "A system for people who rent out property" }
+pergunta:
+  pt: "Como desfazer uma exclusão que levou outras coisas junto?"
+  en: "How do you undo a deletion that took other things with it?"
+resposta:
+  pt: "Não apague: marque. O que sai de uso no mesmo gesto recebe o mesmo código de grupo, e restaurar devolve o grupo inteiro, sem trazer o que já estava na lixeira antes."
+  en: "Don't delete: mark. Whatever leaves in the same action gets the same group code, and restoring brings back the whole group, without what was already in the trash before."
+ensina:
+  pt: "Desfazer de verdade, dados separados por conta e regras garantidas pelo banco."
+  en: "Real undo, data separated by account, and rules enforced by the database."
+repo: felipebsa/Nidaris
+commit: aa5384ab89ee70c95060e2b6d914a9c3b5404ca1
+linguagem: "Python, TypeScript"
+simulacao:
+  titulo: { pt: "Um imóvel, dois contratos e um serviço", en: "One property, two contracts and one service" }
+  grupo: { pt: "Como a exclusão funciona", en: "How deleting works" }
+  lugares:
+    - { id: uso, nome: { pt: "Em uso", en: "In use" }, largo: true }
+    - { id: g1, nome: { pt: "Lixeira, primeiro gesto", en: "Trash, first action" } }
+    - { id: g2, nome: { pt: "Lixeira, segundo gesto", en: "Trash, second action" } }
+  pecas:
+    imovel: { pt: "imóvel", en: "property" }
+    antigo: { pt: "contrato antigo", en: "old contract" }
+    atual: { pt: "contrato atual", en: "current contract" }
+    servico: { pt: "pintura", en: "paint job" }
+  modos:
+    - id: marcar
+      nome: { pt: "Só marcar “na lixeira”", en: "Just mark “in trash”" }
+      falhou: true
+      fim: { pt: "O contrato que a pessoa tinha jogado fora de propósito reapareceu.", en: "The contract the person had thrown away on purpose came back." }
+      quadros:
+        - diz: { pt: "Tudo em uso. A pessoa joga fora o contrato antigo.", en: "Everything in use. The person throws away the old contract." }
+          em: { uso: [imovel, antigo, atual, servico] }
+        - diz: { pt: "Dias depois, ela exclui o imóvel. O contrato atual e a pintura não fazem sentido sem ele.", en: "Days later they delete the property. The current contract and the paint job make no sense without it." }
+          em: { uso: [imovel, atual, servico], g1: [antigo] }
+        - diz: { pt: "Vai tudo para a lixeira. Cada linha só sabe que está lá.", en: "It all goes to the trash. Each row only knows that it is there." }
+          em: { uso: [], g1: [antigo], g2: ["imovel!agora", "atual!agora", "servico!agora"] }
+          pergunta: { pt: "A pessoa se arrepende e restaura o imóvel. O que volta?", en: "They change their mind and restore the property. What comes back?" }
+        - diz: { pt: "Tudo o que era daquele imóvel. O sistema não tem como saber o que saiu antes.", en: "Everything that belonged to the property. The system can't tell what left earlier." }
+          em: { uso: [imovel, atual, servico, "antigo!erro"], g1: [], g2: [] }
+    - id: grupo
+      nome: { pt: "Marcar com o grupo", en: "Mark with a group" }
+      fim: { pt: "Voltou exatamente o que saiu junto. É assim que o Nidaris faz.", en: "Exactly what left together came back. This is what Nidaris does." }
+      quadros:
+        - diz: { pt: "A pessoa joga fora o contrato antigo. Ele ganha um código de grupo só dele.", en: "The person throws away the old contract. It gets a group code of its own." }
+          em: { uso: [imovel, atual, servico], g1: ["antigo!agora"] }
+          notas: { g1: { pt: "grupo 7f3a", en: "group 7f3a" } }
+        - diz: { pt: "Depois exclui o imóvel. Os três que saem agora dividem um código novo.", en: "Later they delete the property. The three that leave now share a new code." }
+          em: { uso: [], g1: [antigo], g2: ["imovel!agora", "atual!agora", "servico!agora"] }
+          notas: { g1: { pt: "grupo 7f3a", en: "group 7f3a" }, g2: { pt: "grupo c21e", en: "group c21e" } }
+          pergunta: { pt: "E agora, ao restaurar o imóvel, o que volta?", en: "And now, when the property is restored, what comes back?" }
+        - diz: { pt: "O grupo c21e, inteiro. O contrato antigo continua na lixeira.", en: "Group c21e, all of it. The old contract stays in the trash." }
+          em: { uso: ["imovel!feito", "atual!feito", "servico!feito"], g2: [] }
+          notas: { g1: { pt: "grupo 7f3a", en: "group 7f3a" } }
+caminho:
+  - quem: { pt: "A pessoa", en: "The person" }
+    faz: { pt: "Escolhe um imóvel e manda para a lixeira.", en: "Picks a property and sends it to the trash." }
+  - quem: { pt: "A conta", en: "The account" }
+    faz: { pt: "É trancada. Um contrato novo não pode nascer em um imóvel que está saindo.", en: "Gets locked. A new contract can't be born on a property that is on its way out." }
+    codigo: { caminho: backend/app/core/board.py, linhas: "32-37" }
+  - quem: { pt: "A busca", en: "The lookup" }
+    faz: { pt: "Pega o imóvel só se ele for desta conta. Se um dos itens pedidos não for, o pedido inteiro é recusado com 404.", en: "Takes the property only if it belongs to this account. If one of the requested items doesn't, the whole request is refused with a 404." }
+    codigo: { caminho: backend/app/core/shelf.py, linhas: "38-51" }
+  - quem: { pt: "O grupo", en: "The group" }
+    faz: { pt: "Um código novo vai para o imóvel, os contratos e os serviços em uso. Só o imóvel ganha `shelf_root`, que quer dizer: foi este que a pessoa escolheu.", en: "One new code goes on the property and on its contracts and services in use. Only the property gets `shelf_root`, meaning: this is the one the person picked." }
+    codigo: { caminho: backend/app/core/shelf.py, linhas: "54-85" }
+  - quem: { pt: "A volta", en: "The way back" }
+    faz: { pt: "Devolve o grupo e puxa o que ele precisa. Um contrato nunca volta sem o imóvel e o inquilino dele.", en: "Returns the group and pulls in what it needs. A contract never comes back without its property and its tenant." }
+    codigo: { caminho: backend/app/core/shelf.py, linhas: "96-124" }
+decisoes:
+  - nome: { pt: "Guardar em vez de apagar", en: "Shelve instead of delete" }
+    ganha: { pt: "Um clique errado tem volta, com tudo que saiu junto.", en: "A wrong click can be undone, along with everything that left with it." }
+    paga: { pt: "Toda consulta do sistema precisa lembrar que existe uma lixeira. Quem esquecer mostra dado apagado. E apagar de verdade vira uma segunda função, com a ordem certa entre as tabelas.", en: "Every query in the system has to remember there is a trash. Forget once and deleted data shows up. And truly deleting becomes a second feature, with the right order across tables." }
+    codigo: { caminho: backend/app/models/shelf.py, linhas: "10-15" }
+  - nome: { pt: "Uma função responde “é seu e está em uso?”", en: "One function answers “is it yours and in use?”" }
+    ganha: { pt: "`in_use` junta as duas condições. É a resposta ao preço da decisão anterior: um lugar só para revisar.", en: "`in_use` joins both conditions. It answers the previous decision's cost: a single place to review." }
+    paga: { pt: "Alguém ainda pode escrever uma consulta sem chamar a função. O PostgreSQL tem segurança por linha, que não deixa esquecer, mas cobra configurar cada conexão com a conta certa.", en: "Someone can still write a query without calling it. PostgreSQL has row-level security, which won't let you forget, but it makes you set the right account on every connection." }
+    codigo: { caminho: backend/app/core/tenant.py, linhas: "18-20" }
+  - nome: { pt: "Um pagamento por mês, garantido pelo banco", en: "One payment per month, enforced by the database" }
+    ganha: { pt: "Nenhum caminho do código consegue gravar o mesmo mês duas vezes. Marcar um repetido responde 409; em lote, os repetidos são pulados.", en: "No path through the code can store the same month twice. Marking a duplicate answers 409; in bulk, duplicates are skipped." }
+    paga: { pt: "A regra fica dura. Se um dia alguém pagar o mesmo mês em duas partes, a tabela precisa mudar antes da tela.", en: "The rule becomes rigid. If someone ever pays one month in two parts, the table has to change before the screen does." }
+    codigo: { caminho: backend/app/models/payment.py, linhas: "23-26" }
+  - nome: { pt: "Uma fila do tamanho do banco", en: "A queue the size of the database" }
+    ganha: { pt: "São 15 conexões e no máximo 15 pedidos atendidos juntos. Quem chega depois espera, em vez de travar a API inteira.", en: "There are 15 connections and at most 15 requests served at once. Whoever comes later waits, instead of freezing the whole API." }
+    paga: { pt: "O limite vale por processo. Com duas cópias da API no ar, são 30 conexões, e a conta com o banco precisa ser refeita.", en: "The limit is per process. With two copies of the API running that is 30 connections, and the sums with the database have to be redone." }
+    codigo: { caminho: backend/app/core/request_queue.py, linhas: "22-35" }
+fontes:
+  - { titulo: "Nidaris: core/shelf.py", url: "https://github.com/felipebsa/Nidaris/blob/aa5384ab89ee70c95060e2b6d914a9c3b5404ca1/backend/app/core/shelf.py", acessado: 2026-12-24 }
+  - { titulo: "PostgreSQL: Row Security Policies", url: "https://www.postgresql.org/docs/current/ddl-rowsecurity.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
