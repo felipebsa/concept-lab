@@ -1,0 +1,40 @@
+/*
+ * O menor troco: a tabela embaixo e, em cima, um arco para cada moeda que liga dois valores.
+ * Arco forte é a escolha, tracejado é o que foi testado, fino é o que a tabela já guardou.
+ */
+@layer components {
+  .tr { font-family: var(--mono); }
+  .tr-arcos { position: relative; width: 100%; margin-top: .9rem; }
+  .tr-arcos svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .tr-arcos path { fill: none; stroke: var(--primary); stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity .3s; }
+  .tr-arcos path[data-estado="guardada"] { opacity: .28; }
+  .tr-arcos path[data-estado="testada"] { opacity: .85; stroke: var(--ink-muted); stroke-dasharray: 5 5; }
+  .tr-arcos path[data-estado="forte"] { opacity: 1; stroke-width: 4; }
+  .tr-arcos span { position: absolute; display: grid; place-items: center; min-width: 1.7em; height: 1.7em; font-size: clamp(.75rem, 2.4vw, .95rem); font-weight: 600; background: var(--surface); color: var(--ink-muted); transform: translate(-50%, -50%); opacity: 0; transition: opacity .3s; }
+  .tr-arcos span[data-estado="testada"] { opacity: 1; }
+  .tr-arcos span[data-estado="forte"] { z-index: 1; opacity: 1; background: var(--primary); color: var(--on-primary); }
+
+  .tr-casas, .tr-valores { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0; }
+  .tr-casa { position: relative; height: clamp(2.9rem, 9svh, 4.5rem); overflow: hidden; background: var(--surface-sunken); box-shadow: inset 0 0 0 1px var(--surface); }
+  .tr-casa i { position: absolute; inset: 0; transition: clip-path .5s var(--porta); }
+  .tr-casa.aberta i { clip-path: inset(0 0 100%); }
+  .tr-casa b { position: absolute; inset: 0; display: grid; place-items: center; font: 800 clamp(1.5rem, 5vw, 2.6rem)/1 var(--marca); color: var(--ink); }
+  .tr-casa.impossivel b { font: 500 clamp(1rem, 3.4vw, 1.5rem)/1 var(--mono); color: var(--ink-muted); }
+  .tr-casa.atual { background: var(--primary); }
+  .tr-casa.atual b { color: var(--on-primary); }
+  .tr-casa.proxima { box-shadow: inset 0 0 0 2px var(--primary); }
+  .tr-casa.proxima i { inset: 2px; }
+  .tr-valores { margin-top: .35rem; font-size: clamp(.72rem, 2.4vw, .9rem); text-align: center; color: var(--ink-muted); }
+  .tr-legenda { font-size: .8rem; color: var(--ink-muted); }
+  .tr-casas + .tr-valores + .tr-legenda { text-align: right; }
+  .tr-arcos + .tr-legenda { margin: .5rem 0 .35rem; }
+  .tr-soma { min-height: 1.2em; margin-top: .3rem; font: 800 clamp(1.9rem, 6vw, 3rem)/1.1 var(--marca); color: var(--primary); }
+  .algo[data-fim="falhou"] .tr-soma { width: fit-content; padding: .05em .2em 0; background: var(--peach); color: var(--on-peach); }
+  .algo[data-fim="falhou"] .tr-soma:empty { visibility: hidden; }
+
+  [data-algo="troco"] .algo-valores { grid-template-columns: repeat(3, auto); }
+  @media (min-width: 1100px) { [data-algo="troco"] .algo-bancada { grid-template-columns: minmax(0, 1fr) 31rem; } [data-algo="troco"] .algo-codigo pre.astro-code { font-size: .8rem; } }
+
+  .tr-capa path { fill: none; stroke: var(--primary); stroke-width: 1.5; opacity: .35; }
+  .tr-capa path.forte { stroke-width: 5; opacity: 1; }
+}
