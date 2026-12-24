@@ -78,3 +78,19 @@ export const aula = z.strictObject({
   video: video.optional(),
   en: z.strictObject({ titulo: z.string().min(1), resumo: z.string().min(1) }),
 });
+
+/** Texto e dados em volta de um algoritmo animado. A animação fica em lib/aprendizado/algoritmos/. */
+export const algoritmo = z.strictObject({
+  ordem: z.number().int(),
+  nome: z.string().min(1),
+  resumo: z.string().min(1),
+  custo: z.strictObject({ tempo: z.string().min(1), memoria: z.string().min(1) }),
+  praticar: z.array(z.strictObject({ titulo: z.string().min(1), url: z.url() })).min(1),
+  fontes: z.array(z.strictObject({ titulo: z.string().min(1), url: z.url(), acessado: z.coerce.date() })).min(1),
+  revisao: z.strictObject({
+    escrito_por: z.enum(["ia", "felipe"]),
+    revisado_por_ia: z.boolean(),
+    revisado_por_felipe: z.boolean(),
+  }),
+  en: z.strictObject({ nome: z.string().min(1), resumo: z.string().min(1) }),
+});
