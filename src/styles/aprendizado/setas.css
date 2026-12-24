@@ -1,0 +1,76 @@
+/* Setas (dependência), Ordem e Explique você. Regras de cor em docs/direcao-visual.md. */
+@layer components {
+  /* Um bloco de texto colado num bloco de código é o que ele imprimiu. */
+  .prosa pre[data-language="python"] + pre[data-language="text"] { margin-top: 0; border-top: 1px solid var(--border-strong); }
+  .prosa pre[data-language="python"] + pre[data-language="text"]::before { content: "Saída"; display: block; margin-bottom: .35rem; font: 600 .85rem/1.4 "Inter Variable", system-ui, sans-serif; color: var(--ink-muted); }
+  html:lang(en) .prosa pre[data-language="python"] + pre[data-language="text"]::before { content: "Output"; }
+  .prosa pre[data-language="python"]:has(+ pre[data-language="text"]) { margin-bottom: 0; }
+
+  .setas { margin: 2.25rem 0; padding: 1.25rem; background: var(--surface); }
+  .setas-arranjos { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; }
+  .setas fieldset { display: grid; gap: .1rem; }
+  .setas legend { font: 600 1.2rem/1.3 var(--titulo); letter-spacing: -.02em; margin-bottom: .3rem; }
+  .setas label { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; line-height: 1.35; cursor: pointer; }
+  .setas input { accent-color: var(--primary); width: 1.15rem; height: 1.15rem; flex: none; }
+  .setas-controles > p { margin-top: .9rem; color: var(--ink-muted); font-size: 1rem; }
+
+  .setas-desenho { display: grid; gap: .75rem; margin: 1.25rem 0; }
+  .setas-lado { display: grid; gap: .5rem; align-content: start; border: 2px solid var(--border); padding: .75rem; }
+  .setas-lado > p { font: 600 1rem/1.3 var(--titulo); }
+  .setas-arquivo, .setas-externo { display: block; width: 100%; padding: .8rem .9rem; text-align: left; line-height: 1.35; font-size: .95rem; color: var(--ink); }
+  .setas-arquivo { position: relative; border: 2px solid transparent; border-radius: 10px; background: var(--surface-sunken); cursor: pointer; transition: background-color .16s, border-color .16s; }
+  .setas-arquivo:hover { border-color: var(--border-strong); }
+  .setas-arquivo[aria-pressed="true"] { border-color: var(--primary); }
+  .setas-externo { border: 2px dashed var(--border-strong); }
+  .setas-arquivo b, .setas-externo b { display: block; font: 600 .95rem/1.4 var(--mono); overflow-wrap: anywhere; }
+  .setas-arquivo span, .setas-externo span { color: var(--ink-muted); }
+  .setas-arquivo em { display: block; width: fit-content; margin-top: .5rem; padding: .2rem .55rem; font-style: normal; font-weight: 600; background: var(--primary); color: var(--on-primary); }
+  .setas-arquivo .setas-import { background: none; color: inherit; border: 2px dashed currentColor; }
+  .setas-arquivo i { display: block; font-style: normal; font-weight: 600; }
+  .setas-arquivo i:empty { display: none; }
+  .setas-arquivo[data-resultado="muda"] { background: var(--peach); color: var(--on-peach); }
+  .setas-arquivo[data-resultado="muda"] span { color: inherit; }
+  .setas-arquivo[data-resultado="fica"] { background: transparent; border-style: solid; }
+  .setas-arquivo[data-resultado="fica"]:not([aria-pressed="true"]) { border-color: var(--border); }
+
+  .setas-seta { display: grid; justify-items: center; align-content: center; gap: .6rem; color: var(--primary); font-size: .9rem; line-height: 1.3; text-align: center; }
+  .setas-seta svg { width: 48px; height: 48px; transform: rotate(90deg); transition: transform .6s var(--porta); }
+  .setas[data-arranjo="depois"] .setas-seta svg { transform: rotate(270deg); }
+  .setas[data-arranjo="antes"] .so-depois, .setas[data-arranjo="depois"] .so-antes { display: none; }
+  @media (min-width: 640px) {
+    .setas-desenho { grid-template-columns: minmax(0, 1fr) 6.5rem minmax(0, 1fr); }
+    .setas-montagem { grid-column: 1 / -1; }
+    .setas-seta svg { width: 72px; height: 16px; transform: none; }
+    .setas[data-arranjo="depois"] .setas-seta svg { transform: rotate(180deg); }
+  }
+  .setas-retorno { margin-top: .9rem; line-height: 1.55; }
+  .setas-retorno:empty { display: none; }
+  .setas details { margin-top: 1rem; font-size: .95rem; }
+  .setas summary { cursor: pointer; padding: .5rem 0; color: var(--primary); }
+  .prosa .setas details ul { list-style: none; padding: 0; margin: .25rem 0 1rem; }
+  .prosa .setas details li { margin: 0; padding: .7rem 0; border-bottom: 1px solid var(--border); line-height: 1.5; }
+  .setas li > b, .setas li > span { display: block; }
+
+  .ordem { margin: 2.25rem 0; padding: 1.25rem; background: var(--surface); }
+  .ordem-titulo { font: 600 1.2rem/1.3 var(--titulo); letter-spacing: -.02em; }
+  .prosa .ordem ol { list-style: none; padding: 0; margin: 1rem 0 0; counter-reset: passo; }
+  .prosa .ordem ol li { counter-increment: passo; position: relative; padding: .7rem .9rem .7rem 2.75rem; margin: 0 0 2px; background: var(--primary-soft); line-height: 1.4; }
+  .prosa .ordem ol li::before { content: counter(passo); position: absolute; left: 1rem; font: 600 1rem/1.4 var(--mono); color: var(--primary); }
+  .ordem li b, .ordem li span { display: block; }
+  .ordem li span { color: var(--ink-muted); font-size: .95rem; }
+  .ordem-opcoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+  .ordem-opcoes[hidden], .ordem [hidden] { display: none; }
+  .ordem-aviso { margin-top: .9rem; font-size: 1rem; }
+  .ordem-aviso:empty { display: none; }
+  .ordem-aviso[data-errado] { width: fit-content; padding: .2rem .6rem; background: var(--peach); color: var(--on-peach); }
+  .ordem [data-refazer] { margin-top: .9rem; }
+
+  .explique { margin-top: 2.75rem; }
+  .explique b { display: block; font: 650 1.4rem/1.25 var(--titulo); letter-spacing: -.02em; }
+  .explique-pergunta { display: block; margin: .6rem 0 1rem; }
+  .explique textarea { display: block; width: 100%; padding: .9rem 1rem; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); color: var(--ink); font: 400 1.05rem/1.55 "Inter Variable", system-ui, sans-serif; resize: vertical; }
+  .explique textarea::placeholder { color: var(--ink-muted); opacity: 1; }
+  .explique .botao { margin-top: .8rem; }
+  .explique .botao[hidden], .explique textarea[hidden] { display: none; }
+  .explique-aviso { margin: .6rem 0; font-size: .95rem; color: var(--ink-muted); }
+}
