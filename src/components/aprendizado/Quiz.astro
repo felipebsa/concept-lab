@@ -3,6 +3,7 @@
 import { ui, type Lang } from "../../i18n/aprendizado";
 import type { CollectionEntry } from "astro:content";
 import { embaralhar } from "../../lib/aprendizado/embaralhar";
+import { chaveDaPergunta } from "../../lib/aprendizado/chave";
 interface Props { id: string; perguntas: CollectionEntry<"conceitos">["data"]["quiz"]; lang: Lang; nivel: 2 | 3 }
 const { id, perguntas, lang, nivel } = Astro.props;
 const t = ui[lang];
@@ -11,7 +12,7 @@ const Titulo = `h${nivel + 1}` as "h3" | "h4";
 <section class="quiz" data-pagefind-ignore data-quiz={id} data-certo={t.certo} data-errado={t.errado} data-escolha={t.escolha} data-refazer={t.refazer} data-conferir={t.conferir}>
   <Titulo>{t.quiz}</Titulo>
   {perguntas.map((p, i) => (
-    <fieldset>
+    <fieldset data-chave={chaveDaPergunta(id, p.pergunta.pt)}>
       <legend>{p.pergunta[lang]}</legend>
       <div>
         {embaralhar(p.alternativas, `${id}-${i}`).map((a, j) => (

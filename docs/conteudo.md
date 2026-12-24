@@ -62,3 +62,7 @@ revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
 ```
 
 Não diga que uma empresa fez a pergunta sem fonte que mostre isso.
+
+## Revisão
+
+`/aprendizado/revisar` usa as perguntas do `quiz` dos conceitos; não há nada extra a escrever. Cada pergunta é reconhecida pelo enunciado em português: mudar a ordem não perde o histórico, mudar o texto faz ela contar como nova.

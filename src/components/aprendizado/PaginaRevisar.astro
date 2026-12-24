@@ -1,0 +1,24 @@
+---
+/** Revisão: uma pergunta por vez, na ordem de scripts/aprendizado/revisao.ts. */
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { rotas, par } from "../../lib/aprendizado/rotas";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const r = t.revisao;
+const textos = { ...r, certo: t.certo, errado: t.errado, conferir: t.conferir, escolha: t.escolha, resposta: t.respostaCurta };
+---
+<Aprendizado titulo={r.titulo} descricao={r.resumo} lang={lang} enderecos={par(rotas.revisar)}>
+  <div class="banco revisao" data-revisao data-dados={`${rotas.revisar(lang)}.json`} data-lang={t.htmlLang} data-textos={JSON.stringify(textos)}>
+    <p class="migalhas"><a href={rotas.inicio(lang)}>{t.nome}</a></p>
+    <h1 class="titulo-pagina">{r.titulo}</h1>
+    <p class="resumo">{r.resumo}</p>
+    <p class="revisao-estado" role="status">{r.carregando}</p>
+    <div class="revisao-palco"></div>
+    <noscript><p>{r.semScript}</p></noscript>
+  </div>
+  <script>
+    import "../../scripts/aprendizado/revisar";
+  </script>
+</Aprendizado>

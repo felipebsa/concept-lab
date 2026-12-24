@@ -13,8 +13,9 @@ document.querySelectorAll<HTMLButtonElement>("[data-estudado]").forEach((botao) 
 });
 
 document.addEventListener("resposta", (e) => {
-  const { conceito, certo } = (e as CustomEvent<{ conceito: string; certo: boolean }>).detail;
+  const { conceito, certo, chave, primeira } = (e as CustomEvent<{ conceito: string; certo: boolean; chave: string; primeira: boolean }>).detail;
   progresso.responder(conceito, certo);
+  if (primeira) progresso.revisar(chave, certo);
 });
 
 // Uma aula conta como feita quando todos os conceitos dela estão estudados.
