@@ -1,0 +1,37 @@
+## Por que ela é tão rápida
+
+Cada olhada corta os candidatos pela metade. Por isso, dobrar a lista custa só **uma olhada a mais**, no pior caso:
+
+| Números na lista | Um por um | Busca binária |
+| ---: | ---: | ---: |
+| 15 | 15 | 4 |
+| 1.000 | 1.000 | 10 |
+| 1.000.000 | 1.000.000 | 20 |
+| 1.000.000.000 | 1.000.000.000 | 30 |
+
+É isso que `O(log n)` quer dizer aqui: quantas vezes dá para cortar a lista ao meio até não sobrar ninguém.
+
+## A regra que não pode quebrar
+
+Em toda volta do laço, uma frase continua verdadeira: **se o alvo está na lista, ele está entre `left` e `right`**. Os erros mais comuns quebram essa frase ou esquecem de conferir o último candidato. Você pode ver os três na animação:
+
+- **Lista fora de ordem.** A busca joga fora a metade errada e devolve -1 sem avisar. Nenhum erro aparece, só a resposta errada.
+- **`left < right` no lugar de `left <= right`.** Quando sobra um candidato, `left` e `right` são iguais. Com `<`, o laço para antes de olhar para ele.
+- **`left = mid` no lugar de `mid + 1`.** O meio já foi olhado. Se ele continua na disputa, chega uma hora em que nada muda e o laço nunca termina.
+
+## Um erro que ficou anos escondido
+
+Em 2006, Joshua Bloch contou que a busca binária do Java, escrita por ele, tinha um defeito havia cerca de nove anos. A linha era `mid = (low + high) / 2`. Em listas com mais ou menos um bilhão de itens, a soma passa do maior `int` e vira um número negativo.
+
+Em Python isso não acontece, porque os inteiros crescem o quanto precisar. Em Java ou C, escreva `low + (high - low) / 2`.
+
+## Quando não usar
+
+- **A lista não está em ordem e você só vai buscar uma vez.** Ordenar custa mais do que olhar um por um.
+- **Você busca valores exatos o tempo todo.** Um `dict` ou `set` costuma ser melhor. A busca binária ganha quando a pergunta envolve ordem, como "qual é o primeiro valor a partir de 50?".
+
+No dia a dia em Python, use o módulo `bisect` em vez de escrever o laço. Ele devolve a posição onde o valor entraria, então confira se o valor está mesmo lá.
+
+## Explique você
+
+Sem olhar o código: por que a busca pode jogar fora metade da lista tendo olhado um número só? Se a sua resposta não usar a palavra "ordem", tente de novo.

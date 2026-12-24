@@ -130,3 +130,15 @@ export const terminal = z.strictObject({
   gravado: z.strictObject({ em: z.coerce.date(), ambiente: z.string().min(1), ajustes: bi.optional() }),
   passos: z.array(z.strictObject({ comando: z.string().min(1), saida: z.string(), explica: bi })).min(2),
 });
+
+/** Texto e dados em volta de um algoritmo animado. A animação fica em lib/aprendizado/algoritmos/. */
+export const algoritmo = z.strictObject({
+  ordem: z.number().int(),
+  nome: z.string().min(1),
+  resumo: z.string().min(1),
+  custo: z.strictObject({ tempo: z.string().min(1), memoria: z.string().min(1) }),
+  praticar: z.array(z.strictObject({ titulo: z.string().min(1), url: z.url() })).min(1),
+  fontes,
+  revisao,
+  en: z.strictObject({ nome: z.string().min(1), resumo: z.string().min(1) }),
+});
