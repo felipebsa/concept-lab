@@ -1,0 +1,112 @@
+Entre o clique em "Salvar imóvel" e o "salvo", o pedido passa por várias portas. Saber a ordem delas é o que permite ler um erro e ir direto ao lugar.
+
+## O problema sem as portas
+
+Uma rota apressada grava o que recebeu:
+
+```python roda
+BANCO = []
+
+def cadastrar(dados):
+    BANCO.append(dados)
+    return 201
+
+cadastrar({"address": "Rua A, 1", "landlord_id": 999})
+cadastrar({})
+print(BANCO)
+```
+
+```text saida
+[{'address': 'Rua A, 1', 'landlord_id': 999}, {}]
+```
+
+Duas coisas erradas entraram: um imóvel em nome de outra pessoa e um imóvel vazio. As duas respostas foram 201.
+
+## Como funciona
+
+```python roda
+TOKENS = {"abc": 1}
+TIPOS = {"apartment", "house"}
+BANCO.clear()
+
+def cadastrar(token, dados):
+    if token not in TOKENS:          # quem é você
+        return 401, "faça login"
+    if not dados.get("address") or dados.get("kind") not in TIPOS:
+        return 422, "confira os campos"
+    imovel = {
+        "id": len(BANCO) + 1,
+        "landlord_id": TOKENS[token],  # do login
+        "address": dados["address"],
+        "kind": dados["kind"],
+    }
+    BANCO.append(imovel)             # só agora grava
+    return 201, imovel
+
+pedido = {"address": "Rua A, 1", "kind": "house", "landlord_id": 999}
+print(cadastrar(None, {})[0])
+print(cadastrar("abc", {})[0])
+print(cadastrar("abc", pedido)[1]["landlord_id"])
+```
+
+<Palpite pergunta="O pedido diz que o dono é o 999. O que o último print mostra?">
+
+```text saida
+401
+422
+1
+```
+
+Mostra 1. A função copia só os campos que aceita, e o dono vem do token. O 999 foi ignorado.
+
+</Palpite>
+
+A ordem importa. Se os campos fossem conferidos antes do login, um desconhecido descobriria o que a rota espera, mandando pedidos até parar de receber 422.
+
+## Uma analogia
+
+É a entrada de um prédio: a portaria vê quem é, depois confere o que você traz, e só então alguém guarda. A comparação falha porque o porteiro lembra do seu rosto. A API não lembra de nada: cada pedido precisa trazer o token de novo.
+
+## No código real
+
+No Nidaris, a rota diz o que precisa nos próprios argumentos:
+
+```python
+def property_create(property: SchemaPropertyCreate,
+                    db: Session = Depends(get_db),
+                    cl=Depends(get_current_user)):
+    db_property = Property(
+        landlord_id = cl.id,
+        address = property.address,
+        ...
+    )
+    db.add(db_property)
+    db.commit()
+```
+
+`SchemaPropertyCreate` não tem `landlord_id`. O `get_current_user` lê o token e devolve quem está logado. O FastAPI confere o formato antes de a função rodar. Há um passo anterior que a rota não mostra: uma fila que limita quantos pedidos entram ao mesmo tempo, para não esgotar as conexões com o banco.
+
+Testando contra o servidor local, na versão do FastAPI do projeto (0.138.0):
+
+- sem token e sem `cep`: **401**;
+- sem token e com JSON quebrado: **422**, porque o texto é lido antes;
+- com `landlord_id: 999`: **201**, e o dono gravado foi o logado;
+- o mesmo cadastro duas vezes: **dois imóveis**.
+
+O último item é o próximo problema. Um clique duplo, ou uma repetição depois de falha na rede, cria de novo. Veja a [sequência sobre cobrança sem repetir](/aprendizado/perguntas/be-idempotencia-cobranca).
+
+## Monte o caminho
+
+<Ordem lang="pt" caso="cadastro" />
+
+## Quando não criar tantas camadas
+
+Um script que só você roda, uma vez, não precisa de login nem de formato de saída. As etapas passam a valer quando quem chama é outro. O erro mais comum é o do começo: aceitar `dono_id`, `preco` ou `papel` porque vieram no pedido.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que acontece quando você clica em salvar?"
+
+Uma boa resposta segue a ordem: navegador monta o pedido, servidor lê, identifica, valida, aplica a regra, grava e responde, e a tela reage ao status. Diga em que etapa cada erro nasce.
+
+<ExpliqueVoce conceito="do-pedido-ao-banco" lang="pt" pergunta="Uma rota recebe {produto, quantidade, preco}. Qual desses campos você não aceitaria do cliente, e de onde ele viria?" />
