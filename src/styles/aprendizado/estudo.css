@@ -69,3 +69,25 @@
   .fim li { padding: .35rem 0; border-bottom: 1px solid var(--border); }
   .fim a { color: var(--primary); }
 }
+
+@layer components {
+  .um-minuto { margin: 2rem 0 1rem; border-block: 1px solid var(--border); padding: 1.25rem 0; }
+  .um-minuto h2 { font: 600 .8rem var(--mono); color: var(--primary); margin-bottom: .8rem; }
+  .um-minuto div + div { margin-top: 1rem; }
+  .um-minuto dt { font-weight: 650; }
+  .um-minuto dt a { text-decoration: none; }
+  .um-minuto dt a:hover { text-decoration: underline; }
+  .um-minuto dd { color: var(--ink-muted); font-size: 1rem; }
+  .na-aula { margin-top: 4.5rem; }
+
+  .caminho { list-style: none; margin: 3rem 0; padding: 0; counter-reset: parada; }
+  .caminho li { position: relative; counter-increment: parada; padding: 0 0 2.75rem 4rem; }
+  .caminho li::before { content: counter(parada); position: absolute; left: 0; top: 0; z-index: 1; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 2px solid var(--border-strong); border-radius: 50%; background: var(--bg); font: 600 .95rem var(--mono); }
+  .caminho li:not(:last-child)::after { content: ""; position: absolute; left: calc(1.25rem - 1px); top: 2.5rem; bottom: 0; width: 2px; background: var(--border); }
+  .caminho li[data-feito]::before { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+  .caminho h2 { font-size: 1.5rem; line-height: 1.2; letter-spacing: -.02em; font-weight: 650; }
+  .caminho h2 a { text-decoration: none; }
+  .caminho h2 a:hover { text-decoration: underline; color: var(--primary); }
+  .caminho p { color: var(--ink-muted); margin-top: .4rem; }
+  .caminho .caminho-pe { font: 500 .8rem var(--mono); }
+}

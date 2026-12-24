@@ -1,11 +1,28 @@
 ---
+/** Índice das trilhas. A abertura de verdade é a tarefa P01. */
 import Aprendizado from "../../layouts/Aprendizado.astro";
 import { ui, type Lang } from "../../i18n/aprendizado";
+import { conteudo } from "../../lib/aprendizado/conteudo";
 import { rotas, par } from "../../lib/aprendizado/rotas";
+import { traduz } from "../../lib/aprendizado/traduz";
+
 const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang];
+const { trilhas } = await conteudo();
 ---
 <Aprendizado lang={lang} enderecos={par(rotas.inicio)}>
-  <h1>{t.nome}</h1>
-  <p>{t.descricao}</p>
+  <div class="estudo" style="display:block">
+    <div class="leitura" style="margin:0 auto">
+      <h1 class="titulo-pagina">{t.nome}</h1>
+      <p class="resumo">{t.descricao}</p>
+      <ol class="caminho">
+        {trilhas.map((x) => (
+          <li>
+            <h2><a href={rotas.trilha(lang, x.id)}>{traduz(x.data, lang).nome}</a></h2>
+            <p>{traduz(x.data, lang).resumo}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
 </Aprendizado>

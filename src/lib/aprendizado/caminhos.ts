@@ -1,0 +1,10 @@
+/** getStaticPaths das páginas dinâmicas, igual nos dois idiomas. */
+import { conteudo } from "./conteudo";
+
+export const caminhosTrilha = async () => (await conteudo()).trilhas.map((t) => ({ params: { trilha: t.id } }));
+export const caminhosAula = async () =>
+  (await conteudo()).aulas.map((a) => {
+    const [trilha, aula] = a.id.split("/");
+    return { params: { trilha, aula } };
+  });
+export const caminhosConceito = async () => (await conteudo()).conceitos.map((c) => ({ params: { id: c.id } }));

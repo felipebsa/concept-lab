@@ -1,0 +1,63 @@
+---
+/**
+ * Um conceito inteiro. É a mesma peça na página do conceito (nivel 1) e dentro da aula (nivel 2),
+ * então o texto existe uma vez só.
+ */
+import { getEntry, render, type CollectionEntry } from "astro:content";
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { rotas } from "../../lib/aprendizado/rotas";
+import AvisoIA from "./AvisoIA.astro";
+import Quiz from "./Quiz.astro";
+import Troca from "./Troca.astro";
+import H3 from "./H3.astro";
+
+interface Props { conceito: CollectionEntry<"conceitos">; lang: Lang; nivel: 1 | 2 }
+const { conceito, lang, nivel } = Astro.props;
+const t = ui[lang];
+const c = conceito.data;
+const texto = (await getEntry("textos", `${conceito.id}/${lang}`))!;
+const { Content } = await render(texto);
+// Na aula o título do conceito é h2, então as seções do texto descem para h3.
+const componentes = nivel === 1 ? { Troca } : { Troca, h2: H3 };
+const Titulo = `h${nivel}` as "h1" | "h2";
+const Sub = `h${nivel + 1}` as "h2" | "h3";
+const data = new Intl.DateTimeFormat(t.htmlLang, { timeZone: "UTC" });
+// O repositório continua se chamando LocTis; o projeto agora é Nidaris.
+const nomes: Record<string, string> = { LocTis: "Nidaris" };
+---
+<article id={conceito.id}>
+  <Titulo class={nivel === 1 ? "titulo-pagina" : "titulo-conceito"}>{c.pergunta[lang]}</Titulo>
+  <div class="resposta">
+    <b>{t.respostaCurta}</b>
+    <p>{c.resposta[lang]}</p>
+  </div>
+  {c.cobrado.length > 0 && (
+    <div>
+      <ul class="etiquetas" aria-label={t.ondeCobram}>{c.cobrado.map((x) => <li>{t.cobrado[x]}</li>)}</ul>
+      <p class="resumo" style="font-size:1rem">{c.cobrado_porque?.[lang]}</p>
+    </div>
+  )}
+  {!c.revisao.revisado_por_felipe && <AvisoIA lang={lang} />}
+
+  <div class="prosa"><Content components={componentes} /></div>
+
+  <Quiz id={conceito.id} perguntas={c.quiz} lang={lang} nivel={nivel === 1 ? 2 : 3} />
+
+  <div class="fim">
+    {c.codigo.length > 0 && (
+      <>
+        <Sub>{t.codigoReal}</Sub>
+        <ul>
+          {c.codigo.map((k) => (
+            <li><a href={`https://github.com/felipebsa/${k.repo}/blob/${k.commit}/${k.caminho}#L${k.linhas.replace("-", "-L")}`} translate="no">{nomes[k.repo] ?? k.repo}: {k.caminho}</a>, {k.linhas.includes("-") ? t.linhas : t.linha} {k.linhas}</li>
+          ))}
+        </ul>
+      </>
+    )}
+    <Sub>{t.fontes}</Sub>
+    <ul>
+      {c.fontes.map((f) => <li><a href={f.url}>{f.titulo}</a> ({t.consultado} {data.format(f.acessado)})</li>)}
+    </ul>
+    {nivel === 2 && <p><a href={rotas.conceito(lang, conceito.id)}>{t.abrirSozinho}</a></p>}
+  </div>
+</article>

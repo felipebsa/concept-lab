@@ -1,6 +1,6 @@
 ## The problem without it
 
-Picture a route that opens its own connection:
+Picture a route that opens its own connection (a teaching example):
 
 ```python
 @app.get("/contracts")
@@ -28,6 +28,8 @@ The analogy breaks in one place. A socket has a standard shape, which is an abst
 4. If something needs cleaning up afterwards, whoever built it cleans it.
 
 In FastAPI, step 1 is `Depends`, and the framework takes care of steps 2 to 4.
+
+<Troca lang="en" />
 
 ## In real code
 
