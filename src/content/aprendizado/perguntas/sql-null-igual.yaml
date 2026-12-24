@@ -1,0 +1,69 @@
+{
+ "id": "sql-null-igual",
+ "tema": "sql",
+ "nivel": 1,
+ "tipo": "sql",
+ "carreiras": [
+  "backend",
+  "fullstack",
+  "dados"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Esta consulta não devolve nada, mas há linhas sem data de exclusão. Por quê?",
+    "en": "This query returns nothing, yet there are rows with no deletion date. Why?"
+   },
+   "trecho": {
+    "linguagem": "sql",
+    "codigo": "SELECT count(*) FROM t WHERE apagado_em = NULL;",
+    "legenda": {
+     "pt": "A tabela tem uma linha com `apagado_em` nulo.",
+     "en": "The table has one row with a null `apagado_em`."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no PostgreSQL 16 em 24/12/2026",
+     "en": "Run on PostgreSQL 16 on 24 Dec 2026"
+    },
+    "saida": "WHERE apagado_em = NULL    -> 0\nWHERE apagado_em IS NULL   -> 1",
+    "legenda": {
+     "pt": "As duas formas.",
+     "en": "Both forms."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "Comparar com `NULL` usando `=` dá desconhecido, nunca verdadeiro.",
+     "en": "Comparing to `NULL` with `=` yields unknown, never true."
+    },
+    {
+     "pt": "Usar `IS NULL`.",
+     "en": "Use `IS NULL`."
+    }
+   ],
+   "comentada": {
+    "pt": "`NULL` quer dizer valor desconhecido. Perguntar se o desconhecido é igual a outro desconhecido também não tem resposta, e o `WHERE` só deixa passar o que é verdadeiro. `IS NULL` é o teste próprio.\n",
+    "en": "`NULL` means unknown. Asking whether an unknown equals another unknown has no answer either, and `WHERE` only keeps what is true. `IS NULL` is the proper test.\n"
+   },
+   "erro_comum": {
+    "pt": "Trocar por texto vazio para \"resolver\": muda o sentido do dado.",
+    "en": "Replacing it with an empty string to \"fix\" it: that changes the meaning of the data."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "PostgreSQL: Comparison Operators",
+   "url": "https://www.postgresql.org/docs/current/functions-comparison.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}

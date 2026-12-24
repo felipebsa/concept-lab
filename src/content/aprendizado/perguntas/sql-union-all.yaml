@@ -1,0 +1,61 @@
+{
+ "id": "sql-union-all",
+ "tema": "sql",
+ "nivel": 1,
+ "tipo": "sql",
+ "carreiras": [
+  "backend",
+  "fullstack",
+  "dados"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Qual a diferença entre `UNION` e `UNION ALL`?",
+    "en": "What is the difference between `UNION` and `UNION ALL`?"
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no PostgreSQL 16 em 24/12/2026",
+     "en": "Run on PostgreSQL 16 on 24 Dec 2026"
+    },
+    "saida": "SELECT 'ana' UNION SELECT 'ana'       -> 1 linha\nSELECT 'ana' UNION ALL SELECT 'ana'   -> 2 linhas",
+    "legenda": {
+     "pt": "Mesmos dados, contagens diferentes.",
+     "en": "Same data, different counts."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "`UNION` remove linhas repetidas; `UNION ALL` mantém todas.",
+     "en": "`UNION` removes duplicate rows; `UNION ALL` keeps them all."
+    },
+    {
+     "pt": "Remover repetidas custa trabalho; use `ALL` quando repetidas não existem ou importam.",
+     "en": "Removing duplicates costs work; use `ALL` when duplicates cannot occur or must stay."
+    }
+   ],
+   "comentada": {
+    "pt": "Juntar as duas listas de vendas do mês com `UNION` pode apagar duas vendas iguais de verdade. Se for para somar, `UNION ALL` é quase sempre o que se quer.\n",
+    "en": "Combining two monthly sales lists with `UNION` can erase two genuinely identical sales. If you are going to sum, `UNION ALL` is almost always what you want.\n"
+   },
+   "erro_comum": {
+    "pt": "Usar `UNION` por hábito antes de um `SUM` e perder linhas.",
+    "en": "Using `UNION` out of habit before a `SUM` and losing rows."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "PostgreSQL: Combining Queries",
+   "url": "https://www.postgresql.org/docs/current/queries-union.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": false,
+  "revisado_por_felipe": false
+ }
+}
