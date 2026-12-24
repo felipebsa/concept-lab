@@ -1,0 +1,55 @@
+Today you got right what `sort()` returns. Review it again tomorrow, in a week, or never?
+
+## What is known
+
+A [2013 review](https://www.psychologicalscience.org/journals/pspi/1529100612453266/) rated spreading study over time as highly useful. And a [2008 experiment](https://pubmed.ncbi.nlm.nih.gov/19076480/) with more than 1,350 people learning facts showed that the best gap **depends on how long you want to remember**. For a test one week away, the best gap was around 20% to 40% of the delay. For a year, it dropped to 5% to 10%, which is still weeks.
+
+So be wary of anyone promising the perfect table of days.
+
+## How this platform does it
+
+The [Review](/en/aprendizado/revisar) page uses boxes, Leitner style. Each correct answer moves the question up a box and the gap grows. A miss sends it back to the start. A simplified version of the rule:
+
+```python roda
+DAYS = [0, 1, 3, 7, 21, 60]
+
+def next_box(box, correct):
+    if not correct:
+        return 0
+    return min(box + 1, len(DAYS) - 1)
+
+box = 0
+for correct in [True, True, True, False, True]:
+    box = next_box(box, correct)
+    print(f"back in {DAYS[box]} day(s)")
+```
+
+<Palpite pergunta="After three correct answers, one miss and one correct answer, in how many days does the question return?">
+
+```text saida
+back in 1 day(s)
+back in 3 day(s)
+back in 7 day(s)
+back in 0 day(s)
+back in 1 day(s)
+```
+
+One miss resets the path. What was at 7 days is worth 1 again after the next correct answer.
+
+</Palpite>
+
+The numbers 1, 3, 7, 21 and 60 are a practical choice of ours and did not come from the study. The platform's rule also ignores a repeated correct answer before the due date, because it does not show that you remember after a gap.
+
+## An analogy
+
+It is like watering a plant: a bucket on one Sunday is not worth a glass every few days.
+
+The comparison breaks at one point. The plant does not tell you it can now wait longer. You do, by getting it right.
+
+## When not to use it
+
+Spaced review is for what you need in your head. What takes seconds to look up can stay in the documentation. And a huge queue becomes a duty you abandon: a few good questions beat a hundred.
+
+The most common mistake is piling up overdue reviews and doing them all in one day. Start with the ones you missed and stop.
+
+<ExpliqueVoce conceito="espacar-revisoes" lang="en" pergunta="Make a review plan for three things you learned this week and say why you picked those days." />
