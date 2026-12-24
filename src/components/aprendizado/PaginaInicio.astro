@@ -1,0 +1,11 @@
+---
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { rotas, par } from "../../lib/aprendizado/rotas";
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+---
+<Aprendizado lang={lang} enderecos={par(rotas.inicio)}>
+  <h1>{t.nome}</h1>
+  <p>{t.descricao}</p>
+</Aprendizado>

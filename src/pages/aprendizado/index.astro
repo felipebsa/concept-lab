@@ -1,6 +1,4 @@
 ---
-import { conteudo } from "../../lib/aprendizado/conteudo";
-const { trilhas } = await conteudo();
+import Inicio from "../../components/aprendizado/PaginaInicio.astro";
 ---
-<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8" /><title>Aprendizado</title></head><body><h1>Aprendizado</h1><ul>{trilhas.map((t) => <li>{t.data.nome}</li>)}</ul></body></html>
+<Inicio lang="pt" />
