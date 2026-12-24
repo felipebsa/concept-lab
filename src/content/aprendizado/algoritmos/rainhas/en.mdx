@@ -1,0 +1,49 @@
+## Recursion, in two questions
+
+A recursive function calls itself with a smaller problem. To read or write one, two questions are enough:
+
+- **When does it stop?** Here, when `row == n`: every queen already has a place.
+- **What is left after one step?** Placing a queen in row `row` leaves the same problem, with one row less.
+
+Don't try to follow every call in your head. Trust that the inner call solves the rest, and check only your own step.
+
+## Going back
+
+**Backtracking** is recursion that undoes its move when a path doesn't work. The code always has this shape:
+
+1. **Choose:** `cols.append(col)`
+2. **Explore:** `queens(n, cols)`
+3. **Undo:** `cols.pop()`
+
+The third step is the one people forget. The `cols` list is the same in every call, so a queen that never leaves gets in the way of the next attempts. In the animation, without the `pop`, the code says there is no solution for 4 queens, and it raises no error.
+
+There is another way out: pass a copy, with `queens(n, cols + [col])`. Then there is nothing to undo, but each call copies the list.
+
+## Pruning the tree
+
+The gain comes from giving up early. When two queens attack each other in row 1, no board below that point is any good, and the search never goes in. This is called **pruning**. We counted the calls until the first solution:
+
+| Board | Checking at each queen | Checking only at the end |
+| :--- | ---: | ---: |
+| 4 by 4 | 9 | 155 |
+| 6 by 6 | 32 | 15,316 |
+| 8 by 8 | 114 | 1,485,549 |
+
+The code is almost the same. Only the moment of the check changed.
+
+Even with pruning, the work still grows very fast with size. `O(n!)` is a ceiling: each row has, at most, one column less than the one before.
+
+## How to spot it
+
+The problem asks you to build something piece by piece, under rules: "all combinations", "all orders", "fill it in without repeating". Sudoku, mazes, shift schedules and finding compatible packages all have this shape.
+
+Before writing it, ask whether you really need the paths. If the question is only "how many" or "what is the smallest", and the smaller problems repeat, dynamic programming is usually much cheaper.
+
+## Where it breaks
+
+- **Too many calls inside each other.** Python limits the depth, usually to 1,000. That is not a problem here, because the depth is the number of queens.
+- **Keeping the list instead of a copy.** If you collect several solutions with `answers.append(cols)`, they will all point to the same list, which ends up empty. Use `cols[:]`.
+
+## Explain it yourself
+
+On the size 4 board, the search started at column 0 and spent four calls there. Was it "wrong"? What did it prove in that part of the tree?
