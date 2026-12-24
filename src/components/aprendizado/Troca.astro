@@ -1,27 +1,29 @@
 ---
-/** "Mexa" da injeção de dependência: troca quem entrega a sessão e mostra que a rota não muda. */
+/** "Mexa" da injeção de dependência: troca a peça entregue e mostra que a regra não muda. */
 import type { Lang } from "../../i18n/aprendizado";
 const { lang } = Astro.props as { lang: Lang };
 const t = {
   pt: {
-    grupo: "Quem entrega a sessão",
+    grupo: "Onde o programa está rodando",
     modos: [
-      { nome: "Em produção", funcao: "get_db", detalhe: "sessão do banco configurado em DATABASE_URL" },
-      { nome: "No teste", funcao: "override_get_db", detalhe: "sessão de um banco de teste" },
+      { nome: "Em produção", funcao: "CorreioResend(chave)", detalhe: "a Ana recebe um e-mail" },
+      { nome: "No teste", funcao: "CorreioDeTeste()", detalhe: "o e-mail da Ana fica anotado numa lista" },
+      { nome: "No seu computador", funcao: "CorreioNoTerminal()", detalhe: "o link aparece no terminal" },
     ],
-    rota: "A rota de contratos",
-    pede: "só pede uma sessão",
-    legenda: "Troque o modo: o lado esquerdo muda, a rota continua com o mesmo código.",
+    rota: "A regra da senha",
+    codigo: "correio.enviar_link(email, LINK)",
+    legenda: "Troque o lugar: a peça entregue muda e o efeito muda. A linha da regra é a mesma nos três.",
   },
   en: {
-    grupo: "Who delivers the session",
+    grupo: "Where the program is running",
     modos: [
-      { nome: "In production", funcao: "get_db", detalhe: "session for the database set in DATABASE_URL" },
-      { nome: "In a test", funcao: "override_get_db", detalhe: "session for a test database" },
+      { nome: "In production", funcao: "ResendMailer(key)", detalhe: "Ana receives an email" },
+      { nome: "In a test", funcao: "TestMailer()", detalhe: "Ana's email is written down in a list" },
+      { nome: "On your machine", funcao: "TerminalMailer()", detalhe: "the link shows up in the terminal" },
     ],
-    rota: "The contracts route",
-    pede: "only asks for a session",
-    legenda: "Switch the mode: the left side changes, the route keeps the same code.",
+    rota: "The password rule",
+    codigo: "mailer.send_link(email, LINK)",
+    legenda: "Switch the place: the part handed over changes and so does the effect. The rule's line is the same in all three.",
   },
 }[lang];
 const primeiro = t.modos[0]!;
@@ -35,7 +37,7 @@ const primeiro = t.modos[0]!;
   <div class="troca-desenho" aria-live="polite">
     <div class="troca-caixa troca-fonte"><b translate="no" data-nome>{primeiro.funcao}</b><span data-texto>{primeiro.detalhe}</span></div>
     <svg class="troca-fio" viewBox="0 0 80 16" width="80" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8h72M66 2l8 6-8 6" /></svg>
-    <div class="troca-caixa"><b>{t.rota}</b><span>{t.pede}</span><br /><code translate="no">db: Session = Depends(get_db)</code></div>
+    <div class="troca-caixa"><b>{t.rota}</b><code translate="no">{t.codigo}</code></div>
   </div>
   <figcaption>{t.legenda}</figcaption>
 </figure>
