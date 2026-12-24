@@ -30,6 +30,10 @@ export const conceito = z
     resposta: z.strictObject({ pt: z.string().min(1).max(280), en: z.string().min(1).max(280) }),
     cobrado: z.array(z.enum(["entrevista", "dia-a-dia", "prova"])),
     cobrado_porque: bi.optional(),
+    // Siglas e outros nomes pelos quais alguém procuraria (DIP, DI, N+1). Entram na busca e aparecem na página, por isso são por idioma.
+    apelidos: z
+      .strictObject({ pt: z.array(z.string().min(1)).default([]), en: z.array(z.string().min(1)).default([]) })
+      .default({ pt: [], en: [] }),
     prerequisitos: z.array(slug).default([]),
     relacionados: z.array(slug).default([]),
     codigo: z
