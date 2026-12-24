@@ -12,6 +12,7 @@ import Quiz from "./Quiz.astro";
 import Troca from "./Troca.astro";
 import Palpite from "./Palpite.astro";
 import H3 from "./H3.astro";
+import Bancada from "./Bancada.astro";
 import Referencias from "./Referencias.astro";
 
 interface Props { conceito: CollectionEntry<"conceitos">; lang: Lang; nivel: 1 | 2 }
@@ -21,7 +22,7 @@ const c = conceito.data;
 const texto = (await getEntry("textos", `${conceito.id}/${lang}`))!;
 const { Content } = await render(texto);
 // Na aula o título do conceito é h2, então as seções do texto descem para h3.
-const componentes = nivel === 1 ? { Troca, Palpite } : { Troca, Palpite, h2: H3 };
+const componentes = nivel === 1 ? { Troca, Palpite, Bancada } : { Troca, Palpite, Bancada, h2: H3 };
 const Titulo = `h${nivel}` as "h1" | "h2";
 ---
 <article id={conceito.id}>

@@ -94,6 +94,8 @@ const passo = z.strictObject({
   pergunta: bi,
   // Código mostrado junto da pergunta, antes de responder.
   trecho: z.strictObject({ linguagem: z.string().min(1), codigo: z.string().min(1), legenda: bi }).optional(),
+  // Simulação que a pessoa controla. Aparece junto da resposta, para não entregar o jogo antes.
+  simulacao: z.enum(["duas-transacoes"]).optional(),
   // Execução real que comprova a resposta. Só aparece depois de revelar.
   prova: z.strictObject({ comando: bi, saida: z.string().min(1), legenda: bi }).optional(),
   // O que precisa aparecer numa boa resposta, para a pessoa conferir a dela item por item.
@@ -122,6 +124,52 @@ export const pergunta_banco = z.strictObject({
   fontes,
   revisao,
 });
+
+/** Uma escolha entre opções: o que cada uma dá, o que cobra e em que situação ela ganha. */
+const partes = conceito.shape;
+export const tradeOff = z
+  .strictObject({
+    id: slug,
+    ordem: z.number().int(),
+    tema: z.enum(["front-end", "arquitetura", "padroes", "dados", "api"]),
+    nivel: partes.nivel,
+    pergunta: bi,
+    /** A regra de bolso. */
+    resposta: partes.resposta,
+    opcoes: z
+      .array(z.strictObject({ id: slug, nome: bi, resumo: bi, ganha: z.array(bi).min(1), paga: z.array(bi).min(1), escolha: bi }))
+      .min(2)
+      .max(4),
+    situacoes: z
+      .array(
+        z.strictObject({
+          caso: bi,
+          /** Um veredito para cada opção, na mesma chave. */
+          vereditos: z.record(slug, z.strictObject({ nota: z.enum(["melhor", "serve", "evite"]), porque: bi })),
+          /** Uma mudança no caso que vira a decisão. */
+          muda: z.strictObject({ se: bi, entao: bi }),
+        }),
+      )
+      .min(3),
+    /** Como defender a escolha em voz alta. */
+    fala: z.strictObject({ pergunta: bi, resposta: bi }),
+    /** Pedido para a IA, com as restrições no lugar de "faça o melhor". */
+    pedido: bi,
+    conceitos: z.array(slug).default([]),
+    codigo: partes.codigo,
+    fontes: partes.fontes,
+    revisao: partes.revisao,
+  })
+  .superRefine((t, ctx) => {
+    const ids = t.opcoes.map((o) => o.id);
+    t.situacoes.forEach((s, i) => {
+      const path = ["situacoes", i, "vereditos"];
+      const dados = Object.keys(s.vereditos);
+      for (const id of ids) if (!dados.includes(id)) ctx.addIssue({ code: "custom", path, message: `falta o veredito de "${id}"` });
+      for (const id of dados) if (!ids.includes(id)) ctx.addIssue({ code: "custom", path, message: `"${id}" não é uma opção` });
+      if (!Object.values(s.vereditos).some((v) => v.nota === "melhor")) ctx.addIssue({ code: "custom", path, message: "marque ao menos uma opção como melhor" });
+    });
+  });
 
 /** Um desenho com lugares e peças que mudam de lugar. O texto de cada quadro diz o que acabou de acontecer. */
 const simulacao = z
