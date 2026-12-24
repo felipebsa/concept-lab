@@ -1,0 +1,208 @@
+id: lichess-lance-na-memoria
+tema: arquitetura
+nivel: 3
+tipo: system-design
+carreiras: [backend, fullstack]
+sistema: Lichess
+titulo: { pt: "Guardar na memória e gravar depois", en: "Keep it in memory and save later" }
+abertura:
+  pt: |
+    O Lichess, site aberto de xadrez, mantém as partidas em andamento na memória do programa. O lance vale na hora, e a gravação no banco fica marcada para depois.
+
+    Em um sistema de aluguéis, isso seria um erro grave. Em uma partida rápida, é uma boa troca. Esta sequência é sobre enxergar a diferença. O código do Lichess tem licença AGPL, então os exemplos e as simulações daqui são nossos.
+  en: |
+    Lichess, an open chess site, keeps games in progress in the program's memory. A move counts right away, and saving it to the database is scheduled for later.
+
+    In a rental system, that would be a serious mistake. In a fast game, it's a good trade. This sequence is about seeing the difference. Lichess code is under the AGPL licence, so the examples and simulations here are ours.
+passos:
+  - id: por-que-adiar
+    pergunta: { pt: "Por que não gravar cada lance no banco assim que ele chega?", en: "Why not save each move to the database as soon as it arrives?" }
+    boa_resposta:
+      - { pt: "Uma partida de 80 lances viraria 80 gravações do mesmo registro, e quase todas seriam substituídas segundos depois.", en: "An 80-move game would become 80 writes of the same record, and almost all would be replaced seconds later." }
+      - { pt: "O adversário não precisa do banco para ver o lance. A memória basta.", en: "The opponent doesn't need the database to see the move. Memory is enough." }
+      - { pt: "Só vale quando o volume é grande e perder um pouco é aceitável. Sem os dois, grave na hora.", en: "It's only worth it when volume is high and losing a little is acceptable. Without both, save right away." }
+    comentada:
+      pt: |
+        O nome geral é *write-behind*: confirma primeiro, grava depois. O sistema operacional faz isso com os seus arquivos o tempo todo.
+
+        Repare que a pergunta esconde duas perguntas: **quem precisa ver** e **quem precisa lembrar**. Os jogadores precisam ver em milissegundos. O histórico precisa lembrar para sempre, e pode esperar alguns segundos.
+
+        Um teste para o seu caso: imagine a mensagem ao usuário depois de uma queda. "Perdemos seus dois últimos lances, desculpe" é chato. "Perdemos o registro do seu pagamento" acaba com a confiança no sistema.
+      en: |
+        The general name is *write-behind*: confirm first, save later. The operating system does this with your files all the time.
+
+        Notice that the question hides two questions: **who needs to see** and **who needs to remember**. The players need to see within milliseconds. The history needs to remember forever, and can wait a few seconds.
+
+        A test for your own case: imagine the message to the user after a crash. "We lost your last two moves, sorry" is annoying. "We lost the record of your payment" ends their trust in the system.
+    erro_comum:
+      pt: "Adotar porque \"é mais rápido\" sem dizer quanto se pode perder. Sem esse número, a escolha não foi feita."
+      en: "Adopting it because \"it's faster\" without saying how much may be lost. Without that number, the choice hasn't been made."
+
+  - id: qual-espera
+    pergunta: { pt: "Gravar 30 s depois do último lance ou no máximo a cada 30 s: qual a diferença?", en: "Saving 30 s after the last move, or at most every 30 s: what's the difference?" }
+    trecho:
+      linguagem: python
+      codigo: |
+        # A: cada lance recomeça a espera
+        tarefa.cancel()
+        tarefa = agenda(30, grava)
+
+        # B: só marca se não houver marcada
+        if tarefa is None:
+            tarefa = agenda(30, grava)
+      legenda: { pt: "Duas esperas parecidas. Código nosso, simplificado.", en: "Two similar waits. A: each move restarts the wait. B: schedules only if nothing is scheduled. Our own simplified code." }
+    boa_resposta:
+      - { pt: "Na A, quem joga rápido nunca deixa a espera terminar, e a partida inteira pode estar só na memória.", en: "In A, a fast player never lets the wait finish, and the whole game may exist only in memory." }
+      - { pt: "Na B, a perda tem teto: cerca de 30 segundos de jogo.", en: "In B, the loss has a ceiling: about 30 seconds of play." }
+      - { pt: "A grava menos. B grava um pouco mais e promete algo.", en: "A writes less. B writes a little more and promises something." }
+      - { pt: "O Lichess usa a A, e grava logo quando a partida muda de estado, como ao terminar.", en: "Lichess uses A, and saves right away when the game changes state, such as when it ends." }
+    comentada:
+      pt: |
+        No front-end, essas duas têm nome: a A é *debounce*, a B é parente do *throttle*. O campo de busca usa debounce para só procurar quando você para de digitar. Lá, adiar para sempre não faz mal. Aqui, faz.
+
+        Dá para ler "30 segundos" no código e concluir que se perdem no máximo 30 segundos. A simulação mostra que não: com lances de 1 a 8 segundos, a espera nunca chega ao fim.
+
+        Por que o Lichess aceita? Nossa leitura: uma partida rápida dura poucos minutos, a gravação acontece quando ela termina, e queda brusca é rara. O custo existe e parece ter sido escolhido.
+
+        Se você quer gravar pouco **e** ter teto, junte as duas: recomece a espera a cada lance, com um limite máximo desde a última gravação.
+      en: |
+        In front-end work both have names: A is *debounce*, B is related to *throttle*. A search box uses debounce so it only searches when you stop typing. There, postponing forever is harmless. Here it isn't.
+
+        You could read "30 seconds" in the code and conclude that at most 30 seconds are lost. The simulation shows otherwise: with moves every 1 to 8 seconds, the wait never ends.
+
+        Why does Lichess accept it? Our reading: a fast game lasts a few minutes, saving happens when it ends, and sudden crashes are rare. The cost exists and seems to have been chosen.
+
+        If you want few writes **and** a ceiling, combine them: restart the wait on each move, with a maximum since the last save.
+    prova:
+      comando: { pt: "Simulação nossa: mil partidas de 80 lances, um lance a cada 1 a 8 s, queda logo após o último:", en: "Our simulation: a thousand 80-move games, a move every 1 to 8 s, crash right after the last one:" }
+      saida: |2
+                       perda   perda
+               grava   típica  máx.
+        cada    80         0      0
+        A        0        80     80
+        B       10.4       4     11
+      legenda: { pt: "Gravações por partida; lances perdidos na partida do meio e na pior. A economia da A é total, e a perda também.", en: "Columns: saves per game; moves lost, median and maximum. Rows: saving every move, A and B. A's savings are total, and so is its loss." }
+    erro_comum:
+      pt: "Olhar só o número do atraso. Pergunte o que acontece quando os eventos nunca param."
+      en: "Looking only at the delay. Ask what happens when the events never stop."
+
+  - id: ordem
+    pergunta: { pt: "Dois pedidos da mesma partida chegam juntos. Quem garante a ordem, se não há banco no meio?", en: "Two requests for the same game arrive together. Who guarantees the order, with no database in between?" }
+    boa_resposta:
+      - { pt: "Uma fila por partida: só um pedido daquela partida é tratado por vez.", en: "A queue per game: only one request for that game is handled at a time." }
+      - { pt: "Partidas diferentes seguem em paralelo, porque cada uma tem a sua.", en: "Different games proceed in parallel, because each has its own." }
+      - { pt: "Como só um mexe no estado, o código dele não precisa de trava.", en: "Since only one thing touches the state, its code needs no lock." }
+    comentada:
+      pt: |
+        O desenho se chama **ator**: um dono para cada estado, com uma caixa de entrada. Quem quer mudar algo não mexe, manda um recado.
+
+        Muita gente acha que código assíncrono com uma thread só está livre disso. Não está. Todo `await` é uma porta aberta: enquanto este pedido espera, outro entra e lê o mesmo estado. É o "conferir e agir" de novo, agora sem banco nenhum.
+
+        Compare as três formas que você já viu: trava na linha (Nidaris), um escritor por arquivo (SQLite), um dono com fila (Lichess). As três respondem à mesma pergunta: **qual é o menor pedaço que precisa andar em ordem?** O imóvel, o arquivo, a partida.
+      en: |
+        The design is called an **actor**: one owner for each piece of state, with an inbox. Anyone who wants a change doesn't touch it, they send a note.
+
+        Many people think single-threaded async code is free of this. It isn't. Every `await` is an open door: while this request waits, another comes in and reads the same state. It's "check then act" again, now with no database at all.
+
+        Compare the three forms you've seen: a row lock (Nidaris), one writer per file (SQLite), an owner with a queue (Lichess). All three answer the same question: **what is the smallest piece that must move in order?** The property, the file, the game.
+    prova:
+      comando: { pt: "Python assíncrono, uma thread. As brancas mandam dois lances juntos, com um await entre conferir e gravar:", en: "Async Python, one thread. White sends two moves at once, with an await between checking and saving:" }
+      saida: |
+        sem fila
+          aceito, aceito      ['e4', 'd4']
+        com uma fila por partida
+          aceito, recusado    ['e4']
+      legenda: { pt: "Sem a fila, as brancas jogaram duas vezes.", en: "\"Sem fila\" is without a queue, \"com uma fila por partida\" with a queue per game; \"aceito\" accepted, \"recusado\" refused. Without the queue, White played twice." }
+    erro_comum:
+      pt: "Uma fila só para todas as partidas. Fica certo, e uma partida lenta atrasa todas."
+      en: "One queue for all games. It's correct, and one slow game delays them all."
+
+  - id: por-que-nao-trava
+    pergunta: { pt: "O Nidaris usa `with_for_update()` para isso. Por que o Lichess não faz igual?", en: "Nidaris uses `with_for_update()` for this. Why doesn't Lichess do the same?" }
+    boa_resposta:
+      - { pt: "A trava no banco exige ir ao banco a cada mudança, que é justamente o que ele evita.", en: "A database lock requires going to the database on every change, which is exactly what it avoids." }
+      - { pt: "Em troca, a trava funciona com várias cópias do programa, e a fila na memória não.", en: "In exchange, the lock works with several copies of the program, and an in-memory queue doesn't." }
+      - { pt: "E a trava vem junto da gravação: quando confirma, já está guardado.", en: "And the lock comes with the write: once committed, it's saved." }
+    comentada:
+      pt: |
+        A tentação é ler a tabela abaixo e concluir que a memória ganhou. Ela é dezenas de vezes mais rápida e promete menos: não sobrevive a uma queda e só vale dentro de um processo.
+
+        Faça a conta do seu lado. O Nidaris cadastra contratos em um ritmo de pessoas digitando. Mesmo em mil imóveis movimentados, seriam poucas travas por minuto, e o banco da nossa máquina de teste fez 2.786 por segundo **na mesma linha**. Trocar isso por memória seria pagar em segurança por uma velocidade que ninguém pediu.
+      en: |
+        The temptation is to read the table below and conclude that memory won. It's dozens of times faster and promises less: it doesn't survive a crash and only holds within one process.
+
+        Do the maths on your own side. Nidaris registers contracts at the pace of people typing. Even with a thousand busy properties that's a few locks per minute, and the database on our test machine did 2,786 per second **on the same row**. Swapping that for memory would mean paying with safety for speed nobody asked for.
+    prova:
+      comando: { pt: "Mudanças por segundo no mesmo registro, uma de cada vez:", en: "Changes per second on the same record, one at a time:" }
+      saida: |
+        fila na memória      186352
+        trava e COMMIT         2786
+      legenda: { pt: "Só a segunda linha ainda existe depois de desligar a máquina.", en: "In-memory queue, then a row lock with COMMIT. Only the second line still exists after the machine is switched off." }
+    erro_comum:
+      pt: "Comparar só a velocidade. As duas linhas não entregam a mesma coisa."
+      en: "Comparing only speed. The two lines don't deliver the same thing."
+
+  - id: segunda-copia
+    pergunta: { pt: "O site cresceu e você liga uma segunda cópia do programa. O que quebra?", en: "The site grew and you start a second copy of the program. What breaks?" }
+    boa_resposta:
+      - { pt: "Cada cópia tem a própria memória, então a mesma partida pode ter dois donos.", en: "Each copy has its own memory, so the same game can have two owners." }
+      - { pt: "Um lance aceito em uma não existe na outra.", en: "A move accepted in one doesn't exist in the other." }
+      - { pt: "Saídas: mandar cada partida sempre para a mesma cópia, ou levar o estado para fora.", en: "Ways out: always send each game to the same copy, or move the state outside." }
+      - { pt: "Aumentar a máquina também é resposta, e muitas vezes a mais barata.", en: "Getting a bigger machine is also an answer, and often the cheapest." }
+    comentada:
+      pt: |
+        A palavra para isso é **estado**. Um programa sem estado pode ser copiado à vontade. Um com estado precisa que alguém decida quem é dono de quê.
+
+        Dividir por partida se chama *particionar*. A regra pode ser simples, como o resto da divisão do número da partida. O difícil vem depois: ao mudar de duas para três cópias, quase todas trocam de dono, com jogo em andamento.
+
+        Procure o mesmo problema no seu código, em lugares menos óbvios: contador em variável global, limite de tentativas em um dicionário, sessão guardada no processo, arquivo salvo no disco local. Tudo isso funciona com uma cópia e falha com duas.
+      en: |
+        The word for this is **state**. A stateless program can be copied freely. A stateful one needs someone to decide who owns what.
+
+        Splitting by game is called *partitioning*. The rule can be simple, such as the remainder of dividing the game number. The hard part comes later: going from two copies to three, almost all of them change owner, mid-game.
+
+        Look for the same problem in your own code, in less obvious places: a counter in a global variable, an attempt limit in a dictionary, a session kept in the process, a file saved to local disk. All of them work with one copy and fail with two.
+    prova:
+      comando: { pt: "Os mesmos dois lances, cada um chegando em uma cópia diferente:", en: "The same two moves, each reaching a different copy:" }
+      saida: |
+        cópia 1    aceito    ['e4']
+        cópia 2    aceito    ['d4']
+      legenda: { pt: "As duas estão certas sozinhas, e a partida tem duas histórias.", en: "\"Cópia\" is copy, \"aceito\" accepted. Each is right on its own, and the game has two histories." }
+    erro_comum:
+      pt: "Colocar um balanceador na frente e achar que escalou. Ele espalha os pedidos e o problema junto."
+      en: "Putting a load balancer in front and thinking it scaled. It spreads the requests, and the problem with them."
+
+  - id: reiniciar
+    pergunta: { pt: "Você precisa publicar uma versão nova com milhares de partidas em andamento. Como?", en: "You need to deploy a new version with thousands of games in progress. How?" }
+    boa_resposta:
+      - { pt: "Ao receber o aviso de desligar, parar de aceitar lances e gravar tudo o que está pendente.", en: "On receiving the shutdown signal, stop accepting moves and save everything pending." }
+      - { pt: "Ao voltar, carregar as partidas antes de atender.", en: "On coming back, load the games before serving." }
+      - { pt: "Compensar o tempo perdido no relógio dos jogadores.", en: "Make up for the lost time on the players' clocks." }
+      - { pt: "Deixar as conexões em outro programa, para elas não caírem junto.", en: "Keep connections in another program, so they don't drop with it." }
+    comentada:
+      pt: |
+        O Lichess faz os quatro. Em um desligamento normal, cada partida é gravada e os relógios ganham um pouco de tempo. As conexões ficam em um servidor separado, que na volta informa quais partidas estavam abertas, e elas são carregadas em lotes.
+
+        **Desligamento planejado e queda são casos diferentes.** O planejado acontece toda semana, então merece ser perfeito. A queda é rara, e pode ter uma perda aceita. Muito sistema trata os dois do mesmo jeito e perde dados a cada publicação.
+
+        Teste do seu: publique enquanto alguém envia um formulário. O pedido termina, dá erro ou some?
+
+        E a pergunta que costuma fechar: *então monolito não escala?* O programa principal do Lichess é um monolito dividido em módulos. Ele separou só o que tinha outro ritmo de vida, as conexões.
+      en: |
+        Lichess does all four. In a normal shutdown, every game is saved and the clocks gain a little time. Connections live in a separate server, which on return reports which games were open, and they're loaded in batches.
+
+        **A planned shutdown and a crash are different cases.** The planned one happens every week, so it deserves to be perfect. The crash is rare, and may have an accepted loss. Many systems treat both the same way and lose data on every deploy.
+
+        Test yours: deploy while someone submits a form. Does the request finish, fail or vanish?
+
+        And the question that usually closes: *so monoliths don't scale?* Lichess's main program is a monolith split into modules. It separated only what had a different rhythm of life, the connections.
+    erro_comum:
+      pt: "Encerrar com `kill -9` no script de publicação. O programa nem recebe o aviso, e toda publicação vira queda."
+      en: "Stopping it with `kill -9` in the deploy script. The program never gets the signal, and every deploy becomes a crash."
+codigo:
+  - { repo: lichess-org/lila, caminho: modules/round/src/main/GameProxy.scala, commit: ab2dba6d0846475e49b0a401fee1cc9136a070ed, linhas: "81-97" }
+  - { repo: lichess-org/lila, caminho: modules/round/src/main/RoundAsyncActor.scala, commit: ab2dba6d0846475e49b0a401fee1cc9136a070ed, linhas: "322-334" }
+  - { repo: lichess-org/lila, caminho: modules/round/src/main/RoundSocket.scala, commit: ab2dba6d0846475e49b0a401fee1cc9136a070ed, linhas: "238-268" }
+fontes:
+  - { titulo: "lila: README", url: "https://github.com/lichess-org/lila/blob/ab2dba6d0846475e49b0a401fee1cc9136a070ed/README.md", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
