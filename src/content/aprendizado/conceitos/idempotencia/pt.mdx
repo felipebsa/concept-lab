@@ -66,8 +66,6 @@ cobrado 450
 
 A segunda chamada não cobrou: devolveu a resposta guardada. O cliente gera a chave quando a pessoa **decide** pagar e a reusa em toda retentativa.
 
-Falta o que este exemplo não mostra. Se o primeiro pedido ainda está rodando, a resposta está vazia: responda "em andamento" (um 409 é comum). Se o processo cai depois de reservar, a chave fica presa: guarde o horário e trate as velhas. E se a cobrança é num serviço externo, mande a chave **também** para ele.
-
 Pense na senha de fila: quem pega o número é atendido; quem tenta pegar o mesmo número não consegue. A analogia falha porque a fila não devolve o resultado do atendimento anterior.
 
 <Bancada lang="pt" linguagem="python" codigo={`import sqlite3
@@ -79,9 +77,31 @@ try:
 except sqlite3.IntegrityError as e:
     print(e)`} />
 
+## Enquanto o primeiro ainda roda
+
+Há um caso no meio: a chave foi reservada, a cobrança está em andamento e chega a repetição. No código acima, a repetição receberia uma resposta vazia.
+
+Guarde um estado junto da chave: `em andamento`, `concluído` com o resultado, ou `falhou`. A repetição lê o estado e responde de acordo. Em andamento, peça para tentar em instantes. Concluído, devolva o mesmo resultado.
+
+Se o processo cai depois de reservar, a chave fica presa em andamento: guarde também o horário e trate as velhas.
+
+Guarde ainda um resumo do que foi pedido. Se a mesma chave chegar com outro valor, há um erro no cliente, e o certo é recusar.
+
+Defina por quanto tempo a chave vale. Precisa ser maior que o tempo em que o cliente ainda pode repetir, inclusive um aplicativo que ficou sem rede a noite toda.
+
+Webhooks são o mesmo problema visto do outro lado: quem envia repete até receber um sucesso. Grave o identificador do evento com restrição única antes de aplicar o efeito.
+
+## Quando há um serviço de fora
+
+Se a cobrança acontece em outra empresa, grave a chave primeiro e mande a mesma chave para ela. A Stripe aceita um cabeçalho `Idempotency-Key`: na API v1, guarda o resultado da primeira execução e o devolve nas repetições, recusa parâmetros diferentes com a mesma chave e apaga chaves depois de pelo menos 24 horas.
+
+## No código real
+
+O Nidaris não usa chave de pedido para marcar um aluguel como pago: usa uma restrição única na própria tabela de pagamentos, para que o mesmo mês não seja gravado duas vezes. Quando a regra do negócio já diz o que é único, ela serve de chave. O link está no fim.
+
 ## Quando não precisa
 
-Operações que já são [idempotentes](/aprendizado/conceito/metodos-http), como definir o preço em 450, não precisam de chave. O erro comum é usar o conteúdo como chave: duas toalhas iguais compradas em trinta segundos podem ser intencionais.
+Operações que já são [idempotentes](/aprendizado/conceito/metodos-http), como definir o preço em 450, não precisam de chave. O erro comum é usar o conteúdo como chave: duas toalhas iguais compradas em trinta segundos podem ser intencionais. O outro erro comum é gerar uma chave nova a cada tentativa, o que anula tudo.
 
 ## Como cobram isso
 

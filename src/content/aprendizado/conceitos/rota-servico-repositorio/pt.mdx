@@ -1,0 +1,80 @@
+A rota lê o JSON, confere estoque, calcula o total, decide se precisa de aprovação, grava e devolve 201. Tudo junto. Testar a regra da aprovação exige subir a API e um banco.
+
+## Três papéis
+
+| Parte | Sabe de | Não sabe de |
+| :- | :- | :- |
+| rota | HTTP, validação | regra |
+| serviço | regra | HTTP, SQL |
+| repositório | banco | regra |
+
+## O serviço sozinho
+
+```python roda
+class PedidoGrande(Exception):
+    pass
+
+def criar(repo, cliente, total, aprovado=False):
+    if total > 1000 and not aprovado:
+        raise PedidoGrande(total)
+    return repo.salvar(cliente, total)
+
+class RepoFalso:
+    def __init__(self):
+        self.salvos = []
+
+    def salvar(self, cliente, total):
+        self.salvos.append((cliente, total))
+        return len(self.salvos)
+```
+
+<Palpite pergunta="Um pedido de 1000 passa? E de 1001 sem aprovação: algo é salvo?">
+
+```python roda
+repo = RepoFalso()
+print(criar(repo, "ana", 1000))
+try:
+    criar(repo, "ana", 1001)
+except PedidoGrande as e:
+    print("precisa aprovar", e)
+print(repo.salvos)
+```
+
+```text saida
+1
+precisa aprovar 1001
+[('ana', 1000)]
+```
+
+Sem banco e sem servidor. O repositório falso só guarda numa lista.
+
+</Palpite>
+
+## A rota fica fina
+
+```python
+@router.post("/pedidos", status_code=201)
+def novo(dados: PedidoNovo, repo=Depends(obter_repo),
+         usuario=Depends(usuario_atual)):
+    try:
+        id = criar(repo, usuario.id, dados.total)
+    except PedidoGrande:
+        raise HTTPException(409, "precisa de aprovação")
+    return {"id": id}
+```
+
+A tradução de erro da regra para status HTTP é trabalho dela. `Depends` entrega o repositório: é a [injeção de dependência](/aprendizado/conceito/injecao-de-dependencia).
+
+## Arquivos
+
+A [documentação do FastAPI](https://fastapi.tiangolo.com/tutorial/bigger-applications/) (lida em 24/12/2026) mostra um pacote `app` com `main.py`, `dependencies.py` e `routers/`, cada roteador um `APIRouter` incluído com `app.include_router`. `services/` e `repositories/` são um acréscimo comum, que a página não exige.
+
+## Onde a analogia falha
+
+É uma cozinha com garçom, cozinheiro e estoquista. Falha porque num projeto pequeno a mesma pessoa faz tudo melhor sem passar bilhetes.
+
+## Quando não separar
+
+Um CRUD sem regra ganha três arquivos que só repassam a chamada. O erro mais comum é criar as camadas e deixar a regra na rota assim mesmo.
+
+<ExpliqueVoce conceito="rota-servico-repositorio" lang="pt" pergunta="Pegue a maior rota sua e diga qual linha é HTTP, qual é regra e qual é banco." />

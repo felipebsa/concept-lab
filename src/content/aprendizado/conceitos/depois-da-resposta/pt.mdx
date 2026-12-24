@@ -1,0 +1,77 @@
+O inquilino paga, o sistema grava e envia o recibo por e-mail. O serviço de e-mail está lento hoje, e o botão fica girando oito segundos.
+
+## Separar o que a pessoa espera
+
+```python roda
+fila = []
+log = []
+
+def pagar(valor):
+    log.append(f"gravado {valor}")
+    fila.append(("recibo", valor))
+    return "pago"
+
+def processar():
+    while fila:
+        tipo, valor = fila.pop(0)
+        log.append(f"e-mail: {tipo} de {valor}")
+
+print(pagar(900))
+print(log)
+processar()
+print(log)
+```
+
+<Palpite pergunta="Quando a função responde 'pago', o e-mail já saiu?">
+
+```text saida
+pago
+['gravado 900']
+['gravado 900', 'e-mail: recibo de 900']
+```
+
+Não. A resposta sai primeiro. A lista aqui é didática: num servidor real outro trecho a esvazia.
+
+</Palpite>
+
+## No código real
+
+No Nidaris, o e-mail de recuperar senha sai depois da resposta, com o `BackgroundTasks` do FastAPI. A rota só registra o envio. É o primeiro link no fim desta página.
+
+Está certo ali: se o processo cair naquele instante, a pessoa não recebe o e-mail e clica de novo. O custo de perder é baixo.
+
+## Onde isso deixa de bastar
+
+- O recibo tem valor legal e ninguém vai pedir de novo.
+- O serviço de e-mail está fora e é preciso tentar mais tarde.
+- O trabalho é pesado e disputa a máquina com as requisições.
+
+Nesses casos a tarefa precisa ser **gravada**: é uma [fila](/aprendizado/conceito/fila-no-banco).
+
+## Uma analogia
+
+O garçom entrega a conta e só depois limpa a outra mesa. Se ele for embora, a mesa fica suja e alguém vê. Falha porque um e-mail que não saiu não fica sujo à vista de ninguém.
+
+## A ordem das coisas
+
+Vale separar três momentos: o que é gravado, o que é respondido e o que é feito depois.
+
+Grave **antes** de responder tudo o que a pessoa considera feito. O pagamento é isso. O recibo é consequência.
+
+Só agende o trabalho **depois** que a transação deu certo. Se a tarefa for disparada antes e a gravação falhar, o inquilino recebe o recibo de um pagamento que não existe. E passe para a tarefa o identificador, não o objeto inteiro: quando ela rodar, leia o dado de novo, porque ele pode ter mudado.
+
+Por fim, deixe rastro. Uma tarefa em segundo plano que falha não mostra erro a ninguém: a resposta já foi. Registre a falha com o identificador, para alguém conseguir refazer.
+
+No computador de quem programa, tudo isso parece funcionar sempre. As falhas aparecem na publicação de uma versão nova, quando o processo é reiniciado com tarefas ainda por fazer.
+
+## Quando não usar
+
+Se a resposta precisa dizer se deu certo, faça na hora e aceite a espera. O erro mais comum é usar segundo plano para algo que não pode sumir, e descobrir pelo cliente. O [trade-off completo](/aprendizado/trade-offs/na-hora-ou-em-fila) compara as três opções.
+
+## Como cobram isso
+
+**Pergunta comum:** "O envio de e-mail está deixando o cadastro lento. O que você faz?"
+
+Uma boa resposta tira o envio do caminho da resposta **e** diz o que acontece quando ele falha.
+
+<ExpliqueVoce conceito="depois-da-resposta" lang="pt" pergunta="Liste três tarefas e diga, para cada uma, o que acontece se ela sumir." />

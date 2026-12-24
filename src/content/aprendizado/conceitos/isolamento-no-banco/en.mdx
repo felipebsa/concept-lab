@@ -1,0 +1,64 @@
+The filter in code depends on nobody forgetting. PostgreSQL can filter underneath.
+
+## The policy
+
+```sql
+ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY by_shop ON orders
+  USING (shop = current_setting('app.shop', true));
+
+-- on every request, inside the transaction:
+SELECT set_config('app.shop', 'a', true);
+```
+
+The policy applies to every query on the table, with or without `WHERE`.
+
+## Actually run
+
+We executed it on an embedded PostgreSQL (PGlite), with two shops and an `app` role:
+
+<Palpite pergunta="With the policy on, what does the table owner see?">
+
+```text
+-- as superuser
+[{"id":1,"shop":"a"},
+ {"id":2,"shop":"b"}]
+-- as app, shop a
+[{"id":1,"shop":"a"}]
+-- as app, insert into shop b
+ERROR: new row violates
+row-level security policy
+for table "orders"
+-- as app, no shop set
+[]
+-- as table owner
+[{"id":1,"shop":"a"},
+ {"id":2,"shop":"b"}]
+-- as owner, after FORCE
+[{"id":1,"shop":"a"}]
+```
+
+The owner sees **everything**, until you ask for `FORCE ROW LEVEL SECURITY`.
+
+</Palpite>
+
+## Who bypasses it
+
+The [documentation](https://www.postgresql.org/docs/current/ddl-rowsecurity.html) (read on 2026-12-24): superusers and roles with `BYPASSRLS` always bypass; the owner bypasses unless `FORCE`. So the application connects with a role that is none of the three, and migrations use another.
+
+## Beware the pooled connection
+
+A pool hands the same connection to different requests. If `app.shop` is set for the whole session (third argument `false`, as in our test), the next request may inherit the previous shop. Use `true` inside a transaction.
+
+## Where the analogy fails
+
+It is a second lock. It fails because it opens by itself for whoever holds the master key, and applications often hold that key unaware.
+
+## When not to use it
+
+With a database per customer the separation already exists. The policy also enters every query plan, so measure and index the shop column.
+
+The most common mistake is enabling RLS, testing as superuser, seeing everything and concluding "it does not work", or worse, testing little and believing it does.
+
+<ExpliqueVoce conceito="isolamento-no-banco" lang="en" pergunta="Which role does your application use on the database, and would RLS apply to it?" />

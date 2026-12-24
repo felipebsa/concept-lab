@@ -1,0 +1,75 @@
+Um backup do banco vaza. Se a coluna é `senha`, acabou. Se é o SHA-256 dela, falta pouco.
+
+## O problema do hash rápido
+
+SHA-256 foi feito para ser rápido. O atacante calcula o hash de uma lista de senhas comuns e procura igualdades na tabela.
+
+```python roda
+import hashlib
+
+tabela = {
+    "ana": hashlib.sha256(b"futebol10").hexdigest(),
+    "bia": hashlib.sha256(b"futebol10").hexdigest(),
+}
+print(tabela["ana"] == tabela["bia"])
+
+for palpite in ["123456", "senha", "futebol10"]:
+    h = hashlib.sha256(palpite.encode()).hexdigest()
+    quem = [n for n, v in tabela.items() if v == h]
+    if quem:
+        print(palpite, quem)
+```
+
+```text saida
+True
+futebol10 ['ana', 'bia']
+```
+
+Um palpite certo abriu duas contas, e a igualdade já entregava que as senhas eram iguais.
+
+## Sal e custo
+
+```python roda
+import hmac, os
+
+def guardar(senha):
+    sal = os.urandom(16)
+    h = hashlib.scrypt(senha.encode(), salt=sal,
+                       n=2**14, r=8, p=1)
+    return sal, h
+
+def conferir(senha, sal, h):
+    novo = hashlib.scrypt(senha.encode(), salt=sal,
+                          n=2**14, r=8, p=1)
+    return hmac.compare_digest(novo, h)
+
+a, b = guardar("futebol10"), guardar("futebol10")
+```
+
+<Palpite pergunta="a e b têm o mesmo hash? E conferir funciona com a senha errada?">
+
+```python roda
+print(a[1] == b[1])
+print(conferir("futebol10", *a), conferir("futebol11", *a))
+```
+
+```text saida
+False
+True False
+```
+
+O sal é sorteado, então a mesma senha gera hashes diferentes. `compare_digest` compara em tempo que não depende de onde as sequências divergem.
+
+</Palpite>
+
+Os parâmetros acima são **didáticos e pequenos** para rodar rápido aqui. A [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) (lida em 24/12/2026) prefere Argon2id, com pelo menos 19 MiB, 2 iterações e paralelismo 1; para scrypt, o mínimo é `n=2^17, r=8, p=1`. Em produção use uma biblioteca de senhas, que guarda algoritmo e parâmetros junto do hash.
+
+## Onde a analogia falha
+
+É como um cadeado que demora a abrir. Falha porque o cadeado não protege uma senha fraca: `123456` cai em poucos palpites, lentos ou não.
+
+## Quando não fazer isso
+
+Se o login pode ser delegado a um provedor (Google, GitHub), não guardar senha nenhuma é melhor. O erro mais comum é criar o próprio esquema com `sha256(senha + "segredo")`.
+
+<ExpliqueVoce conceito="guardar-senha" lang="pt" pergunta="Explique o que o sal resolve e o que ele não resolve." />

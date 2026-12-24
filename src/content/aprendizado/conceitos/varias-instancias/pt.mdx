@@ -1,0 +1,69 @@
+Um servidor virou dois, para aguentar o dia 5 e para publicar versão sem derrubar o sistema. Aí começam as reclamações: "fui deslogado do nada".
+
+## O que ficou em um só
+
+```python roda
+class Servidor:
+    def __init__(self):
+        self.sessoes = {}
+
+a, b = Servidor(), Servidor()
+a.sessoes["token1"] = "ana"
+
+for nome, s in (("A", a), ("B", b), ("A", a)):
+    print(nome, s.sessoes.get("token1", "quem?"))
+```
+
+<Palpite pergunta="Os pedidos se alternam entre A e B. O que Ana vê?">
+
+```text saida
+A ana
+B quem?
+A ana
+```
+
+Logada, deslogada, logada.
+
+</Palpite>
+
+## O que costuma morar na memória
+
+| O quê | Para onde vai |
+| --- | --- |
+| sessão | banco, ou token assinado ([comparação](/aprendizado/trade-offs/sessao-ou-jwt)) |
+| contador de tentativas | banco ou serviço comum |
+| arquivo enviado | armazenamento de arquivos |
+| tarefa em segundo plano | [fila](/aprendizado/conceito/fila-no-banco) |
+| cache | cada um com o seu, ou um comum |
+
+A "sessão presa", em que o balanceador manda a pessoa sempre à mesma cópia, esconde o problema até essa cópia cair.
+
+## E o banco?
+
+Cada instância abre as suas conexões. Duas instâncias com 15 são 30, e o banco tem um teto. Quando isso aperta, entra um agrupador de conexões, como o PgBouncer, que a OpenAI usa na frente do PostgreSQL.
+
+## Uma analogia
+
+Dois atendentes no mesmo balcão, cada um com o próprio caderno. O cliente volta, pega o outro, e ninguém lembra dele. Falha porque atendentes conversam, e processos só dividem o que você mandar.
+
+## Publicar sem derrubar
+
+Com duas instâncias dá para trocar a versão uma de cada vez. Enquanto isso, **a velha e a nova rodam juntas**, sobre o mesmo banco. Isso pede um cuidado que uma instância só não pedia.
+
+Renomear uma coluna de uma vez quebra a versão velha, que ainda a procura pelo nome antigo. O [caminho seguro](/aprendizado/conceito/migracao-sem-perder-dados) tem passos: criar a coluna nova, gravar nas duas, copiar o que já existia, passar a ler da nova e só em outra publicação apagar a antiga.
+
+Duas coisas ajudam o balanceador: uma rota de saúde, que diz se a instância está pronta, e um desligamento que termina os pedidos em andamento antes de sair.
+
+Há ainda o trabalho agendado. Se cada instância tem o seu relógio para "mandar cobranças às 8h", as cobranças saem em dobro. Deixe o agendamento em um lugar só, ou faça a tarefa entrar numa fila com uma chave única por dia.
+
+## Quando não usar
+
+Uma instância bem cuidada atende muito sistema pequeno. Duas custam dinheiro, publicação mais cuidadosa e esses cuidados todos. O erro mais comum é subir a segunda sem procurar o que era global.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que precisa mudar para rodar três instâncias?"
+
+Uma boa resposta lista o estado em memória e diz para onde cada item vai.
+
+<ExpliqueVoce conceito="varias-instancias" lang="pt" pergunta="Procure num projeto seu uma variável global que mude. O que acontece com duas cópias?" />

@@ -1,0 +1,80 @@
+The route reads the JSON, checks stock, computes the total, decides whether approval is needed, saves and returns 201. All together. Testing the approval rule requires the API and a database.
+
+## Three roles
+
+| Part | Knows | Does not know |
+| :- | :- | :- |
+| route | HTTP, validation | the rule |
+| service | the rule | HTTP, SQL |
+| repository | the database | the rule |
+
+## The service alone
+
+```python roda
+class LargeOrder(Exception):
+    pass
+
+def create(repo, customer, total, approved=False):
+    if total > 1000 and not approved:
+        raise LargeOrder(total)
+    return repo.save(customer, total)
+
+class FakeRepo:
+    def __init__(self):
+        self.saved = []
+
+    def save(self, customer, total):
+        self.saved.append((customer, total))
+        return len(self.saved)
+```
+
+<Palpite pergunta="Does an order of 1000 pass? And 1001 without approval: is anything saved?">
+
+```python roda
+repo = FakeRepo()
+print(create(repo, "ana", 1000))
+try:
+    create(repo, "ana", 1001)
+except LargeOrder as e:
+    print("needs approval", e)
+print(repo.saved)
+```
+
+```text saida
+1
+needs approval 1001
+[('ana', 1000)]
+```
+
+No database and no server. The fake repository only keeps a list.
+
+</Palpite>
+
+## The route stays thin
+
+```python
+@router.post("/orders", status_code=201)
+def new_order(data: NewOrder, repo=Depends(get_repo),
+              user=Depends(current_user)):
+    try:
+        id = create(repo, user.id, data.total)
+    except LargeOrder:
+        raise HTTPException(409, "needs approval")
+    return {"id": id}
+```
+
+Translating a rule error into an HTTP status is its job. `Depends` hands over the repository: that is [dependency injection](/en/aprendizado/conceito/injecao-de-dependencia).
+
+## Files
+
+The [FastAPI documentation](https://fastapi.tiangolo.com/tutorial/bigger-applications/) (read on 2026-12-24) shows an `app` package with `main.py`, `dependencies.py` and `routers/`, each router an `APIRouter` included with `app.include_router`. `services/` and `repositories/` are a common addition the page does not require.
+
+## Where the analogy fails
+
+It is a kitchen with waiter, cook and stock keeper. It fails because in a small project one person does it all better without passing notes.
+
+## When not to separate
+
+A CRUD with no rule gains three files that only forward the call. The most common mistake is creating the layers and leaving the rule in the route anyway.
+
+<ExpliqueVoce conceito="rota-servico-repositorio" lang="en" pergunta="Take your biggest route and say which line is HTTP, which is rule and which is database." />

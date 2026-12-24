@@ -1,0 +1,69 @@
+The order page calls stock, shipping and payment. Each takes a while, and the page takes the sum.
+
+## One queue, or three at once
+
+The pauses below are short so they run here. The order of the lines is what matters.
+
+```python roda
+import asyncio
+
+async def call(name, seconds):
+    print("start", name)
+    await asyncio.sleep(seconds)
+    print("end", name)
+    return name
+
+async def in_line():
+    await call("stock", 0.03)
+    await call("shipping", 0.01)
+
+asyncio.run(in_line())
+```
+
+```text saida
+start stock
+end stock
+start shipping
+end shipping
+```
+
+<Palpite pergunta="With gather, in what order do the four lines appear?">
+
+```python roda
+async def together():
+    r = await asyncio.gather(call("stock", 0.03),
+                             call("shipping", 0.01))
+    print(r)
+
+asyncio.run(together())
+```
+
+```text saida
+start stock
+start shipping
+end shipping
+end stock
+['stock', 'shipping']
+```
+
+Both start before either ends. The result comes in the order you passed, not the order they finished.
+
+</Palpite>
+
+## What is going on
+
+There is **one** thread of execution. At each `await` the task hands control back to the event loop, which runs another. Without `await`, nobody else runs.
+
+## Only combine what is independent
+
+If shipping depends on stock, the queue is required. And firing two hundred calls at once may knock over the service on the other side: limit how many go together.
+
+## Where the analogy fails
+
+It is the burger shop where you take a ticket and chat while waiting, an image from the [FastAPI documentation](https://fastapi.tiangolo.com/async/). It fails in one place: heavy computation is not waiting in line, it is you at the grill.
+
+## When not to use it
+
+With no waiting, `async` only adds complication. The most common mistake is writing `async def` everywhere and still awaiting one call after another.
+
+<ExpliqueVoce conceito="quando-async-ajuda" lang="en" pergunta="In a route of yours, what is waiting and what is processing?" />

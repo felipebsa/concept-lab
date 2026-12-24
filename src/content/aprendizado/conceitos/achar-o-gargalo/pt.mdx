@@ -1,0 +1,67 @@
+O sistema de aluguéis ganhou clientes, e no dia 5, quando todos pagam, tudo arrasta. A primeira ideia na reunião é "mais servidores".
+
+## Faça a conta do recurso
+
+Um recurso com vagas limitadas tem um teto. Vagas divididas pelo tempo que cada pedido ocupa:
+
+```python roda
+def teto(vagas, segundos):
+    return vagas / segundos
+
+print(teto(15, 0.100))
+print(teto(15, 0.020))
+print(teto(30, 0.100))
+```
+
+<Palpite pergunta="O que rende mais: dobrar as vagas ou baixar o tempo de 100 ms para 20 ms?">
+
+```text saida
+150.0
+750.0
+300.0
+```
+
+Baixar o tempo. Cinco vezes mais, contra duas.
+
+</Palpite>
+
+É uma estimativa otimista: supõe pedidos iguais e bem distribuídos. Serve para saber a ordem de grandeza.
+
+## No código real
+
+O Nidaris abre 15 conexões com o banco e atende no máximo 15 pedidos juntos; os outros esperam numa fila antes de ocupar recurso. O corpo do pedido chega inteiro antes da fila, para que uma internet lenta não segure a vaga. Os links estão no fim da página.
+
+## A ordem de investigação
+
+1. O que está lento, para quem, desde quando?
+2. Qual recurso está no limite?
+3. Quais consultas somam mais tempo? Veja o plano com `EXPLAIN`.
+4. Só então: índice, menos trabalho por pedido, cache, e por último mais máquinas.
+
+A OpenAI relata que uma consulta juntando 12 tabelas já causou incidentes sérios ([texto deles](https://openai.com/index/scaling-postgresql/)). Nenhuma máquina a mais conserta uma consulta assim.
+
+## Uma analogia
+
+Um mercado com um caixa lento. Abrir mais portas de entrada só aumenta a fila. Falha porque no mercado a fila é visível, e no sistema você precisa medir para vê-la.
+
+## Média esconde
+
+"O tempo médio de resposta é 200 ms" pode conviver com um em cada cem pedidos levando 8 segundos. Se uma tela faz vários pedidos, a chance de a pessoa pegar um lento cresce.
+
+Por isso se olha o **percentil**: o p95 é o tempo abaixo do qual ficam 95% dos pedidos; o p99, 99%. Quando a média está boa e o p99 está ruim, procure o que é diferente nos pedidos lentos: um cliente com muito mais dados, uma consulta sem índice para certo filtro, espera por uma conexão.
+
+Três números por rota já contam muito: quantos pedidos, quantos erros e quanto tempo. No banco, a extensão `pg_stat_statements` do PostgreSQL soma o tempo por consulta, e mostra que às vezes a vilã é uma consulta rápida chamada milhares de vezes.
+
+Depois de mudar, meça de novo, com a mesma carga. Sem o número de antes, não dá para saber se melhorou, e o gargalo costuma só mudar de lugar.
+
+## Quando não usar
+
+Sem lentidão medida e sem previsão de carga, preparar escala é custo sem retorno. O erro mais comum é otimizar o que se entende, e não o que está cheio.
+
+## Como cobram isso
+
+**Pergunta comum:** "A aplicação ficou lenta. O que você faz?"
+
+Uma boa resposta pergunta o que mudou, mede, nomeia o gargalo e só então propõe, com o custo.
+
+<ExpliqueVoce conceito="achar-o-gargalo" lang="pt" pergunta="Pegue um sistema seu: o que encheria primeiro com dez vezes mais uso?" />
