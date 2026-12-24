@@ -30,11 +30,11 @@ A chave fica no servidor, numa **variável de ambiente**: um valor entregue ao p
 
 No Next.js há uma regra que vale conhecer. Variável comum só existe no servidor. Variável que começa com `NEXT_PUBLIC_` é **copiada para dentro do JavaScript** durante o build.
 
-Fiz o teste com o front-end do Nidaris. Acrescentei uma linha que lê as duas e rodei o build:
+Testamos com o front-end do Nidaris. Acrescentamos uma linha que lê as duas e rodamos o build:
 
 ```ts
-console.log(process.env.SEGREDO_DA_AULA,
-            process.env.NEXT_PUBLIC_API_URL)
+console.log("AULA1", process.env.SEGREDO_DA_AULA,
+  "AULA2", process.env.NEXT_PUBLIC_API_URL)
 ```
 
 No arquivo gerado para o navegador apareceu:
