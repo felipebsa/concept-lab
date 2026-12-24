@@ -1,0 +1,52 @@
+id: erros-e-retentativa
+trilha: ia
+nivel: 2
+pergunta:
+  pt: "Que erro vale tentar de novo, e que erro não?"
+  en: "Which error is worth retrying, and which is not?"
+resposta:
+  pt: "Sobrecarga, limite de taxa e falhas do servidor costumam passar: espere e tente, com um limite. Pedido inválido ou chave errada vão falhar de novo. Se a resposta disser quanto esperar, obedeça."
+  en: "Overload, rate limits and server failures usually pass: wait and retry, with a limit. An invalid request or a wrong key will fail again. If the response says how long to wait, obey it."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "Toda integração com serviço externo precisa de regra de retentativa."
+  en: "Every integration with an external service needs a retry rule."
+apelidos: { pt: ["backoff", "429", "529"], en: ["backoff", "429", "529"] }
+prerequisitos: [mensagens-e-streaming]
+fontes:
+  - { titulo: "Claude: Errors", url: "https://platform.claude.com/docs/en/api/errors", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Recebeu 401. O que fazer?"
+      en: "You got 401. What now?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Corrigir a chave, sem repetir", en: "Fix the key, do not retry" }
+        explica: { pt: "Repetir o mesmo pedido falha igual.", en: "Repeating the same request fails the same way." }
+      - texto: { pt: "Tentar de novo com espera", en: "Retry with a wait" }
+        explica: { pt: "Esperar não conserta uma chave.", en: "Waiting does not fix a key." }
+      - texto: { pt: "Trocar o modelo", en: "Change model" }
+        explica: { pt: "Não é o modelo.", en: "It is not the model." }
+  - pergunta:
+      pt: "Recebeu 429 com retry-after: 20. O que fazer?"
+      en: "You got 429 with retry-after: 20. What now?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Esperar o que o cabeçalho diz", en: "Wait as long as the header says" }
+        explica: { pt: "Insistir antes só piora o limite.", en: "Retrying sooner only worsens the limit." }
+      - texto: { pt: "Repetir na hora", en: "Retry at once" }
+        explica: { pt: "Vai falhar de novo.", en: "It will fail again." }
+      - texto: { pt: "Desistir sempre", en: "Always give up" }
+        explica: { pt: "Costuma passar.", en: "It usually passes." }
+  - pergunta:
+      pt: "Um erro chega no meio do streaming, depois de status 200. O SDK repete sozinho?"
+      en: "An error arrives mid-stream, after a 200. Does the SDK retry it?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Não, o seu código precisa tratar", en: "No, your code has to handle it" }
+        explica: { pt: "A documentação diz que o SDK não repete erro dentro do fluxo.", en: "The docs say the SDK does not retry errors inside a stream." }
+      - texto: { pt: "Sim, sempre", en: "Yes, always" }
+        explica: { pt: "Vale antes do fluxo começar.", en: "That applies before the stream starts." }
+      - texto: { pt: "Não há erro depois de 200", en: "There are no errors after 200" }
+        explica: { pt: "Há, e chega como evento.", en: "There are, and they arrive as events." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

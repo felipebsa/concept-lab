@@ -1,0 +1,85 @@
+O cliente da loja manda uma pergunta e a tela fica parada por vários segundos. Depois aparece tudo de uma vez. O caso é didático.
+
+## A chamada
+
+```python
+import anthropic
+
+client = anthropic.Anthropic()
+with client.messages.stream(
+    model="claude-opus-5-6",
+    max_tokens=256,
+    messages=[{"role": "user", "content": "Olá"}],
+) as stream:
+    for texto in stream.text_stream:
+        print(texto, end="", flush=True)
+```
+
+O trecho precisa de chave e não roda aqui. A [documentação de streaming](https://platform.claude.com/docs/en/build-with-claude/streaming) mostra esse formato. `messages` é a conversa inteira que você quer que o modelo veja, com `user` e `assistant`.
+
+## Os eventos
+
+O fluxo vem em ordem: `message_start`, blocos com `content_block_delta`, `message_delta` e `message_stop`. Um brinquedo que junta os pedaços:
+
+```python roda
+eventos = [
+    ("message_start", ""),
+    ("content_block_delta", "Pode tro"),
+    ("content_block_delta", "car em 7 dias."),
+    ("message_stop", ""),
+]
+
+texto, terminou = "", False
+for tipo, pedaco in eventos:
+    if tipo == "content_block_delta":
+        texto += pedaco
+    if tipo == "message_stop":
+        terminou = True
+
+print(texto, terminou)
+```
+
+```text saida
+Pode trocar em 7 dias. True
+```
+
+<Palpite pergunta="Se a conexão cair antes de message_stop, o que o código acima diria?">
+
+```python roda
+terminou = any(t == "message_stop" for t, _ in eventos[:3])
+print(terminou)
+```
+
+```text saida
+False
+```
+
+O texto parcial existe, mas a resposta não terminou. Mostre isso e não trate como resposta completa.
+
+</Palpite>
+
+## Uma analogia
+
+É ditado: o ouvinte começa a anotar na primeira palavra.
+
+A comparação falha num ponto: um ditado não volta atrás. Numa interface, dá para mostrar "interrompido" e tentar de novo.
+
+## A tela durante o fluxo
+
+Streaming não faz a resposta ficar pronta antes. Faz a pessoa ver o começo antes. O tempo que importa para a sensação de espera é até o primeiro pedaço, e vale medir esse separado do tempo total.
+
+A interface ganha estados que antes não existiam: esperando o primeiro pedaço, recebendo, terminou, interrompeu. Cada um pede uma tela. Um botão de parar também ajuda, e o texto parcial deve continuar visível quando ele é usado.
+
+Há um cuidado com conferências. Se o seu código valida a resposta inteira, como a citação do documento, o texto já apareceu quando a validação falha. Nesses casos, ou espere o fim antes de mostrar, ou mostre como rascunho e não aja sobre ele até validar. A escolha depende de quanto custa a pessoa ler uma frase errada.
+
+Teste a interrupção de propósito. Desligue a rede no meio de uma resposta, ou aperte parar, e veja o que fica no histórico. Guardar meia resposta como se fosse inteira faz a próxima mensagem partir de uma frase cortada.
+
+Guarde também o motivo de parada que a resposta traz. Um texto cortado pelo limite de tokens termina normalmente no fluxo e parece completo, embora falte o fim.
+
+## Quando não usar
+
+Para uma tarefa em segundo plano, sem ninguém olhando, pegue a resposta inteira: o código fica mais simples.
+
+O erro mais comum é esquecer de guardar a resposta no histórico antes da próxima pergunta.
+
+<ExpliqueVoce conceito="mensagens-e-streaming" lang="pt" pergunta="Como você guardaria o histórico de uma conversa e o que faria com uma resposta cortada?" />

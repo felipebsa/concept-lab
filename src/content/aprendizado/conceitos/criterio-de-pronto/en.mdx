@@ -1,0 +1,82 @@
+The AI writes the coupon and replies: "done, working". You try an R$ 50 order with an R$ 80 coupon and the total is **minus R$ 30**. From its side it was done: nothing said otherwise.
+
+## The problem
+
+Whoever cannot check their own work stops when it looks right. You become the test, and each error waits until you trip over it. The more the AI works alone, the longer that queue gets.
+
+The [Claude Code documentation](https://code.claude.com/docs/en/best-practices) (read on 2026-12-24) says to give it something that answers **pass or fail**: a test, a build exit code, a linter, a script that compares outputs.
+
+## An analogy
+
+It is the answer key of an exam. With it, a student marks their own work and tries again.
+
+It fails here: an exam key is correct and complete. Your test covers only the cases someone remembered to write, and an AI may even fit the code to those cases and nothing else.
+
+## How it is done
+
+Before asking for code, write the cases. This is a teaching example of the shop rule, without shipping:
+
+```python roda
+def total(products, coupon, shipping=0):
+    discount = min(coupon, products)
+    return products - discount + shipping
+
+cases = [
+    ((100, 20, 0), 80),
+    ((50, 80, 0), 0),
+    ((50, 80, 15), 15),
+]
+for given, expected in cases:
+    got = total(*given)
+    print(given, "ok" if got == expected else got)
+```
+
+```text saida
+(100, 20, 0) ok
+(50, 80, 0) ok
+(50, 80, 15) ok
+```
+
+The three cases become part of the request:
+
+```text
+Implement the coupon. Cases:
+100 with coupon 20 = 80
+50 with coupon 80 = 0, never negative
+50 with coupon 80 and shipping 15 = 15
+Run the tests and paste the output.
+```
+
+<Palpite pergunta="Without the min() in the first line of the function, which cases fail?">
+
+The two where the coupon is larger than the products:
+
+```python roda
+def without_min(products, coupon, shipping=0):
+    return products - coupon + shipping
+
+for given, expected in cases:
+    print(given, expected, without_min(*given))
+```
+
+```text saida
+(100, 20, 0) 80 80
+(50, 80, 0) 0 -30
+(50, 80, 15) 15 -15
+```
+
+The first case passes in both versions. A test with only that one would approve the bug.
+
+</Palpite>
+
+## How hard to enforce
+
+There are steps. Asking in words ("run the tests until they pass") lets the AI decide when it is satisfied. A [hook](https://code.claude.com/docs/en/hooks) at the moment it tries to finish runs your script and sends it back to work if the script fails, which does not depend on the model's goodwill. Hooks come in lesson 4.
+
+## When not to overdo it
+
+For a draft you will throw away, building tests first costs more than looking at the screen. The check can be a screenshot compared with the design.
+
+The most common mistake is accepting "all tests pass" without the output. Ask for the command and what it printed: reading that is faster than rerunning everything.
+
+<ExpliqueVoce conceito="criterio-de-pronto" lang="en" pergunta="Write three pass-or-fail cases for a function of yours, including one that breaks the naive version." />

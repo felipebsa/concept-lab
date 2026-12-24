@@ -1,0 +1,66 @@
+Você pergunta ao agente que escreveu o cupom: "está certo?". Ele relê, explica por que está certo e até elogia a solução. O clique triplo continua lá.
+
+## O problema
+
+Na mesma conversa, o que levou ao erro ainda está no contexto: a suposição de que o cupom é aplicado uma vez. Quem parte dela revisa e concorda.
+
+## Uma analogia
+
+É pedir a outra pessoa para ler o seu texto. Você lê o que quis escrever; ela lê o que está escrito.
+
+Ela falha num ponto: outra pessoa traz outra experiência. Um segundo agente costuma ser o mesmo modelo, com os mesmos pontos cegos. É uma segunda leitura, não uma segunda opinião independente.
+
+## Como se faz
+
+A [documentação](https://code.claude.com/docs/en/best-practices) (lida em 24/12/2026) descreve o comando `/code-review`, que revisa o diff num subagente que não viu a conversa. Você também pode pedir por escrito:
+
+```text
+Use um subagente para revisar o cupom contra
+SPEC.md. Confira cada requisito e se os casos
+de borda têm teste. Aponte só o que afeta a
+correção, com um caso que mostre. Ignore estilo.
+```
+
+Note o "ignore estilo". A própria documentação avisa que um revisor mandado procurar problema **sempre acha** algum. Corrigir tudo leva a camadas e testes para situações impossíveis.
+
+<Palpite pergunta="O revisor aponta: 'sem tratamento para cupom com valor de texto'. A API já valida o tipo. O que você faz?">
+
+Confere e recusa. A conferência é rápida: mande um cupom com texto para a API e veja a resposta. Se ela recusa antes, o apontamento não tem caso que o mostre.
+
+O revisor não sabe o que você sabe sobre o resto do sistema. A decisão final é sua.
+
+</Palpite>
+
+## Filtrando o relatório
+
+Para cada item, pergunte três coisas: há um caso que reproduz? Ele pode acontecer de verdade? O conserto é menor que o problema? Sem o primeiro, é palpite.
+
+Um exemplo de como triar, num modelo didático:
+
+```python roda
+itens = [
+    ("clique repetido desconta 2x", True, True),
+    ("cupom como texto quebra", False, False),
+]
+for nome, reproduz, possivel in itens:
+    print("corrigir" if reproduz and possivel else "recusar", "-", nome)
+```
+
+```text saida
+corrigir - clique repetido desconta 2x
+recusar - cupom como texto quebra
+```
+
+## O que continua com você
+
+Revisor automático não responde por acesso, cobrança ou dado pessoal. Nesses pontos, leia você mesmo, e numa equipe, outra pessoa.
+
+Se o revisor apontar algo que você não sabe julgar, peça o caso como um teste que falha. Rodando, a dúvida se resolve sem discussão entre dois textos convincentes.
+
+## Quando não usar
+
+Numa mudança de duas linhas que você leu inteira, o revisor só gasta tokens.
+
+O erro mais comum é tratar "o revisor não achou nada" como prova de que está certo. É só ausência de achado.
+
+<ExpliqueVoce conceito="revisao-com-olhar-novo" lang="pt" pergunta="Escreva o pedido de revisão para uma mudança sua, com a regra, o que ignorar e o formato da resposta." />

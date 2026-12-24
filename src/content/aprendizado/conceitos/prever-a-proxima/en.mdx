@@ -65,4 +65,20 @@ The comparison breaks at one point: the keyboard looks back very little. A large
 
 The most common mistake is thinking that because the text came out sure, the model checked something.
 
+## What the toy already teaches
+
+Ask the toy model what follows a word it never saw:
+
+```python roda
+print(predict("fish"))
+```
+
+```text saida
+[]
+```
+
+It has nothing to say. A large model almost always produces some continuation, even on things it saw little of, because it generalises instead of looking up a table. That is a strength and a risk: an answer about something rare may come out as fluently as one about something common.
+
+It also shows where the influence of a request comes from. Everything earlier in the text takes part in computing the next piece. When you add "answer in one sentence" or paste the error, you are not giving an employee an order: you are changing the text the continuation is computed from.
+
 <ExpliqueVoce conceito="prever-a-proxima" lang="en" pergunta="Explain the loop that writes an answer and why it allows a fluent and false sentence." />

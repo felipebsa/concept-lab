@@ -65,4 +65,20 @@ A comparação falha num ponto: o teclado olha pouco para trás. Um modelo grand
 
 O erro mais comum é achar que, se o texto saiu seguro, o modelo verificou algo.
 
+## O que o brinquedo já ensina
+
+Pergunte ao modelo de brinquedo o que vem depois de uma palavra que ele nunca viu:
+
+```python roda
+print(prever("peixe"))
+```
+
+```text saida
+[]
+```
+
+Ele não tem o que dizer. Um modelo grande quase sempre produz alguma continuação, mesmo para assuntos que viu pouco, porque generaliza em vez de consultar uma tabela. É uma força e um risco: a resposta sobre algo raro pode sair com a mesma fluência da resposta sobre algo comum.
+
+Também dá para ver de onde vem a influência do pedido. Tudo o que está no texto antes participa do cálculo do próximo pedaço. Quando você acrescenta "responda em uma frase" ou cola o trecho do erro, não está dando uma ordem a um funcionário: está mudando o texto a partir do qual a continuação é calculada.
+
 <ExpliqueVoce conceito="prever-a-proxima" lang="pt" pergunta="Explique o laço de escrever uma resposta e por que ele permite uma frase fluente e falsa." />

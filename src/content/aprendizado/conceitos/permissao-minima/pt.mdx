@@ -1,0 +1,76 @@
+Se o e-mail enganar o assistente, o que ele consegue fazer? A resposta é a lista de ferramentas dele.
+
+## A regra fica no código
+
+```python roda
+PERMITIDO = {"consultar_pedido"}
+PRECISA_APROVACAO = {"reembolsar"}
+
+def autorizar(ferramenta, aprovado=False):
+    if ferramenta in PERMITIDO:
+        return "executa"
+    if ferramenta in PRECISA_APROVACAO and aprovado:
+        return "executa"
+    return "recusa"
+```
+
+<Palpite pergunta="O modelo, enganado, pede reembolsar. E se uma pessoa aprovar?">
+
+```python roda
+print(autorizar("consultar_pedido"))
+print(autorizar("reembolsar"))
+print(autorizar("reembolsar", aprovado=True))
+print(autorizar("apagar_cliente", aprovado=True))
+```
+
+```text saida
+executa
+recusa
+executa
+recusa
+```
+
+A decisão não depende do que o modelo disse. A aprovação vem da sua interface, nunca de texto da conversa.
+
+</Palpite>
+
+## Os princípios
+
+A [OWASP](https://genai.owasp.org/llm2026/llm012026-prompt-injection/) recomenda, entre outros: credenciais e ações que alteram dados no código, menor privilégio com regra fixa, saída validada, aprovação humana para o irreversível e não juntar, sem supervisão, conteúdo não confiável, dado sensível e comunicação para fora.
+
+Também trate a memória de um agente como acesso privilegiado: o que entra ali influencia o futuro.
+
+## Uma analogia
+
+É dar a um estagiário a chave de uma gaveta, e não do cofre.
+
+A comparação falha num ponto: o estagiário avisa quando algo parece estranho. O modelo não.
+
+## Fazer o inventário
+
+Escreva uma tabela com cada ferramenta: o que lê, o que altera, se desfaz e quem aprova.
+
+```text
+ferramenta        altera  desfaz  aprova
+consultar_pedido  não     -       ninguém
+abrir_troca       sim     sim     ninguém
+reembolsar        sim     não     pessoa
+```
+
+Linhas com "altera" e sem "desfaz" são as que merecem mais cuidado, e às vezes a melhor decisão é não oferecer a ferramenta.
+
+Restrinja também o alcance dos dados. `consultar_pedido` deve receber o cliente da sessão e devolver só pedidos dele. Assim, mesmo um modelo enganado não lê o de outra pessoa, porque a consulta não permite.
+
+A tela de aprovação precisa mostrar o que será feito com valores reais, "reembolsar R$ 420,00 do pedido 1042", e não um resumo escrito pelo modelo. Se a pessoa aprova a descrição e o código executa outra coisa, a aprovação não valeu.
+
+Separe também as credenciais por ferramenta. A consulta usa um usuário de banco que só lê, e a abertura de troca usa outro, que escreve apenas na tabela de trocas. Se uma ferramenta tiver um defeito, o banco ainda recusa o que ela não deveria fazer, mesmo que o seu código tenha deixado passar.
+
+Para valores, ponha um teto no código: reembolso acima dele nem chega à tela de aprovação comum, vai para quem responde pelo caixa. Pessoas que aprovam muitos pedidos seguidos passam a aprovar sem ler, e o teto protege desse cansaço.
+
+## Quando não exagerar
+
+Aprovação para cada leitura cansa e leva a aprovar no automático. Peça só para o que importa.
+
+O erro mais comum é dar ao assistente o mesmo acesso do administrador.
+
+<ExpliqueVoce conceito="permissao-minima" lang="pt" pergunta="Desenhe as permissões do assistente da loja e diga o pior que ele faria se enganado." />

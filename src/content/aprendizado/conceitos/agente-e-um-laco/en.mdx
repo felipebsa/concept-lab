@@ -1,0 +1,74 @@
+Now the shop wants the assistant to look up the order and open a return. A chat only talks. It needs to act.
+
+## The loop
+
+The program offers tools. The model replies with a tool request or with the final text. A toy "model" with a fixed script shows the mechanics:
+
+```python roda
+orders = {"1042": "delivered"}
+
+def lookup(number):
+    return orders.get(number, "not found")
+
+TOOLS = {"lookup": lookup}
+
+def model(history):
+    if not any(m[0] == "result" for m in history):
+        return ("tool", "lookup", "1042")
+    return ("text", "Order 1042 was " + history[-1][1])
+```
+
+<Palpite pergunta="How many times is the model called in this loop?">
+
+```python roda
+history = [("user", "where is 1042?")]
+while True:
+    reply = model(history)
+    if reply[0] == "text":
+        print(reply[1])
+        break
+    _, name, arg = reply
+    history.append(("result", TOOLS[name](arg)))
+    print("ran", name, arg)
+```
+
+```text saida
+ran lookup 1042
+Order 1042 was delivered
+```
+
+Twice: once to ask for the tool, once to answer with the result.
+
+</Palpite>
+
+The real model runs nothing on your database: it returns the name and arguments, and your code decides to run them. Check arguments like any input.
+
+## Workflow or agent
+
+[Anthropic separates](https://www.anthropic.com/research/building-effective-agents) them: in a **workflow**, code defines the path; in an **agent**, the model decides the next step. It advises starting with the simplest solution, since agents trade latency and cost for flexibility.
+
+## An analogy
+
+It is a clerk asking the stockroom to fetch something and waiting for the reply.
+
+The comparison breaks at one point: the clerk understands what was asked. The model may ask with wrong arguments.
+
+## What the loop must handle
+
+The toy is the happy path. In real life the model may ask for a tool that does not exist, send an argument of the wrong type, or the tool may fail. None of that should crash the program: return the error as a result, in clear text, and the model has a chance to fix its request.
+
+Good tools are narrow and well described. `lookup_order(number)` says what it does and limits what can go wrong. The description is what the model reads to choose, so write when to use it and when not.
+
+Log every turn: what was asked, with which arguments and what came back. When the agent does something odd, that log is the only reliable explanation. What the model says later about its own reasoning is more generated text.
+
+Actions that change something need one more step between the model's request and execution: check the owner, the amount and, when it cannot be undone, a person's approval. The loop is the right place, because every tool passes through it.
+
+Start with a single read-only tool and add others after reading the logs.
+
+## When not to use it
+
+If the steps are always the same, write them in code. It is cheaper and easier to test.
+
+The most common mistake is giving a broad tool such as "run any SQL".
+
+<ExpliqueVoce conceito="agente-e-um-laco" lang="en" pergunta="Design two tools for the shop and say which would be dangerous without limits." />

@@ -1,0 +1,42 @@
+id: revisao-com-olhar-novo
+trilha: dev-com-ia
+nivel: 2
+pergunta: { pt: "A mesma IA que escreveu pode revisar o próprio código?", en: "Can the AI that wrote the code review it?" }
+resposta:
+  pt: "Pode, mas na mesma conversa ela carrega as suposições que criaram o erro. Um revisor em contexto novo, com a especificação e sem o histórico, vê mais. Peça só falhas com caso que as mostre, e ainda confira."
+  en: "It can, but in the same conversation it carries the assumptions that made the bug. A reviewer in a fresh context, with the spec and without the history, sees more. Ask only for failures with a case that shows them, and still check."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "É a revisão barata antes de chamar uma pessoa.", en: "It is the cheap review before calling a person." }
+prerequisitos: [subagente]
+relacionados: [passa-no-teste-falha-no-uso]
+fontes:
+  - { titulo: "Claude Code Docs: Best practices for Claude Code", url: "https://code.claude.com/docs/en/best-practices", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Por que contexto novo ajuda?", en: "Why does a fresh context help?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "O revisor não herdou o raciocínio que levou ao erro", en: "The reviewer did not inherit the reasoning that led to the bug" }
+        explica: { pt: "Ele olha o resultado.", en: "It looks at the result." }
+      - texto: { pt: "Ele é um modelo mais forte", en: "It is a stronger model" }
+        explica: { pt: "Pode ser o mesmo modelo.", en: "It may be the same model." }
+      - texto: { pt: "Ele nunca erra", en: "It never errs" }
+        explica: { pt: "Erra também.", en: "It errs too." }
+  - pergunta: { pt: "O que acontece se você corrige tudo que o revisor apontar?", en: "What happens if you fix everything the reviewer reports?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Pode acabar com código demais para casos que não existem", en: "You may end up with too much code for cases that cannot happen" }
+        explica: { pt: "Quem é pedido para achar problema acha.", en: "Asked to find problems, it finds some." }
+      - texto: { pt: "O código fica perfeito", en: "The code becomes perfect" }
+        explica: { pt: "Não há garantia.", en: "No guarantee." }
+      - texto: { pt: "Nada muda", en: "Nothing changes" }
+        explica: { pt: "Muda, nem sempre para melhor.", en: "Things change, not always for the better." }
+  - pergunta: { pt: "O que o revisor precisa receber?", en: "What does the reviewer need?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "A especificação e o que mudou", en: "The spec and what changed" }
+        explica: { pt: "Sem a regra, ele julga só o código.", en: "Without the rule it judges only the code." }
+      - texto: { pt: "A conversa inteira", en: "The whole conversation" }
+        explica: { pt: "Levaria as suposições junto.", en: "It would carry the assumptions along." }
+      - texto: { pt: "Só o nome da tarefa", en: "Only the task name" }
+        explica: { pt: "Falta a regra.", en: "The rule is missing." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

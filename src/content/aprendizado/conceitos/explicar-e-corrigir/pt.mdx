@@ -54,6 +54,22 @@ A comparação falha num ponto. O visitante pergunta quando não entende. A IA p
 
 Tentar, pedir pista, explicar e corrigir. No fim, anote o que errou em uma linha ("`strip` é só nas pontas") e tente um problema parecido em outro dia. Aqui cabe outra variação: remover repetidos de uma lista de telefones, com parênteses e traços. A ideia é a mesma, a limpeza muda.
 
+## Uma correção em ação
+
+Explicação: "a função deixa dois e-mails iguais quando só mudam espaços e maiúsculas". Uma entrada para atacá-la: um tabulador ou uma quebra de linha no fim.
+
+```python roda
+print(limpar("Ana@Exemplo.com\n") == a)
+```
+
+```text saida
+True
+```
+
+Passou: `strip()` sem argumento também tira quebras de linha. A explicação falava em "espaços" e o código é um pouco mais largo. Ajuste a frase: "espaços em branco nas pontas".
+
+As duas direções ensinam. Quando o código faz **menos** que a sua frase, há um bug ou um exagero. Quando faz **mais**, há um comportamento que você não sabia que tinha, e que alguém pode estar usando.
+
 ## Quando não usar
 
 Explicar tudo cansa e rende pouco. Guarde para o que você vai usar de novo ou explicar a outra pessoa. Uma opção de configuração não precisa de redação.
