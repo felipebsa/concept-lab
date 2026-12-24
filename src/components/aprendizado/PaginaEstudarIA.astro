@@ -9,7 +9,7 @@ const { lang } = Astro.props as { lang: Lang };
 const e = ui[lang].estudarIA;
 ---
 <Aprendizado titulo={e.titulo} descricao={e.resumo} lang={lang} enderecos={par(rotas.estudarIA)}>
-  <article class="banco estudar" data-estudar data-lang={lang} data-feito={e.copiado} data-falhou={e.naoCopiou}>
+  <article class="banco estudar" data-estudar data-lang={lang}>
     <h1 class="titulo-pagina">{e.titulo}</h1>
     <p class="estudar-resumo">{e.resumo}</p>
 
@@ -23,12 +23,11 @@ const e = ui[lang].estudarIA;
     <p class="estudar-dica">{e.pedidosDica}</p>
     <label class="estudar-assunto">{e.assunto}<input type="text" data-campo autocomplete="off" placeholder={e.assuntoExemplo} /></label>
     {MODOS.map((modo) => (
-      <section class="estudar-modo" data-bloco aria-labelledby={`modo-${modo}`}>
+      <section class="estudar-modo" aria-labelledby={`modo-${modo}`}>
         <h3 id={`modo-${modo}`}>{e.modos[modo][0]}</h3>
         <p class="estudar-dica">{e.modos[modo][1]}</p>
-        <pre class="codigo pedido" tabindex="0" aria-labelledby={`modo-${modo}`} data-modo={modo}>{montarEstudo(lang, modo)}</pre>
-        <button type="button" class="botao-secundario botao" data-copiar hidden>{e.copiar}</button>
-        <p class="estudar-dica" role="status"></p>
+        <pre class="codigo pedido" id={`pedido-${modo}`} tabindex="0" aria-labelledby={`modo-${modo}`} data-modo={modo}>{montarEstudo(lang, modo)}</pre>
+        <p class="estudar-copiar"><button type="button" class="botao" hidden data-copia={`pedido-${modo}`} data-copiado={e.copiado} data-copiar-manual={e.naoCopiou}>{e.copiar}</button> <span role="status"></span></p>
       </section>
     ))}
     <p class="estudar-dica">{e.cuidado}</p>
@@ -36,4 +35,5 @@ const e = ui[lang].estudarIA;
 </Aprendizado>
 <script>
   import "../../scripts/aprendizado/estudar";
+  import "../../scripts/aprendizado/copiar";
 </script>

@@ -1,0 +1,95 @@
+id: nippon-system
+ordem: 2
+nome: Nippon-System
+origem: felipe
+oque: { pt: "Sistema de uma estética automotiva", en: "A system for a car detailing shop" }
+pergunta:
+  pt: "Como pôr migrações em um banco que já está no ar?"
+  en: "How do you add migrations to a database that is already live?"
+resposta:
+  pt: "A primeira migração descreve o banco como ele já é. Em produção ela não roda: você só carimba que ele já passou por ali. Daí em diante, toda mudança é uma migração."
+  en: "The first migration describes the database as it already is. In production it never runs: you just stamp the database as past that point. From then on, every change is a migration."
+ensina:
+  pt: "Migrações na vida real e quando a estrutura pequena é a certa."
+  en: "Migrations in real life, and when the small structure is the right one."
+repo: felipebsa/Nippon-System
+commit: 1f92d8172c994f04743c8d36c788201f349a4657
+linguagem: "Python, JavaScript"
+simulacao:
+  titulo: { pt: "Um banco com clientes de verdade e duas migrações", en: "A database with real customers and two migrations" }
+  grupo: { pt: "Por onde começar", en: "Where to start" }
+  lugares:
+    - { id: arquivos, nome: { pt: "Migrações no projeto", en: "Migrations in the project" } }
+    - { id: banco, nome: { pt: "Tabela clients", en: "Table clients" } }
+    - { id: versao, nome: { pt: "alembic_version, o carimbo", en: "alembic_version, the stamp" } }
+  pecas:
+    a1: { pt: "a1 cria clients", en: "a1 creates clients" }
+    a2: { pt: "a2 põe phone", en: "a2 adds phone" }
+    id: "id"
+    nome: "name"
+    fone: "phone"
+    linhas: { pt: "2 clientes", en: "2 customers" }
+    v1: "a1"
+    v2: "a2"
+  modos:
+    - id: direto
+      nome: { pt: "Produção, direto", en: "Production, straight in" }
+      falhou: true
+      fim: { pt: "A migração parou no primeiro passo, e a coluna nova não entrou.", en: "The migration stopped at the first step, and the new column never made it." }
+      quadros:
+        - diz: { pt: "O banco já existia antes do Alembic. Não há carimbo nenhum.", en: "The database existed before Alembic. There is no stamp at all." }
+          em: { arquivos: [a1, a2], banco: [id, nome, linhas] }
+          pergunta: { pt: "Você roda alembic upgrade head. Por qual migração ele começa?", en: "You run alembic upgrade head. Which migration does it start with?" }
+        - diz: { pt: "Pela primeira, porque sem carimbo ele supõe um banco vazio. E a tabela já existe: table clients already exists.", en: "The first one, because with no stamp it assumes an empty database. And the table is already there: table clients already exists." }
+          em: { arquivos: ["a1!erro", a2] }
+    - id: carimbo
+      nome: { pt: "Produção, com carimbo", en: "Production, stamped" }
+      fim: { pt: "A coluna entrou, e os dois clientes continuam lá.", en: "The column is in, and both customers are still there." }
+      quadros:
+        - diz: { pt: "O mesmo banco, com os mesmos clientes.", en: "The same database, with the same customers." }
+          em: { arquivos: [a1, a2], banco: [id, nome, linhas] }
+        - diz: { pt: "alembic stamp a1. Nada é criado: só fica escrito que o banco já passou por a1.", en: "alembic stamp a1. Nothing is created: it only records that the database is past a1." }
+          em: { versao: ["v1!agora"], arquivos: ["a1!feito", a2] }
+          pergunta: { pt: "Agora sim, alembic upgrade head. O que roda?", en: "Now, alembic upgrade head. What runs?" }
+        - diz: { pt: "Só a a2, que é o que falta.", en: "Only a2, which is what's missing." }
+          em: { arquivos: ["a1!feito", "a2!feito"], banco: [id, nome, "fone!agora", linhas], versao: ["v2!agora"] }
+    - id: novo
+      nome: { pt: "Banco novo", en: "New database" }
+      fim: { pt: "O mesmo desenho de tabela da produção, criado do zero. Por isso a primeira migração precisa existir, mesmo sem rodar lá.", en: "The same table shape as production, created from scratch. That is why the first migration must exist, even though it never runs there." }
+      quadros:
+        - diz: { pt: "Um computador novo, um banco vazio.", en: "A new computer, an empty database." }
+          em: { arquivos: [a1, a2] }
+        - diz: { pt: "alembic upgrade head roda a a1 e cria a tabela.", en: "alembic upgrade head runs a1 and creates the table." }
+          em: { arquivos: ["a1!feito", a2], banco: ["id!agora", "nome!agora"], versao: ["v1!agora"] }
+        - diz: { pt: "E segue para a a2.", en: "Then moves on to a2." }
+          em: { arquivos: ["a1!feito", "a2!feito"], banco: [id, nome, "fone!agora"], versao: ["v2!agora"] }
+caminho:
+  - quem: { pt: "O modelo", en: "The model" }
+    faz: { pt: "Muda primeiro no Python. É ali que se decide que uma coluna nova existe.", en: "Changes first, in Python. That is where a new column is decided." }
+  - quem: { pt: "A comparação", en: "The comparison" }
+    faz: { pt: "`alembic revision --autogenerate` compara os modelos com o banco e escreve um rascunho de migração.", en: "`alembic revision --autogenerate` compares the models with the database and drafts a migration." }
+    codigo: { caminho: README.md, linhas: "142-151" }
+  - quem: { pt: "Você", en: "You" }
+    faz: { pt: "Lê o rascunho antes de aplicar. Renomear uma coluna, por exemplo, aparece como apagar uma e criar outra, e isso perde os dados.", en: "Read the draft before applying it. Renaming a column, for example, shows up as dropping one and adding another, and that loses the data." }
+  - quem: { pt: "O banco", en: "The database" }
+    faz: { pt: "Recebe só as migrações que faltam, na ordem, e atualiza o carimbo.", en: "Gets only the missing migrations, in order, and updates the stamp." }
+  - quem: { pt: "O repositório", en: "The repository" }
+    faz: { pt: "Guarda o modelo e a migração no mesmo commit. Quem baixar o projeto monta o mesmo banco.", en: "Keeps the model and the migration in the same commit. Whoever clones the project builds the same database." }
+    codigo: { caminho: README.md, linhas: "153" }
+decisoes:
+  - nome: { pt: "Uma primeira migração que não roda em produção", en: "A first migration that never runs in production" }
+    ganha: { pt: "O banco que já existia entra no controle sem parar, e um banco novo nasce igual a ele.", en: "The existing database comes under control without stopping, and a new one is born just like it." }
+    paga: { pt: "Ela precisa descrever a produção de verdade. Se ela foi escrita a partir dos modelos e o banco real tem alguma diferença, o carimbo esconde isso até uma migração futura quebrar.", en: "It has to describe the real production database. If it was written from the models and the real one differs somewhere, the stamp hides that until some later migration breaks." }
+    codigo: { caminho: backend/alembic/versions/db15dbfea051_initial.py, linhas: "21-23" }
+  - nome: { pt: "Front-end sem etapa de build", en: "A front end with no build step" }
+    ganha: { pt: "O Netlify publica a pasta como ela está. Nada para compilar, e nada que pare de compilar daqui a dois anos.", en: "Netlify publishes the folder as it is. Nothing to compile, and nothing that stops compiling two years from now." }
+    paga: { pt: "Sem componentes e sem tipos, a organização depende de quem escreve. Quanto maior a tela, mais isso pesa.", en: "With no components and no types, order depends on whoever writes it. The bigger the screen, the more that weighs." }
+    codigo: { caminho: README.md, linhas: "95" }
+  - nome: { pt: "Três pastas, e a consulta dentro da rota", en: "Three folders, with the query inside the route" }
+    ganha: { pt: "`models`, `schemas` e `routes`. Para entender uma tela, você abre um arquivo.", en: "`models`, `schemas` and `routes`. To understand one screen, you open one file." }
+    paga: { pt: "Quando duas rotas precisam da mesma regra, ela é copiada ou ganha uma casa nova. O Nidaris já tem essa casa: a pasta `core`.", en: "When two routes need the same rule, it gets copied or needs a new home. Nidaris already has that home: the `core` folder." }
+fontes:
+  - { titulo: "Alembic: Tutorial", url: "https://alembic.sqlalchemy.org/en/latest/tutorial.html", acessado: 2026-12-24 }
+  - { titulo: "Alembic: Auto Generating Migrations", url: "https://alembic.sqlalchemy.org/en/latest/autogenerate.html", acessado: 2026-12-24 }
+  - { titulo: "Alembic: Commands, stamp", url: "https://alembic.sqlalchemy.org/en/latest/api/commands.html", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

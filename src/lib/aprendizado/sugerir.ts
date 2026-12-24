@@ -5,6 +5,13 @@
 export const STACKS = ["python", "backend", "sql", "javascript", "frontend", "arquitetura", "logica", "ia"] as const;
 export type Stack = (typeof STACKS)[number];
 
+/** Quem escreve o nome da stack quer o mesmo que marcar o botão dela, mesmo que a palavra não apareça no texto do item. */
+const NOMES: Record<string, Stack> = {
+  python: "python", backend: "backend", fastapi: "backend", api: "backend", sql: "sql", postgres: "sql", postgresql: "sql",
+  javascript: "javascript", js: "javascript", frontend: "frontend", css: "frontend", html: "frontend", arquitetura: "arquitetura", architecture: "arquitetura",
+  algoritmo: "logica", algoritmos: "logica", algorithm: "logica", algorithms: "logica", ia: "ia", ai: "ia",
+};
+
 export interface Item {
   url: string;
   tipo: "aula" | "conceito" | "pergunta" | "trade-off" | "algoritmo";
@@ -46,7 +53,8 @@ export function termosDoPedido(texto: string) {
 
 export function sugerir(itens: Item[], texto: string, stacks: Stack[] = [], maximo = 6): Sugestao[] {
   const termos = termosDoPedido(texto);
-  const escreveu = texto.trim().length > 0;
+  // "Quero aprender" não diz o assunto: aí vale só a stack.
+  const escreveu = termos.length > 0;
   return itens
     .map((item) => {
       const forte = palavras(`${item.titulo} ${item.termos}`);
@@ -54,7 +62,7 @@ export function sugerir(itens: Item[], texto: string, stacks: Stack[] = [], maxi
       let pontos = 0;
       const porque: string[] = [];
       for (const t of termos) {
-        const peso = forte.some((p) => bate(t, p)) ? 3 : fraco.some((p) => bate(t, p)) ? 1 : 0;
+        const peso = forte.some((p) => bate(t, p)) ? 3 : fraco.some((p) => bate(t, p)) || item.stacks.includes(NOMES[t]!) ? 1 : 0;
         if (peso) porque.push(t);
         pontos += peso;
       }

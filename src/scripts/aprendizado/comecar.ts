@@ -1,5 +1,5 @@
 /** Formulário de "Por onde começar". A escolha fica no endereço, para voltar ou mandar o link. */
-import { sugerir, type Item, type Stack } from "../../lib/aprendizado/sugerir";
+import { sugerir, termosDoPedido, type Item, type Stack } from "../../lib/aprendizado/sugerir";
 import { montarEstudo } from "./pedido";
 import type { Lang } from "../../i18n/aprendizado";
 
@@ -39,7 +39,7 @@ async function mostrar() {
 
   lista.replaceChildren();
   nada.hidden = true;
-  if (!texto && !stacks.length) {
+  if (!termosDoPedido(texto).length && !stacks.length) {
     estado.textContent = textos.escolha;
     return;
   }
@@ -79,17 +79,6 @@ form.addEventListener("submit", (e) => {
   void mostrar();
 });
 caixas.forEach((c) => c.addEventListener("change", () => void mostrar()));
-nada.querySelector("button")!.addEventListener("click", async () => {
-  const aviso = nada.querySelector("[role=status]")!;
-  try {
-    await navigator.clipboard.writeText(pre.textContent!);
-    aviso.textContent = pagina.dataset.feito!;
-  } catch {
-    getSelection()!.selectAllChildren(pre);
-    aviso.textContent = pagina.dataset.falhou!;
-  }
-});
-
 const inicial = new URL(location.href).searchParams;
 campo.value = inicial.get("q") ?? "";
 caixas.forEach((c) => (c.checked = inicial.getAll("s").includes(c.value)));

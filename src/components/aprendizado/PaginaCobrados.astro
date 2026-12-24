@@ -17,7 +17,7 @@ const lista = trilhas.flatMap((tr) =>
     .sort((a, b) => a.data.nivel - b.data.nivel || a.id.localeCompare(b.id))
     .map((c) => ({ id: c.id, c: c.data, trilha: traduz(tr.data, lang).nome })),
 );
-const onde = (["entrevista", "dia-a-dia", "prova"] as const).map((v) => ({ v, nome: t.cobrado[v], n: lista.filter((x) => x.c.cobrado.includes(v)).length }));
+const onde = (["entrevista", "dia-a-dia", "prova"] as const).map((v) => ({ v, nome: t.cobrado[v], n: lista.filter((x) => x.c.cobrado.includes(v)).length })).filter((o) => o.n > 0);
 ---
 <Aprendizado titulo={k.titulo} descricao={k.resumo} lang={lang} enderecos={par(rotas.cobrados)}>
   <div class="banco" data-cobrados data-um={k.um} data-varios={k.varios}>

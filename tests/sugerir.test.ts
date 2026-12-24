@@ -25,3 +25,12 @@ test("a stack sozinha lista o que é dela, e o texto sem achado não lista nada"
   assert.deepEqual(titulos("kubernetes", ["sql"]), []);
   assert.deepEqual(titulos(""), []);
 });
+
+test("frase sem assunto vale como texto vazio", () => {
+  assert.deepEqual(titulos("quero aprender", ["sql"]), [itens[0]!.titulo]);
+  assert.deepEqual(titulos("quero aprender"), []);
+});
+
+test("o nome da stack escrito vale como a stack marcada", () => {
+  assert.deepEqual(titulos("quero aprender python"), [itens[1]!.titulo]);
+});
