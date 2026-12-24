@@ -1,30 +1,26 @@
 # concept-lab
 
-[Português](#português)
+[Português](README.pt-BR.md)
 
 A bilingual (English and Portuguese) platform for learning programming through concepts. It will cover architecture, back-end, front-end, design and AI, with hands-on practice in the browser.
 
 The project is at an early stage.
 
-## Português
+## Run it on your computer
 
-Uma plataforma bilíngue (inglês e português) para aprender programação por conceitos. Vai cobrir arquitetura, back-end, front-end, design e IA, com prática direto no navegador.
-
-O projeto está no começo.
-
-## Run it / Como rodar
-
-Node 22.18+ (recommended 24). Windows: use Git Bash.
+You need Node.js 22.18 or newer (24 recommended). On Windows, use Git Bash.
 
 ```bash
 npm install
 npm run dev     # http://localhost:4321/aprendizado
 ```
 
-| Command / Comando | |
-| --- | --- |
-| `npm run check` | types / tipos |
-| `npm test` | tests / testes |
-| `npm run build` | `dist/` |
+## Other commands
 
-See [`docs/origem.md`](docs/origem.md) and [`docs/levar-para-o-site.md`](docs/levar-para-o-site.md).
+| Command | What it does |
+| --- | --- |
+| `npm run check` | Checks the types |
+| `npm test` | Runs the tests |
+| `npm run build` | Builds the site into `dist/` |
+
+See [`docs/origem.md`](docs/origem.md) and [`docs/levar-para-o-site.md`](docs/levar-para-o-site.md) (both in Portuguese).

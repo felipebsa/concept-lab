@@ -24,7 +24,7 @@ const grupos = menu(lang).map((g) => ({ ...g, itens: g.itens.filter((i) => !i.hr
     <h1 style={`--em:${s.em}`}>{s.titulo}</h1>
     <div class="abre-linha">
       <p>{s.frase}</p>
-      <nav aria-label={t.navegacao}>
+      <nav aria-label={s.comecar}>
         {comAula[0] && <a class="botao abre-acao" href={comAula.length > 1 ? "#trilhas" : rotas.trilha(lang, comAula[0].id)}>{s.comecar}</a>}
         {atalhos.map((p) => <a href={rotas[p](lang)}>{s[p]}</a>)}
         <a href={rotas.perguntas(lang)}>{t.banco.titulo}</a>

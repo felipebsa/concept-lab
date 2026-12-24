@@ -1,0 +1,31 @@
+id: row-number-rank-dense-rank
+trilha: sql
+nivel: 2
+apelidos: {"pt": ["ROW_NUMBER", "RANK", "DENSE_RANK"], "en": ["ROW_NUMBER", "RANK", "DENSE_RANK"]}
+pergunta: {"pt": "ROW_NUMBER, RANK e DENSE_RANK: qual a diferença no empate?", "en": "ROW_NUMBER, RANK and DENSE_RANK: how do they differ on a tie?"}
+resposta: {"pt": "ROW_NUMBER numera sem repetir. RANK dá a mesma posição aos empatados e pula as seguintes. DENSE_RANK dá a mesma posição e não pula. Com empate, ROW_NUMBER precisa de desempate para ser previsível.", "en": "ROW_NUMBER numbers without repeating. RANK gives tied rows the same position and skips ahead. DENSE_RANK gives the same position without skipping. On ties, ROW_NUMBER needs a tie breaker to be predictable."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Uma das perguntas mais comuns sobre funções de janela.", "en": "One of the most common window function questions."}
+portas: ["banco"]
+prerequisitos: ["funcao-de-janela"]
+relacionados: ["ordem-do-resultado", "ultimo-por-grupo"]
+videos: [{"titulo": "SQL Window Functions, Clearly Explained", "canal": "Maven Analytics", "url": "https://www.youtube.com/watch?v=rIcB4zMYMas"}]
+fontes:
+  - {"titulo": "PostgreSQL 19: Window Functions", "url": "https://www.postgresql.org/docs/current/functions-window.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Valores 1200, 450, 450, 450, 80. Qual RANK da linha 80?", "en": "Values 1200, 450, 450, 450, 80. What is the RANK of 80?"}
+    alternativas:
+      - {"texto": {"pt": "5", "en": "5"}, "explica": {"pt": "Três empatados ocupam 2, 3 e 4, e o RANK salta para 5.", "en": "Three ties take 2, 3 and 4, so RANK jumps to 5."}, "correta": true}
+      - {"texto": {"pt": "3", "en": "3"}, "explica": {"pt": "Isso é o DENSE_RANK.", "en": "That is DENSE_RANK."}}
+      - {"texto": {"pt": "2", "en": "2"}, "explica": {"pt": "2 é a posição dos 450.", "en": "2 is the position of the 450s."}}
+  - pergunta: {"pt": "Quero os 3 maiores valores distintos. Qual usar?", "en": "I want the 3 highest distinct values. Which one?"}
+    alternativas:
+      - {"texto": {"pt": "DENSE_RANK", "en": "DENSE_RANK"}, "explica": {"pt": "Ele numera valores, não linhas, sem buracos.", "en": "It numbers values, not rows, with no gaps."}, "correta": true}
+      - {"texto": {"pt": "ROW_NUMBER", "en": "ROW_NUMBER"}, "explica": {"pt": "Pegaria 3 linhas, mesmo que sejam do mesmo valor.", "en": "It would take 3 rows, even if they share a value."}}
+      - {"texto": {"pt": "RANK", "en": "RANK"}, "explica": {"pt": "Com muitos empates ele pula e pode trazer menos valores.", "en": "With many ties it skips and may bring fewer values."}}
+  - pergunta: {"pt": "ROW_NUMBER com empate e sem desempate é previsível?", "en": "Is ROW_NUMBER predictable with a tie and no tie breaker?"}
+    alternativas:
+      - {"texto": {"pt": "Não", "en": "No"}, "explica": {"pt": "Entre iguais, o banco decide a ordem.", "en": "Among equals the database picks the order."}, "correta": true}
+      - {"texto": {"pt": "Sim, pelo id", "en": "Yes, by id"}, "explica": {"pt": "Só se você pedir.", "en": "Only if you ask."}}
+      - {"texto": {"pt": "Sim, pela ordem de inserção", "en": "Yes, by insertion order"}, "explica": {"pt": "Não há essa garantia.", "en": "There is no such guarantee."}}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

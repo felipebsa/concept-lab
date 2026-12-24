@@ -9,7 +9,7 @@ const { lang, grupo } = Astro.props as { lang: Lang; grupo: Grupo };
 const secao = menu(lang).find((g) => g.grupo === grupo)!;
 ---
 <Aprendizado titulo={secao.nome} lang={lang} enderecos={par((l) => menu(l).find((g) => g.grupo === grupo)!.href)}>
-  <div class="secao">
+  <div class="secao-menu">
     <h1 class="titulo-pagina">{secao.nome}</h1>
     <section class="indice" aria-label={secao.nome}>
       <ul>

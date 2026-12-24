@@ -1,0 +1,138 @@
+You wrote the query in the order you thought of it: first what you want to see, then where it comes from. The database understands it in a different order, and that is where one of the most confusing beginner errors comes from.
+
+## The problem
+
+A car detailing shop wants to know which customers have spent more than R$ 500. There are two tables, customers and services. This is a teaching example, shaped like the [sql-study](https://github.com/felipebsa/sql-study) repository.
+
+```sql roda
+create table clients (
+  client_id int primary key,
+  name text not null
+);
+create table services (
+  service_id int primary key,
+  client_id int not null references clients,
+  title text not null,
+  value numeric(10,2) not null,
+  finish boolean not null
+);
+insert into clients values
+  (1,'Ana'), (2,'Bruno'), (3,'Carla');
+insert into services values
+  (101,1,'Polishing',450,true),
+  (102,1,'Ceramic coating',1200,true),
+  (103,2,'Wash',80,true),
+  (104,2,'Interior cleaning',600,false),
+  (105,3,'Polishing',450,true);
+```
+
+The first attempt looks obvious: add up, call the sum `total` and filter by it.
+
+```sql roda
+select c.name, sum(s.value) as total
+from clients c
+join services s using (client_id)
+where total > 500
+group by c.name;
+```
+
+<Palpite pergunta="Which names show up? Write it down before opening.">
+
+None. The query does not even run:
+
+```text saida
+ERROR: column "total" does not exist
+```
+
+The column `total` is right there, two lines up. But for `WHERE` it has not been born yet.
+
+</Palpite>
+
+## The order in which the query is understood
+
+PostgreSQL documents how a `SELECT` is processed, step by step. These are the ones you use every day:
+
+| Step | Clause | What comes out |
+| --- | --- | --- |
+| 1 | `FROM` and `JOIN` | one big table with everything together |
+| 2 | `WHERE` | fewer rows |
+| 3 | `GROUP BY` | one group per customer |
+| 4 | `HAVING` | fewer groups |
+| 5 | `SELECT` | the columns, and only now the aliases |
+| 6 | `ORDER BY` | the sorted result |
+| 7 | `LIMIT` | only the first rows |
+
+Read the query in that order and the error explains itself: at step 2 there is no `total`, because it is created at step 5.
+
+Picture an assembly line where the label is stuck on at the second to last station. Whoever works at the second one cannot ask for "the box with the blue label". The comparison fails in one important way: in a factory, parts really do go through that sequence. In a database, the table above only defines **what the result must be**. The planner picks the route, and may filter before joining, as long as the answer does not change.
+
+## Fixing it
+
+Swapping the alias for the sum is not enough:
+
+```sql roda
+select c.name, sum(s.value) as total
+from clients c
+join services s using (client_id)
+where sum(s.value) > 500
+group by c.name;
+```
+
+```text saida
+ERROR: aggregate functions are not allowed in WHERE
+```
+
+That makes sense: at step 2 there are no groups, so there is nothing to add up. The filter on the sum goes in `HAVING`, after `GROUP BY`. And `ORDER BY`, which comes after `SELECT`, can use the alias:
+
+```sql roda
+select c.name, sum(s.value) as total
+from clients c
+join services s using (client_id)
+where s.finish
+group by c.name
+having sum(s.value) > 500
+order by total desc;
+```
+
+```text saida
+name | total
+-----+--------
+Ana  | 1650.00
+(1 row)
+```
+
+Look at the two filters. `where s.finish` looks **service by service**, before the sum: Bruno's R$ 600 service, still open, never gets in. `having` looks at **each customer's total**.
+
+Change the query: remove the `where` line and see who else appears.
+
+<Bancada lang="en" linguagem="sql" preparo={`create table clients (client_id int primary key, name text);
+create table services (client_id int, value numeric(10,2), finish boolean);
+insert into clients values (1,'Ana'), (2,'Bruno'), (3,'Carla');
+insert into services values (1,450,true), (1,1200,true),
+  (2,80,true), (2,600,false), (3,450,true);`} codigo={`select c.name, sum(s.value) as total
+from clients c
+join services s using (client_id)
+where s.finish
+group by c.name
+having sum(s.value) > 500
+order by total desc;`} />
+
+## When the rule does not help
+
+The logical order answers "is this valid?" and "what comes out?". It does not answer "why is it slow?". For that you need the execution plan (`EXPLAIN`), which shows the route the database actually picked.
+
+The most common mistake is concluding that filtering in `HAVING` or in `WHERE` is the same thing. Sometimes the result matches, but a condition on a plain column belongs in `WHERE`: it throws rows away before grouping, and the reader does not have to guess your intent.
+
+Each database has its own leniencies. PostgreSQL, for example, accepts an alias in `GROUP BY` as well as in `ORDER BY`. In `WHERE` and `HAVING` it does not.
+
+## How it gets asked
+
+**Common question:** "What is the difference between `WHERE` and `HAVING`?"
+
+A good answer does not recite "one is for aggregation". It says `WHERE` filters rows before grouping and `HAVING` filters groups afterwards, and gives a case with both, like the finished services above.
+
+<ExpliqueVoce conceito="ordem-logica-do-select" lang="en" pergunta="A colleague created the alias total in SELECT and the database says the column does not exist in WHERE. Explain why and show the two ways out." />
+
+## Going further
+
+Julia Evans tells how a doubt of her own led her to this order in [SQL queries don't start with SELECT](https://jvns.ca/blog/2019/10/03/sql-queries-don-t-start-with-select/).
