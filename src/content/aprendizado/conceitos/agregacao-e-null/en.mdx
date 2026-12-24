@@ -1,0 +1,119 @@
+The manager asks what the average discount at the shop is. The query runs, returns a tidy number, and it is answering another question.
+
+## The problem
+
+```sql roda
+create table services (
+  service_id int primary key,
+  client text not null,
+  title text not null,
+  value numeric(10,2) not null,
+  discount numeric(10,2)
+);
+insert into services values
+  (101,'Ana','Polishing',450,50),
+  (102,'Ana','Ceramic coating',1200,null),
+  (103,'Bruno','Wash',80,null),
+  (104,'Bruno','Polishing',450,0),
+  (105,'Carla','Polishing',450,null);
+
+select avg(discount) as average from services;
+```
+
+<Palpite pergunta="Five services, with discounts 50, nothing, nothing, 0 and nothing. What average comes out?">
+
+```text saida
+average
+-------------------
+25.0000000000000000
+(1 row)
+```
+
+25, not 10. The average covered **two** services.
+
+</Palpite>
+
+`NULL` means "I do not know". In this table it appears where nobody recorded a discount. Aggregate functions skip those values, both in the sum and in the divisor.
+
+## Three different counts
+
+```sql roda
+select count(*) as total_rows,
+       count(discount) as with_discount,
+       count(distinct client) as customers
+from services;
+```
+
+```text saida
+total_rows | with_discount | customers
+-----------+---------------+----------
+5          | 2             | 3
+(1 row)
+```
+
+`count(*)` counts rows without looking at content. `count(discount)` counts filled values (zero counts, `NULL` does not). `count(distinct client)` counts different values.
+
+If for the business "nothing recorded" means "no discount", say so in the query:
+
+```sql roda
+select avg(coalesce(discount, 0)) as average_of_all
+from services;
+```
+
+```text saida
+average_of_all
+-------------------
+10.0000000000000000
+(1 row)
+```
+
+`coalesce` returns the first non-null value of the list. Choosing between 25 and 10 is not a technical matter: it is what `NULL` means **in your data**.
+
+Think of a satisfaction survey where some did not answer. The average "of those who answered" and "of everyone, silence as zero" are different numbers, and both can be honest if you say which one it is. The comparison fails because in a survey the silence is visible; in a database, `NULL` drops out of the math without a word.
+
+## The sum of nothing
+
+```sql roda
+select count(*) as total_rows,
+       sum(value) as total,
+       coalesce(sum(value), 0) as total_or_zero
+from services
+where client = 'Duda';
+```
+
+```text saida
+total_rows | total | total_or_zero
+-----------+-------+--------------
+0          | NULL  | 0
+(1 row)
+```
+
+Over no rows, `count` gives `0` and `sum` gives `NULL`. A screen that adds up and does not handle this shows an empty field, or breaks at the next step.
+
+<Bancada lang="en" linguagem="sql" preparo={`create table services (
+  service_id int primary key,
+  client text not null,
+  title text not null,
+  value numeric(10,2) not null,
+  discount numeric(10,2)
+);
+insert into services values
+  (101,'Ana','Polishing',450,50),
+  (102,'Ana','Ceramic coating',1200,null),
+  (103,'Bruno','Wash',80,null),
+  (104,'Bruno','Polishing',450,0),
+  (105,'Carla','Polishing',450,null);`} codigo={`select avg(discount) as average,
+       avg(coalesce(discount, 0)) as average_of_all,
+       count(*) as total_rows,
+       count(discount) as with_discount
+from services;`} />
+
+## When not to use COALESCE
+
+Do not turn `NULL` into zero to make the query "look nicer". A temperature nobody measured is not zero degrees, and a grade not entered is not a zero. The common mistake is putting `coalesce` inside an average without agreeing on the meaning with whoever asked for the number.
+
+## How it gets asked
+
+**Common question:** "What is the difference between `COUNT(*)` and `COUNT(column)`?" A good answer mentions `NULL`, gives the `LEFT JOIN` case (a customer with no service counts 1 in `count(*)` and 0 in `count(s.service_id)`) and goes on: `AVG` skips them too.
+
+<ExpliqueVoce conceito="agregacao-e-null" lang="en" pergunta="Someone shows you an average discount of 25. What do you ask before believing it?" />

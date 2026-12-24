@@ -1,0 +1,53 @@
+{
+ "id": "be-segredo-no-git",
+ "tema": "backend",
+ "nivel": 1,
+ "tipo": "conceito",
+ "carreiras": [
+  "backend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Uma chave de API foi parar num commit enviado. O que você faz, nesta ordem?",
+    "en": "An API key ended up in a pushed commit. What do you do, in order?"
+   },
+   "boa_resposta": [
+    {
+     "pt": "Revogar a chave já.",
+     "en": "Revoke the key immediately."
+    },
+    {
+     "pt": "Criar outra e colocá-la fora do código.",
+     "en": "Issue a new one and keep it outside the code."
+    },
+    {
+     "pt": "Limpar onde apareceu e conferir se foi usada.",
+     "en": "Clean where it appeared and check whether it was used."
+    }
+   ],
+   "comentada": {
+    "pt": "Apagar o arquivo num commit novo não resolve: o histórico guarda, e alguém pode já ter copiado. Por isso a revogação vem primeiro. Reescrever o histórico é opcional e tem efeitos colaterais.\n",
+    "en": "Deleting the file in a new commit does not help: history keeps it and someone may already have copied it. So revocation comes first. Rewriting history is optional and has side effects.\n"
+   },
+   "erro_comum": {
+    "pt": "Só apagar e torcer.",
+    "en": "Just deleting it and hoping."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "OWASP: Secrets Management",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

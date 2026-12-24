@@ -1,0 +1,78 @@
+The shop changed its return period from 30 to 7 days. You tell the assistant in one chat, it answers correctly, and the next day it goes back to the old period. The case is made up for teaching.
+
+## Three different things
+
+- **Pretraining:** the model tunes its parameters on huge amounts of text. It arrives ready.
+- **Fine-tuning:** an extra, smaller round of training on examples of your task. It changes the model.
+- **Prompt:** text sent along with the request. It does not change the model.
+
+## A toy
+
+A "model" that only counts which word follows which:
+
+```python roda
+from collections import Counter, defaultdict
+
+def train(model, text):
+    words = text.split()
+    for a, b in zip(words, words[1:]):
+        model[a][b] += 1
+
+def predict(model, word):
+    return model[word].most_common(1)[0][0]
+
+model = defaultdict(Counter)
+train(model, "period of 30 days . period of 30 days .")
+print(predict(model, "of"))
+```
+
+```text saida
+30
+```
+
+<Palpite pergunta="Now we call predict several times and then train the new sentence 3 times. What comes out?">
+
+```python roda
+for _ in range(5):
+    predict(model, "of")
+print(predict(model, "of"))
+
+for _ in range(3):
+    train(model, "period of 7 days .")
+print(predict(model, "of"))
+```
+
+```text saida
+30
+7
+```
+
+Asking many times changed nothing. Only training did: 3 occurrences of "7" overtook the 2 of "30".
+
+</Palpite>
+
+A real model is not a table, and fine-tuning does not swap one number for another like this. The toy only shows the difference between reading what the model has and altering it.
+
+## So how does the shop update the period?
+
+The simple way is to put the current rule in every request, taken from a place you edit:
+
+```python
+instruction = f"Current return period: {period} days."
+```
+
+Change the number in the database and the next answer uses the new one.
+
+## An analogy
+
+Training is what a person learned over their life. The prompt is the note stuck on their desk today. Remove the note and they go back to what they knew.
+
+The comparison breaks at one point: a person ends up memorising the note. A model never memorises by reading a prompt.
+
+## When not to put everything in the prompt
+
+If the instruction is huge and repeated on every call, it costs tokens and may confuse. Then measure whether a document fetched on demand, or another way, is worth it.
+
+The most common mistake is thinking a correction in the chat teaches the model.
+
+<ExpliqueVoce conceito="treino-ajuste-e-prompt" lang="en" pergunta="A colleague says: I already explained the rule to the model yesterday. What do you reply and what do you propose?" />

@@ -1,0 +1,72 @@
+{
+ "id": "fe-botao-ou-div",
+ "tema": "frontend",
+ "nivel": 1,
+ "tipo": "codigo",
+ "carreiras": [
+  "frontend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Por que não usar `<div onclick>` como botão?",
+    "en": "Why not use `<div onclick>` as a button?"
+   },
+   "trecho": {
+    "linguagem": "html",
+    "codigo": "<div onclick=\"salvar()\">Salvar</div>\n<button type=\"button\">Salvar</button>",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Chromium em 24/12/2026",
+     "en": "Run on Chromium on 24 Dec 2026"
+    },
+    "saida": "tabIndex da div:    -1\ntabIndex do button:  0",
+    "legenda": {
+     "pt": "Resultado real.",
+     "en": "Actual result."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "A `div` não entra na ordem do Tab e não responde a Enter e espaço.",
+     "en": "A `div` is not in the Tab order and ignores Enter and Space."
+    },
+    {
+     "pt": "Leitor de tela não a anuncia como botão.",
+     "en": "Screen readers do not announce it as a button."
+    },
+    {
+     "pt": "Usar `<button type=\"button\">`.",
+     "en": "Use `<button type=\"button\">`."
+    }
+   ],
+   "comentada": {
+    "pt": "O `button` traz foco, teclado e papel de graça. Refazer isso numa `div` exige `tabindex`, `role` e tratar teclas, e é fácil esquecer uma parte.\n",
+    "en": "`button` brings focus, keyboard and role for free. Recreating it on a `div` needs `tabindex`, `role` and key handling, and it is easy to miss a piece.\n"
+   },
+   "erro_comum": {
+    "pt": "Testar só com o mouse.",
+    "en": "Testing with the mouse only."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "MDN: ARIA button role",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/button_role",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

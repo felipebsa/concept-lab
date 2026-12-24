@@ -1,0 +1,72 @@
+"Sobe no servidor" faz parecer que servidor é um computador grande num armário. Ajuda mais pensar em quem pede e quem responde.
+
+## O problema sem a distinção
+
+Você salva um imóvel e nada aparece. Onde procurar? Se "o sistema" é uma coisa só, em todo lugar. Se você sabe que são três programas conversando, a pergunta vira: quem pediu, quem recebeu e quem não respondeu?
+
+No Nidaris são três: a tela no navegador, a API em Python e o banco PostgreSQL.
+
+## Como funciona
+
+**Cliente** começa a conversa. **Servidor** fica esperando e responde. No HTTP, o servidor não fala primeiro.
+
+```python roda
+def servidor_do_banco(consulta):
+    return ["Rua A, 1"]
+
+def servidor_da_api(pedido):
+    print("API recebeu:", pedido)
+    # aqui ela é cliente
+    imoveis = servidor_do_banco("select ...")
+    return imoveis
+
+def tela():
+    resposta = servidor_da_api("GET /property")
+    print("tela mostra:", resposta)
+
+tela()
+```
+
+```text saida
+API recebeu: GET /property
+tela mostra: ['Rua A, 1']
+```
+
+São funções para caber numa página. No sistema real, cada uma é um programa separado, e as chamadas atravessam a rede.
+
+<Palpite pergunta="Se o banco estiver desligado, qual dos três mostra o erro para a pessoa? E qual deles sabe o motivo?">
+
+A tela mostra o erro, mas só recebe um 500. Quem sabe o motivo é a API: a tentativa de conexão falhou nela, e o detalhe fica no log do servidor. No teste local, a tela recebeu apenas `Internal Server Error`.
+
+</Palpite>
+
+## Uma analogia
+
+Num restaurante, você pede e a cozinha responde. A cozinha, por sua vez, pede ao fornecedor: ela é quem responde numa conversa e quem pede na outra. A comparação falha porque um restaurante pode oferecer algo sem você pedir. No HTTP comum, o servidor só fala quando perguntam.
+
+## No código real
+
+Quando alguém esquece a senha, a API do Nidaris vira cliente de outro servidor, o do serviço de e-mail:
+
+```python
+httpx.post(
+    "https://api.resend.com/emails",
+    headers={"Authorization": f"Bearer {...}"},
+    json={"to": [email], ...},
+    timeout=10,
+).raise_for_status()
+```
+
+Repare no `timeout=10`. Quem é cliente precisa decidir quanto espera. O outro lado pode demorar ou nunca responder.
+
+## Quando não separar
+
+Um programa que só você usa, no seu computador, pode ser um só: lê um arquivo, calcula, mostra. Separar em cliente e servidor traz rede, porta, autenticação e dois lugares para publicar. O erro mais comum é o contrário do que parece: achar que "local" não tem servidor. Ao abrir `localhost:3000`, há um programa esperando pedidos na sua máquina.
+
+## Como cobram isso
+
+**Pergunta comum:** "Explique o modelo cliente-servidor."
+
+Uma boa resposta diz que são papéis, mostra quem começa a conversa e dá um exemplo em que o mesmo programa faz os dois.
+
+<ExpliqueVoce conceito="cliente-e-servidor" lang="pt" pergunta="Desenhe de cabeça os programas de um sistema que você usa todo dia e diga, em cada seta, quem é o cliente." />

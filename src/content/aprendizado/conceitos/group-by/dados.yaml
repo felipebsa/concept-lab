@@ -1,0 +1,32 @@
+id: group-by
+trilha: sql
+nivel: 1
+apelidos: {"pt": ["GROUP BY", "agrupar"], "en": ["GROUP BY", "grouping"]}
+pergunta: {"pt": "Por que o banco reclama que a coluna deve aparecer no GROUP BY?", "en": "Why does the database say the column must appear in GROUP BY?"}
+resposta: {"pt": "Cada linha do resultado representa um grupo inteiro. Uma coluna fora do GROUP BY pode ter vários valores dentro do grupo, e o banco não escolhe um por você. Agrupe por ela ou resuma com uma função.", "en": "Each result row stands for a whole group. A column outside GROUP BY may hold several values inside the group, and the database will not pick one for you. Group by it or summarize it with a function."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "É o erro mais comum de quem começa a fazer relatórios, e cai em exercício de entrevista.", "en": "It is the most common error when you start writing reports, and shows up in interview exercises."}
+portas: ["banco"]
+relacionados: ["agregacao-e-null", "ordem-logica-do-select"]
+codigo:
+  - {"repo": "sql-study", "caminho": "03-group-by-having.sql", "commit": "39b4fc5414b27645085928b7f327ed4c548373e9", "linhas": "1-4"}
+fontes:
+  - {"titulo": "PostgreSQL 19: Table Expressions", "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html", "acessado": "2026-12-24"}
+  - {"titulo": "PostgreSQL 19: Aggregate Functions", "url": "https://www.postgresql.org/docs/current/functions-aggregate.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "select client, title, sum(value) from services group by client. O que acontece?", "en": "select client, title, sum(value) from services group by client. What happens?"}
+    alternativas:
+      - {"texto": {"pt": "Erro: title precisa estar no GROUP BY ou numa função de agregação", "en": "Error: title must be in GROUP BY or an aggregate"}, "explica": {"pt": "A Ana tem dois títulos; não há um único valor para a linha dela.", "en": "Ana has two titles; there is no single value for her row."}, "correta": true}
+      - {"texto": {"pt": "Traz o primeiro título de cada cliente", "en": "It returns each customer's first title"}, "explica": {"pt": "O PostgreSQL não escolhe por você. Para isso, diga como: min(title), por exemplo.", "en": "PostgreSQL does not choose for you. Say how: min(title), for example."}}
+      - {"texto": {"pt": "Traz uma linha por serviço", "en": "It returns one row per service"}, "explica": {"pt": "group by client reduz a uma linha por cliente.", "en": "group by client reduces it to one row per customer."}}
+  - pergunta: {"pt": "group by client, title produz uma linha por quê?", "en": "group by client, title gives one row per what?"}
+    alternativas:
+      - {"texto": {"pt": "Par de cliente e título que existe", "en": "Existing pair of customer and title"}, "explica": {"pt": "O grupo é a combinação das colunas.", "en": "The group is the combination of the columns."}, "correta": true}
+      - {"texto": {"pt": "Cliente", "en": "Customer"}, "explica": {"pt": "Seria group by client só.", "en": "That would be group by client alone."}}
+      - {"texto": {"pt": "Serviço", "en": "Service"}, "explica": {"pt": "Só se não houvesse dois serviços iguais do mesmo cliente.", "en": "Only if no customer had two equal services."}}
+  - pergunta: {"pt": "Uma consulta com sum e sem GROUP BY devolve quantas linhas?", "en": "A query with sum and no GROUP BY returns how many rows?"}
+    alternativas:
+      - {"texto": {"pt": "Uma", "en": "One"}, "explica": {"pt": "A tabela inteira vira um único grupo.", "en": "The whole table becomes a single group."}, "correta": true}
+      - {"texto": {"pt": "Uma por serviço", "en": "One per service"}, "explica": {"pt": "Funções de agregação juntam linhas.", "en": "Aggregates combine rows."}}
+      - {"texto": {"pt": "Nenhuma, é erro", "en": "None, it is an error"}, "explica": {"pt": "É válido, desde que só haja agregações no SELECT.", "en": "It is valid, as long as SELECT holds only aggregates."}}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

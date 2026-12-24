@@ -1,0 +1,69 @@
+{
+ "id": "py-finally-com-return",
+ "tema": "logica",
+ "nivel": 2,
+ "tipo": "codigo",
+ "carreiras": [
+  "backend",
+  "dados",
+  "ia"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O que este código imprime?",
+    "en": "What does this code print?"
+   },
+   "trecho": {
+    "linguagem": "python",
+    "codigo": "def f():\n    try:\n        return \"try\"\n    finally:\n        print(\"finally\")\n\nprint(f())",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Python 3.13 em 24/12/2026",
+     "en": "Run on Python 3.13 on 24 Dec 2026"
+    },
+    "saida": "finally\ntry",
+    "legenda": {
+     "pt": "Saída real.",
+     "en": "Actual output."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "`finally` imprime primeiro e depois aparece `try`.",
+     "en": "`finally` prints first, then `try`."
+    },
+    {
+     "pt": "`finally` roda mesmo com `return`.",
+     "en": "`finally` runs even with `return`."
+    }
+   ],
+   "comentada": {
+    "pt": "O valor de retorno é calculado, o `finally` roda e só então a função devolve. Um `return` dentro do `finally` substituiria o anterior e engoliria erros.\n",
+    "en": "The return value is computed, `finally` runs, and only then does the function return. A `return` inside `finally` would replace it and swallow errors.\n"
+   },
+   "erro_comum": {
+    "pt": "Responder que o `finally` não roda por causa do `return`.",
+    "en": "Saying `finally` is skipped because of the `return`."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Python tutorial: defining clean-up actions",
+   "url": "https://docs.python.org/3/tutorial/errors.html#defining-clean-up-actions",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

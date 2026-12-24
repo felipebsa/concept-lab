@@ -1,0 +1,53 @@
+id: por-que-alucina
+trilha: ia
+nivel: 1
+pergunta:
+  pt: "Por que o modelo inventa em vez de dizer que não sabe?"
+  en: "Why does the model make things up instead of saying it does not know?"
+resposta:
+  pt: "Ele produz o texto plausível, e um fato raro não dá para deduzir de padrões. Um artigo da OpenAI argumenta que treino e avaliações premiam o chute: responder pode pontuar, dizer não sei nunca pontua."
+  en: "It produces plausible text, and a rare fact cannot be worked out from patterns. An OpenAI article argues that training and tests reward guessing: an answer may score, saying I do not know never does."
+cobrado: [entrevista]
+cobrado_porque:
+  pt: "É a pergunta que abre qualquer conversa sobre confiabilidade de LLM."
+  en: "It is the question that opens any conversation about LLM reliability."
+apelidos: { pt: ["alucinação"], en: ["hallucination"] }
+prerequisitos: [prever-a-proxima]
+relacionados: [reduzir-alucinacao, resposta-plausivel]
+fontes:
+  - { titulo: "OpenAI: Why language models hallucinate (5 set. 2025)", url: "https://openai.com/index/why-language-models-hallucinate/", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Numa prova que só conta acertos, o que rende mais quando não se sabe o aniversário de alguém?"
+      en: "In a test that only counts hits, what scores more when you do not know someone's birthday?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Chutar um dia", en: "Guess a day" }
+        explica: { pt: "Tem uma chance pequena de pontuar. Não sei vale zero.", en: "There is a small chance of scoring. I do not know scores zero." }
+      - texto: { pt: "Dizer que não sabe", en: "Say you do not know" }
+        explica: { pt: "Honesto, e vale zero nesse placar.", en: "Honest, and it scores zero there." }
+      - texto: { pt: "Tanto faz", en: "It does not matter" }
+        explica: { pt: "O chute tem valor esperado maior que zero.", en: "Guessing has expected value above zero." }
+  - pergunta:
+      pt: "Qual pergunta tende mais a virar invenção?"
+      en: "Which question is more likely to be made up?"
+    alternativas:
+      - correta: true
+        texto: { pt: "O prazo de troca de uma loja pequena que o modelo quase não viu", en: "The return period of a small shop the model barely saw" }
+        explica: { pt: "Fato raro e particular não se deduz.", en: "A rare, specific fact cannot be deduced." }
+      - texto: { pt: "Quanto é 2 + 2", en: "What 2 + 2 is" }
+        explica: { pt: "Aparece em todo lugar.", en: "It appears everywhere." }
+      - texto: { pt: "Como se escreve um for em Python", en: "How to write a for loop in Python" }
+        explica: { pt: "Padrão muito repetido.", en: "A very repeated pattern." }
+  - pergunta:
+      pt: "Um modelo que responde menos 'não sei' e acerta um pouco mais é melhor?"
+      en: "Is a model that says 'I do not know' less and hits a bit more better?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Depende de quanto custa um erro", en: "It depends on what an error costs" }
+        explica: { pt: "No exemplo do artigo, o que quase não se abstinha errava muito mais.", en: "In the article's example, the one that barely abstained was wrong far more often." }
+      - texto: { pt: "Sim, acertou mais", en: "Yes, it hit more" }
+        explica: { pt: "O acerto maior veio com muito mais erro.", en: "The extra hits came with many more errors." }
+      - texto: { pt: "Não, nunca se deve responder", en: "No, one should never answer" }
+        explica: { pt: "Abster-se de tudo também não serve.", en: "Abstaining on everything is useless too." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

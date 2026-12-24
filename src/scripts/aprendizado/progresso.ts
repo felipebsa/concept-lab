@@ -20,6 +20,19 @@ export const CHAVE = "aprendizado:progresso:v1";
 export const CHAVE_AGENDA = "aprendizado:revisao:v1";
 export const CHAVE_LISTA = "aprendizado:lista:v1";
 export const CHAVE_RESPOSTAS = "aprendizado:respostas:v1";
+export const CHAVE_SIMULADOS = "aprendizado:simulados:v1";
+
+/** Um simulado em andamento ou terminado. */
+export interface Tentativa {
+  inicio: number;
+  fim?: number;
+  passo: number;
+  relogio: boolean;
+  ia: string;
+  respostas: string[];
+  /** Nota de 0 a 2 por critério, dada pela própria pessoa. */
+  notas: Record<string, number>;
+}
 
 export function criarProgresso(obterArmazem: () => Armazem, agora: () => number = Date.now) {
   const memoria: Record<string, Registro> = {};
@@ -92,6 +105,11 @@ export function criarProgresso(obterArmazem: () => Armazem, agora: () => number 
     return r && typeof r === "object" && !Array.isArray(r) ? (r as Record<string, string>) : {};
   };
 
+  const simulados = (): Record<string, Tentativa> => {
+    const s = obter(CHAVE_SIMULADOS);
+    return s && typeof s === "object" && !Array.isArray(s) ? (s as Record<string, Tentativa>) : {};
+  };
+
   const agenda = (): Agenda => {
     const a = obter(CHAVE_AGENDA);
     return a && typeof a === "object" && !Array.isArray(a) ? (a as Agenda) : {};
@@ -109,6 +127,15 @@ export function criarProgresso(obterArmazem: () => Armazem, agora: () => number 
       return cartao;
     },
     lista,
+    simulado: (id: string): Tentativa | undefined => {
+      const t = simulados()[id];
+      return t && Array.isArray(t.respostas) ? t : undefined;
+    },
+    /** `undefined` apaga a tentativa. */
+    salvarSimulado(id: string, tentativa: Tentativa | undefined) {
+      const { [id]: _, ...resto } = simulados();
+      guardar(CHAVE_SIMULADOS, tentativa ? { ...resto, [id]: tentativa } : resto);
+    },
     /** Põe ou tira da lista própria. Devolve se ficou na lista. */
     alternarNaLista(id: string) {
       const atual = lista();

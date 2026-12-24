@@ -1,0 +1,103 @@
+A list that "always came back in order" is a bug waiting for its date. The shop lists customers on a screen, and for months they appear in registration order. Nobody asked the database for that.
+
+## The problem
+
+```sql roda
+create table clients (
+  client_id int primary key,
+  name text not null
+);
+insert into clients values
+  (1,'Ana'), (2,'Bruno'), (3,'Carla');
+
+select name from clients;
+```
+
+```text saida
+name
+-----
+Ana
+Bruno
+Carla
+(3 rows)
+```
+
+Ana comes first, as inserted. Now she changes her surname.
+
+<Palpite pergunta="After the UPDATE, where does Ana show up in the same SELECT?">
+
+```sql roda
+update clients set name = 'Ana Souza'
+where client_id = 1;
+
+select name from clients;
+```
+
+```text saida
+name
+---------
+Bruno
+Carla
+Ana Souza
+(3 rows)
+```
+
+She went to the end. The query did not change by a single comma.
+
+</Palpite>
+
+## Why this happens
+
+In PostgreSQL, updating a row writes a **new version** of it. In a small table, read from start to finish, that new version may show up after the others. In a big table, the planner may also pick an index today and a full read tomorrow, and each route hands rows over in its own order.
+
+The documentation is blunt: without `ORDER BY`, rows come back in whatever order the system finds fastest to produce. A table has no "natural order".
+
+## A tie is loose order too
+
+Asking for `ORDER BY` is not enough when two rows tie. Three services, two at the same price:
+
+```sql roda
+create table services (
+  service_id int primary key,
+  title text not null,
+  value numeric(10,2) not null
+);
+insert into services values
+  (101,'Polishing',450),
+  (102,'Ceramic coating',1200),
+  (105,'Polishing',450);
+
+select service_id, title, value
+from services
+order by value desc, service_id
+limit 2;
+```
+
+```text saida
+service_id | title           | value
+-----------+-----------------+--------
+102        | Ceramic coating | 1200.00
+101        | Polishing       | 450.00
+(2 rows)
+```
+
+Without `service_id` at the end, second place could be 101 or 105. With `LIMIT` and `OFFSET`, that means one item showing up on two pages and another disappearing. The rule of thumb: **end your `ORDER BY` with a unique column**.
+
+Think of a bank queue with no ticket numbers. Most days it moves by arrival, out of habit. The day a second counter opens, the habit is over. The comparison fails because a queue of people remembers who got there first, and a table keeps nothing of the sort that you can hold it to.
+
+<Bancada lang="en" linguagem="sql" preparo={`create table services (service_id int primary key, title text, value numeric(10,2));
+insert into services values (101,'Polishing',450),
+  (102,'Ceramic coating',1200), (105,'Polishing',450);`} codigo={`select service_id, title, value
+from services
+order by value desc, service_id
+limit 2;`} />
+
+## When not to worry
+
+If the result feeds a sum, a set or an export where order does not matter, do not ask for one: sorting takes work, and on big tables it takes memory and disk. An `ORDER BY` with no reason is the other side of the mistake.
+
+## How it gets asked
+
+**Common question:** "Your paginated list is repeating items. Where do you start?" A good answer looks at the `ORDER BY`, asks whether it is unique and proposes a tie breaker. Then, if volume grows, it discusses cursor pagination, in the offset versus cursor trade-off.
+
+<ExpliqueVoce conceito="ordem-do-resultado" lang="en" pergunta="A colleague says they do not need ORDER BY because the table has always come back in order. How do you convince them, with an example?" />

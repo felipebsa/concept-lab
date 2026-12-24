@@ -1,0 +1,72 @@
+{
+ "id": "js-this-solto",
+ "tema": "javascript",
+ "nivel": 2,
+ "tipo": "codigo",
+ "carreiras": [
+  "frontend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "O que este código imprime?",
+    "en": "What does this code print?"
+   },
+   "trecho": {
+    "linguagem": "javascript",
+    "codigo": "const u = { nome: 'Ana', oi() { return this?.nome; } };\nconst h = u.oi;\nconsole.log(u.oi(), h(), h.call(u));",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Node em 24/12/2026",
+     "en": "Run on Node on 24 Dec 2026"
+    },
+    "saida": "Ana undefined Ana",
+    "legenda": {
+     "pt": "Resultado real.",
+     "en": "Actual result."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "`Ana undefined Ana`.",
+     "en": "`Ana undefined Ana`."
+    },
+    {
+     "pt": "`this` depende de como a função é chamada, não de onde foi escrita.",
+     "en": "`this` depends on how the function is called, not where it was written."
+    },
+    {
+     "pt": "Usar `bind` ou uma seta ao passar o método adiante.",
+     "en": "Use `bind` or an arrow when passing the method around."
+    }
+   ],
+   "comentada": {
+    "pt": "`u.oi()` chama com `u` antes do ponto. `h()` perdeu o ponto, então `this` não é `u`; `?.` evita o erro e devolve `undefined`. É o que acontece ao passar `u.oi` como callback.\n",
+    "en": "`u.oi()` is called with `u` before the dot. `h()` lost the dot, so `this` is not `u`; `?.` avoids the error and yields `undefined`. That is what happens when you pass `u.oi` as a callback.\n"
+   },
+   "erro_comum": {
+    "pt": "Achar que o método carrega o objeto junto.",
+    "en": "Assuming the method carries its object with it."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "MDN: this",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}
