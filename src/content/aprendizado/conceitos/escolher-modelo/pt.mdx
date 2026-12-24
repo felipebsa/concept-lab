@@ -1,0 +1,59 @@
+A conta mostrou 40 vezes de diferença entre os modelos. O barato serve para a loja? Ninguém sabe antes de testar.
+
+## A tabela que decide
+
+Monte uns 20 casos reais com a resposta esperada, rode em cada modelo e anote. Os resultados abaixo são **inventados** para mostrar a leitura:
+
+```python roda
+resultados = {
+    "opus": {"acertos": 20, "custo_dia": 12.0},
+    "sonnet": {"acertos": 19, "custo_dia": 6.0},
+    "haiku": {"acertos": 17, "custo_dia": 0.3},
+}
+
+def mais_barato_que_passa(minimo):
+    ok = [(r["custo_dia"], m)
+          for m, r in resultados.items()
+          if r["acertos"] >= minimo]
+    return min(ok)[1] if ok else None
+```
+
+<Palpite pergunta="Se você exige 19 de 20, qual sai? E se exige 16?">
+
+```python roda
+print(mais_barato_que_passa(19))
+print(mais_barato_que_passa(16))
+```
+
+```text saida
+sonnet
+haiku
+```
+
+O critério escolhe o modelo. A decisão é sobre o mínimo aceitável.
+
+</Palpite>
+
+O [guia da OpenAI](https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy.md) recomenda um conjunto de avaliação de 20 ou mais perguntas como base.
+
+## Três eixos
+
+- **Qualidade:** acerta os seus casos? Quais erra? Um erro grave vale mais que cinco leves.
+- **Latência:** quanto a pessoa espera. Meça do seu servidor.
+- **Custo:** a conta do conceito anterior.
+
+Dá para misturar: o barato responde o comum e passa ao caro o que for difícil. Só vale se você souber reconhecer o difícil, o que também se testa.
+
+## Uma analogia
+
+É contratar: você não pergunta quem tem o currículo mais longo, e sim quem faz bem este trabalho.
+
+A comparação falha num ponto: um modelo se troca numa linha, e amanhã o preço pode ser outro.
+
+## Quando não medir
+
+Num protótipo de um fim de semana, escolha um e siga.
+
+O erro mais comum é escolher pelo que os outros dizem, sem um caso seu.
+
+<ExpliqueVoce conceito="escolher-modelo" lang="pt" pergunta="Quais cinco casos você colocaria no teste de um assistente seu, e qual erro seria inaceitável?" />

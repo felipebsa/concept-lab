@@ -1,0 +1,74 @@
+To route the message, the program needs a value: return, delivery or other. The model says "It seems the customer wants to swap the product." An `if` does not read that well.
+
+## The schema
+
+```python
+schema = {
+    "type": "object",
+    "properties": {
+        "kind": {"type": "string",
+                 "enum": ["return", "delivery", "other"]},
+        "order": {"type": "string"},
+    },
+    "required": ["kind", "order"],
+    "additionalProperties": False,
+}
+
+reply = client.messages.create(
+    model="claude-opus-5-6",
+    max_tokens=200,
+    messages=[{"role": "user", "content": "..."}],
+    output_config={"format": {"type": "json_schema",
+                              "schema": schema}},
+)
+```
+
+This needs a key. The [documentation](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) describes the shape and says that in rare cases the reply may not match the schema.
+
+## Read the reply
+
+```python roda
+import json
+
+text = '{"kind": "return", "order": "1042"}'
+data = json.loads(text)
+
+if data["kind"] == "return":
+    print("returns queue", data["order"])
+```
+
+```text saida
+returns queue 1042
+```
+
+<Palpite pergunta="And if the reply is cut off in the middle of the JSON?">
+
+```python roda
+cut = '{"kind": "return", "ord'
+try:
+    json.loads(cut)
+except json.JSONDecodeError:
+    print("incomplete JSON")
+```
+
+```text saida
+incomplete JSON
+```
+
+Before parsing, look at the reply's stop reason. A refusal and the token limit can cut it off.
+
+</Palpite>
+
+## An analogy
+
+It is a form with tick boxes instead of a blank line.
+
+The comparison breaks at one point: the ticked box may be the wrong one. The format guarantees a box was ticked, not the right one.
+
+## When not to use it
+
+If the result is text for a person to read, prose is better. Citation features also do not combine with this format, per the page.
+
+The most common mistake is a schema with no "other" option.
+
+<ExpliqueVoce conceito="saida-estruturada" lang="en" pergunta="Design the schema for a decision in your project, with closed options and a way out for what does not fit." />

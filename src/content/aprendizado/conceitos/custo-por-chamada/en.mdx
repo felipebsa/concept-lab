@@ -1,0 +1,61 @@
+The shop's assistant answers a thousand messages a day. Each takes about 2000 input tokens (instructions, policies, history) and produces 200 output. The figures are made up.
+
+## The prices
+
+Prices per million tokens, on [Claude's page](https://platform.claude.com/docs/en/about-claude/pricing), checked 2026-12-24. Prices change: check before deciding.
+
+| Model | Input | Output |
+| --- | --- | --- |
+| Opus 5.6 | $4 | $20 |
+| Sonnet 5.6 | $2 | $10 |
+| Haiku 5.5 (up to 100k) | $0.10 | $0.50 |
+
+<Palpite pergunta="How much does the shop spend per day on Sonnet?">
+
+```python roda
+prices = {
+    "opus": (4, 20),
+    "sonnet": (2, 10),
+    "haiku": (0.10, 0.50),
+}
+
+def per_day(model, inp, out, calls):
+    pi, po = prices[model]
+    one = (inp * pi + out * po) / 1_000_000
+    return round(one * calls, 2)
+
+for name in prices:
+    print(name, per_day(name, 2000, 200, 1000))
+```
+
+```text saida
+opus 12.0
+sonnet 6.0
+haiku 0.3
+```
+
+$6 a day on Sonnet, and a 40-fold gap between the largest and smallest.
+
+</Palpite>
+
+## What makes the bill grow
+
+- **Input:** history and documents you resend every time.
+- **Output:** costs more per token. Ask for short answers.
+- **Volume:** a thousand is little, a million changes everything.
+
+The same page offers 50% off for batch processing, for what can wait, and caching of repeated passages, which makes rereading the start of a request cheaper.
+
+## An analogy
+
+It is a power bill: the unit price is small, and what weighs is how long things stay on.
+
+The comparison breaks at one point: with an LLM, each answer also has a size you do not fully control.
+
+## When not to optimise
+
+At fifty calls a day the difference is cents. Spend the time on quality.
+
+The most common mistake is estimating from the first message's input only, without the history.
+
+<ExpliqueVoce conceito="custo-por-chamada" lang="en" pergunta="Estimate the monthly cost of an assistant of yours and say which part of the bill you would attack first." />

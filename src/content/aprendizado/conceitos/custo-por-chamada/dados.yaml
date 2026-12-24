@@ -1,0 +1,51 @@
+id: custo-por-chamada
+trilha: ia
+nivel: 1
+pergunta:
+  pt: "Quanto custa uma resposta, e um mês delas?"
+  en: "What does one answer cost, and a month of them?"
+resposta:
+  pt: "Tokens de entrada vezes o preço de entrada, mais tokens de saída vezes o preço de saída, por chamada. Multiplique pelo volume. A saída custa mais por token, e a entrada cresce com histórico e documentos."
+  en: "Input tokens times the input price plus output tokens times the output price, per call. Multiply by volume. Output costs more per token, and input grows with history and documents."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "Quem coloca um LLM em produção precisa estimar a conta antes."
+  en: "Anyone putting an LLM into production needs to estimate the bill first."
+relacionados: [escolher-modelo, token]
+fontes:
+  - { titulo: "Claude: Pricing", url: "https://platform.claude.com/docs/en/about-claude/pricing", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Com Sonnet 5.6 (US$ 2 entrada e US$ 10 saída por milhão), 2000 tokens de entrada e 200 de saída custam?"
+      en: "With Sonnet 5.6 ($2 input, $10 output per million), 2000 input and 200 output tokens cost?"
+    alternativas:
+      - correta: true
+        texto: { pt: "US$ 0,006", en: "$0.006" }
+        explica: { pt: "0,004 de entrada mais 0,002 de saída.", en: "0.004 input plus 0.002 output." }
+      - texto: { pt: "US$ 0,06", en: "$0.06" }
+        explica: { pt: "Dez vezes mais: confira a divisão por um milhão.", en: "Ten times over: check the division by a million." }
+      - texto: { pt: "US$ 0,0264", en: "$0.0264" }
+        explica: { pt: "Somou os preços aos dois lados.", en: "That applies both prices to all tokens." }
+  - pergunta:
+      pt: "A conversa fica longa. O que acontece com o custo de cada chamada?"
+      en: "A conversation grows long. What happens to each call's cost?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Sobe, porque o histórico é reenviado como entrada", en: "It rises, because history is resent as input" }
+        explica: { pt: "Cada chamada leva o que você envia.", en: "Each call carries what you send." }
+      - texto: { pt: "Fica igual", en: "It stays the same" }
+        explica: { pt: "O histórico não é de graça.", en: "History is not free." }
+      - texto: { pt: "Cai", en: "It falls" }
+        explica: { pt: "Não há desconto por conversa longa.", en: "There is no long-chat discount." }
+  - pergunta:
+      pt: "No Haiku 5.5, o que muda acima de 100 mil tokens de entrada?"
+      en: "In Haiku 5.5, what changes above 100,000 input tokens?"
+    alternativas:
+      - correta: true
+        texto: { pt: "O preço por token sobe para o pedido", en: "The per-token price rises for the request" }
+        explica: { pt: "De US$ 0,10/0,50 para US$ 0,50/2,50 por milhão.", en: "From $0.10/0.50 to $0.50/2.50 per million." }
+      - texto: { pt: "Nada", en: "Nothing" }
+        explica: { pt: "A tabela tem duas faixas.", en: "The table has two tiers." }
+      - texto: { pt: "A chamada é recusada", en: "The call is refused" }
+        explica: { pt: "Ela é cobrada na faixa mais cara.", en: "It is billed at the higher tier." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

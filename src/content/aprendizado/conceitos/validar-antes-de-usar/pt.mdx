@@ -1,0 +1,54 @@
+O modelo devolveu `{"tipo": "troca", "pedido": "9999"}`. O formato está perfeito. O pedido 9999 não existe, e a cliente que pediu é a Ana, cujo pedido é o 1042.
+
+## Três conferências
+
+```python roda
+pedidos = {"1042": "ana", "2001": "bia"}
+
+def conferir(dados, cliente):
+    if dados.get("tipo") not in ("troca", "entrega", "outro"):
+        return "tipo desconhecido"
+    dono = pedidos.get(dados.get("pedido"))
+    if dono is None:
+        return "pedido não existe"
+    if dono != cliente:
+        return "pedido de outra pessoa"
+    return "ok"
+```
+
+<Palpite pergunta="O que sai para o pedido 9999, para o 2001 pedido pela Ana e para o 1042?">
+
+```python roda
+for numero in ("9999", "2001", "1042"):
+    print(conferir({"tipo": "troca", "pedido": numero}, "ana"))
+```
+
+```text saida
+pedido não existe
+pedido de outra pessoa
+ok
+```
+
+As três têm o mesmo formato. Só o código, que conhece os dados, as separa.
+
+</Palpite>
+
+Note que o cliente vem da sua sessão, nunca do modelo. A [documentação](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) avisa que limites como tamanho de texto não são aplicados pela API, então confira também.
+
+## Ação reversível
+
+Encaminhar para a fila de trocas se desfaz. Devolver dinheiro, não. Deixe a segunda passar por uma pessoa.
+
+## Uma analogia
+
+É um porteiro que lê o crachá e também confere a lista.
+
+A comparação falha num ponto: o porteiro percebe nervosismo. O seu código só vê o que você mandou conferir.
+
+## Quando não exagerar
+
+Classificação interna que alguém revisa pode agir sem tantas travas.
+
+O erro mais comum é tratar a saída do modelo como se viesse do próprio sistema.
+
+<ExpliqueVoce conceito="validar-antes-de-usar" lang="pt" pergunta="Liste as conferências que faria antes de executar uma ação sugerida por um modelo no seu sistema." />

@@ -1,0 +1,52 @@
+id: saida-estruturada
+trilha: ia
+nivel: 2
+pergunta:
+  pt: "Como fazer o modelo devolver algo que o programa entenda?"
+  en: "How do I get the model to return something a program understands?"
+resposta:
+  pt: "Peça um JSON com um esquema: campos, tipos e opções fechadas. Na API do Claude, output_config.format faz a resposta seguir o esquema. Ainda confira o motivo de parada: recusa ou limite de tokens podem cortar."
+  en: "Ask for JSON with a schema: fields, types and closed options. In Claude's API, output_config.format makes the reply follow the schema. Still check the stop reason: a refusal or token limit can cut it."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "Toda automação com LLM precisa transformar texto em decisão."
+  en: "Every LLM automation needs to turn text into a decision."
+apelidos: { pt: ["JSON schema", "structured outputs"], en: ["JSON schema", "structured outputs"] }
+relacionados: [validar-antes-de-usar]
+fontes:
+  - { titulo: "Claude: Structured outputs", url: "https://platform.claude.com/docs/en/build-with-claude/structured-outputs", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Qual é o ganho de um campo com opções fechadas?"
+      en: "What is the gain of a field with closed options?"
+    alternativas:
+      - correta: true
+        texto: { pt: "O código pode decidir por comparação exata", en: "Code can decide by exact comparison" }
+        explica: { pt: "Sem interpretar frases.", en: "Without interpreting sentences." }
+      - texto: { pt: "A resposta fica sempre certa", en: "The answer is always right" }
+        explica: { pt: "Formato certo não é conteúdo certo.", en: "A right format is not right content." }
+      - texto: { pt: "Custa menos tokens sempre", en: "It always costs fewer tokens" }
+        explica: { pt: "Não é o motivo.", en: "That is not the reason." }
+  - pergunta:
+      pt: "A resposta veio cortada pelo limite de tokens. O que acontece ao fazer o parse?"
+      en: "The reply was cut by the token limit. What happens when you parse it?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Falha, por JSON incompleto", en: "It fails, as the JSON is incomplete" }
+        explica: { pt: "Por isso se olha o motivo de parada antes.", en: "So check the stop reason first." }
+      - texto: { pt: "O esquema completa o resto", en: "The schema fills the rest" }
+        explica: { pt: "Nada completa texto que não foi gerado.", en: "Nothing completes text that was not generated." }
+      - texto: { pt: "Devolve None", en: "It returns None" }
+        explica: { pt: "json.loads lança erro.", en: "json.loads raises." }
+  - pergunta:
+      pt: "Um campo tipo com opções troca, entrega e outro. Para que serve outro?"
+      en: "A type field with return, delivery and other. What is other for?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Para o modelo não forçar um assunto que não cabe", en: "So the model is not forced to squeeze in a topic that does not fit" }
+        explica: { pt: "Sem saída, ele escolhe errado.", en: "With no way out it picks wrong." }
+      - texto: { pt: "Para enfeitar", en: "Decoration" }
+        explica: { pt: "Ele muda o comportamento.", en: "It changes behaviour." }
+      - texto: { pt: "Para economizar", en: "To save money" }
+        explica: { pt: "Não é isso.", en: "No." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

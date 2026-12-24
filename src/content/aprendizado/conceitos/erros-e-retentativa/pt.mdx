@@ -1,0 +1,64 @@
+Numa tarde cheia, o assistente da loja mostra erro. O código tenta de novo sem parar, e piora. O caso é didático.
+
+## Os códigos
+
+A [página de erros do Claude](https://platform.claude.com/docs/en/api/errors) (consulta em 24/12/2026) lista, entre outros:
+
+| Código | Significa | Repetir? |
+| --- | --- | --- |
+| 400 | pedido inválido | não |
+| 401 | chave errada | não |
+| 429 | limite de taxa | sim, esperando |
+| 500 | erro interno | sim |
+| 529 | serviço sobrecarregado | sim |
+
+O SDK já repete duas vezes, com espera crescente, e obedece os cabeçalhos `retry-after` e `x-should-retry`. Antes de escrever o seu, veja se basta mudar `max_retries`.
+
+## A regra em código
+
+```python roda
+def esperar(status, tentativa, retry_after=None):
+    if status not in (408, 409, 429) and status < 500:
+        return None
+    if tentativa >= 2:
+        return None
+    if retry_after is not None:
+        return retry_after
+    return min(0.5 * 2 ** tentativa, 8)
+```
+
+<Palpite pergunta="O que sai para 401, 429 com retry-after 20, 529 na 1ª vez e 529 na 3ª?">
+
+```python roda
+print(esperar(401, 0))
+print(esperar(429, 0, retry_after=20))
+print(esperar(529, 0))
+print(esperar(529, 2))
+```
+
+```text saida
+None
+20
+0.5
+None
+```
+
+`None` significa desistir e avisar.
+
+</Palpite>
+
+Na prática se soma um pouco de aleatório à espera, para muitos clientes não voltarem no mesmo instante. O exemplo omite para ser previsível.
+
+## Uma analogia
+
+É ligar para alguém ocupado: espere um pouco antes de insistir.
+
+A comparação falha num ponto: o telefone não diz quando ligar de novo. A API, às vezes, diz.
+
+## Quando não repetir
+
+Se o pedido muda algo fora (cobrar, enviar), repetir pode duplicar. A aula de idempotência trata disso.
+
+O erro mais comum é repetir 400 em laço, gastando tempo sem nunca dar certo.
+
+<ExpliqueVoce conceito="erros-e-retentativa" lang="pt" pergunta="Desenhe a regra de retentativa de uma integração sua e diga quando ela para." />

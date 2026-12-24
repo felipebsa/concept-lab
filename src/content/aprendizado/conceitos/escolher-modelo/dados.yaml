@@ -1,0 +1,52 @@
+id: escolher-modelo
+trilha: ia
+nivel: 2
+pergunta:
+  pt: "Qual modelo escolher?"
+  en: "Which model should I pick?"
+resposta:
+  pt: "O mais barato e rápido que passa nos seus casos de teste. Comece medindo: uma lista de casos reais com resposta esperada, a taxa de acerto, o tempo e o custo de cada modelo. O ranking geral não responde pela sua tarefa."
+  en: "The cheapest, fastest one that passes your test cases. Measure first: a list of real cases with expected answers, the pass rate, the time and the cost for each model. A general ranking does not answer for your task."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque:
+  pt: "É uma decisão de custo e qualidade em qualquer produto com IA."
+  en: "It is a cost-and-quality decision in any AI product."
+prerequisitos: [custo-por-chamada]
+fontes:
+  - { titulo: "Claude: Pricing", url: "https://platform.claude.com/docs/en/about-claude/pricing", acessado: 2026-12-24 }
+  - { titulo: "OpenAI: Optimizing LLM accuracy (conjunto de avaliação)", url: "https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy.md", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Modelo A acerta 95%, custa 40 vezes mais. Modelo B acerta 94%. O que decide?"
+      en: "Model A hits 95% and costs 40 times more. Model B hits 94%. What decides?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Quanto custa cada erro na sua tarefa", en: "How much each error costs in your task" }
+        explica: { pt: "Um ponto de acerto pode valer muito ou nada.", en: "One point of accuracy may be worth a lot or nothing." }
+      - texto: { pt: "Sempre o A", en: "Always A" }
+        explica: { pt: "Ignora o custo.", en: "That ignores cost." }
+      - texto: { pt: "Sempre o B", en: "Always B" }
+        explica: { pt: "Ignora o erro.", en: "That ignores the error." }
+  - pergunta:
+      pt: "Latência importa mais em qual caso?"
+      en: "When does latency matter most?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Chat em que a pessoa espera na tela", en: "A chat where the person waits on screen" }
+        explica: { pt: "Ali cada segundo aparece.", en: "Every second shows there." }
+      - texto: { pt: "Resumo noturno de relatórios", en: "A nightly report summary" }
+        explica: { pt: "Pode ir em lote.", en: "It can go in a batch." }
+      - texto: { pt: "Nunca", en: "Never" }
+        explica: { pt: "Importa quando há gente esperando.", en: "It matters when people are waiting." }
+  - pergunta:
+      pt: "Quando rever a escolha?"
+      en: "When should you revisit the choice?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Quando o modelo, o preço ou a tarefa mudarem", en: "When the model, price or task changes" }
+        explica: { pt: "Guardar os casos torna isso barato.", en: "Keeping the cases makes that cheap." }
+      - texto: { pt: "Nunca", en: "Never" }
+        explica: { pt: "Modelos e preços mudam.", en: "Models and prices change." }
+      - texto: { pt: "Toda semana, por princípio", en: "Every week, on principle" }
+        explica: { pt: "Sem mudança não há motivo.", en: "Without a change there is no reason." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

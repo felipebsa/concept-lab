@@ -1,0 +1,52 @@
+id: mensagens-e-streaming
+trilha: ia
+nivel: 1
+pergunta:
+  pt: "Como é uma chamada a um LLM, e por que o texto chega aos poucos?"
+  en: "What does an LLM call look like, and why does text arrive in pieces?"
+resposta:
+  pt: "Você envia a lista de mensagens, com papéis, e o limite de saída. Com streaming, o servidor manda eventos à medida que gera, e a tela começa a mostrar antes do fim. A API não guarda a conversa: você reenvia."
+  en: "You send a list of messages with roles and an output limit. With streaming, the server sends events as it generates, so the screen starts showing before the end. The API does not keep the conversation: you resend it."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "Todo produto de chat precisa de histórico e de texto aparecendo aos poucos."
+  en: "Every chat product needs history and text appearing gradually."
+apelidos: { pt: ["SSE", "streaming"], en: ["SSE", "streaming"] }
+relacionados: [erros-e-retentativa, janela-de-contexto]
+fontes:
+  - { titulo: "Claude: Streaming", url: "https://platform.claude.com/docs/en/build-with-claude/streaming", acessado: 2026-12-24 }
+quiz:
+  - pergunta:
+      pt: "Numa segunda pergunta, o que você precisa enviar?"
+      en: "For a second question, what do you need to send?"
+    alternativas:
+      - correta: true
+        texto: { pt: "A conversa anterior junto da pergunta nova", en: "The previous conversation along with the new question" }
+        explica: { pt: "Cada chamada é independente.", en: "Each call is independent." }
+      - texto: { pt: "Só a pergunta nova", en: "Only the new question" }
+        explica: { pt: "O modelo não teria o contexto.", en: "The model would lack context." }
+      - texto: { pt: "Um identificador de sessão", en: "A session id" }
+        explica: { pt: "Nesta chamada, o histórico é seu.", en: "In this call, history is yours." }
+  - pergunta:
+      pt: "Qual evento marca o fim do fluxo?"
+      en: "Which event marks the end of the stream?"
+    alternativas:
+      - correta: true
+        texto: { pt: "message_stop", en: "message_stop" }
+        explica: { pt: "Se ele não chegar, a resposta pode estar pela metade.", en: "If it never arrives, the answer may be cut." }
+      - texto: { pt: "content_block_delta", en: "content_block_delta" }
+        explica: { pt: "Esse traz pedaços.", en: "That one carries pieces." }
+      - texto: { pt: "message_start", en: "message_start" }
+        explica: { pt: "É o começo.", en: "That is the start." }
+  - pergunta:
+      pt: "Streaming deixa a geração mais rápida?"
+      en: "Does streaming make generation faster?"
+    alternativas:
+      - correta: true
+        texto: { pt: "Não por si: antecipa o que a pessoa vê", en: "Not in itself: it shows the person sooner" }
+        explica: { pt: "O total é parecido, a espera percebida cai.", en: "Total time is similar, perceived wait drops." }
+      - texto: { pt: "Sim, gera metade dos tokens", en: "Yes, it generates half the tokens" }
+        explica: { pt: "Os tokens são os mesmos.", en: "Same tokens." }
+      - texto: { pt: "Sim, muda de modelo", en: "Yes, it switches model" }
+        explica: { pt: "Não muda nada no modelo.", en: "It changes nothing in the model." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

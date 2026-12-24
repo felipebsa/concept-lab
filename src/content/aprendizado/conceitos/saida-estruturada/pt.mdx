@@ -1,0 +1,74 @@
+Para encaminhar a mensagem, o programa precisa de um valor: troca, entrega ou outro. O modelo responde "Parece que o cliente quer trocar o produto." Um `if` não lê isso bem.
+
+## O esquema
+
+```python
+esquema = {
+    "type": "object",
+    "properties": {
+        "tipo": {"type": "string",
+                 "enum": ["troca", "entrega", "outro"]},
+        "pedido": {"type": "string"},
+    },
+    "required": ["tipo", "pedido"],
+    "additionalProperties": False,
+}
+
+resposta = client.messages.create(
+    model="claude-opus-5-6",
+    max_tokens=200,
+    messages=[{"role": "user", "content": "..."}],
+    output_config={"format": {"type": "json_schema",
+                              "schema": esquema}},
+)
+```
+
+O trecho precisa de chave. A [documentação](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) descreve esse formato e diz que, em casos raros, a resposta pode não bater com o esquema.
+
+## Ler a resposta
+
+```python roda
+import json
+
+texto = '{"tipo": "troca", "pedido": "1042"}'
+dados = json.loads(texto)
+
+if dados["tipo"] == "troca":
+    print("fila de trocas", dados["pedido"])
+```
+
+```text saida
+fila de trocas 1042
+```
+
+<Palpite pergunta="E se a resposta vier cortada no meio do JSON?">
+
+```python roda
+cortado = '{"tipo": "troca", "ped'
+try:
+    json.loads(cortado)
+except json.JSONDecodeError:
+    print("JSON incompleto")
+```
+
+```text saida
+JSON incompleto
+```
+
+Antes de fazer o parse, olhe o motivo de parada da resposta. Recusa e limite de tokens podem interromper.
+
+</Palpite>
+
+## Uma analogia
+
+É um formulário com caixas de marcar no lugar de uma linha em branco.
+
+A comparação falha num ponto: a caixa marcada pode ser a errada. O formato garante que uma caixa foi marcada, e não que foi a certa.
+
+## Quando não usar
+
+Se o resultado é texto para a pessoa ler, prosa é melhor. Recursos de citação também não combinam com esse formato, segundo a página.
+
+O erro mais comum é um esquema sem opção "outro".
+
+<ExpliqueVoce conceito="saida-estruturada" lang="pt" pergunta="Desenhe o esquema de uma decisão do seu projeto, com as opções fechadas e a saída para o que não cabe." />

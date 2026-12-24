@@ -1,0 +1,64 @@
+On a busy afternoon the shop's assistant shows an error. The code retries without stopping and makes it worse. The case is made up for teaching.
+
+## The codes
+
+[Claude's errors page](https://platform.claude.com/docs/en/api/errors) (checked 2026-12-24) lists, among others:
+
+| Code | Meaning | Retry? |
+| --- | --- | --- |
+| 400 | invalid request | no |
+| 401 | wrong key | no |
+| 429 | rate limit | yes, after waiting |
+| 500 | internal error | yes |
+| 529 | service overloaded | yes |
+
+The SDK already retries twice with a growing wait and obeys the `retry-after` and `x-should-retry` headers. Before writing your own, see if changing `max_retries` is enough.
+
+## The rule in code
+
+```python roda
+def wait(status, attempt, retry_after=None):
+    if status not in (408, 409, 429) and status < 500:
+        return None
+    if attempt >= 2:
+        return None
+    if retry_after is not None:
+        return retry_after
+    return min(0.5 * 2 ** attempt, 8)
+```
+
+<Palpite pergunta="What comes out for 401, 429 with retry-after 20, 529 the 1st time and 529 the 3rd?">
+
+```python roda
+print(wait(401, 0))
+print(wait(429, 0, retry_after=20))
+print(wait(529, 0))
+print(wait(529, 2))
+```
+
+```text saida
+None
+20
+0.5
+None
+```
+
+`None` means give up and tell someone.
+
+</Palpite>
+
+In practice a bit of randomness is added to the wait so that many clients do not return at the same instant. The example leaves it out to stay predictable.
+
+## An analogy
+
+It is calling someone who is busy: wait a while before insisting.
+
+The comparison breaks at one point: the phone does not say when to call back. The API sometimes does.
+
+## When not to retry
+
+If the request changes something outside (charging, sending), retrying can duplicate it. The idempotency lesson covers this.
+
+The most common mistake is retrying a 400 in a loop, spending time and never succeeding.
+
+<ExpliqueVoce conceito="erros-e-retentativa" lang="en" pergunta="Design the retry rule for an integration of yours and say when it stops." />
