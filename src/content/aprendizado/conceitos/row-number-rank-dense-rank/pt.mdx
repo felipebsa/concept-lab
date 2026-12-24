@@ -1,0 +1,86 @@
+A oficina quer um ranking dos serviços por preço. Três deles custam R$ 450. Em que posição fica o quarto?
+
+## O problema
+
+```sql roda
+create table services (
+  service_id int primary key,
+  client text not null,
+  value numeric(10,2) not null,
+  day date not null
+);
+insert into services values
+  (101,'Ana',450,'2026-03-02'),
+  (102,'Ana',1200,'2026-05-10'),
+  (103,'Bruno',450,'2026-04-01'),
+  (104,'Bruno',80,'2026-06-15'),
+  (105,'Carla',450,'2026-02-20');
+```
+
+```sql roda
+select service_id, value,
+       row_number() over (order by value desc, service_id)
+         as linha,
+       rank() over (order by value desc) as posicao,
+       dense_rank() over (order by value desc) as densa
+from services
+order by value desc, service_id;
+```
+
+<Palpite pergunta="Que número o serviço de R$ 80 recebe em cada uma das três colunas?">
+
+```text saida
+service_id | value   | linha | posicao | densa
+-----------+---------+-------+---------+------
+102        | 1200.00 | 1     | 1       | 1
+101        | 450.00  | 2     | 2       | 2
+103        | 450.00  | 3     | 2       | 2
+105        | 450.00  | 4     | 2       | 2
+104        | 80.00   | 5     | 5       | 3
+(5 linhas)
+```
+
+Para o último: 5, 5 e 3.
+
+</Palpite>
+
+## Três respostas para o empate
+
+| Função | Empatados | Depois do empate |
+| --- | --- | --- |
+| `row_number` | números diferentes | segue em sequência |
+| `rank` | mesmo número | pula os que foram gastos |
+| `dense_rank` | mesmo número | segue sem pular |
+
+Escolha pela pergunta. "Qual é a terceira linha?" é `row_number`. "Em que colocação fulano ficou, como numa corrida?" é `rank`: dois em 2º, e o próximo é o 4º. "Qual é o segundo maior preço?" é `dense_rank`, porque ele conta **valores**, e não linhas.
+
+Repare no `service_id` no `order by` do `row_number`. Sem ele, qual dos três de 450 fica em 2º é decisão do banco, como no [conceito sobre ordem do resultado](/aprendizado/conceito/ordem-do-resultado). Em `rank` e `dense_rank` o desempate estragaria o empate, então fica de fora.
+
+Pense num pódio de corrida. Se dois chegam juntos em segundo, o próximo leva o quarto lugar: isso é `rank`. A analogia falha para `dense_rank`, que no pódio daria o bronze ao quarto a chegar.
+
+<Bancada lang="pt" linguagem="sql" preparo={`create table services (
+  service_id int primary key,
+  client text not null,
+  value numeric(10,2) not null,
+  day date not null
+);
+insert into services values
+  (101,'Ana',450,'2026-03-02'),
+  (102,'Ana',1200,'2026-05-10'),
+  (103,'Bruno',450,'2026-04-01'),
+  (104,'Bruno',80,'2026-06-15'),
+  (105,'Carla',450,'2026-02-20');`} codigo={`select value,
+       rank() over (order by value desc) as posicao,
+       dense_rank() over (order by value desc) as densa
+from services
+order by value desc;`} />
+
+## Quando não usar
+
+Para só os três maiores, `order by value desc limit 3` basta, se você aceita cortar empates no meio. Para incluí-los existe `fetch first 3 rows with ties`. Janela só vale quando a posição precisa aparecer na linha ou reiniciar por grupo.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença entre `RANK` e `DENSE_RANK`? Ache o segundo maior salário." Uma boa resposta usa `dense_rank`, fala em empate e mostra que `limit 1 offset 1` erra quando dois têm o maior salário.
+
+<ExpliqueVoce conceito="row-number-rank-dense-rank" lang="pt" pergunta="Com os valores 1200, 450, 450, 450, 80, diga as três numerações de cabeça e explique cada uma." />

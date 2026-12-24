@@ -1,0 +1,86 @@
+The shop wants a ranking of services by price. Three of them cost R$ 450. What position does the fourth get?
+
+## The problem
+
+```sql roda
+create table services (
+  service_id int primary key,
+  client text not null,
+  value numeric(10,2) not null,
+  day date not null
+);
+insert into services values
+  (101,'Ana',450,'2026-03-02'),
+  (102,'Ana',1200,'2026-05-10'),
+  (103,'Bruno',450,'2026-04-01'),
+  (104,'Bruno',80,'2026-06-15'),
+  (105,'Carla',450,'2026-02-20');
+```
+
+```sql roda
+select service_id, value,
+       row_number() over (order by value desc, service_id)
+         as row_pos,
+       rank() over (order by value desc) as position,
+       dense_rank() over (order by value desc) as dense
+from services
+order by value desc, service_id;
+```
+
+<Palpite pergunta="What number does the R$ 80 service get in each of the three columns?">
+
+```text saida
+service_id | value   | row_pos | position | dense
+-----------+---------+---------+----------+------
+102        | 1200.00 | 1       | 1        | 1
+101        | 450.00  | 2       | 2        | 2
+103        | 450.00  | 3       | 2        | 2
+105        | 450.00  | 4       | 2        | 2
+104        | 80.00   | 5       | 5        | 3
+(5 rows)
+```
+
+For the last one: 5, 5 and 3.
+
+</Palpite>
+
+## Three answers to a tie
+
+| Function | Tied rows | After the tie |
+| --- | --- | --- |
+| `row_number` | different numbers | carries on in sequence |
+| `rank` | same number | skips the ones used up |
+| `dense_rank` | same number | carries on without skipping |
+
+Choose by the question. "What is the third row?" is `row_number`. "What place did they finish in, as in a race?" is `rank`: two in 2nd, and the next is 4th. "What is the second highest price?" is `dense_rank`, because it counts **values**, not rows.
+
+Note `service_id` in the `order by` of `row_number`. Without it, which of the three 450s comes 2nd is the database's call, as in the [concept on result order](/en/aprendizado/conceito/ordem-do-resultado). In `rank` and `dense_rank` a tie breaker would spoil the tie, so it stays out.
+
+Think of a race podium. If two finish second together, the next gets fourth: that is `rank`. The analogy fails for `dense_rank`, which would hand bronze to the fourth to arrive.
+
+<Bancada lang="en" linguagem="sql" preparo={`create table services (
+  service_id int primary key,
+  client text not null,
+  value numeric(10,2) not null,
+  day date not null
+);
+insert into services values
+  (101,'Ana',450,'2026-03-02'),
+  (102,'Ana',1200,'2026-05-10'),
+  (103,'Bruno',450,'2026-04-01'),
+  (104,'Bruno',80,'2026-06-15'),
+  (105,'Carla',450,'2026-02-20');`} codigo={`select value,
+       rank() over (order by value desc) as position,
+       dense_rank() over (order by value desc) as dense
+from services
+order by value desc;`} />
+
+## When not to use it
+
+For just the top three, `order by value desc limit 3` is enough, if you accept cutting a tie in half. To include ties there is `fetch first 3 rows with ties`. A window is worth it only when the position must show on the row or restart per group.
+
+## How it gets asked
+
+**Common question:** "What is the difference between `RANK` and `DENSE_RANK`? Find the second highest salary." A good answer uses `dense_rank`, mentions ties and shows that `limit 1 offset 1` fails when two share the highest salary.
+
+<ExpliqueVoce conceito="row-number-rank-dense-rank" lang="en" pergunta="With the values 1200, 450, 450, 450, 80, say the three numberings from memory and explain each." />
