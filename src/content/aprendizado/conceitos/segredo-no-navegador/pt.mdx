@@ -1,0 +1,81 @@
+Sua tela precisa de um serviço pago que pede uma chave. A tentação é escrevê-la na tela e pronto.
+
+## O problema
+
+O navegador só roda o que baixou. Se a chave está no JavaScript, ela foi baixada junto, por cada visitante. Qualquer um abre as ferramentas do navegador e procura.
+
+```python roda
+import base64
+
+pacote = 'headers: {chave: "c2stMTIzNDU="}'
+escondida = pacote.split('"')[1]
+print(escondida)
+print(base64.b64decode(escondida).decode())
+```
+
+<Palpite pergunta="A chave foi 'escondida' em base64. Quanto trabalho dá para recuperar?">
+
+```text saida
+c2stMTIzNDU=
+sk-12345
+```
+
+Uma linha. Codificar muda o formato e não protege nada.
+
+</Palpite>
+
+## Como funciona
+
+A chave fica no servidor, numa **variável de ambiente**: um valor entregue ao programa quando ele liga, fora do código. A tela pede à sua API, e a API usa a chave.
+
+No Next.js há uma regra que vale conhecer. Variável comum só existe no servidor. Variável que começa com `NEXT_PUBLIC_` é **copiada para dentro do JavaScript** durante o build.
+
+Testamos com o front-end do Nidaris. Acrescentamos uma linha que lê as duas e rodamos o build:
+
+```ts
+console.log("AULA1", process.env.SEGREDO_DA_AULA,
+  "AULA2", process.env.NEXT_PUBLIC_API_URL)
+```
+
+No arquivo gerado para o navegador apareceu:
+
+```text
+.log("AULA1",b.default.env.SEGREDO_DA_AULA,
+     "AULA2","https://api.exemplo.test")
+```
+
+A pública virou o próprio texto. A outra continuou sendo uma consulta, e o valor dela (`nao-deve-aparecer-123`) não estava em nenhum arquivo entregue ao navegador.
+
+## Uma analogia
+
+Um bilhete preso na vitrine, mesmo dobrado, está na vitrine. A comparação falha porque aqui cada visitante leva uma cópia para casa, e trocar o bilhete não apaga as que já saíram. Chave que vazou precisa ser trocada no serviço.
+
+## No código real
+
+A tela do Nidaris usa a variável pública para algo que pode mesmo ser público, o endereço da API:
+
+```ts
+export const API_URL =
+  process.env.NEXT_PUBLIC_API_URL
+  ?? 'http://localhost:8000'
+```
+
+A senha do banco fica só no back-end:
+
+```python
+DATABASE_URL = os.environ["DATABASE_URL"]...
+```
+
+## Quando pode ir para a tela
+
+Alguns serviços têm uma chave feita para ficar no navegador, com poder limitado: identifica o site, e não autoriza gastar. A documentação do serviço diz qual é qual. O custo de pôr um servidor no meio é real: mais código e mais uma coisa no ar. Para uma chave secreta, não há alternativa.
+
+O erro mais comum é confiar no `.gitignore`. Ele impede a chave de ir para o repositório, e não de ir para o site.
+
+## Como cobram isso
+
+**Pergunta comum:** "Onde você guarda as chaves de API?"
+
+Uma boa resposta separa o que roda no servidor do que roda no navegador, cita variável de ambiente e diz o que faria se uma chave vazasse: trocar primeiro, investigar depois.
+
+<ExpliqueVoce conceito="segredo-no-navegador" lang="pt" pergunta="Um colega pôs a chave do serviço de IA numa NEXT_PUBLIC_. Explique o problema e o que ele deve fazer agora, em ordem." />

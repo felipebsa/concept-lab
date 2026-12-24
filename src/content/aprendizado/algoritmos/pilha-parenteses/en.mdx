@@ -1,0 +1,20 @@
+## Stack and queue
+
+- **Stack:** last in, first out. In Python, `append` and `pop` on a list.
+- **Queue:** first in, first out. In Python, use `collections.deque` with `append` and `popleft`. A list's `pop(0)` works, but it shifts every other item and costs `O(n)`.
+
+Parentheses call for a stack because they close from the inside out: the last one opened is the first to close.
+
+## Common mistakes
+
+- **Popping an empty stack.** A text starting with `)` crashes the program without `not stack`.
+- **Forgetting what is left.** `((` never returns `False` inside the loop. The last line decides.
+- **Only counting.** Counting openings and closings accepts `([)]`, which is crossed.
+
+## Where it shows up
+
+The call stack, an editor's undo and the way back in a depth-first search all work like this. Queues show up in jobs waiting to run and in breadth-first search.
+
+## Explain it yourself
+
+Why is `([)]` invalid even though it has the same number of each sign?

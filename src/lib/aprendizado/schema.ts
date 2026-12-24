@@ -253,3 +253,24 @@ export const algoritmo = z.strictObject({
   revisao,
   en: z.strictObject({ nome: z.string().min(1), resumo: z.string().min(1) }),
 });
+
+/** Entrevista com tempo. Cada item é uma pergunta do banco ou um enunciado escrito aqui. */
+export const simulado = z.strictObject({
+  id: slug,
+  ordem: z.number().int(),
+  titulo: bi,
+  resumo: bi,
+  minutos: z.number().int().positive(),
+  // Material que vale para o simulado todo, como as tabelas do de SQL.
+  abertura: bi.optional(),
+  partes: z
+    .array(
+      z.strictObject({
+        nome: bi,
+        minutos: z.number().int().positive(),
+        itens: z.array(z.union([z.strictObject({ pergunta: slug }), z.strictObject({ id: slug, enunciado: bi, pontos: z.array(bi).min(2) })])).min(1),
+      }),
+    )
+    .min(1),
+  revisao,
+});

@@ -1,0 +1,53 @@
+{
+ "id": "ia-busca-hibrida",
+ "tema": "ia",
+ "nivel": 3,
+ "tipo": "trade-off",
+ "carreiras": [
+  "ia",
+  "backend"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Busca por embeddings não acha o código de erro \"TS-999\". Por quê, e o que fazer?",
+    "en": "Embedding search misses the error code \"TS-999\". Why, and what do you do?"
+   },
+   "boa_resposta": [
+    {
+     "pt": "Embeddings capturam sentido e podem perder identificadores exatos.",
+     "en": "Embeddings capture meaning and can miss exact identifiers."
+    },
+    {
+     "pt": "Somar uma busca por termos (BM25) e juntar os resultados.",
+     "en": "Add keyword search (BM25) and merge the results."
+    },
+    {
+     "pt": "Reordenar os candidatos melhora, ao custo de tempo e dinheiro.",
+     "en": "Reranking the candidates helps, at a cost in time and money."
+    }
+   ],
+   "comentada": {
+    "pt": "São dois jeitos de parecer com a pergunta: pelo sentido e pelas palavras. Códigos, nomes de função e números de pedido pedem o segundo. Meça com perguntas reais antes e depois.\n",
+    "en": "There are two ways to resemble a question: by meaning and by words. Codes, function names and order numbers need the second. Measure with real questions before and after.\n"
+   },
+   "erro_comum": {
+    "pt": "Trocar o modelo de embeddings esperando que ele decore os códigos.",
+    "en": "Swapping the embedding model hoping it memorises codes."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Anthropic: Contextual Retrieval",
+   "url": "https://www.anthropic.com/news/contextual-retrieval",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

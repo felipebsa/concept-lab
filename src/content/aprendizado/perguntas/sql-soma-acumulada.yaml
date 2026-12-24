@@ -1,0 +1,69 @@
+{
+ "id": "sql-soma-acumulada",
+ "tema": "sql",
+ "nivel": 3,
+ "tipo": "sql",
+ "carreiras": [
+  "backend",
+  "fullstack",
+  "dados"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "A soma acumulada repetiu o mesmo valor em duas linhas do mesmo dia. Por quê?",
+    "en": "The running total shows the same value on two rows of the same day. Why?"
+   },
+   "trecho": {
+    "linguagem": "sql",
+    "codigo": "SELECT dia, v,\n  sum(v) OVER (ORDER BY dia) AS padrao,\n  sum(v) OVER (ORDER BY dia, v ROWS UNBOUNDED PRECEDING) AS linha\nFROM c ORDER BY dia, v;",
+    "legenda": {
+     "pt": "Há duas linhas no dia 2.",
+     "en": "There are two rows on day 2."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no PostgreSQL 16 em 24/12/2026",
+     "en": "Run on PostgreSQL 16 on 24 Dec 2026"
+    },
+    "saida": " dia | v  | padrao | linha\n-----+----+--------+-------\n   1 | 10 |     10 |    10\n   2 | 20 |     60 |    30\n   2 | 30 |     60 |    60\n   3 | 40 |    100 |   100",
+    "legenda": {
+     "pt": "Compare as duas colunas no dia 2.",
+     "en": "Compare both columns on day 2."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "Com `ORDER BY` na janela, o quadro padrão inclui todos os empatados com a linha atual.",
+     "en": "With `ORDER BY` in the window, the default frame includes all peers of the current row."
+    },
+    {
+     "pt": "Desempatar a ordem e usar `ROWS UNBOUNDED PRECEDING` para somar linha a linha.",
+     "en": "Break the tie and use `ROWS UNBOUNDED PRECEDING` to add row by row."
+    }
+   ],
+   "comentada": {
+    "pt": "O quadro padrão é `RANGE UNBOUNDED PRECEDING`, que vai até o último empatado. Com `ROWS`, ele para na linha atual. Sem desempate, a ordem entre empatados não é garantida, por isso os dois ajustes andam juntos.\n",
+    "en": "The default frame is `RANGE UNBOUNDED PRECEDING`, which runs to the last peer. With `ROWS` it stops at the current row. Without a tiebreaker the order among peers is not guaranteed, so both fixes go together.\n"
+   },
+   "erro_comum": {
+    "pt": "Achar que o banco somou errado.",
+    "en": "Assuming the database added wrong."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "PostgreSQL: Window Function Calls",
+   "url": "https://www.postgresql.org/docs/current/sql-expressions.html#SYNTAX-WINDOW-FUNCTIONS",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

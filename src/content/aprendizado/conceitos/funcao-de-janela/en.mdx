@@ -1,0 +1,117 @@
+The manager wants to see each service **and**, next to it, how much that customer has spent in total. With `GROUP BY` you get the total and lose the services.
+
+## The problem
+
+```sql roda
+create table services (
+  service_id int primary key,
+  client text not null,
+  value numeric(10,2) not null,
+  day date not null
+);
+insert into services values
+  (101,'Ana',450,'2026-03-02'),
+  (102,'Ana',1200,'2026-05-10'),
+  (103,'Bruno',450,'2026-04-01'),
+  (104,'Bruno',80,'2026-06-15'),
+  (105,'Carla',450,'2026-02-20');
+```
+
+```sql roda
+select client, value,
+       sum(value) over (partition by client) as client_total
+from services
+order by client, service_id;
+```
+
+<Palpite pergunta="There are five services. How many rows come out, and what total is on Bruno's 80?">
+
+```text saida
+client | value   | client_total
+-------+---------+-------------
+Ana    | 450.00  | 1650.00
+Ana    | 1200.00 | 1650.00
+Bruno  | 450.00  | 530.00
+Bruno  | 80.00   | 530.00
+Carla  | 450.00  | 450.00
+(5 rows)
+```
+
+Five rows, none was merged. Bruno's 80 carries his total, 530.
+
+</Palpite>
+
+## The window
+
+`sum(value) over (partition by client)` reads "add up `value` looking at the rows with the same `client`". `over` says it is a window function. `partition by` splits the rows into groups, only for the calculation. The row stays.
+
+With an `order by` inside `over`, the sum becomes a **running total**: from the start up to the current row, in that order.
+
+```sql roda
+select client, day, value,
+       sum(value) over (
+         partition by client order by day
+       ) as running
+from services
+order by client, day;
+```
+
+```text saida
+client | day        | value   | running
+-------+------------+---------+--------
+Ana    | 2026-03-02 | 450.00  | 450.00
+Ana    | 2026-05-10 | 1200.00 | 1650.00
+Bruno  | 2026-04-01 | 450.00  | 450.00
+Bruno  | 2026-06-15 | 80.00   | 530.00
+Carla  | 2026-02-20 | 450.00  | 450.00
+(5 rows)
+```
+
+This is the default frame when there is an `order by`: from the start up to the current row **and its peers**. Two rows on the same day would get the same running total.
+
+The window is computed after `WHERE`, `GROUP BY` and `HAVING`. That is why you cannot filter by it at the same level:
+
+```sql roda
+select client, value from services
+where sum(value) over (partition by client) > 1000;
+```
+
+```text saida
+ERROR: window functions are not allowed in WHERE
+```
+
+Compute it in a CTE and filter outside.
+
+Picture a class where every student is handed a slip with the room's average. Nobody leaves the line; they just get one more piece of information. The analogy fails once there is an `order by`: then each slip only sees those who came before.
+
+<Bancada lang="en" linguagem="sql" preparo={`create table services (
+  service_id int primary key,
+  client text not null,
+  value numeric(10,2) not null,
+  day date not null
+);
+insert into services values
+  (101,'Ana',450,'2026-03-02'),
+  (102,'Ana',1200,'2026-05-10'),
+  (103,'Bruno',450,'2026-04-01'),
+  (104,'Bruno',80,'2026-06-15'),
+  (105,'Carla',450,'2026-02-20');`} codigo={`select client, day, value,
+       sum(value) over (
+         partition by client order by day
+       ) as running
+from services
+order by client, day;`} />
+
+## When not to use it
+
+If you only want the total per customer, `GROUP BY` is clearer and the result already has the right size. The common mistake is using a window and then `distinct` to "remove repeats", which is a `GROUP BY` in disguise. And windows on big tables need sorting, which costs memory.
+
+## How it gets asked
+
+**Common question:** "Show each sale and its share of the customer's total." A good answer uses `value / sum(value) over (partition by client)` and explains why `GROUP BY` does not fit.
+
+<ExpliqueVoce conceito="funcao-de-janela" lang="en" pergunta="Explain the difference between adding with GROUP BY and with OVER, using Bruno's services." />
+
+## Going further
+
+[SQL Window Functions, Clearly Explained](https://www.youtube.com/watch?v=rIcB4zMYMas), by Maven Analytics, builds the idea on a small table.

@@ -1,0 +1,56 @@
+## The idea: keep it, so you don't redo it
+
+To make 10 using a 5 coin, you still have to make 5. And making 5 is the same problem, only smaller. That is **dynamic programming**: solve the small problems first, keep each answer and build the big ones from them.
+
+Without keeping answers, the same problem is solved again and again. With coins 1, 5 and 6, we counted how much work each way does:
+
+| Amount | Calls without keeping | Sums with the table |
+| ---: | ---: | ---: |
+| 10 | 48 | 30 |
+| 20 | 1,625 | 60 |
+| 30 | 53,936 | 90 |
+| 50 | 59,637,888 | 150 |
+
+The code didn't get smarter. It just stopped answering the same question twice.
+
+## Why not always take the biggest?
+
+Taking the biggest coin that fits is a **greedy** method: it picks what looks best now and never goes back. With coins 1, 2 and 5, it got the case in the animation right. With 1, 5 and 6, making 10 takes five coins, when two 5s are enough.
+
+Nothing in the code warns you that the answer is bad. That is why a greedy method needs a proof that the current choice never hurts the next ones. Without that proof, compare it with the table.
+
+## How to spot it
+
+Two signs together usually point to dynamic programming:
+
+1. **The big answer uses smaller answers to the same problem.** Here: `best[a] = best[a - coin] + 1`.
+2. **The smaller problems repeat.** Making 4 comes up when you take 6 from 10, and also when you take 5 from 9.
+
+The wording gives hints too: "what is the fewest...", "how many ways can you...", "is it possible to reach...".
+
+## How to build it, in four questions
+
+- **What does each cell hold?** Say it in a full sentence: "`best[a]` is the fewest coins that add up to `a`". If the sentence won't come out, neither will the code.
+- **Where does each cell come from?** From each coin that fits, plus one.
+- **Which answer do I already know?** Making zero takes zero. Forget it and the whole table stays at `inf`, as in the last case of the animation.
+- **In what order do I fill it?** From smallest to largest, because each cell needs the ones before it.
+
+## Table or recursion with memory?
+
+Both keep answers. The difference is the direction:
+
+| | Table | Recursion with memory |
+| :--- | :--- | :--- |
+| Starts | From the smallest | From the problem you were asked |
+| Computes | Every cell | Only the ones it needs |
+| Risk | Wrong order | Hitting the recursion limit |
+
+In Python, the second one can be just `@cache` on top of the recursive function. It is a good first step in an interview: write the recursion, see the repetition, keep the answers and, if you need to, move to the table.
+
+## A detail about the cost
+
+Time depends on the **amount**, not only on how many coins there are. Making 1 million needs a table with 1 million cells, even with three coins.
+
+## Explain it yourself
+
+Someone on your team suggests always applying the biggest discount coupon first, "because it obviously gives the biggest discount". What small example would you build to test whether that is true?

@@ -1,0 +1,23 @@
+---
+import type { Lang } from "../../../i18n/aprendizado";
+import { heap } from "../../../lib/aprendizado/algoritmos/heap.ts";
+import Palco from "./Palco.astro";
+
+const { lang } = Astro.props as { lang: Lang };
+const campos = heap.campos(heap.cenarios[0]!.entrada);
+const t = {
+  pt: { a: "Números, na ordem de chegada", dica: "Até 8 números de -99 a 99. Repetidos valem.", desafio: "Desafio: ache uma ordem de chegada em que o código que sobe um nível só ainda acerte.", versao: "Código", v: ["Certo", "Sobe um nível só", "Não escolhe o filho"] },
+  en: { a: "Numbers, in arrival order", dica: "Up to 8 numbers from -99 to 99. Repeats are fine.", desafio: "Challenge: find an arrival order where the code that climbs only one level still gets it right.", versao: "Code", v: ["Correct", "Climbs one level only", "Does not pick the child"] },
+}[lang];
+---
+<Palco peca={heap} lang={lang}>
+  <p class="algo-desafio">{t.desafio}</p>
+  <div class="algo-campos">
+    <label class="largo">{t.a}<input name="nums" type="text" value={campos.nums} autocomplete="off" spellcheck="false" aria-describedby="heap-dica" /></label>
+    <label>{t.versao}<select name="versao"><option value="certa">{t.v[0]}</option><option value="sobe-uma-vez">{t.v[1]}</option><option value="primeiro-filho">{t.v[2]}</option></select></label>
+  </div>
+  <p class="algo-dica" id="heap-dica">{t.dica}</p>
+</Palco>
+<script>
+  import "../../../scripts/aprendizado/algoritmos/heap";
+</script>

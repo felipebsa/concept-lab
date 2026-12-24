@@ -1,0 +1,49 @@
+## Recursão, em duas perguntas
+
+Uma função recursiva chama a si mesma com um problema menor. Para ler ou escrever uma, bastam duas perguntas:
+
+- **Quando ela para?** Aqui, quando `row == n`: todas as rainhas já têm lugar.
+- **O que falta depois de um passo?** Pôr uma rainha na linha `row` deixa o mesmo problema, com uma linha a menos.
+
+Não tente acompanhar todas as chamadas de cabeça. Confie que a chamada de dentro resolve o resto, e confira só o seu passo.
+
+## Voltar atrás
+
+**Backtracking** é recursão que desfaz a jogada quando o caminho não dá certo. O desenho do código é sempre este:
+
+1. **Escolha:** `cols.append(col)`
+2. **Explore:** `queens(n, cols)`
+3. **Desfaça:** `cols.pop()`
+
+O terceiro passo é o mais esquecido. A lista `cols` é a mesma em todas as chamadas, então uma rainha que não sai atrapalha as próximas tentativas. Na animação, sem o `pop`, o código diz que não há solução para 4 rainhas, e não dá nenhum erro.
+
+Existe outra saída: passar uma cópia, com `queens(n, cols + [col])`. Aí não há o que desfazer, mas cada chamada copia a lista.
+
+## Podar a árvore
+
+O ganho vem de desistir cedo. Quando duas rainhas se atacam na linha 1, nenhum tabuleiro abaixo daquele ponto presta, e a busca nem entra ali. Isso se chama **poda**. Contamos as chamadas até a primeira solução:
+
+| Tabuleiro | Conferindo a cada rainha | Conferindo só no fim |
+| :--- | ---: | ---: |
+| 4 por 4 | 9 | 155 |
+| 6 por 6 | 32 | 15.316 |
+| 8 por 8 | 114 | 1.485.549 |
+
+O código é quase o mesmo. Só mudou a hora de conferir.
+
+Mesmo com poda, o trabalho ainda cresce muito rápido com o tamanho. O `O(n!)` é um teto: cada linha tem, no máximo, uma coluna a menos que a anterior.
+
+## Como reconhecer
+
+O enunciado pede para montar algo peça por peça, com regras: "todas as combinações", "todas as ordens", "preencha sem repetir". Sudoku, labirinto, escala de horários e a busca de pacotes compatíveis têm essa forma.
+
+Antes de escrever, pergunte se você precisa mesmo dos caminhos. Se a pergunta é só "quantos" ou "qual o menor", e os problemas menores se repetem, a programação dinâmica costuma sair muito mais barata.
+
+## Onde isso quebra
+
+- **Muitas chamadas uma dentro da outra.** O Python limita a profundidade, normalmente em 1.000. Aqui não é problema, porque a profundidade é o número de rainhas.
+- **Guardar a lista em vez de uma cópia.** Se você juntar várias soluções com `respostas.append(cols)`, todas vão apontar para a mesma lista, que termina vazia. Use `cols[:]`.
+
+## Explique você
+
+No tabuleiro de 4, a busca começou pela coluna 0 e perdeu quatro chamadas ali. Ela "errou"? O que ela provou nesse pedaço da árvore?

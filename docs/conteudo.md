@@ -11,6 +11,8 @@ src/content/aprendizado/
   conceitos/<id>/en.mdx          texto em inglês
 ```
 
+Vídeo: em `video` (aula) ou `videos` (conceito), com `titulo`, `canal`, `url`, `inicio` em segundos (opcional) e `proprio: true` para os do Felipe. Sem o campo, nada aparece. O player do YouTube só carrega ao tocar.
+
 O formato exato está em `src/lib/aprendizado/schema.ts`. Copie o conceito `injecao-de-dependencia` como ponto de partida.
 
 ## Cuidados
@@ -24,6 +26,8 @@ O formato exato está em `src/lib/aprendizado/schema.ts`. Copie o conceito `inje
 ## Exemplos que rodam
 
 `npm test` executa os exemplos Python das aulas. Em cada `.mdx`, os blocos ` ```python roda ` são somados na ordem e executados, e o que eles imprimem precisa ser igual aos blocos ` ```text saida `, também somados. Um bloco ` ```text ` logo depois de um ` ```python ` aparece colado nele, com o título "Saída". Use só a biblioteca padrão, sem rede. Um bloco ` ```python ` comum não é executado: deixe assim o trecho de repositório e o código errado de propósito.
+
+Em SQL é igual: os blocos ` ```sql roda ` de um `.mdx` dividem um banco vazio (PGlite, o mesmo PostgreSQL da tela) e rodam na ordem. O `text saida` traz as tabelas e os erros como o teste escreve (`tests/apoio-sql.ts`): `NULL` por extenso e `(2 linhas)` no fim (`(2 rows)` no `en.mdx`). Um comando que dá erro cancela o bloco inteiro, então deixe o erro num bloco só dele.
 
 ## Peças para os textos
 
@@ -128,3 +132,9 @@ Um sistema por pasta, em `src/content/aprendizado/sistemas/<id>/`: `dados.yaml`,
 
 Um arquivo por sequência em `src/content/aprendizado/terminais/<id>.yaml` e, no `.mdx`, `<Terminal lang="pt" id="<id>" />`. A `saida` vem de uma execução real: rode os comandos numa pasta temporária, cole o que saiu e anote em `gravado` a data, o ambiente e qualquer troca feita (como o caminho da pasta). Em cada passo, `pede` diz o objetivo sem dar o comando, e `aceita` lista outros comandos com a mesma saída.
 
+
+Notícias: `npm run noticias` cria rascunhos em `noticias/` a partir dos feeds do PostgreSQL, do Astro e do React. Só aparece no site a que tiver `revisado_por`, resumo próprio nos dois idiomas e pelo menos um conceito.
+
+Simulado: um arquivo em `simulados/<id>.yaml` (o conteúdo é JSON, que é YAML válido). Cada item é `{ pergunta: id-do-banco }` ou `{ id, enunciado, pontos }`. Pergunta citada que não existe para o build.
+
+Gráfico de mercado: um arquivo em `mercado/<id>.yaml`. `fonte`, `url`, `licenca`, `acessado`, `amostra` e `nao_diz` são obrigatórios; sem eles o build para. `medida` separa uso de vagas.

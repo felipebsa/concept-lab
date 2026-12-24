@@ -1,0 +1,112 @@
+You want how much each customer spent. Just switch from "one service per row" to "one customer per row", and the database now demands that you say how to combine the rest.
+
+## The problem
+
+The shop's services, one per row (teaching example):
+
+```sql roda
+create table services (
+  service_id int primary key,
+  client text not null,
+  title text not null,
+  value numeric(10,2) not null,
+  discount numeric(10,2)
+);
+insert into services values
+  (101,'Ana','Polishing',450,50),
+  (102,'Ana','Ceramic coating',1200,null),
+  (103,'Bruno','Wash',80,null),
+  (104,'Bruno','Polishing',450,0),
+  (105,'Carla','Polishing',450,null);
+```
+
+```sql roda
+select client, title, sum(value)
+from services
+group by client;
+```
+
+<Palpite pergunta="Ana had Polishing and Ceramic coating. Which title does the database put in her row?">
+
+```text saida
+ERROR: column "services.title" must appear in the GROUP BY clause or be used in an aggregate function
+```
+
+None. It refuses the query.
+
+</Palpite>
+
+## A group is a single row
+
+`GROUP BY client` bundles the rows into one packet per customer. Out of each packet comes **one** row. `client` is the same in every row of the packet, so it can appear. `sum(value)` computes one number from the whole packet. But `title` has two different values for Ana. Which would be "the title"? The database will not guess.
+
+```sql roda
+select client,
+       count(*) as services,
+       sum(value) as total
+from services
+group by client
+order by total desc;
+```
+
+```text saida
+client | services | total
+-------+----------+--------
+Ana    | 2        | 1650.00
+Bruno  | 2        | 530.00
+Carla  | 1        | 450.00
+(3 rows)
+```
+
+If you want the title too, decide what it means. All of them in a list:
+
+```sql roda
+select client,
+       string_agg(title, ', ' order by service_id) as titles,
+       sum(value) as total
+from services
+group by client
+order by client;
+```
+
+```text saida
+client | titles                     | total
+-------+----------------------------+--------
+Ana    | Polishing, Ceramic coating | 1650.00
+Bruno  | Wash, Polishing            | 530.00
+Carla  | Polishing                  | 450.00
+(3 rows)
+```
+
+Or a finer group: `group by client, title` gives one row per customer **and** service.
+
+Picture a filing cabinet. Each drawer is a group, and on its front you may only label what is true of everything inside: the customer's name, the total. The analogy fails in one case: PostgreSQL lets you cite other columns of the same table when you group by its primary key, because the key already pins down the row.
+
+<Bancada lang="en" linguagem="sql" preparo={`create table services (
+  service_id int primary key,
+  client text not null,
+  title text not null,
+  value numeric(10,2) not null,
+  discount numeric(10,2)
+);
+insert into services values
+  (101,'Ana','Polishing',450,50),
+  (102,'Ana','Ceramic coating',1200,null),
+  (103,'Bruno','Wash',80,null),
+  (104,'Bruno','Polishing',450,0),
+  (105,'Carla','Polishing',450,null);`} codigo={`select client,
+       count(*) as services,
+       sum(value) as total
+from services
+group by client
+order by total desc;`} />
+
+## When not to group
+
+If you want each service **and** the customer's total next to it, `GROUP BY` gets in the way, because it erases rows. The route is a [window function](/en/aprendizado/conceito/funcao-de-janela). The common mistake is to "fix" the error by listing every column in `GROUP BY`: the query runs and each group becomes a single row, adding up nothing.
+
+## How it gets asked
+
+**Common question:** "List the total per customer, only those above R$ 500." A good answer uses `GROUP BY`, filters the total with `HAVING` and explains what happens to the other columns.
+
+<ExpliqueVoce conceito="group-by" lang="en" pergunta="Explain to a colleague why title cannot appear next to sum(value) without being in GROUP BY." />

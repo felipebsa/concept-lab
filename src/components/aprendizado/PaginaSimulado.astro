@@ -1,0 +1,93 @@
+---
+/**
+ * Um simulado: começa, anda uma pergunta por vez e só no fim mostra os comentários.
+ * Sem JavaScript, as perguntas ficam na página e cada resposta abre ao tocar.
+ */
+import { Code } from "astro:components";
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import AvisoIA from "./AvisoIA.astro";
+import type { Lang } from "../../i18n/aprendizado";
+import { uiSimulado } from "../../i18n/aprendizado-simulado";
+import { itensDoSimulado, rotaSimulados } from "../../lib/aprendizado/dadosSimulado";
+import { markdown } from "../../lib/aprendizado/markdown";
+import { par } from "../../lib/aprendizado/rotas";
+
+const { lang, id } = Astro.props as { lang: Lang; id: string };
+const s = uiSimulado[lang];
+const { dados, itens } = await itensDoSimulado(id, lang);
+const abertura = dados.abertura ? await markdown(dados.abertura[lang]) : "";
+const textos = { posicao: s.posicao, restam: s.restam, passou: s.passou, levou: s.levou, fraco: s.fraco, copiado: s.copiado, naoCopiou: s.naoCopiou, pedido: s.pedido, confirmar: s.confirmar, recomecar: s.recomecar, semResposta: s.semResposta, criterios: s.criterios, ias: s.ias, iaRotulo: s.ia };
+---
+<Aprendizado titulo={dados.titulo[lang]} descricao={dados.resumo[lang]} lang={lang} enderecos={par((l) => rotaSimulados(l, id))}>
+  <div class="banco simulado" data-simulado={id} data-minutos={dados.minutos} data-textos={JSON.stringify(textos)}>
+    <p class="migalhas"><a href={rotaSimulados(lang)}>{s.voltar}</a></p>
+    <h1 class="titulo-pagina">{dados.titulo[lang]}</h1>
+    <p>{dados.resumo[lang]}</p>
+    {!dados.revisao.revisado_por_felipe && <AvisoIA lang={lang} />}
+
+    <form class="sim-inicio" hidden>
+      <ul>{s.regras.map((r) => <li>{r}</li>)}</ul>
+      <label class="sim-marca"><input type="checkbox" name="relogio" checked /> {s.relogio}</label>
+      <label>{s.ia}<select name="ia">{Object.entries(s.ias).map(([v, n]) => <option value={v}>{n}</option>)}</select></label>
+      <button type="submit" class="botao botao-forte">{s.comecar}</button>
+    </form>
+
+    <h2 class="sim-fim-titulo" tabindex="-1" hidden>{s.fim}</h2>
+    <p class="sim-tempo" hidden></p>
+    {abertura && <details class="sim-material"><summary class="botao">{s.material}</summary><div class="rico" set:html={abertura} /></details>}
+
+    <ol class="passos">
+      {itens.map((item, i) => (
+        <li class="passo" data-texto={item.texto}>
+          <p class="banco-meta">{s.posicao.replace("{i}", String(i + 1)).replace("{n}", String(itens.length))} · {item.parte}</p>
+          <h2 tabindex="-1" set:html={item.html} />
+          {item.trecho && (
+            <figure class="trecho" translate="no">
+              <Code code={item.trecho.codigo.trimEnd()} lang={item.trecho.linguagem as never} theme="css-variables" />
+              <figcaption>{item.trecho.legenda[lang]}</figcaption>
+            </figure>
+          )}
+          <div class="passo-resposta" hidden>
+            <label for={`r-${i}`}>{s.resposta}</label>
+            <textarea id={`r-${i}`} rows="6" autocomplete="off"></textarea>
+          </div>
+          <details class="sim-gabarito">
+            <summary class="botao">{s.comentada}</summary>
+            <div class="gabarito">
+              <p>{s.deveTer}</p>
+              <ul class="pontos">{item.pontos.map((x) => <li><label><input type="checkbox" /><span set:html={x} /></label></li>)}</ul>
+              {item.comentada && <div class="rico" set:html={item.comentada} />}
+            </div>
+          </details>
+        </li>
+      ))}
+    </ol>
+
+    <div class="passo-botoes sim-botoes" hidden>
+      <button type="button" class="botao" data-anterior>{s.anterior}</button>
+      <button type="button" class="botao botao-forte" data-proxima>{s.proxima}</button>
+      <button type="button" class="botao botao-forte" data-terminar>{s.terminar}</button>
+    </div>
+
+    <section class="sim-rubrica" aria-labelledby="rubrica" hidden>
+      <h2 id="rubrica">{s.rubrica}</h2>
+      <p class="passo-dica">{s.rubricaDica}</p>
+      {Object.entries(s.criterios).map(([c, [nome, ...niveis]]) => (
+        <fieldset>
+          <legend>{nome}</legend>
+          {niveis.map((texto, n) => <label class="sim-marca"><input type="radio" name={c} value={n} /> {n}: {texto}</label>)}
+        </fieldset>
+      ))}
+      <p class="sim-fraco" role="status"></p>
+      <div class="passo-botoes">
+        <button type="button" class="botao" data-copiar>{s.copiar}</button>
+        <button type="button" class="botao" data-recomecar>{s.recomecar}</button>
+      </div>
+      <p class="passo-aviso" role="status"></p>
+      <textarea class="passo-pedido" aria-label={s.copiar} rows="10" readonly hidden></textarea>
+    </section>
+  </div>
+  <script>
+    import "../../scripts/aprendizado/simulado";
+  </script>
+</Aprendizado>

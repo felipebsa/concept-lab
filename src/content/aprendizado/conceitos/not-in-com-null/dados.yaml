@@ -1,0 +1,30 @@
+id: not-in-com-null
+trilha: sql
+nivel: 3
+apelidos: {"pt": ["NOT IN", "NULL"], "en": ["NOT IN", "NULL"]}
+pergunta: {"pt": "Por que o NOT IN devolveu zero linhas?", "en": "Why did NOT IN return zero rows?"}
+resposta: {"pt": "Se a lista do NOT IN contém um NULL, o banco não consegue afirmar que o valor está fora dela. A condição vira desconhecida e o WHERE descarta tudo. Use NOT EXISTS, ou filtre os nulos da lista.", "en": "If the NOT IN list contains a NULL, the database cannot state that the value is outside it. The condition becomes unknown and WHERE drops everything. Use NOT EXISTS, or filter the nulls out of the list."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "É uma armadilha silenciosa conhecida, boa pergunta de entrevista de nível médio.", "en": "A known silent trap, a good mid-level interview question."}
+portas: ["banco"]
+prerequisitos: ["subquery-e-exists"]
+relacionados: ["agregacao-e-null"]
+fontes:
+  - {"titulo": "PostgreSQL 19: Subquery Expressions", "url": "https://www.postgresql.org/docs/current/functions-subquery.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "4 NOT IN (1, 2, NULL) resulta em?", "en": "4 NOT IN (1, 2, NULL) gives?"}
+    alternativas:
+      - {"texto": {"pt": "NULL, desconhecido", "en": "NULL, unknown"}, "explica": {"pt": "Talvez o NULL seja 4. O banco não sabe.", "en": "Maybe the NULL is 4. The database cannot tell."}, "correta": true}
+      - {"texto": {"pt": "true", "en": "true"}, "explica": {"pt": "Seria verdadeiro só se todos os valores fossem conhecidos.", "en": "It would be true only if all values were known."}}
+      - {"texto": {"pt": "false", "en": "false"}, "explica": {"pt": "Só é falso quando o valor está na lista.", "en": "It is false only when the value is in the list."}}
+  - pergunta: {"pt": "Qual versão não tem a armadilha?", "en": "Which version avoids the trap?"}
+    alternativas:
+      - {"texto": {"pt": "NOT EXISTS correlacionado", "en": "A correlated NOT EXISTS"}, "explica": {"pt": "Ele pergunta se há linha igual, e uma comparação com NULL só não casa.", "en": "It asks whether an equal row exists, and a comparison with NULL just does not match."}, "correta": true}
+      - {"texto": {"pt": "NOT IN com distinct", "en": "NOT IN with distinct"}, "explica": {"pt": "distinct não remove o NULL.", "en": "distinct does not remove the NULL."}}
+      - {"texto": {"pt": "<> ALL", "en": "<> ALL"}, "explica": {"pt": "Tem a mesma regra do NOT IN.", "en": "It follows the same rule as NOT IN."}}
+  - pergunta: {"pt": "Quando a armadilha aparece?", "en": "When does the trap show up?"}
+    alternativas:
+      - {"texto": {"pt": "Quando a coluna da lista permite NULL e alguma linha o tem", "en": "When the listed column allows NULL and some row has one"}, "explica": {"pt": "Pode passar meses escondida até o primeiro NULL entrar.", "en": "It can stay hidden for months until the first NULL lands."}, "correta": true}
+      - {"texto": {"pt": "Sempre que há subquery", "en": "Whenever there is a subquery"}, "explica": {"pt": "Sem NULL o resultado é o esperado.", "en": "Without NULL the result is as expected."}}
+      - {"texto": {"pt": "Só em tabelas grandes", "en": "Only on big tables"}, "explica": {"pt": "O tamanho não importa.", "en": "Size does not matter."}}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

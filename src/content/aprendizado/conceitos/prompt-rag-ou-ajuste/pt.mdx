@@ -1,0 +1,59 @@
+O assistente da loja erra o prazo de troca. Alguém da equipe propõe: "vamos fazer ajuste fino". Antes de concordar, veja o que ele erra.
+
+## Diagnóstico antes do remédio
+
+O [guia da OpenAI](https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy) separa dois eixos:
+
+| O que está errado | Exemplo | Caminho |
+| --- | --- | --- |
+| Falta informação | Prazo, preço, estoque | Buscar o dado e pôr no pedido (isso é RAG) |
+| Comportamento instável | Formato e tom mudam | Instruções, exemplos, depois ajuste fino |
+
+As duas coisas podem se somar. O guia recomenda começar pelo prompt e montar um conjunto de perguntas com resposta certa para medir.
+
+<Palpite pergunta="O prazo mudou de 30 para 7 dias. Qual linha da tabela?">
+
+A primeira. O prazo é um dado que muda. Ajuste fino gravaria um número que amanhã pode estar errado.
+
+</Palpite>
+
+## Medir antes
+
+Não precisa de ferramenta. Uma lista e uma função já ajudam:
+
+```python roda
+casos = [("Qual o prazo de troca?", "7")]
+
+def responder(pergunta, prazo):
+    return f"O prazo de troca é de {prazo} dias."
+
+def acertos(prazo):
+    return sum(esperado in responder(p, prazo)
+               for p, esperado in casos)
+
+print(acertos(30), acertos(7))
+```
+
+```text saida
+0 1
+```
+
+Aqui o "modelo" é uma função fixa, só para mostrar a forma: os casos ficam, e cada mudança é comparada contra eles.
+
+## Uma novidade que muda a conta
+
+A página de [otimização de modelos da OpenAI](https://developers.openai.com/api/docs/guides/model-optimization) informa que o **ajuste fino por autosserviço foi encerrado em 15 de dezembro de 2026**. Modelos já ajustados continuam respondendo enquanto o modelo base existir (consulta em 24/12/2026). Outros fornecedores têm as suas regras. Então "vamos ajustar" começa por "em qual serviço, e ele ainda oferece?".
+
+## Uma analogia
+
+É como um balcão novo: primeiro você dá o manual na mão do atendente. Só treina de novo se, com o manual na mão, ele continuar atendendo do jeito errado.
+
+A comparação falha num ponto: o manual de papel é lido por vontade. No modelo, um manual longo demais pode ser ignorado em parte.
+
+## Quando não fazer nada disso
+
+Se uma regra cabe em código, use código. O prazo de troca pode ser calculado e inserido por um `if`, sem perguntar ao modelo.
+
+O erro mais comum é escolher a técnica antes de medir o erro.
+
+<ExpliqueVoce conceito="prompt-rag-ou-ajuste" lang="pt" pergunta="Dê um problema que se resolve com contexto e outro em que ajuste fino faria sentido, e justifique." />

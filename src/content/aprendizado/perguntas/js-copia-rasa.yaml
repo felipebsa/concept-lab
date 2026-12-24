@@ -1,0 +1,73 @@
+{
+ "id": "js-copia-rasa",
+ "tema": "javascript",
+ "nivel": 1,
+ "tipo": "codigo",
+ "carreiras": [
+  "frontend",
+  "fullstack"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Depois disto, quanto vale `o`?",
+    "en": "After this, what is `o`?"
+   },
+   "trecho": {
+    "linguagem": "javascript",
+    "codigo": "const o = { n: 1, l: [1] };\nconst c = { ...o };\nc.n = 2;\nc.l.push(2);",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no Node em 24/12/2026",
+     "en": "Run on Node on 24 Dec 2026"
+    },
+    "saida": "{\"n\":1,\"l\":[1,2]}",
+    "legenda": {
+     "pt": "Resultado real.",
+     "en": "Actual result."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "`{n: 1, l: [1, 2]}`: o espalhamento copia só o primeiro nível.",
+     "en": "`{n: 1, l: [1, 2]}`: spread copies only the first level."
+    },
+    {
+     "pt": "`structuredClone(o)` copia em profundidade.",
+     "en": "`structuredClone(o)` copies deeply."
+    }
+   ],
+   "comentada": {
+    "pt": "`c.n = 2` troca o valor na cópia. `c.l.push` mexe na lista que os dois objetos apontam. Em estado de tela, isso vira atualização que não aparece.\n",
+    "en": "`c.n = 2` replaces the value in the copy. `c.l.push` mutates the array both objects point to. In UI state this becomes an update that never shows.\n"
+   },
+   "erro_comum": {
+    "pt": "Achar que `{ ...o }` copia tudo.",
+    "en": "Believing `{ ...o }` copies everything."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "MDN: Spread syntax",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax",
+   "acessado": "2026-12-24"
+  },
+  {
+   "titulo": "MDN: structuredClone",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

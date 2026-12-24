@@ -1,0 +1,50 @@
+/*
+ * Rainhas: o tabuleiro de agora e a árvore de chamadas, em que cada nó é o tabuleiro que a função recebeu.
+ * Vidro é ramo que a busca não abriu. Ramo morto fica só no contorno.
+ */
+@layer components {
+  .rq { --lado: 9.5rem; display: grid; gap: 1.5rem 2rem; align-items: start; font-family: var(--mono); }
+  @media (min-width: 640px) { .rq { --lado: 13rem; grid-template-columns: auto minmax(0, 1fr); } }
+
+  .rq-mesa { display: grid; grid-template: 1.4rem var(--lado) / 1.4rem var(--lado); font-size: .8rem; color: var(--ink-muted); }
+  .rq-colunas { grid-area: 1 / 2; display: grid; grid-template-columns: repeat(var(--n), 1fr); justify-items: center; }
+  .rq-linhas { grid-area: 2 / 1; display: grid; grid-template-rows: repeat(var(--n), 1fr); align-items: center; }
+  .rq-tabuleiro { grid-area: 2 / 2; display: grid; grid-template-columns: repeat(var(--n), 1fr); background: var(--surface-sunken); }
+  .rq-casa { position: relative; display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; }
+  .rq-casa.escura { background: color-mix(in oklab, var(--primary) 12%, transparent); }
+  .rq-casa.linha { box-shadow: inset 0 2px 0 var(--primary), inset 0 -2px 0 var(--primary); }
+  .rq-casa.linha:nth-child(1 of .linha) { box-shadow: inset 2px 2px 0 var(--primary), inset 0 -2px 0 var(--primary); }
+  .rq-casa.linha:nth-last-child(1 of .linha) { box-shadow: inset 0 2px 0 var(--primary), inset -2px -2px 0 var(--primary); }
+  .rq-casa svg { width: 68%; fill: var(--on-primary); opacity: 0; transform: translateY(-35%); transition: opacity .16s, transform .5s var(--porta); }
+  .rq-casa.rainha { background: var(--primary); }
+  .rq-casa.rainha svg { opacity: 1; transform: none; }
+  .rq-casa.nova { outline: 2px solid var(--ink); outline-offset: -2px; z-index: 1; }
+  /* Atacada: um X. Recém-tirada: contorno pêssego no lugar da rainha. */
+  .rq-casa.atacada::before, .rq-casa.atacada::after { content: ""; position: absolute; width: 46%; height: 2px; background: var(--ink-muted); rotate: 45deg; }
+  .rq-casa.atacada::after { rotate: -45deg; }
+  .rq-casa.saiu { background: none; box-shadow: inset 0 0 0 3px var(--peach); }
+  .rq-casa.saiu svg { opacity: .55; fill: var(--ink-muted); transform: none; }
+
+  .rq-arvore { min-width: 0; container-type: inline-size; }
+  .rq-legenda { margin-bottom: .5rem; font-size: .8rem; color: var(--ink-muted); }
+  .rq-chao { --coluna: calc(100cqw / var(--folhas)); --mini: min(3.6rem, calc(var(--coluna) - 6px)); --passo: calc(var(--mini) / var(--proporcao)); position: relative; height: calc(var(--passo) * (var(--niveis) - 1) + var(--mini)); }
+  .rq-chao svg { position: absolute; inset: 0 0 auto; width: 100%; height: calc(var(--passo) * var(--niveis)); }
+  .rq-chao path { fill: none; stroke: var(--border-strong); stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: .45; transition: stroke .3s, opacity .3s; }
+  .rq-chao path[data-situacao="aberto"], .rq-chao path[data-situacao="certo"] { stroke: var(--primary); stroke-width: 3; opacity: 1; }
+  .rq-no { position: absolute; left: calc(var(--x) * var(--coluna) - var(--mini) / 2); top: calc(var(--y) * var(--passo)); width: var(--mini); height: var(--mini); display: grid; grid-template-columns: repeat(var(--n), 1fr); padding: 3px; background: var(--surface-sunken); overflow: hidden; box-shadow: inset 0 0 0 1px var(--border-strong); transition: box-shadow .16s, background-color .3s; }
+  .rq-no i { margin: .5px; background: color-mix(in oklab, var(--ink) 9%, transparent); }
+  .rq-no .rainha { background: var(--primary); }
+  .rq-no .vidro { position: absolute; inset: 0; clip-path: inset(0 0 100%); transition: clip-path .5s var(--porta); }
+  .rq-no[data-situacao="fechado"] { box-shadow: none; }
+  .rq-no[data-situacao="fechado"] .vidro { clip-path: inset(0); }
+  .rq-no[data-situacao="morto"] { background: none; }
+  .rq-no[data-situacao="morto"] i { background: none; }
+  .rq-no[data-situacao="morto"] .rainha { background: var(--border-strong); }
+  .rq-no[data-situacao="certo"] { background: var(--primary-soft); box-shadow: inset 0 0 0 2px var(--primary); }
+  .rq-no.atual { box-shadow: inset 0 0 0 2px var(--ink); }
+
+  [data-algo="rainhas"] .algo-codigo .line:empty { min-height: 1.95em; }
+  [data-algo="rainhas"] .algo-valores { grid-template-columns: auto auto 1fr; gap: .5rem 2rem; }
+  .algo-capa .arco { fill: none; stroke: var(--primary); stroke-width: 1.5; opacity: .35; }
+  .algo-capa .arco.forte { stroke-width: 5; opacity: 1; }
+}

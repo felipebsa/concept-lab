@@ -69,6 +69,7 @@ export const ui = {
       vazio: "Ainda não há conceitos marcados.",
       vazioFiltro: "Nenhum conceito marcado para esse filtro por enquanto.",
     },
+    video: { ver: "Ver o vídeo aqui", carrega: "O YouTube só carrega depois do toque.", proprio: "vídeo do Felipe" },
     terminal: {
       aviso: "Terminal simulado: só conhece esta sequência, e nada roda no seu computador. As saídas foram gravadas de uma execução real em {ambiente}, em {data}.",
       campo: "Digite o comando",
@@ -408,6 +409,7 @@ Meu sistema: [o que faz, quantas pessoas usam, com o que foi feito]`,
       vazio: "No concepts marked yet.",
       vazioFiltro: "No concept is marked for this filter yet.",
     },
+    video: { ver: "Watch here", carrega: "YouTube loads only after you tap.", proprio: "video by Felipe" },
     terminal: {
       aviso: "Simulated terminal: it only knows this sequence, and nothing runs on your computer. The output was recorded from a real run on {ambiente}, on {data}.",
       campo: "Type the command",

@@ -1,0 +1,69 @@
+{
+ "id": "sql-group-by-coluna",
+ "tema": "sql",
+ "nivel": 1,
+ "tipo": "sql",
+ "carreiras": [
+  "backend",
+  "fullstack",
+  "dados"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Por que o PostgreSQL recusa esta consulta?",
+    "en": "Why does PostgreSQL reject this query?"
+   },
+   "trecho": {
+    "linguagem": "sql",
+    "codigo": "SELECT dia, v, sum(v) FROM c GROUP BY dia;",
+    "legenda": {
+     "pt": "Exemplo didático.",
+     "en": "Teaching example."
+    }
+   },
+   "prova": {
+    "comando": {
+     "pt": "Rodado no PostgreSQL 16 em 24/12/2026",
+     "en": "Run on PostgreSQL 16 on 24 Dec 2026"
+    },
+    "saida": "ERROR:  column \"c.v\" must appear in the GROUP BY clause or be used in an aggregate function",
+    "legenda": {
+     "pt": "Mensagem real.",
+     "en": "Actual message."
+    }
+   },
+   "boa_resposta": [
+    {
+     "pt": "Há várias linhas por grupo, e `v` não tem um valor único.",
+     "en": "There are several rows per group and `v` has no single value."
+    },
+    {
+     "pt": "Agregar a coluna ou colocá-la no `GROUP BY`.",
+     "en": "Aggregate the column or add it to `GROUP BY`."
+    }
+   ],
+   "comentada": {
+    "pt": "Cada grupo vira uma linha. Para `dia = 2` existem dois valores de `v`; o banco não escolhe um por você. Pergunte o que quer: a soma, o maior, ou uma linha por valor.\n",
+    "en": "Each group becomes one row. For day 2 there are two values of `v`; the database will not pick one for you. Decide what you want: the sum, the maximum, or one row per value.\n"
+   },
+   "erro_comum": {
+    "pt": "Jogar todas as colunas no `GROUP BY` até o erro sumir: o resultado muda de sentido.",
+    "en": "Dumping every column into `GROUP BY` until the error goes away: the result changes meaning."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "PostgreSQL: GROUP BY and HAVING",
+   "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-GROUP",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "id": "ia-temperatura",
+ "tema": "ia",
+ "nivel": 1,
+ "tipo": "conceito",
+ "carreiras": [
+  "ia",
+  "backend"
+ ],
+ "passos": [
+  {
+   "id": "principal",
+   "pergunta": {
+    "pt": "Com temperatura 0, a mesma pergunta dá sempre a mesma resposta?",
+    "en": "With temperature 0, does the same question always give the same answer?"
+   },
+   "boa_resposta": [
+    {
+     "pt": "Não há garantia: fica mais previsível, não idêntico.",
+     "en": "No guarantee: more predictable, not identical."
+    },
+    {
+     "pt": "Testes precisam conferir propriedades, não o texto exato.",
+     "en": "Tests must check properties, not the exact text."
+    }
+   ],
+   "comentada": {
+    "pt": "A temperatura controla o acaso na escolha dos próximos tokens. A documentação da Anthropic avisa que mesmo em 0 as saídas podem variar. Alguns modelos mais novos nem aceitam esse ajuste: confira o que o seu aceita (consulta em 24/12/2026).\n",
+    "en": "Temperature controls randomness in picking the next tokens. Anthropic's documentation warns that even at 0 outputs can differ. Some newer models do not accept the setting at all: check what yours accepts (checked 24 Dec 2026).\n"
+   },
+   "erro_comum": {
+    "pt": "Escrever um teste que compara a resposta inteira letra por letra.",
+    "en": "Writing a test that compares the whole answer character by character."
+   }
+  }
+ ],
+ "fontes": [
+  {
+   "titulo": "Claude Docs: Glossary",
+   "url": "https://platform.claude.com/docs/en/about-claude/glossary",
+   "acessado": "2026-12-24"
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}
