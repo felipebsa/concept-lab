@@ -1,0 +1,42 @@
+id: be-def-async
+tema: backend
+nivel: 2
+tipo: conceito
+carreiras: [backend, fullstack]
+passos:
+  - id: principal
+    pergunta: { pt: "No FastAPI, quando você usa `def` e quando usa `async def`?", en: "In FastAPI, when do you use `def` and when `async def`?" }
+    boa_resposta:
+      - { pt: "`async def` quando o que você chama também aceita `await`.", en: "`async def` when what you call also supports `await`." }
+      - { pt: "`def` quando a biblioteca bloqueia. O FastAPI roda a função num conjunto de threads.", en: "`def` when the library blocks. FastAPI runs the function in a thread pool." }
+      - { pt: "Chamada que bloqueia dentro de `async def` trava o loop e atrasa todo mundo.", en: "A blocking call inside `async def` stalls the event loop and delays everyone." }
+      - { pt: "Trabalho pesado de CPU pede outro processo. `async` não acelera cálculo.", en: "CPU-heavy work needs another process. `async` does not speed up computation." }
+    comentada:
+      pt: |
+        `async` não torna nada mais rápido sozinho. Ele permite que, enquanto uma requisição espera a rede ou o banco, o mesmo processo atenda outra. Isso só funciona se a espera for feita com `await`.
+
+        ```python
+        @app.get("/a")
+        async def trava():
+            time.sleep(2)        # ninguém mais é atendido por 2 s
+
+        @app.get("/b")
+        def nao_trava():
+            time.sleep(2)        # roda em outra thread
+        ```
+      en: |
+        `async` makes nothing faster by itself. It lets the same process serve another request while one is waiting on the network or the database. That only works if the waiting is done with `await`.
+
+        ```python
+        @app.get("/a")
+        async def blocks():
+            time.sleep(2)        # nobody else is served for 2 s
+
+        @app.get("/b")
+        def does_not_block():
+            time.sleep(2)        # runs in another thread
+        ```
+    erro_comum: { pt: "Achar que `async def` deixa qualquer rota mais rápida.", en: "Thinking `async def` makes any route faster." }
+fontes:
+  - { titulo: "FastAPI: Concurrency and async / await", url: "https://fastapi.tiangolo.com/async/", acessado: 2026-12-24 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
