@@ -1,0 +1,64 @@
+The translator between what you have and what the other side expects.
+
+## The problem
+
+The email provider wants `to`, `subject` and `text`. If every part of the system builds that, changing provider touches all of them.
+
+## How it works
+
+A function translates from your shape to theirs:
+
+```python roda
+def provider_api(body):
+    return "sent to " + body["to"][0]
+
+def send(recipient, title):
+    return provider_api({
+        "to": [recipient],
+        "subject": title,
+    })
+
+print(send("a@example.com", "Rent"))
+```
+
+<Palpite pergunta="Who knows the provider wants a list in to?">
+
+```text saida
+sent to a@example.com
+```
+
+Only `send`. To the rest of the code it is an address and a title.
+
+</Palpite>
+
+It is what `send_reset_link` does in Nidaris: it builds the provider's shape in one place.
+
+## An analogy
+
+A travel plug adapter. The comparison breaks because a plug only changes shape, while code adapters also convert errors and units.
+
+## When not to use it
+
+If the library already speaks your language, the wrapper is noise. The most common mistake is an adapter that exposes the provider's types.
+
+## Going deeper
+
+Translating the request is half. The other half is translating the **response** and the **failure**. If the provider returns its own object, or raises its library's exception, the rest of the code now knows it, and the isolation is over. The adapter returns your types and turns errors into yours.
+
+In Nidaris, `send_reset_link` catches the HTTP library's error and logs its type without letting it propagate. The function runs in the background, so nobody in the request would handle the exception.
+
+Decide what counts as your error. "Address refused" calls for a different action from "provider is down". If the adapter turns both into "failed", the caller cannot choose between fixing the data and trying later.
+
+The adapter is also where details such as timeout and access key live, because they concern that provider.
+
+A second provider puts your shape to the test. If it copied the first one, the second will not fit. Design from what your system needs to say.
+
+**Common mistake:** putting business rules in the translator, such as deciding who should receive the notice.
+
+## How it gets asked
+
+**Common question:** "How would you isolate an external service?"
+
+An adapter at the edge, with your own types, and provider errors converted.
+
+<ExpliqueVoce conceito="padrao-adapter" lang="en" pergunta="Which outside library shows up in many of your files?" />

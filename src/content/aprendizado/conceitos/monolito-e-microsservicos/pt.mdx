@@ -1,0 +1,82 @@
+Microsserviços parecem o destino de todo sistema sério. Na maioria das vezes são um preço, e vale saber pelo que se paga.
+
+## O problema
+
+O sistema de aluguel vai bem num programa só. Alguém propõe separar contratos, pagamentos e e-mail em três serviços "para escalar". O que muda no dia em que o pagamento precisa conferir o contrato?
+
+A chamada que era uma função vira pedido de rede. E o pedido pode falhar:
+
+```python roda
+def contrato_ativo(ident):
+    return ident == 7
+
+def pagar_junto(ident):
+    if contrato_ativo(ident):
+        return "pago"
+    return "recusado"
+
+def consulta_contratos(ident, fora):
+    if fora:
+        raise ConnectionError("mudo")
+    return ident == 7
+
+def pagar_separado(ident, fora):
+    try:
+        ok = consulta_contratos(ident, fora)
+    except ConnectionError:
+        return "não sei, tente depois"
+    return "pago" if ok else "recusado"
+
+print(pagar_junto(7))
+print(pagar_separado(7, fora=True))
+```
+
+<Palpite pergunta="O contrato 7 é válido. O que o segundo print mostra?">
+
+```text saida
+pago
+não sei, tente depois
+```
+
+Surgiu uma terceira resposta que não existia: não sei.
+
+</Palpite>
+
+## O que se ganha e o que se paga
+
+Segundo Fowler e Lewis, cada serviço roda no próprio processo e é publicado sozinho. Ganha-se isso. Paga-se com chamadas remotas, tratamento de falha, consistência entre bancos e mais operação.
+
+## Uma analogia
+
+Uma cozinha contra uma praça de alimentação. Na praça, cada balcão contrata e reforma sozinho, mas um pedido com pratos de três balcões dá trabalho. A comparação falha porque lá o cliente faz a coordenação, e no sistema é o seu código.
+
+## Quando dividir
+
+Quando há um motivo medido: uma parte com carga muito maior, times que se bloqueiam para publicar, ou um pedaço que não pode derrubar o resto. Fowler recomenda começar pelo monólito, porque os limites certos raramente se acertam de primeira.
+
+O erro mais comum é dividir e continuar publicando tudo junto: paga-se o preço sem o ganho.
+
+## Indo mais fundo
+
+Repare no que o exemplo não resolve. Quando a resposta é "não sei", alguém precisa decidir o que fazer: recusar o pagamento, aceitar e conferir depois, ou tentar de novo. Tentar de novo abre outra questão, porque o primeiro pedido pode ter chegado e só a resposta se perdeu. A operação precisa ser segura de repetir.
+
+Com um banco só, uma transação garante que contrato e pagamento mudam juntos ou não mudam. Com um banco por serviço essa garantia some, e o sistema passa a ter momentos em que um lado já sabe e o outro ainda não.
+
+Antes de dividir, vale responder:
+
+- Que problema medido isto resolve?
+- Quem vai cuidar de publicar, observar e acordar de madrugada por cada serviço?
+- Como depurar um pedido que passa por três deles?
+- O limite escolhido muda pouco? Se toda funcionalidade mexe nos dois lados, o corte está no lugar errado.
+
+Há um meio-termo frequente e honesto: manter o programa principal inteiro e tirar só a parte que tem um motivo claro, como um trabalho pesado que roda em segundo plano num processo próprio.
+
+**Erro comum:** escolher pela fama. Uma empresa grande divide porque tem centenas de pessoas esbarrando umas nas outras.
+
+## Como cobram isso
+
+**Pergunta comum:** "Monólito ou microsserviços?"
+
+Uma boa resposta pergunta antes o tamanho do time e a carga, escolhe e diz o que faria mudar. A comparação em situações concretas está no [trade-off monólito ou serviços](/aprendizado/trade-offs/monolito-ou-servicos).
+
+<ExpliqueVoce conceito="monolito-e-microsservicos" lang="pt" pergunta="Alguém quer separar o envio de e-mail em um serviço. Que perguntas você faz antes de concordar?" />

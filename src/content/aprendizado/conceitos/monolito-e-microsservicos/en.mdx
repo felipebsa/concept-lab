@@ -1,0 +1,82 @@
+Microservices look like the destiny of every serious system. Mostly they are a price, and it is worth knowing what you pay for.
+
+## The problem
+
+The rental system runs well as one program. Someone proposes splitting contracts, payments and email into three services "to scale". What changes the day payment needs to check the contract?
+
+The call that was a function becomes a network request. And a request can fail:
+
+```python roda
+def contract_active(ident):
+    return ident == 7
+
+def pay_together(ident):
+    if contract_active(ident):
+        return "paid"
+    return "refused"
+
+def ask_contracts(ident, down):
+    if down:
+        raise ConnectionError("no answer")
+    return ident == 7
+
+def pay_apart(ident, down):
+    try:
+        ok = ask_contracts(ident, down)
+    except ConnectionError:
+        return "unknown, try later"
+    return "paid" if ok else "refused"
+
+print(pay_together(7))
+print(pay_apart(7, down=True))
+```
+
+<Palpite pergunta="Contract 7 is valid. What does the second print show?">
+
+```text saida
+paid
+unknown, try later
+```
+
+A third answer appeared that did not exist: I do not know.
+
+</Palpite>
+
+## What you gain and what you pay
+
+According to Fowler and Lewis, each service runs in its own process and is deployed on its own. That is the gain. You pay with remote calls, failure handling, consistency across databases and more operations.
+
+## An analogy
+
+One kitchen against a food court. In the court each stall hires and refits on its own, but an order with dishes from three stalls is work. The comparison breaks because there the customer does the coordinating, and in a system your code does.
+
+## When to split
+
+When there is a measured reason: one part with far more load, teams blocking each other to release, or a piece that must not take the rest down. Fowler recommends starting with a monolith, because the right boundaries are rarely found first time.
+
+The most common mistake is splitting and still releasing everything together: you pay the price without the gain.
+
+## Going deeper
+
+Notice what the example does not solve. When the answer is "I do not know", someone must decide what to do: refuse the payment, accept and check later, or retry. Retrying raises another question, because the first request may have arrived and only the answer was lost. The operation has to be safe to repeat.
+
+With one database, a transaction guarantees that contract and payment change together or not at all. With one database per service that guarantee is gone, and the system has moments where one side knows and the other does not yet.
+
+Before splitting, answer:
+
+- Which measured problem does this solve?
+- Who will deploy, watch and get woken up for each service?
+- How do you debug a request that crosses three of them?
+- Does the chosen boundary rarely change? If every feature touches both sides, the cut is in the wrong place.
+
+There is a common, honest middle ground: keep the main program whole and take out only the part with a clear reason, such as heavy background work running in its own process.
+
+**Common mistake:** choosing by reputation. A large company splits because hundreds of people are bumping into each other.
+
+## How it gets asked
+
+**Common question:** "Monolith or microservices?"
+
+A good answer first asks team size and load, chooses, and says what would change the choice. The comparison in concrete situations is in the [monolith or services trade-off](/en/aprendizado/trade-offs/monolito-ou-servicos).
+
+<ExpliqueVoce conceito="monolito-e-microsservicos" lang="en" pergunta="Someone wants to move email sending into a service. What do you ask before agreeing?" />

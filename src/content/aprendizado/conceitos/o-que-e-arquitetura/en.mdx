@@ -1,0 +1,60 @@
+Ask three people what architecture is and you get three diagrams. Diagrams help, but what matters is the decisions behind them.
+
+## The problem
+
+A rental system needs to know who owes what this month. There are two ways: **store** one charge per month in the database, or **compute** it from the contract and store only the payment.
+
+Both work in the first week. The difference shows when the contract changes mid-year. With stored charges you must decide what to do with the existing ones. Computing them, they simply come out different, past ones included, which can also be a problem.
+
+## What counts as architecture
+
+Ralph Johnson, quoted by Martin Fowler, sums it up as the understanding the experienced people on a project share about the design. In practice, it is the choices that are expensive to change:
+
+- where data lives and what shape it has;
+- who may call whom;
+- what runs together and what runs apart.
+
+Folder names, colours and code style matter, but you can change them in a day.
+
+## In real code
+
+Nidaris records this choice in the first line of `core/rent.py`:
+
+```python
+"""Regras do aluguel do mês. A cobrança
+não fica no banco: ela é calculada do
+contrato, e só o pagamento é
+guardado."""
+```
+
+In English: the charge is not stored; it is computed from the contract and only the payment is saved. Whoever comes later knows where to look, and that there is no charges table.
+
+## An analogy
+
+A house plan: repainting a wall is cheap, moving the plumbing is not. The comparison breaks because software changes all the time, and good architecture keeps many walls easy to move.
+
+## When not to worry
+
+In a prototype to test an idea, deciding slowly costs more than being wrong. The most common mistake is copying a big company's structure for a small problem.
+
+## Going deeper
+
+Every architecture decision trades one quality for another. Computing the charge avoids duplicated, stale data, but forces every screen and report through the same rule, and makes it harder to answer "how much was charged in March, at the value of that time?". Storing it answers that and creates another question: who updates the charges when the contract changes.
+
+So ask first **what the system must be able to answer**, and only then pick the shape. Some questions that drive decisions:
+
+- Will anyone audit the past? Then the value of that time has to be kept.
+- Is there more than one way in for the same data (screen, spreadsheet, another API)? Then the rule cannot live in the screen.
+- What happens if this part is down for an hour?
+
+Writing it down is part of the job too. Three sentences are enough: what was decided, why, and what was accepted as lost. Without them, the next person cannot tell a considered choice from an accident, and tends not to touch even what they should.
+
+**Common mistake:** thinking architecture is a phase at the start. It is decided all the time, including when someone imports a module they should not.
+
+## How it gets asked
+
+**Common question:** "Tell me about an architecture decision you made."
+
+A good answer states the problem, the options, the choice, what it costs and what would make you change it. Only tell what happened.
+
+<ExpliqueVoce conceito="o-que-e-arquitetura" lang="en" pergunta="Pick a project of yours and name three decisions that would be expensive to change." />

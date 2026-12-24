@@ -1,0 +1,65 @@
+Open for extension, closed for modification. It sounds contradictory until you see what stays open and what stays closed.
+
+## The problem
+
+The amount calculation has one `if` per kind of charge. For each new kind someone opens a working function and edits it.
+
+## How it works
+
+What varies becomes a separate rule, and the calculation just calls it:
+
+```python roda
+def no_fine(v):
+    return v
+
+def with_fine(v):
+    return v + v * 2 // 100
+
+RULES = {"on time": no_fine,
+         "late": with_fine}
+
+def charge(value, status):
+    return RULES[status](value)
+
+print(charge(1000, "on time"))
+print(charge(1000, "late"))
+```
+
+<Palpite pergunta="What does each call show?">
+
+```text saida
+1000
+1020
+```
+
+A new rule is one function and one line in the table. `charge` does not change.
+
+</Palpite>
+
+## An analogy
+
+A power socket: plugging in a new appliance does not require opening the wall. The comparison breaks because someone had to guess the socket shape, and guessing wrong is expensive.
+
+## When not to use it
+
+With two stable cases, an `if` is clearer. The most common mistake is building hooks for imaginary changes.
+
+## Going deeper
+
+"Closed" does not mean the file never changes again. A bug is fixed where the bug is. What is protected is the code that **uses** the rules, when the news is one more rule of the same kind.
+
+This only works if the rules share a contract. If the next one needs an argument the others lack, say days overdue, the signature changes and all change together. The design was closed against one kind of change and stayed open to another. No code is closed against everything, and choosing what to close against means looking at history: what actually changed in recent months?
+
+The table brings a risk of its own. A status with no registered rule raises `KeyError` only when used. Check accepted values at the entrance, or test that every possible status has a rule.
+
+A good moment to apply it is the **third** similar case. With one there is no pattern; with two it may be coincidence; at the third you know what varies and what stays.
+
+**Common mistake:** replacing a clear `if` with automatic class registration, so nobody can find which rules exist without running the program.
+
+## How it gets asked
+
+**Common question:** "Give an example of open-closed."
+
+A good answer shows the `if` that kept growing and the piece that replaced it, and says when not to do it. See the [if or strategy trade-off](/en/aprendizado/trade-offs/if-ou-strategy).
+
+<ExpliqueVoce conceito="aberto-fechado" lang="en" pergunta="Find an if in your code that grows with each request. What pluggable piece would replace it?" />

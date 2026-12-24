@@ -1,0 +1,63 @@
+Ninguém deveria depender do que não usa.
+
+## O problema
+
+A função que avisa o inquilino recebe o cliente inteiro do provedor: enviar, listar, apagar, faturar. Para testá-la, é preciso fingir tudo.
+
+## Como funciona
+
+Ela pede só o que usa. Em Python, um `Protocol` descreve isso para o verificador de tipos; em execução basta o método existir:
+
+```python roda
+class Falso:
+    def __init__(self):
+        self.saidas = []
+
+    def enviar(self, para, texto):
+        self.saidas.append(para)
+
+def avisar(correio, para):
+    correio.enviar(para, "aluguel vence")
+
+falso = Falso()
+avisar(falso, "a@exemplo.com")
+print(falso.saidas)
+```
+
+<Palpite pergunta="O dublê tem só um método. Funciona?">
+
+```text saida
+['a@exemplo.com']
+```
+
+Sim, porque `avisar` só usa `enviar`. O dublê tem três linhas úteis.
+
+</Palpite>
+
+## Uma analogia
+
+Um controle remoto com só os botões que a sala usa. A comparação falha porque aqui cada cômodo pode pedir o seu controle.
+
+## Quando não usar
+
+Uma interface com um único uso não precisa existir. O erro mais comum é criar uma interface por classe.
+
+## Indo mais fundo
+
+O problema de uma interface grande aparece em três momentos. No **teste**, o dublê precisa fingir métodos que ninguém chama. Na **troca**, um segundo provedor tem de implementar tudo, inclusive o que não sabe fazer, e acaba lançando erro, o que leva direto ao problema de Liskov. Na **leitura**, a assinatura não diz o que a função realmente faz: receber o cliente inteiro permite apagar contas.
+
+Pedir pouco é também uma proteção. Quem recebe só `enviar` não apaga nada por engano.
+
+Em linguagens com interfaces declaradas, divide-se por papel: uma para enviar, outra para consultar, e a mesma classe pode cumprir as duas. Em Python, muitas vezes nem isso é preciso: passar a própria função, `correio.enviar`, é a menor interface possível.
+
+Como escolher o corte? Olhe quem chama. Se um grupo de funções usa sempre os métodos A e B, e outro usa só C, há dois papéis. Se todos usam tudo, a interface é do tamanho certo, por maior que pareça.
+
+**Erro comum:** criar uma interface para cada método antes de existir um segundo uso, e gastar mais linhas declarando do que fazendo.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que é segregação de interfaces?"
+
+Uma boa resposta fala do chamador, mostra o dublê menor e admite que dividir demais também atrapalha.
+
+<ExpliqueVoce conceito="segregacao-de-interfaces" lang="pt" pergunta="Que função sua recebe um objeto grande e usa um método só?" />

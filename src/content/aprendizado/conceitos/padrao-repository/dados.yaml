@@ -1,0 +1,31 @@
+id: padrao-repository
+trilha: arquitetura
+nivel: 2
+apelidos: {"pt": ["repository", "repositório de dados"], "en": ["repository"]}
+pergunta: {"pt": "O que o repository esconde?", "en": "What does a repository hide?"}
+resposta: {"pt": "Esconde como os dados são buscados e guardados atrás de uma interface parecida com uma coleção. Ajuda quando as consultas se repetem ou o teste precisa de memória. Com um ORM simples, pode ser só uma camada a mais.", "en": "It hides how data is fetched and stored behind a collection-like interface. It helps when queries repeat or tests need memory. With a simple ORM it can be just one more layer."}
+cobrado: ["entrevista"]
+cobrado_porque: {"pt": "Pedem para reconhecer o padrão num caso e dizer quando não usar.", "en": "They ask you to spot the pattern in a case and say when not to use it."}
+portas: []
+prerequisitos: ["arquitetura-em-camadas"]
+relacionados: ["padrao-adapter"]
+codigo: []
+fontes:
+  - {"titulo": "Martin Fowler: Repository", "url": "https://martinfowler.com/eaaCatalog/repository.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Como o Fowler descreve um repository?", "en": "How does Fowler describe a repository?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Como uma coleção de objetos do domínio", "en": "As a collection of domain objects"}, "explica": {"pt": "Quem usa pede objetos, não SQL.", "en": "Callers ask for objects, not SQL."}}
+      - {"texto": {"pt": "Como uma tabela", "en": "As a table"}, "explica": {"pt": "A ideia é esconder a tabela.", "en": "The idea is to hide the table."}}
+      - {"texto": {"pt": "Como um servidor", "en": "As a server"}, "explica": {"pt": "É uma classe ou módulo.", "en": "It is a class or module."}}
+  - pergunta: {"pt": "Um repository que só repassa o ORM ajuda?", "en": "Does a repository that only forwards the ORM help?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Pouco, e custa manutenção", "en": "Little, and it costs upkeep"}, "explica": {"pt": "Sem consulta própria, é indireção.", "en": "With no queries of its own, it is indirection."}}
+      - {"texto": {"pt": "Sim, sempre", "en": "Yes, always"}, "explica": {"pt": "Camada vazia não protege nada.", "en": "An empty layer protects nothing."}}
+      - {"texto": {"pt": "Acelera o banco", "en": "It speeds up the database"}, "explica": {"pt": "Não muda a consulta.", "en": "It does not change the query."}}
+  - pergunta: {"pt": "Qual ganho aparece no teste?", "en": "What is the testing gain?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Trocar por uma versão em memória", "en": "Swap in an in-memory version"}, "explica": {"pt": "A regra roda sem banco.", "en": "The rule runs without a database."}}
+      - {"texto": {"pt": "Dispensar testes de integração", "en": "Drop integration tests"}, "explica": {"pt": "A consulta real ainda precisa de teste.", "en": "The real query still needs a test."}}
+      - {"texto": {"pt": "Nenhum", "en": "None"}, "explica": {"pt": "A troca é o ganho principal.", "en": "The swap is the main gain."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

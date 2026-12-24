@@ -1,0 +1,31 @@
+id: padrao-arquitetural-e-de-design
+trilha: arquitetura
+nivel: 1
+apelidos: {"pt": ["architectural pattern", "design pattern"], "en": ["architectural pattern", "design pattern"]}
+pergunta: {"pt": "Padrão de arquitetura e design pattern são a mesma coisa?", "en": "Are an architecture pattern and a design pattern the same?"}
+resposta: {"pt": "Não. O padrão de arquitetura organiza o sistema inteiro (camadas, cliente e servidor). O design pattern resolve um problema local entre poucas classes ou funções (strategy, adapter). A diferença é o alcance.", "en": "No. An architecture pattern organises the whole system (layers, client and server). A design pattern solves a local problem between a few classes or functions (strategy, adapter). The difference is scope."}
+cobrado: ["entrevista", "prova"]
+cobrado_porque: {"pt": "Confundir os dois é comum, e a pergunta separa.", "en": "Mixing them up is common, and the question separates them."}
+portas: []
+prerequisitos: ["o-que-e-arquitetura"]
+relacionados: ["separacao-de-assuntos"]
+codigo: []
+fontes:
+  - {"titulo": "Refactoring Guru: Design Patterns", "url": "https://refactoring.guru/design-patterns/what-is-pattern", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Camadas (rota, regra, banco) é o quê?", "en": "Layers (route, rule, database) are what?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Padrão de arquitetura", "en": "An architecture pattern"}, "explica": {"pt": "Organiza o sistema inteiro.", "en": "It organises the whole system."}}
+      - {"texto": {"pt": "Design pattern", "en": "A design pattern"}, "explica": {"pt": "O alcance é maior que um problema local.", "en": "Its scope is bigger than a local problem."}}
+      - {"texto": {"pt": "Uma biblioteca", "en": "A library"}, "explica": {"pt": "É uma forma de organizar, não um pacote.", "en": "It is a way to organise, not a package."}}
+  - pergunta: {"pt": "Trocar como o frete é calculado sem if, passando uma função, é qual ideia?", "en": "Swapping how shipping is computed without ifs, by passing a function, is which idea?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Strategy, um design pattern", "en": "Strategy, a design pattern"}, "explica": {"pt": "Resolve um ponto específico.", "en": "It solves one specific spot."}}
+      - {"texto": {"pt": "Microsserviços", "en": "Microservices"}, "explica": {"pt": "Não há rede nenhuma.", "en": "There is no network at all."}}
+      - {"texto": {"pt": "Cliente e servidor", "en": "Client and server"}, "explica": {"pt": "Nada aqui espera pedidos.", "en": "Nothing here waits for requests."}}
+  - pergunta: {"pt": "Usar muitos design patterns melhora o sistema?", "en": "Do many design patterns make a system better?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, só onde o problema deles existe", "en": "No, only where their problem exists"}, "explica": {"pt": "Sem o problema, é indireção a mais.", "en": "Without it, it is extra indirection."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "Cada um custa leitura.", "en": "Each costs reading."}}
+      - {"texto": {"pt": "Só em linguagem orientada a objetos", "en": "Only in object-oriented languages"}, "explica": {"pt": "A linguagem não decide a utilidade.", "en": "The language does not decide usefulness."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

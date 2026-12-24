@@ -1,0 +1,63 @@
+Several ways to do one thing, and one chosen at run time.
+
+## The problem
+
+Rent adjustment can be by index, fixed or none, and each contract uses one. An `if` inside the loop grows with each new contract kind.
+
+## How it works
+
+Each rule is a function with the same signature:
+
+```python roda
+def fixed(v):
+    return v + 100
+
+def percent(v):
+    return v * 105 // 100
+
+def adjust(value, rule):
+    return rule(value)
+
+for rule in (fixed, percent):
+    print(rule.__name__,
+          adjust(2000, rule))
+```
+
+<Palpite pergunta="Which rule gives more for 2000?">
+
+```text saida
+fixed 2100
+percent 2100
+```
+
+They tie at 2000. At 3000, percent wins. `adjust` does not know which is which.
+
+</Palpite>
+
+## An analogy
+
+Getting to work by bus, bike or on foot: same destination. The comparison breaks because in code all must take and return the same shape.
+
+## When not to use it
+
+With one rule, call the function. The most common mistake is an abstract class for two lines.
+
+## Going deeper
+
+Strategy has three roles: whoever **uses** the rule, the common **shape** all follow, and each **implementation**. The shape matters most. Here it is "takes a value, returns a value".
+
+When a strategy needs configuration, a function returning a function does it: `percent(5)` hands you the five percent rule ready made. When it needs several operations that travel together, such as compute and describe, a class starts to make sense.
+
+The choice still exists somewhere. If the contract stores the rule's name in the database, there is a dictionary turning name into function, and that is what grows. That is good: it sits in one place, and a test can check that every stored name has a function.
+
+Careful with money. The examples use integers and integer division, which drops the fraction. In a real system rounding is a business rule, and every strategy must use the same one.
+
+**Common mistake:** passing the whole using object into the strategy. It starts reading and changing fields, and swapping one for another stops being safe.
+
+## How it gets asked
+
+**Common question:** "How do you avoid a growing if?"
+
+Name strategy, show the passed function and say when the `if` would be better. There is a [trade-off](/en/aprendizado/trade-offs/if-ou-strategy).
+
+<ExpliqueVoce conceito="padrao-strategy" lang="en" pergunta="Which choice in your code could be a passed function?" />

@@ -1,0 +1,72 @@
+Herdar é prometer. Liskov pergunta se o filho cumpre tudo o que o pai prometeu.
+
+## O problema
+
+Há uma classe `Contrato` com `cobrar`. Alguém cria `ContratoEncerrado` herdando dela, e faz `cobrar` lançar erro. Todo laço que cobra contratos passa a quebrar.
+
+## Como funciona
+
+Veja a lista misturada:
+
+```python roda
+class Contrato:
+    def cobrar(self):
+        return 1000
+
+class Encerrado(Contrato):
+    def cobrar(self):
+        raise ValueError("encerrado")
+
+def total(contratos):
+    return sum(c.cobrar()
+               for c in contratos)
+
+try:
+    total([Contrato(), Encerrado()])
+except ValueError as erro:
+    print("quebrou:", erro)
+```
+
+<Palpite pergunta="O total sai?">
+
+```text saida
+quebrou: encerrado
+```
+
+`total` foi escrita confiando em `Contrato`. A subclasse quebrou a promessa.
+
+</Palpite>
+
+A saída não é um `try` no laço. É o encerrado não ser um `Contrato` cobrável: ele fica fora da lista ou é outro tipo.
+
+## Uma analogia
+
+Um motorista substituto que não sabe dar ré: serve até alguém precisar. A comparação falha porque o compilador não percebe o defeito sozinho.
+
+## Quando não usar
+
+Sem herança, não há o que violar. O erro mais comum é herdar para reaproveitar código e não porque é um do outro. Veja [herança ou composição](/aprendizado/trade-offs/heranca-ou-composicao).
+
+## Indo mais fundo
+
+A promessa de um tipo vai além dos nomes dos métodos. Três coisas fazem parte dela:
+
+- **O que ele exige.** Um filho não pode pedir mais que o pai, como recusar valor zero quando o pai aceita.
+- **O que ele entrega.** Não pode devolver menos, como retornar `None` onde o pai sempre devolve número.
+- **O que se mantém verdadeiro.** Se o pai garante que o saldo nunca é negativo, o filho também garante.
+
+Python não confere nada disso ao rodar. O erro aparece em quem usa, longe da classe culpada, como no exemplo, em que quem quebra é `total`. Um verificador de tipos pega parte, como assinatura incompatível, mas não pega uma exceção nova.
+
+Um teste ajuda: escreva os casos para o tipo base e rode os mesmos para cada subtipo. Se algum falhar, a herança promete o que não cumpre.
+
+O sinal mais comum no código é `isinstance` espalhado para tratar um filho de forma especial. Cada um desses é um lugar dizendo que o subtipo não substitui a base.
+
+**Erro comum:** esvaziar o método no filho, com `pass`, para "não dar erro". O programa segue, e a cobrança simplesmente não acontece, que é pior que a exceção.
+
+## Como cobram isso
+
+**Pergunta comum:** "Quadrado pode herdar de Retângulo?"
+
+Se o retângulo promete mudar largura sem mexer na altura, o quadrado não cumpre. A resposta depende das promessas, não da geometria.
+
+<ExpliqueVoce conceito="substituicao-de-liskov" lang="pt" pergunta="Invente duas classes em que herdar parece natural e quebra uma promessa." />

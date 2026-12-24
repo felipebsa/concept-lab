@@ -1,0 +1,76 @@
+"Cada função faz uma coisa só" é a versão que todo mundo repete. Ela não ajuda, porque "uma coisa" não tem tamanho.
+
+## O problema
+
+Uma função calcula a multa e já monta o texto do aviso:
+
+```python roda
+def aviso(valor, dias):
+    multa = valor * .02 if dias else 0
+    return f"Total: {valor + multa:.2f}"
+
+print(aviso(1000, 3))
+```
+
+```text saida
+Total: 1020.00
+```
+
+O financeiro muda a multa. Quem cuida da comunicação muda a frase. As duas mudanças caem na mesma função, e um teste que compara o texto quebra quando só a regra mudou.
+
+## A definição que funciona
+
+Robert Martin: um módulo deve ter **um só motivo para mudar**, e os motivos são pessoas. Separe pelo que cada grupo pede:
+
+```python roda
+def total_com_multa(valor, dias):
+    return valor * 1.02 if dias else valor
+
+def texto_do_aviso(total):
+    return f"Total: {total:.2f}"
+
+total = total_com_multa(1000, 3)
+print(texto_do_aviso(total))
+```
+
+<Palpite pergunta="A multa e a frase agora estão separadas. A saída muda?">
+
+```text saida
+Total: 1020.00
+```
+
+Não. Muda só onde cada alteração cai, e o que cada teste protege.
+
+</Palpite>
+
+## No código real
+
+O Nidaris junta as **regras** do aluguel em `core/rent.py`: vencimento, mês seguinte, aniversário. Elas mudam pelo mesmo motivo, e a tela fica em outro lugar.
+
+## Uma analogia
+
+Uma gaveta para as contas e outra para as receitas: quem cuida de um não bagunça o outro. A comparação falha porque no código os dois precisam conversar, e a conversa também precisa de desenho.
+
+## Quando não dividir
+
+Se duas coisas sempre mudam juntas, separar só cria saltos na leitura. O erro mais comum é fazer uma classe por método e chamar de SRP.
+
+## Indo mais fundo
+
+"Motivo para mudar" fica concreto quando você pergunta **quem pediria**. No sistema de aluguel: quem cobra pede outra multa; quem atende o inquilino pede outra frase; quem cuida da infraestrutura pede outro provedor de e-mail. São três motivos, e uma função que reúne os três muda por qualquer um deles.
+
+O teste denuncia a mistura. Se para conferir uma conta você precisa montar um e-mail, ou interceptar uma chamada de rede, há responsabilidades juntas. Depois de separar, o teste da regra compara números e o do texto compara frases.
+
+Um sinal fraco, mas útil, é o nome. `calcular_e_enviar` avisa que há duas coisas. `processar` não avisa nada, e costuma esconder mais.
+
+O princípio vale em vários tamanhos: função, classe, módulo. Ele não diz que cada um deve ser pequeno. Um módulo de regras do aluguel com dez funções tem uma responsabilidade, porque todas mudam quando a regra do aluguel muda.
+
+**Erro comum:** dividir por antecipação, imaginando pedidos que ninguém fez. Separe quando os motivos já existem, ou quando um teste começa a pedir coisas que não são dele. Separar tarde custa uma refatoração; separar errado custa a refatoração e ainda o caminho de volta.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que é o princípio da responsabilidade única?"
+
+Uma boa resposta fala em motivo para mudar e em quem pede a mudança, com um exemplo.
+
+<ExpliqueVoce conceito="responsabilidade-unica" lang="pt" pergunta="Ache uma função sua que duas pessoas diferentes pediriam para mudar. Como separar?" />
