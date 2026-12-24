@@ -59,7 +59,7 @@ Animação feita em JavaScript não obedece ao CSS sozinha. O script precisa per
 
 O critério do W3C sobre movimento disparado por interação é de nível AAA, e permite manter o que for essencial. Mesmo quando o projeto mira o nível AA, respeitar a preferência custa poucas linhas.
 
-Também vale para rolagem suave, vídeo que toca sozinho e efeito de profundidade ao mover o mouse.
+Também vale para rolagem suave e efeito de profundidade ao mover o mouse. O que se mexe sozinho por mais de cinco segundos ao lado de outro conteúdo, como um carrossel, tem critério próprio, de nível A: precisa de um jeito de pausar, parar ou esconder.
 
 **Como conferir.** No Chrome, abra as ferramentas, procure o painel de renderização e emule `prefers-reduced-motion: reduce`. Recarregue a página do começo, não só depois de rolar: os erros de conteúdo invisível aparecem no carregamento. Percorra tudo e procure três coisas: blocos em branco, botões que sumiram e informação que só o movimento contava, como um aviso que apenas balançava. Para cada uma, dê um substituto parado, como texto, ícone ou cor acompanhada de texto.
 

@@ -59,7 +59,7 @@ Animation done in JavaScript does not obey CSS by itself. The script must ask wi
 
 The W3C criterion on motion triggered by interaction is level AAA, and allows keeping what is essential. Even when a project targets level AA, respecting the preference costs a few lines.
 
-It also applies to smooth scrolling, autoplaying video and depth effects that follow the mouse.
+It also applies to smooth scrolling and depth effects that follow the mouse. Anything that moves by itself for more than five seconds beside other content, such as a carousel, has its own criterion, at level A: it needs a way to pause, stop or hide it.
 
 **How to check.** In Chrome, open the developer tools, find the rendering panel and emulate `prefers-reduced-motion: reduce`. Reload from the start, not only after scrolling: invisible content bugs show up on load. Go through everything looking for three things: blank blocks, buttons that vanished and information only motion carried, such as a warning that merely shook. Give each a still substitute, such as text, an icon or colour with text.
 

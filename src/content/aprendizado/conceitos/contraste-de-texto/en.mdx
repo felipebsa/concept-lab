@@ -50,7 +50,7 @@ Large text, for the criterion, starts at 18 points, or 14 points bold, about 24 
 
 Three traps:
 
-- **Changing background.** Over a photo or gradient the ratio changes from corner to corner. The worst point counts, and a dark layer behind the text fixes it.
+- **Changing background.** Over a photo or gradient the ratio changes from corner to corner. The worst point counts, and a dark layer behind light text fixes it.
 - **Transparency.** Text with `opacity` has its colour mixed with the background. Measure the resulting colour, not the one in CSS.
 - **State.** Button text on hover, visited links and error messages count too.
 
@@ -66,6 +66,6 @@ Note that the minimum is not the ideal. A long text at 4.5 to 1 passes and can s
 
 **Common question:** "How do you make sure text is readable?"
 
-Name both values, say you measure in both themes and over images, at the lightest point behind the text.
+Name both values, say you measure in both themes and over images, at the worst point: the lightest one behind light text, the darkest one behind dark text.
 
 <ExpliqueVoce conceito="contraste-de-texto" lang="en" pergunta="Which grey text in your project have you not measured?" />

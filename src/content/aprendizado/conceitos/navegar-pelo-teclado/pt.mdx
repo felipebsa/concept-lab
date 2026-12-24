@@ -44,7 +44,7 @@ Uma porta que só abre por sensor, sem maçaneta. A comparação falha porque o 
 
 ## Quando não usar
 
-Não há caso em que dispensar o teclado seja boa ideia. O erro mais comum é `outline: none` sem substituto.
+A exceção do critério é estreita: o que depende do traço da mão, como desenhar ou assinar à mão livre. O resto da tela continua precisando do teclado. O erro mais comum é `outline: none` sem substituto.
 
 ## Indo mais fundo
 
@@ -67,7 +67,7 @@ Ferramentas automáticas acham só parte dos problemas. Nenhuma sabe se a ordem 
 
 **Armadilha de foco.** O pior defeito é entrar num componente e não conseguir sair, como um mapa ou um editor embutido que engole o Tab. Teste indo e voltando com Shift e Tab em cada um. Outro defeito comum é o foco ir para algo que não se vê: um menu fechado com `opacity: 0` continua focável. Escondido de verdade é com `display: none`, `visibility: hidden` ou o atributo `inert`.
 
-Depois de apagar um item, decida para onde o foco vai. Se o elemento focado some, a pessoa costuma voltar ao começo da página.
+Depois de apagar um item, decida para onde o foco vai. Se o elemento focado some, nenhum outro recebe o foco. No Chromium, testamos: o próximo Tab ainda vai ao vizinho, mas até lá Enter não faz nada e o contorno sumiu. Leve o foco ao item seguinte ou ao título da lista.
 
 ## Como cobram isso
 

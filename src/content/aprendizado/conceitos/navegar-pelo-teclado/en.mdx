@@ -44,7 +44,7 @@ A door that only opens by sensor, with no handle. The comparison breaks because 
 
 ## When not to use it
 
-There is no case where skipping the keyboard is a good idea. The most common mistake is `outline: none` with no replacement.
+The criterion has one narrow exception: input that depends on the path of the hand, such as freehand drawing or signing. The rest of the screen still needs the keyboard. The most common mistake is `outline: none` with no replacement.
 
 ## Going deeper
 
@@ -67,7 +67,7 @@ Automatic tools find only part of the problems. None knows whether the order mak
 
 **Focus traps.** The worst flaw is entering a component and being unable to leave, such as an embedded map or editor that swallows Tab. Test going forward and back with Shift and Tab on each one. Another common flaw is focus going to something invisible: a menu closed with `opacity: 0` is still focusable. Truly hidden means `display: none`, `visibility: hidden` or the `inert` attribute.
 
-After deleting an item, decide where focus goes. If the focused element disappears, the person usually lands back at the top of the page.
+After deleting an item, decide where focus goes. If the focused element disappears, nothing else receives focus. We tested in Chromium: the next Tab still goes to the neighbour, but until then Enter does nothing and the outline is gone. Move focus to the next item or to the list heading.
 
 ## How it gets asked
 
