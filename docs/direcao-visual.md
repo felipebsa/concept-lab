@@ -37,7 +37,7 @@ Os tamanhos estão em `src/styles/aprendizado/estudo.css`. Não crie outro sem p
 
 ## Aula, conceito e revisão (painel)
 
-- Ordem na primeira tela: pergunta, resposta curta, o problema e o começo do código.
+- Ordem no conceito: pergunta, resposta curta, o problema e o começo do código. Na página do conceito isso cabe na primeira tela em 1440px; na aula, o título e o resumo dela vêm antes.
 - Sem animação de entrada, sem título gigante, sem vidro no topo.
 - `portas: [login, banco]` no `dados.yaml` mostra a linha "No sistema aberto, aparece em". Só para conceito que está mesmo naquela etapa. Design, Git, C++ e a maioria das trilhas ficam sem ela.
 - Peça um palpite com `<Palpite pergunta="...">resposta</Palpite>` depois do exemplo, nunca antes de a pessoa conhecer os nomes que a pergunta usa. De um a dois por conceito.

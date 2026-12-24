@@ -27,8 +27,12 @@
   .palpite summary::-webkit-details-marker { display: none; }
   .palpite summary span { padding: .7rem 1.25rem; border-radius: 99px; background: var(--primary); color: var(--on-primary); font-weight: 600; font-size: 1rem; line-height: 1.4; transition: transform .16s; }
   .palpite summary:active span { transform: scale(.97); }
-  .palpite details[open] summary { height: 0; overflow: hidden; }
-  .palpite details[open] summary:focus-visible { outline: none; }
+  .palpite .palpite-fechar { display: none; }
+  /* Aberto, o vidro sai e fica só um botão pequeno: o foco do teclado continua visível. */
+  .palpite details[open] summary { height: auto; width: fit-content; border-radius: 99px; margin-bottom: .75rem; background: none; }
+  .palpite details[open] summary span { padding: .6rem 1rem; background: var(--surface-sunken); color: var(--ink); font-size: .9rem; }
+  .palpite details[open] .palpite-abrir { display: none; }
+  .palpite details[open] .palpite-fechar { display: inline; }
   .palpite-resposta { animation: abrir .5s var(--porta); }
   .palpite-resposta > * + * { margin-top: .9rem; }
   @keyframes abrir { from { opacity: 0; clip-path: inset(0 50%); } to { opacity: 1; clip-path: inset(0); } }

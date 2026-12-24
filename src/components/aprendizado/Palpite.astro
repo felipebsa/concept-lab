@@ -15,7 +15,7 @@ const lang: Lang = Astro.props.lang ?? (Astro.url.pathname.startsWith("/en") ? "
     <textarea rows="2" placeholder={ui[lang].escrevaPalpite}></textarea>
   </label>
   <details>
-    <summary class="vidro"><span>{ui[lang].abrirPalpite}</span></summary>
+    <summary class="vidro"><span class="palpite-abrir">{ui[lang].abrirPalpite}</span><span class="palpite-fechar">{ui[lang].fecharPalpite}</span></summary>
     <div class="palpite-resposta"><slot /></div>
   </details>
 </div>

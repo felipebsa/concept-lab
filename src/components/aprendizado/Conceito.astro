@@ -29,10 +29,11 @@ const nomes: Record<string, string> = { LocTis: "Nidaris" };
 ---
 <article id={conceito.id}>
   <Titulo class={nivel === 1 ? "titulo-pagina" : "titulo-conceito"}>{c.pergunta[lang]}</Titulo>
-  <div class="resposta">
+  <div class="resposta" data-pagefind-weight="3">
     <b class="so-leitor">{t.respostaCurta}</b>
     <p>{c.resposta[lang]}</p>
   </div>
+  {c.apelidos[lang].length > 0 && <p class="apelidos" data-pagefind-weight="7">{t.tambemChamado}: <span translate="no">{c.apelidos[lang].join(", ")}</span></p>}
   <Faixa lang={lang} acesas={c.portas} />
   {!c.revisao.revisado_por_felipe && <AvisoIA lang={lang} />}
 
@@ -47,12 +48,12 @@ const nomes: Record<string, string> = { LocTis: "Nidaris" };
 
   <Quiz id={conceito.id} perguntas={c.quiz} lang={lang} nivel={nivel === 1 ? 2 : 3} />
 
-  <button type="button" class="botao marcar" hidden aria-pressed="false" data-estudado={conceito.id} data-marcar={t.marcar} data-feito={t.estudado}>
+  <button type="button" class="botao marcar" data-pagefind-ignore hidden aria-pressed="false" data-estudado={conceito.id} data-marcar={t.marcar} data-feito={t.estudado}>
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6" /></svg>
     <span>{t.marcar}</span>
   </button>
 
-  <div class="fim">
+  <div class="fim" data-pagefind-ignore>
     {c.codigo.length > 0 && (
       <>
         <Sub>{t.codigoReal}</Sub>

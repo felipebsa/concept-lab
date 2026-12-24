@@ -33,6 +33,10 @@ export const conceito = z
     cobrado_porque: bi.optional(),
     // Partes do sistema aberto em que o conceito aparece de verdade. Sem relação, deixe de fora.
     portas: z.array(z.enum(portas)).default([]),
+    // Siglas e outros nomes pelos quais alguém procuraria (DIP, DI, N+1). Entram na busca e aparecem na página, por isso são por idioma.
+    apelidos: z
+      .strictObject({ pt: z.array(z.string().min(1)).default([]), en: z.array(z.string().min(1)).default([]) })
+      .default({ pt: [], en: [] }),
     prerequisitos: z.array(slug).default([]),
     relacionados: z.array(slug).default([]),
     codigo: z

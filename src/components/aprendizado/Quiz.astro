@@ -8,7 +8,7 @@ const { id, perguntas, lang, nivel } = Astro.props;
 const t = ui[lang];
 const Titulo = `h${nivel + 1}` as "h3" | "h4";
 ---
-<section class="quiz" data-quiz={id} data-certo={t.certo} data-errado={t.errado} data-escolha={t.escolha} data-refazer={t.refazer} data-conferir={t.conferir}>
+<section class="quiz" data-pagefind-ignore data-quiz={id} data-certo={t.certo} data-errado={t.errado} data-escolha={t.escolha} data-refazer={t.refazer} data-conferir={t.conferir}>
   <Titulo>{t.quiz}</Titulo>
   {perguntas.map((p, i) => (
     <fieldset>
