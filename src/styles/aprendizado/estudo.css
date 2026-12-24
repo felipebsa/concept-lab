@@ -3,7 +3,9 @@
   .estudo { display: grid; gap: 2.5rem; max-width: 76rem; margin: 0 auto; padding: 1.5rem var(--m) 6rem; }
   @media (min-width: 1024px) {
     .estudo { grid-template-columns: 15rem minmax(0, 1fr); gap: 4rem; }
-    .lateral { position: sticky; top: 1.5rem; align-self: start; max-height: calc(100svh - 3rem); overflow: auto; }
+    /* No HTML o menu vem depois do texto, para o celular abrir já no título. */
+    .leitura { grid-column: 2; grid-row: 1; }
+    .lateral { grid-column: 1; grid-row: 1; position: sticky; top: 1.5rem; align-self: start; max-height: calc(100svh - 3rem); overflow: auto; }
   }
   .leitura { min-width: 0; width: 100%; max-width: 68ch; font-size: 1.0625rem; line-height: 1.7; overflow-wrap: break-word; }
   @media (min-width: 768px) { .leitura { font-size: 1.125rem; } }
@@ -90,4 +92,10 @@
   .caminho h2 a:hover { text-decoration: underline; color: var(--primary); }
   .caminho p { color: var(--ink-muted); margin-top: .4rem; }
   .caminho .caminho-pe { font: 500 .8rem var(--mono); }
+}
+
+@layer components {
+  .marcar { margin-top: 1rem; }
+  .marcar[hidden] { display: none; }
+  .marcar[aria-pressed="false"] svg { opacity: .35; }
 }

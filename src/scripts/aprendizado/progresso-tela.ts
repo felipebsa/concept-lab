@@ -1,0 +1,27 @@
+/** Liga o módulo de progresso aos botões, ao quiz e à lista de aulas. */
+import { progresso } from "./progresso";
+
+document.querySelectorAll<HTMLButtonElement>("[data-estudado]").forEach((botao) => {
+  const id = botao.dataset.estudado!;
+  const mostrar = (sim: boolean) => {
+    botao.setAttribute("aria-pressed", String(sim));
+    botao.querySelector("span")!.textContent = sim ? botao.dataset.feito! : botao.dataset.marcar!;
+  };
+  mostrar(progresso.ler(id).estudado);
+  botao.hidden = false;
+  botao.addEventListener("click", () => mostrar(progresso.marcarEstudado(id, !progresso.ler(id).estudado).estudado));
+});
+
+document.addEventListener("resposta", (e) => {
+  const { conceito, certo } = (e as CustomEvent<{ conceito: string; certo: boolean }>).detail;
+  progresso.responder(conceito, certo);
+});
+
+// Uma aula conta como feita quando todos os conceitos dela estão estudados.
+document.querySelectorAll<HTMLElement>("[data-conceitos]").forEach((parada) => {
+  const ids = parada.dataset.conceitos!.split(" ");
+  const feitos = ids.filter((id) => progresso.ler(id).estudado).length;
+  if (feitos === ids.length) parada.setAttribute("data-feito", "");
+  const saida = parada.querySelector("[data-progresso]");
+  if (saida && feitos > 0) saida.textContent = parada.dataset[`texto${feitos}`] ?? saida.textContent;
+});
