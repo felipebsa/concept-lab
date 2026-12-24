@@ -1,5 +1,7 @@
 ---
 /** Abertura: o sistema aberto na primeira tela e as trilhas logo abaixo. */
+import { uiCarreira } from "../../i18n/aprendizado-carreira";
+import { rotasCarreira } from "../../lib/aprendizado/rotas-carreira";
 import Aprendizado from "../../layouts/Aprendizado.astro";
 import Portas from "./Portas.astro";
 import { ui, type Lang } from "../../i18n/aprendizado";
@@ -20,6 +22,8 @@ const atalhos = (["revisar", "cobrados"] as const).filter((p) => paginas.some((a
 /** O que existe além das trilhas. Cada parte nova do site entra aqui com nome, resumo e endereço. */
 const mais = [
   { nome: contrato[lang].titulo, resumo: contrato[lang].resumo, href: rotas.sistema(lang) },
+  { nome: uiCarreira[lang].entrevistas, resumo: uiCarreira[lang].entrevistasResumo, href: rotasCarreira.entrevistas(lang) },
+  { nome: uiCarreira[lang].carreiras, resumo: uiCarreira[lang].carreirasResumo, href: rotasCarreira.carreiras(lang) },
   { nome: t.tradeOff.titulo, resumo: t.tradeOff.resumo, href: rotas.tradeOffs(lang) },
   { nome: algoritmos[lang].titulo, resumo: algoritmos[lang].resumo, href: rotas.algoritmos(lang) },
 ];
