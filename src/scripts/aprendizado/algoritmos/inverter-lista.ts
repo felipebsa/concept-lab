@@ -30,7 +30,8 @@ const montar: Montar<Estado> = (palco) => {
       const v = e[nome];
       m.hidden = v === undefined;
       // None fica à esquerda (prev no começo) ou à direita (head e nxt no fim).
-      m.style.setProperty("--i", String(v ?? (nome === "prev" ? -1 : n)));
+      m.dataset.none = v !== null ? "" : nome === "prev" ? "esq" : "dir";
+      m.style.setProperty("--i", String(v ?? 0));
     }
     resposta.textContent = e.resposta === undefined ? "–" : e.resposta.length ? e.resposta.map((p) => e.nums[p]).join(" → ") : "None";
   };

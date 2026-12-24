@@ -18,10 +18,12 @@
   .il-elo[data-seta="tras"]::after { left: 1px; transform: rotate(-135deg); opacity: 1; }
   .il-elo.fechada { background: repeating-linear-gradient(90deg, rgb(255 255 255 / .16) 0 2px, transparent 2px 5px), var(--border-strong); height: 2.2rem; }
   .il-elo.fechada::before, .il-elo.fechada::after { opacity: 0; }
-  /* Cada nome tem a sua linha, na mesma grade dos nós; -1 e n são os None das pontas. */
+  /* Cada nome tem a sua linha, na mesma grade dos nós. Quem vale None fica embaixo do None da ponta. */
   .il-marcas { margin-top: .5rem; }
   .il-linha { --casa: calc((100% - 2 * var(--nada) - (var(--n) + 1) * var(--elo)) / var(--n)); position: relative; height: 1.35rem; }
   .il-linha span { position: absolute; left: calc(var(--nada) + var(--elo) + var(--i, 0) * (var(--casa) + var(--elo)) + var(--casa) / 2); transform: translateX(-50%); font-size: .82rem; font-weight: 600; transition: left .6s var(--porta); }
+  .il-linha[data-none="esq"] span { left: calc(var(--nada) / 2); }
+  .il-linha[data-none="dir"] span { left: calc(100% - var(--nada) / 2); }
   .il-linha[data-marca="head"] span { color: var(--primary); }
   .il-resposta { margin-top: 1rem; font-size: clamp(.9rem, 3vw, 1.15rem); }
   .il-resposta span { font-size: .85rem; color: var(--ink-muted); margin-right: .5rem; }

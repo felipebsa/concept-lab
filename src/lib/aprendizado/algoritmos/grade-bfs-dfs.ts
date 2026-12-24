@@ -149,7 +149,7 @@ export function passos({ mapa, versao }: Entrada): Passo<Estado>[] {
   const andados = caminho.length - 1;
   const menor = menorCaminho(mapa);
   grava(andados === menor
-    ? t(`Caminho de ${andados} passos, refeito de trás para a frente por \`came\`.${bfs ? " Na BFS ele é sempre o mais curto." : " Desta vez coincidiu com o mais curto."}`, `A path of ${andados} steps, rebuilt backwards through \`came\`.${bfs ? " With BFS it is always the shortest." : " This time it happens to be the shortest."}`)
+    ? t(`Caminho de ${andados} ${andados === 1 ? "passo" : "passos"}, refeito de trás para a frente por \`came\`.${bfs ? " Na BFS ele é sempre o mais curto." : " Desta vez coincidiu com o mais curto."}`, `A path of ${andados} ${andados === 1 ? "step" : "steps"}, rebuilt backwards through \`came\`.${bfs ? " With BFS it is always the shortest." : " This time it happens to be the shortest."}`)
     : t(`Achou um caminho de ${andados} passos, mas o mais curto tem ${menor}. A DFS devolve o primeiro que encontrar.`, `It found a path of ${andados} steps, but the shortest has ${menor}. DFS returns the first one it finds.`),
   { fim: andados === menor ? "achou" : "falhou" });
   return passos;

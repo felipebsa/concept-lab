@@ -19,7 +19,7 @@ const montar: Montar<Estado> = (palco) => {
       if (i !== null) m.style.transform = `translate(${p[i]![0]}px, ${p[i]![1]}px)`;
     }
     svg.classList.toggle("fechada", esperando);
-    voltas.textContent = `${voltas.dataset.rotulo}: ${e.voltas}`;
+    voltas.textContent = `${voltas.dataset.nome}: ${e.voltas}`;
   };
 };
 

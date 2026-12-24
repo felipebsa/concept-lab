@@ -130,7 +130,7 @@ export function passos({ palavras, gavetas: quantas, versao }: Entrada): Passo<E
   atual = soma = gaveta = undefined;
   const correto = primeiraRepetida(palavras);
   passo([2, 9], correto === null
-    ? t(`Acabaram as palavras, sem repetição. Foram ${comparacoes} comparações.`, `No words left and no repeat. It took ${comparacoes} comparisons.`)
+    ? t(`Acabaram as palavras, sem repetição. Foram ${comparacoes} ${comparacoes === 1 ? "comparação" : "comparações"}.`, `No words left and no repeat. It took ${comparacoes} ${comparacoes === 1 ? "comparison" : "comparisons"}.`)
     : t(`Devolve \`None\`, mas "${correto}" se repete.`, `It returns \`None\`, but "${correto}" is repeated.`),
   { fim: correto === null ? "terminou" : "falhou" });
   return passos;

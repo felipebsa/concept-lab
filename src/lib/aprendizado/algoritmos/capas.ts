@@ -96,6 +96,7 @@ export const capas: Record<string, () => string> = {
       .join("");
     p.forEach(([x, y], i) => (s += `<circle cx="${x}" cy="${y}" r="17" class="${i === 0 || i === 2 ? "forte" : "vivo"}"/>`));
     return s;
+  },
   // O tear do merge: cada fio é um número, do começo embaralhado ao fim em ordem.
   ordenacoes: () => {
     const { nums } = ordenacoes.cenarios[0]!.entrada;
@@ -114,6 +115,8 @@ export const capas: Record<string, () => string> = {
       s += `<path class="arco${m === 5 && a % 5 === 0 ? " forte" : ""}" d="M${a * 27 + 15} 108A${m * 13.5} ${m * 15} 0 0 0 ${(a - m) * 27 + 15} 108"/>`;
     }
     for (let a = 0; a <= 10; a++) s += r(a * 27 + 3, 112, 24, 30, a % 5 === 0 ? "forte" : "vivo");
+    return s;
+  },
   // A árvore das quatro rainhas, com o caminho que deu certo em destaque.
   rainhas: () => {
     const { nos, folhas, situacoes } = passosDasRainhas({ n: 4, comeco: [], versao: "certa" }).at(-1)!.estado;

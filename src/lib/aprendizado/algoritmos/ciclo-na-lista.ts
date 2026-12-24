@@ -171,7 +171,7 @@ function desenho(lista: Passo<Estado>[], lang: Lang) {
   const rotulo = volta < 0 ? (lang === "pt" ? "o último aponta para None" : "the last one points to None") : "";
   return `<div class="cl" translate="no">
   <svg viewBox="-8 24 376 176" aria-hidden="true"><defs><marker id="cl-ponta" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8z"/></marker></defs>${fios}${nos}${marcas}</svg>
-  <p class="cl-pe"><span data-voltas data-rotulo="${lang === "pt" ? "voltas" : "rounds"}"></span><span>${rotulo}</span></p>
+  <p class="cl-pe"><span data-voltas data-nome="${lang === "pt" ? "voltas" : "rounds"}"></span><span>${rotulo}</span></p>
 </div>`;
 }
 

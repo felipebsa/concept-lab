@@ -53,7 +53,7 @@ const montar: Montar<Estado> = (palco) => {
       const [de, ate] = trecho;
       l.classList.toggle("novo", ate === atual - 1 && e.pares.includes(de));
       l.classList.toggle("vazio", de > ate);
-      l.style.setProperty("--de", String(de + 1));
+      l.style.setProperty("--de", String(Math.min(de + 1, e.nums.length)));
       l.style.setProperty("--quantos", String(Math.max(1, ate - de + 1)));
       l.querySelector("span")!.textContent = de > ate ? "∅" : e.nums.slice(de, ate + 1).join(" ");
     });

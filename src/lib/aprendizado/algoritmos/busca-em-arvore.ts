@@ -28,7 +28,7 @@ export function passos({ nums, alvo, versao }: Entrada): Passo<Estado>[] {
   const existe = nums.includes(alvo);
   const { passos, passo } = gravador<Estado>(() => ({
     estado: { nums, alvo, atual, caminho: [...caminho], achou },
-    variaveis: [["node", atual < 0 ? "None" : String(nos[atual]!.val)], ["target", String(alvo)], ["vistos", String(caminho.length)]],
+    variaveis: [["node", atual < 0 ? "None" : String(nos[atual]!.val)], ["target", String(alvo)]],
   }));
   passo([], t(
     `Procuramos o ${alvo}. Em cada nó desta árvore, os menores ficam à esquerda e os maiores à direita.`,
