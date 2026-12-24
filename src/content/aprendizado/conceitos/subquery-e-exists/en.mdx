@@ -1,0 +1,143 @@
+The shop wants the customers who have had at least one service, one name per row. With `JOIN`, Ana appears twice. The question is not "which pairs exist?", it is "does this person have any?".
+
+## The problem
+
+```sql roda
+create table clients (
+  client_id int primary key, name text not null
+);
+create table services (
+  service_id int primary key,
+  client_id int references clients,
+  value numeric(10,2) not null
+);
+insert into clients values (1,'Ana'), (2,'Bruno'), (3,'Carla');
+insert into services values
+  (101,1,450), (102,1,1200), (103,2,80),
+  (104,null,300);
+```
+
+```sql roda
+select c.name
+from clients c
+join services s on s.client_id = c.client_id
+order by c.name;
+```
+
+<Palpite pergunta="Ana has two services. How many times does she show up?">
+
+```text saida
+name
+-----
+Ana
+Ana
+Bruno
+(3 rows)
+```
+
+Twice. `JOIN` returns one row per service.
+
+</Palpite>
+
+## Three ways to ask
+
+**A single value.** A subquery returning one cell can sit where a number would:
+
+```sql roda
+select value
+from services
+where value > (select avg(value) from services)
+order by value;
+```
+
+```text saida
+value
+-------
+1200.00
+(1 row)
+```
+
+**A list, with `IN`.** Is the customer among the ids that appear in services?
+
+```sql roda
+select name from clients
+where client_id in (select client_id from services)
+order by name;
+```
+
+```text saida
+name
+-----
+Ana
+Bruno
+(2 rows)
+```
+
+**Exists or not, with `EXISTS`.** The subquery looks at the outer row (`c.client_id`) and the database only needs to know there is a row:
+
+```sql roda
+select c.name
+from clients c
+where exists (
+  select 1 from services s
+  where s.client_id = c.client_id
+)
+order by c.name;
+```
+
+```text saida
+name
+-----
+Ana
+Bruno
+(2 rows)
+```
+
+And the opposite, who never had a service, is the same with `not exists`:
+
+```sql roda
+select c.name
+from clients c
+where not exists (
+  select 1 from services s
+  where s.client_id = c.client_id
+);
+```
+
+```text saida
+name
+-----
+Carla
+(1 row)
+```
+
+It is like asking at the front desk "is anyone from this flat here?". Seeing one person is enough to say yes; nobody needs the list of residents. The comparison fails because the database may pick a different plan from what the query suggests and join the tables at once.
+
+<Bancada lang="en" linguagem="sql" preparo={`create table clients (
+  client_id int primary key, name text not null
+);
+create table services (
+  service_id int primary key,
+  client_id int references clients,
+  value numeric(10,2) not null
+);
+insert into clients values (1,'Ana'), (2,'Bruno'), (3,'Carla');
+insert into services values
+  (101,1,450), (102,1,1200), (103,2,80),
+  (104,null,300);`} codigo={`select c.name
+from clients c
+where exists (
+  select 1 from services s
+  where s.client_id = c.client_id
+)
+order by c.name;`} />
+
+## When not to use it
+
+If you need columns from both tables, use `JOIN`: `EXISTS` brings nothing from the inner one. And do not put a single-value subquery where several rows may come: the database stops with an error. What a correlated subquery **seems** to do, running once per row, is not necessarily what happens; the [plan](/en/aprendizado/conceito/explain) answers that.
+
+## How it gets asked
+
+**Common question:** "List the customers who never had a service." A good answer uses `NOT EXISTS` or `LEFT JOIN ... IS NULL`, and knows why `NOT IN` can fail.
+
+<ExpliqueVoce conceito="subquery-e-exists" lang="en" pergunta="Explain when you would use EXISTS instead of JOIN, using the shop." />

@@ -1,0 +1,143 @@
+A oficina quer os clientes que já fizeram pelo menos um serviço, um nome por linha. Com `JOIN`, a Ana aparece duas vezes. A pergunta não é "quais pares existem?", é "esta pessoa tem algum?".
+
+## O problema
+
+```sql roda
+create table clients (
+  client_id int primary key, name text not null
+);
+create table services (
+  service_id int primary key,
+  client_id int references clients,
+  value numeric(10,2) not null
+);
+insert into clients values (1,'Ana'), (2,'Bruno'), (3,'Carla');
+insert into services values
+  (101,1,450), (102,1,1200), (103,2,80),
+  (104,null,300);
+```
+
+```sql roda
+select c.name
+from clients c
+join services s on s.client_id = c.client_id
+order by c.name;
+```
+
+<Palpite pergunta="A Ana tem dois serviços. Quantas vezes ela aparece?">
+
+```text saida
+name
+-----
+Ana
+Ana
+Bruno
+(3 linhas)
+```
+
+Duas. O `JOIN` devolve uma linha por serviço.
+
+</Palpite>
+
+## Três formas de perguntar
+
+**Um valor só.** Uma subquery que devolve uma única célula pode ficar onde ficaria um número:
+
+```sql roda
+select value
+from services
+where value > (select avg(value) from services)
+order by value;
+```
+
+```text saida
+value
+-------
+1200.00
+(1 linha)
+```
+
+**Uma lista, com `IN`.** O cliente está entre os ids que aparecem em serviços?
+
+```sql roda
+select name from clients
+where client_id in (select client_id from services)
+order by name;
+```
+
+```text saida
+name
+-----
+Ana
+Bruno
+(2 linhas)
+```
+
+**Existe ou não, com `EXISTS`.** A subquery olha a linha de fora (`c.client_id`) e o banco só precisa saber se há uma linha:
+
+```sql roda
+select c.name
+from clients c
+where exists (
+  select 1 from services s
+  where s.client_id = c.client_id
+)
+order by c.name;
+```
+
+```text saida
+name
+-----
+Ana
+Bruno
+(2 linhas)
+```
+
+E o contrário, quem nunca fez serviço, é o mesmo com `not exists`:
+
+```sql roda
+select c.name
+from clients c
+where not exists (
+  select 1 from services s
+  where s.client_id = c.client_id
+);
+```
+
+```text saida
+name
+-----
+Carla
+(1 linha)
+```
+
+É como perguntar na portaria "há alguém deste apartamento aí?". Basta ver uma pessoa para responder sim; ninguém precisa da lista dos moradores. A comparação falha porque o banco pode escolher um plano diferente do que a consulta sugere, e juntar as tabelas de uma vez.
+
+<Bancada lang="pt" linguagem="sql" preparo={`create table clients (
+  client_id int primary key, name text not null
+);
+create table services (
+  service_id int primary key,
+  client_id int references clients,
+  value numeric(10,2) not null
+);
+insert into clients values (1,'Ana'), (2,'Bruno'), (3,'Carla');
+insert into services values
+  (101,1,450), (102,1,1200), (103,2,80),
+  (104,null,300);`} codigo={`select c.name
+from clients c
+where exists (
+  select 1 from services s
+  where s.client_id = c.client_id
+)
+order by c.name;`} />
+
+## Quando não usar
+
+Se você precisa de colunas das duas tabelas, use `JOIN`: `EXISTS` não traz nada da de dentro. E não coloque uma subquery de um valor onde pode haver várias linhas: o banco para com erro. O que a subquery correlacionada **parece** fazer, rodar uma vez por linha, não é necessariamente o que acontece; quem responde é o [plano](/aprendizado/conceito/explain).
+
+## Como cobram isso
+
+**Pergunta comum:** "Liste clientes que nunca fizeram um serviço." Uma boa resposta usa `NOT EXISTS` ou `LEFT JOIN ... IS NULL`, e sabe por que `NOT IN` pode falhar.
+
+<ExpliqueVoce conceito="subquery-e-exists" lang="pt" pergunta="Explique quando você usaria EXISTS em vez de JOIN, com o caso da oficina." />

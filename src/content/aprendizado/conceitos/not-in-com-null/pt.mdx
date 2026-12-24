@@ -1,0 +1,118 @@
+A oficina quer os clientes que **nunca** fizeram um serviço. A Carla é uma. A consulta roda sem erro e devolve uma lista vazia.
+
+## O problema
+
+Um dos serviços foi lançado sem cliente, um atendimento de balcão (`client_id` é `NULL`).
+
+```sql roda
+create table clients (
+  client_id int primary key, name text not null
+);
+create table services (
+  service_id int primary key,
+  client_id int references clients,
+  value numeric(10,2) not null
+);
+insert into clients values (1,'Ana'), (2,'Bruno'), (3,'Carla');
+insert into services values
+  (101,1,450), (102,1,1200), (103,2,80),
+  (104,null,300);
+```
+
+```sql roda
+select name
+from clients
+where client_id not in (select client_id from services);
+```
+
+<Palpite pergunta="A Carla aparece?">
+
+```text saida
+name
+----
+(0 linhas)
+```
+
+Não. Zero linhas, sem aviso.
+
+</Palpite>
+
+## Por que
+
+`x not in (a, b, c)` quer dizer "x é diferente de a, e de b, e de c". Quando um deles é `NULL`, a comparação com ele não é verdadeira nem falsa: é **desconhecida**. E `verdadeiro e desconhecido` é desconhecido.
+
+```sql roda
+select 3 not in (1, 2) as sem_nulo,
+       3 not in (1, 2, null) as com_nulo;
+```
+
+```text saida
+sem_nulo | com_nulo
+---------+---------
+true     | NULL
+(1 linha)
+```
+
+Para o `WHERE`, desconhecido é igual a falso: a linha some. Como isso vale para **toda** linha, a lista inteira some. Se o número está na lista, o resultado continua `false`, por isso o `IN` simples parece funcionar.
+
+## Duas saídas
+
+```sql roda
+select c.name
+from clients c
+where not exists (
+  select 1 from services s
+  where s.client_id = c.client_id
+);
+```
+
+```text saida
+name
+-----
+Carla
+(1 linha)
+```
+
+O `NOT EXISTS` pergunta se há uma linha com o mesmo id. A comparação com `NULL` não encontra nada, e é exatamente isso que você quer. A outra saída é filtrar os nulos:
+
+```sql roda
+select name from clients
+where client_id not in (
+  select client_id from services
+  where client_id is not null
+);
+```
+
+```text saida
+name
+-----
+Carla
+(1 linha)
+```
+
+Pense numa lista de presença em que alguém escreveu um nome ilegível. A pergunta "a Carla **não** está na lista?" fica sem resposta certa: o rabisco pode ser ela. A comparação falha num ponto: você poderia perguntar a quem escreveu; o banco não pode.
+
+<Bancada lang="pt" linguagem="sql" preparo={`create table clients (
+  client_id int primary key, name text not null
+);
+create table services (
+  service_id int primary key,
+  client_id int references clients,
+  value numeric(10,2) not null
+);
+insert into clients values (1,'Ana'), (2,'Bruno'), (3,'Carla');
+insert into services values
+  (101,1,450), (102,1,1200), (103,2,80),
+  (104,null,300);`} codigo={`select name
+from clients
+where client_id not in (select client_id from services);`} />
+
+## Quando o NOT IN está seguro
+
+Com uma coluna `not null`, ou uma lista escrita à mão, o `NOT IN` é claro e funciona. O perigo está numa coluna que aceita nulo hoje, ou que vai aceitar amanhã. Por hábito, para "quem não tem", prefira `NOT EXISTS`.
+
+## Como cobram isso
+
+**Pergunta comum:** "Esta consulta com `NOT IN` devolve vazio. Por quê?" Uma boa resposta fala em lógica de três valores e mostra a correção com `NOT EXISTS`.
+
+<ExpliqueVoce conceito="not-in-com-null" lang="pt" pergunta="Explique por que um único NULL na subquery esvaziou o resultado inteiro." />

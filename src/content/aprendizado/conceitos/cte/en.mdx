@@ -1,0 +1,106 @@
+The owner asks: "which customers spend more than the average **per customer**?". To answer, you first add up per customer and only then average the sums. Two steps, and nested SQL gets hard to read.
+
+## The problem
+
+```sql roda
+create table clients (
+  client_id int primary key, name text not null
+);
+create table services (
+  service_id int primary key,
+  client_id int references clients,
+  value numeric(10,2) not null
+);
+insert into clients values (1,'Ana'), (2,'Bruno'), (3,'Carla');
+insert into services values
+  (101,1,450), (102,1,1200), (103,2,80),
+  (104,null,300);
+```
+
+In a single query, subqueries inside subqueries:
+
+```sql roda
+select client_id, sum(value) as total
+from services
+where client_id is not null
+group by client_id
+having sum(value) > (
+  select avg(total) from (
+    select sum(value) as total from services
+    where client_id is not null
+    group by client_id
+  ) as per_client
+);
+```
+
+```text saida
+client_id | total
+----------+--------
+1         | 1650.00
+(1 row)
+```
+
+It works. Notice the same calculation was written twice.
+
+## Naming the steps
+
+`WITH` defines an intermediate result under a name. You then use it as if it were a table:
+
+```sql roda
+with totals as (
+  select client_id, sum(value) as total
+  from services
+  where client_id is not null
+  group by client_id
+)
+select c.name, t.total
+from totals t
+join clients c using (client_id)
+where t.total > (select avg(total) from totals);
+```
+
+<Palpite pergunta="Which customers beat the average of the sums? Ana spent 1650, Bruno 80.">
+
+```text saida
+name | total
+-----+--------
+Ana  | 1650.00
+(1 row)
+```
+
+The average of 1650 and 80 is 865, and only Ana beats it.
+
+</Palpite>
+
+Now it reads top to bottom: totals first, then the comparison. The name `totals` exists only for this query; after the semicolon it is gone.
+
+Think of scratch work on paper: you compute a subtotal, name it and use it further down. The analogy fails because the database is not obliged to compute the scratch work first. In PostgreSQL, a CTE with no side effects, used once, is usually folded into the main query, and outer filters are pushed into it. Used more than once, as here, it is computed separately. `MATERIALIZED` and `NOT MATERIALIZED` ask for one behavior or the other.
+
+<Bancada lang="en" linguagem="sql" preparo={`create table clients (
+  client_id int primary key, name text not null
+);
+create table services (
+  service_id int primary key,
+  client_id int references clients,
+  value numeric(10,2) not null
+);
+insert into clients values (1,'Ana'), (2,'Bruno'), (3,'Carla');
+insert into services values
+  (101,1,450), (102,1,1200), (103,2,80),
+  (104,null,300);`} codigo={`with totals as (
+  select client_id, sum(value) as total
+  from services
+  where client_id is not null
+  group by client_id
+)
+select * from totals order by total desc;`} />
+
+## When not to use it
+
+A CTE for a one-line filter makes the query longer for nothing. And do not use it as a performance patch without measuring: compare with `EXPLAIN`. The common mistake is chaining many CTEs nobody can test alone; if a step grew big, run its `select` on its own while writing.
+
+## How it gets asked
+
+**Common question:** "What is the difference between a CTE and a subquery?" A good answer says both can give the same result, that a CTE adds naming and reuse, allows recursion with `WITH RECURSIVE`, and that performance depends on the plan.
+
+<ExpliqueVoce conceito="cte" lang="en" pergunta="Say the nested query out loud as named steps, and state what each step returns." />

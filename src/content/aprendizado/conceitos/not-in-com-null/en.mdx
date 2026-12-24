@@ -1,0 +1,118 @@
+The shop wants the customers who **never** had a service. Carla is one. The query runs with no error and returns an empty list.
+
+## The problem
+
+One service was recorded with no customer, a walk-in (`client_id` is `NULL`).
+
+```sql roda
+create table clients (
+  client_id int primary key, name text not null
+);
+create table services (
+  service_id int primary key,
+  client_id int references clients,
+  value numeric(10,2) not null
+);
+insert into clients values (1,'Ana'), (2,'Bruno'), (3,'Carla');
+insert into services values
+  (101,1,450), (102,1,1200), (103,2,80),
+  (104,null,300);
+```
+
+```sql roda
+select name
+from clients
+where client_id not in (select client_id from services);
+```
+
+<Palpite pergunta="Does Carla show up?">
+
+```text saida
+name
+----
+(0 rows)
+```
+
+No. Zero rows, no warning.
+
+</Palpite>
+
+## Why
+
+`x not in (a, b, c)` means "x differs from a, and from b, and from c". When one of them is `NULL`, comparing with it is neither true nor false: it is **unknown**. And `true and unknown` is unknown.
+
+```sql roda
+select 3 not in (1, 2) as without_null,
+       3 not in (1, 2, null) as with_null;
+```
+
+```text saida
+without_null | with_null
+-------------+----------
+true         | NULL
+(1 row)
+```
+
+For `WHERE`, unknown is as good as false: the row goes. Since this applies to **every** row, the whole list goes. If the number is in the list, the result stays `false`, which is why plain `IN` seems to work.
+
+## Two ways out
+
+```sql roda
+select c.name
+from clients c
+where not exists (
+  select 1 from services s
+  where s.client_id = c.client_id
+);
+```
+
+```text saida
+name
+-----
+Carla
+(1 row)
+```
+
+`NOT EXISTS` asks whether a row with the same id exists. Comparing with `NULL` finds nothing, and that is exactly what you want. The other way is to filter the nulls:
+
+```sql roda
+select name from clients
+where client_id not in (
+  select client_id from services
+  where client_id is not null
+);
+```
+
+```text saida
+name
+-----
+Carla
+(1 row)
+```
+
+Think of an attendance sheet where someone wrote an unreadable name. "Is Carla **not** on the list?" has no certain answer: the scribble might be her. The comparison fails in one way: you could ask whoever wrote it; the database cannot.
+
+<Bancada lang="en" linguagem="sql" preparo={`create table clients (
+  client_id int primary key, name text not null
+);
+create table services (
+  service_id int primary key,
+  client_id int references clients,
+  value numeric(10,2) not null
+);
+insert into clients values (1,'Ana'), (2,'Bruno'), (3,'Carla');
+insert into services values
+  (101,1,450), (102,1,1200), (103,2,80),
+  (104,null,300);`} codigo={`select name
+from clients
+where client_id not in (select client_id from services);`} />
+
+## When NOT IN is safe
+
+With a `not null` column, or a list you typed by hand, `NOT IN` is clear and works. The danger is a column that accepts nulls today, or will tomorrow. As a habit, for "who has none", prefer `NOT EXISTS`.
+
+## How it gets asked
+
+**Common question:** "This query with `NOT IN` returns nothing. Why?" A good answer talks about three-valued logic and shows the `NOT EXISTS` fix.
+
+<ExpliqueVoce conceito="not-in-com-null" lang="en" pergunta="Explain why a single NULL in the subquery emptied the whole result." />

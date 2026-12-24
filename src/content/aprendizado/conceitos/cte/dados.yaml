@@ -1,0 +1,30 @@
+id: cte
+trilha: sql
+nivel: 2
+apelidos: {"pt": ["CTE", "WITH"], "en": ["CTE", "WITH"]}
+pergunta: {"pt": "Para que serve o WITH (CTE)?", "en": "What is WITH (a CTE) for?"}
+resposta: {"pt": "Dá nome a um resultado intermediário para a consulta usar adiante. Serve para ler em passos e para reaproveitar um cálculo. Não é automaticamente mais rápido; no PostgreSQL, uma CTE simples pode ser fundida à consulta.", "en": "It names an intermediate result for the rest of the query to use. It helps you read in steps and reuse a calculation. It is not automatically faster; in PostgreSQL a plain CTE may be merged into the query."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Consultas de relatório costumam usar CTE e perguntam diferença para subquery.", "en": "Report queries often use CTEs, and interviews ask how they differ from a subquery."}
+portas: ["banco"]
+prerequisitos: ["subquery-e-exists"]
+relacionados: ["join-que-multiplica"]
+fontes:
+  - {"titulo": "PostgreSQL 19: WITH Queries", "url": "https://www.postgresql.org/docs/current/queries-with.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Uma CTE é uma tabela salva no banco?", "en": "Is a CTE a table saved in the database?"}
+    alternativas:
+      - {"texto": {"pt": "Não, vale só para a consulta em que foi escrita", "en": "No, it lives only for the query it is written in"}, "explica": {"pt": "Depois do ponto e vírgula, o nome não existe.", "en": "After the semicolon the name is gone."}, "correta": true}
+      - {"texto": {"pt": "Sim, até a conexão fechar", "en": "Yes, until the connection closes"}, "explica": {"pt": "Isso é tabela temporária.", "en": "That is a temporary table."}}
+      - {"texto": {"pt": "Sim, como uma view", "en": "Yes, like a view"}, "explica": {"pt": "A view fica gravada; a CTE não.", "en": "A view is stored; a CTE is not."}}
+  - pergunta: {"pt": "Por que somar numa CTE antes de juntar duas tabelas?", "en": "Why sum in a CTE before joining two tables?"}
+    alternativas:
+      - {"texto": {"pt": "Para ter uma linha por chave e não multiplicar", "en": "To get one row per key and avoid multiplying"}, "explica": {"pt": "É o conserto do JOIN que dobra a soma.", "en": "It is the fix for the join that doubles the sum."}, "correta": true}
+      - {"texto": {"pt": "Porque a CTE é sempre mais rápida", "en": "Because a CTE is always faster"}, "explica": {"pt": "O motivo é a correção do resultado.", "en": "The reason is correctness."}}
+      - {"texto": {"pt": "Porque JOIN não aceita subquery", "en": "Because JOIN does not accept subqueries"}, "explica": {"pt": "Aceita.", "en": "It does."}}
+  - pergunta: {"pt": "MATERIALIZED numa CTE faz o quê?", "en": "What does MATERIALIZED do on a CTE?"}
+    alternativas:
+      - {"texto": {"pt": "Obriga a calcular o resultado separadamente, sem fundir", "en": "Forces it to be computed separately, not merged"}, "explica": {"pt": "Útil quando o cálculo é caro e usado várias vezes; impede que filtros de fora entrem nele.", "en": "Useful when the computation is expensive and reused; outer filters cannot be pushed into it."}, "correta": true}
+      - {"texto": {"pt": "Grava a CTE em disco para sempre", "en": "Saves the CTE to disk forever"}, "explica": {"pt": "Vale só durante a consulta.", "en": "It lasts only for the query."}}
+      - {"texto": {"pt": "Cria um índice", "en": "Creates an index"}, "explica": {"pt": "Não cria índice.", "en": "It creates no index."}}
+revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}
