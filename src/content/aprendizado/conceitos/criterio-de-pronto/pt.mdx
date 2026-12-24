@@ -1,0 +1,82 @@
+A IA escreve o cupom e responde: "pronto, funcionando". Você testa um pedido de R$ 50 com cupom de R$ 80 e o total sai **menos R$ 30**. Do ponto de vista dela, estava pronto: nada dizia o contrário.
+
+## O problema
+
+Quem não tem como conferir o próprio trabalho para quando ele parece certo. O teste passa a ser você, e cada erro espera até que você tropece nele. Quanto mais a IA trabalha sozinha, mais erros ficam na fila.
+
+A [documentação do Claude Code](https://code.claude.com/docs/en/best-practices) (lida em 24/12/2026) diz para dar algo que responda **passou ou falhou**: um teste, o código de saída do build, um linter, um script que compara saídas.
+
+## Uma analogia
+
+É o gabarito de uma prova. Com ele, o aluno corrige sozinho e tenta de novo.
+
+Ela falha aqui: o gabarito de prova está certo e completo. O seu teste cobre só os casos que alguém lembrou de escrever, e uma IA pode até ajustar o código para aqueles casos e nada mais.
+
+## Como se faz
+
+Antes de pedir o código, escreva os casos. Este é um exemplo didático da regra da loja, sem frete:
+
+```python roda
+def total(produtos, cupom, frete=0):
+    desconto = min(cupom, produtos)
+    return produtos - desconto + frete
+
+casos = [
+    ((100, 20, 0), 80),
+    ((50, 80, 0), 0),
+    ((50, 80, 15), 15),
+]
+for entrada, esperado in casos:
+    saiu = total(*entrada)
+    print(entrada, "ok" if saiu == esperado else saiu)
+```
+
+```text saida
+(100, 20, 0) ok
+(50, 80, 0) ok
+(50, 80, 15) ok
+```
+
+Os três casos viram parte do pedido:
+
+```text
+Implemente o cupom. Casos:
+100 com cupom 20 = 80
+50 com cupom 80 = 0, nunca negativo
+50 com cupom 80 e frete 15 = 15
+Rode os testes e cole a saída.
+```
+
+<Palpite pergunta="Sem o min() na primeira linha da função, quais casos falham?">
+
+Os dois em que o cupom é maior que os produtos:
+
+```python roda
+def sem_min(produtos, cupom, frete=0):
+    return produtos - cupom + frete
+
+for entrada, esperado in casos:
+    print(entrada, esperado, sem_min(*entrada))
+```
+
+```text saida
+(100, 20, 0) 80 80
+(50, 80, 0) 0 -30
+(50, 80, 15) 15 -15
+```
+
+O primeiro caso passa nas duas versões. Um teste só com ele aprovaria o erro.
+
+</Palpite>
+
+## Quanto forçar
+
+Há degraus. Pedir no texto ("rode os testes até passar") deixa a IA decidir quando está satisfeita. Um [hook](https://code.claude.com/docs/en/hooks) na hora de encerrar roda o seu script e a manda de volta ao trabalho se ele falhar, o que não depende da boa vontade do modelo. Hooks aparecem na aula 4.
+
+## Quando não exagerar
+
+Num rascunho que você vai jogar fora, montar testes antes custa mais que olhar a tela. O critério pode ser uma captura de tela comparada ao desenho.
+
+O erro mais comum é aceitar "todos os testes passam" sem a saída. Peça o comando e o que ele imprimiu: ler isso é mais rápido que rodar tudo de novo.
+
+<ExpliqueVoce conceito="criterio-de-pronto" lang="pt" pergunta="Escreva três casos de passou ou falhou para uma função sua, incluindo um que quebra a versão ingênua." />

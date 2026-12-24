@@ -1,0 +1,68 @@
+Um `lista.json` resolve o primeiro dia de quase todo projeto. A pergunta é quando ele começa a perder dados.
+
+## O problema
+
+Você guarda imóveis num arquivo. Cadastrar é ler tudo, acrescentar e regravar. Agora dois pedidos chegam juntos e os dois leem antes de gravar:
+
+```python roda
+import json, os, tempfile
+
+pasta = tempfile.mkdtemp()
+caminho = os.path.join(pasta, "imoveis.json")
+
+def ler():
+    with open(caminho, encoding="utf-8") as f:
+        return json.load(f)
+
+def gravar(lista):
+    with open(caminho, "w",
+              encoding="utf-8") as f:
+        json.dump(lista, f)
+
+gravar([])
+a = ler()
+b = ler()
+gravar(a + ["casa"])
+gravar(b + ["apto"])
+print(ler())
+```
+
+<Palpite pergunta="Quantos imóveis ficam no arquivo?">
+
+```text saida
+['apto']
+```
+
+Um. A casa sumiu sem erro nenhum.
+
+</Palpite>
+
+O exemplo faz a ordem ruim de propósito. Na vida real ela acontece de vez em quando, o que é pior para achar.
+
+## Os outros três problemas
+
+- **Queda no meio:** o programa morre durante a escrita e o arquivo fica pela metade.
+- **Busca:** achar um item exige ler e interpretar tudo.
+- **Regra:** nada impede gravar um imóvel sem endereço.
+
+## Como o banco ajuda
+
+Um banco junta as gravações em ordem, desfaz o que ficou incompleto, cria índices para buscar e recusa dado inválido. O SQLite faz isso num arquivo só, sem servidor. A documentação dele diz que ele não concorre com bancos cliente-servidor, e sim com abrir um arquivo na mão.
+
+Segundo a mesma página, vale passar para um banco servidor, como o PostgreSQL, quando os dados estão em outra máquina, há muitos gravando ao mesmo tempo ou o volume é muito grande.
+
+## Uma analogia
+
+Um caderno contra um cartório. O caderno é rápido e é seu. O cartório confere, ordena e não deixa duas pessoas registrarem a mesma coisa. A comparação falha porque o SQLite dá boa parte das garantias sem balcão nenhum.
+
+## Quando ficar no arquivo
+
+Configuração, exportação, log e um script pessoal vivem bem em arquivo. O custo do banco é esquema, migração e, no caso de servidor, algo para manter no ar. O erro mais comum é reescrever um banco aos poucos, com travas e cópias de segurança feitas à mão.
+
+## Como cobram isso
+
+**Pergunta comum:** "Quando você usaria SQLite e quando PostgreSQL?"
+
+Uma boa resposta fala de concorrência de escrita, de onde os dados estão e do custo de operar, sem chamar o SQLite de brinquedo.
+
+<ExpliqueVoce conceito="arquivo-ou-banco" lang="pt" pergunta="Seu projeto guarda tudo em JSON. Que sinal faria você trocar, e para quê?" />

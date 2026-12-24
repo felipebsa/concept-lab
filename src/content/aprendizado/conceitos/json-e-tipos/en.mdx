@@ -1,0 +1,67 @@
+JSON is the format nearly every API speaks. It is small on purpose, and what does not fit gets transformed on the way.
+
+## The problem
+
+```python roda
+import json
+from decimal import Decimal
+
+outgoing = {1: (1, 2)}
+back = json.loads(json.dumps(outgoing))
+print(back)
+
+try:
+    json.dumps({"value": Decimal("1500.00")})
+except TypeError as error:
+    print(error)
+```
+
+<Palpite pergunta="Do the key 1 and the tuple come back as they were?">
+
+```text saida
+{'1': [1, 2]}
+Object of type Decimal is not JSON serializable
+```
+
+No. The key became a string and the tuple became a list, silently. The `Decimal` does not even get through.
+
+</Palpite>
+
+## How it works
+
+JSON has six things: string, number, `true`/`false`, `null`, array and object. It has no date, exact decimal, set or file. Each needs an agreement: a date as an ISO 8601 string, money as a string or number, a file in another request.
+
+Numbers have traps too. Python's `json` writes `NaN`, which the standard does not allow. And JavaScript loses precision on very large integers:
+
+```text
+> JSON.parse("9007199254740993")
+9007199254740992
+```
+
+## An analogy
+
+It is like sending a cake through a postal form: the recipe fits, the cake does not. The comparison breaks because nobody warns you something changed; the data arrives looking right.
+
+## In real code
+
+Nidaris uses `Decimal` inside and converts in the contract response:
+
+```python
+value: float  # número no JSON;
+              # um Decimal viraria texto
+start_date: datetime
+```
+
+The comment says a `Decimal` would become text. It is a choice with a cost: the screen gets a plain number that is easy to add, and loses guaranteed exactness. To display a value it is fine. If the screen computed charges, text or cents would be safer.
+
+## When not to use JSON
+
+For large files, images or huge volumes of numbers, binary formats or file uploads cost less. For the rest, JSON wins because anyone can read it. The most common mistake is trusting that the type survives the trip.
+
+## How it gets asked
+
+**Common question:** "How do you send dates and money through an API?"
+
+A good answer picks a format, states the time zone of dates and explains the `float` risk.
+
+<ExpliqueVoce conceito="json-e-tipos" lang="en" pergunta="Draft the JSON of a contract with value, start and end, and defend each field's format." />

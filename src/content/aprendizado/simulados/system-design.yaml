@@ -1,0 +1,215 @@
+{
+ "id": "system-design",
+ "ordem": 4,
+ "titulo": {
+  "pt": "System design",
+  "en": "System design"
+ },
+ "resumo": {
+  "pt": "A agenda de uma rede de barbearias, do requisito à falha.",
+  "en": "Scheduling for a barbershop chain, from requirements to failure."
+ },
+ "minutos": 50,
+ "abertura": {
+  "pt": "Fale em voz alta. Os números são suposições do enunciado.",
+  "en": "Think out loud. The numbers are assumptions of the exercise."
+ },
+ "partes": [
+  {
+   "nome": {
+    "pt": "Requisitos",
+    "en": "Requirements"
+   },
+   "minutos": 8,
+   "itens": [
+    {
+     "id": "requisitos",
+     "enunciado": {
+      "pt": "Projete o agendamento de uma rede com 200 barbearias. Antes de desenhar, diga o que você perguntaria.",
+      "en": "Design booking for a chain of 200 barbershops. Before drawing anything, say what you would ask."
+     },
+     "pontos": [
+      {
+       "pt": "Quem agenda, remarca, cancela e paga.",
+       "en": "Who books, reschedules, cancels and pays."
+      },
+      {
+       "pt": "Fuso horário das lojas e o horário de funcionamento.",
+       "en": "The shops' time zones and opening hours."
+      },
+      {
+       "pt": "O que fica de fora desta primeira versão.",
+       "en": "What is left out of this first version."
+      },
+      {
+       "pt": "Os dados de uma barbearia não aparecem para outra.",
+       "en": "One shop's data never shows up for another."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nome": {
+    "pt": "Conta",
+    "en": "Back-of-envelope"
+   },
+   "minutos": 5,
+   "itens": [
+    {
+     "id": "conta",
+     "enunciado": {
+      "pt": "Suponha 5 barbeiros por loja e 16 horários por dia para cada um. Quantas reservas por dia são, no máximo, e o que isso diz sobre a escala?",
+      "en": "Assume 5 barbers per shop and 16 slots a day each. How many bookings a day at most, and what does that say about scale?"
+     },
+     "pontos": [
+      {
+       "pt": "200 × 5 × 16 = 16 mil reservas por dia.",
+       "en": "200 × 5 × 16 = 16,000 bookings a day."
+      },
+      {
+       "pt": "Em média, menos de uma reserva por segundo (16.000 ÷ 86.400 ≈ 0,19).",
+       "en": "On average, under one booking per second (16,000 ÷ 86,400 ≈ 0.19)."
+      },
+      {
+       "pt": "O pico é maior que a média: diga quanto você supõe, e que continua sendo pouco.",
+       "en": "The peak is above the average: state your assumption, and that it is still small."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nome": {
+    "pt": "API e dados",
+    "en": "API and data"
+   },
+   "minutos": 7,
+   "itens": [
+    {
+     "id": "api",
+     "enunciado": {
+      "pt": "Liste as principais operações da API e as tabelas.",
+      "en": "List the main API operations and the tables."
+     },
+     "pontos": [
+      {
+       "pt": "Loja, barbeiro, serviço, cliente e agendamento com início e fim.",
+       "en": "Shop, barber, service, customer and an appointment with start and end."
+      },
+      {
+       "pt": "Ver horários livres, criar, remarcar e cancelar.",
+       "en": "See free slots, create, reschedule and cancel."
+      },
+      {
+       "pt": "Horários guardados com fuso, e o identificador da loja em toda consulta.",
+       "en": "Times stored time zone aware, and the shop id in every query."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nome": {
+    "pt": "Desenho",
+    "en": "Design"
+   },
+   "minutos": 10,
+   "itens": [
+    {
+     "id": "desenho",
+     "enunciado": {
+      "pt": "Desenhe as partes do sistema e explique por que cada uma existe.",
+      "en": "Draw the parts of the system and explain why each one exists."
+     },
+     "pontos": [
+      {
+       "pt": "Uma aplicação e um PostgreSQL bastam para essa conta.",
+       "en": "One application and one PostgreSQL are enough for this load."
+      },
+      {
+       "pt": "Uma fila para os lembretes, para o envio não segurar o pedido.",
+       "en": "A queue for reminders, so sending does not hold the request."
+      },
+      {
+       "pt": "Cada peça a mais vem com o que ganha e o que passa a manter. Não há resposta única.",
+       "en": "Every extra part comes with what it buys and what it costs to run. There is no single answer."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nome": {
+    "pt": "Ponto difícil",
+    "en": "The hard part"
+   },
+   "minutos": 12,
+   "itens": [
+    {
+     "pergunta": "sql-modelar-agenda"
+    }
+   ]
+  },
+  {
+   "nome": {
+    "pt": "Falha e crescimento",
+    "en": "Failure and growth"
+   },
+   "minutos": 8,
+   "itens": [
+    {
+     "id": "falha",
+     "enunciado": {
+      "pt": "A fila parou e, depois, o banco saiu do ar. O que a pessoa usuária vê, e o que se perde?",
+      "en": "The queue stopped and then the database went down. What does the user see, and what is lost?"
+     },
+     "pontos": [
+      {
+       "pt": "Fila parada: reservar continua funcionando; o lembrete atrasa e há um alerta.",
+       "en": "Queue down: booking still works; reminders are late and an alert fires."
+      },
+      {
+       "pt": "Enviar de novo não duplica o lembrete.",
+       "en": "Retrying does not send the reminder twice."
+      },
+      {
+       "pt": "Banco fora: a tela avisa o erro e não finge que reservou.",
+       "en": "Database down: the screen shows the error and never pretends the booking went through."
+      },
+      {
+       "pt": "Backup com restauração testada, e quanto dado se aceita perder.",
+       "en": "Backups with tested restore, and how much data loss is acceptable."
+      }
+     ]
+    },
+    {
+     "id": "crescimento",
+     "enunciado": {
+      "pt": "O sistema passou a atender várias redes, e uma só traz metade do movimento. O que muda?",
+      "en": "The system now serves several chains, and a single one brings half of the traffic. What changes?"
+     },
+     "pontos": [
+      {
+       "pt": "Medir antes de mexer: onde está o limite de verdade.",
+       "en": "Measure before changing: find the real bottleneck."
+      },
+      {
+       "pt": "Índice por loja e data, limite de pedidos por rede e cache do que se lê muito.",
+       "en": "Index by shop and date, rate limits per chain and caching for heavy reads."
+      },
+      {
+       "pt": "Separar o banco por rede só se a medida pedir, dizendo o que fica mais difícil.",
+       "en": "Split the database by chain only if measurements call for it, saying what gets harder."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "revisao": {
+  "escrito_por": "ia",
+  "revisado_por_ia": true,
+  "revisado_por_felipe": false
+ }
+}

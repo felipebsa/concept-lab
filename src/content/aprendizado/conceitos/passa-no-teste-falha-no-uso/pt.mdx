@@ -1,0 +1,97 @@
+O cupom está pronto, três testes verdes. Na primeira semana, um cliente paga R$ 40 num pedido de R$ 100 com um cupom de R$ 20. Ele clicou três vezes em "aplicar".
+
+## O problema
+
+Código gerado costuma parecer limpo: nomes bons, comentários, estrutura conhecida. A aparência baixa a guarda. E os testes, às vezes escritos pela mesma IA, perguntam o que o código já responde.
+
+## Uma analogia
+
+É revisar uma conta de restaurante que veio impressa e bonita. A soma pode estar certa e o prato não ter sido pedido.
+
+Ela falha aqui: na conta você sabe o que consumiu. No código, a lista do que deveria acontecer precisa ser montada por você.
+
+## O caso do clique duplo
+
+```python roda
+class Carrinho:
+    def __init__(self, total):
+        self.total = total
+
+    def aplicar(self, desconto):
+        self.total = max(self.total - desconto, 0)
+
+c = Carrinho(100)
+c.aplicar(20)
+print("um clique:", c.total)
+```
+
+```text saida
+um clique: 80
+```
+
+O teste passa. Agora repita o pedido:
+
+<Palpite pergunta="Mais dois cliques no mesmo cupom. Qual o total?">
+
+```python roda
+c.aplicar(20)
+c.aplicar(20)
+print("três cliques:", c.total)
+```
+
+```text saida
+três cliques: 40
+```
+
+Cada chamada desconta de novo. O conserto é guardar o que já foi aplicado:
+
+```python roda
+class CarrinhoUmCupom(Carrinho):
+    cupom = None
+
+    def aplicar(self, desconto):
+        if self.cupom is None:
+            self.cupom = desconto
+            super().aplicar(desconto)
+
+c = CarrinhoUmCupom(100)
+for _ in range(3):
+    c.aplicar(20)
+print("três cliques:", c.total)
+```
+
+```text saida
+três cliques: 80
+```
+
+Num servidor com vários processos, isso ainda não basta: dois pedidos simultâneos podem passar os dois pelo `if`. A trava precisa estar no banco.
+
+</Palpite>
+
+## Uma lista para perguntar
+
+- O mesmo pedido chega duas vezes?
+- Dois usuários ao mesmo tempo?
+- Vazio, zero, negativo, enorme?
+- Falha no meio: fica metade gravada?
+- Outra pessoa consegue fazer isso no meu pedido?
+
+## Leia o que mudou
+
+Veja o diff inteiro, e primeiro os testes: se uma asserção sumiu ou ficou mais frouxa, o verde não vale. Procure também o que entrou sem ser pedido: dependência nova, arquivo de configuração, um `try` que engole o erro.
+
+Se você não entende um trecho, peça a explicação e **confira** nela o caso concreto. Explicação convincente não é execução.
+
+## Transforme o achado em teste
+
+Cada caso que você descobriu na revisão vale um teste. O do clique triplo leva três linhas e impede que o defeito volte quando o carrinho for reescrito. Escreva primeiro o teste, veja falhar e só então peça o conserto: assim você sabe que o teste enxerga o problema.
+
+Um teste que nunca falhou não prova nada sobre o que ele cobre.
+
+## Quando não exagerar
+
+Uma página estática de texto não pede teste de concorrência. Gaste a atenção onde o erro custa: dinheiro, dados, acesso.
+
+O erro mais comum é revisar só o estilo, que é o mais fácil de ver e o que menos quebra.
+
+<ExpliqueVoce conceito="passa-no-teste-falha-no-uso" lang="pt" pergunta="Pegue uma função sua que passa nos testes e escreva o caso repetido, o simultâneo e o de falha no meio." />

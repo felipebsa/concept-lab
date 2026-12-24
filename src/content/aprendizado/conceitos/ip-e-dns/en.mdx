@@ -1,0 +1,61 @@
+You type a name. The network only understands numbers. Something in the middle translates.
+
+## The problem
+
+Your site runs on a server with an IP address. Nobody will memorise the number, and it can change when you switch hosting.
+
+## How it works
+
+**DNS** answers "what is the IP of this name?". With nothing cached, the lookup goes through four roles:
+
+1. The **resolver** receives your question.
+2. The **root** says who handles the ending, such as `.br`.
+3. That server says who is responsible for the domain.
+4. The domain's **authoritative** server gives the IP.
+
+The resolver keeps the answer for a while. A simplified model:
+
+```python roda
+AUTHORITATIVE = {"shop.example": "10.0.0.1"}
+cache = {}
+
+def resolve(name):
+    if name in cache:
+        return cache[name], "from cache"
+    ip = AUTHORITATIVE[name]
+    cache[name] = ip
+    return ip, "asked"
+
+print(resolve("shop.example"))
+AUTHORITATIVE["shop.example"] = "10.0.0.2"
+print(resolve("shop.example"))
+```
+
+<Palpite pergunta="The IP changed. What does the second lookup return?">
+
+```text saida
+('10.0.0.1', 'asked')
+('10.0.0.1', 'from cache')
+```
+
+The old one. In real DNS the answer expires after a time limit (the TTL) set by the domain owner. The model above has no expiry.
+
+</Palpite>
+
+`localhost` is a special name pointing to the machine itself, `127.0.0.1`.
+
+## An analogy
+
+Your contact list: you look up a name and out comes the number. The comparison breaks because your list is yours, while DNS asks several owners, with copies that grow stale.
+
+## When to remember this
+
+When publishing a site, and on "I changed DNS and still see the old one". The remedy is waiting for the time limit, and lowering the TTL **before** a planned switch. The most common mistake is changing it repeatedly because it seems not to work.
+
+## How it gets asked
+
+**Common question:** "What happens when you type an address?"
+
+A good answer starts with DNS, goes through the connection and TLS, then the HTTP request, the response and building the page.
+
+<ExpliqueVoce conceito="ip-e-dns" lang="en" pergunta="You are switching hosting on Friday night. What do you do with DNS before, during and after?" />

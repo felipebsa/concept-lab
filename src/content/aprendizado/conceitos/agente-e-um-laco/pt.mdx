@@ -1,0 +1,74 @@
+Agora a loja quer que o assistente consulte o pedido e abra uma troca. O chat só fala. Precisa agir.
+
+## O laço
+
+O programa oferece ferramentas. O modelo responde com um pedido de ferramenta ou com o texto final. Um "modelo" de brinquedo, com roteiro fixo, mostra a mecânica:
+
+```python roda
+pedidos = {"1042": "entregue"}
+
+def consultar(numero):
+    return pedidos.get(numero, "não existe")
+
+FERRAMENTAS = {"consultar": consultar}
+
+def modelo(historico):
+    if not any(m[0] == "resultado" for m in historico):
+        return ("ferramenta", "consultar", "1042")
+    return ("texto", "O pedido 1042 foi " + historico[-1][1])
+```
+
+<Palpite pergunta="Quantas vezes o modelo é chamado neste laço?">
+
+```python roda
+historico = [("usuario", "cadê o 1042?")]
+while True:
+    resposta = modelo(historico)
+    if resposta[0] == "texto":
+        print(resposta[1])
+        break
+    _, nome, argumento = resposta
+    historico.append(("resultado", FERRAMENTAS[nome](argumento)))
+    print("executei", nome, argumento)
+```
+
+```text saida
+executei consultar 1042
+O pedido 1042 foi entregue
+```
+
+Duas: uma para pedir a ferramenta, outra para responder com o resultado.
+
+</Palpite>
+
+O modelo real não roda nada no seu banco: ele devolve o nome e os argumentos, e o seu código decide executar. Confira os argumentos como qualquer entrada.
+
+## Fluxo ou agente
+
+A [Anthropic separa](https://www.anthropic.com/research/building-effective-agents): num **fluxo**, o código define o caminho; num **agente**, o modelo decide o próximo passo. Ela aconselha começar pela solução mais simples, pois agentes trocam latência e custo por flexibilidade.
+
+## Uma analogia
+
+É um atendente que pede ao estoquista que busque algo e espera a resposta.
+
+A comparação falha num ponto: o atendente entende o que pediu. O modelo pode pedir com argumentos errados.
+
+## O que o laço precisa tratar
+
+O brinquedo é o caminho feliz. Na vida real, o modelo pode pedir uma ferramenta que não existe, mandar um argumento do tipo errado ou a ferramenta pode falhar. Nada disso deve derrubar o programa: devolva o erro como resultado, em texto claro, e o modelo tem a chance de corrigir o pedido.
+
+Ferramentas boas são estreitas e bem descritas. `consultar_pedido(numero)` diz o que faz e limita o que pode dar errado. A descrição é o que o modelo lê para escolher, então escreva quando usar e quando não.
+
+Registre cada volta: o que foi pedido, com quais argumentos e o que voltou. Quando o agente fizer algo estranho, esse registro é a única explicação confiável. O que o modelo disser depois sobre o próprio raciocínio é mais um texto gerado.
+
+Ações que mudam algo pedem um passo a mais entre o pedido do modelo e a execução: conferir o dono, o valor e, quando não se desfaz, a aprovação de uma pessoa. O laço é o lugar certo para isso, porque toda ferramenta passa por ele.
+
+Comece com uma ferramenta só de leitura e acrescente as outras depois de ler os registros.
+
+## Quando não usar
+
+Se os passos são sempre os mesmos, escreva-os em código. É mais barato e mais fácil de testar.
+
+O erro mais comum é dar uma ferramenta ampla, como "rodar qualquer SQL".
+
+<ExpliqueVoce conceito="agente-e-um-laco" lang="pt" pergunta="Desenhe duas ferramentas para a loja e diga qual seria perigosa sem limites." />

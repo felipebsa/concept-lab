@@ -1,0 +1,43 @@
+id: evals-com-casos
+trilha: ia
+nivel: 2
+pergunta: { pt: "Como saber se a mudança melhorou o assistente?", en: "How do I know a change improved the assistant?" }
+resposta:
+  pt: "Rode os mesmos casos antes e depois e compare quais passaram. Leia as falhas, agrupe e conte: a contagem diz o que consertar. Aprovado ou reprovado é mais claro que uma nota de 1 a 5."
+  en: "Run the same cases before and after and compare which passed. Read the failures, group and count them: the count says what to fix. Pass or fail is clearer than a 1 to 5 score."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Sem avaliação não há como manter um produto com LLM.", en: "Without evaluation you cannot maintain an LLM product." }
+apelidos: { pt: ["avaliação"], en: ["evaluation"] }
+relacionados: [juiz-automatico, escolher-modelo]
+fontes:
+  - { titulo: "OpenAI: Optimizing LLM accuracy (conjunto de avaliação)", url: "https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy", acessado: 2026-12-24 }
+  - { titulo: "Hamel Husain: AI Eval Concepts Explained in 15 Minutes", url: "https://www.youtube.com/watch?v=3rlYBCDK0K4", acessado: 2026-12-23 }
+quiz:
+  - pergunta: { pt: "A nova versão passa 18 de 20, a antiga 17. Basta olhar o total?", en: "The new version passes 18 of 20, the old 17. Is the total enough?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não, pode ter quebrado um caso que antes passava", en: "No, it may have broken a case that used to pass" }
+        explica: { pt: "Compare caso a caso.", en: "Compare case by case." }
+      - texto: { pt: "Sim, subiu", en: "Yes, it went up" }
+        explica: { pt: "O total esconde trocas.", en: "The total hides swaps." }
+      - texto: { pt: "Sim, se o custo caiu", en: "Yes, if cost fell" }
+        explica: { pt: "Custo não diz nada sobre quais falham.", en: "Cost says nothing about which fail." }
+  - pergunta: { pt: "De onde tirar bons casos?", en: "Where to get good cases?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Perguntas reais e falhas já vistas", en: "Real questions and failures already seen" }
+        explica: { pt: "Casos inventados saem limpos demais.", en: "Invented cases come out too clean." }
+      - texto: { pt: "Só perguntas fáceis", en: "Only easy questions" }
+        explica: { pt: "Não mostram problema.", en: "They show no problem." }
+      - texto: { pt: "Gerar tudo com o modelo", en: "Generate everything with the model" }
+        explica: { pt: "Falta a bagunça de gente de verdade.", en: "It lacks real people's messiness." }
+  - pergunta: { pt: "O assistente disse que cancelou, mas a ferramenta falhou. Que caso cobre isso?", en: "The assistant said it cancelled, but the tool failed. Which case covers this?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Conferir o estado real depois da conversa", en: "Checking the real state after the conversation" }
+        explica: { pt: "Texto convincente não prova a ação.", en: "Convincing text does not prove the action." }
+      - texto: { pt: "Ler a resposta", en: "Reading the answer" }
+        explica: { pt: "A resposta afirma sucesso.", en: "The answer claims success." }
+      - texto: { pt: "Contar palavras", en: "Counting words" }
+        explica: { pt: "Não mede nada disso.", en: "It measures none of it." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

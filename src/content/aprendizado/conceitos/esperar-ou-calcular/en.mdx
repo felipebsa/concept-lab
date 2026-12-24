@@ -1,0 +1,67 @@
+"Put it in a thread and it gets fast" is true for some programs and false for others. The question that separates them: does it spend its time waiting or computing?
+
+## Measure before believing
+
+We tested four tasks on a 4-core machine with Python 3.13.18. The numbers change between machines; the ratio is what matters.
+
+| Task (4 times) | How | Time |
+| --- | --- | --- |
+| Sum up to 10 million | one at a time | 2.19 to 2.61 s |
+| Sum up to 10 million | 4 threads | 1.93 to 1.99 s |
+| Sum up to 10 million | 4 processes | 0.91 to 0.95 s |
+| Wait 0.5 s | 4 threads | 0.50 s |
+
+Four computing threads barely gained. Four processes were more than twice as fast. And four half-second waits took half a second in total.
+
+## Why
+
+In ordinary CPython, the **GIL** is a lock that lets only one thread run Python code at a time. A thread that is waiting (disk, network, `sleep`) releases it, and another moves.
+
+```python roda
+import threading, time
+
+def wait():
+    time.sleep(0.3)
+
+start = time.perf_counter()
+ts = [threading.Thread(target=wait)
+      for _ in range(4)]
+for t in ts:
+    t.start()
+for t in ts:
+    t.join()
+total = time.perf_counter() - start
+print(total < 1.0)
+```
+
+<Palpite pergunta="Four 0.3 s waits. Was the total under 1 second?">
+
+```text saida
+True
+```
+
+Yes. In a queue it would be at least 1.2 s. Overlapped, about 0.3 s.
+
+</Palpite>
+
+Python also has a build without the GIL, which is a separate installation. The numbers above are from the ordinary one. Checked on 2026-12-24.
+
+## An analogy
+
+One cook with four pans. Waiting for water to boil works on all four at once. Chopping four onions does not. The comparison breaks because hiring three more cooks (processes) costs memory, and they do not share the same counter.
+
+## In a real system
+
+An API spends much of its time waiting for the database, so threads help. FastAPI runs `def` routes on a thread pool and `async def` ones on an event loop. The trap is calling something blocking inside `async def`: it stalls everyone. See the [question about def and async def](/en/aprendizado/perguntas/be-def-async).
+
+## When not to use threads
+
+For a short task, threads only add code and race risk. For heavy computation, use processes, or a library that does the math outside Python. The most common mistake is parallelising without measuring where the time goes.
+
+## How it gets asked
+
+**Common question:** "What is the GIL?"
+
+A good answer explains the lock, separates waiting from computing, says what to use in each case and does not claim the GIL prevents races.
+
+<ExpliqueVoce conceito="esperar-ou-calcular" lang="en" pergunta="A route builds a heavy report and the whole API slows down. What would you measure first, and what would you do with each result?" />

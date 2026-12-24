@@ -1,0 +1,72 @@
+The shop's return policy has several sections. Sending it all costs money and distracts. So you cut it and search only what matters. This is the start of a **RAG** (retrieve, then generate).
+
+## Cutting badly
+
+```python roda
+text = ("Returns in 7 days. Except sale "
+        "items, which cannot be returned.")
+
+def by_size(text, size):
+    return [text[i:i + size]
+            for i in range(0, len(text), size)]
+
+for t in by_size(text, 19):
+    print(repr(t))
+```
+
+```text saida
+'Returns in 7 days. '
+'Except sale items, '
+'which cannot be ret'
+'urned.'
+```
+
+<Palpite pergunta="If search brings only the first piece, what does the assistant say about a sale item?">
+
+That it can be returned in 7 days. The exception ended up in another piece. Cutting by size also split the word "returned".
+
+</Palpite>
+
+## Cutting by meaning
+
+```python roda
+document = ["# Returns\nReturns in 7 days. Except "
+            "sale.", "# Delivery\n5 working days."]
+
+for part in document:
+    title = part.splitlines()[0]
+    print(title, "|", part.splitlines()[1])
+```
+
+```text saida
+# Returns | Returns in 7 days. Except sale.
+# Delivery | 5 working days.
+```
+
+Each passage carries its heading. Rule and exception stay together. [Anthropic describes](https://www.anthropic.com/engineering/contextual-retrieval) passages of usually a few hundred tokens, and notes that size, boundary and overlap change results. It also proposes prefixing each passage with a sentence of context about the document it came from.
+
+## Before doing RAG
+
+The same page says that if the collection is under 200,000 tokens (about 500 pages), you can put it all in the request, with prompt caching. For the shop, that may be the case.
+
+## An analogy
+
+They are index cards in a file: each card has to explain itself.
+
+The comparison breaks at one point: you leaf through neighbouring cards. Search brings only the ones that score.
+
+## Read the chunks before indexing
+
+Print about twenty pieces and read each as if you did not know the document. Does each say by itself what it is about? Is there a sentence starting "in that case" without saying which? A table cut from its header? These defects show up in two minutes of reading and take hours to find through a wrong answer.
+
+Different documents need different splits. A list of frequent questions already comes in units. A contract has clauses citing others. A price sheet perhaps should not become search text at all: it is a database query.
+
+Store in each chunk where it came from and the version date. It lets you show the source and delete what was revoked. An index mixing the old policy with the new returns both, and the model may pick the wrong one.
+
+## When not to use it
+
+When everything fits, or when the question needs the whole document, such as "what changed in this policy".
+
+The most common mistake is cutting by character count without looking at the result.
+
+<ExpliqueVoce conceito="cortar-em-trechos" lang="en" pergunta="Take a document of yours and say where you would cut it and why." />

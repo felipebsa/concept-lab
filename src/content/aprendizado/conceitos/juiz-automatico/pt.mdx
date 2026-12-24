@@ -1,0 +1,75 @@
+"A resposta foi educada e não prometeu o que a loja não faz?" Isso código não confere bem. Um segundo modelo pode julgar, se você conferir o juiz.
+
+## Conferir o juiz
+
+```python roda
+humano = [True] * 9 + [False]
+juiz = [True] * 10
+
+concordancia = sum(h == j for h, j in zip(humano, juiz))
+reprovados_pegos = sum(not h and not j
+                       for h, j in zip(humano, juiz))
+```
+
+<Palpite pergunta="O juiz aprova tudo. Qual a concordância e quantas falhas ele pega?">
+
+```python roda
+print(concordancia, "de", len(humano))
+print(reprovados_pegos, "de", humano.count(False))
+```
+
+```text saida
+9 de 10
+0 de 1
+```
+
+90% de concordância e zero falhas encontradas. Meça o acerto nas aprovações e nas reprovações em separado.
+
+</Palpite>
+
+## Como fazer
+
+1. Julgue à mão uns casos, com um motivo por caso.
+2. Escreva o pedido do juiz com o critério e exemplos.
+3. Compare nos casos de ajuste.
+4. Teste num conjunto que o juiz nunca viu.
+
+O método está no [vídeo do Hamel Husain](https://www.youtube.com/watch?v=3rlYBCDK0K4).
+
+## Uma analogia
+
+É um corretor de redação com um gabarito.
+
+A comparação falha num ponto: o corretor humano sabe quando está em dúvida. Peça ao juiz o motivo e leia alguns.
+
+## O pedido do juiz
+
+Um critério por juiz funciona melhor de ler que uma nota geral. Compare:
+
+```text
+Vago: a resposta é boa?
+
+Claro: reprove se a resposta promete
+reembolso, desconto ou prazo que não
+está no documento. Senão, aprove.
+Escreva primeiro o motivo, em uma
+frase, e depois APROVADO ou REPROVADO.
+```
+
+Com a versão clara, duas pessoas também concordam mais entre si, e isso é um bom teste do critério: se vocês discordam, o juiz não tem como acertar.
+
+Guarde o motivo junto do veredito. Quando o número de reprovações mudar, leia os motivos antes de concluir que o assistente piorou: pode ter sido o juiz, sobretudo se o modelo dele foi trocado. Ao trocar o modelo ou o texto do juiz, compare de novo com os seus julgamentos à mão.
+
+O juiz lê texto vindo de fora, então também pode ser induzido por uma frase escondida na resposta que avalia.
+
+Inclua entre os casos de conferência várias reprovações de tipos diferentes. Com uma só, como no exemplo, a medida sobre falhas não diz quase nada.
+
+Não mostre ao juiz a sua nota nem de qual versão veio a resposta: isso pode puxar o veredito. Entregue só a pergunta, o documento e a resposta, e compare as versões depois, no código.
+
+## Quando não usar
+
+Se a regra cabe em código (formato, número de pedido, palavras proibidas), use código.
+
+O erro mais comum é trocar a leitura dos registros por um placar de um juiz não conferido.
+
+<ExpliqueVoce conceito="juiz-automatico" lang="pt" pergunta="Escolha um critério do seu assistente e diga como provaria que um juiz acerta." />

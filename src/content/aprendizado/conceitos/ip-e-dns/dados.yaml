@@ -1,0 +1,31 @@
+id: ip-e-dns
+trilha: fundamentos
+nivel: 1
+apelidos: {"pt": ["DNS", "endereço IP"], "en": ["DNS", "IP address"]}
+pergunta: {"pt": "Como o navegador sabe para onde mandar o pedido?", "en": "How does the browser know where to send the request?"}
+resposta: {"pt": "Ele precisa de um endereço IP. O DNS traduz o nome (felipebsa.com.br) em IP, perguntando em etapas e guardando a resposta por um tempo. Por isso uma mudança de DNS pode demorar a aparecer.", "en": "It needs an IP address. DNS turns a name (felipebsa.com.br) into an IP, asking in steps and remembering the answer for a while. That is why a DNS change can take time to show."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "'O que acontece quando você digita um endereço' é pergunta clássica, e todo deploy com domínio passa por DNS.", "en": "'What happens when you type an address' is a classic question, and every deploy with a domain goes through DNS."}
+portas: ["tela"]
+prerequisitos: []
+relacionados: ["tcp-e-pacotes", "https-e-tls"]
+codigo: []
+fontes:
+  - {"titulo": "Cloudflare: DNS server types", "url": "https://www.cloudflare.com/learning/dns/dns-server-types", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Você mudou o IP do domínio e um colega ainda vê o site antigo. Causa provável?", "en": "You changed the domain's IP and a colleague still sees the old site. Likely cause?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Alguém no caminho ainda guarda a resposta antiga", "en": "Someone on the way still caches the old answer"}, "explica": {"pt": "A resposta vale até o tempo dela expirar.", "en": "The answer is kept until its time runs out."}}
+      - {"texto": {"pt": "O navegador dele está quebrado", "en": "Their browser is broken"}, "explica": {"pt": "Há uma explicação normal antes dessa.", "en": "There is a normal explanation first."}}
+      - {"texto": {"pt": "O HTTP não aceita mudança de IP", "en": "HTTP does not allow IP changes"}, "explica": {"pt": "O HTTP não decide o endereço.", "en": "HTTP does not decide the address."}}
+  - pergunta: {"pt": "Quem responde com o IP do domínio em si?", "en": "Who answers with the domain's own IP?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "O servidor autoritativo do domínio", "en": "The domain's authoritative server"}, "explica": {"pt": "Ele guarda os registros daquele domínio.", "en": "It holds that domain's records."}}
+      - {"texto": {"pt": "O servidor raiz", "en": "The root server"}, "explica": {"pt": "A raiz só indica quem cuida da terminação.", "en": "The root only points to who handles the ending."}}
+      - {"texto": {"pt": "O seu navegador", "en": "Your browser"}, "explica": {"pt": "Ele pergunta, não decide.", "en": "It asks, it does not decide."}}
+  - pergunta: {"pt": "localhost vira qual IP no seu computador?", "en": "Which IP does localhost become on your computer?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "127.0.0.1, ou ::1 no IPv6", "en": "127.0.0.1, or ::1 in IPv6"}, "explica": {"pt": "Aponta para a própria máquina.", "en": "It points to the machine itself."}}
+      - {"texto": {"pt": "O IP do seu roteador", "en": "Your router's IP"}, "explica": {"pt": "O pedido nem sai da máquina.", "en": "The request never leaves the machine."}}
+      - {"texto": {"pt": "O IP público da sua internet", "en": "Your public internet IP"}, "explica": {"pt": "Esse é o endereço visto de fora.", "en": "That is the address seen from outside."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
