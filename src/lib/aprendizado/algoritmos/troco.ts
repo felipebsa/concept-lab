@@ -32,8 +32,8 @@ const tabela = `def coin_change(coins, amount):
     best = [0] + [float("inf")] * amount
     for a in range(1, amount + 1):
         for coin in coins:
-            if coin <= a and best[a - coin] + 1 < best[a]:
-                best[a] = best[a - coin] + 1
+            if coin <= a:
+                best[a] = min(best[a], best[a - coin] + 1)
     if best[amount] == float("inf"):
         return -1
     return best[amount]`;
@@ -98,14 +98,7 @@ function daTabela({ moedas, valor, versao }: Entrada): Passo<Estado>[] {
 
   for (let a = 1; a <= valor; a++) {
     const linhas = [3];
-    let melhor = Infinity;
-    for (const m of moedas) {
-      linhas.push(4, 5);
-      if (m <= a && pronta.casas[a - m]! + 1 < melhor) {
-        melhor = pronta.casas[a - m]! + 1;
-        linhas.push(6);
-      }
-    }
+    for (const m of moedas) linhas.push(4, 5, ...(m <= a ? [6] : []));
     linhas.push(4);
     const usaveis = moedas.filter((m) => m <= a);
     const servem = opcoesDe(a);
@@ -239,7 +232,7 @@ export const alturaDosArcos = (moedas: readonly number[], valor: number) => {
 };
 
 function desenho(lista: Passo<Estado>[], lang: Lang) {
-  const { moedas, valor } = lista[0]!.estado;
+  const { moedas, valor, versao } = lista[0]!.estado;
   const n = valor + 1;
   const { maior, altura } = alturaDosArcos(moedas, valor);
   let arcos = "";
@@ -255,7 +248,7 @@ function desenho(lista: Passo<Estado>[], lang: Lang) {
   const valores = Array.from({ length: n }, (_, a) => `<span>${a}</span>`).join("");
   return `<div class="tr" style="--n:${n}">
   <div class="tr-arcos" style="aspect-ratio:${n}/${altura.toFixed(3)}"><svg viewBox="0 0 ${n} ${altura}">${arcos}</svg>${nomes}</div>
-  <p class="tr-legenda">${lang === "pt" ? "menor número de moedas" : "fewest coins"}</p>
+  <p class="tr-legenda">${versao === "gulosa" ? (lang === "pt" ? "moedas usadas até aqui" : "coins used so far") : lang === "pt" ? "menor número de moedas" : "fewest coins"}</p>
   <div class="tr-casas">${casas}</div>
   <div class="tr-valores">${valores}</div>
   <p class="tr-legenda">${lang === "pt" ? "valor a trocar" : "amount to make"}</p>
