@@ -21,7 +21,7 @@ const nomes: Record<string, string> = { LocTis: "Nidaris" };
     <Titulo>{t.codigoReal}</Titulo>
     <ul>
       {codigo.map((k) => (
-        <li><a href={`https://github.com/felipebsa/${k.repo}/blob/${k.commit}/${k.caminho}#L${k.linhas.replace("-", "-L")}`} translate="no">{nomes[k.repo] ?? k.repo}: {k.caminho}</a>, {k.linhas.includes("-") ? t.linhas : t.linha} {k.linhas}</li>
+        <li><a href={`https://github.com/${k.repo.includes("/") ? k.repo : `felipebsa/${k.repo}`}/blob/${k.commit}/${k.caminho}#L${k.linhas.replace("-", "-L")}`} translate="no">{nomes[k.repo] ?? k.repo}: {k.caminho}</a>, {k.linhas.includes("-") ? t.linhas : t.linha} {k.linhas}</li>
       ))}
     </ul>
   </>

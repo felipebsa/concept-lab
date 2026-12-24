@@ -202,7 +202,7 @@ passos:
         Only then discuss changing tools. Good reasons to leave: several systems need to read the same message, there are so many jobs that the database's disk became the limit, or queue peaks disturb people using the site. "Everyone uses Kafka" isn't on the list.
     prova:
       comando: { pt: "30 mil tarefas criadas e concluídas, e `VACUUM` no fim. Na segunda vez, outra conexão deixou uma transação aberta, em outra tabela:", en: "30,000 jobs created and finished, then `VACUUM`. The second time, another connection left a transaction open, on another table:" }
-      saida: |
+      saida: |2
                              normal    aberta
         30 mil tarefas       12.4 s    52.7 s
         achar a próxima      0.33 ms   2.95 ms
@@ -216,9 +216,9 @@ passos:
       pt: "Aumentar o número de trabalhadores. Com a tabela cheia de versões mortas, mais gente procurando piora a disputa."
       en: "Adding more workers. With a table full of dead versions, more of them searching makes the contention worse."
 codigo:
-  - { repo: procrastinate, caminho: procrastinate/sql/schema.sql, commit: de0a2c0d270a0005d03161094267216fb41600fd, linhas: "274-284" }
-  - { repo: procrastinate, caminho: procrastinate/worker.py, commit: de0a2c0d270a0005d03161094267216fb41600fd, linhas: "772-779" }
-  - { repo: procrastinate, caminho: docs/howto/production/retry_stalled_jobs.md, commit: de0a2c0d270a0005d03161094267216fb41600fd, linhas: "10-15" }
+  - { repo: procrastinate-org/procrastinate, caminho: procrastinate/sql/schema.sql, commit: de0a2c0d270a0005d03161094267216fb41600fd, linhas: "274-284" }
+  - { repo: procrastinate-org/procrastinate, caminho: procrastinate/worker.py, commit: de0a2c0d270a0005d03161094267216fb41600fd, linhas: "772-779" }
+  - { repo: procrastinate-org/procrastinate, caminho: docs/howto/production/retry_stalled_jobs.md, commit: de0a2c0d270a0005d03161094267216fb41600fd, linhas: "10-15" }
 fontes:
   - { titulo: "PostgreSQL: SELECT, The Locking Clause", url: "https://www.postgresql.org/docs/current/sql-select.html", acessado: 2026-12-24 }
   - { titulo: "Procrastinate: discussions", url: "https://github.com/procrastinate-org/procrastinate/blob/de0a2c0d270a0005d03161094267216fb41600fd/docs/discussions.md", acessado: 2026-12-24 }

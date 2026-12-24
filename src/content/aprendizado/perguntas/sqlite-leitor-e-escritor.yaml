@@ -2,7 +2,7 @@ id: sqlite-leitor-e-escritor
 tema: sql
 nivel: 3
 tipo: conceito
-carreiras: [backend, fullstack, dados, mobile]
+carreiras: [backend, fullstack, dados]
 sistema: SQLite
 titulo: { pt: "Um banco inteiro em um arquivo", en: "A whole database in one file" }
 abertura:
@@ -143,7 +143,7 @@ passos:
         `BEGIN IMMEDIATE` takes the writer's turn **before** reading. The read is current from the start, and the others wait in line. It plays the same role as `with_for_update()` in Nidaris, applied to the whole file.
     prova:
       comando: { pt: "8 programas, cada um lê um contador e grava mais um, 200 vezes. `timeout` de 5 s, sem repetir quando recusado:", en: "8 programs, each reads a counter and writes it plus one, 200 times. 5 s `timeout`, no retry when refused:" }
-      saida: |
+      saida: |2
                            recusas    contador
         BEGIN                 1391         209
         BEGIN IMMEDIATE          0        1600
@@ -233,8 +233,8 @@ passos:
       pt: "Responder \"SQLite é só para brinquedo\" ou \"SQLite aguenta tudo\". As duas pulam a pergunta sobre como o sistema é operado."
       en: "Answering \"SQLite is only a toy\" or \"SQLite handles anything\". Both skip the question of how the system is operated."
 codigo:
-  - { repo: sqlite, caminho: src/wal.c, commit: 9c488afe6367398d55235aa8cc542c7fada4f2d0, linhas: "108-117" }
-  - { repo: sqlite, caminho: src/wal.c, commit: 9c488afe6367398d55235aa8cc542c7fada4f2d0, linhas: "3830-3846" }
+  - { repo: sqlite/sqlite, caminho: src/wal.c, commit: 9c488afe6367398d55235aa8cc542c7fada4f2d0, linhas: "108-117" }
+  - { repo: sqlite/sqlite, caminho: src/wal.c, commit: 9c488afe6367398d55235aa8cc542c7fada4f2d0, linhas: "3830-3846" }
 fontes:
   - { titulo: "SQLite: Write-Ahead Logging", url: "https://sqlite.org/wal.html", acessado: 2026-12-24 }
   - { titulo: "SQLite: Appropriate Uses For SQLite", url: "https://sqlite.org/whentouse.html", acessado: 2026-12-24 }
