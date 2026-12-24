@@ -1,0 +1,68 @@
+O pedido do assistente da loja era: "Responda os clientes." O resultado: parágrafos longos, gíria e respostas sobre coisas que a loja não vende. O caso é didático.
+
+## Melhorar em passos
+
+**Passo 1, quem e onde.** "Você atende clientes de uma loja de calçados pelo chat do site."
+
+**Passo 2, o porquê.** "Respostas curtas, porque a maioria lê no celular."
+
+**Passo 3, o limite.** "Responda só sobre pedidos, trocas e tamanhos. Para outro assunto, diga que não pode ajudar."
+
+**Passo 4, o formato.** "No máximo três frases, sem emoji."
+
+A [documentação do Claude](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) propõe pensar no modelo como um novo funcionário com pouco contexto e fazer o teste do colega: se alguém de fora ficaria confuso com o pedido, o modelo também ficaria.
+
+<Palpite pergunta="Qual passo você acha que evita mais respostas fora do tema?">
+
+O passo 3, porque diz o que fazer com o que fica de fora. Sem ele, o modelo tenta ser útil em qualquer assunto.
+
+</Palpite>
+
+## Separe as partes
+
+Quando há instruções, documento e pergunta, marque cada parte:
+
+```text
+<instrucoes>
+Responda só com base no documento.
+</instrucoes>
+<documento>
+Troca em até 7 dias, sem uso.
+</documento>
+<pergunta>Posso trocar usado?</pergunta>
+```
+
+As marcas ajudam o modelo a não ler o documento como instrução. Ajudam, e não garantem: se o documento vem de fora, uma ordem escondida nele ainda pode ser seguida. Para textos longos, a mesma página sugere o documento no começo e a pergunta no fim.
+
+## Meça, não sinta
+
+Um teste simples do limite de três frases:
+
+```python roda
+def frases(texto):
+    return sum(texto.count(p) for p in ".!?")
+
+resposta = ("Sim, em até 7 dias. "
+            "O par precisa estar sem uso.")
+print(frases(resposta) <= 3)
+```
+
+```text saida
+True
+```
+
+A contagem é grosseira (abreviação confunde), mas roda em toda resposta.
+
+## Uma analogia
+
+É um briefing para quem entrou hoje na equipe.
+
+A comparação falha num ponto: o novato pergunta quando não entende. O modelo responde com o que tem.
+
+## Quando não exagerar
+
+Um pedido de uma linha para uma conversa casual está bom. Regras longas para uma tarefa simples custam tokens e podem se contradizer.
+
+O erro mais comum é listar proibições e nunca dizer o que se quer.
+
+<ExpliqueVoce conceito="prompt-claro" lang="pt" pergunta="Reescreva 'Responda os clientes' com quem, por quê, limite e formato." />

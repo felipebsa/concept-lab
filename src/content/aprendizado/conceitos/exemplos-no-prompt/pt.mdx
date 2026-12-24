@@ -1,0 +1,61 @@
+Você pediu respostas "simpáticas e curtas" para o assistente da loja, e "simpática" veio de dez jeitos. Descrever tom é difícil. Mostrar é mais fácil.
+
+## Exemplos marcados
+
+```text
+<exemplos>
+<exemplo>
+P: Posso trocar o tamanho?
+R: Pode, em até 7 dias, sem uso.
+</exemplo>
+<exemplo>
+P: Cadê meu pedido?
+R: Me passe o número do pedido
+que eu vejo.
+</exemplo>
+<exemplo>
+P: Vocês vendem bolsas?
+R: Só calçados. Posso ajudar com
+um pedido ou uma troca?
+</exemplo>
+</exemplos>
+```
+
+Três assuntos, um deles recusando. A [documentação do Claude](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) sugere de 3 a 5 exemplos, relevantes, variados e em tags.
+
+<Palpite pergunta="E se os três exemplos fossem sobre troca?">
+
+O modelo poderia tratar qualquer pergunta como troca, ou repetir o mesmo molde de frase. O que você não queria copiar também é copiado.
+
+</Palpite>
+
+## Conferir a variedade
+
+```python roda
+exemplos = [
+    ("troca", "Posso trocar o tamanho?"),
+    ("pedido", "Cadê meu pedido?"),
+    ("fora", "Vocês vendem bolsas?"),
+]
+
+assuntos = {tema for tema, _ in exemplos}
+print(len(assuntos), "assuntos em", len(exemplos))
+```
+
+```text saida
+3 assuntos em 3
+```
+
+## Uma analogia
+
+É mostrar a um novo atendente três ligações bem feitas.
+
+A comparação falha num ponto: o atendente entende que são só exemplos. O modelo pode tomá-los como regra.
+
+## Quando não usar
+
+Se uma instrução de uma frase já resolve, exemplos só custam tokens. Para formato rígido, saída estruturada costuma ser mais segura que exemplos.
+
+O erro mais comum é um exemplo só, que vira molde.
+
+<ExpliqueVoce conceito="exemplos-no-prompt" lang="pt" pergunta="Escreva três exemplos variados para um assistente seu e diga o que cada um ensina." />

@@ -1,0 +1,22 @@
+---
+/** Uma das quatro seções do menu: a lista do que existe nela. */
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import type { Lang } from "../../i18n/aprendizado";
+import { menu, type Grupo } from "../../lib/aprendizado/menu";
+import { par } from "../../lib/aprendizado/rotas";
+
+const { lang, grupo } = Astro.props as { lang: Lang; grupo: Grupo };
+const secao = menu(lang).find((g) => g.grupo === grupo)!;
+---
+<Aprendizado titulo={secao.nome} lang={lang} enderecos={par((l) => menu(l).find((g) => g.grupo === grupo)!.href)}>
+  <div class="secao-menu">
+    <h1 class="titulo-pagina">{secao.nome}</h1>
+    <section class="indice" aria-label={secao.nome}>
+      <ul>
+        {secao.itens.map((i) => (
+          <li><a href={i.href}><strong>{i.nome}</strong><span>{i.resumo}</span></a></li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Aprendizado>

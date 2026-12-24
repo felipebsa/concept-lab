@@ -1,0 +1,119 @@
+O gerente pergunta qual é o desconto médio dado na oficina. A consulta roda, devolve um número bonito e ele está respondendo outra pergunta.
+
+## O problema
+
+```sql roda
+create table services (
+  service_id int primary key,
+  client text not null,
+  title text not null,
+  value numeric(10,2) not null,
+  discount numeric(10,2)
+);
+insert into services values
+  (101,'Ana','Polimento',450,50),
+  (102,'Ana','Vitrificação',1200,null),
+  (103,'Bruno','Lavagem',80,null),
+  (104,'Bruno','Polimento',450,0),
+  (105,'Carla','Polimento',450,null);
+
+select avg(discount) as media from services;
+```
+
+<Palpite pergunta="São cinco serviços, com descontos 50, nada, nada, 0 e nada. Que média sai?">
+
+```text saida
+media
+-------------------
+25.0000000000000000
+(1 linha)
+```
+
+25, e não 10. A média foi de **dois** serviços.
+
+</Palpite>
+
+`NULL` quer dizer "não sei". Nesta tabela ele aparece onde ninguém registrou desconto. As funções de agregação pulam esses valores, na soma e no divisor.
+
+## Três contagens diferentes
+
+```sql roda
+select count(*) as linhas,
+       count(discount) as com_desconto,
+       count(distinct client) as clientes
+from services;
+```
+
+```text saida
+linhas | com_desconto | clientes
+-------+--------------+---------
+5      | 2            | 3
+(1 linha)
+```
+
+`count(*)` conta linhas, sem olhar o conteúdo. `count(discount)` conta valores preenchidos (o zero conta, o `NULL` não). `count(distinct client)` conta valores diferentes.
+
+Se, para o negócio, "sem registro" significa "sem desconto", diga isso na consulta:
+
+```sql roda
+select avg(coalesce(discount, 0)) as media_de_todos
+from services;
+```
+
+```text saida
+media_de_todos
+-------------------
+10.0000000000000000
+(1 linha)
+```
+
+`coalesce` devolve o primeiro valor não nulo da lista. A escolha entre 25 e 10 não é técnica: é o que o `NULL` significa **nos seus dados**.
+
+Pense numa pesquisa de satisfação em que alguns não responderam. A média "de quem respondeu" e "de todos, contando silêncio como zero" são números diferentes, e os dois podem ser honestos se você disser qual é. A comparação falha porque na pesquisa o silêncio é visível; no banco, `NULL` some da conta sem avisar.
+
+## A soma do nada
+
+```sql roda
+select count(*) as linhas,
+       sum(value) as soma,
+       coalesce(sum(value), 0) as soma_ou_zero
+from services
+where client = 'Duda';
+```
+
+```text saida
+linhas | soma | soma_ou_zero
+-------+------+-------------
+0      | NULL | 0
+(1 linha)
+```
+
+Sobre nenhuma linha, `count` dá `0` e `sum` dá `NULL`. Uma tela que soma e não trata isso mostra campo vazio, ou quebra na conta seguinte.
+
+<Bancada lang="pt" linguagem="sql" preparo={`create table services (
+  service_id int primary key,
+  client text not null,
+  title text not null,
+  value numeric(10,2) not null,
+  discount numeric(10,2)
+);
+insert into services values
+  (101,'Ana','Polimento',450,50),
+  (102,'Ana','Vitrificação',1200,null),
+  (103,'Bruno','Lavagem',80,null),
+  (104,'Bruno','Polimento',450,0),
+  (105,'Carla','Polimento',450,null);`} codigo={`select avg(discount) as media,
+       avg(coalesce(discount, 0)) as media_de_todos,
+       count(*) as linhas,
+       count(discount) as com_desconto
+from services;`} />
+
+## Quando não usar COALESCE
+
+Não troque `NULL` por zero para "deixar a consulta bonita". Temperatura não medida não é zero grau, e nota não lançada não é nota zero. O erro comum é aplicar `coalesce` dentro da média sem combinar o significado com quem pediu o número.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença entre `COUNT(*)` e `COUNT(coluna)`?" Uma boa resposta fala em `NULL`, dá o caso do `LEFT JOIN` (um cliente sem serviço conta 1 em `count(*)` e 0 em `count(s.service_id)`) e não para aí: diz que `AVG` também os ignora.
+
+<ExpliqueVoce conceito="agregacao-e-null" lang="pt" pergunta="Alguém lhe mostra uma média de desconto de 25. Que perguntas você faz antes de acreditar?" />

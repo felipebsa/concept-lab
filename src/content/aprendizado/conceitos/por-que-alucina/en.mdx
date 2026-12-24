@@ -1,0 +1,47 @@
+A customer asks the shop's assistant: "can I return worn trainers?". A confident answer arrives: "yes, within 15 days, with the tag". The shop never had that rule. The case is made up for teaching.
+
+## The name and the cause
+
+A **hallucination** is plausible, false text. It comes from how the model works: it picks what fits the text. A small shop's rule is not among the patterns it saw, but a rule *that looks like a shop rule* is easy to produce.
+
+An [OpenAI article](https://openai.com/index/why-language-models-hallucinate/) from September 2025 adds a cause: tests reward guessing. If the scoreboard only counts hits, risking a birthday has some chance of scoring, and "I do not know" has none.
+
+## A toy scoreboard
+
+<Palpite pergunta="100 questions the model does not know, each guess with 1 chance in 365. What do the guesser and the one who admits it total?">
+
+```python roda
+questions = 100
+chance = 1 / 365
+
+hits_guessing = questions * chance
+errors_guessing = questions - hits_guessing
+
+print(round(hits_guessing, 2), round(errors_guessing, 2))
+print(0, 0)
+```
+
+```text saida
+0.27 99.73
+0 0
+```
+
+The guesser gains a little in hits and almost 100 errors. A scoreboard that only looks at hits prefers guessing.
+
+</Palpite>
+
+The same article shows figures from the GPT-5 system card, on a test called SimpleQA: one model abstained on 52% and was wrong on 26%, another abstained on 1% and was wrong on 75%, with similar hit rates (22% and 24%). Both "know" about the same. One says more often when it does not.
+
+## An analogy
+
+It is a multiple-choice test with no penalty for wrong answers: leaving it blank is a waste.
+
+The comparison breaks at one point. A student knows when they are guessing. From a model you get no such warning unless it was led to give one.
+
+## When not to blame hallucination
+
+If the data is in the request and the answer ignores it, the problem is another one: a confusing instruction or too much text. And when the request is to create, inventing is the job.
+
+The most common mistake is thinking a better model ends the problem. It reduces it and does not zero it.
+
+<ExpliqueVoce conceito="por-que-alucina" lang="en" pergunta="Explain why a scoreboard that only counts hits favours guessing, using the birthday example." />

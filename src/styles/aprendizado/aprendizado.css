@@ -18,7 +18,10 @@
 @import "./perguntas.css";
 @import "./revisao.css";
 @import "./estudar-ia.css";
+@import "./simulado.css";
+@import "./mercado.css";
 @import "./sistemas.css";
+@import "./video.css";
 
 @layer base {
   :root { color-scheme: light; --m: clamp(1rem, 1.7vw, 1.75rem); --mono: "JetBrains Mono Variable", ui-monospace, monospace; --titulo: "Space Grotesk Variable", system-ui, sans-serif; }
@@ -43,6 +46,14 @@
   .topo nav { display: flex; gap: .5rem; }
   .botao-topo { display: inline-grid; place-items: center; min-width: 2.75rem; height: 2.75rem; padding: 0 .6rem; border: 1px solid var(--border); border-radius: 99px; background: transparent; color: var(--ink); font: 600 .85rem var(--mono); text-decoration: none; cursor: pointer; }
   .botao-topo:hover { border-color: var(--border-strong); background: var(--surface-sunken); }
+
+  .menu { padding: 0 var(--m); border-bottom: 1px solid var(--border); }
+  .menu ul { display: flex; flex-wrap: wrap; column-gap: clamp(1rem, 4vw, 2rem); list-style: none; margin: 0; padding: 0; }
+  .menu a { display: inline-flex; align-items: center; min-height: 2.75rem; border-bottom: 2px solid transparent; font-weight: 600; font-size: .95rem; color: var(--ink-muted); text-decoration: none; }
+  .menu a:hover { color: var(--ink); }
+  .menu a[aria-current] { color: var(--ink); border-bottom-color: var(--primary); }
+  .secao-menu { max-width: 64rem; margin: 0 auto; padding: 1.5rem var(--m) 6rem; }
+  .secao-menu .indice { padding: 0; }
 
   .botao { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .6rem 1.1rem; border: 1px solid var(--border-strong); border-radius: 99px; background: transparent; color: var(--ink); font-weight: 600; font-size: .95rem; text-decoration: none; cursor: pointer; transition: background-color .16s, border-color .16s, transform .16s; }
   .botao:hover { background: var(--surface-sunken); border-color: var(--primary); }

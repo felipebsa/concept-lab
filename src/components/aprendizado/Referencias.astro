@@ -1,6 +1,7 @@
 ---
 /** Código real, fontes e vídeos que ajudaram a aula, no fim de um conceito ou de uma pergunta. */
 import type { CollectionEntry } from "astro:content";
+import Video from "./Video.astro";
 import { ui, type Lang } from "../../i18n/aprendizado";
 interface Props {
   codigo: CollectionEntry<"conceitos">["data"]["codigo"];
@@ -33,8 +34,7 @@ const nomes: Record<string, string> = { LocTis: "Nidaris" };
 {videos.length > 0 && (
   <>
     <Titulo>{t.paraIrAlem}</Titulo>
-    <ul>
-      {videos.map((v) => <li><a href={v.url}>{v.titulo}</a>, {v.canal}</li>)}
-    </ul>
+    {/* Os do Felipe vêm primeiro. */}
+    {videos.toSorted((a, b) => Number(b.proprio) - Number(a.proprio)).map((v) => <Video video={v} lang={lang} />)}
   </>
 )}

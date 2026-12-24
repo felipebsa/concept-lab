@@ -1,0 +1,47 @@
+Um cliente pergunta ao assistente da loja: "posso trocar tênis usado?". Vem uma resposta segura: "sim, em até 15 dias, com a etiqueta". A loja nunca teve essa regra. O caso é didático.
+
+## O nome e a causa
+
+**Alucinação** é o texto plausível e falso. Vem de como o modelo trabalha: ele escolhe o que combina com o texto. A regra de uma loja pequena não está nos padrões que ele viu, mas uma regra *com cara de regra de loja* é fácil de produzir.
+
+Um [artigo da OpenAI](https://openai.com/index/why-language-models-hallucinate/), de setembro de 2025, acrescenta uma causa: as avaliações premiam o chute. Se o placar só conta acertos, arriscar um aniversário tem alguma chance de pontuar, e "não sei" tem zero.
+
+## Um placar de brinquedo
+
+<Palpite pergunta="100 perguntas que o modelo não sabe, cada chute com 1 chance em 365. Quanto soma quem chuta e quem admite?">
+
+```python roda
+perguntas = 100
+chance = 1 / 365
+
+acertos_chutando = perguntas * chance
+erros_chutando = perguntas - acertos_chutando
+
+print(round(acertos_chutando, 2), round(erros_chutando, 2))
+print(0, 0)
+```
+
+```text saida
+0.27 99.73
+0 0
+```
+
+Quem chuta soma um pouco de acerto e quase 100 erros. Um placar que só olha acerto prefere o chute.
+
+</Palpite>
+
+O mesmo artigo mostra um dado do cartão de sistema do GPT-5, num teste chamado SimpleQA: um modelo se absteve em 52% e errou 26%, outro se absteve em 1% e errou 75%, com acerto parecido (22% e 24%). Os dois "sabem" quase o mesmo. Um deles avisa mais quando não sabe.
+
+## Uma analogia
+
+É uma prova de múltipla escolha sem desconto por erro: deixar em branco é desperdício.
+
+A comparação falha num ponto. O aluno sabe quando está chutando. Do modelo você não recebe esse aviso, a menos que ele tenha sido levado a dar.
+
+## Quando não culpar a alucinação
+
+Se o dado está no pedido e a resposta ignora, o problema é outro: instrução confusa ou texto demais. E quando o pedido é criar, inventar é o trabalho.
+
+O erro mais comum é achar que um modelo melhor acaba com o problema. Ele reduz, e não zera.
+
+<ExpliqueVoce conceito="por-que-alucina" lang="pt" pergunta="Explique por que um placar que só conta acertos favorece o chute, com o exemplo do aniversário." />
