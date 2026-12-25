@@ -77,6 +77,29 @@ Se aparecer `RecursionError`, confira primeiro se o problema diminui a cada cham
 
 Se o problema é uma linha de itens, um laço é mais simples e não estoura. Recursão ganha quando a estrutura se ramifica: pastas dentro de pastas, árvores. O erro mais comum é um passo que não diminui o problema, e o caso base nunca chega. Também custa caro fatiar `nums[1:]`, que copia a lista a cada nível.
 
+## Dúvida de fórum: a recursão funciona e devolve None
+
+[Uma pessoa travou nisso](https://discuss.python.org/t/im-stuck-in-recursive-function/12293) num jogo de cartas. O erro aparecia longe da causa: `TypeError: '>' not supported between instances of 'int' and 'NoneType'`. O `None` vinha da função recursiva, que não devolvia o que a chamada de dentro achou. A versão pequena:
+
+```python roda
+def primeiro_par(nums):
+    if not nums:
+        return -1
+    if nums[0] % 2 == 0:
+        return nums[0]
+    primeiro_par(nums[1:])        # falta o return
+
+print(primeiro_par([4, 5]))
+print(primeiro_par([3, 4]))
+```
+
+```text saida
+4
+None
+```
+
+A chamada de dentro achou o 4 e devolveu para **quem a chamou**, e não para o `print`. Quem chamou jogou o valor fora e terminou sem `return`, o que em Python é `None`. O certo é `return primeiro_par(nums[1:])`. O primeiro teste passou porque a resposta estava no primeiro nível, então teste sempre um caso que desça pelo menos uma vez.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Qual é o caso base, e quanta memória isso usa?"

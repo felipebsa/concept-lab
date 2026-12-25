@@ -75,6 +75,28 @@ Por isso também uma lista pode misturar tipos sem pagar mais na leitura: toda p
 
 Não use lista como fila que sai pelo começo. Troque por `deque`, o assunto de [deque e heap](/aprendizado/conceito/deque-e-heap). O contrário também vale: para acessar muito pelo meio, a lista ganha do `deque`. O erro mais comum é achar que "O(1) amortizado" quer dizer que nenhum append demora.
 
+## Dúvida de fórum: removi no laço e ele pulou itens
+
+[Alguém no fórum do Python](https://discuss.python.org/t/iterating-list-in-for-loop-with-deletions-skips-members/12963) removia cada item dentro do `for`, e o laço pulava um sim, um não. Na fila de atendimento, o mesmo código deixa gente para trás:
+
+```python roda
+fila = ["Ana", "Bia", "Caio", "Davi"]
+for nome in fila:
+    print("atendendo", nome)
+    fila.remove(nome)
+print("sobrou:", fila)
+```
+
+```text saida
+atendendo Ana
+atendendo Caio
+sobrou: ['Bia', 'Davi']
+```
+
+O `for` guarda só uma **posição**. Ao remover a Ana, todos andaram uma casa: a Bia foi para a posição 0, e o laço já ia para a 1. Nenhum erro aparece.
+
+Para filtrar, monte uma lista nova: `fila = [n for n in fila if n not in atendidos]`, com `atendidos` sendo um **`set`**. No conjunto, cada `not in` custa O(1), e o filtro todo, O(n). Se `atendidos` for uma lista, cada `not in` percorre a lista, e você volta ao O(n²) do `remove` no laço.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Qual é o custo de inserir no começo e no fim de um array dinâmico? Por quê?"

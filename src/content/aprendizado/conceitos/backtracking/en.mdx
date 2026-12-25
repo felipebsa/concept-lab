@@ -71,6 +71,33 @@ The rule for getting the undo right: everything you changed before descending, c
 
 In Python, for all permutations or combinations with no pruning, `itertools` already does it. If `n` is large, no pruning is guaranteed to help: look for [dynamic programming](/en/aprendizado/conceito/estado-transicao-e-caso-base). The most common mistake is forgetting to undo.
 
+## From the forums: why store a copy of the path?
+
+Anyone who [puts the same list several times inside another](https://discuss.python.org/t/appending-changed-list-to-list/22006) and then changes it sees every entry change together. Here, removing the `[:]` gives the extreme case:
+
+```python roda
+def no_copy(items):
+    found, path = [], []
+    def go(i):
+        if i == len(items):
+            found.append(path)          # no [:]
+            return
+        path.append(items[i])
+        go(i + 1)
+        path.pop()
+        go(i + 1)
+    go(0)
+    return found
+
+print(no_copy(["a", "b"]))
+```
+
+```text saida
+[[], [], [], []]
+```
+
+The count is right and the content is gone. There is only **one** `path`, and `found` stored the same list four times. By the end every `pop()` has run, and it is empty. `path[:]` takes a copy of the moment. If the items are lists that also change, a shallow copy is not enough.
+
 ## How interviews ask it
 
 **Common question:** "Generate all subsets. What is the cost?"
