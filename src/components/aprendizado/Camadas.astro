@@ -1,0 +1,35 @@
+---
+/**
+ * Uma tela de exemplo que muda uma coisa por vez. Cada passo soma o seu CSS aos anteriores.
+ * Sem JavaScript aparece o resultado final, com a lista dos motivos.
+ * O CSS de cada passo vale só dentro da figura (aninhado em .tela). `html` é texto fixo da aula.
+ */
+import type { Lang } from "../../i18n/aprendizado";
+import "../../styles/aprendizado/camadas.css";
+interface Props { lang: Lang; html: string; base: string; passos: { nome: string; motivo: string; css: string }[]; legenda?: string }
+const { lang, html, base, passos, legenda } = Astro.props;
+const t = lang === "pt"
+  ? { antes: "Antes", grupo: "Mudanças, uma por vez", inicio: "Esta é a tela antes de qualquer mudança. O que incomoda você nela?", lista: "O que mudou" }
+  : { antes: "Before", grupo: "Changes, one at a time", inicio: "This is the screen before any change. What bothers you about it?", lista: "What changed" };
+const id = `camadas-${Math.random().toString(36).slice(2, 8)}`;
+const estilo = [`#${id} .tela { ${base} }`, ...passos.map((p, i) => `#${id} .tela.p${i + 1} { ${p.css} }`)].join("\n");
+---
+<figure class="camadas" id={id} data-camadas data-inicio={t.inicio} data-pagefind-ignore>
+  <style is:inline set:html={estilo}></style>
+  <div class="camadas-botoes" role="group" aria-label={t.grupo} hidden>
+    <button type="button" class="botao" aria-pressed="false">{t.antes}</button>
+    {passos.map((p, i) => <button type="button" class="botao" aria-pressed="false" data-motivo={p.motivo}>{i + 1}. {p.nome}</button>)}
+  </div>
+  <div class="camadas-palco">
+    <div class:list={["tela", passos.map((_, i) => `p${i + 1}`)]} set:html={html} />
+  </div>
+  <p class="camadas-motivo" aria-live="polite" hidden></p>
+  <div class="camadas-lista">
+    <b>{t.lista}</b>
+    <ol>{passos.map((p) => <li><strong>{p.nome}.</strong> {p.motivo}</li>)}</ol>
+  </div>
+  {legenda && <figcaption>{legenda}</figcaption>}
+</figure>
+<script>
+  import "../../scripts/aprendizado/camadas";
+</script>

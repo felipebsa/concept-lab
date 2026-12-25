@@ -1,0 +1,54 @@
+The shop has three services to show. Stacked, the customer scrolls to compare. Someone tries to put them side by side with `float` and percentage margins, and the third one drops below.
+
+## The problem
+
+Three cards side by side need two things: split the width with nothing left over or missing, and share a height even with texts of different lengths. Doing that by hand means sums with percentages and gaps, redone on every change.
+
+<Palpite pergunta="Do three 33% columns with an 8px gap fit on one row?">
+
+No. 99% plus two gaps is over 100%, and the last one drops. The grid accounts for the gap before splitting.
+
+</Palpite>
+
+<Camadas lang="en" base={`
+  max-width: 40rem;
+  & h3 { font-size: 20px; margin-bottom: 12px; }
+  & .g { display: block; }
+  & .c { background: var(--surface-sunken); padding: 12px; margin-bottom: 8px; }
+`} html={`
+  <h3>Services</h3>
+  <div class="g"><div class="c"><b>Basic</b><p>Exterior wash and wheels. R$ 80.</p></div><div class="c"><b>Detail</b><p>Wash, wax and vacuum. R$ 180.</p></div><div class="c"><b>Coating</b><p>Paint protection. R$ 900.</p></div></div>
+`} passos={[
+  { nome: "Turn the grid on", motivo: "display: grid with three 1fr columns. The cards sit side by side with equal height.", css: "& .g { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; } & .c { margin: 0; }" },
+  { nome: "Give one more room", motivo: "1.6fr for the detail wash, the plan the shop wants to show. The grid says what matters without changing color.", css: "& .g { grid-template-columns: 1fr 1.6fr 1fr; }" }
+]} legenda="Teaching example. On a narrow screen the cards are squeezed: the next concept fixes that." />
+
+## Grid, flex and the fr unit
+
+**Grid** arranges in two directions, rows and columns. **Flex** distributes in one. The `fr` unit is a fraction of the leftover space, per [MDN](https://developer.mozilla.org/docs/Web/CSS/CSS_grid_layout/Basic_concepts_of_grid_layout). Fixed sizes and gaps come out first, then the rest is split.
+
+```css
+.g { display: grid; gap: 8px;
+  grid-template-columns: 1fr 1.6fr 1fr; }
+```
+
+A practical rule: if things need to line up **across rows**, use grid. If it is a single row that only needs distributing, like a menu or a pair of buttons, use flex.
+
+It is like splitting a bill: first take out what is fixed, then share the rest. The comparison breaks because an `fr` column will not go narrower than its content: one long word can widen it.
+
+## In real code
+
+[Felipe's home page](https://github.com/felipebsa/felipebsa-site/blob/876fe3d6d4528f19415e563acf4def3e3b7c9fff/src/pages/index.astro#L92-L93) uses three equal columns from 700px up:
+
+```css
+nav { grid-template-columns: repeat(3, 1fr); }
+#clientes { grid-column: auto; }
+```
+
+On a phone, the clients panel takes the whole row and the other two share the one below. Same grid, described another way.
+
+## When not to use it
+
+For a row of tags that wraps according to text, grid forces them all to the same width; `flex-wrap` serves better. And do not turn a simple list into a grid because you can: two columns of running text make the eye go up and down.
+
+<ExpliqueVoce conceito="grade-em-colunas" lang="en" pergunta="Explain to a teammate why three 33% columns with a gap break and 1fr does not." />

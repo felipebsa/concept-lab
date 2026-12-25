@@ -1,0 +1,13 @@
+/* Tela de exemplo das aulas de design: os botões ligam uma mudança por vez. */
+@layer components {
+  .camadas { margin: 2rem 0; }
+  .camadas-botoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+  .camadas-botoes[hidden] { display: none; }
+  .camadas-palco { background: var(--surface-sunken); padding: clamp(.75rem, 3vw, 1.5rem); overflow-x: auto; }
+  .camadas .tela { background: var(--surface); color: var(--ink); max-width: 30rem; margin: 0 auto; padding: 1.25rem; overflow-wrap: anywhere; }
+  /* A tela de exemplo não herda os espaços do texto da aula. */
+  .camadas .tela :where(*) { margin: 0; padding: 0; max-width: none; }
+  .camadas-motivo { min-height: 3em; margin: .75rem 0 0; font-size: .95rem; line-height: 1.5; }
+  .camadas-lista { margin-top: .75rem; font-size: .95rem; }
+  .camadas figcaption { margin-top: .5rem; font-size: .9rem; color: var(--ink-muted); }
+}

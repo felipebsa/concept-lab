@@ -1,0 +1,44 @@
+id: ordem-de-correcao
+trilha: design
+nivel: 2
+apelidos: { pt: ["por onde começar", "revisão de layout"], en: ["where to start", "layout review"] }
+pergunta: { pt: "A tela está ruim. O que conserto primeiro?", en: "The screen is bad. What do I fix first?" }
+resposta:
+  pt: "Primeiro o conteúdo e a ordem, depois espaço e alinhamento, depois letra, e a cor por último. Uma mudança por vez, com o motivo escrito. Cor sobre uma estrutura confusa só enfeita a confusão."
+  en: "Content and order first, then space and alignment, then type, and color last. One change at a time, with the reason written down. Color on a muddled structure only decorates the muddle."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "Revisar interface com uma ordem evita horas mexendo em cor enquanto o problema é estrutura.", en: "Reviewing an interface in order avoids hours spent on color while the problem is structure." }
+relacionados: [desmontar-um-layout]
+fontes:
+  - { titulo: "Nielsen Norman Group: Visual Hierarchy in UX", url: "https://www.nngroup.com/articles/visual-hierarchy-ux-definition/", acessado: 2026-12-24 }
+videos:
+  - { titulo: "Refactoring UI: Bad About", canal: "Steve Schoger", url: "https://www.youtube.com/watch?v=S6-q5BheEYU" }
+quiz:
+  - pergunta: { pt: "Uma tela confusa: a equipe quer trocar a paleta. O que propor antes?", en: "A confusing screen: the team wants a new palette. What do you propose first?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Rever a ordem da informação e o espaço", en: "Revisit the order of information and the spacing" }
+        explica: { pt: "Se a estrutura está confusa, cor não resolve.", en: "If structure is muddled, color will not fix it." }
+      - texto: { pt: "Testar três paletas", en: "Try three palettes" }
+        explica: { pt: "Gasta tempo no sintoma.", en: "It spends time on a symptom." }
+      - texto: { pt: "Acrescentar ícones", en: "Add icons" }
+        explica: { pt: "Mais elementos, mais confusão.", en: "More elements, more muddle." }
+  - pergunta: { pt: "Por que uma mudança por vez?", en: "Why one change at a time?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Para saber qual mudança ajudou", en: "To know which change helped" }
+        explica: { pt: "Várias de uma vez escondem o efeito de cada.", en: "Several at once hide each one's effect." }
+      - texto: { pt: "Porque o CSS só aceita uma", en: "Because CSS takes only one" }
+        explica: { pt: "Não há limite.", en: "There is no limit." }
+      - texto: { pt: "Para escrever menos código", en: "To write less code" }
+        explica: { pt: "Não muda a quantidade.", en: "It does not change the amount." }
+  - pergunta: { pt: "O botão principal não se destaca. Primeira tentativa?", en: "The main button does not stand out. First try?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Tirar o destaque do que compete com ele", en: "Remove emphasis from what competes with it" }
+        explica: { pt: "Muitas vezes o problema é o vizinho.", en: "The neighbor is often the problem." }
+      - texto: { pt: "Deixá-lo piscando", en: "Make it blink" }
+        explica: { pt: "Incomoda e cansa.", en: "It annoys and tires." }
+      - texto: { pt: "Aumentar o texto em 1px", en: "Add 1px to its text" }
+        explica: { pt: "Não se percebe.", en: "Nobody notices." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

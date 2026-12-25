@@ -1,0 +1,50 @@
+The confirmation now has groups and a focal point. Someone decides to "make it prettier": centers the top, pushes the price to the right, indents the address. Nothing is wrong on its own, and the whole looks messy.
+
+## The problem
+
+The eye looks for straight lines. When several elements start at the same point, it sees an edge nobody drew and follows it. When each starts somewhere else, there is no edge to follow, and every item asks for a new search.
+
+<Palpite pergunta="How many different starting points do you count in the 'Before' version?">
+
+Several: each centered line starts according to its length. After the fix two are left: the left edge of the text and the right edge of the prices.
+
+</Palpite>
+
+<Camadas lang="en" base={`
+  text-align: center;
+  & .dia, & .resto { color: var(--ink-muted); }
+  & .hora { font-size: 3.5rem; font-weight: 700; line-height: 1; margin-bottom: 24px; }
+  & .item { display: flex; flex-direction: column; margin-bottom: 4px; }
+  & .total { margin-bottom: 24px; border-top: 1px solid var(--border); padding-top: 8px; font-weight: 700; }
+  & a { color: var(--primary); }
+`} html={`
+  <p class="dia">Saturday, December 26</p>
+  <p class="hora">09:30</p>
+  <p class="item"><span>Full detail wash</span><span>R$ 180.00</span></p>
+  <p class="item"><span>Protective wax</span><span>R$ 45.50</span></p>
+  <p class="item"><span>Air freshener</span><span>R$ 8.00</span></p>
+  <p class="item total"><span>Total</span><span>R$ 233.50</span></p>
+  <p class="resto">40 Palmeiras Street</p>
+  <a href="#map">See on map</a>
+`} passos={[
+  { nome: "One left edge", motivo: "Everything now starts at the same point. The eye goes down in a straight line.", css: "text-align: left;" },
+  { nome: "Values on the right", motivo: "Name on one side, value on the other. Prices form their own column and can be compared without searching.", css: "& .item { flex-direction: row; justify-content: space-between; gap: 1rem; }" },
+  { nome: "Equal digits", motivo: "tabular-nums gives every digit the same width, so units fall under units. The effect depends on the font offering that feature.", css: "& .item span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }" },
+]} legenda="Teaching example, with made-up services and prices." />
+
+## The rule behind it
+
+- **Running text aligns left** (in left-to-right languages). On every new line the eye lands in the same place.
+- **Numbers you compare align right**, with [`font-variant-numeric: tabular-nums`](https://developer.mozilla.org/docs/Web/CSS/font-variant-numeric). The property asks the font for its equal-width digits.
+- **Few lines.** Every new edge needs a reason.
+- **Align by the letter, not only the box.** An icon or a round letter can look shifted even with its box in place. Trust your eye there.
+
+It is like the margin of a notebook: nobody notices it when it is there. The comparison breaks because a screen changes width. The edge that lines up on a computer can vanish on a phone, when two columns become one. Check both widths.
+
+## When to center
+
+Centering works for very little: a short title, an empty state with one sentence and a button, a lone number. It loses on long paragraphs, lists and forms.
+
+The most common mistake is aligning each block well inside and not with each other: three cards, each with a different inner padding. Set the padding once, on the container or in a variable, and reuse it.
+
+<ExpliqueVoce conceito="alinhamento" lang="en" pergunta="Why does the price go right and the service name left? Answer as if talking to whoever built the screen." />
