@@ -1,0 +1,51 @@
+titulo:
+  pt: "que dados já passaram do prazo"
+  en: "which data is past its period"
+enunciado:
+  pt: |
+    O salão combinou guardar os dados de uma cliente por um número de meses depois da última visita (prazo inventado, para o exercício).
+
+    Escreva `para_apagar(clientes, hoje, meses)`. Cada cliente é um dicionário com `"nome"` e `"ultima"`, um par `(ano, mes)`; `hoje` também é um par. Devolva os nomes, na ordem em que vieram, de quem passou **mais** de `meses` meses.
+  en: |
+    The salon agreed to keep a customer's data for a number of months after the last visit (a made-up period, for the exercise).
+
+    Write `to_delete(customers, today, months)`. Each customer is a dictionary with `"name"` and `"last"`, a `(year, month)` pair; `today` is a pair too. Return the names, in the order given, of those for whom **more** than `months` months have passed.
+dicas:
+  - pt: "Transforme a diferença entre duas datas em um número de meses."
+    en: "Turn the difference between two dates into a number of months."
+  - pt: "Um ano vale 12 meses; some a diferença dos meses, que pode ser negativa."
+    en: "A year is 12 months; add the month difference, which may be negative."
+  - pt: "Completar o prazo ainda não é passar dele."
+    en: "Reaching the period is not yet going past it."
+pt:
+  inicial: |
+    def para_apagar(clientes, hoje, meses):
+        pass
+  solucao: |
+    def para_apagar(clientes, hoje, meses):
+        def meses_desde(data):
+            ano, mes = data
+            return (hoje[0] - ano) * 12 + (hoje[1] - mes)
+        return [c["nome"] for c in clientes if meses_desde(c["ultima"]) > meses]
+  testes:
+    - ['para_apagar([{''nome'': ''ana'', ''ultima'': (2025, 11)}, {''nome'': ''bia'', ''ultima'': (2026, 11)}], (2026, 12), 12)', '[''ana'']']
+    - ['para_apagar([{''nome'': ''ana'', ''ultima'': (2025, 12)}], (2026, 12), 12)', '[]']
+    - ['para_apagar([{''nome'': ''ana'', ''ultima'': (2025, 12)}], (2027, 1), 12)', '[''ana'']']
+    - ['para_apagar([], (2026, 12), 12)', '[]']
+    - ['para_apagar([{''nome'': ''caio'', ''ultima'': (2026, 1)}, {''nome'': ''duda'', ''ultima'': (2026, 7)}], (2026, 12), 6)', '[''caio'']']
+en:
+  inicial: |
+    def to_delete(customers, today, months):
+        pass
+  solucao: |
+    def to_delete(customers, today, months):
+        def meses_desde(data):
+            ano, mes = data
+            return (today[0] - ano) * 12 + (today[1] - mes)
+        return [c["name"] for c in customers if meses_desde(c["last"]) > months]
+  testes:
+    - ['to_delete([{''name'': ''ana'', ''last'': (2025, 11)}, {''name'': ''bia'', ''last'': (2026, 11)}], (2026, 12), 12)', '[''ana'']']
+    - ['to_delete([{''name'': ''ana'', ''last'': (2025, 12)}], (2026, 12), 12)', '[]']
+    - ['to_delete([{''name'': ''ana'', ''last'': (2025, 12)}], (2027, 1), 12)', '[''ana'']']
+    - ['to_delete([], (2026, 12), 12)', '[]']
+    - ['to_delete([{''name'': ''caio'', ''last'': (2026, 1)}, {''name'': ''duda'', ''last'': (2026, 7)}], (2026, 12), 6)', '[''caio'']']

@@ -21,6 +21,27 @@ For the program, [Law 9.609 art. 4](https://www.planalto.gov.br/ccivil_03/leis/l
 
 Copy, photos and layout are not the program: they fall under the [copyright law, 9.610](https://www.planalto.gov.br/ccivil_03/leis/l9610.htm) (read on 2026-12-24). Art. 49 allows transferring rights, but a total and permanent transfer requires a written contract; without one the maximum term is five years. Art. 50 requires assignment in writing and presumes it is paid. For the salon: who took the photos, and with what permission are they on the site? Register the domain in her name.
 
+## The map of who owns what
+
+<Camadas lang="en" base={`
+  & .res { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  & .res b { display: block; }
+  & .ln { padding: 8px 0; border-bottom: 1px solid var(--border); }
+  & .ln small { display: none; color: var(--ink-muted); }
+`} html={`
+  <div class="res"><b>Salão Exemplo: what cancelling takes with it</b>
+    <div class="ln l1"><span>Program</span><small>The client's, unless agreed otherwise</small></div>
+    <div class="ln l2"><span>Text, photos and layout</span><small>The author's, until assigned in writing</small></div>
+    <div class="ln l3"><span>Domain</span><small>Whoever registered it: use the owner's name</small></div>
+    <div class="ln l4"><span>Customers' data</span><small>The salon decides the use; you process it for them</small></div>
+  </div>
+`} passos={[
+  { nome: "Program", motivo: "Law 9.609 gives the program to whoever hired, if nothing else was agreed.", css: "& .l1 small { display: block; }" },
+  { nome: "Content", motivo: "Text, photos and layout follow copyright law. Put the assignment on paper.", css: "& .l2 small { display: block; }" },
+  { nome: "Domain", motivo: "The registration defines who controls the address. Check it first.", css: "& .l3 small { display: block; }" },
+  { nome: "Data", motivo: "Under the LGPD, the salon is the controller and you are the processor.", css: "& .l4 small { display: block; }" },
+]} legenda="A teaching summary of the text above, not legal advice." />
+
 ## The end
 
 Write what happens on late payment: after how many days the site goes offline, what is handed over (code, copy, a data export) and in which format.

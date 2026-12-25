@@ -1,0 +1,55 @@
+titulo:
+  pt: "devolver ou não o sinal"
+  en: "refund the deposit or not"
+enunciado:
+  pt: |
+    Escreva `devolve_sinal(quem, aviso, horario)`, com as regras da conversa. `quem` é `"cliente"` ou `"salao"`; `aviso` e `horario` são textos como `"2026-03-10T09:00"`.
+
+    Se o salão desmarca, devolve sempre. A cliente recebe de volta se avisar com 2 horas ou mais de antecedência, contando a hora do envio.
+  en: |
+    Write `refunds_deposit(who, notice, slot)`, with the rules from the conversation. `who` is `"customer"` or `"salon"`; `notice` and `slot` are strings like `"2026-03-10T09:00"`.
+
+    If the salon cancels, always refund. The customer gets it back when giving 2 hours of notice or more, counted from the sending time.
+dicas:
+  - pt: "Comece pelo caso que não depende de hora nenhuma."
+    en: "Start with the case that depends on no time at all."
+  - pt: "Comparar só a hora erra quando o aviso vem na véspera. `datetime.fromisoformat` lê o texto inteiro."
+    en: "Comparing only the hour fails when the notice comes the day before. `datetime.fromisoformat` reads the whole string."
+  - pt: "Subtrair duas datas dá um intervalo, com `total_seconds()`."
+    en: "Subtracting two dates gives an interval, with `total_seconds()`."
+pt:
+  inicial: |
+    def devolve_sinal(quem, aviso, horario):
+        pass
+  solucao: |
+    from datetime import datetime
+
+    def devolve_sinal(quem, aviso, horario):
+        if quem == "salao":
+            return True
+        falta = datetime.fromisoformat(horario) - datetime.fromisoformat(aviso)
+        return falta.total_seconds() >= 2 * 60 * 60
+  testes:
+    - ['devolve_sinal(''cliente'', ''2026-03-10T07:00'', ''2026-03-10T09:00'')', 'True']
+    - ['devolve_sinal(''cliente'', ''2026-03-10T07:01'', ''2026-03-10T09:00'')', 'False']
+    - ['devolve_sinal(''cliente'', ''2026-03-09T22:00'', ''2026-03-10T09:00'')', 'True']
+    - ['devolve_sinal(''salao'', ''2026-03-10T08:50'', ''2026-03-10T09:00'')', 'True']
+    - ['devolve_sinal(''cliente'', ''2026-03-10T09:30'', ''2026-03-10T09:00'')', 'False']
+en:
+  inicial: |
+    def refunds_deposit(who, notice, slot):
+        pass
+  solucao: |
+    from datetime import datetime
+
+    def refunds_deposit(who, notice, slot):
+        if who == "salon":
+            return True
+        falta = datetime.fromisoformat(slot) - datetime.fromisoformat(notice)
+        return falta.total_seconds() >= 2 * 60 * 60
+  testes:
+    - ['refunds_deposit(''customer'', ''2026-03-10T07:00'', ''2026-03-10T09:00'')', 'True']
+    - ['refunds_deposit(''customer'', ''2026-03-10T07:01'', ''2026-03-10T09:00'')', 'False']
+    - ['refunds_deposit(''customer'', ''2026-03-09T22:00'', ''2026-03-10T09:00'')', 'True']
+    - ['refunds_deposit(''salon'', ''2026-03-10T08:50'', ''2026-03-10T09:00'')', 'True']
+    - ['refunds_deposit(''customer'', ''2026-03-10T09:30'', ''2026-03-10T09:00'')', 'False']

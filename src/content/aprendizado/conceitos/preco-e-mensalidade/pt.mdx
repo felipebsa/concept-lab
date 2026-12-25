@@ -47,6 +47,27 @@ Somando 20% ao custo, o lucro é 180, que são 16,7% do preço. Para o lucro ser
 
 O guia do Sebrae fala em margem como percentual somado ao custo e, nos exemplos, mostra percentuais calculados sobre o preço. Diga qual dos dois você usa.
 
+## De que é feito o preço
+
+<Camadas lang="pt" base={`
+  & .res { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  & .res b { display: block; }
+  & .ln { padding: 8px 0; border-bottom: 1px solid var(--border); }
+  & .ln small { display: none; color: var(--ink-muted); }
+`} html={`
+  <div class="res"><b>Site do Salão Exemplo (inventado)</b>
+    <div class="ln l1"><span>Seu tempo</span><small>20 h × R$ 40 = R$ 800</small></div>
+    <div class="ln l2"><span>Custos diretos</span><small>R$ 100</small></div>
+    <div class="ln l3"><span>Lucro de 20% do preço</span><small>R$ 225</small></div>
+    <div class="ln l4"><span>Preço</span><small>R$ 1.125</small></div>
+  </div>
+`} passos={[
+  { nome: "Tempo", motivo: "O trabalho entra como custo, com o seu valor por hora. Não é o lucro.", css: "& .l1 small { display: block; }" },
+  { nome: "Custos", motivo: "Somados ao tempo, dão o custo de 900.", css: "& .l2 small { display: block; }" },
+  { nome: "Lucro", motivo: "Para o lucro ser 20% do preço, divide-se 900 por 0,80.", css: "& .l3 small { display: block; }" },
+  { nome: "Preço", motivo: "A soma das três partes. Impostos entram na conta conforme o seu regime.", css: "& .l4 small { display: block; }" },
+]} legenda="Números inventados e sem imposto, para mostrar o método." />
+
 ## Quando a estimativa erra
 
 ```python roda

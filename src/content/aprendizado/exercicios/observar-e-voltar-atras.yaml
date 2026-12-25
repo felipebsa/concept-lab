@@ -1,0 +1,49 @@
+titulo:
+  pt: "o consumo por versão do prompt"
+  en: "usage per prompt version"
+enunciado:
+  pt: |
+    Cada chamada registrada tem `"versao"` e `"entrada"` (tokens).
+
+    Escreva `entrada_por_versao(registro)`, que devolve um dicionário com a média de entrada de cada versão, arredondada para inteiro.
+  en: |
+    Each logged call has `"version"` and `"input"` (tokens).
+
+    Write `input_per_version(log)`, returning a dictionary with the average input of each version, rounded to an integer.
+dicas:
+  - pt: "Primeiro separe os números por versão."
+    en: "First split the numbers by version."
+  - pt: "Um dicionário de listas resolve; `setdefault` cria a lista na primeira vez."
+    en: "A dictionary of lists does it; `setdefault` creates the list the first time."
+  - pt: "Depois percorra o dicionário e calcule a média de cada lista."
+    en: "Then walk the dictionary and average each list."
+pt:
+  inicial: |
+    def entrada_por_versao(registro):
+        pass
+  solucao: |
+    def entrada_por_versao(registro):
+        somas = {}
+        for r in registro:
+            somas.setdefault(r["versao"], []).append(r["entrada"])
+        return {v: round(sum(x) / len(x)) for v, x in somas.items()}
+  testes:
+    - ['entrada_por_versao([{''versao'': ''v1'', ''entrada'': 2000}, {''versao'': ''v2'', ''entrada'': 9000}, {''versao'': ''v2'', ''entrada'': 9100}])', '{''v1'': 2000, ''v2'': 9050}']
+    - ['entrada_por_versao([])', '{}']
+    - ['entrada_por_versao([{''versao'': ''v3'', ''entrada'': 10}, {''versao'': ''v3'', ''entrada'': 11}, {''versao'': ''v3'', ''entrada'': 11}])', '{''v3'': 11}']
+    - ['entrada_por_versao([{''versao'': ''a'', ''entrada'': 1}, {''versao'': ''b'', ''entrada'': 2}, {''versao'': ''a'', ''entrada'': 5}])', '{''a'': 3, ''b'': 2}']
+en:
+  inicial: |
+    def input_per_version(log):
+        pass
+  solucao: |
+    def input_per_version(log):
+        somas = {}
+        for r in log:
+            somas.setdefault(r["version"], []).append(r["input"])
+        return {v: round(sum(x) / len(x)) for v, x in somas.items()}
+  testes:
+    - ['input_per_version([{''version'': ''v1'', ''input'': 2000}, {''version'': ''v2'', ''input'': 9000}, {''version'': ''v2'', ''input'': 9100}])', '{''v1'': 2000, ''v2'': 9050}']
+    - ['input_per_version([])', '{}']
+    - ['input_per_version([{''version'': ''v3'', ''input'': 10}, {''version'': ''v3'', ''input'': 11}, {''version'': ''v3'', ''input'': 11}])', '{''v3'': 11}']
+    - ['input_per_version([{''version'': ''a'', ''input'': 1}, {''version'': ''b'', ''input'': 2}, {''version'': ''a'', ''input'': 5}])', '{''a'': 3, ''b'': 2}']

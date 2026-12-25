@@ -42,6 +42,27 @@ O `>` devia ser `>=`. Quem decide é a dona, não o programador.
 
 </Palpite>
 
+## Os cartões da conversa
+
+<Camadas lang="pt" base={`
+  & .res { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  & .res b { display: block; }
+  & .ln { padding: 8px 0; border-bottom: 1px solid var(--border); }
+  & .ln small { display: none; color: var(--ink-muted); }
+`} html={`
+  <div class="res"><b>História: cancelar um horário com sinal</b>
+    <div class="ln l1"><span>Regra: até 2 h antes</span><small>3 h antes: pode · 1 h antes: não</small></div>
+    <div class="ln l2"><span>Limite</span><small>Exatas 2 h: pode, disse a dona</small></div>
+    <div class="ln l3"><span>Segunda regra</span><small>Se o salão desmarca, devolve sempre</small></div>
+    <div class="ln l4"><span>Pergunta aberta</span><small>Vale a hora do envio ou da leitura?</small></div>
+  </div>
+`} passos={[
+  { nome: "Exemplos", motivo: "Cada regra ganha pelo menos um caso que pode e um que não pode.", css: "& .l1 small { display: block; }" },
+  { nome: "Limite", motivo: "O caso em cima da linha é o que o adjetivo não decidia.", css: "& .l2 small { display: block; }" },
+  { nome: "Nova regra", motivo: "Uma pergunta puxa outra, e o sinal entra na história.", css: "& .l3 small { display: block; }" },
+  { nome: "Sem resposta", motivo: "Fica escrita, à vista, até a dona decidir.", css: "& .l4 small { display: block; }" },
+]} legenda="Cartões no estilo do Example Mapping, com o salão inventado." />
+
 ## A pergunta seguinte muda o código
 
 "E o sinal de R$ 20, devolve?" Resposta dela: quem cancela no prazo recebe de volta; quem falta, não; se o salão desmarcar, sempre devolve.

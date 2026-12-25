@@ -21,6 +21,27 @@ Para o programa, a [Lei 9.609, art. 4](https://www.planalto.gov.br/ccivil_03/lei
 
 Texto, foto e layout não são o programa: caem na [lei de direito autoral, 9.610](https://www.planalto.gov.br/ccivil_03/leis/l9610.htm) (lido em 24/12/2026). O art. 49 permite transferir os direitos, mas a transferência total e definitiva exige contrato escrito; sem contrato escrito, o prazo máximo é de cinco anos. O art. 50 pede que a cessão seja por escrito e a presume paga. Para o salão: quem fez as fotos, e com que autorização elas estão no site? Registre o domínio no nome dela.
 
+## O mapa do que é de quem
+
+<Camadas lang="pt" base={`
+  & .res { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  & .res b { display: block; }
+  & .ln { padding: 8px 0; border-bottom: 1px solid var(--border); }
+  & .ln small { display: none; color: var(--ink-muted); }
+`} html={`
+  <div class="res"><b>Salão Exemplo: o que cancelar leva junto</b>
+    <div class="ln l1"><span>Programa</span><small>Do contratante, salvo estipulação em contrário</small></div>
+    <div class="ln l2"><span>Textos, fotos e layout</span><small>Do autor, até haver cessão escrita</small></div>
+    <div class="ln l3"><span>Domínio</span><small>De quem registrou: registre no nome da dona</small></div>
+    <div class="ln l4"><span>Dados das clientes</span><small>O salão decide o uso; você trata em nome dele</small></div>
+  </div>
+`} passos={[
+  { nome: "Programa", motivo: "A Lei 9.609 dá o programa a quem contratou, se nada foi combinado diferente.", css: "& .l1 small { display: block; }" },
+  { nome: "Conteúdo", motivo: "Texto, foto e layout seguem a lei de direito autoral. Ponha a cessão no papel.", css: "& .l2 small { display: block; }" },
+  { nome: "Domínio", motivo: "O registro define quem controla o endereço. É a primeira coisa a conferir.", css: "& .l3 small { display: block; }" },
+  { nome: "Dados", motivo: "Na LGPD, o salão é o controlador e você o operador.", css: "& .l4 small { display: block; }" },
+]} legenda="Resumo didático do texto acima, e não um parecer jurídico." />
+
 ## O fim
 
 Escreva o que acontece com atraso: em quantos dias o site sai do ar, o que é entregue (código, textos, cópia dos dados) e em que formato.
