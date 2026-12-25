@@ -106,7 +106,38 @@ order by client, day;`} />
 
 If you only want the total per customer, `GROUP BY` is clearer and the result already has the right size. The common mistake is using a window and then `distinct` to "remove repeats", which is a `GROUP BY` in disguise. And windows on big tables need sorting, which costs memory.
 
-## How it gets asked
+## From the forums: why last_value does not return the last one
+
+This was once [reported as a PostgreSQL bug](https://www.postgresql.org/message-id/200910160754.n9G7sdYx010385@wwwmaster.postgresql.org): `first_value` good, `last_value` bad. The reporter expected the last value on every row and got each row's own.
+
+```sql roda
+select client, day, value,
+       last_value(value) over (
+         partition by client order by day
+       ) as by_default,
+       last_value(value) over (
+         partition by client order by day
+         rows between unbounded preceding
+                  and unbounded following
+       ) as whole_group
+from services
+order by client, day;
+```
+
+```text saida
+client | day        | value   | by_default | whole_group
+-------+------------+---------+------------+------------
+Ana    | 2026-03-02 | 450.00  | 450.00     | 1200.00
+Ana    | 2026-05-10 | 1200.00 | 1200.00    | 1200.00
+Bruno  | 2026-04-01 | 450.00  | 450.00     | 80.00
+Bruno  | 2026-06-15 | 80.00   | 80.00      | 80.00
+Carla  | 2026-02-20 | 450.00  | 450.00     | 450.00
+(5 rows)
+```
+
+It is the same frame that made the running total: it ends at the current row, so the last value it can see is that row's (or a peer's). `first_value` looks right because the start of the frame does not move. To see the whole group, spell the frame out, as in the second column, or use `first_value` with the order reversed: `order by day desc`.
+
+## How interviews ask it
 
 **Common question:** "Show each sale and its share of the customer's total." A good answer uses `value / sum(value) over (partition by client)` and explains why `GROUP BY` does not fit.
 

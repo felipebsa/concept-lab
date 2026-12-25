@@ -35,11 +35,13 @@ Os tamanhos estão em `src/styles/aprendizado/estudo.css`. Não crie outro sem p
 - A frase humana vem antes do número, e o código vem por último: "Este imóvel é de outra pessoa", depois 404, depois a consulta.
 - Uma entrada animada curta, com o estado final claro. Rolagem normal, sem Lenis.
 - Listas são linhas com texto grande, não fileiras de cartões iguais.
+- Na lista de trilhas, cada ripa de vidro é uma aula: o comprimento mostra o tamanho da trilha e a ripa acende quando a aula inteira foi estudada.
 
 ## Aula, conceito e revisão (painel)
 
 - Ordem no conceito: pergunta, resposta curta, o problema e o começo do código. Na página do conceito isso cabe na primeira tela em 1440px; na aula, o título e o resumo dela vêm antes.
 - Sem animação de entrada, sem título gigante, sem vidro no topo.
+- Aula com mais de um conceito mostra onde a pessoa está: no computador, no menu ao lado; em tela estreita, numa barra que gruda no topo. O número fica oliva quando o conceito foi estudado.
 - `portas: [login, banco]` no `dados.yaml` mostra a linha "No sistema aberto, aparece em". Só para conceito que está mesmo naquela etapa. Design, Git, C++ e a maioria das trilhas ficam sem ela.
 - Peça um palpite com `<Palpite pergunta="...">resposta</Palpite>` depois do exemplo, nunca antes de a pessoa conhecer os nomes que a pergunta usa. De um a dois por conceito.
 

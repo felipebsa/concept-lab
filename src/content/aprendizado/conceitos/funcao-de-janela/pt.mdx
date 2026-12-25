@@ -106,6 +106,37 @@ order by client, day;`} />
 
 Se você só quer o total por cliente, `GROUP BY` é mais claro e o resultado já vem do tamanho certo. O erro comum é usar janela e depois `distinct` para "tirar as repetições", que é um `GROUP BY` disfarçado. E janelas em tabelas grandes pedem ordenação, que custa memória.
 
+## Dúvida de fórum: por que o last_value não traz o último
+
+Isto já foi [relatado como defeito do PostgreSQL](https://www.postgresql.org/message-id/200910160754.n9G7sdYx010385@wwwmaster.postgresql.org): "`first_value` bom, `last_value` ruim". Quem relatou esperava o último valor em todas as linhas e recebeu o da própria linha.
+
+```sql roda
+select client, day, value,
+       last_value(value) over (
+         partition by client order by day
+       ) as padrao,
+       last_value(value) over (
+         partition by client order by day
+         rows between unbounded preceding
+                  and unbounded following
+       ) as grupo_todo
+from services
+order by client, day;
+```
+
+```text saida
+client | day        | value   | padrao  | grupo_todo
+-------+------------+---------+---------+-----------
+Ana    | 2026-03-02 | 450.00  | 450.00  | 1200.00
+Ana    | 2026-05-10 | 1200.00 | 1200.00 | 1200.00
+Bruno  | 2026-04-01 | 450.00  | 450.00  | 80.00
+Bruno  | 2026-06-15 | 80.00   | 80.00   | 80.00
+Carla  | 2026-02-20 | 450.00  | 450.00  | 450.00
+(5 linhas)
+```
+
+É o mesmo quadro que fez o acumulado: ele termina na linha atual, então o último valor que ele enxerga é o dela (ou o de uma empatada). O `first_value` parece certo porque o começo do quadro não anda. Para ver o grupo inteiro, escreva o quadro, como na segunda coluna, ou use `first_value` com a ordem invertida: `order by day desc`.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Mostre cada venda e o percentual dela no total do cliente." Uma boa resposta usa `value / sum(value) over (partition by client)` e explica por que não serve `GROUP BY`.

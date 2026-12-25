@@ -17,6 +17,23 @@ O Google é uma biblioteca: primeiro alguém precisa saber que o livro existe, d
 
 Não há garantia em nenhuma etapa, e o Google diz que não aceita pagamento para rastrear mais ou posicionar melhor ([How Search works](https://developers.google.com/search/docs/fundamentals/how-search-works), lido em 24/12/2026). Anúncio é outra coisa, separada e identificada.
 
+## Onde cada página para
+
+<Camadas lang="pt" base={`
+  & .pg { display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem; align-items: center; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; }
+  & .pg code { overflow-wrap: anywhere; }
+  & .st { display: none; font-size: .85rem; grid-column: 1 / -1; color: var(--ink-muted); }
+`} html={`
+  <div class="pg d"><b>Início</b><code>/</code><span class="st tres">✓ Pode aparecer na busca</span></div>
+  <div class="pg d"><b>Serviços</b><code>/servicos</code><span class="st tres">✓ Pode aparecer na busca</span></div>
+  <div class="pg o"><b>Obrigado</b><code>/obrigado</code><span class="st dois">✕ Fora do índice (noindex)</span></div>
+  <div class="pg p"><b>Promoção</b><code>/promocao</code><span class="st um">✕ Não descoberta</span></div>
+`} passos={[
+  { nome: "Descoberta", motivo: "Nenhum link nem sitemap leva à promoção. O robô nem sabe que ela existe.", css: "& .p { border-style: dashed; } & .p .st.um { display: block; }" },
+  { nome: "Indexação", motivo: "A página de obrigado foi baixada, mas pede noindex. Fica fora do índice, de propósito.", css: "& .o { border-style: dashed; } & .o .st.dois { display: block; }" },
+  { nome: "Exibição", motivo: "Só o que entrou no índice disputa uma busca, e a ordem muda conforme o que a pessoa escreve.", css: "& .d { border-color: var(--primary); } & .d .st.tres { display: block; }" },
+]} legenda="Salão inventado, com quatro páginas. O desenho mostra as três etapas, não o algoritmo do Google." />
+
 ## Um modelo de brinquedo
 
 Isto não é o algoritmo do Google. É o suficiente para ver por que um link esquecido esconde uma página.

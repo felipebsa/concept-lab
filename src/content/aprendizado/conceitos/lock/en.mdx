@@ -112,7 +112,7 @@ returning balance;`} />
 
 A lock held while the program calls an API or waits for the person becomes a queue for everyone. If the operation fits in a conditional `update`, prefer it. There is also the trade-off on [where to enforce a rule](/en/aprendizado/trade-offs/onde-garantir-uma-regra).
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "How do you stop two requests from selling the last item?" A good answer shows `update ... where stock > 0`, `for update` and what to do under contention, and does not trust an `if` before writing.
 

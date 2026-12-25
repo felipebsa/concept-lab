@@ -103,7 +103,7 @@ Nidaris does not use a request key to mark a rent as paid: it uses a unique cons
 
 Operations that are already [idempotent](/en/aprendizado/conceito/metodos-http), such as setting the price to 450, need no key. The common mistake is using the content as the key: two identical towels bought thirty seconds apart may be intentional. The other common mistake is generating a new key on each attempt, which undoes everything.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "How do you avoid a duplicate charge?" A good answer covers the client key, the claim with uniqueness, the in-progress request and partial failures.
 

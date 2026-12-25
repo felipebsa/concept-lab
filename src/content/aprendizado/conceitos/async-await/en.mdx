@@ -50,7 +50,7 @@ handled: offline
 
 Without the `await`, the `try` would catch nothing: the function would just return a rejected promise.
 
-## In series or together
+## One at a time or all at once
 
 ```js roda
 const log = [];
@@ -97,7 +97,7 @@ One detail: `fetch` does not reject when the server answers 404 or 500. For that
 
 You load the washing machine, do something else and come back when it beeps. It fails because nothing in your code does two things at once: while you handle a click, the beep waits.
 
-## Series and batch loops
+## Loops, one at a time or in a batch
 
 ```js roda
 const double = async (n) => n * 2;
@@ -144,7 +144,7 @@ false
 
 Inside `forEach`, the caller does not wait for `await`. Use `for...of` for series, or `map` with `Promise.all` to gather. Firing thousands of requests at once can take a server down: send them in batches. The most common mistake is forgetting `await` and testing the promise in an `if`, which is always true.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "How is it different from `then`?"
 

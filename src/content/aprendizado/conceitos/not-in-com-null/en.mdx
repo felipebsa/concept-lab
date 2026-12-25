@@ -111,7 +111,7 @@ where client_id not in (select client_id from services);`} />
 
 With a `not null` column, or a list you typed by hand, `NOT IN` is clear and works. The danger is a column that accepts nulls today, or will tomorrow. As a habit, for "who has none", prefer `NOT EXISTS`.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "This query with `NOT IN` returns nothing. Why?" A good answer talks about three-valued logic and shows the `NOT EXISTS` fix.
 

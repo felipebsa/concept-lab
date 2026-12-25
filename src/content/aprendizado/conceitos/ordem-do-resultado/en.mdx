@@ -96,7 +96,7 @@ limit 2;`} />
 
 If the result feeds a sum, a set or an export where order does not matter, do not ask for one: sorting takes work, and on big tables it takes memory and disk. An `ORDER BY` with no reason is the other side of the mistake.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "Your paginated list is repeating items. Where do you start?" A good answer looks at the `ORDER BY`, asks whether it is unique and proposes a tie breaker. Then, if volume grows, it discusses cursor pagination, in the offset versus cursor trade-off.
 

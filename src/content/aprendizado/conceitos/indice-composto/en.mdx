@@ -126,7 +126,7 @@ select * from services where status = 'open';`} />
 
 A wide index weighs on writes and serves few queries. The documentation says that in most cases a single column index is enough and that more than three rarely helps. The common mistake is creating `(a, b)` and also `(a)`: the first already serves searches by `a`.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "We have an index on (a, b). Does it help `where b = 1`?" A good answer explains the ordering, says usually not, and mentions skip scan in newer versions and confirming with `EXPLAIN`.
 

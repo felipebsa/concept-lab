@@ -7,6 +7,23 @@ O site do Salão Exemplo já foi encontrado. Agora há outro problema: a página
 
 SEO técnico é a placa e o número da casa: um endereço só, visível, e uma etiqueta dizendo o que há dentro. Falha porque placa bonita não traz movimento sozinha. Se o conteúdo não responde ao que a pessoa busca, endereço perfeito não muda isso.
 
+## O mesmo salão num resultado de busca
+
+<Camadas lang="pt" base={`
+  & .res { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 8px; overflow-wrap: anywhere; }
+  & .url { font-size: .85rem; color: var(--ink-muted); }
+  & .tit { display: block; font-size: 1.15rem; font-weight: 600; color: var(--primary); }
+  & .bom, & .extra { display: none; }
+`} html={`
+  <div class="res"><span class="url">salao.example › cortes</span><span class="tit"><span class="ruim">Home</span><span class="bom">Corte e barba em Moema | Salão Exemplo</span></span><span class="extra">Ter a sáb, 9h às 19h · (11) 90000-0001</span></div>
+  <div class="res copia"><span class="url">www.salao.example › cortes/</span><span class="tit"><span class="ruim">Home</span><span class="bom">Corte e barba em Moema | Salão Exemplo</span></span></div>
+  <div class="res copia"><span class="url">salao.example › cortes?origem=panfleto</span><span class="tit"><span class="ruim">Home</span><span class="bom">Corte e barba em Moema | Salão Exemplo</span></span></div>
+`} passos={[
+  { nome: "Um endereço só", motivo: "Redirecionamento e canonical juntam os três endereços em um, e eles param de disputar entre si.", css: "& .copia { display: none; }" },
+  { nome: "Um título que diz algo", motivo: "O título da página informa o serviço, o bairro e o nome. Home não informa nada.", css: "& .ruim { display: none; } & .bom { display: inline; }" },
+  { nome: "Dados estruturados", motivo: "Horário e telefone escritos para máquina podem aparecer no resultado. O Google decide se mostra.", css: "& .extra { display: block; }" },
+]} legenda="Desenho didático. O Google pode reescrever títulos e não garante nenhum destes recursos." />
+
 ## Um endereço por conteúdo
 
 Há três sinais, do mais forte ao mais fraco: redirecionamento permanente, `<link rel="canonical">` e presença no sitemap ([Google](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls), lido em 24/12/2026). No salão: redirecione `www` e a barra final, e use `canonical` para o endereço com parâmetro do panfleto, que você quer continuar aceitando.
@@ -28,7 +45,8 @@ negocio = {
   "url": "https://salao.example/",
   "openingHoursSpecification": [{
     "@type": "OpeningHoursSpecification",
-    "dayOfWeek": ["Tuesday", "Saturday"],
+    "dayOfWeek": ["Tuesday", "Wednesday", "Thursday",
+                  "Friday", "Saturday"],
     "opens": "09:00", "closes": "19:00"}]
 }
 
