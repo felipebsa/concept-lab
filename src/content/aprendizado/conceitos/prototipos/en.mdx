@@ -78,7 +78,7 @@ The chain ends at `null`. An object literal goes up to `Object.prototype` and fr
 
 ## What new does
 
-Before classes, and still underneath them, a function called with `new` creates an object linked to `Function.prototype` of that function:
+Before classes, and still underneath them, a function called with `new` creates an object linked to that function's own `prototype`:
 
 ```js roda
 function Vote(author) {

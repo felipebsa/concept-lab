@@ -112,7 +112,7 @@ console.log(votes, sorted);
 [ 3, 1, 2 ] [ 1, 2, 3 ]
 ```
 
-Copying before sorting fixes it. Current engines also have `toSorted`, which returns a new array. The practical rule: whoever receives data does not change it unless the function name says so.
+Copying before sorting fixes it. (With no argument, `sort` compares as text, so 10 comes before 9. For numbers, use `sort((a, b) => a - b)`.) Current engines also have `toSorted`, which returns a new array. The practical rule: whoever receives data does not change it unless the function name says so.
 
 ## When not to use it
 
