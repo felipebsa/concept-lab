@@ -1,0 +1,60 @@
+linguagem: js
+titulo:
+  pt: "um método para todos os objetos"
+  en: "one method for all objects"
+enunciado:
+  pt: |
+    Escreva `criarProduto(nome, preco)`. Os produtos têm `nome` e `preco` próprios e um método `etiqueta()` que devolve `"nome: R$ preco"` com duas casas.
+
+    O método deve ser um só, herdado pelo protótipo, e não uma cópia em cada produto. Não use `class`.
+  en: |
+    Write `createProduct(name, price)`. Products have their own `name` and `price`, and a `label()` method returning `"name: $price"` with two decimals.
+
+    There must be a single method, inherited through the prototype, not a copy in each product. Do not use `class`.
+dicas:
+  - pt: "Onde pôr o método para que ele exista uma vez só?"
+    en: "Where do you put the method so that it exists only once?"
+  - pt: "`Object.create(base)` cria um objeto que procura em `base` o que não tem."
+    en: "`Object.create(base)` creates an object that looks up in `base` whatever it lacks."
+  - pt: "Dentro do método, `this` é o produto que chamou. Para as duas casas, `toFixed`."
+    en: "Inside the method, `this` is the product that called it. For two decimals, `toFixed`."
+pt:
+  inicial: |
+    function criarProduto(nome, preco) {
+
+    }
+  solucao: |
+    const produtoBase = {
+      etiqueta() {
+        return `${this.nome}: R$ ${this.preco.toFixed(2)}`;
+      },
+    };
+
+    function criarProduto(nome, preco) {
+      return Object.assign(Object.create(produtoBase), { nome, preco });
+    }
+  testes:
+    - ['criarProduto("Café", 12.5).etiqueta()', '"Café: R$ 12.50"']
+    - ['Object.keys(criarProduto("x", 1))', '["nome", "preco"]']
+    - ['criarProduto("a", 1).etiqueta === criarProduto("b", 2).etiqueta', 'true']
+    - ['Object.hasOwn(Object.getPrototypeOf(criarProduto("a", 1)), "etiqueta")', 'true']
+en:
+  inicial: |
+    function createProduct(name, price) {
+
+    }
+  solucao: |
+    const productBase = {
+      label() {
+        return `${this.name}: $${this.price.toFixed(2)}`;
+      },
+    };
+
+    function createProduct(name, price) {
+      return Object.assign(Object.create(productBase), { name, price });
+    }
+  testes:
+    - ['createProduct("Coffee", 12.5).label()', '"Coffee: $12.50"']
+    - ['Object.keys(createProduct("x", 1))', '["name", "price"]']
+    - ['createProduct("a", 1).label === createProduct("b", 2).label', 'true']
+    - ['Object.hasOwn(Object.getPrototypeOf(createProduct("a", 1)), "label")', 'true']

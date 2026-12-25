@@ -17,6 +17,8 @@ for (const arquivo of globSync("src/content/aprendizado/conceitos/*/*.mdx")) {
   if (!codigos.length) continue;
   test(`exemplo SQL de ${arquivo}`, async () => {
     const banco = new PGlite();
+    // O ANALYZE sorteia 30 mil linhas. Com a amostra maior que a tabela, a estimativa do plano não muda a cada execução.
+    await banco.exec("set default_statistics_target = 1000");
     let saida = "";
     for (const codigo of codigos) saida += await rodarSql(banco, codigo, arquivo.endsWith("en.mdx") ? "en" : "pt");
     await banco.close();

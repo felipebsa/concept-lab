@@ -42,7 +42,7 @@ Cada linha é uma etapa, e as recuadas alimentam a de cima. Leia **de dentro par
 Os números entre parênteses são estimativas:
 
 - `cost=4.68..139.18`: custo para começar a devolver linhas e custo total. É uma unidade interna, não milissegundos. Serve para comparar planos.
-- `rows=50`: quantas linhas o planejador **acha** que saem.
+- `rows=50`: quantas linhas o planejador **acha** que saem. A conta vem de uma amostra sorteada pelo `ANALYZE`: ao rodar aqui, pode sair um pouco mais ou menos.
 - `width=18`: tamanho médio de uma linha, em bytes.
 
 `EXPLAIN` sozinho **não executa** a consulta. `EXPLAIN ANALYZE` executa, e acrescenta o que aconteceu de verdade: linhas reais, tempos e, na versão atual, leituras de memória. É a diferença entre a previsão do tempo e olhar pela janela.

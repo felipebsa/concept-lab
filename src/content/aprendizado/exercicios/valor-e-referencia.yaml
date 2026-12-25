@@ -1,0 +1,56 @@
+linguagem: js
+titulo:
+  pt: "atualizar sem mexer no original"
+  en: "update without touching the original"
+enunciado:
+  pt: |
+    Escreva `favoritar(lista, id)`. Ela devolve uma lista nova em que o item com aquele `id` tem `favorito` invertido. A lista recebida e os objetos dela não podem mudar.
+
+    Os itens que não mudaram devem ser os mesmos objetos, não cópias.
+  en: |
+    Write `toggleFavorite(list, id)`. It returns a new list in which the item with that `id` has `favorite` flipped. The list received and its objects must not change.
+
+    Items that did not change must be the same objects, not copies.
+dicas:
+  - pt: "`const nova = lista` copia a lista ou só o caminho até ela?"
+    en: "Does `const next = list` copy the list or just the way to it?"
+  - pt: "`map` já devolve uma lista nova. Para cada item, decida: devolver o mesmo ou um novo."
+    en: "`map` already returns a new list. For each item, decide: return the same one or a new one."
+  - pt: "Um objeto novo com quase tudo igual se faz com `...item` e o campo que muda depois."
+    en: "A new object with almost everything the same is made with `...item` and the changed field after it."
+pt:
+  preparo: |
+    const itens = () => [{ id: 1, favorito: false }, { id: 2, favorito: false }];
+  inicial: |
+    function favoritar(lista, id) {
+      const item = lista.find((i) => i.id === id);
+      item.favorito = !item.favorito;
+      return lista;
+    }
+  solucao: |
+    function favoritar(lista, id) {
+      return lista.map((item) => (item.id === id ? { ...item, favorito: !item.favorito } : item));
+    }
+  testes:
+    - ['favoritar(itens(), 2).map((i) => i.favorito)', '[false, true]']
+    - ['(() => { const a = itens(); favoritar(a, 2); return a.map((i) => i.favorito); })()', '[false, false]']
+    - ['(() => { const a = itens(); const b = favoritar(a, 2); return [a === b, a[0] === b[0], a[1] === b[1]]; })()', '[false, true, false]']
+    - ['favoritar(itens(), 9).length', '2']
+en:
+  preparo: |
+    const items = () => [{ id: 1, favorite: false }, { id: 2, favorite: false }];
+  inicial: |
+    function toggleFavorite(list, id) {
+      const item = list.find((i) => i.id === id);
+      item.favorite = !item.favorite;
+      return list;
+    }
+  solucao: |
+    function toggleFavorite(list, id) {
+      return list.map((item) => (item.id === id ? { ...item, favorite: !item.favorite } : item));
+    }
+  testes:
+    - ['toggleFavorite(items(), 2).map((i) => i.favorite)', '[false, true]']
+    - ['(() => { const a = items(); toggleFavorite(a, 2); return a.map((i) => i.favorite); })()', '[false, false]']
+    - ['(() => { const a = items(); const b = toggleFavorite(a, 2); return [a === b, a[0] === b[0], a[1] === b[1]]; })()', '[false, true, false]']
+    - ['toggleFavorite(items(), 9).length', '2']

@@ -1,0 +1,76 @@
+linguagem: js
+titulo:
+  pt: "um saldo que ninguém altera por fora"
+  en: "a balance nobody changes from outside"
+enunciado:
+  pt: |
+    Escreva a classe `Conta`. Ela começa com saldo 0, tem `depositar(valor)` e `sacar(valor)` e uma propriedade `saldo` só de leitura.
+
+    Valor zero ou negativo, ou saque maior que o saldo, lança um `Error` e não muda nada. `depositar` e `sacar` devolvem a própria conta, para encadear.
+  en: |
+    Write the class `Account`. It starts with a balance of 0, has `deposit(amount)` and `withdraw(amount)` and a read-only `balance` property.
+
+    A zero or negative amount, or a withdrawal larger than the balance, throws an `Error` and changes nothing. `deposit` and `withdraw` return the account itself, for chaining.
+dicas:
+  - pt: "Que recurso da classe impede o código de fora de escrever direto no campo?"
+    en: "Which class feature stops outside code from writing straight to the field?"
+  - pt: "Campo com `#` mais um `get` sem `set`."
+    en: "A `#` field plus a `get` with no `set`."
+  - pt: "Valide antes de mudar. Para encadear, o método devolve `this`."
+    en: "Validate before changing. To chain, the method returns `this`."
+pt:
+  inicial: |
+    class Conta {
+
+    }
+  solucao: |
+    class Conta {
+      #saldo = 0;
+      get saldo() {
+        return this.#saldo;
+      }
+      depositar(valor) {
+        if (!(valor > 0)) throw new Error("valor inválido");
+        this.#saldo += valor;
+        return this;
+      }
+      sacar(valor) {
+        if (!(valor > 0) || valor > this.#saldo) throw new Error("saque inválido");
+        this.#saldo -= valor;
+        return this;
+      }
+    }
+  testes:
+    - ['new Conta().depositar(100).sacar(30).saldo', '70']
+    - ['(() => { const c = new Conta(); try { c.saldo = 999; } catch {} return c.saldo; })()', '0']
+    - ['(() => { const c = new Conta().depositar(10); try { c.sacar(11); } catch (e) { return [e instanceof Error, c.saldo]; } return "não lançou"; })()', '[true, 10]']
+    - ['(() => { try { new Conta().depositar(-5); } catch { return "lançou"; } return "aceitou"; })()', '"lançou"']
+    - ['Object.keys(new Conta().depositar(5))', '[]']
+en:
+  inicial: |
+    class Account {
+
+    }
+  solucao: |
+    class Account {
+      #balance = 0;
+      get balance() {
+        return this.#balance;
+      }
+      deposit(amount) {
+        if (!(amount > 0)) throw new Error("invalid amount");
+        this.#balance += amount;
+        return this;
+      }
+      withdraw(amount) {
+        if (!(amount > 0) || amount > this.#balance) throw new Error("invalid withdrawal");
+        this.#balance -= amount;
+        return this;
+      }
+    }
+  testes:
+    - ['new Account().deposit(100).withdraw(30).balance', '70']
+    - ['(() => { const a = new Account(); try { a.balance = 999; } catch {} return a.balance; })()', '0']
+    - ['(() => { const a = new Account().deposit(10); try { a.withdraw(11); } catch (e) { return [e instanceof Error, a.balance]; } return "did not throw"; })()', '[true, 10]']
+    - ['(() => { try { new Account().deposit(-5); } catch { return "threw"; } return "accepted"; })()', '"threw"']
+    - ['Object.keys(new Account().deposit(5))', '[]']

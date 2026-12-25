@@ -1,6 +1,7 @@
 ---
 /** Revisão: uma pergunta por vez, na ordem de scripts/aprendizado/revisao.ts. */
 import Aprendizado from "../../layouts/Aprendizado.astro";
+import CopiaProgresso from "./CopiaProgresso.astro";
 import { ui, type Lang } from "../../i18n/aprendizado";
 import { rotas, par } from "../../lib/aprendizado/rotas";
 
@@ -17,6 +18,7 @@ const textos = { ...r, certo: t.certo, errado: t.errado, conferir: t.conferir, e
     <p class="revisao-estado" role="status"></p>
     <div class="revisao-palco"></div>
     <noscript><p>{r.semScript}</p></noscript>
+    <CopiaProgresso lang={lang} />
   </div>
   <script>
     import "../../scripts/aprendizado/revisar";

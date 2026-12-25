@@ -1,0 +1,72 @@
+linguagem: js
+titulo:
+  pt: "tentar de novo quando falha"
+  en: "try again on failure"
+enunciado:
+  pt: |
+    Escreva `tentar(fn, vezes)`. `fn` devolve uma promise. Se ela falhar, chame `fn` de novo, até `vezes` tentativas no total (1 ou mais). `tentar` resolve com o primeiro sucesso ou rejeita com o último erro.
+  en: |
+    Write `retry(fn, times)`. `fn` returns a promise. If it fails, call `fn` again, up to `times` attempts in total (1 or more). `retry` resolves with the first success or rejects with the last error.
+dicas:
+  - pt: "Uma tentativa é: chamar `fn` e, se falhar, fazer o mesmo com uma tentativa a menos."
+    en: "One attempt is: call `fn` and, if it fails, do the same with one attempt fewer."
+  - pt: "Dá para escrever com `.catch` chamando a própria função, ou com um laço e `await` dentro de `try`."
+    en: "You can write it with `.catch` calling the function itself, or with a loop and `await` inside `try`."
+  - pt: "Sem `await` ou `return`, o erro escapa do seu `try`."
+    en: "Without `await` or `return`, the error slips past your `try`."
+pt:
+  preparo: |
+    // Devolve uma função que falha nas primeiras `n` chamadas.
+    function falhaAntes(n) {
+      let feitas = 0;
+      const fn = () => {
+        feitas += 1;
+        return feitas <= n ? Promise.reject(new Error("falha " + feitas)) : Promise.resolve("ok na " + feitas);
+      };
+      fn.chamadas = () => feitas;
+      return fn;
+    }
+  inicial: |
+    function tentar(fn, vezes) {
+      // devolva uma promise
+    }
+  solucao: |
+    function tentar(fn, vezes) {
+      return fn().catch((erro) => {
+        if (vezes <= 1) throw erro;
+        return tentar(fn, vezes - 1);
+      });
+    }
+  testes:
+    - ['tentar(falhaAntes(2), 3)', '"ok na 3"']
+    - ['tentar(falhaAntes(0), 1)', '"ok na 1"']
+    - ['tentar(falhaAntes(5), 3).catch((e) => e.message)', '"falha 3"']
+    - ['(async () => { const fn = falhaAntes(1); await tentar(fn, 5); return fn.chamadas(); })()', '2']
+en:
+  preparo: |
+    // Returns a function that fails on its first `n` calls.
+    function failsFirst(n) {
+      let done = 0;
+      const fn = () => {
+        done += 1;
+        return done <= n ? Promise.reject(new Error("failure " + done)) : Promise.resolve("ok on " + done);
+      };
+      fn.calls = () => done;
+      return fn;
+    }
+  inicial: |
+    function retry(fn, times) {
+      // return a promise
+    }
+  solucao: |
+    function retry(fn, times) {
+      return fn().catch((error) => {
+        if (times <= 1) throw error;
+        return retry(fn, times - 1);
+      });
+    }
+  testes:
+    - ['retry(failsFirst(2), 3)', '"ok on 3"']
+    - ['retry(failsFirst(0), 1)', '"ok on 1"']
+    - ['retry(failsFirst(5), 3).catch((e) => e.message)', '"failure 3"']
+    - ['(async () => { const fn = failsFirst(1); await retry(fn, 5); return fn.calls(); })()', '2']
