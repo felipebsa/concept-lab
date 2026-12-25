@@ -18,7 +18,7 @@ quiz:
     alternativas:
       - {"texto": {"pt": "Some junto com o item", "en": "It disappears with the item"}, "explica": {"pt": "Seria assim com uma key do próprio item.", "en": "That is what a key from the item would do."}}
       - {"texto": {"pt": "Passa a aparecer ao lado do segundo item", "en": "It now appears next to the second item"}, "explica": {"pt": "A key 0 continua existindo, então o mesmo campo é reaproveitado.", "en": "Key 0 still exists, so the same field is reused."}, "correta": true}
-      - {"texto": {"pt": "O React avisa e desfaz", "en": "React warns and undoes it"}, "explica": {"pt": "Não há aviso nesse caso: a key é única.", "en": "No warning here: the key is unique."}}
+      - {"texto": {"pt": "O React percebe a troca de posição e limpa o campo", "en": "React notices the position change and clears the field"}, "explica": {"pt": "Não há aviso nesse caso: a key é única.", "en": "No warning here: the key is unique."}}
   - pergunta: {"pt": "Qual key serve para uma lista vinda do banco?", "en": "Which key suits a list coming from the database?"}
     alternativas:
       - {"texto": {"pt": "Math.random()", "en": "Math.random()"}, "explica": {"pt": "Muda a cada renderização e recria tudo.", "en": "It changes on every render and recreates everything."}}
@@ -26,7 +26,7 @@ quiz:
       - {"texto": {"pt": "O id da linha", "en": "The row id"}, "explica": {"pt": "É único entre os irmãos e acompanha o item.", "en": "It is unique among siblings and follows the item."}, "correta": true}
   - pergunta: {"pt": "Para zerar o formulário ao trocar de cliente, o que basta?", "en": "To reset the form when the client changes, what is enough?"}
     alternativas:
-      - {"texto": {"pt": "Mudar uma prop", "en": "Change a prop"}, "explica": {"pt": "O estado inicial não é relido.", "en": "Initial state is not read again."}}
+      - {"texto": {"pt": "Mudar uma prop, que o formulário relê sozinho", "en": "Change a prop, which the form rereads by itself"}, "explica": {"pt": "O estado inicial não é relido.", "en": "Initial state is not read again."}}
       - {"texto": {"pt": "Dar ao componente a key do cliente", "en": "Give the component the client key"}, "explica": {"pt": "Outra key, outro componente, estado novo.", "en": "New key, new component, fresh state."}, "correta": true}
       - {"texto": {"pt": "Usar o índice como key", "en": "Use the index as key"}, "explica": {"pt": "Mantém o mesmo componente.", "en": "It keeps the same component."}}
 revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

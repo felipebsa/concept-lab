@@ -15,7 +15,7 @@ quiz:
   - pergunta: {"pt": "Qual a diferença entre EXPLAIN e EXPLAIN ANALYZE?", "en": "What is the difference between EXPLAIN and EXPLAIN ANALYZE?"}
     alternativas:
       - {"texto": {"pt": "O ANALYZE executa a consulta e mostra números reais", "en": "ANALYZE runs the query and shows real numbers"}, "explica": {"pt": "Cuidado com update e delete: eles acontecem de verdade.", "en": "Careful with update and delete: they really happen."}, "correta": true}
-      - {"texto": {"pt": "O ANALYZE é uma versão resumida", "en": "ANALYZE is a short version"}, "explica": {"pt": "É o contrário: traz mais.", "en": "The opposite: it shows more."}}
+      - {"texto": {"pt": "O ANALYZE atualiza as estatísticas e só então mostra o plano", "en": "ANALYZE refreshes the statistics and only then shows the plan"}, "explica": {"pt": "É o contrário: traz mais.", "en": "The opposite: it shows more."}}
       - {"texto": {"pt": "Nenhuma", "en": "None"}, "explica": {"pt": "Um estima, o outro mede.", "en": "One estimates, the other measures."}}
   - pergunta: {"pt": "Como testar EXPLAIN ANALYZE num delete sem perder dados?", "en": "How do you try EXPLAIN ANALYZE on a delete without losing data?"}
     alternativas:
@@ -25,6 +25,6 @@ quiz:
   - pergunta: {"pt": "Estimativa de 1 linha e real de 50 mil indicam o quê?", "en": "An estimate of 1 row and 50,000 actual indicate what?"}
     alternativas:
       - {"texto": {"pt": "Estatísticas erradas ou condição que o planejador não sabe estimar", "en": "Stale statistics or a condition the planner cannot estimate"}, "explica": {"pt": "Um plano ruim nasce de uma estimativa ruim. ANALYZE na tabela atualiza estatísticas.", "en": "A bad plan comes from a bad estimate. ANALYZE on the table refreshes statistics."}, "correta": true}
-      - {"texto": {"pt": "Que o banco está quebrado", "en": "That the database is broken"}, "explica": {"pt": "É um caso comum e investigável.", "en": "It is common and can be investigated."}}
+      - {"texto": {"pt": "Que o índice está corrompido e precisa ser recriado com REINDEX", "en": "That the index is corrupted and has to be rebuilt with REINDEX"}, "explica": {"pt": "É um caso comum e investigável.", "en": "It is common and can be investigated."}}
       - {"texto": {"pt": "Que falta memória", "en": "That memory is short"}, "explica": {"pt": "Memória não muda a estimativa de linhas.", "en": "Memory does not change the row estimate."}}
 revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}
