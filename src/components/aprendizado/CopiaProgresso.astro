@@ -1,0 +1,25 @@
+---
+/** Baixar o progresso em um arquivo e trazer de volta. Só aparece com JavaScript, porque o progresso mora no navegador. */
+import "../../styles/aprendizado/copia.css";
+import { copia } from "../../i18n/aprendizado-copia";
+import type { Lang } from "../../i18n/aprendizado";
+import { rotas } from "../../lib/aprendizado/rotas";
+
+const { lang } = Astro.props as { lang: Lang };
+const c = copia[lang];
+---
+<section class="copia" id="progresso" data-copia-progresso data-textos={JSON.stringify(c)} aria-labelledby="copia-titulo" hidden>
+  <h2 id="copia-titulo">{c.titulo}</h2>
+  <p>{c.explica}</p>
+  <p class="copia-nota">{c.oque}</p>
+  <div class="copia-botoes">
+    <button type="button" class="botao" data-baixar>{c.baixar}</button>
+    <button type="button" class="botao" data-trazer>{c.trazer}</button>
+    <input type="file" accept=".json,application/json" aria-label={c.escolher} hidden />
+  </div>
+  <p class="copia-recado" role="status"></p>
+  <a class="botao" data-continuar-estudo href={rotas.inicio(lang)} hidden>{c.continuar}</a>
+</section>
+<script>
+  import "../../scripts/aprendizado/copia-tela";
+</script>
