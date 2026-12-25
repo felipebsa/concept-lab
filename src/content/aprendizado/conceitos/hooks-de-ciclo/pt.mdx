@@ -68,4 +68,8 @@ Se a checagem leva dez minutos, rodá-la a cada encerramento mata o ritmo. Deixe
 
 O erro mais comum é fazer o hook falhar em silêncio: script sem permissão de execução ou caminho errado, e você segue achando que está protegido. Teste com a falha.
 
+## Como cobram isso
+
+Pergunta comum: "como garantir que os testes rodem antes de o agente encerrar?" Uma boa resposta: com um hook no encerramento, que é um programa e não um lembrete: saída `2` devolve o agente ao trabalho. Cite o cuidado com falha que não é do código, o risco de rodar comandos de um repositório desconhecido e o CI como segunda barreira.
+
 <ExpliqueVoce conceito="hooks-de-ciclo" lang="pt" pergunta="Escolha uma checagem sua, diga em que evento ela roda e o que acontece se ela falhar por motivo alheio." />

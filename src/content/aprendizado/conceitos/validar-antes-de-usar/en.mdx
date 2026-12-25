@@ -63,4 +63,8 @@ An internal classification that someone reviews can act with fewer guards.
 
 The most common mistake is treating model output as if it came from the system itself.
 
+## How interviews ask it
+
+A common question: "the JSON came in the right format; can you execute it?" A good answer: not yet: check the record exists, belongs to the session's customer and whether the action is reversible. The customer comes from the session, the failure reveals nothing about others and all of it is testable without calling the model.
+
 <ExpliqueVoce conceito="validar-antes-de-usar" lang="en" pergunta="List the checks you would run before executing an action a model suggested in your system." />

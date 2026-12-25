@@ -73,4 +73,8 @@ If the request changes something outside (charging, sending), retrying can dupli
 
 The most common mistake is retrying a 400 in a loop, spending time and never succeeding.
 
+## How interviews ask it
+
+A common question: "which API errors do you retry?" A good answer: rate limit, internal error and overload, with growing waits, some jitter and a time cap, honouring `retry-after`. Not an invalid request. Remember that repeating an action needs an id so it does not duplicate.
+
 <ExpliqueVoce conceito="erros-e-retentativa" lang="en" pergunta="Design the retry rule for an integration of yours and say when it stops." />

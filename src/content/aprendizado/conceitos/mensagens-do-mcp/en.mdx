@@ -71,4 +71,8 @@ Use your language's official SDK. Writing the protocol by hand is for understand
 
 The most common mistake is putting sensitive logic in a tool without checking who called.
 
+## How interviews ask it
+
+A common question: "an MCP tool is unused or failing; how do you investigate?" A good answer: read the messages: did it appear in `tools/list`, was there a `tools/call`, with which arguments, what came back. Each answer points to a side (description, schema or server). Check the protocol version at both ends too.
+
 <ExpliqueVoce conceito="mensagens-do-mcp" lang="en" pergunta="Write the two requests needed to look up an order and what the server should refuse." />

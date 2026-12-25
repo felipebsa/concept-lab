@@ -57,4 +57,8 @@ To study in an exercise repository with no secrets, the default is enough. Effor
 
 The most common mistake is confusing "I have seen nothing wrong so far" with protection.
 
+## How interviews ask it
+
+A common question: "you denied reading `.env`; is the secret safe?" A good answer: no. The rule covers the paths the program recognises, and a script reads through another. Name the layers (rule, sandbox, network) and end on what protects most: no production credential on the machine.
+
 <ExpliqueVoce conceito="alem-das-regras" lang="en" pergunta="List what your agent could read and send from your machine today and what you would change first." />
