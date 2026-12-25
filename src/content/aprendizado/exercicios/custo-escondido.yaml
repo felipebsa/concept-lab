@@ -21,7 +21,7 @@ pt:
         emails = [str(i) for i in range(20000)]
         inicio = time.perf_counter()
         f(emails, emails[::2])
-        return time.perf_counter() - inicio < 1
+        return time.perf_counter() - inicio < 0.2  # o código lento passa de meio segundo
   inicial: |
     def liberados(emails, bloqueados):
         saida = []
@@ -46,7 +46,7 @@ en:
         emails = [str(i) for i in range(20000)]
         start = time.perf_counter()
         f(emails, emails[::2])
-        return time.perf_counter() - start < 1
+        return time.perf_counter() - start < 0.2  # the slow code takes over half a second
   inicial: |
     def allowed(emails, blocked):
         out = []
