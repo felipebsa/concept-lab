@@ -29,7 +29,7 @@ document.querySelectorAll<HTMLElement>("[data-conceitos]").forEach((parada) => {
   if (saida && feitos > 0) saida.textContent = parada.dataset[`texto${feitos}`] ?? saida.textContent;
 });
 
-document.querySelectorAll<HTMLElement>("[data-varias]").forEach((texto) => {
+document.querySelectorAll<HTMLElement>("[data-feitas]").forEach((texto) => {
   const feitas = texto.closest("small")!.querySelectorAll("[data-feito]").length;
   texto.hidden = !feitas;
   texto.textContent = `, ${feitas} ${feitas === 1 ? texto.dataset.uma : texto.dataset.varias}`;

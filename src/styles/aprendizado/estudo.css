@@ -101,7 +101,10 @@
   .onde [aria-current] b { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
   .onde [aria-current] span { display: block; }
   @media (min-width: 1024px) { .onde { display: none; } }
-  @media (max-width: 1023px) { .onde ~ .na-aula :is(article, h2, h3) { scroll-margin-top: 4.5rem; } }
+  @media (max-width: 1023px) {
+    .onde ~ .na-aula :is(h2, h3) { scroll-margin-top: 4.5rem; }
+    .onde ~ .na-aula > article { scroll-margin-top: 7rem; } /* cabe a barra e o "Conceito 2 de 3" */
+  }
   .lateral a[aria-current="location"] { border-left-color: var(--ink); }
   .resumo + .na-aula { margin-top: 3rem; }
 

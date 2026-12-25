@@ -64,7 +64,7 @@ const grupos = menu(lang).map((g) => ({ ...g, itens: g.itens.filter((i) => !i.hr
             <small>
               {/* Uma ripa de vidro por aula. Ela acende quando a pessoa estuda a aula inteira. */}
               <span class="ripas" aria-hidden="true">{x.data.aulas.map((a) => <i data-conceitos={aulas.find((y) => y.id === `${x.id}/${a}`)!.data.conceitos.join(" ")} />)}</span>
-              <span>{t.nAulas(x.data.aulas.length)}<b data-uma={t.feitas[0]} data-varias={t.feitas[1]} hidden></b></span>
+              <span>{t.nAulas(x.data.aulas.length)}<b data-feitas data-uma={t.feitas[0]} data-varias={t.feitas[1]} hidden></b></span>
             </small>
           </a>
         </li>
