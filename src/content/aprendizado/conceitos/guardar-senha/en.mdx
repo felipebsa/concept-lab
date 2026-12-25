@@ -95,7 +95,7 @@ print(ok, old.split("$")[0], current.split("$")[0])
 True 1024 16384
 ```
 
-It can only be recomputed at login, the one moment the server sees the password. In the same route, answer the same for "no such email" and "wrong password", so you do not reveal who has an account, and limit attempts.
+It can only be recomputed at login, the one moment the server sees the password. In the same route, answer the same for "no such email" and "wrong password", so you do not reveal who has an account, and compute a hash even when the email does not exist, because the difference in time gives it away too. Limit attempts as well.
 
 ## Where the analogy fails
 

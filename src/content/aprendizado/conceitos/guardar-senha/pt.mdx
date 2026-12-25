@@ -95,7 +95,7 @@ print(ok, antigo.split("$")[0], atual.split("$")[0])
 True 1024 16384
 ```
 
-Só dá para recalcular no login, porque é o único momento em que o servidor vê a senha. Na mesma rota, responda igual para "e-mail não existe" e "senha errada", para não contar quem tem conta, e limite as tentativas.
+Só dá para recalcular no login, porque é o único momento em que o servidor vê a senha. Na mesma rota, responda igual para "e-mail não existe" e "senha errada", para não contar quem tem conta, e calcule um hash mesmo quando o e-mail não existe, porque a diferença de tempo também conta. Limite também as tentativas.
 
 ## Onde a analogia falha
 

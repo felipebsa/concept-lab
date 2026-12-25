@@ -100,7 +100,7 @@ False
 True
 ```
 
-The last line is the real mistake: checking only the signature accepts an expired token forever. In the browser, keep the id or token in an `HttpOnly`, `Secure` cookie with `SameSite`, so the page's JavaScript cannot read it.
+The last line is the real mistake: checking only the signature accepts an expired token forever. In the browser, keep the id or token in a cookie. `HttpOnly` stops the page's JavaScript from reading it, `Secure` only sends it over HTTPS and `SameSite` limits sending it from other sites.
 
 ## Choosing
 
