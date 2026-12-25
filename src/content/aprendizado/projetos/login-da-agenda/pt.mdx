@@ -355,7 +355,9 @@ Cinco trechos que parecem detalhe:
 
 <Palpite pergunta="O código conta as falhas e recusa depois de 5. Sem a linha da trava, quantos de 20 palpites simultâneos são testados?">
 
-Quase todos. Os vinte contam as falhas ao mesmo tempo, todos leem zero e todos passam. Tiramos a trava e rodamos cinco vezes: entre 18 e 19 palpites foram testados.
+Quase todos, se nada mais segurar: os vinte contam as falhas ao mesmo tempo, todos leem zero e todos passam. Tiramos a trava **e** o teto `HASHING` e, em dez rodadas, 18 ou 19 palpites foram testados.
+
+Tirando só a trava, o teto disfarça o defeito: foram testados 4 ou 5, e o resto recebeu `503`. Parece certo, mas não é uma garantia: o teto segura quantos rodam **ao mesmo tempo**, não quantos são testados, já houve rodada com 7, e cada processo da API tem o seu teto. A trava mora no banco, que é um só.
 
 </Palpite>
 

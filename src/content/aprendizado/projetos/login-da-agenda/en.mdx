@@ -355,7 +355,9 @@ Five pieces that look like details:
 
 <Palpite pergunta="The code counts failures and refuses after 5. Without the lock line, how many of 20 simultaneous guesses are tried?">
 
-Almost all. The twenty count failures at the same moment, all read zero and all get through. We removed the lock and ran it five times: between 18 and 19 guesses were tried.
+Almost all, if nothing else holds them: the twenty count failures at the same moment, all read zero and all get through. We removed the lock **and** the `HASHING` ceiling and, in ten runs, 18 or 19 guesses were tried.
+
+Removing only the lock, the ceiling hides the defect: 4 or 5 were tried and the rest got `503`. It looks right, but it is no guarantee: the ceiling limits how many run **at the same time**, not how many get tried, one run reached 7, and each API process has its own ceiling. The lock lives in the database, and there is only one.
 
 </Palpite>
 
