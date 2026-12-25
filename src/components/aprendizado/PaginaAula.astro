@@ -48,7 +48,18 @@ const irmas = trilha.data.aulas.map((a) => aulas.find((x) => x.id === `${trilha.
       </div>
       {aula.data.video && <Video video={aula.data.video} lang={lang} />}
 
-      {daAula.map((c) => <div class="na-aula"><Conceito conceito={c} lang={lang} nivel={2} /></div>)}
+      {/* Em tela estreita não há menu ao lado: esta barra gruda no topo e diz em que conceito a pessoa está. */}
+      {daAula.length > 1 && (
+        <nav class="onde" aria-label={t.ondeEstou}>
+          <ol>{daAula.map((c, i) => <li><a href={`#${c.id}`} data-conceitos={c.id} data-onde={c.id} aria-label={`${i + 1}. ${c.data.pergunta[lang]}`}><b aria-hidden="true">{i + 1}</b><span aria-hidden="true">{c.data.pergunta[lang]}</span></a></li>)}</ol>
+        </nav>
+      )}
+      {daAula.map((c, i) => (
+        <div class="na-aula">
+          {daAula.length > 1 && <p class="na-aula-numero">{t.conceitoDe(i + 1, daAula.length)}</p>}
+          <Conceito conceito={c} lang={lang} nivel={2} />
+        </div>
+      ))}
       <section class="seguir" aria-labelledby="seguir-titulo">
         <h2 id="seguir-titulo">{t.seguir.titulo}</h2>
         <a class="seguir-proximo" href={seguinte ? rotas.aula(lang, seguinte.id) : rotas.revisar(lang)}>
@@ -59,7 +70,7 @@ const irmas = trilha.data.aulas.map((a) => aulas.find((x) => x.id === `${trilha.
     </div>
     <nav class="lateral" aria-label={t.nestaAula}>
       <h2>{t.nestaAula}</h2>
-      <ol>{daAula.map((c) => <li><a href={`#${c.id}`}>{c.data.pergunta[lang]}</a></li>)}</ol>
+      <ol>{daAula.map((c) => <li><a href={`#${c.id}`} data-onde={c.id}>{c.data.pergunta[lang]}</a></li>)}</ol>
       {irmas.length > 1 && (
         <>
           <h2>{t.aulas}</h2>
@@ -69,3 +80,6 @@ const irmas = trilha.data.aulas.map((a) => aulas.find((x) => x.id === `${trilha.
     </nav>
   </div>
 </Aprendizado>
+<script>
+  import "../../scripts/aprendizado/onde";
+</script>

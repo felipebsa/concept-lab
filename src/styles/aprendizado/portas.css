@@ -113,4 +113,17 @@
   @media (min-width: 900px) { .indice-grupo { grid-template-columns: 12rem 1fr; } .indice-grupo h3 { padding-top: 1.5rem; } .indice-grupo ul { margin-top: 0; } }
   .indice small { font-size: 1rem; }
   @media (min-width: 900px) { .indice a { grid-template-columns: 5fr 6fr auto; } }
+  /* Trilhas: o comprimento do vidro é o tamanho da trilha, e o que está aceso é o que já foi estudado. */
+  .indice-trilhas small { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
+  .indice-trilhas small > span:last-child { color: inherit; }
+  .indice-trilhas b { font-weight: 600; color: var(--primary); }
+  .ripas { display: flex; gap: 2px; height: 1.25rem; }
+  .ripas i { --ripa: .6rem; width: var(--ripa); background: linear-gradient(90deg, var(--brilho), transparent 20%, transparent 55%, var(--sombra)) var(--surface-sunken); box-shadow: inset 0 0 0 1px var(--border); }
+  .ripas [data-feito] { background: linear-gradient(90deg, var(--brilho-aceso), transparent 20%, transparent 55%, var(--sombra-acesa)) var(--primary); }
+  @media (min-width: 900px) {
+    .indice-trilhas small { display: grid; gap: .5rem; }
+    .ripas { height: 2.25rem; }
+    .ripas i { --ripa: 1rem; }
+    .indice-trilhas a { grid-template-columns: 5fr 6fr 17rem; align-items: center; padding: 1rem 0; }
+  }
 }

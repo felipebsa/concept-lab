@@ -31,13 +31,14 @@
 @layer base {
   :root { color-scheme: light; --m: clamp(1rem, 1.7vw, 1.75rem); --mono: "JetBrains Mono Variable", ui-monospace, monospace; --titulo: "Space Grotesk Variable", system-ui, sans-serif; }
   :root[data-theme="dark"] { color-scheme: dark; }
-  body { min-height: 100svh; background: var(--bg); color: var(--ink); font-family: "Inter Variable", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  body { display: flex; flex-direction: column; min-height: 100svh; background: var(--bg); color: var(--ink); font-family: "Inter Variable", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   h1, h2, h3, h4 { font-family: var(--titulo); text-wrap: balance; scroll-margin-top: 1.5rem; }
   article[id] { scroll-margin-top: 1rem; } /* "Continuar" abre a aula direto no conceito */
   p { text-wrap: pretty; }
   a { text-underline-offset: .2em; text-decoration-thickness: 1px; }
   a, button, label, summary { touch-action: manipulation; }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+  main { flex: 1 0 auto; width: 100%; } /* página curta: o rodapé fica no pé da tela */
   main:focus { outline: none; }
   ::selection { background: var(--primary); color: var(--on-primary); }
 }
