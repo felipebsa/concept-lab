@@ -1,0 +1,77 @@
+Um configurador troca a cor e o modelo do móvel. Nas primeiras trocas é rápido. Depois de vinte, o celular esquenta e a página recarrega sozinha.
+
+## O problema
+
+Cada geometria, material e textura é copiado para a memória da placa de vídeo na primeira vez que é desenhado. `scene.remove` só tira o objeto do desenho. A cópia continua lá.
+
+<Palpite pergunta="Depois de trocar 20 caixas cinco vezes sem liberar nada, quantas geometrias ficam guardadas?">
+
+As vinte da tela e as das trocas anteriores: a conta só sobe.
+
+</Palpite>
+
+<Cena3D lang="pt" nome="memoria" alt="Vinte caixas coloridas em grade." legenda="Troque as caixas com o dispose() desligado e veja o número subir. Ligue e troque de novo: a partir daí ele para de subir." />
+
+## Como funciona
+
+1. Ao remover algo de vez, chame `geometry.dispose()`.
+2. Faça o mesmo com o material e com cada textura dele (`material.map.dispose()`).
+3. Ao desmontar a cena inteira (trocar de página numa aplicação), pare o loop, percorra os objetos e chame `renderer.dispose()`.
+4. Se várias malhas dividem a mesma geometria, libere só quando a última sair.
+
+É como devolver um livro à biblioteca: parar de ler não devolve. A comparação falha porque aqui ninguém cobra multa, só o aparelho fica lento.
+
+Ligar o `dispose` depois não recupera o que já se perdeu na demonstração: sem a referência ao objeto, não há o que liberar. Guarde o que criou.
+
+## No código real
+
+A torre do meteoro troca o material que veio no arquivo por outro, e libera o original na hora:
+
+```js
+gltf.scene.traverse((filho) => {
+  if (!filho.isMesh) return;
+  filho.material.dispose();
+  filho.material = material;
+});
+```
+
+[Ver `torre.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-04-meteoro-torre/torre.js#L70-L84). Se esse material tivesse textura, ela pediria o próprio `dispose`.
+
+## Medir
+
+```js
+console.log(renderer.info.memory);
+// { geometries: ..., textures: ... }
+```
+
+Anote os dois números, faça a ação dez vezes e compare. Número que volta ao valor de antes é saudável. Número que cresce a cada ciclo é vazamento.
+
+Quanto uma textura ocupa não é o tamanho do arquivo. Ela é descompactada, em geral com 4 bytes por ponto:
+
+```python roda
+def megabytes(lado, mipmaps=True):
+    base = lado * lado * 4
+    return base * (4 / 3 if mipmaps else 1) / 1_048_576
+
+for lado in (512, 1024, 2048, 4096):
+    print(f"{lado:>4}: {megabytes(lado):5.1f} MB")
+```
+
+```text saida
+ 512:   1.3 MB
+1024:   5.3 MB
+2048:  21.3 MB
+4096:  85.3 MB
+```
+
+Os mipmaps são cópias menores usadas ao longe e somam cerca de um terço.
+
+## Quando não se preocupar
+
+Numa página que monta a cena uma vez e vive até a pessoa sair, nada é criado nem jogado fora durante o uso, e o navegador limpa tudo ao fechar. Escrever uma rotina de limpeza ali é código sem uso. O erro comum é o oposto: criar geometria ou material dentro do loop, um por quadro. Crie fora e reaproveite.
+
+## Como cobram isso
+
+"Sua aplicação 3D cresce em memória a cada troca de tela. Por onde começa?" Uma boa resposta mede com `renderer.info.memory`, procura criação sem `dispose`, textura esquecida, ouvinte de evento e loop que ficaram ligados.
+
+<ExpliqueVoce conceito="liberar-o-que-criou" lang="pt" pergunta="Por que scene.remove não basta? O que você chama, e quando?" />

@@ -1,0 +1,48 @@
+id: material-e-luz
+trilha: web3d
+nivel: 1
+pergunta:
+  pt: "Por que minha bola parece um disco chapado?"
+  en: "Why does my ball look like a flat disc?"
+resposta:
+  pt: "O volume vem da diferença entre partes claras e escuras, e só aparece em um material que responde à luz, como o MeshStandardMaterial, com uma luz que tenha direção. O Basic ignora luz; só luz ambiente ilumina tudo por igual."
+  en: "Volume comes from the difference between lit and dark parts, and only shows on a material that responds to light, such as MeshStandardMaterial, with a light that has direction. Basic ignores light; ambient light alone lights everything evenly."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "É o ajuste que mais muda a cara de uma cena e aparece em toda revisão de 3D para site."
+  en: "It is the change that most alters how a scene looks, and comes up in every review of 3D for websites."
+prerequisitos: [cena-camera-renderizador]
+codigo:
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: lab-02/main.js, linhas: "60-84" }
+fontes:
+  - { titulo: "three.js r187: MeshStandardMaterial", url: "https://github.com/mrdoob/three.js/blob/r187/src/materials/MeshStandardMaterial.js", acessado: 2026-12-24 }
+  - { titulo: "three.js r187: DirectionalLight", url: "https://github.com/mrdoob/three.js/blob/r187/src/lights/DirectionalLight.js", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Você usa MeshStandardMaterial e só uma AmbientLight forte. Como fica a esfera?", en: "You use MeshStandardMaterial and only a strong AmbientLight. How does the sphere look?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Chapada, como um disco", en: "Flat, like a disc" }
+        explica: { pt: "Luz sem direção chega igual em todos os pontos, então não há diferença para ler como volume.", en: "Light with no direction reaches every point alike, so there is no difference to read as volume." }
+      - texto: { pt: "Com volume, só mais clara", en: "With volume, just brighter" }
+        explica: { pt: "O volume pede um lado mais claro que outro, e a ambiente não cria lados.", en: "Volume needs one side lighter than the other, and ambient creates no sides." }
+      - texto: { pt: "Preta", en: "Black" }
+        explica: { pt: "Preta ficaria sem luz nenhuma.", en: "It would be black with no light at all." }
+  - pergunta: { pt: "Uma DirectionalLight em (1, 0, 0) é movida para (3, 0, 0). O que muda?", en: "A DirectionalLight at (1, 0, 0) moves to (3, 0, 0). What changes?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Nada na iluminação: a direção é a mesma", en: "Nothing in the lighting: the direction is the same" }
+        explica: { pt: "Ela simula raios paralelos, como o sol. Conta a direção da posição até o alvo, não a distância.", en: "It mimics parallel rays, like the sun. What counts is the direction from position to target, not the distance." }
+      - texto: { pt: "A luz fica três vezes mais fraca", en: "The light gets three times weaker" }
+        explica: { pt: "Enfraquecer com a distância é coisa de PointLight e SpotLight.", en: "Dimming with distance is a PointLight and SpotLight behaviour." }
+      - texto: { pt: "A sombra fica três vezes maior", en: "The shadow gets three times bigger" }
+        explica: { pt: "Com raios paralelos o tamanho da sombra não depende da distância da luz.", en: "With parallel rays the shadow size does not depend on how far the light is." }
+  - pergunta: { pt: "Você quer testar se a tela preta é falta de luz. Qual o teste mais rápido?", en: "You want to check whether a black screen is a lighting problem. Quickest test?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Trocar o material por MeshBasicMaterial", en: "Swap the material for MeshBasicMaterial" }
+        explica: { pt: "Se a forma aparecer, geometria, cena e câmera estão certas, e o problema é luz.", en: "If the shape shows, geometry, scene and camera are fine and the problem is light." }
+      - texto: { pt: "Aumentar o fov da câmera", en: "Raise the camera fov" }
+        explica: { pt: "Muda o enquadramento e não a iluminação.", en: "It changes framing, not lighting." }
+      - texto: { pt: "Ligar o shadowMap", en: "Turn on shadowMap" }
+        explica: { pt: "Sombra tira luz, não acrescenta.", en: "Shadow removes light, it adds none." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

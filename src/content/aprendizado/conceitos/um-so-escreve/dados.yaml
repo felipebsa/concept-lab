@@ -1,0 +1,48 @@
+id: um-so-escreve
+trilha: web3d
+nivel: 1
+pergunta:
+  pt: "Como organizar uma cena para saber quem mudou o quê?"
+  en: "How do you organize a scene so you know who changed what?"
+resposta:
+  pt: "Divida por assunto (cena, luzes, objetos, scroll, loop) e faça o dado andar num sentido só: a entrada escreve o estado, o loop lê o estado e atualiza a cena. Cada valor tem um único arquivo que escreve nele."
+  en: "Split by concern (scene, lights, objects, scroll, loop) and make data flow one way: input writes state, the loop reads state and updates the scene. Each value has a single file that writes to it."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "Qualquer cena que cresce passa por isso, e é o que mais pesa na hora de revisar código de IA."
+  en: "Every growing scene goes through this, and it weighs most when reviewing AI code."
+prerequisitos: [cena-camera-renderizador]
+codigo:
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: lab-03b-modular/estado.js, linhas: "1-4" }
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: lab-03b-modular/loop.js, linhas: "8-21" }
+fontes:
+  - { titulo: "MDN: JavaScript modules", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "A esfera às vezes pula para o topo. O estado.progresso é escrito pelo scroll e também por um atalho de teclado dentro do loop. Qual o problema?", en: "The sphere sometimes jumps to the top. state.progress is written by the scroll and also by a keyboard shortcut inside the loop. What is wrong?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Dois escritores: um sobrescreve o outro", en: "Two writers: one overwrites the other" }
+        explica: { pt: "Sem dono, o valor depende de quem escreveu por último, e o erro some quando você tenta reproduzir.", en: "With no owner, the value depends on who wrote last, and the bug vanishes when you try to reproduce it." }
+      - texto: { pt: "O teclado é mais lento que o scroll", en: "The keyboard is slower than scroll" }
+        explica: { pt: "Velocidade não é a questão; a disputa é.", en: "Speed is not the issue; the contest is." }
+      - texto: { pt: "O loop não pode ler o teclado", en: "The loop cannot read the keyboard" }
+        explica: { pt: "Pode. O que ele não deve é escrever o que tem outro dono.", en: "It can. What it should not do is write what someone else owns." }
+  - pergunta: { pt: "Você vai trocar o GSAP por um controle deslizante. No desenho scroll, estado, loop, cena, o que muda?", en: "You replace GSAP with a slider. In the scroll, state, loop, scene design, what changes?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Só o arquivo que escreve o progresso", en: "Only the file that writes progress" }
+        explica: { pt: "O loop e a cena leem um número e não sabem de onde ele veio.", en: "Loop and scene read a number and do not know where it came from." }
+      - texto: { pt: "O loop e os objetos", en: "The loop and the objects" }
+        explica: { pt: "Eles dependem do valor, não da origem.", en: "They depend on the value, not the source." }
+      - texto: { pt: "Todos os arquivos", en: "Every file" }
+        explica: { pt: "Esse é o custo de misturar entrada e desenho num arquivo só.", en: "That is the cost of mixing input and drawing in one file." }
+  - pergunta: { pt: "O que um main.js deveria fazer nesse desenho?", en: "What should main.js do in this design?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Ligar os módulos: adicionar à cena e iniciar scroll e loop", en: "Wire the modules: add to the scene and start scroll and loop" }
+        explica: { pt: "Ele monta e não guarda regra.", en: "It assembles and holds no rules." }
+      - texto: { pt: "Guardar todas as variáveis globais", en: "Hold all global variables" }
+        explica: { pt: "Aí qualquer um escreve em qualquer coisa.", en: "Then anyone writes anything." }
+      - texto: { pt: "Calcular a posição da esfera", en: "Compute the sphere position" }
+        explica: { pt: "Isso é do arquivo dos objetos.", en: "That belongs to the objects file." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

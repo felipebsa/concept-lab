@@ -1,0 +1,74 @@
+A bola quica, o movimento está certo, e mesmo assim ela parece um adesivo redondo subindo e descendo. Você tenta aumentar os polígonos e nada muda.
+
+## O problema
+
+O olho descobre a forma de um objeto pelo jeito como a luz cai nele: claro de um lado, escuro do outro, com uma passagem suave. Sem essa diferença, uma esfera e um disco são a mesma imagem.
+
+<Palpite pergunta="Com o material Basic, mexer nas duas luzes muda alguma coisa?">
+
+Não. O Basic pinta a cor pedida em todos os pontos e não lê luz nenhuma.
+
+</Palpite>
+
+<Cena3D lang="pt" nome="luz" alt="Uma esfera verde-oliva iluminada de cima e da direita." legenda="Zere a direcional e veja o volume sumir. Depois zere a ambiente e veja o lado escuro fechar." />
+
+## Como funciona
+
+Uma **malha** (`Mesh`) junta a geometria, que é a forma, e o material, que diz como a superfície responde.
+
+- `MeshBasicMaterial`: cor chapada, sem luz. Serve para elementos que brilham por conta própria e para testar.
+- `MeshStandardMaterial`: calcula a cor a partir da luz. Tem `roughness` (0 é liso como espelho, 1 é fosco) e `metalness` (0 é plástico ou madeira, 1 é metal).
+
+E a luz:
+
+- **Ambient**: igual em toda parte, sem direção. É o preenchimento, para o lado escuro não virar buraco.
+- **Directional**: raios paralelos, como o sol. É a luz principal, a que desenha o volume.
+- **Point** e **Spot**: lâmpada e lanterna, que enfraquecem com a distância.
+
+Um metal quase não mostra cor própria: ele reflete o que está em volta. Em uma cena vazia não há o que refletir, e por isso ele parece escuro na demonstração.
+
+## No código real
+
+```js
+const ambientLight =
+  new THREE.AmbientLight(0xffffff, 0.5);
+const directionalLight =
+  new THREE.DirectionalLight(0xffffff, 2.5);
+directionalLight.position.set(3, 5, 2);
+```
+
+[Ver `lab-02/main.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-02/main.js#L75-L81). No laboratório os valores ficam em constantes no topo, e as teclas A e D apagam cada luz. Faça o mesmo em qualquer cena: apagar uma luz por vez mostra o que cada uma faz.
+
+A posição (3, 5, 2) põe a luz de cima, um pouco para o lado e para a frente. De frente, o objeto achata; de lado puro, metade some.
+
+## Uma conta que ajuda
+
+A parte fosca de uma superfície recebe luz direcional na proporção do cosseno do ângulo entre a face e a direção da luz. Os materiais reais somam reflexo por cima, mas a ideia é esta:
+
+```python roda
+import math
+
+for angulo in (0, 45, 70, 90, 120):
+    fator = max(math.cos(math.radians(angulo)), 0)
+    print(f"{angulo:>3} graus: {fator:.2f}")
+```
+
+```text saida
+  0 graus: 1.00
+ 45 graus: 0.71
+ 70 graus: 0.34
+ 90 graus: 0.00
+120 graus: 0.00
+```
+
+De 90 graus em diante a direcional não chega, e só a ambiente impede o preto.
+
+## Quando não usar luz
+
+Se o objeto deve ter exatamente a cor da marca, ou se a iluminação já veio pintada na textura, o `MeshBasicMaterial` é a escolha certa e é mais barato. O custo é que ele não reage a nada: se a cena mudar de hora ou de cor, ele continua igual. O erro comum é o contrário, empilhar luzes até parecer bom: cada uma entra na conta de cada pixel, e o resultado costuma ficar sem direção.
+
+## Como cobram isso
+
+"Essa cena está sem profundidade. O que você muda?" Uma boa resposta olha nesta ordem: o material responde à luz? Há uma luz com direção, mais forte que o preenchimento? Ela vem de um ângulo que deixa um lado escuro? Só depois fala em sombra ou em efeitos.
+
+<ExpliqueVoce conceito="material-e-luz" lang="pt" pergunta="Por que aumentar os polígonos da esfera não resolve a cara de disco? O que resolve?" />

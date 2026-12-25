@@ -1,0 +1,48 @@
+id: liberar-o-que-criou
+trilha: web3d
+nivel: 1
+pergunta:
+  pt: "Por que a página fica cada vez mais pesada depois de trocar modelos?"
+  en: "Why does the page get heavier after swapping models?"
+resposta:
+  pt: "Tirar um objeto da cena não devolve a memória da placa de vídeo. Geometrias, materiais e texturas ficam guardados até você chamar dispose(). Quem cria é responsável por liberar quando não for mais usar."
+  en: "Removing an object from the scene does not free graphics memory. Geometries, materials and textures stay held until you call dispose(). Whoever creates them must release them when done."
+cobrado: [dia-a-dia, entrevista]
+cobrado_porque:
+  pt: "Vazamento de memória em cena 3D aparece em aplicação de página única e em configurador de produto."
+  en: "Memory leaks in 3D scenes show up in single-page apps and product configurators."
+prerequisitos: [um-so-escreve]
+codigo:
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: lab-04-meteoro-torre/torre.js, linhas: "70-84" }
+fontes:
+  - { titulo: "three.js r187: BufferGeometry.dispose", url: "https://github.com/mrdoob/three.js/blob/r187/src/core/BufferGeometry.js", acessado: 2026-12-24 }
+  - { titulo: "three.js r187: WebGLInfo", url: "https://github.com/mrdoob/three.js/blob/r187/src/renderers/webgl/WebGLInfo.js", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Você faz scene.remove(mesh) e perde a referência. O que acontece com a geometria na placa de vídeo?", en: "You call scene.remove(mesh) and drop the reference. What happens to the geometry on the graphics card?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Continua lá até o dispose()", en: "It stays until dispose()" }
+        explica: { pt: "O coletor de lixo do JavaScript não sabe devolver recursos do WebGL que o renderizador ainda registra.", en: "The JavaScript garbage collector does not return WebGL resources the renderer still tracks." }
+      - texto: { pt: "É apagada no próximo quadro", en: "It is erased next frame" }
+        explica: { pt: "Não desenhar não é o mesmo que apagar.", en: "Not drawing is not deleting." }
+      - texto: { pt: "O navegador apaga quando a memória enche", en: "The browser erases it when memory fills" }
+        explica: { pt: "Quando enche, o mais comum é perder o contexto WebGL.", en: "When it fills, the usual result is losing the WebGL context." }
+  - pergunta: { pt: "Dez cubos usam a mesma geometria. Você remove um. Chama geometry.dispose()?", en: "Ten cubes share one geometry. You remove one. Call geometry.dispose()?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não: os outros nove ainda usam", en: "No: nine others still use it" }
+        explica: { pt: "Libera quando o último for embora. Compartilhar economiza, e pede controle de quem usa.", en: "Release when the last one leaves. Sharing saves, and needs tracking of users." }
+      - texto: { pt: "Sim, sempre ao remover", en: "Yes, always on removal" }
+        explica: { pt: "Ela teria de ser enviada de novo no quadro seguinte.", en: "It would have to be uploaded again on the next frame." }
+      - texto: { pt: "Não precisa nunca, por ser compartilhada", en: "Never, because it is shared" }
+        explica: { pt: "Sem nenhum usuário, ela continua ocupando espaço.", en: "With no users it keeps taking space." }
+  - pergunta: { pt: "Como confirmar um vazamento sem adivinhar?", en: "How do you confirm a leak without guessing?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Ler renderer.info.memory antes e depois de várias trocas", en: "Read renderer.info.memory before and after several swaps" }
+        explica: { pt: "Se geometrias e texturas só sobem, algo não está sendo liberado.", en: "If geometries and textures only rise, something is not released." }
+      - texto: { pt: "Olhar o tamanho do bundle", en: "Look at bundle size" }
+        explica: { pt: "O bundle é código baixado, não memória em uso.", en: "The bundle is downloaded code, not memory in use." }
+      - texto: { pt: "Contar os arquivos .js", en: "Count .js files" }
+        explica: { pt: "Não tem relação.", en: "Unrelated." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

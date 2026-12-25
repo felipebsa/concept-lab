@@ -1,0 +1,77 @@
+A configurator swaps the color and model of a piece of furniture. The first swaps are fast. After twenty, the phone heats up and the page reloads by itself.
+
+## The problem
+
+Each geometry, material and texture is copied to graphics memory the first time it is drawn. `scene.remove` only takes the object out of the drawing. The copy stays.
+
+<Palpite pergunta="After swapping 20 boxes five times with nothing released, how many geometries are held?">
+
+The twenty on screen plus those from earlier swaps: the count only rises.
+
+</Palpite>
+
+<Cena3D lang="en" nome="memoria" alt="Twenty colored boxes in a grid." legenda="Swap the boxes with dispose() off and watch the number rise. Turn it on and swap again: from then on it stops rising." />
+
+## How it works
+
+1. When removing something for good, call `geometry.dispose()`.
+2. Do the same for the material and each of its textures (`material.map.dispose()`).
+3. When tearing down the whole scene (changing page in an app), stop the loop, walk the objects and call `renderer.dispose()`.
+4. If several meshes share a geometry, release only when the last one leaves.
+
+It is like returning a library book: stopping reading does not return it. The comparison fails because no fine arrives here, the device just slows down.
+
+Turning `dispose` on later does not recover what was already lost in the demo: with no reference to the object, there is nothing to release. Keep hold of what you create.
+
+## In real code
+
+The meteor's tower swaps the material that came in the file for another, and releases the original right away:
+
+```js
+gltf.scene.traverse((filho) => {
+  if (!filho.isMesh) return;
+  filho.material.dispose();
+  filho.material = material;
+});
+```
+
+[See `torre.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-04-meteoro-torre/torre.js#L70-L84). If that material had a texture, it would need its own `dispose`.
+
+## Measure
+
+```js
+console.log(renderer.info.memory);
+// { geometries: ..., textures: ... }
+```
+
+Note both numbers, do the action ten times and compare. A number that returns to its earlier value is healthy. A number that grows every cycle is a leak.
+
+What a texture occupies is not its file size. It is decompressed, usually at 4 bytes per pixel:
+
+```python roda
+def megabytes(side, mipmaps=True):
+    base = side * side * 4
+    return base * (4 / 3 if mipmaps else 1) / 1_048_576
+
+for side in (512, 1024, 2048, 4096):
+    print(f"{side:>4}: {megabytes(side):5.1f} MB")
+```
+
+```text saida
+ 512:   1.3 MB
+1024:   5.3 MB
+2048:  21.3 MB
+4096:  85.3 MB
+```
+
+Mipmaps are smaller copies used at a distance and add about a third.
+
+## When not to worry
+
+On a page that builds the scene once and lives until the person leaves, nothing is created or thrown away during use, and the browser cleans up on close. A cleanup routine there is unused code. The common mistake is the opposite: creating geometry or material inside the loop, one per frame. Create outside and reuse.
+
+## How it gets asked
+
+"Your 3D app grows in memory with every screen change. Where do you start?" A good answer measures with `renderer.info.memory`, looks for creation without `dispose`, forgotten textures, and event listeners and loops left running.
+
+<ExpliqueVoce conceito="liberar-o-que-criou" lang="en" pergunta="Why is scene.remove not enough? What do you call, and when?" />

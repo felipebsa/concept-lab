@@ -1,0 +1,48 @@
+id: sombra-em-quatro-chaves
+trilha: web3d
+nivel: 1
+pergunta:
+  pt: "Liguei a sombra e ela não aparece. O que falta?"
+  en: "I turned shadows on and none appear. What is missing?"
+resposta:
+  pt: "São quatro permissões: o mapa de sombra no renderizador, castShadow na luz, castShadow no objeto que bloqueia e receiveShadow na superfície onde a sombra cai. Todas vêm desligadas, porque sombra custa um desenho a mais por quadro."
+  en: "There are four permissions: the shadow map on the renderer, castShadow on the light, castShadow on the object that blocks, and receiveShadow on the surface where it falls. All are off by default, because a shadow costs an extra draw per frame."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "Sombra que não aparece é um dos pedidos de conserto mais frequentes, e o custo dela pesa no celular."
+  en: "A missing shadow is a frequent fix request, and its cost matters on phones."
+prerequisitos: [material-e-luz]
+codigo:
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: lab-02/main.js, linhas: "64-95" }
+fontes:
+  - { titulo: "three.js r187: WebGLShadowMap", url: "https://github.com/mrdoob/three.js/blob/r187/src/renderers/webgl/WebGLShadowMap.js", acessado: 2026-12-24 }
+  - { titulo: "three.js r187: LightShadow", url: "https://github.com/mrdoob/three.js/blob/r187/src/lights/LightShadow.js", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "A bola tem castShadow, a luz tem castShadow e o renderizador tem shadowMap.enabled. Não há sombra no chão. O que falta?", en: "Ball has castShadow, light has castShadow, renderer has shadowMap.enabled. No floor shadow. What is missing?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "floor.receiveShadow = true", en: "floor.receiveShadow = true" }
+        explica: { pt: "O chão precisa aceitar a sombra. É a chave mais esquecida.", en: "The floor must accept it. It is the most forgotten switch." }
+      - texto: { pt: "floor.castShadow = true", en: "floor.castShadow = true" }
+        explica: { pt: "Isso faria o chão projetar sombra em algo abaixo dele.", en: "That would make the floor cast onto something below it." }
+      - texto: { pt: "Uma AmbientLight mais forte", en: "A stronger AmbientLight" }
+        explica: { pt: "Luz ambiente não gera sombra e ainda apaga o contraste.", en: "Ambient light casts no shadow and washes out contrast." }
+  - pergunta: { pt: "A borda da sombra está em escada. O que ajusta isso, e a que custo?", en: "The shadow edge is jagged. What fixes it, and at what cost?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Aumentar shadow.mapSize, gastando mais memória e tempo", en: "Raise shadow.mapSize, spending more memory and time" }
+        explica: { pt: "A sombra é calculada a partir de uma imagem de profundidade; mais pontos, borda mais fina.", en: "The shadow comes from a depth image; more texels, finer edge." }
+      - texto: { pt: "Mudar o bias", en: "Change the bias" }
+        explica: { pt: "Bias trata listras na superfície, não a resolução da borda.", en: "Bias treats stripes on the surface, not edge resolution." }
+      - texto: { pt: "Aumentar o pixel ratio para 4", en: "Raise pixel ratio to 4" }
+        explica: { pt: "A tela fica mais cara e o mapa de sombra continua do mesmo tamanho.", en: "The screen gets costlier and the shadow map stays the same size." }
+  - pergunta: { pt: "Três luzes com castShadow. Por que isso pesa?", en: "Three lights with castShadow. Why is it heavy?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Cada uma desenha a cena mais uma vez por quadro", en: "Each one draws the scene once more per frame" }
+        explica: { pt: "A luz precisa ver a cena do ponto dela. Uma PointLight com sombra precisa de seis vistas.", en: "The light must see the scene from its position. A shadowed PointLight needs six views." }
+      - texto: { pt: "Cada uma baixa uma textura da internet", en: "Each downloads a texture" }
+        explica: { pt: "O mapa é gerado no aparelho.", en: "The map is generated on the device." }
+      - texto: { pt: "O navegador limita a uma sombra", en: "The browser limits you to one shadow" }
+        explica: { pt: "Ele aceita várias; o problema é o custo.", en: "It accepts several; the problem is cost." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
