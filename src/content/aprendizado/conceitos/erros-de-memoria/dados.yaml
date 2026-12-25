@@ -16,16 +16,16 @@ quiz:
   - pergunta: {"pt": "O que é comportamento indefinido?", "en": "What is undefined behaviour?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Algo sobre o que a linguagem não promete nada", "en": "Something the language promises nothing about"}, "explica": {"pt": "Pode funcionar hoje e falhar amanhã.", "en": "It may work today and fail tomorrow."}}
-      - {"texto": {"pt": "Um erro de compilação", "en": "A compile error"}, "explica": {"pt": "Muitas vezes compila.", "en": "It often compiles."}}
+      - {"texto": {"pt": "Um erro de compilação, que o compilador sempre aponta antes de gerar o programa", "en": "A compile error, which the compiler always reports before building the program"}, "explica": {"pt": "Muitas vezes compila.", "en": "It often compiles."}}
       - {"texto": {"pt": "Uma exceção", "en": "An exception"}, "explica": {"pt": "Nada é lançado.", "en": "Nothing is thrown."}}
   - pergunta: {"pt": "INT_MAX + 1 em int com sinal:", "en": "INT_MAX + 1 in a signed int:"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Comportamento indefinido", "en": "Undefined behaviour"}, "explica": {"pt": "Ver o número negativo não é garantia.", "en": "Seeing a negative number is no guarantee."}}
       - {"texto": {"pt": "Sempre o menor int", "en": "Always the smallest int"}, "explica": {"pt": "Foi o que saiu aqui, sem promessa.", "en": "It did here, with no promise."}}
-      - {"texto": {"pt": "Vira long", "en": "Becomes long"}, "explica": {"pt": "O tipo não muda.", "en": "The type does not change."}}
+      - {"texto": {"pt": "O valor passa a ser guardado num long", "en": "The value gets stored in a long"}, "explica": {"pt": "O tipo não muda.", "en": "The type does not change."}}
   - pergunta: {"pt": "Quando usar o sanitizer?", "en": "When to use the sanitizer?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Ao desenvolver e testar", "en": "While developing and testing"}, "explica": {"pt": "Ele deixa o programa mais lento.", "en": "It slows the program."}}
-      - {"texto": {"pt": "Só em produção", "en": "Only in production"}, "explica": {"pt": "É ferramenta de teste.", "en": "It is a testing tool."}}
+      - {"texto": {"pt": "Só em produção, com usuários reais", "en": "Only in production, with real users"}, "explica": {"pt": "É ferramenta de teste.", "en": "It is a testing tool."}}
       - {"texto": {"pt": "Nunca", "en": "Never"}, "explica": {"pt": "Ele acha erro real.", "en": "It finds real bugs."}}
 revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
