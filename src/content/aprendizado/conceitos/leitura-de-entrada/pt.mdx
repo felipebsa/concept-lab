@@ -1,0 +1,131 @@
+Boa parte das respostas erradas em prova vem da leitura, e não do algoritmo.
+
+## O problema
+
+O programa funciona digitando à mão e falha no corretor, que manda a entrada toda de uma vez.
+
+## `scanf` avisa, se você perguntar
+
+Ele devolve quantos valores conseguiu atribuir. Com a entrada `5 x`:
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int a = -1, b = -1;
+    int n = scanf("%d %d", &a, &b);
+    printf("%d %d %d\n", n, a, b);
+}
+```
+
+```text
+1 5 -1
+```
+
+<Palpite pergunta="a e b começam em -1. A entrada é 5 x. O que sai?">
+
+Leu um só valor: `n` é 1, `a` é 5 e `b` continua -1. Sem conferir o retorno, o programa segue com um número que ninguém digitou.
+
+</Palpite>
+
+Para ler até o fim do arquivo, o padrão é `while (scanf("%d", &x) == 1)`.
+
+## `cin` e `getline` misturados
+
+Com a entrada `3`, Enter, `Ana`:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    int n;
+    std::string nome;
+    std::cin >> n;
+    std::getline(std::cin, nome);
+    std::cout << "[" << nome << "]\n";
+}
+```
+
+```text
+[]
+```
+
+O `>>` leu o 3 e parou antes da quebra de linha. O `getline` leu o resto daquela linha, que estava vazio. O conserto é descartar os espaços pendentes com `std::ws`:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    int n;
+    std::string nome;
+    std::cin >> n >> std::ws;
+    std::getline(std::cin, nome);
+    std::cout << "[" << nome << "]\n";
+}
+```
+
+```text
+[Ana]
+```
+
+## Cuidados com texto
+
+`scanf("%s", nome)` não sabe o tamanho do vetor. Informe o limite, um a menos que o vetor: `scanf("%49s", nome)` para `char nome[50]`. E `%s` para no primeiro espaço.
+
+## Ler rápido
+
+Com muita entrada em C++, duas linhas no começo do `main` ajudam: `std::ios::sync_with_stdio(false);` e `std::cin.tie(nullptr);`. Depois delas, não misture `cin` com `scanf`.
+
+## Ler até acabar
+
+Quando o enunciado não diz quantos números vêm, leia enquanto a leitura der certo. A entrada pode estar espalhada em várias linhas, e `%d` pula espaços e quebras:
+
+```c
+while (scanf("%d", &x) == 1)
+```
+
+Com a entrada `4 8`, `15` e `16 23 42` em três linhas, este programa conta e soma:
+
+```c
+#include <stdio.h>
+
+int main(void) {
+  int x, n = 0;
+  long long soma = 0;
+  while (scanf("%d", &x) == 1) {
+    soma += x;
+    n++;
+  }
+  printf("%d %lld\n", n, soma);
+}
+```
+
+```text
+6 108
+```
+
+Seis números, soma 108. Em C++ o equivalente é `while (std::cin >> x)`.
+
+Para testar sem digitar, guarde a entrada num arquivo e use `./programa < entrada.txt`. Assim o mesmo caso roda igual toda vez.
+
+## Uma analogia
+
+Uma esteira de itens: cada leitura pega os próximos. O que sobrar fica para a leitura seguinte. A comparação falha porque na esteira você vê o que sobrou, e uma quebra de linha é invisível.
+
+## Na prova
+
+Imprima **exatamente** o formato pedido. Um `printf("Digite um número: ")` é ótimo num exercício de aula e derruba a resposta no corretor, que compara a saída inteira.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que você confere na leitura de um problema?"
+
+O formato, os limites, o retorno da leitura e se há vários casos até o fim do arquivo.
+
+**Pergunta de aprofundamento:** "Por que while (!feof(f)) costuma dar errado?"
+
+`feof` só fica verdadeiro depois que uma leitura já falhou, então a última volta processa um valor repetido. Teste o retorno da própria leitura.
+
+<ExpliqueVoce conceito="leitura-de-entrada" lang="pt" pergunta="Explique por que sobra uma linha vazia depois de ler um número." />

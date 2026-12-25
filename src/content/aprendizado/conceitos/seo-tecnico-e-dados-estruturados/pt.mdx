@@ -1,0 +1,76 @@
+
+## O problema
+
+O site do Salão Exemplo já foi encontrado. Agora há outro problema: a página de cortes responde em `salao.example/cortes`, em `www.salao.example/cortes/` e em `salao.example/cortes?origem=panfleto`. Para você é uma página; para um robô podem ser três, disputando entre si. E o horário de funcionamento está numa imagem, que ele não tem como usar com segurança.
+
+## A analogia e onde ela falha
+
+SEO técnico é a placa e o número da casa: um endereço só, visível, e uma etiqueta dizendo o que há dentro. Falha porque placa bonita não traz movimento sozinha. Se o conteúdo não responde ao que a pessoa busca, endereço perfeito não muda isso.
+
+## Um endereço por conteúdo
+
+Há três sinais, do mais forte ao mais fraco: redirecionamento permanente, `<link rel="canonical">` e presença no sitemap ([Google](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls), lido em 24/12/2026). No salão: redirecione `www` e a barra final, e use `canonical` para o endereço com parâmetro do panfleto, que você quer continuar aceitando.
+
+O sitemap lista endereços completos. Cada arquivo vai até 50.000 URLs ou 50 MB, o Google ignora `priority` e `changefreq`, e enviar é só uma dica, sem garantia ([documentação](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap), lido em 24/12/2026).
+
+## Dados estruturados
+
+É o que já está na tela, escrito para máquina. O de um negócio local exige `name` e `address`; telefone, horário e coordenadas são recomendados ([LocalBusiness](https://developers.google.com/search/docs/appearance/structured-data/local-business), lido em 24/12/2026). Eis o do salão, pronto:
+
+```python roda
+import json
+
+negocio = {
+  "@context": "https://schema.org",
+  "@type": "HairSalon",
+  "name": "Salão Exemplo",
+  "telephone": "+55 11 90000-0001",
+  "url": "https://salao.example/",
+  "openingHoursSpecification": [{
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": ["Tuesday", "Saturday"],
+    "opens": "09:00", "closes": "19:00"}]
+}
+
+def faltam(d):
+    return [c for c in ("name", "address") if c not in d]
+```
+
+<Palpite pergunta="Este JSON tem telefone e horário. Falta algo obrigatório?">
+
+```python roda
+print(faltam(negocio))
+negocio["address"] = {"@type": "PostalAddress",
+  "streetAddress": "Rua Exemplo, 1",
+  "addressLocality": "São Paulo",
+  "addressCountry": "BR"}
+print(faltam(negocio))
+texto = json.dumps(negocio, ensure_ascii=False)
+print('"Salão Exemplo"' in texto)
+```
+
+```text saida
+['address']
+[]
+True
+```
+
+</Palpite>
+
+O resultado vai no HTML dentro de `<script type="application/ld+json">`. Depois teste no Rich Results Test. A função `faltam` acima só ilustra as duas chaves obrigatórias; o teste oficial confere muito mais. E mesmo válido, o Google não garante mostrar o recurso.
+
+Note o `ensure_ascii=False`: sem ele o `ã` sairia como uma sequência de escape. Continuaria válido, mas ruim de conferir.
+
+## A lista de publicação
+
+Um `<title>` próprio por página ("Corte e barba em Moema | Salão Exemplo" diz mais que "Home"), um `h1` com o assunto, texto alternativo nas fotos, sitemap enviado e nenhum `noindex` esquecido. Faça dessa lista um passo do seu processo, para não depender da memória na sexta à noite.
+
+## Quando não marcar
+
+Não marque o que não aparece na página, nem avaliações que o próprio salão escreveu sobre si. Para um site de uma página só, sem variações de endereço, canonical e sitemap rendem pouco. O erro mais comum é copiar o JSON de outro cliente e publicar com o telefone dele.
+
+## Como cobram isso
+
+Pergunta típica: "duas URLs com o mesmo conteúdo, o que você faz?". Uma boa resposta escolhe um endereço, redireciona o que puder, usa `canonical` no que precisa continuar existindo e explica por que `robots.txt` não serve para isso: a URL bloqueada ainda pode ser indexada, sem o conteúdo.
+
+<ExpliqueVoce conceito="seo-tecnico-e-dados-estruturados" lang="pt" pergunta="Que três endereços do seu site mostram a mesma coisa?" />

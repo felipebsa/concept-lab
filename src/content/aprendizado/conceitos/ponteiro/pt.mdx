@@ -1,0 +1,119 @@
+Ponteiro assusta pelo símbolo. A ideia é curta: guardar **onde** uma coisa está.
+
+## O problema
+
+C passa argumentos **por valor**: a função recebe uma cópia. Para trocar duas variáveis de quem chamou, ela precisa saber onde elas moram.
+
+## Como funciona
+
+`&x` é o endereço de `x`. `int *a` é uma variável que guarda um endereço de `int`. `*a` é a caixa que está naquele endereço.
+
+Este é um exercício de troca com um erro fácil de cometer. Leia com calma:
+
+```c
+#include <stdio.h>
+
+void troca(int *a, int *b) {
+    int t = *a;
+    *b = *a;
+    *a = t;
+}
+
+int main(void) {
+    int x = 10, y = 20;
+    troca(&x, &y);
+    printf("%d %d\n", x, y);
+}
+```
+
+<Palpite pergunta="x vale 10 e y vale 20. O que é impresso?">
+
+```text
+10 10
+```
+
+Não trocou. A linha `*b = *a` grava 10 em `y` antes de o 20 ser guardado em algum lugar, e o `*a = t` devolve o próprio 10.
+
+</Palpite>
+
+## O que dá errado e o conserto
+
+A variável temporária guarda o valor de `*a`. Depois `*a` recebe `*b`, e só então `*b` recebe o guardado:
+
+```c
+#include <stdio.h>
+
+void troca(int *a, int *b) {
+    int t = *a;
+    *a = *b;
+    *b = t;
+}
+
+int main(void) {
+    int x = 10, y = 20;
+    troca(&x, &y);
+    printf("%d %d\n", x, y);
+}
+```
+
+```text
+20 10
+```
+
+Para achar esse tipo de erro, simule no papel uma tabela com `x`, `y` e `t`, uma linha por instrução.
+
+## Devolver mais de um resultado
+
+Uma função em C devolve um valor só. Para entregar dois, ela recebe os endereços onde escrever. É o mesmo motivo do `&` no `scanf`:
+
+```c
+#include <stdio.h>
+
+void extremos(const int *v, int n,
+              int *menor, int *maior) {
+  *menor = v[0];
+  *maior = v[0];
+  for (int i = 1; i < n; i++) {
+    if (v[i] < *menor) *menor = v[i];
+    if (v[i] > *maior) *maior = v[i];
+  }
+}
+
+int main(void) {
+  int v[] = {7, 2, 9, 4}, a, b;
+  extremos(v, 4, &a, &b);
+  printf("%d %d\n", a, b);
+}
+```
+
+```text
+2 9
+```
+
+`const int *v` promete não alterar o vetor, e `menor` e `maior` são as saídas. Repare que a função começa gravando `v[0]` nas duas: sem isso, ela compararia com o lixo que estivesse lá. Ela também supõe `n >= 1`, e vale deixar isso escrito para quem for chamar.
+
+## A declaração que engana
+
+`int *a, b;` cria **um** ponteiro (`a`) e um `int` comum (`b`). Para dois ponteiros, `int *a, *b;`. Uma declaração por linha evita a dúvida.
+
+## Uma analogia
+
+O ponteiro é o endereço anotado num papel, e não a casa. Copiar o papel não copia a casa, e quem seguir qualquer cópia chega ao mesmo lugar. A comparação falha porque um papel velho continua apontando para um lote que já pode ser de outro.
+
+## Quando não usar
+
+Se a função só precisa ler um número, passe o número. O erro mais comum é usar um ponteiro que não aponta para nada válido: declare já com valor, ou com `NULL`, e confira antes de usar.
+
+Em C++, referências (`int &a`) fazem o mesmo serviço da troca com escrita mais limpa, e `std::swap` já existe.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença entre passar por valor e por ponteiro?"
+
+Diga que a função sempre recebe cópia, e que copiar um endereço permite alterar o original. Desenhe a troca.
+
+**Pergunta de aprofundamento:** "Por que scanf recebe &n, mas printf recebe só n?"
+
+`scanf` precisa escrever na variável, então pede o endereço. `printf` só precisa do valor. Passar `n` para o `scanf` é um erro que o `-Wall` costuma apontar.
+
+<ExpliqueVoce conceito="ponteiro" lang="pt" pergunta="Explique por que o primeiro programa imprime 10 10." />

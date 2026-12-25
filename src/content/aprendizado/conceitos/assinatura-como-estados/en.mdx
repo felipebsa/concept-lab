@@ -1,0 +1,91 @@
+
+## The problem
+
+Salão Exemplo launches a plan: two haircuts a month, billed on a recurring basis. A customer cancels. The next week she can book on the plan again, without paying. The system just stored the status of each notice received, and an old "paid" notice arrived late.
+
+## The analogy and where it fails
+
+It is a patient file with stamps: each stamp may only follow certain others. It fails because someone at the desk notices a stamp out of order; code accepts whatever it is sent unless you write the rule.
+
+## The states and what each unlocks
+
+| State | Books on the plan? | Goes to |
+| :- | :- | :- |
+| pending | no | active, cancelled |
+| active | yes | late, cancelled |
+| late | for 5 days | active, cancelled |
+| cancelled | no | nothing |
+
+The table is the conversation with the owner before it is code. Each cell is her decision: how many grace days, what happens to unused cuts, who may cancel.
+
+## One transition at a time
+
+```python roda
+ALLOWED = {
+    "pending": {"active", "cancelled"},
+    "active": {"late", "cancelled"},
+    "late": {"active", "cancelled"},
+    "cancelled": set(),
+}
+
+def change(current, new):
+    ok = new in ALLOWED[current]
+    return new if ok else current
+```
+
+<Palpite pergunta="'active' arrives, then 'cancelled', then a late 'active'. How does it end?">
+
+```python roda
+state = "pending"
+for a in ["active", "cancelled", "active"]:
+    state = change(state, a)
+    print(a, "->", state)
+```
+
+```text saida
+active -> active
+cancelled -> cancelled
+active -> cancelled
+```
+
+</Palpite>
+
+## The grace period in code
+
+The owner decided: a late payer keeps booking online for 5 days.
+
+```python roda
+def can_book(state, days=0):
+    if state == "active":
+        return True
+    return state == "late" and days <= 5
+
+for d in (1, 5, 6):
+    print(d, can_book("late", d))
+```
+
+```text saida
+1 True
+5 True
+6 False
+```
+
+There is a single place where state changes. If "paused" appears tomorrow (the customer's holiday), the question becomes: where do you get there from, and where do you leave to? The table forces an answer.
+
+## What the table does not solve
+
+From "late", an old "active" still passes, since that transition is allowed. For that, before applying a notice ask the provider for the charge's current state, or store which period it refers to and ignore notices for closed periods. [Stripe](https://docs.stripe.com/webhooks) (read on 2026-12-24) warns it does not deliver in order and that creation time cannot be used to order events.
+
+Log each change with date and source. When the customer says "I cancelled on the 3rd", that history answers. And cancelling must stop the charge at the provider, not just change your database.
+
+With Pix Automático the payer cancels the authorisation from their own bank ([FAQ](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/pix-automatico-FAQ-participantes.pdf), read on 2026-12-24). Your system must handle a cancellation that did not start in it.
+
+## When not to model it
+
+A one-off deposit has two states, paid or not, and a state machine is an extra part. The most common mistake is scattering `if status == "..."` across screens and routes, each with a different idea of what "late" means. Another is deleting the subscription on cancel, losing the history that settles the argument.
+
+## How interviews ask it
+
+A typical question: "how do you model a subscription?". A good answer lists states and transitions, says what each unlocks, handles repeated and out-of-order events, keeps history and separates business rules from what the provider reports.
+
+<ExpliqueVoce conceito="assinatura-como-estados" lang="en" pergunta="Draw the billing states of a service of yours." />
