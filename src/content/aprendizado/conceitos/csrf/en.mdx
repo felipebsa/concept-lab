@@ -70,6 +70,25 @@ The POST still needs the token: changing the method alone is not enough.
 
 Practise with the [CSRF question](/en/aprendizado/perguntas/be-csrf).
 
+**Where the token comes from.** It must be unpredictable and tied to the session. In Python use `secrets`, never `random`, and compare with `compare_digest`, which does not reveal through timing where the texts differ:
+
+```python roda
+import secrets, hmac
+
+token = secrets.token_hex(16)
+print(len(token))
+print(hmac.compare_digest(token, token))
+print(hmac.compare_digest(token, "0"*32))
+```
+
+```text saida
+32
+True
+False
+```
+
+In practice the framework does this for you. Your job is not to switch protection off to "fix" a 403 on a form. That 403 is usually the token missing from the request: include it.
+
 ## How it gets asked
 
 **Common question:** "Explain CSRF and how it differs from CORS."

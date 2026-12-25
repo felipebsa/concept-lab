@@ -81,6 +81,25 @@ print(step(True, swallow=False))
 
 The first is the forgotten `|| true`. Remove it and let the error show.
 
+**A real case: the site you are reading.** Its CI file runs on every pull request and on each push to main (steps only):
+
+```yaml
+steps:
+  - uses: actions/checkout@v5
+  - uses: actions/setup-node@v5
+    with:
+      node-version-file: .nvmrc
+      cache: npm
+  - run: npm ci
+  - run: npm run check
+  - run: npm test
+  - run: npm run build
+```
+
+Note three choices. The Node version comes from `.nvmrc`, the same as the developer's machine. `npm ci` installs exactly what the lock file says, and fails if it disagrees with `package.json`. And `npm test` runs the lessons' code blocks and compares output: a wrong example on this page would turn CI red. One run on 24 December 2026 took a little under two minutes.
+
+The file also sets `permissions: contents: read`: the job may only read the repository.
+
 ## How it gets asked
 
 **Common question:** "What does your pipeline do?"

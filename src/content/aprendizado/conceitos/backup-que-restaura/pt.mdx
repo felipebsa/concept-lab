@@ -73,6 +73,32 @@ False
 
 O teste melhor ainda é restaurar e contar registros.
 
+**Com PostgreSQL de verdade.** Criamos uma tabela com duas linhas, copiamos, restauramos num banco vazio e conferimos:
+
+```bash
+$ pg_dump -Fc -f lab.dump lab
+$ pg_restore -d lab2 lab.dump
+$ psql -tA lab2 -c \
+    'select count(*), sum(v) from p'
+2|30
+```
+
+Dois erros que também provocamos. Restaurar de novo por cima de um banco que já tem a tabela:
+
+```text
+pg_restore: error: could not execute query:
+ERROR:  relation "p" already exists
+```
+
+E restaurar um arquivo cortado, com só os primeiros bytes:
+
+```text
+pg_restore: error: could not read from
+input file: end of file
+```
+
+O segundo é o backup que "existia". Só a restauração o denuncia, e é melhor que seja num teste de rotina.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Como é o seu backup?"

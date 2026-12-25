@@ -62,6 +62,23 @@ False
 
 See also the [innerHTML question](/en/aprendizado/perguntas/fe-innerhtml-xss).
 
+**Inside an attribute the rule changes.** Here the quotes are what matters:
+
+```python roda
+from html import escape
+
+x = 'a" onmouseover="alert(1)'
+print(f'<b title="{escape(x)}">')
+print(f'<b title="{escape(x, quote=False)}">')
+```
+
+```text saida
+<b title="a&quot; onmouseover=&quot;alert(1)">
+<b title="a" onmouseover="alert(1)">
+```
+
+In the second line the text closed the `title` and created an event attribute, without using `<` or `>`. So "I replace the angle brackets" is not enough. Always quote attributes and use the function made for that spot.
+
 ## How it gets asked
 
 **Common question:** "How do you prevent XSS?"

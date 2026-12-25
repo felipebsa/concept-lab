@@ -67,6 +67,18 @@ print(suspeitas(versoes))
 
 A primeira busca não vê nada; a segunda aponta a versão antiga.
 
+**Na prática.** Num repositório de teste, fizemos um commit com uma chave falsa e outro removendo-a. O Git acha os dois e mostra o valor antigo:
+
+```text
+$ git log -S 'falsa-123' --format=%s
+remove chave
+liga pagamento
+$ git show HEAD~1:c.py
+CHAVE="falsa-123"
+```
+
+`git log -S` lista os commits em que a quantidade daquele texto mudou. É o comando para descobrir quando a chave entrou, e com isso desde quando considerar que ela esteve exposta.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Você commitou uma senha. O que faz?"

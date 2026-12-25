@@ -81,6 +81,25 @@ print(passo(True, engole=False))
 
 O primeiro é o `|| true` esquecido no comando. Tire-o e deixe o erro aparecer.
 
+**Um caso real: o site que você está lendo.** O arquivo de CI dele roda em todo pull request e a cada envio à main (aqui só os passos):
+
+```yaml
+steps:
+  - uses: actions/checkout@v5
+  - uses: actions/setup-node@v5
+    with:
+      node-version-file: .nvmrc
+      cache: npm
+  - run: npm ci
+  - run: npm run check
+  - run: npm test
+  - run: npm run build
+```
+
+Repare em três escolhas. A versão do Node vem de `.nvmrc`, a mesma do computador de quem desenvolve. `npm ci` instala exatamente o que o arquivo de travamento diz, e falha se ele não bate com o `package.json`. E o `npm test` executa os blocos de código das aulas, comparando a saída: um exemplo errado nesta página deixaria o CI vermelho. Uma execução em 24/12/2026 levou pouco menos de dois minutos.
+
+O arquivo também pede `permissions: contents: read`: o trabalho só pode ler o repositório.
+
 ## Como cobram isso
 
 **Pergunta comum:** "O que o seu pipeline faz?"

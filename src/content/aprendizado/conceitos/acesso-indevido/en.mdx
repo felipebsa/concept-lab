@@ -69,6 +69,29 @@ The role comes from the session on the server, never from the request body.
 
 There are questions on [401 and 403](/en/aprendizado/perguntas/be-401-403) and on [object access](/en/aprendizado/perguntas/be-acesso-objeto).
 
+**The test that catches it.** Always with two accounts. Whoever tests only with their own never sees the flaw:
+
+```python roda
+notes = {13: "bia"}
+
+def view(ident, me):
+    owner = notes.get(ident)
+    return 200 if owner == me else 404
+
+for who, ident in [("bia", 13),
+                    ("ana", 13),
+                    ("ana", 99)]:
+    print(who, ident, view(ident, who))
+```
+
+```text saida
+bia 13 200
+ana 13 404
+ana 99 404
+```
+
+Note that someone else's note and a missing note answer the same. So nobody learns which numbers exist. Write this test for each route taking an identifier: read, edit, delete and export.
+
 ## How it gets asked
 
 **Common question:** "What is the difference between authentication and authorisation?"

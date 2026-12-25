@@ -88,6 +88,22 @@ True
 
 O banco está no outro container, então `localhost` não o encontra.
 
+**Os dois erros de rede mais comuns**, provocados aqui. Subir um segundo container na mesma porta:
+
+```text
+Bind for 0.0.0.0:18080 failed:
+port is already allocated
+```
+
+Outro processo já usa a porta da sua máquina: pare-o ou troque o número da esquerda. E procurar o banco em `localhost` de dentro do container da aplicação:
+
+```text
+ConnectionRefusedError:
+[Errno 111] Connection refused
+```
+
+Ali `localhost` é o próprio container. Use o nome do serviço.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Qual a diferença entre imagem e container?"

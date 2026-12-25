@@ -69,6 +69,29 @@ O papel vem da sessão no servidor, nunca do corpo do pedido.
 
 Há perguntas sobre [401 e 403](/aprendizado/perguntas/be-401-403) e sobre [acesso a objeto](/aprendizado/perguntas/be-acesso-objeto).
 
+**O teste que pega isso.** Sempre com duas contas. Quem testa só com a própria nunca vê a falha:
+
+```python roda
+notas = {13: "bia"}
+
+def ver(ident, eu):
+    dono = notas.get(ident)
+    return 200 if dono == eu else 404
+
+for quem, ident in [("bia", 13),
+                    ("ana", 13),
+                    ("ana", 99)]:
+    print(quem, ident, ver(ident, quem))
+```
+
+```text saida
+bia 13 200
+ana 13 404
+ana 99 404
+```
+
+Note que a nota de outra pessoa e a nota que não existe respondem igual. Assim ninguém descobre quais números existem. Escreva esse teste para cada rota que recebe um identificador: ler, editar, apagar e exportar.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Qual a diferença entre autenticação e autorização?"

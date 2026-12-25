@@ -71,6 +71,35 @@ print(enviar("c4", "c4", "r1"))
 
 No primeiro caso o remoto andou desde a última vez que você olhou.
 
+**Os erros como aparecem.** Provocamos um conflito num repositório de teste:
+
+```text
+CONFLICT (content): Merge conflict in regra.py
+Automatic merge failed; fix conflicts
+and then commit the result.
+```
+
+O arquivo fica assim, com os dois lados marcados:
+
+```python
+<<<<<<< HEAD
+multa = 5
+=======
+multa = 3
+>>>>>>> r
+```
+
+Acima de `=======` está o seu ramo atual, abaixo o que chega. Escolher uma das linhas às cegas é o erro: aqui alguém precisa saber qual multa vale. Apague as marcas, deixe o valor certo e rode os testes.
+
+O outro susto do dia a dia é o envio recusado, quando o remoto andou:
+
+```text
+ ! [rejected]  main -> main (fetch first)
+error: failed to push some refs
+```
+
+Traga as mudanças (`git fetch` e depois merge ou rebase) e envie de novo. `--force` faria a mensagem sumir junto com o trabalho do colega.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Qual a diferença entre merge e rebase?"

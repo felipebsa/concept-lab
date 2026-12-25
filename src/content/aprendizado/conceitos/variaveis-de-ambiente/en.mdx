@@ -68,6 +68,21 @@ missing 'DB'
 
 A clear error at start beats success in the wrong place.
 
+**A common case: everything arrives as text.** A timeout read without converting breaks far from the cause:
+
+```python roda
+env = {"WAIT": "5"}
+print(env["WAIT"] * 3)
+print(int(env["WAIT"]) * 3)
+```
+
+```text saida
+555
+15
+```
+
+The first line raises no error, only an absurd value. Convert and validate at start, in one place, and the rest of the program receives numbers.
+
 ## How it gets asked
 
 **Common question:** "How do you configure environments?"

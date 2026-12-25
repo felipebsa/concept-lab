@@ -70,6 +70,25 @@ error: invalid literal for int() with base 10: 'abc'
 
 The second says what arrived and what failed.
 
+**A mistake that confuses everyone once.** Without setting the level, `info` disappears:
+
+```python roda
+import logging, sys
+logging.basicConfig(
+    stream=sys.stdout,
+    format="%(levelname)s %(message)s")
+log = logging.getLogger("pg")
+
+log.info("started")
+log.warning("took %s ms", 900)
+```
+
+```text saida
+WARNING took 900 ms
+```
+
+Python's default shows `warning` and above. If a milestone message is missing in production, check the level before suspecting the code. And pass values as arguments (`"%s", value`), so the text is only built when the line is actually written.
+
 ## How it gets asked
 
 **Common question:** "How would you investigate a production failure?"
