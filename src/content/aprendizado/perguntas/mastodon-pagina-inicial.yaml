@@ -15,6 +15,16 @@ abertura:
     You follow 300 accounts and open the app. In an instant the newest posts from all of them appear, in order.
 
     Mastodon, an open social network, solves this by delivering each post to each follower's list. It's one of the best-known system design questions, and the best answer starts with something much simpler. We measured with 2 million posts on a local PostgreSQL 16 and Redis 7.
+esperado:
+  junior:
+    pt: "monta a página com uma consulta e sabe dizer por que ela pode ficar lenta."
+    en: "builds the page with one query and can say why it might become slow."
+  pleno:
+    pt: "compara montar na leitura com entregar na escrita e escolhe pela proporção entre ler e publicar."
+    en: "compares building on read with delivering on write and chooses by the ratio of reading to posting."
+  senior:
+    pt: "mistura os dois por causa das contas gigantes, sabe o que se perde quando o Redis cai e como refazer as listas sem derrubar o banco."
+    en: "mixes both because of huge accounts, knows what is lost when Redis goes down and how to rebuild the lists without taking the database down."
 passos:
   - id: uma-consulta
     pergunta: { pt: "Dá para montar a página com uma consulta só? Quando ela começa a doer?", en: "Can you build the page with a single query? When does it start to hurt?" }

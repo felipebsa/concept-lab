@@ -117,6 +117,8 @@ export const pergunta_banco = z.strictObject({
   abertura: bi.optional(),
   // Sistema real de onde a sequência parte (ex.: "Nidaris").
   sistema: z.string().min(1).optional(),
+  /** O que costuma separar uma resposta da outra em cada nível. Usado nas de system design. */
+  esperado: z.strictObject({ junior: bi, pleno: bi, senior: bi }).optional(),
   passos: z
     .array(passo)
     .min(1)

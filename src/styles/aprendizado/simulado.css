@@ -14,4 +14,59 @@
   .sim-rubrica fieldset { border: 0; padding: 0; margin: 1.25rem 0 0; }
   .sim-rubrica legend { font-weight: 650; }
   .sim-fim-titulo { font-size: 1.8rem; font-weight: 650; margin-top: 2rem; }
+
+  /* Sorteado: escolher, responder, corrigir e o que estudar. */
+  .sorteado [hidden] { display: none; }
+  /* O vidro fica ao lado do texto, nunca atrás dele. */
+  .sorteado-chamada { display: grid; grid-template-columns: 2.25rem 1fr; gap: 1.25rem; margin: 2rem 0; }
+  @media (min-width: 640px) { .sorteado-chamada { grid-template-columns: 9rem 1fr; gap: 1.75rem; } }
+  .sorteado-chamada h2 { font-size: 1.5rem; font-weight: 650; letter-spacing: -.02em; }
+  .sorteado-chamada p { margin: .4rem 0 1.1rem; max-width: 36rem; }
+  .sorteado-inicio { margin-top: 2rem; display: grid; gap: 1.5rem; justify-items: start; }
+  .sorteado-inicio fieldset { border: 0; padding: 0; margin: 0; }
+  .sorteado-inicio legend, .sorteado-area { font-weight: 650; }
+  .sorteado-inicio .chips { margin-top: .5rem; }
+  .sorteado-area select { display: block; min-height: 2.75rem; min-width: 14rem; margin-top: .5rem; padding: 0 .6rem; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); color: var(--ink); font-weight: 400; }
+  .sorteado-inicio ul { list-style: disc; padding-left: 1.4rem; }
+  .sorteado-inicio li + li { margin-top: .4rem; }
+  .sorteado-topo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.75rem; min-height: 2.25rem; scroll-margin-top: 5rem; }
+  .sorteado-tela { margin-top: 1.5rem; }
+  .sorteado-tela > details { margin-top: .75rem; }
+  .sorteado-tela summary { list-style: none; }
+  .sorteado-tela summary::-webkit-details-marker { display: none; }
+  .sorteado-tela textarea { width: 100%; padding: .75rem .9rem; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 1rem; line-height: 1.55; resize: vertical; }
+  .sorteado-pergunta { font-size: 1.35rem; font-weight: 650; letter-spacing: -.02em; line-height: 1.35; margin-top: .6rem; }
+  .sorteado-tela :is(h2, h3):focus { outline: none; }
+  .sorteado-largar { margin-top: 3rem; }
+  .sorteado-sua { margin-top: 1rem; padding: .9rem 1rem; background: var(--surface-sunken); }
+  .sorteado-sua b { display: block; font-size: .95rem; font-weight: 600; }
+  .sorteado-sua span { white-space: pre-wrap; }
+  .sorteado-tela .gabarito + .banco-meta { margin-top: 3rem; }
+  .sorteado-nota { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-strong); }
+  .sorteado-tela h3 { font-size: 1.2rem; font-weight: 650; }
+  .sorteado-tela > h3 { margin-top: 2.5rem; }
+  .sorteado-estudar { margin-top: 1rem; padding-left: 1.6rem; list-style: decimal; }
+  ul.sorteado-estudar { list-style: disc; }
+  .sorteado-estudar li { padding: .6rem 0; }
+  .sorteado-estudar li::marker { font-weight: 650; color: var(--primary); }
+  .sorteado-estudar a { font-weight: 600; color: var(--primary); }
+  .sorteado-estudar span { display: block; font-size: .95rem; color: var(--ink-muted); }
+  .sorteado-perguntas { list-style: none; padding: 0; margin-top: .75rem; }
+  .sorteado-perguntas li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 0; border-top: 1px solid var(--border); }
+  .sorteado-perguntas .botao { flex: none; }
+  .sorteado-perguntas small { display: block; font-size: .9rem; color: var(--ink-muted); }
+  .sorteado-perguntas .deu { color: var(--primary); }
+  .sorteado-perguntas .deu::before { content: "\2713\00a0"; }
+
+  /* O que esperam em cada nível, na pergunta e na correção. */
+  .esperado { margin: 0 0 1.5rem; }
+  .sorteado-tela > .esperado { margin-top: 2rem; }
+  .esperado summary { list-style: none; }
+  .esperado summary::-webkit-details-marker { display: none; }
+  .esperado dl { margin-top: 1rem; }
+  .esperado dl > div { padding: .75rem 0; border-top: 1px solid var(--border); }
+  .esperado dt { font-weight: 650; }
+  .esperado dd { margin: 0; }
+  .esperado dd::first-letter { text-transform: uppercase; }
+  @media (min-width: 640px) { .esperado dl > div { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; } }
 }

@@ -4,6 +4,16 @@ nivel: 3
 tipo: system-design
 conceitos: [falha-parcial]
 carreiras: [backend, fullstack]
+esperado:
+  junior:
+    pt: "coloca um tempo limite na chamada e mostra uma mensagem em vez de deixar a tela presa."
+    en: "sets a timeout on the call and shows a message instead of leaving the screen stuck."
+  pleno:
+    pt: "repete poucas vezes, com espera crescente, só o que é seguro repetir, e oferece um caminho sem o serviço."
+    en: "retries a few times with growing waits, only what is safe to repeat, and offers a path that works without the service."
+  senior:
+    pt: "limita quanto do sistema um serviço lento pode ocupar, soma as repetições de todas as camadas e diz que medida mostraria o problema antes do cliente."
+    en: "caps how much of the system one slow service can occupy, adds up the retries across every layer and names the metric that would show the problem before customers do."
 passos:
   - id: principal
     pergunta: { pt: "O serviço de CEP ficou lento e o seu sistema caiu junto. Como impedir?", en: "The postcode service got slow and your system went down with it. How do you prevent that?" }

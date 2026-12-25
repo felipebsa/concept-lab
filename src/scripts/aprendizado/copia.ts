@@ -26,6 +26,8 @@ const textual = (v: unknown): v is string => typeof v === "string";
 /** Ids e chaves do site só têm isto. Também deixa de fora nomes especiais, como `__proto__`. */
 const chaveBoa = (k: string) => /^[a-z0-9][a-z0-9:/.-]{0,199}$/i.test(k);
 
+const ids = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter(textual).filter(chaveBoa))] : []);
+
 function tentativa(v: unknown): Tentativa | undefined {
   const t = objeto(v);
   if (!numero(t.inicio) || !numero(t.passo) || !Array.isArray(t.respostas)) return undefined;
@@ -36,9 +38,10 @@ function tentativa(v: unknown): Tentativa | undefined {
     relogio: t.relogio === true,
     ia: textual(t.ia) ? t.ia : "",
     respostas: t.respostas.map((r) => (textual(r) ? r : "")),
-    ...(Array.isArray(t.perguntas) ? { perguntas: t.perguntas.filter(textual).filter(chaveBoa) } : {}),
     ...(t.deuConta ? { deuConta: Object.fromEntries(Object.entries(objeto(t.deuConta)).filter((d): d is [string, boolean] => chaveBoa(d[0]) && typeof d[1] === "boolean")) } : {}),
     notas: Object.fromEntries(Object.entries(objeto(t.notas)).filter((n): n is [string, number] => chaveBoa(n[0]) && numero(n[1]) && n[1] <= 2)),
+    ...(Array.isArray(t.perguntas) ? { perguntas: ids(t.perguntas), antes: ids(t.antes) } : {}),
+    ...(numero(t.minutos) ? { minutos: t.minutos } : {}),
   };
 }
 
@@ -48,7 +51,7 @@ export function limpar(bruto: unknown): Tudo {
   const visita = objeto(o.visita);
   return {
     ...mudancas({ conceitos: objeto(o.conceitos) as Estudo["conceitos"], revisao: objeto(o.revisao) as Estudo["revisao"] }, 0),
-    lista: Array.isArray(o.lista) ? [...new Set(o.lista.filter(textual).filter(chaveBoa))] : [],
+    lista: ids(o.lista),
     respostas: Object.fromEntries(Object.entries(objeto(o.respostas)).filter((r): r is [string, string] => chaveBoa(r[0]) && textual(r[1]) && r[1].trim() !== "")),
     simulados: Object.fromEntries(
       Object.entries(objeto(o.simulados)).flatMap(([id, v]) => {

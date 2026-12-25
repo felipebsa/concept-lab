@@ -15,6 +15,16 @@ abertura:
     Twenty people open the Nidaris dashboard at the same instant. Each dashboard asks for five lists. That is a hundred requests, all simple, and the database allows at most fifteen connections.
 
     Fifteen being served and the rest waiting sounds like an ordinary queue. Without one piece the project has, the API **stops completely**, with no slow query anywhere.
+esperado:
+  junior:
+    pt: "percebe que o banco está parado e que o problema é esperar por conexão."
+    en: "notices the database is idle and that the problem is waiting for a connection."
+  pleno:
+    pt: "explica o nó entre threads e conexões e limita quantas requisições entram."
+    en: "explains the knot between threads and connections and limits how many requests get in."
+  senior:
+    pt: "faz a conta para várias cópias da API, compara com outras saídas pelo custo de cada uma e diz como mediria a espera em produção."
+    en: "does the maths for several copies of the API, compares other ways out by what each costs and says how they would measure the wait in production."
 passos:
   - id: por-que-para
     pergunta: { pt: "As rotas são `def` comuns, e o FastAPI as roda em até 40 threads. Como cem requisições rápidas conseguem parar tudo?", en: "The routes are plain `def`, and FastAPI runs them on up to 40 threads. How can a hundred fast requests stop everything?" }

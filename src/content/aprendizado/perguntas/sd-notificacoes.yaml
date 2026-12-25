@@ -10,6 +10,16 @@ abertura:
     Cada parte do sistema manda mensagem do seu jeito. Há código de login, recibo e promoção. Pedem um serviço único de notificações.
   en: |
     Each part of the system sends messages in its own way. There are login codes, receipts and promotions. You're asked for a single notification service.
+esperado:
+  junior:
+    pt: "envia em segundo plano e tenta de novo quando falha."
+    en: "sends in the background and retries on failure."
+  pleno:
+    pt: "separa filas por urgência e canal e repete com chave de idempotência."
+    en: "separates queues by urgency and channel and retries with an idempotency key."
+  senior:
+    pt: "decide por tipo de mensagem entre repetir e perder, guarda a história para o suporte e prevê a queda de um provedor inteiro."
+    en: "decides per message type between repeating and losing, keeps the history for support and plans for a whole provider going down."
 passos:
   - id: separar-por-urgencia
     pergunta: { pt: "Como você organiza as filas?", en: "How do you organise the queues?" }
