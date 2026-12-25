@@ -29,7 +29,7 @@ passos:
 
         Go deeper wherever you are asked. With HTTP/3 the connection uses QUIC over UDP instead of TCP.
     prova:
-      comando: { pt: "`curl -v` confiando no nosso certificado, só com as linhas principais:", en: "`curl -v` trusting our certificate, main lines only:" }
+      comando: { pt: "curl -v confiando no nosso certificado, só com as linhas principais:", en: "curl -v trusting our certificate, main lines only:" }
       saida: |
         * Added agenda.teste:8443:127.0.0.1 to DNS cache
         * Connected to agenda.teste (127.0.0.1) port 8443
@@ -59,7 +59,7 @@ passos:
 
         In production the certificate comes from a recognised authority, such as Let's Encrypt. In tests, give the certificate to the client (`--cacert`) instead of using `-k`.
     prova:
-      comando: { pt: "O mesmo pedido sem `--cacert`:", en: "The same request without `--cacert`:" }
+      comando: { pt: "O mesmo pedido sem --cacert:", en: "The same request without --cacert:" }
       saida: |
         * TLSv1.3 (IN), TLS handshake, Certificate (11):
         * TLSv1.3 (OUT), TLS alert, unknown CA (560):
@@ -85,7 +85,7 @@ passos:
 
         For files with a hash in the name, such as `app.4f3a.js`, even the trip can go: a long `max-age`. The HTML page that points to them stays `no-cache`, so a new release is seen at once.
     prova:
-      comando: { pt: "Pedir de novo com o `ETag` recebido, antes e depois de mudar o arquivo:", en: "Ask again with the received `ETag`, before and after changing the file:" }
+      comando: { pt: "Pedir de novo com o ETag recebido, antes e depois de mudar o arquivo:", en: "Ask again with the received ETag, before and after changing the file:" }
       saida: |
         If-None-Match: "6b2e5ebf-10"
         HTTP/1.1 304 Not Modified

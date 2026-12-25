@@ -32,7 +32,7 @@ passos:
 
         The shell has a similar trap: in `pg_dump | gzip`, the exit code is that of `gzip`. The file exists, the scheduler sees success and there is no backup. `set -o pipefail` fixes that part. Only a restore proves the rest.
     prova:
-      comando: { pt: "`pg_dump` de um banco que não existe, comprimido, sem e com `pipefail`:", en: "`pg_dump` of a database that doesn't exist, compressed, without and with `pipefail`:" }
+      comando: { pt: "pg_dump de um banco que não existe, comprimido, sem e com pipefail:", en: "pg_dump of a database that doesn't exist, compressed, without and with pipefail:" }
       saida: |
         pg_dump: error: ... database "loja" does not exist
         saida=0
@@ -60,7 +60,7 @@ passos:
 
         In the incident the replica was also being rebuilt: it had fallen so far behind that the primary had already discarded the WAL it needed. Archiving the WAL lets you recover up to a chosen instant, which PostgreSQL calls PITR.
     prova:
-      comando: { pt: "Contagem na réplica, antes e depois de um `DELETE` no principal:", en: "Row count on the replica, before and after a `DELETE` on the primary:" }
+      comando: { pt: "Contagem na réplica, antes e depois de um DELETE no principal:", en: "Row count on the replica, before and after a DELETE on the primary:" }
       saida: |
         réplica antes:  3
         DELETE 3
@@ -110,7 +110,7 @@ passos:
 
         GitLab added 100,000 to every sequence before coming back. The gap in numbering costs nothing. Then comes reconciliation: comparing what stayed outside the database with what survived inside.
     prova:
-      comando: { pt: "Cópia feita após dois pedidos. Depois entram `caio` (3) e `davi` (4). Ao restaurar a cópia:", en: "A copy is taken after two orders. Then `caio` (3) and `davi` (4) come in. After restoring the copy:" }
+      comando: { pt: "Cópia feita após dois pedidos. Depois entram caio (3) e davi (4). Ao restaurar a cópia:", en: "A copy is taken after two orders. Then caio (3) and davi (4) come in. After restoring the copy:" }
       saida: |
         insert ... ('eva')   ->  id 3
         setval(..., 100000)

@@ -36,7 +36,7 @@ passos:
 
         Add a `.dockerignore` for `.git`, `.env` and local environments: they stop invalidating the cache and stop ending up inside the image.
     prova:
-      comando: { pt: "Segundo build, depois de mudar só o `app.py`, com a ordem trocada:", en: "Second build, after changing only `app.py`, with the order swapped:" }
+      comando: { pt: "Segundo build, depois de mudar só o app.py, com a ordem trocada:", en: "Second build, after changing only app.py, with the order swapped:" }
       saida: |
         [2/5] WORKDIR /app            CACHED
         [3/5] COPY requirements.txt   CACHED
@@ -63,7 +63,7 @@ passos:
 
         If the image was already pushed to a registry, treat the key as leaked. For what the build needs there is `RUN --mount=type=secret`, which writes the value into no layer.
     prova:
-      comando: { pt: "Procurar o arquivo no contêiner e depois nas camadas salvas com `docker save`:", en: "Look for the file in the container, then in the layers saved with `docker save`:" }
+      comando: { pt: "Procurar o arquivo no contêiner e depois nas camadas salvas com docker save:", en: "Look for the file in the container, then in the layers saved with docker save:" }
       saida: |
         ls: cannot access '/tmp/chave.txt': No such file or directory
         senha-de-exemplo
