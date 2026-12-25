@@ -1,0 +1,41 @@
+id: webhook-confiavel
+trilha: negocio
+nivel: 3
+pergunta: { pt: "Como receber um aviso de pagamento sem ser enganado?", en: "How do you receive a payment notice without being fooled?" }
+resposta:
+  pt: "Confira a assinatura no corpo cru, recuse aviso velho, guarde o id para não processar duas vezes e confira valor e cobrança no seu banco. Responda 2xx logo e faça o trabalho pesado depois."
+  en: "Verify the signature on the raw body, reject old notices, store the id so you do not process twice and check amount and charge in your database. Answer 2xx fast and do the heavy work later."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "É onde integração de pagamento costuma falhar.", en: "It is where payment integrations usually fail." }
+relacionados: [idempotencia]
+fontes:
+  - { titulo: "Stripe: Webhooks", url: "https://docs.stripe.com/webhooks", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "O mesmo evento chega duas vezes. Isso é...", en: "The same event arrives twice. That is..." }
+    alternativas:
+      - correta: true
+        texto: { pt: "Esperado; o código ignora o repetido", en: "Expected; the code ignores the repeat" }
+        explica: { pt: "Guarde o id.", en: "Store the id." }
+      - texto: { pt: "Ataque", en: "An attack" }
+        explica: { pt: "Pode ser só reenvio.", en: "It may be a redelivery." }
+      - texto: { pt: "Impossível", en: "Impossible" }
+        explica: { pt: "O provedor reenvia quando não recebe o 2xx a tempo, mesmo que você já tenha processado.", en: "The provider resends when it gets no 2xx in time, even if you already processed it." }
+  - pergunta: { pt: "Por que assinar o corpo cru?", en: "Why sign the raw body?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Qualquer reformatação muda os bytes", en: "Any reformatting changes the bytes" }
+        explica: { pt: "A conferência falha.", en: "Verification fails." }
+      - texto: { pt: "É mais rápido", en: "It is faster" }
+        explica: { pt: "A velocidade não muda de forma relevante; o que importa é conferir os mesmos bytes que foram assinados.", en: "Speed barely changes; what matters is checking the same bytes that were signed." }
+      - texto: { pt: "JSON é inseguro", en: "JSON is unsafe" }
+        explica: { pt: "O formato não é o problema: reserializar muda espaços e ordem, e a assinatura deixa de bater.", en: "The format is not the problem: reserialising changes spacing and order, and the signature stops matching." }
+  - pergunta: { pt: "Aviso com assinatura válida e valor menor que a cobrança?", en: "Valid signature but amount below the charge?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não liberar o pedido", en: "Do not release the order" }
+        explica: { pt: "Confira contra o seu registro.", en: "Check against your record." }
+      - texto: { pt: "Liberar", en: "Release" }
+        explica: { pt: "Assinatura não diz que o valor serve.", en: "A signature does not say the amount suffices." }
+      - texto: { pt: "Apagar a cobrança", en: "Delete the charge" }
+        explica: { pt: "Registre e investigue.", en: "Log and investigate." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

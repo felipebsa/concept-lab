@@ -1,0 +1,72 @@
+
+## The problem
+
+Salão Exemplo (a made-up hair salon that follows the whole track) went live on Monday. On Friday the owner searches "salão exemplo" on Google and finds nothing. She asks whether the site is broken. It opens fine in the browser, so the problem is something else: being online and being on Google are different things.
+
+Without knowing where the process stopped, the temptation is to rewrite copy, change the title three times and buy a new domain. None of it helps if the bot never got there.
+
+## The analogy and where it fails
+
+Google is a library: someone must learn the book exists, then it is catalogued, and only then does it appear when a reader asks for the subject. It fails twice. The librarian is not obliged to shelve your book. And the "book" changes: they reread it when they choose, not when you edit it.
+
+## How it works
+
+1. **Discovery and crawling.** The bot learns a URL from a link or a sitemap and downloads the page. It runs the JavaScript with a recent version of Chrome.
+2. **Indexing.** The content is analysed: text, title, images. It may be left out by `noindex` or for duplicating another page.
+3. **Serving.** For each query, indexed pages that look relevant are ranked.
+
+No stage is guaranteed, and Google says it takes no payment to crawl more or rank higher ([How Search works](https://developers.google.com/search/docs/fundamentals/how-search-works), read on 2026-12-24). Ads are a separate, labelled thing.
+
+## A toy model
+
+This is not Google's algorithm. It is enough to see why a forgotten link hides a page.
+
+```python roda
+links = {"/": ["/services", "/thanks"],
+         "/services": ["/"],
+         "/promo": [], "/thanks": []}
+noindex = {"/thanks"}
+
+queue, seen = ["/"], []
+while queue:
+    p = queue.pop(0)
+    if p not in seen:
+        seen.append(p)
+        queue += links[p]
+```
+
+<Palpite pergunta="Which salon pages are discovered, and which get indexed?">
+
+```python roda
+print(sorted(seen))
+print(sorted(set(seen) - noindex))
+```
+
+```text saida
+['/', '/services', '/thanks']
+['/', '/services']
+```
+
+Nothing links to `/promo`, so the model's bot never gets there. `/thanks` is visited and left out on purpose.
+
+</Palpite>
+
+## What to check, in order
+
+Search `site:yourdomain` on Google: if anything shows, some pages are indexed. In Search Console, URL inspection says whether that page was discovered, could be downloaded and is indexed. Look for three leftovers from staging: a `noindex` in the HTML, a block in `robots.txt` and a password in front of the site.
+
+One detail that misleads: blocking in `robots.txt` does not remove a page from search. If the bot cannot open the page, it never sees its `noindex` ([Google](https://developers.google.com/search/docs/crawling-indexing/block-indexing), read on 2026-12-24).
+
+## About myths
+
+The [starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) (read on 2026-12-24) says the keywords meta tag is not used and there is no ideal word count. It also says a change may take from hours to months to show. That sentence has to reach the salon owner before delivery, not after the first complaint.
+
+## When not to worry
+
+The area where staff see the schedule should not appear in search; it belongs behind a login. The most common mistake with a client is promising page one, which nobody controls.
+
+## How interviews ask it
+
+A typical question: "a site is live and does not show on Google; how do you investigate?". A good answer separates the three stages, says what it checks at each (links and sitemap, `robots.txt` and `noindex`, URL inspection) and promises no ranking.
+
+<ExpliqueVoce conceito="como-o-google-encontra" lang="en" pergunta="Explain to a bakery owner why the new site does not show up yet." />

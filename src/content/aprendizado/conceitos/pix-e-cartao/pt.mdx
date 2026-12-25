@@ -1,0 +1,73 @@
+
+## O problema
+
+O Salão Exemplo passa a cobrar um sinal de R$ 20 para segurar o horário, porque gente marca e não aparece. No primeiro mês a recepção confere "comprovantes" na tela do celular das clientes. Um deles era um agendamento de Pix que foi cancelado depois. O horário ficou preso e o dinheiro não veio.
+
+## A analogia e onde ela falha
+
+O QR estático é a plaquinha do balcão; o dinâmico é uma comanda, uma por atendimento. Falha porque a comanda de papel você rasga, e a cobrança no sistema continua existindo, com validade, estado e um identificador que o seu código precisa guardar.
+
+## Como funciona
+
+O [manual do Banco Central](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf) (lido em 24/12/2026) separa dois casos:
+
+- **Estático:** todos os dados vão dentro do QR. Só a chave é obrigatória; valor e identificador (`txid`) são opcionais, e ele pode ser pago muitas vezes.
+- **Dinâmico:** o QR leva um endereço, e o app do pagador busca ali os dados daquela cobrança, criada pelo seu provedor.
+
+Para o sinal, a cobrança dinâmica é a que permite ligar um pagamento a um horário. Se o salão vender um plano mensal de cortes, o [Pix Automático](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/pix-automatico-FAQ-participantes.pdf) (lido em 24/12/2026) debita de forma recorrente depois de uma autorização do pagador, que pode ser cancelada.
+
+## O código de conferência
+
+O "copia e cola" termina num CRC16, que a biblioteca padrão calcula:
+
+```python roda
+import binascii
+
+def crc(t):
+    return format(binascii.crc_hqx(t.encode(), 0xFFFF), "04X")
+
+print(crc("123456789"))
+```
+
+```text saida
+29B1
+```
+
+<Palpite pergunta="Alguém troca o valor no texto e recalcula o CRC. O código passa na conferência?">
+
+```python roda
+def valido(texto):
+    corpo, final = texto[:-4], texto[-4:]
+    return crc(corpo) == final
+
+falso = "valor=0.01|6304"
+print(valido(falso + crc(falso)))
+```
+
+```text saida
+True
+```
+
+Passa. O CRC pega erro de digitação e de leitura, e não tem segredo nenhum. (O texto é simplificado, não é um BR Code completo.)
+
+</Palpite>
+
+## Quem confirma
+
+O horário vira "confirmado" quando o **seu** servidor recebe a confirmação do banco ou do provedor e confere o valor contra a cobrança que ele mesmo criou. Comprovante, foto e a tela de "obrigado" não mudam estado nenhum. A aula de webhooks mostra como receber essa confirmação.
+
+## Cartão
+
+Se o salão aceitar cartão no site, use o formulário ou a página do provedor, para o número do cartão não passar pelo seu servidor. A [Stripe](https://docs.stripe.com/security/guide) (lido em 24/12/2026) explica que isso reduz as suas obrigações com o PCI DSS, o padrão de segurança de cartões, sem acabar com elas. Ela é um exemplo de documentação; no Brasil, leia a do provedor que o cliente escolher.
+
+Taxa e prazo de repasse variam por provedor e mudam. Não escreva número de memória: consulte a tabela no dia e ponha a data na proposta.
+
+## Quando não integrar
+
+Com poucos atendimentos por mês, a plaquinha e uma olhada no extrato do banco resolvem, sem código, sem provedor e sem webhook para manter. A integração passa a valer quando conferir à mão toma tempo ou gera erro. O erro mais comum é automatizar antes disso e deixar a dona dependendo de você para cobrar.
+
+## Como cobram isso
+
+Pergunta típica: "como você implementaria pagamento de sinal com Pix?". Uma boa resposta cria a cobrança no servidor com valor e identificador, guarda o estado "pendente", só muda por confirmação verificada, trata expiração e nunca confia no navegador nem no comprovante.
+
+<ExpliqueVoce conceito="pix-e-cartao" lang="pt" pergunta="Como o seu cliente saberia hoje que um Pix realmente entrou?" />
