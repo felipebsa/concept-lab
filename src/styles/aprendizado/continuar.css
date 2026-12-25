@@ -1,0 +1,21 @@
+/* "Continuar", no alto da abertura. Só aparece com .volta, posta antes da primeira pintura para quem tem progresso. */
+@layer components {
+  .continuar { display: none; }
+  .volta .continuar { display: grid; gap: .75rem; padding: 0 var(--m); min-height: 10.25rem; margin-top: 1rem; }
+  .volta.volta-revisar .continuar { min-height: 18rem; }
+  .continuar a { display: grid; align-content: center; gap: .25rem; padding: 1rem 1.25rem; border: 1px solid var(--border-strong); border-radius: 16px; text-decoration: none; visibility: hidden; transition: border-color .16s, background-color .16s; }
+  .continuar[data-pronto] a { visibility: visible; }
+  .continuar a[hidden] { display: none; }
+  .continuar a:hover { border-color: var(--primary); }
+  .continuar span { font-weight: 600; font-size: .95rem; color: var(--primary); }
+  .continuar strong { font: 600 clamp(1.25rem, 2vw, 1.6rem)/1.2 var(--titulo); letter-spacing: -.02em; }
+  .continuar small { font-size: .95rem; line-height: 1.4; color: var(--ink-muted); }
+  /* Para quem volta, a ação principal da tela é esta, e "Começar a aprender" fica discreto. */
+  .continuar .continuar-aula { background: var(--amber); border-color: var(--amber); }
+  .continuar .continuar-aula * { color: var(--on-amber); }
+  .volta .botao.abre-acao { background: transparent; border-color: var(--border-strong); color: var(--ink); }
+  @media (min-width: 700px) {
+    .volta.volta .continuar { min-height: 7.5rem; }
+    .volta .continuar:not(:has(a[hidden])) { grid-template-columns: 2fr 1fr; }
+  }
+}

@@ -18,7 +18,7 @@ const daAula = aula.data.conceitos.map((c) => conceitos.find((x) => x.id === c)!
 const irmas = trilha.data.aulas.map((a) => aulas.find((x) => x.id === `${trilha.id}/${a}`)!);
 ---
 <Aprendizado titulo={dados.titulo} descricao={dados.resumo} lang={lang} enderecos={par((l) => rotas.aula(l, id))}>
-  <div class="estudo">
+  <div class="estudo" data-aula-atual={id}>
     <div class="leitura">
       {/* Na busca, a aula é o título, o resumo e as perguntas. O texto dos conceitos já está nas páginas deles. */}
       <div data-pagefind-body data-pagefind-filter="tipo:aula" data-pagefind-meta="tipo[data-tipo], trilha[data-trilha]" data-tipo="aula" data-trilha={traduz(trilha.data, lang).nome}>

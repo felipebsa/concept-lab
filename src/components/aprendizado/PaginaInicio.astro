@@ -2,6 +2,7 @@
 /** Abertura: o sistema aberto na primeira tela e as trilhas logo abaixo. */
 import Aprendizado from "../../layouts/Aprendizado.astro";
 import Portas from "./Portas.astro";
+import Continuar from "./Continuar.astro";
 import { ui, type Lang } from "../../i18n/aprendizado";
 import { conteudo } from "../../lib/aprendizado/conteudo";
 import { menu } from "../../lib/aprendizado/menu";
@@ -25,6 +26,7 @@ const { linguagens } = await stacks();
 const grupos = menu(lang).map((g) => ({ ...g, itens: g.itens.filter((i) => !i.href.includes("#")) }));
 ---
 <Aprendizado lang={lang} enderecos={par(rotas.inicio)}>
+  <Continuar lang={lang} />
   <div class="abre">
     <h1 style={`--em:${s.em}`}>{s.titulo}</h1>
     <div class="abre-linha">
