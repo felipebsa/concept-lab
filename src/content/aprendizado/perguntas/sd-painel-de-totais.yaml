@@ -1,0 +1,79 @@
+id: sd-painel-de-totais
+tema: arquitetura
+nivel: 2
+tipo: system-design
+carreiras: [backend, dados, fullstack]
+conceitos: [cache-e-dado-velho, explain, ordem-de-correcao]
+titulo: { pt: "O painel de vendas ficou lento", en: "The sales dashboard got slow" }
+abertura:
+  pt: |
+    A primeira tela do sistema soma as vendas do ano. Eram 50 mil linhas. Agora são 5 milhões, e a tela abre centenas de vezes por hora.
+  en: |
+    The system's first screen adds up the year's sales. There used to be 50,000 rows. Now there are 5 million, and the screen opens hundreds of times an hour.
+passos:
+  - id: o-que-perguntar
+    pergunta: { pt: "Quais saídas você compara, e que pergunta escolhe entre elas?", en: "Which options do you compare, and which question chooses between them?" }
+    boa_resposta:
+      - { pt: "A pergunta é: quanto tempo esse número pode ficar atrasado?", en: "The question is: how far behind may this number be?" }
+      - { pt: "Compara índice ou consulta melhor, cache curto e total guardado por dia.", en: "Compares an index or a better query, a short cache, and totals stored per day." }
+      - { pt: "Começa medindo a consulta, e não trocando de banco.", en: "Starts by measuring the query, not by changing databases." }
+    comentada:
+      pt: |
+        | Saída | Atraso | O que se passa a manter |
+        | --- | --- | --- |
+        | melhorar a consulta | nenhum | o índice |
+        | cache de um minuto | até um minuto | quase nada |
+        | total guardado por dia | depende da atualização | outra tabela que precisa bater com as vendas |
+        | cópia para análise | minutos ou horas | outro sistema |
+
+        Um índice não faz milagre aqui. Se a tela soma **todas** as linhas do ano, elas precisam ser lidas. Índice ajuda a achar poucas entre muitas.
+
+        O cache de um minuto resolve a maioria dos casos e é o mais fácil de desfazer. Quem abre primeiro ainda espera. Se cada loja tem filtros próprios, as combinações se multiplicam, quase nada se repete e o cache rende pouco. Aí os totais por dia ganham.
+      en: |
+        | Option | Delay | What you now maintain |
+        | --- | --- | --- |
+        | improve the query | none | the index |
+        | one-minute cache | up to a minute | almost nothing |
+        | totals stored per day | depends on the refresh | another table that must match the sales |
+        | a copy for analytics | minutes or hours | another system |
+
+        An index does no magic here. If the screen adds up **all** of the year's rows, they have to be read. An index helps find a few among many.
+
+        The one-minute cache solves most cases and is the easiest to undo. The first person still waits. If each shop has its own filters, the combinations multiply, almost nothing repeats and the cache yields little. That's where daily totals win.
+    prova:
+      comando: { pt: "PostgreSQL 16, 5 milhões de vendas de 200 lojas. Total por loja no ano:", en: "PostgreSQL 16, 5 million sales from 200 shops. Total per shop for the year:" }
+      saida: |
+        somar as vendas        305 ms
+        somar totais do dia    3.4 ms
+
+        linhas lidas
+          vendas             5000000
+          totais por dia       14600
+      legenda: { pt: "305 ms para uma pessoa é aceitável. Para centenas ao mesmo tempo, não.", en: "Adding sales; adding daily totals; rows read in each. 305 ms for one person is acceptable. For hundreds at once, it isn't." }
+    erro_comum:
+      pt: "Guardar o total sem dizer como ele se corrige quando uma venda antiga é cancelada."
+      en: "Storing the total without saying how it gets corrected when an old sale is cancelled."
+  - id: total-que-nao-bate
+    pergunta: { pt: "Você guardou os totais. Um dia, o painel mostra um valor e o relatório outro. E agora?", en: "You stored the totals. One day the dashboard shows one figure and the report another. Now what?" }
+    boa_resposta:
+      - { pt: "As vendas são a verdade. O total é uma cópia e pode ser refeito.", en: "The sales are the truth. The total is a copy and can be rebuilt." }
+      - { pt: "Uma conferência diária recalcula os últimos dias e avisa se houver diferença.", en: "A daily check recalculates recent days and warns if anything differs." }
+      - { pt: "Procura o caminho esquecido: cancelamento, importação ou correção feita direto no banco.", en: "Looks for the forgotten path: a cancellation, an import or a fix made directly in the database." }
+      - { pt: "A tela mostra a hora da última atualização.", en: "The screen shows when it was last updated." }
+    comentada:
+      pt: |
+        Refazer o dia inteiro é mais robusto que somar e subtrair a cada venda. **Refazer conserta o erro de ontem. Somar carrega o erro para sempre.**
+
+        A atualização a cada venda, na mesma transação, dá número exato e faz todas as vendas do dia disputarem a mesma linha. De hora em hora dá número atrasado e nenhuma disputa. Volte à primeira pergunta: quanto atraso serve?
+
+        A hora na tela parece detalhe e evita metade das ligações. "Atualizado às 14h05" transforma um erro aparente em informação. O resto da comparação está em [guardar ou calcular](/aprendizado/trade-offs/guardar-ou-calcular).
+      en: |
+        Rebuilding the whole day is sturdier than adding and subtracting on each sale. **Rebuilding fixes yesterday's error. Adding carries the error forever.**
+
+        Updating on every sale, in the same transaction, gives an exact number and makes all of the day's sales fight over one row. Hourly gives a late number and no contention. Go back to the first question: how much delay is fine?
+
+        The time on the screen looks like a detail and prevents half the phone calls. "Updated at 14:05" turns an apparent error into information. The rest of the comparison is in [store or calculate](/en/aprendizado/trade-offs/guardar-ou-calcular).
+    erro_comum:
+      pt: "Corrigir o total à mão e seguir. A causa continua lá, e amanhã ele erra de novo."
+      en: "Fixing the total by hand and moving on. The cause is still there, and tomorrow it's wrong again."
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
