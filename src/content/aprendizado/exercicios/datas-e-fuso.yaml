@@ -1,0 +1,54 @@
+linguagem: sql
+titulo:
+  pt: "junho inteiro, no horário de Brasília"
+  en: "all of June, in Brasília time"
+enunciado:
+  pt: |
+    `criado_em` guarda o instante com fuso. Mostre o total vendido em junho de 2026 contado no fuso `America/Sao_Paulo`. A consulta inicial erra nas bordas do mês.
+  en: |
+    `created_at` stores the instant with time zone. Show the total sold in June 2026 as counted in the `America/Sao_Paulo` zone. The starter query gets the month's edges wrong.
+dicas:
+  - pt: "Uma venda às 23h de 30 de junho em Brasília é que dia em UTC?"
+    en: "A sale at 11pm on June 30 in Brasília falls on which day in UTC?"
+  - pt: "`between` com duas datas para no começo do último dia."
+    en: "`between` with two dates stops at the start of the last day."
+  - pt: "Defina o começo de junho e o começo de julho no fuso certo e use `>=` e `<`."
+    en: "Define the start of June and of July in the right zone and use `>=` and `<`."
+pt:
+  preparo: |
+    set timezone = 'UTC';
+    create table vendas (criado_em timestamptz not null, valor int not null);
+    insert into vendas values
+      ('2026-05-31 22:00-03', 1), ('2026-06-01 00:00-03', 10), ('2026-06-15 12:00-03', 20),
+      ('2026-06-30 23:00-03', 40), ('2026-07-01 00:00-03', 80);
+  inicial: |
+    select sum(valor)
+    from vendas
+    where criado_em between '2026-06-01' and '2026-06-30';
+  solucao: |
+    select sum(valor)
+    from vendas
+    where criado_em >= timestamp '2026-06-01' at time zone 'America/Sao_Paulo'
+      and criado_em <  timestamp '2026-07-01' at time zone 'America/Sao_Paulo';
+  testes:
+    - ['{consulta}', '[["70"]]']
+    - ['insert into vendas values (''2026-06-30 23:59-03'', 100), (''2026-05-31 23:59-03'', 1000); {consulta}', '[["170"]]']
+en:
+  preparo: |
+    set timezone = 'UTC';
+    create table sales (created_at timestamptz not null, amount int not null);
+    insert into sales values
+      ('2026-05-31 22:00-03', 1), ('2026-06-01 00:00-03', 10), ('2026-06-15 12:00-03', 20),
+      ('2026-06-30 23:00-03', 40), ('2026-07-01 00:00-03', 80);
+  inicial: |
+    select sum(amount)
+    from sales
+    where created_at between '2026-06-01' and '2026-06-30';
+  solucao: |
+    select sum(amount)
+    from sales
+    where created_at >= timestamp '2026-06-01' at time zone 'America/Sao_Paulo'
+      and created_at <  timestamp '2026-07-01' at time zone 'America/Sao_Paulo';
+  testes:
+    - ['{consulta}', '[["70"]]']
+    - ['insert into sales values (''2026-06-30 23:59-03'', 100), (''2026-05-31 23:59-03'', 1000); {consulta}', '[["170"]]']

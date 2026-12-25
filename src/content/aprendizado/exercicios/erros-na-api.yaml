@@ -1,0 +1,54 @@
+linguagem: python
+titulo:
+  pt: "o erro certo, sem vazar nada"
+  en: "the right error, leaking nothing"
+enunciado:
+  pt: |
+    Escreva `resposta_de_erro(erro)`, que devolve `(status, corpo)`. `NaoAchou` vira 404, `Conflito` vira 409 e `Invalido` vira 422, com `{"erro": mensagem da exceção}`. Qualquer outra exceção vira 500 com `{"erro": "erro interno"}`, sem a mensagem.
+  en: |
+    Write `error_response(error)`, returning `(status, body)`. `NotFound` becomes 404, `Conflict` 409 and `Invalid` 422, with `{"error": the exception message}`. Any other exception becomes 500 with `{"error": "internal error"}`, without the message.
+dicas:
+  - pt: "Quais mensagens foram escritas para o cliente ler, e quais não?"
+    en: "Which messages were written for the client to read, and which were not?"
+  - pt: "Uma tabela de classe para status evita uma fila de `if`."
+    en: "A table from class to status avoids a chain of `if`s."
+  - pt: "O que não está na tabela é defeito seu: responda algo genérico."
+    en: "Whatever is not in the table is your own bug: answer something generic."
+pt:
+  preparo: |
+    class NaoAchou(Exception): pass
+    class Conflito(Exception): pass
+    class Invalido(Exception): pass
+  inicial: |
+    def resposta_de_erro(erro):
+        return 500, {"erro": str(erro)}
+  solucao: |
+    def resposta_de_erro(erro):
+        for classe, status in ((NaoAchou, 404), (Conflito, 409), (Invalido, 422)):
+            if isinstance(erro, classe):
+                return status, {"erro": str(erro)}
+        return 500, {"erro": "erro interno"}
+  testes:
+    - ['resposta_de_erro(NaoAchou(''pedido 7''))', '(404, {''erro'': ''pedido 7''})']
+    - ['resposta_de_erro(Conflito(''já existe''))', '(409, {''erro'': ''já existe''})']
+    - ['resposta_de_erro(Invalido(''data''))', '(422, {''erro'': ''data''})']
+    - ['resposta_de_erro(KeyError(''senha_do_banco''))', '(500, {''erro'': ''erro interno''})']
+en:
+  preparo: |
+    class NotFound(Exception): pass
+    class Conflict(Exception): pass
+    class Invalid(Exception): pass
+  inicial: |
+    def error_response(error):
+        return 500, {"error": str(error)}
+  solucao: |
+    def error_response(error):
+        for kind, status in ((NotFound, 404), (Conflict, 409), (Invalid, 422)):
+            if isinstance(error, kind):
+                return status, {"error": str(error)}
+        return 500, {"error": "internal error"}
+  testes:
+    - ['error_response(NotFound(''order 7''))', '(404, {''error'': ''order 7''})']
+    - ['error_response(Conflict(''already exists''))', '(409, {''error'': ''already exists''})']
+    - ['error_response(Invalid(''date''))', '(422, {''error'': ''date''})']
+    - ['error_response(KeyError(''db_password''))', '(500, {''error'': ''internal error''})']

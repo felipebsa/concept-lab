@@ -8,6 +8,8 @@ import { basename } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
 import { ARNES, type Caso, type Conferencia } from "../src/lib/aprendizado/arnes.ts";
+import { PGlite } from "@electric-sql/pglite";
+import { conferirSql } from "../src/lib/aprendizado/arnes-sql.ts";
 import { rodarJs } from "../src/lib/aprendizado/arnes-js.ts";
 
 const python = ["python3", "python"].find((p) => spawnSync(p, ["-c", "import sys; sys.exit(sys.version_info < (3, 10))"]).status === 0);
@@ -27,20 +29,27 @@ for caso in pedido["casos"]:
 sys.__stdout__.write("\\n" + json.dumps(saida))
 `;
 
+let bancoSql: PGlite | undefined;
+
 interface Codigo { preparo?: string; inicial: string; solucao: string; testes: Caso[] }
 
 for (const arquivo of globSync("src/content/aprendizado/exercicios/*.yaml")) {
   const id = basename(arquivo, ".yaml");
-  const dados = parse(readFileSync(arquivo, "utf8")) as { linguagem?: "js"; pt: Codigo; en: Codigo };
+  const dados = parse(readFileSync(arquivo, "utf8")) as { linguagem?: "js" | "sql"; pt: Codigo; en: Codigo };
   const js = dados.linguagem === "js";
-  test(`exercício ${id}`, { skip: !js && !python && "sem Python neste computador", timeout: 20_000 }, async () => {
+  const sql = dados.linguagem === "sql";
+  test(`exercício ${id}`, { skip: !js && !sql && !python && "sem Python neste computador", timeout: 60_000 }, async () => {
     assert.ok(existsSync(`src/content/aprendizado/conceitos/${id}/dados.yaml`), "o nome do arquivo tem de ser o id de um conceito");
     assert.equal(dados.pt.testes.length, dados.en.testes.length, "os dois idiomas conferem os mesmos casos");
     const casos = (["pt", "en"] as const).flatMap((lang) =>
       (["solucao", "inicial"] as const).map((qual) => ({ preparo: dados[lang].preparo ?? "", codigo: dados[lang][qual], testes: dados[lang].testes })),
     );
     let resultados: Conferencia[][];
-    if (js) {
+    if (sql) {
+      const banco = (bancoSql ??= new PGlite());
+      resultados = [];
+      for (const c of casos) resultados.push(await conferirSql(banco, c.preparo, c.codigo, c.testes));
+    } else if (js) {
       resultados = [];
       for (const c of casos) resultados.push((await rodarJs(c.preparo, c.codigo, c.testes, () => {})).testes ?? [{ ok: false }]);
     } else {

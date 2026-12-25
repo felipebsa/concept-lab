@@ -1,0 +1,52 @@
+linguagem: sql
+titulo:
+  pt: "o último status de cada entrega"
+  en: "each delivery's latest status"
+enunciado:
+  pt: |
+    Cada entrega tem um histórico. Mostre `entrega_id` e o `status` mais recente de cada uma, ordenado pela entrega. Se dois registros têm o mesmo momento, vale o de maior `id`.
+  en: |
+    Each delivery has a history. Show `delivery_id` and the latest `status` of each, ordered by delivery. If two records share the same moment, the one with the larger `id` wins.
+dicas:
+  - pt: "`max` devolve o maior momento, mas não a linha inteira daquele momento."
+    en: "`max` returns the latest moment, not the whole row of that moment."
+  - pt: "Ordene as linhas de cada entrega da mais nova para a mais antiga e fique com a primeira."
+    en: "Order each delivery's rows from newest to oldest and keep the first."
+  - pt: "`distinct on` ou `row_number`. Não esqueça o desempate na ordem."
+    en: "`distinct on` or `row_number`. Do not forget the tie breaker in the order."
+pt:
+  preparo: |
+    create table historico (id int primary key, entrega_id int not null, momento int not null, status text not null);
+    insert into historico values
+      (1, 7, 10, 'saiu'), (2, 7, 30, 'entregue'), (3, 7, 20, 'a caminho'),
+      (4, 8, 15, 'saiu'), (5, 8, 15, 'devolvida');
+  inicial: |
+    select entrega_id, max(status)
+    from historico
+    group by entrega_id
+    order by entrega_id;
+  solucao: |
+    select distinct on (entrega_id) entrega_id, status
+    from historico
+    order by entrega_id, momento desc, id desc;
+  testes:
+    - ['{consulta}', '[["7", "entregue"], ["8", "devolvida"]]']
+    - ['insert into historico values (6, 7, 40, ''avaliada''), (7, 9, 1, ''saiu''); {consulta}', '[["7", "avaliada"], ["8", "devolvida"], ["9", "saiu"]]']
+en:
+  preparo: |
+    create table history (id int primary key, delivery_id int not null, moment int not null, status text not null);
+    insert into history values
+      (1, 7, 10, 'left'), (2, 7, 30, 'delivered'), (3, 7, 20, 'on the way'),
+      (4, 8, 15, 'left'), (5, 8, 15, 'returned');
+  inicial: |
+    select delivery_id, max(status)
+    from history
+    group by delivery_id
+    order by delivery_id;
+  solucao: |
+    select distinct on (delivery_id) delivery_id, status
+    from history
+    order by delivery_id, moment desc, id desc;
+  testes:
+    - ['{consulta}', '[["7", "delivered"], ["8", "returned"]]']
+    - ['insert into history values (6, 7, 40, ''rated''), (7, 9, 1, ''left''); {consulta}', '[["7", "rated"], ["8", "returned"], ["9", "left"]]']

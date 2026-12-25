@@ -1,0 +1,108 @@
+linguagem: python
+titulo:
+  pt: "o repositório que não esquece a loja"
+  en: "the repository that never forgets the shop"
+enunciado:
+  pt: |
+    Várias lojas dividem a mesma lista de pedidos. Complete a classe `Repositorio`, criada para uma loja: `listar()`, `buscar(id)` (ou `None`) e `apagar(id)` (devolve se apagou). Nenhum método pode enxergar pedido de outra loja.
+  en: |
+    Several shops share the same list of orders. Complete the `Repository` class, created for one shop: `list_all()`, `find(id)` (or `None`) and `delete(id)` (returns whether it deleted). No method may see another shop's order.
+dicas:
+  - pt: "Onde o filtro deve morar para ninguém precisar lembrar dele?"
+    en: "Where should the filter live so nobody has to remember it?"
+  - pt: "Guarde a loja ao criar o repositório e faça todos os métodos partirem da mesma busca filtrada."
+    en: "Keep the shop when creating the repository and have every method start from the same filtered lookup."
+  - pt: "`buscar` pode usar `listar`, e `apagar` pode usar `buscar`."
+    en: "`find` can use `list_all`, and `delete` can use `find`."
+pt:
+  preparo: |
+    def base():
+        return [{"id": 1, "loja": "A"}, {"id": 2, "loja": "B"}, {"id": 3, "loja": "A"}]
+
+    def apagar_e_ver(loja, id):
+        pedidos = base()
+        apagou = Repositorio(pedidos, loja).apagar(id)
+        return apagou, [p["id"] for p in pedidos]
+  inicial: |
+    class Repositorio:
+        def __init__(self, pedidos, loja):
+            self.pedidos = pedidos
+
+        def listar(self):
+            return self.pedidos
+
+        def buscar(self, id):
+            pass
+
+        def apagar(self, id):
+            pass
+  solucao: |
+    class Repositorio:
+        def __init__(self, pedidos, loja):
+            self.pedidos = pedidos
+            self.loja = loja
+
+        def listar(self):
+            return [p for p in self.pedidos if p["loja"] == self.loja]
+
+        def buscar(self, id):
+            return next((p for p in self.listar() if p["id"] == id), None)
+
+        def apagar(self, id):
+            pedido = self.buscar(id)
+            if pedido is None:
+                return False
+            self.pedidos.remove(pedido)
+            return True
+  testes:
+    - ['[p[''id''] for p in Repositorio(base(), ''A'').listar()]', '[1, 3]']
+    - ['Repositorio(base(), ''A'').buscar(2)', 'None']
+    - ['Repositorio(base(), ''B'').buscar(2)[''id'']', '2']
+    - ['apagar_e_ver(''A'', 2)', '(False, [1, 2, 3])']
+    - ['apagar_e_ver(''A'', 3)', '(True, [1, 2])']
+en:
+  preparo: |
+    def base():
+        return [{"id": 1, "shop": "A"}, {"id": 2, "shop": "B"}, {"id": 3, "shop": "A"}]
+
+    def delete_and_see(shop, id):
+        orders = base()
+        deleted = Repository(orders, shop).delete(id)
+        return deleted, [p["id"] for p in orders]
+  inicial: |
+    class Repository:
+        def __init__(self, orders, shop):
+            self.orders = orders
+
+        def list_all(self):
+            return self.orders
+
+        def find(self, id):
+            pass
+
+        def delete(self, id):
+            pass
+  solucao: |
+    class Repository:
+        def __init__(self, orders, shop):
+            self.orders = orders
+            self.shop = shop
+
+        def list_all(self):
+            return [p for p in self.orders if p["shop"] == self.shop]
+
+        def find(self, id):
+            return next((p for p in self.list_all() if p["id"] == id), None)
+
+        def delete(self, id):
+            order = self.find(id)
+            if order is None:
+                return False
+            self.orders.remove(order)
+            return True
+  testes:
+    - ['[p[''id''] for p in Repository(base(), ''A'').list_all()]', '[1, 3]']
+    - ['Repository(base(), ''A'').find(2)', 'None']
+    - ['Repository(base(), ''B'').find(2)[''id'']', '2']
+    - ['delete_and_see(''A'', 2)', '(False, [1, 2, 3])']
+    - ['delete_and_see(''A'', 3)', '(True, [1, 2])']

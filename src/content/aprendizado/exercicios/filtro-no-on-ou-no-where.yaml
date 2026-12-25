@@ -1,0 +1,60 @@
+linguagem: sql
+titulo:
+  pt: "os pagos de cada cliente, sem perder ninguém"
+  en: "each customer's paid orders, losing nobody"
+enunciado:
+  pt: |
+    Para cada cliente, mostre o `nome` e a soma dos pedidos com status `pago`. Quem não tem pedido pago aparece com 0. Ordene pelo nome.
+  en: |
+    For each customer, show the `name` and the sum of orders with status `paid`. Customers with no paid order show 0. Order by name.
+dicas:
+  - pt: "A consulta inicial perde clientes. Em que momento o filtro de status é aplicado?"
+    en: "The starter query loses customers. At which moment is the status filter applied?"
+  - pt: "No WHERE, a linha com NULL não passa no teste e some depois da junção."
+    en: "In WHERE, the NULL row fails the test and vanishes after the join."
+  - pt: "A condição sobre a tabela da direita pode fazer parte da própria junção. Para o 0, `coalesce`."
+    en: "A condition on the right table can be part of the join itself. For the 0, `coalesce`."
+pt:
+  preparo: |
+    create table clientes (id int primary key, nome text not null);
+    create table pedidos (cliente_id int, status text not null, valor int not null);
+    insert into clientes values (1, 'Ana'), (2, 'Bia'), (3, 'Caio');
+    insert into pedidos values (1, 'pago', 50), (1, 'aberto', 70), (2, 'aberto', 20);
+  inicial: |
+    select c.nome, sum(p.valor)
+    from clientes c
+    left join pedidos p on p.cliente_id = c.id
+    where p.status = 'pago'
+    group by c.nome
+    order by c.nome;
+  solucao: |
+    select c.nome, coalesce(sum(p.valor), 0)
+    from clientes c
+    left join pedidos p on p.cliente_id = c.id and p.status = 'pago'
+    group by c.id, c.nome
+    order by c.nome;
+  testes:
+    - ['{consulta}', '[["Ana", "50"], ["Bia", "0"], ["Caio", "0"]]']
+    - ['insert into pedidos values (3, ''pago'', 5), (3, ''pago'', 5); {consulta}', '[["Ana", "50"], ["Bia", "0"], ["Caio", "10"]]']
+en:
+  preparo: |
+    create table customers (id int primary key, name text not null);
+    create table orders (customer_id int, status text not null, amount int not null);
+    insert into customers values (1, 'Ana'), (2, 'Bea'), (3, 'Carl');
+    insert into orders values (1, 'paid', 50), (1, 'open', 70), (2, 'open', 20);
+  inicial: |
+    select c.name, sum(p.amount)
+    from customers c
+    left join orders p on p.customer_id = c.id
+    where p.status = 'paid'
+    group by c.name
+    order by c.name;
+  solucao: |
+    select c.name, coalesce(sum(p.amount), 0)
+    from customers c
+    left join orders p on p.customer_id = c.id and p.status = 'paid'
+    group by c.id, c.name
+    order by c.name;
+  testes:
+    - ['{consulta}', '[["Ana", "50"], ["Bea", "0"], ["Carl", "0"]]']
+    - ['insert into orders values (3, ''paid'', 5), (3, ''paid'', 5); {consulta}', '[["Ana", "50"], ["Bea", "0"], ["Carl", "10"]]']

@@ -1,0 +1,54 @@
+linguagem: sql
+titulo:
+  pt: "todo cliente, mesmo sem pedido"
+  en: "every customer, even without orders"
+enunciado:
+  pt: |
+    Liste o `nome` de cada cliente e quantos pedidos ele tem, incluindo quem não tem nenhum (com 0). Ordene pelo nome.
+  en: |
+    List each customer's `name` and how many orders they have, including those with none (as 0). Order by name.
+dicas:
+  - pt: "Qual junção mantém o cliente que não tem par do outro lado?"
+    en: "Which join keeps the customer with no match on the other side?"
+  - pt: "Depois da junção, o cliente sem pedido ainda ocupa uma linha, com NULL nas colunas do pedido."
+    en: "After the join, the customer with no orders still takes one row, with NULL in the order columns."
+  - pt: "`count(*)` conta essa linha. Conte uma coluna que venha da tabela de pedidos."
+    en: "`count(*)` counts that row. Count a column that comes from the orders table."
+pt:
+  preparo: |
+    create table clientes (id int primary key, nome text not null);
+    create table pedidos (id int primary key, cliente_id int references clientes);
+    insert into clientes values (1, 'Ana'), (2, 'Bia'), (3, 'Caio');
+    insert into pedidos values (10, 1), (11, 1), (12, 3);
+  inicial: |
+    select nome
+    from clientes;
+  solucao: |
+    select c.nome, count(p.id)
+    from clientes c
+    left join pedidos p on p.cliente_id = c.id
+    group by c.id, c.nome
+    order by c.nome;
+  testes:
+    - ['{consulta}', '[["Ana", "2"], ["Bia", "0"], ["Caio", "1"]]']
+    - ['delete from pedidos; {consulta}', '[["Ana", "0"], ["Bia", "0"], ["Caio", "0"]]']
+    - ['insert into clientes values (4, ''Ana''); insert into pedidos values (13, 4), (14, 4); {consulta}', '[["Ana", "2"], ["Ana", "2"], ["Bia", "0"], ["Caio", "1"]]']
+en:
+  preparo: |
+    create table customers (id int primary key, name text not null);
+    create table orders (id int primary key, customer_id int references customers);
+    insert into customers values (1, 'Ana'), (2, 'Bea'), (3, 'Carl');
+    insert into orders values (10, 1), (11, 1), (12, 3);
+  inicial: |
+    select name
+    from customers;
+  solucao: |
+    select c.name, count(p.id)
+    from customers c
+    left join orders p on p.customer_id = c.id
+    group by c.id, c.name
+    order by c.name;
+  testes:
+    - ['{consulta}', '[["Ana", "2"], ["Bea", "0"], ["Carl", "1"]]']
+    - ['delete from orders; {consulta}', '[["Ana", "0"], ["Bea", "0"], ["Carl", "0"]]']
+    - ['insert into customers values (4, ''Ana''); insert into orders values (13, 4), (14, 4); {consulta}', '[["Ana", "2"], ["Ana", "2"], ["Bea", "0"], ["Carl", "1"]]']

@@ -1,0 +1,62 @@
+linguagem: sql
+titulo:
+  pt: "o melhor mês de cada loja"
+  en: "each store's best month"
+enunciado:
+  pt: |
+    Mostre, para cada `loja`, o mês de maior faturamento e o valor. Ordene pela loja. Use `with` para dar nome ao passo intermediário.
+  en: |
+    Show, for each `store`, its highest revenue month and the amount. Order by store. Use `with` to name the intermediate step.
+dicas:
+  - pt: "Primeiro você precisa do total por loja e mês. Dê um nome a esse resultado."
+    en: "First you need the total per store and month. Give that result a name."
+  - pt: "Sobre esse resultado, escolha uma linha por loja."
+    en: "Over that result, pick one row per store."
+  - pt: "`distinct on (loja)` com a ordem certa, ou `row_number` particionado por loja."
+    en: "`distinct on (store)` with the right order, or `row_number` partitioned by store."
+pt:
+  preparo: |
+    create table vendas (loja text not null, mes int not null, valor int not null);
+    insert into vendas values
+      ('Centro', 1, 100), ('Centro', 1, 50), ('Centro', 2, 120),
+      ('Praia', 1, 40), ('Praia', 3, 90);
+  inicial: |
+    select loja, mes, sum(valor)
+    from vendas
+    group by loja, mes
+    order by loja, mes;
+  solucao: |
+    with mensal as (
+      select loja, mes, sum(valor) as total
+      from vendas
+      group by loja, mes
+    )
+    select distinct on (loja) loja, mes, total
+    from mensal
+    order by loja, total desc, mes;
+  testes:
+    - ['{consulta}', '[["Centro", "1", "150"], ["Praia", "3", "90"]]']
+    - ['insert into vendas values (''Centro'', 2, 40), (''Serra'', 5, 1); {consulta}', '[["Centro", "2", "160"], ["Praia", "3", "90"], ["Serra", "5", "1"]]']
+en:
+  preparo: |
+    create table sales (store text not null, month int not null, amount int not null);
+    insert into sales values
+      ('Center', 1, 100), ('Center', 1, 50), ('Center', 2, 120),
+      ('Plaza', 1, 40), ('Plaza', 3, 90);
+  inicial: |
+    select store, month, sum(amount)
+    from sales
+    group by store, month
+    order by store, month;
+  solucao: |
+    with monthly as (
+      select store, month, sum(amount) as total
+      from sales
+      group by store, month
+    )
+    select distinct on (store) store, month, total
+    from monthly
+    order by store, total desc, month;
+  testes:
+    - ['{consulta}', '[["Center", "1", "150"], ["Plaza", "3", "90"]]']
+    - ['insert into sales values (''Center'', 2, 40), (''Summit'', 5, 1); {consulta}', '[["Center", "2", "160"], ["Plaza", "3", "90"], ["Summit", "5", "1"]]']

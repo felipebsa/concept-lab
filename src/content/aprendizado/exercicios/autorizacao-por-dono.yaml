@@ -1,0 +1,68 @@
+linguagem: python
+titulo:
+  pt: "só o dono vê o pedido"
+  en: "only the owner sees the order"
+enunciado:
+  pt: |
+    `ver_pedido(pedidos, usuario, pedido_id)` devolve `(status, corpo)`. Sem usuário: `(401, None)`. O dono e o admin recebem `(200, pedido)`. Qualquer outro recebe a mesma resposta de um pedido que não existe, `(404, None)`. Hoje a função entrega o pedido a qualquer pessoa logada.
+  en: |
+    `view_order(orders, user, order_id)` returns `(status, body)`. No user: `(401, None)`. The owner and an admin get `(200, order)`. Anyone else gets the same answer as for a missing order, `(404, None)`. Today the function hands the order to anyone logged in.
+dicas:
+  - pt: "Estar logado responde quem você é. Falta responder o que você pode ver."
+    en: "Being logged in answers who you are. What you may see is still unanswered."
+  - pt: "Compare o dono do pedido com o usuário, e abra exceção só para o papel de admin."
+    en: "Compare the order's owner with the user, making an exception only for the admin role."
+  - pt: "Se a resposta para o alheio fosse 403, o que um curioso descobriria?"
+    en: "If the answer for someone else's order were 403, what would a snoop learn?"
+pt:
+  preparo: |
+    PEDIDOS = {1: {"dono": 10, "total": 50}, 2: {"dono": 20, "total": 99}}
+    ANA = {"id": 10, "admin": False}
+    ADM = {"id": 99, "admin": True}
+  inicial: |
+    def ver_pedido(pedidos, usuario, pedido_id):
+        if usuario is None:
+            return 401, None
+        if pedido_id not in pedidos:
+            return 404, None
+        return 200, pedidos[pedido_id]
+  solucao: |
+    def ver_pedido(pedidos, usuario, pedido_id):
+        if usuario is None:
+            return 401, None
+        pedido = pedidos.get(pedido_id)
+        if pedido is None or not (usuario["admin"] or pedido["dono"] == usuario["id"]):
+            return 404, None
+        return 200, pedido
+  testes:
+    - ['ver_pedido(PEDIDOS, ANA, 1)[0]', '200']
+    - ['ver_pedido(PEDIDOS, ANA, 2)', '(404, None)']
+    - ['ver_pedido(PEDIDOS, ADM, 2)[0]', '200']
+    - ['ver_pedido(PEDIDOS, None, 1)', '(401, None)']
+    - ['ver_pedido(PEDIDOS, ANA, 7)', '(404, None)']
+en:
+  preparo: |
+    ORDERS = {1: {"owner": 10, "total": 50}, 2: {"owner": 20, "total": 99}}
+    ANA = {"id": 10, "admin": False}
+    ADM = {"id": 99, "admin": True}
+  inicial: |
+    def view_order(orders, user, order_id):
+        if user is None:
+            return 401, None
+        if order_id not in orders:
+            return 404, None
+        return 200, orders[order_id]
+  solucao: |
+    def view_order(orders, user, order_id):
+        if user is None:
+            return 401, None
+        order = orders.get(order_id)
+        if order is None or not (user["admin"] or order["owner"] == user["id"]):
+            return 404, None
+        return 200, order
+  testes:
+    - ['view_order(ORDERS, ANA, 1)[0]', '200']
+    - ['view_order(ORDERS, ANA, 2)', '(404, None)']
+    - ['view_order(ORDERS, ADM, 2)[0]', '200']
+    - ['view_order(ORDERS, None, 1)', '(401, None)']
+    - ['view_order(ORDERS, ANA, 7)', '(404, None)']

@@ -1,0 +1,56 @@
+linguagem: sql
+titulo:
+  pt: "quem nunca pediu"
+  en: "who never ordered"
+enunciado:
+  pt: |
+    Mostre o `nome` dos clientes que não têm nenhum pedido, em ordem. Alguns pedidos foram feitos no balcão, sem cliente.
+  en: |
+    Show the `name` of customers with no orders at all, in order. Some orders were made at the counter, with no customer.
+dicas:
+  - pt: "Rode a consulta inicial. Por que ela não devolve ninguém?"
+    en: "Run the starter query. Why does it return nobody?"
+  - pt: "Comparar com NULL dá desconhecido, e o `not in` precisa de certeza contra todos da lista."
+    en: "Comparing with NULL gives unknown, and `not in` needs certainty against everyone in the list."
+  - pt: "`not exists` pergunta se há alguma linha, e não tropeça no NULL."
+    en: "`not exists` asks whether any row is there, and does not trip on NULL."
+pt:
+  preparo: |
+    create table clientes (id int primary key, nome text not null);
+    create table pedidos (cliente_id int);
+    insert into clientes values (1, 'Ana'), (2, 'Bia'), (3, 'Caio');
+    insert into pedidos values (1), (null);
+  inicial: |
+    select nome
+    from clientes
+    where id not in (select cliente_id from pedidos)
+    order by nome;
+  solucao: |
+    select nome
+    from clientes c
+    where not exists (select 1 from pedidos p where p.cliente_id = c.id)
+    order by nome;
+  testes:
+    - ['{consulta}', '[["Bia"], ["Caio"]]']
+    - ['delete from pedidos; {consulta}', '[["Ana"], ["Bia"], ["Caio"]]']
+    - ['insert into pedidos values (2), (3), (null); {consulta}', '[]']
+en:
+  preparo: |
+    create table customers (id int primary key, name text not null);
+    create table orders (customer_id int);
+    insert into customers values (1, 'Ana'), (2, 'Bea'), (3, 'Carl');
+    insert into orders values (1), (null);
+  inicial: |
+    select name
+    from customers
+    where id not in (select customer_id from orders)
+    order by name;
+  solucao: |
+    select name
+    from customers c
+    where not exists (select 1 from orders p where p.customer_id = c.id)
+    order by name;
+  testes:
+    - ['{consulta}', '[["Bea"], ["Carl"]]']
+    - ['delete from orders; {consulta}', '[["Ana"], ["Bea"], ["Carl"]]']
+    - ['insert into orders values (2), (3), (null); {consulta}', '[]']

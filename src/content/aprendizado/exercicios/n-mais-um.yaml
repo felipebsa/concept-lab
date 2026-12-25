@@ -1,0 +1,92 @@
+linguagem: python
+titulo:
+  pt: "de 51 consultas para 2"
+  en: "from 51 queries to 2"
+enunciado:
+  pt: |
+    A função funciona, mas faz uma consulta para os clientes e mais uma para cada cliente. Reescreva `resumo(banco)` para usar no máximo 2 consultas, com o mesmo resultado: `{nome: total dos pedidos}`.
+  en: |
+    The function works, but runs one query for the customers and one more per customer. Rewrite `summary(db)` to use at most 2 queries, with the same result: `{name: order total}`.
+dicas:
+  - pt: "Quantas consultas saem com 50 clientes? Qual delas se repete?"
+    en: "How many queries run with 50 customers? Which one repeats?"
+  - pt: "Há um método que busca os pedidos de vários clientes de uma vez."
+    en: "There is a method that fetches the orders of several customers at once."
+  - pt: "Busque tudo, depois agrupe em um dict no Python. Quem não tem pedido fica com 0."
+    en: "Fetch everything, then group in a Python dict. Customers with no order get 0."
+pt:
+  preparo: |
+    class Banco:
+        def __init__(self, n):
+            self.consultas = 0
+            self._clientes = [(i, f"c{i}") for i in range(n)]
+            self._pedidos = [(i, i * 10) for i in range(n) if i % 3] + [(1, 5)] * (n > 1)
+
+        def clientes(self):
+            self.consultas += 1
+            return list(self._clientes)
+
+        def pedidos_de(self, ids):
+            self.consultas += 1
+            ids = set(ids)
+            return [(c, v) for c, v in self._pedidos if c in ids]
+
+    def contar(n):
+        banco = Banco(n)
+        resumo(banco)
+        return banco.consultas
+  inicial: |
+    def resumo(banco):
+        saida = {}
+        for cliente_id, nome in banco.clientes():
+            saida[nome] = sum(valor for _, valor in banco.pedidos_de([cliente_id]))
+        return saida
+  solucao: |
+    def resumo(banco):
+        clientes = banco.clientes()
+        totais = {cliente_id: 0 for cliente_id, _ in clientes}
+        for cliente_id, valor in banco.pedidos_de(totais):
+            totais[cliente_id] += valor
+        return {nome: totais[cliente_id] for cliente_id, nome in clientes}
+  testes:
+    - ['resumo(Banco(3))', '{''c0'': 0, ''c1'': 15, ''c2'': 20}']
+    - ['resumo(Banco(0))', '{}']
+    - ['contar(50) <= 2', 'True']
+en:
+  preparo: |
+    class Database:
+        def __init__(self, n):
+            self.queries = 0
+            self._customers = [(i, f"c{i}") for i in range(n)]
+            self._orders = [(i, i * 10) for i in range(n) if i % 3] + [(1, 5)] * (n > 1)
+
+        def customers(self):
+            self.queries += 1
+            return list(self._customers)
+
+        def orders_of(self, ids):
+            self.queries += 1
+            ids = set(ids)
+            return [(c, v) for c, v in self._orders if c in ids]
+
+    def count(n):
+        db = Database(n)
+        summary(db)
+        return db.queries
+  inicial: |
+    def summary(db):
+        out = {}
+        for customer_id, name in db.customers():
+            out[name] = sum(amount for _, amount in db.orders_of([customer_id]))
+        return out
+  solucao: |
+    def summary(db):
+        customers = db.customers()
+        totals = {customer_id: 0 for customer_id, _ in customers}
+        for customer_id, amount in db.orders_of(totals):
+            totals[customer_id] += amount
+        return {name: totals[customer_id] for customer_id, name in customers}
+  testes:
+    - ['summary(Database(3))', '{''c0'': 0, ''c1'': 15, ''c2'': 20}']
+    - ['summary(Database(0))', '{}']
+    - ['count(50) <= 2', 'True']

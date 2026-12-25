@@ -1,0 +1,72 @@
+linguagem: python
+titulo:
+  pt: "um token que não dá para adulterar"
+  en: "a token that cannot be tampered with"
+enunciado:
+  pt: |
+    Escreva `conferir(token, segredo, agora)`. O token é `usuario.vence.assinatura`, e a função `assinar` já vem pronta. Devolva o usuário só se a assinatura bate e o token não venceu. Em qualquer outro caso, `None`, sem lançar erro.
+  en: |
+    Write `verify(token, secret, now)`. The token is `user.expires.signature`, and `sign` is already provided. Return the user only if the signature matches and the token has not expired. In any other case return `None`, without raising.
+dicas:
+  - pt: "O que impede alguém de trocar o nome do usuário no token?"
+    en: "What stops someone from swapping the user name in the token?"
+  - pt: "Refaça a assinatura a partir das duas primeiras partes e compare com a recebida."
+    en: "Rebuild the signature from the first two parts and compare with the received one."
+  - pt: "Confira o formato primeiro. Para comparar assinaturas há `hmac.compare_digest`."
+    en: "Check the shape first. To compare signatures there is `hmac.compare_digest`."
+pt:
+  preparo: |
+    import hashlib, hmac
+
+    def assinar(usuario, vence, segredo):
+        corpo = f"{usuario}.{vence}"
+        return corpo + "." + hmac.new(segredo.encode(), corpo.encode(), hashlib.sha256).hexdigest()
+
+    T = assinar("ana", 1000, "s3")
+  inicial: |
+    def conferir(token, segredo, agora):
+        return token.split(".")[0]
+  solucao: |
+    def conferir(token, segredo, agora):
+        partes = token.split(".")
+        if len(partes) != 3:
+            return None
+        usuario, vence, _ = partes
+        if not vence.isdigit() or not hmac.compare_digest(token.encode(), assinar(usuario, int(vence), segredo).encode()):
+            return None
+        return usuario if agora < int(vence) else None
+  testes:
+    - ['conferir(T, ''s3'', 999)', '''ana''']
+    - ['conferir(T, ''s3'', 1000)', 'None']
+    - ['conferir(T.replace(''ana'', ''bia''), ''s3'', 1)', 'None']
+    - ['conferir(T.replace(''.1000.'', ''.9999.''), ''s3'', 1)', 'None']
+    - ['conferir(T, ''outro'', 1)', 'None']
+    - ['conferir(''lixo'', ''s3'', 1)', 'None']
+en:
+  preparo: |
+    import hashlib, hmac
+
+    def sign(user, expires, secret):
+        body = f"{user}.{expires}"
+        return body + "." + hmac.new(secret.encode(), body.encode(), hashlib.sha256).hexdigest()
+
+    T = sign("ann", 1000, "s3")
+  inicial: |
+    def verify(token, secret, now):
+        return token.split(".")[0]
+  solucao: |
+    def verify(token, secret, now):
+        parts = token.split(".")
+        if len(parts) != 3:
+            return None
+        user, expires, _ = parts
+        if not expires.isdigit() or not hmac.compare_digest(token.encode(), sign(user, int(expires), secret).encode()):
+            return None
+        return user if now < int(expires) else None
+  testes:
+    - ['verify(T, ''s3'', 999)', '''ann''']
+    - ['verify(T, ''s3'', 1000)', 'None']
+    - ['verify(T.replace(''ann'', ''bea''), ''s3'', 1)', 'None']
+    - ['verify(T.replace(''.1000.'', ''.9999.''), ''s3'', 1)', 'None']
+    - ['verify(T, ''other'', 1)', 'None']
+    - ['verify(''junk'', ''s3'', 1)', 'None']

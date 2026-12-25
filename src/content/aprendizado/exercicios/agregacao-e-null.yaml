@@ -1,0 +1,44 @@
+linguagem: sql
+titulo:
+  pt: "contar quem respondeu"
+  en: "count who answered"
+enunciado:
+  pt: |
+    Em uma linha só, mostre: o total de respostas, quantas têm nota e a média das notas com 1 casa, tratando quem não deu nota como fora da média.
+  en: |
+    In a single row, show: the total number of answers, how many have a score and the average score with 1 decimal, leaving those with no score out of the average.
+dicas:
+  - pt: "Há três perguntas diferentes sobre as mesmas linhas. O que cada `count` enxerga?"
+    en: "There are three different questions about the same rows. What does each `count` see?"
+  - pt: "`count(*)` conta linhas. `count(coluna)` pula NULL."
+    en: "`count(*)` counts rows. `count(column)` skips NULL."
+  - pt: "`avg` já ignora NULL. Para uma casa, `round(..., 1)`."
+    en: "`avg` already ignores NULL. For one decimal, `round(..., 1)`."
+pt:
+  preparo: |
+    create table respostas (pessoa text not null, nota int);
+    insert into respostas values ('Ana', 8), ('Bia', null), ('Caio', 5), ('Duda', 10);
+  inicial: |
+    select count(*)
+    from respostas;
+  solucao: |
+    select count(*), count(nota), round(avg(nota), 1)
+    from respostas;
+  testes:
+    - ['{consulta}', '[["4", "3", "7.7"]]']
+    - ['insert into respostas values (''Eva'', null), (''Fábio'', 0); {consulta}', '[["6", "4", "5.8"]]']
+    - ['delete from respostas where nota is not null; {consulta}', '[["1", "0", null]]']
+en:
+  preparo: |
+    create table answers (person text not null, score int);
+    insert into answers values ('Ana', 8), ('Bea', null), ('Carl', 5), ('Duda', 10);
+  inicial: |
+    select count(*)
+    from answers;
+  solucao: |
+    select count(*), count(score), round(avg(score), 1)
+    from answers;
+  testes:
+    - ['{consulta}', '[["4", "3", "7.7"]]']
+    - ['insert into answers values (''Eva'', null), (''Fábio'', 0); {consulta}', '[["6", "4", "5.8"]]']
+    - ['delete from answers where score is not null; {consulta}', '[["1", "0", null]]']

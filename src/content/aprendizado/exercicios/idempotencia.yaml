@@ -1,0 +1,116 @@
+linguagem: python
+titulo:
+  pt: "cobrar uma vez só"
+  en: "charge only once"
+enunciado:
+  pt: |
+    Complete `cobrar(chaves, chave, valor, gateway)`. `chaves` é o dict onde você guarda o que já viu. A mesma chave com o mesmo valor devolve o mesmo recibo sem cobrar de novo. A mesma chave com outro valor lança `ValueError`. Se o `gateway` falhar, a chave não pode ficar presa: a próxima tentativa cobra.
+  en: |
+    Complete `charge(keys, key, amount, gateway)`. `keys` is the dict where you record what you have seen. The same key with the same amount returns the same receipt without charging again. The same key with another amount raises `ValueError`. If `gateway` fails, the key must not stay stuck: the next attempt charges.
+dicas:
+  - pt: "O que precisa ficar guardado junto da chave para responder à repetição?"
+    en: "What has to be stored with the key to answer a repeat?"
+  - pt: "Guarde o valor pedido e o recibo. Confira o valor antes de devolver o recibo."
+    en: "Store the requested amount and the receipt. Check the amount before returning the receipt."
+  - pt: "Só grave como concluído depois que o `gateway` responder. Uma exceção deixa o dict como estava."
+    en: "Only record it as done after `gateway` answers. An exception leaves the dict as it was."
+pt:
+  preparo: |
+    class Gateway:
+        def __init__(self, falhas=0):
+            self.cobrancas, self.falhas = 0, falhas
+
+        def __call__(self, valor):
+            if self.falhas:
+                self.falhas -= 1
+                raise ConnectionError("sem rede")
+            self.cobrancas += 1
+            return f"recibo {self.cobrancas}: {valor}"
+
+    def duas_vezes():
+        c, g = {}, Gateway()
+        return cobrar(c, "k", 450, g), cobrar(c, "k", 450, g), g.cobrancas
+
+    def outro_valor():
+        c, g = {}, Gateway()
+        cobrar(c, "k", 450, g)
+        try:
+            cobrar(c, "k", 900, g)
+        except ValueError:
+            return g.cobrancas
+        return "aceitou"
+
+    def depois_da_falha():
+        c, g = {}, Gateway(falhas=1)
+        try:
+            cobrar(c, "k", 450, g)
+        except ConnectionError:
+            pass
+        return cobrar(c, "k", 450, g), g.cobrancas
+  inicial: |
+    def cobrar(chaves, chave, valor, gateway):
+        return gateway(valor)
+  solucao: |
+    def cobrar(chaves, chave, valor, gateway):
+        if chave in chaves:
+            antes, recibo = chaves[chave]
+            if antes != valor:
+                raise ValueError("chave repetida com outro valor")
+            return recibo
+        recibo = gateway(valor)
+        chaves[chave] = (valor, recibo)
+        return recibo
+  testes:
+    - ['duas_vezes()', '(''recibo 1: 450'', ''recibo 1: 450'', 1)']
+    - ['outro_valor()', '1']
+    - ['depois_da_falha()', '(''recibo 1: 450'', 1)']
+en:
+  preparo: |
+    class Gateway:
+        def __init__(self, failures=0):
+            self.charges, self.failures = 0, failures
+
+        def __call__(self, amount):
+            if self.failures:
+                self.failures -= 1
+                raise ConnectionError("no network")
+            self.charges += 1
+            return f"receipt {self.charges}: {amount}"
+
+    def twice():
+        c, g = {}, Gateway()
+        return charge(c, "k", 450, g), charge(c, "k", 450, g), g.charges
+
+    def other_amount():
+        c, g = {}, Gateway()
+        charge(c, "k", 450, g)
+        try:
+            charge(c, "k", 900, g)
+        except ValueError:
+            return g.charges
+        return "accepted"
+
+    def after_failure():
+        c, g = {}, Gateway(failures=1)
+        try:
+            charge(c, "k", 450, g)
+        except ConnectionError:
+            pass
+        return charge(c, "k", 450, g), g.charges
+  inicial: |
+    def charge(keys, key, amount, gateway):
+        return gateway(amount)
+  solucao: |
+    def charge(keys, key, amount, gateway):
+        if key in keys:
+            before, receipt = keys[key]
+            if before != amount:
+                raise ValueError("key reused with another amount")
+            return receipt
+        receipt = gateway(amount)
+        keys[key] = (amount, receipt)
+        return receipt
+  testes:
+    - ['twice()', '(''receipt 1: 450'', ''receipt 1: 450'', 1)']
+    - ['other_amount()', '1']
+    - ['after_failure()', '(''receipt 1: 450'', 1)']

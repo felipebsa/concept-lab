@@ -1,6 +1,6 @@
 import type { Lang } from "./aprendizado";
 
-export const exercicio: Record<Lang, Record<"titulo" | "comecar" | "conferir" | "preparo" | "dica" | "solucao" | "avisoSolucao" | "todos" | "alguns" | "passou" | "falhou" | "esperado" | "veio" | "feito" | "deuErro" | "baixando_js" | "tempo", string>> = {
+export const exercicio: Record<Lang, Record<"titulo" | "comecar" | "conferir" | "preparo" | "dica" | "solucao" | "avisoSolucao" | "todos" | "alguns" | "passou" | "falhou" | "esperado" | "veio" | "feito" | "deuErro" | "baixando_js" | "tempo" | "suaConsulta", string>> = {
   pt: {
     titulo: "Pratique",
     comecar: "Escrever minha solução",
@@ -18,6 +18,7 @@ export const exercicio: Record<Lang, Record<"titulo" | "comecar" | "conferir" | 
     feito: "Você já resolveu este.",
     deuErro: "O código parou antes dos testes. A mensagem abaixo é do próprio programa.",
     baixando_js: "Abrindo…",
+    suaConsulta: "-- sua consulta roda aqui",
     tempo: "Parou depois de 5 segundos. Procure um laço sem fim ou uma promessa que nunca termina.",
   },
   en: {
@@ -37,6 +38,7 @@ export const exercicio: Record<Lang, Record<"titulo" | "comecar" | "conferir" | 
     feito: "You have solved this one.",
     deuErro: "The code stopped before the tests. The message below comes from the program itself.",
     baixando_js: "Opening…",
+    suaConsulta: "-- your query runs here",
     tempo: "Stopped after 5 seconds. Look for an endless loop or a promise that never settles.",
   },
 };
