@@ -1,0 +1,31 @@
+id: injecao-de-sql
+trilha: entrega
+nivel: 1
+apelidos: {"pt": ["SQL injection"], "en": ["SQL injection"]}
+pergunta: {"pt": "Como a injeção de SQL funciona e como evitar?", "en": "How does SQL injection work and how to prevent it?"}
+resposta: {"pt": "O texto do usuário é colado na consulta e vira comando. A defesa é consulta parametrizada: o banco recebe a consulta e os valores separados. Nomes de coluna se escolhem numa lista permitida.", "en": "User text is glued into the query and becomes a command. The defence is parameterised queries: the database receives query and values separately. Column names come from an allow list."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "É o que mais se cobra de segurança para quem faz web.", "en": "It is the most asked security topic for web developers."}
+portas: []
+prerequisitos: ["log-util"]
+relacionados: ["xss"]
+codigo: []
+fontes:
+  - {"titulo": "OWASP: SQL Injection Prevention", "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Qual é a defesa principal?", "en": "What is the main defence?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Consulta parametrizada", "en": "Parameterised query"}, "explica": {"pt": "O valor nunca é lido como comando.", "en": "The value is never read as a command."}}
+      - {"texto": {"pt": "Trocar aspas na mão", "en": "Escaping quotes by hand"}, "explica": {"pt": "É frágil e desaconselhado.", "en": "Fragile and discouraged."}}
+      - {"texto": {"pt": "Esconder o erro", "en": "Hiding errors"}, "explica": {"pt": "Não impede o ataque.", "en": "It does not stop the attack."}}
+  - pergunta: {"pt": "Dá para parametrizar o nome da coluna de ordenação?", "en": "Can the sort column name be parameterised?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, use uma lista permitida", "en": "No, use an allow list"}, "explica": {"pt": "Parâmetro é para valor.", "en": "Parameters are for values."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "O banco trataria como texto.", "en": "The database treats it as text."}}
+      - {"texto": {"pt": "Não precisa de cuidado", "en": "No care needed"}, "explica": {"pt": "É justamente onde escapa.", "en": "That is where it slips."}}
+  - pergunta: {"pt": "Usar ORM elimina o risco?", "en": "Does an ORM remove the risk?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, SQL montado à mão dentro dele continua vulnerável", "en": "No, hand built SQL inside it is still vulnerable"}, "explica": {"pt": "O risco está em concatenar.", "en": "The risk is concatenation."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "Só nas consultas que ele monta.", "en": "Only for queries it builds."}}
+      - {"texto": {"pt": "Só em Python", "en": "Only in Python"}, "explica": {"pt": "Vale em toda linguagem.", "en": "Any language."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

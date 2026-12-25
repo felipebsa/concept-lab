@@ -1,0 +1,109 @@
+São dois jeitos de trazer o que mudou na main para o seu ramo.
+
+## O problema
+
+Seu ramo saiu da main há três dias. A main andou. Você precisa juntar.
+
+## Como funciona
+
+O merge cria um commit com dois pais. O rebase copia os seus commits para depois da main. O hash depende do conteúdo **e do pai**:
+
+```python roda
+from hashlib import sha1
+
+def commit(msg, pai):
+    texto = f"{pai}:{msg}"
+    return sha1(texto.encode()).hexdigest()
+
+base = commit("um", "")
+main = commit("tres", base)
+meu = commit("dois", base)
+refeito = commit("dois", main)
+print(meu == refeito)
+```
+
+<Palpite pergunta="Mesmo conteúdo e mesma mensagem, em outra base: é o mesmo commit?">
+
+```text saida
+False
+```
+
+Não. É um commit novo. Quem tinha o antigo continua com ele, e as histórias se separam.
+
+</Palpite>
+
+## Uma analogia
+
+Merge é anotar no diário que dois caminhos se encontraram. Rebase é reescrever o seu como se tivesse saído mais tarde. A comparação falha porque o rebase pode dar conflito em cada commit refeito.
+
+## Quando não usar
+
+Se o time já usa merge e o histórico não incomoda, não há o que ganhar. O erro mais comum é rebase seguido de `push --force` num ramo compartilhado.
+
+## Indo mais fundo
+
+Num teste nosso, com um commit em cada lado, o merge deixou o desenho em losango no `git log --graph`. O rebase deixou uma linha só, com o hash do commit do ramo trocado.
+
+A regra do Pro Git: não faça rebase de commits que existem fora do seu repositório e nos quais alguém possa ter baseado trabalho. Se precisar reenviar um ramo só seu, `git push --force-with-lease` recusa o envio quando o remoto tem algo que você ainda não viu, o que é mais seguro que `--force`. Um cuidado: um `git fetch` já conta como ter visto, mesmo que você não tenha olhado. Somar `--force-if-includes` cobre esse caso.
+
+Num conflito, abra o arquivo, decida o resultado olhando a intenção dos dois lados, rode os testes e só então continue (`git merge --continue` ou `git rebase --continue`). Para desistir, há `--abort`.
+
+Muitos projetos unem pull requests com **squash**: os commits do ramo viram um só na main.
+
+## O que dá errado e o conserto
+
+Um envio forçado cego apaga o commit que um colega acabou de mandar. A conferência do `--force-with-lease` evita:
+
+```python roda
+def enviar(remoto, vi, novo):
+    if remoto != vi:
+        return remoto, "recusado"
+    return novo, "enviado"
+
+print(enviar("c5", "c4", "r1"))
+print(enviar("c4", "c4", "r1"))
+```
+
+```text saida
+('c5', 'recusado')
+('r1', 'enviado')
+```
+
+No primeiro caso o remoto andou desde a última vez que você olhou.
+
+**Os erros como aparecem.** Provocamos um conflito num repositório de teste:
+
+```text
+CONFLICT (content): Merge conflict in regra.py
+Automatic merge failed; fix conflicts
+and then commit the result.
+```
+
+O arquivo fica assim, com os dois lados marcados:
+
+```python
+<<<<<<< HEAD
+multa = 5
+=======
+multa = 3
+>>>>>>> r
+```
+
+Acima de `=======` está o seu ramo atual, abaixo o que chega. Escolher uma das linhas às cegas é o erro: aqui alguém precisa saber qual multa vale. Apague as marcas, deixe o valor certo e rode os testes.
+
+O outro susto do dia a dia é o envio recusado, quando o remoto andou:
+
+```text
+ ! [rejected]  main -> main (fetch first)
+error: failed to push some refs
+```
+
+Traga as mudanças (`git fetch` e depois merge ou rebase) e envie de novo. `--force` faria a mensagem sumir junto com o trabalho do colega.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença entre merge e rebase?"
+
+Fale do commit com dois pais contra commits recriados, e da regra de não reescrever o que é compartilhado.
+
+<ExpliqueVoce conceito="git-merge-e-rebase" lang="pt" pergunta="Seu colega quer fazer rebase da main. O que você responde?" />

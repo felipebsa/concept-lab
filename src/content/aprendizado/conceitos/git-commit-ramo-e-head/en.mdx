@@ -1,0 +1,78 @@
+Most Git scares end once three words make sense.
+
+## The problem
+
+You ran a command, your work left the screen and you do not know whether it is gone.
+
+## How it works
+
+A commit keeps the project state and what came before. A branch only points. A model in a few lines:
+
+```python roda
+commits = {"c1": None, "c2": "c1",
+           "c3": "c2"}
+branches = {"main": "c3"}
+
+def history(branch):
+    c = branches[branch]
+    while c:
+        yield c
+        c = commits[c]
+
+branches["main"] = "c2"   # "reset"
+print(list(history("main")))
+print("c3" in commits)
+```
+
+<Palpite pergunta="Did c3 leave the history?">
+
+```text saida
+['c2', 'c1']
+True
+```
+
+It left the branch, but the commit is still stored. That is what reflog lets you find.
+
+</Palpite>
+
+## An analogy
+
+Commits are notebook pages and the branch is a bookmark. Moving the bookmark tears out nothing. The comparison breaks because pages with no bookmark are eventually collected.
+
+## When not to use it
+
+These three cannot be avoided. The most common mistake is deleting the folder and cloning again, throwing away what could be recovered.
+
+## Going deeper
+
+In our test, after `git reset --hard HEAD~1` the commit left `git log`, showed up in `git reflog`, and `git reset --hard 'HEAD@{1}'` brought it back.
+
+Three cautions. The reflog is **local**: it does not travel in someone else's clone. Entries expire: by default 90 days, or 30 for what no branch reaches. And `reset --hard` undoes uncommitted changes in files Git tracks, which reflog cannot return. A new file, never added, stays in the folder. Before a scary command, commit or make a safety branch with `git branch before-this`.
+
+To see Git inside, with hashes computed by hand, open the [Git page](/en/aprendizado/sistemas/git) and the [sequence about pointers](/en/aprendizado/perguntas/git-ponteiros).
+
+## What goes wrong and the fix
+
+Going back with `reset` moves the branch and hides commits. A safety branch keeps the point before:
+
+```python roda
+branches = {"main": "c3"}
+branches["before"] = branches["main"]
+branches["main"] = "c1"  # reset
+print(branches["main"],
+      branches["before"])
+```
+
+```text saida
+c1 c3
+```
+
+It is `git branch before-this`: one more name, copying nothing.
+
+## How it gets asked
+
+**Common question:** "What happens when you create a branch?"
+
+Say Git creates a pointer to the current commit, copying no files, and that it advances with each commit.
+
+<ExpliqueVoce conceito="git-commit-ramo-e-head" lang="en" pergunta="Explain to a colleague how to recover a commit after a reset." />

@@ -1,0 +1,88 @@
+The browser does not know what was data and what was code.
+
+## The problem
+
+A comment with markup is saved. Whoever opens the page runs what came in it.
+
+## How it works
+
+The examples are made up and run only in memory. Escaping turns the signs into text:
+
+```python roda
+from html import escape
+
+x = "<img src=x onerror=alert(1)>"
+print(f"<p>{x}</p>")
+print(f"<p>{escape(x)}</p>")
+```
+
+<Palpite pergunta="In which line would the browser create an image?">
+
+```text saida
+<p><img src=x onerror=alert(1)></p>
+<p>&lt;img src=x onerror=alert(1)&gt;</p>
+```
+
+Only the first. Note there is no word script: the attack uses an event attribute.
+
+</Palpite>
+
+## An analogy
+
+Reading a letter aloud against doing what it says. The comparison breaks because the browser does not choose: if it looks like markup, it runs.
+
+## When not to use it
+
+When you must accept user HTML, use a maintained sanitiser, not a regular expression. The most common mistake is `dangerouslySetInnerHTML` or similar without thought.
+
+## Going deeper
+
+Frameworks such as React escape text by default. The risk returns when you leave that path: raw HTML, `href` with a user address, script built from text.
+
+Extra layers help without replacing it: a content security policy (CSP) limits what may run, and an `HttpOnly` cookie cannot be read by script.
+
+**What goes wrong and the fix.** Escaping is not enough for an address. The scheme must be checked:
+
+```python roda
+from html import escape
+from urllib.parse import urlparse
+
+link = "javascript:alert(1)"
+print(escape(link))
+print(urlparse(link).scheme in
+      ("http", "https"))
+```
+
+```text saida
+javascript:alert(1)
+False
+```
+
+`escape` changed nothing, and the link would stay dangerous. The list of allowed schemes blocks it.
+
+See also the [innerHTML question](/en/aprendizado/perguntas/fe-innerhtml-xss).
+
+**Inside an attribute the rule changes.** Here the quotes are what matters:
+
+```python roda
+from html import escape
+
+x = 'a" onmouseover="alert(1)'
+print(f'<b title="{escape(x)}">')
+print(f'<b title="{escape(x, quote=False)}">')
+```
+
+```text saida
+<b title="a&quot; onmouseover=&quot;alert(1)">
+<b title="a" onmouseover="alert(1)">
+```
+
+In the second line the text closed the `title` and created an event attribute, without using `<` or `>`. So "I replace the angle brackets" is not enough. Always quote attributes and use the function made for that spot.
+
+## How it gets asked
+
+**Common question:** "How do you prevent XSS?"
+
+Context aware output encoding, framework, no raw HTML, a sanitiser when needed and CSP as reinforcement.
+
+<ExpliqueVoce conceito="xss" lang="en" pergunta="Where does your front end show text written by someone else?" />
