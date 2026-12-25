@@ -38,6 +38,31 @@ O elástico. Com pico de 24 horas os dois empatam, e um preço fixo mais baixo p
 
 </Palpite>
 
+## Onde a conta vira
+
+Máquina reservada por muito tempo costuma ter preço menor por hora. Supondo, de novo com números **inventados**, que o fixo sai 40% mais barato:
+
+```python roda
+def elastico(horas_pico, preco=1.0):
+    fora = 24 - horas_pico
+    return (8 * horas_pico + 2 * fora) * preco
+
+fixo = 8 * 24 * 0.6
+for horas in (4, 8, 12, 16):
+    e = elastico(horas)
+    melhor = "fixo" if fixo < e else "elastico"
+    print(horas, e, round(fixo, 1), melhor)
+```
+
+```text saida
+4 72.0 115.2 elastico
+8 96.0 115.2 elastico
+12 120.0 115.2 fixo
+16 144.0 115.2 fixo
+```
+
+Com quatro ou oito horas de pico, o elástico ganha. Com doze, já não. A pergunta que decide é quantas horas por dia o pico dura, e isso se mede antes de escolher. Muita gente combina os dois: reserva a base e deixa só o excesso ser elástico.
+
 ## Uma analogia
 
 Luz elétrica em vez de gerador próprio. A comparação falha porque a tomada é padronizada, e sair de um provedor de nuvem pode dar muito trabalho.

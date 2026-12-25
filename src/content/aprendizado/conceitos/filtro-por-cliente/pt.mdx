@@ -62,6 +62,30 @@ A loja entra na construção, vinda da sessão. Quem usa o repositório não tem
 
 Esquema separado não impede acesso sozinho: quem impede é a permissão do usuário do banco.
 
+## A escrita vaza mais caro
+
+Numa leitura, o filtro esquecido mostra um número errado. Numa escrita, estraga o dado do outro:
+
+```python roda
+db.commit()
+c = db.execute("UPDATE pedidos SET total = 0")
+print("linhas:", c.rowcount)
+db.rollback()
+
+c = db.execute(
+    "UPDATE pedidos SET total = 0 WHERE loja = ?",
+    ("a",))
+print("linhas:", c.rowcount)
+db.rollback()
+```
+
+```text saida
+linhas: 3
+linhas: 2
+```
+
+O mesmo vale para buscar por id: `WHERE id = ?` entrega o pedido de qualquer loja. Use `WHERE id = ? AND loja = ?`. E olhe o que roda fora de um pedido web, como o envio noturno de relatórios: ali não há sessão, então a loja precisa ir como argumento da tarefa.
+
 ## Onde a analogia falha
 
 São apartamentos num prédio. Falha porque a parede existe sozinha; aqui ela é um `WHERE` que alguém tem de escrever.
@@ -69,5 +93,11 @@ São apartamentos num prédio. Falha porque a parede existe sozinha; aqui ela é
 ## Quando não usar
 
 Se cada cliente roda a sua instalação, não há o que separar. O erro mais comum é filtrar a listagem e esquecer relatório, exportação e tarefa em segundo plano.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você separaria os dados de várias empresas no mesmo sistema?"
+
+Uma boa resposta compara coluna, esquema e banco, diz de onde vem o cliente (da sessão), concentra o filtro num ponto e testa com duas empresas.
 
 <ExpliqueVoce conceito="filtro-por-cliente" lang="pt" pergunta="Onde, num sistema seu, uma consulta poderia rodar sem o filtro do cliente?" />

@@ -45,6 +45,38 @@ During a deploy, **old and new code run at the same time**. Each step has to ser
 
 Think of replacing a shop's floor without closing: one patch, people keep walking, then the next. The analogy fails because in a shop the customer sees the work; in a database, the error only shows to whoever tries to write.
 
+## Backfilling in batches
+
+Step 3 is a loop that takes a few rows, writes and commits. Here with SQLite and batches of 2, just to see the rhythm:
+
+```python roda
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE c (id INTEGER PRIMARY KEY,"
+           " phone TEXT)")
+db.executemany("INSERT INTO c (phone) VALUES (?)",
+               [(None,)] * 5)
+
+while True:
+    n = db.execute(
+        "UPDATE c SET phone = '' WHERE id IN "
+        "(SELECT id FROM c WHERE phone IS NULL LIMIT 2)"
+    ).rowcount
+    db.commit()
+    if n == 0:
+        break
+    print("batch:", n)
+```
+
+```text saida
+batch: 2
+batch: 2
+batch: 1
+```
+
+Because the filter is `phone IS NULL`, the script can stop halfway and run again without harm. The fill value is a business decision: `''` satisfies the database but is not a phone number. Sometimes the right call is to ask the person for it and postpone step 4.
+
 ## Careful with big tables
 
 Updating millions of rows in one transaction locks and bloats the table; backfill in batches. And `ALTER TABLE` takes locks: run off peak and test on a copy with similar volume.

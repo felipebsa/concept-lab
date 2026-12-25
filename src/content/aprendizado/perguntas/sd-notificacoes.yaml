@@ -1,0 +1,100 @@
+id: sd-notificacoes
+tema: arquitetura
+nivel: 3
+tipo: system-design
+carreiras: [backend, fullstack]
+conceitos: [idempotencia, erros-e-retentativa, gravar-e-avisar, falha-parcial]
+titulo: { pt: "Projete o envio de e-mail, push e WhatsApp", en: "Design email, push and WhatsApp delivery" }
+abertura:
+  pt: |
+    Cada parte do sistema manda mensagem do seu jeito. Há código de login, recibo e promoção. Pedem um serviço único de notificações.
+  en: |
+    Each part of the system sends messages in its own way. There are login codes, receipts and promotions. You're asked for a single notification service.
+passos:
+  - id: separar-por-urgencia
+    pergunta: { pt: "Como você organiza as filas?", en: "How do you organise the queues?" }
+    boa_resposta:
+      - { pt: "Separa por urgência: o código de login não pode esperar atrás de meio milhão de promoções.", en: "Separates by urgency: a login code can't wait behind half a million promotions." }
+      - { pt: "Separa por canal, porque cada provedor tem limite e queda próprios.", en: "Separates by channel, because each provider has its own limits and outages." }
+      - { pt: "Quem pede o envio não escolhe o provedor. Diz o que aconteceu e para quem.", en: "Whoever requests the message doesn't pick the provider. They say what happened and to whom." }
+    comentada:
+      pt: |
+        Faça a conta que justifica a separação. Se o provedor aceita 100 mensagens por segundo, 500 mil promoções levam **83 minutos**. O código de login vale cinco. Na mesma fila, ele chega morto.
+
+        Duas urgências por três canais já são seis filas. É bastante coisa para vigiar, então comece pela separação que mais dói: **urgente e o resto**. Divida por canal quando um provedor lento atrasar os outros.
+
+        | Mensagem | Se atrasar | Se perder | Se repetir |
+        | --- | --- | --- | --- |
+        | código de login | inútil | a pessoa pede outro | confunde |
+        | recibo | tudo bem | problema | incomoda |
+        | promoção | tudo bem | tudo bem | irrita e gera bloqueio |
+
+        Essa tabela é a melhor parte da resposta. Cada linha pede um comportamento diferente.
+      en: |
+        Do the sum that justifies separating. If the provider accepts 100 messages per second, 500,000 promotions take **83 minutes**. A login code is valid for five. In the same queue, it arrives dead.
+
+        Two urgencies times three channels is already six queues. That's a lot to watch, so start with the split that hurts most: **urgent and everything else**. Split by channel when a slow provider holds up the others.
+
+        | Message | If late | If lost | If repeated |
+        | --- | --- | --- | --- |
+        | login code | useless | the person asks again | confusing |
+        | receipt | fine | a problem | annoying |
+        | promotion | fine | fine | irritates and gets you blocked |
+
+        That table is the best part of the answer. Each row asks for different behaviour.
+    erro_comum:
+      pt: "Tratar tudo como \"mensagem\" e dar as mesmas cinco tentativas a cada uma. O código de login sai na quinta, dez minutos depois."
+      en: "Treating everything as a \"message\" with the same five attempts. The login code goes out on the fifth, ten minutes later."
+  - id: enviou-ou-nao
+    pergunta: { pt: "O provedor não respondeu a tempo. A mensagem foi enviada?", en: "The provider didn't answer in time. Was the message sent?" }
+    boa_resposta:
+      - { pt: "Não dá para saber. O pedido pode ter chegado e só a resposta se perdeu.", en: "You can't know. The request may have arrived and only the response got lost." }
+      - { pt: "Se o provedor aceita uma chave de idempotência, repetir com a mesma chave é seguro.", en: "If the provider accepts an idempotency key, repeating with the same key is safe." }
+      - { pt: "Se não aceita, a decisão é por tipo: recibo repete, promoção não.", en: "If it doesn't, decide by type: a receipt repeats, a promotion doesn't." }
+      - { pt: "A repetição espera cada vez mais, com um sorteio, e tem fim.", en: "Retries wait longer each time, with some randomness, and they end." }
+    comentada:
+      pt: |
+        "Sucesso" e "falha" são duas respostas. **"Não sei" é a terceira**, e é ela que derruba a maioria dos desenhos.
+
+        A chave é o par *acontecimento e canal*: `pedido-812-pago:email`. Ela também protege do outro lado, quando a sua própria fila entrega a tarefa duas vezes.
+
+        O sorteio na espera existe porque o provedor volta de uma queda com todo mundo tentando no mesmo segundo. Espalhar as tentativas ajuda ele a ficar de pé. O livro de confiabilidade do Google recomenda a espera crescente com sorteio e um limite total de repetições.
+
+        O que esgotou as tentativas vai para um lugar visível, com alguém responsável por olhar. Um depósito que ninguém abre é perda com nome bonito.
+      en: |
+        "Success" and "failure" are two answers. **"I don't know" is the third**, and it's the one that breaks most designs.
+
+        The key is the pair *event and channel*: `order-812-paid:email`. It also protects the other side, when your own queue delivers the job twice.
+
+        The randomness in the wait exists because a provider comes back from an outage with everyone retrying in the same second. Spreading attempts helps it stay up. Google's reliability book recommends growing waits with randomness and an overall limit on retries.
+
+        Whatever runs out of attempts goes somewhere visible, with someone responsible for looking. A storeroom nobody opens is loss with a nicer name.
+    erro_comum:
+      pt: "Marcar como enviada antes de chamar o provedor, ou só depois, sem dizer qual defeito escolheu."
+      en: "Marking it as sent before calling the provider, or only after, without saying which flaw you chose."
+  - id: aceitou-nao-entregou
+    pergunta: { pt: "O provedor disse \"aceito\" e o cliente jura que não recebeu. Como você descobre o que houve?", en: "The provider said \"accepted\" and the customer swears nothing arrived. How do you find out what happened?" }
+    boa_resposta:
+      - { pt: "Aceito não é entregue. O provedor avisa o resto depois, por webhook.", en: "Accepted isn't delivered. The provider reports the rest later, by webhook." }
+      - { pt: "Cada notificação guarda sua história: pedida, enviada, entregue, recusada, com a hora.", en: "Each notification keeps its history: requested, sent, delivered, bounced, with times." }
+      - { pt: "O suporte vê essa história sem pedir ajuda a quem programa.", en: "Support sees that history without asking a developer." }
+      - { pt: "Endereço que recusa sempre deixa de receber.", en: "An address that always bounces stops being sent to." }
+    comentada:
+      pt: |
+        Guarde o número que o provedor devolveu. É ele que liga o aviso de amanhã à mensagem de hoje.
+
+        **Guarde o que houve, e pouco do que foi dito.** O texto pode ter um código de acesso ou um dado pessoal. Tipo, canal, situação e horário resolvem o suporte.
+
+        Vale perguntar se a empresa precisa mesmo construir isso. Existem serviços prontos que juntam canais e mostram a história. A troca é preço e dependência contra semanas de trabalho e manutenção. Com três mensagens por dia, nem fila própria faz falta. Com muitas regras de preferência por pessoa, construir começa a compensar.
+      en: |
+        Keep the number the provider returned. It's what links tomorrow's notice to today's message.
+
+        **Store what happened, and little of what was said.** The text may hold an access code or personal data. Type, channel, status and time are enough for support.
+
+        It's worth asking whether the company really needs to build this. There are ready-made services that join channels and show the history. The trade is price and dependence against weeks of work and upkeep. With three messages a day, you don't even need a queue of your own. With many per-person preference rules, building starts to pay off.
+    erro_comum:
+      pt: "Mostrar \"entregue\" na tela quando só se sabe que o provedor aceitou."
+      en: "Showing \"delivered\" on screen when all you know is that the provider accepted it."
+fontes:
+  - { titulo: "Google SRE: Addressing Cascading Failures", url: "https://sre.google/sre-book/addressing-cascading-failures/", acessado: 2026-12-25 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

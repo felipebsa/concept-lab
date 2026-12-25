@@ -44,6 +44,41 @@ O antigo. No DNS de verdade a resposta expira depois de um prazo (o TTL), que o 
 
 `localhost` é um nome especial que aponta para a própria máquina, `127.0.0.1`.
 
+## Com prazo
+
+Agora o mesmo modelo com um TTL de 300 segundos. O endereço muda logo depois da primeira busca:
+
+```python roda
+guardado = {}
+zona = {"loja.exemplo": "10.0.0.1"}
+
+def resolver(nome, agora, ttl=300):
+    if nome in guardado:
+        ip, vence = guardado[nome]
+        if agora < vence:
+            return ip
+    ip = zona[nome]
+    guardado[nome] = (ip, agora + ttl)
+    return ip
+
+print(resolver("loja.exemplo", 0))
+zona["loja.exemplo"] = "10.0.0.2"
+for agora in (60, 299, 300):
+    ip = resolver("loja.exemplo", agora)
+    print(agora, ip)
+```
+
+```text saida
+10.0.0.1
+60 10.0.0.1
+299 10.0.0.1
+300 10.0.0.2
+```
+
+Por até cinco minutos, quem já tinha perguntado vai ao servidor antigo, e quem pergunta pela primeira vez vai ao novo. Numa troca de hospedagem, isso significa deixar os **dois** servidores no ar até o prazo antigo passar.
+
+Os registros que você mais vai ver: `A` aponta um nome para um IPv4, `AAAA` para um IPv6, `CNAME` diz que o nome é apelido de outro, e `MX` indica quem recebe o e-mail. Mexer no `A` do site não muda o `MX`, mas trocar o provedor de DNS sem copiar os registros derruba o e-mail.
+
 ## Uma analogia
 
 A agenda de contatos: você procura o nome e o telefone sai. A comparação falha porque a sua agenda é sua, e o DNS é uma consulta feita a vários donos, com cópias que envelhecem.

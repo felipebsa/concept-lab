@@ -46,6 +46,29 @@ print(a + b == Decimal("0.30"))
 True
 ```
 
+## Dividir sem perder centavo
+
+`Decimal` não resolve tudo. Cem reais em três parcelas não dão conta exata em base nenhuma que o dinheiro use:
+
+```python roda
+from decimal import Decimal, ROUND_HALF_UP
+
+total = Decimal("100.00")
+cada = (total / 3).quantize(
+    Decimal("0.01"), rounding=ROUND_HALF_UP)
+print(cada, cada * 3)
+
+parcelas = [cada, cada, total - 2 * cada]
+print(*parcelas, "=", sum(parcelas))
+```
+
+```text saida
+33.33 99.99
+33.33 33.33 33.34 = 100.00
+```
+
+Arredondando cada parte, some um centavo. A saída é calcular duas e deixar a última ser **o que falta**. A soma fecha, e a diferença de um centavo fica num lugar combinado. Qual parcela leva o ajuste é regra de negócio, e vale perguntar em vez de escolher sozinho.
+
 ## Uma analogia
 
 É medir com uma régua que só tem marcas de 1/2, 1/4, 1/8. Dá para chegar muito perto de 1/10, nunca exatamente. A comparação falha porque o computador tem dezenas de marcas, e o erro só aparece bem longe da vírgula.

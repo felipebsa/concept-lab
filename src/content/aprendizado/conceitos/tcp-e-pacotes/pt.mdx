@@ -41,6 +41,43 @@ O **TCP** fica entre a rede e o seu programa:
 
 O exemplo numera pedaços. O TCP de verdade numera bytes e faz mais coisas, como controlar o ritmo.
 
+## O TCP não guarda onde a mensagem acaba
+
+Este é o erro de quem programa direto com soquetes. Dois envios, e do outro lado chega uma sequência só de bytes. O exemplo usa um par de soquetes locais, que entrega um fluxo como o TCP:
+
+```python roda
+import socket
+
+def ler_tudo(s):
+    partes = []
+    while pedaco := s.recv(1024):
+        partes.append(pedaco)
+    return b"".join(partes)
+
+a, b = socket.socketpair()
+a.sendall(b"oi")
+a.sendall(b"tchau")
+a.close()
+print(ler_tudo(b))
+```
+
+```text saida
+b'oitchau'
+```
+
+A ordem foi mantida, a divisão não. Também acontece o contrário: um envio grande pode chegar em várias leituras, e por isso há o laço. Quem precisa separar mensagens combina um formato, como uma por linha:
+
+```python roda
+linhas = b"oi\ntchau\n".split(b"\n")[:-1]
+print(linhas)
+```
+
+```text saida
+[b'oi', b'tchau']
+```
+
+O HTTP faz isso com o cabeçalho `Content-Length` ou com pedaços que anunciam o próprio tamanho.
+
 ## Uma analogia
 
 Um livro mandado em envelopes numerados: quem recebe monta na ordem e pede o que faltou. A comparação falha porque o correio entrega envelope por envelope, e o TCP só mostra o conteúdo quando não há buraco antes.

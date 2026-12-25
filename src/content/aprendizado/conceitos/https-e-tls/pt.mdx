@@ -30,6 +30,32 @@ Depois dissemos ao `curl` para confiar naquele certificado (`--cacert`):
 
 (Saídas reduzidas.) A cifra era a mesma. Mudou em quem o `curl` confia.
 
+## O que o `verify=False` desliga
+
+No Python, o contexto padrão faz duas conferências. O sem verificação, que é o efeito de `verify=False` em muitas bibliotecas, não faz nenhuma:
+
+```python roda
+import ssl
+
+certo = ssl.create_default_context()
+errado = ssl._create_unverified_context()
+
+for c in (certo, errado):
+    print(c.check_hostname,
+          c.verify_mode.name)
+```
+
+```text saida
+True CERT_REQUIRED
+False CERT_NONE
+```
+
+A primeira coluna é "o nome no certificado é o do site que pedi?". A segunda é "alguém em quem confio assinou?". Sem as duas, a conexão continua cifrada, só que talvez com o intermediário.
+
+## No dia a dia
+
+Certificado vence. Quando vence, o navegador bloqueia o site inteiro, mesmo sem nada ter mudado no código. Por isso a renovação costuma ser automática, e vale ter um aviso caso ela falhe. Se o erro aparecer só numa máquina, confira o relógio dela: a validade é uma data.
+
 ## Uma analogia
 
 Um envelope lacrado, entregue por um portador que mostra documento. A comparação falha porque quem está de fora ainda vê com que servidor você fala e quanto trafega.

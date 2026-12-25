@@ -23,4 +23,6 @@ npm run dev     # http://localhost:4321/aprendizado
 | `npm test` | Runs the tests |
 | `npm run build` | Builds the site into `dist/` |
 
+Accounts exist in [`api/`](api/README.md) but are off by default.
+
 See [`docs/origem.md`](docs/origem.md) and [`docs/levar-para-o-site.md`](docs/levar-para-o-site.md) (both in Portuguese).

@@ -1,0 +1,36 @@
+[project]
+name = "radicis-api"
+version = "0.1.0"
+description = "Contas e progresso da Radicis. Desligada por padrão."
+requires-python = ">=3.13"
+dependencies = [
+  "alembic>=1.20",
+  "fastapi>=0.168",
+  "httpx2>=2.18",
+  "psycopg[binary]>=3.3",
+  "pydantic-settings>=2.16",
+  "sqlalchemy>=2.0",
+  "uvicorn>=0.58",
+]
+
+[dependency-groups]
+dev = ["pytest>=9.2", "ruff>=0.17"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["error"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+# FastAPI declara dependências no valor padrão dos argumentos.
+extend-ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
