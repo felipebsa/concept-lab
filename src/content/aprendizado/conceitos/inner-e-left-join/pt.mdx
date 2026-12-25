@@ -124,6 +124,51 @@ order by c.name, v.model;`} />
 
 Trocar todo `JOIN` por `LEFT JOIN` "para não perder nada" parece seguro e não é. Se um serviço sem carro é um erro no banco, o `INNER` deixa isso claro para quem lê; o `LEFT` mascara, e o `NULL` segue para as contas e para a tela. Uma [chave estrangeira](https://www.postgresql.org/docs/current/ddl-constraints.html) com `not null` garante o par, e aí o `INNER` é a escolha honesta.
 
+## Dúvida de fórum: contar sem perder o zero
+
+Uma pessoa [perguntou no PHP Freaks](https://forums.phpfreaks.com/topic/120225-solved-left-joins-and-count) como contar os registros de cada usuário, mostrando 0 para quem não tem nenhum. Ela usou `LEFT JOIN` e, mesmo assim, os usuários sem registro viraram uma linha só. O caso dela, na oficina, com mais um cliente sem carro:
+
+```sql roda
+insert into clients values (4,'Davi');
+
+select v.client_id, count(*) as linhas
+from clients c
+left join vehicles v on v.client_id = c.client_id
+group by v.client_id
+order by v.client_id;
+```
+
+```text saida
+client_id | linhas
+----------+-------
+1         | 2
+2         | 1
+NULL      | 2
+(3 linhas)
+```
+
+Carla e Davi caíram no mesmo grupo, porque para os dois o `v.client_id` é `NULL`. **Agrupe pela tabela da esquerda**, que tem todo mundo, e conte uma coluna da direita, porque `count(*)` conta também a linha vazia:
+
+```sql roda
+select c.name,
+       count(*) as linhas,
+       count(v.vehicle_id) as carros
+from clients c
+left join vehicles v on v.client_id = c.client_id
+group by c.client_id, c.name
+order by c.name;
+```
+
+```text saida
+name  | linhas | carros
+------+--------+-------
+Ana   | 2      | 2
+Bruno | 1      | 1
+Carla | 1      | 0
+Davi  | 1      | 0
+(4 linhas)
+```
+
 ## Como cobram isso
 
 **Pergunta comum:** "Qual a diferença entre `INNER JOIN` e `LEFT JOIN`? Como listar clientes sem pedidos?" Uma boa resposta usa um exemplo com alguém sem par, mostra o `is null` e avisa que o número de linhas cresce quando há vários pares.
