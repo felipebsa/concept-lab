@@ -8,7 +8,7 @@ import type { Caso, Conferencia } from "./arnes";
 export function mostrar(v: unknown, vistos = new Set<unknown>()): string {
   if (typeof v === "string") return JSON.stringify(v);
   if (typeof v === "bigint") return `${v}n`;
-  if (typeof v === "function") return `[função ${v.name}]`.replace(" ]", "]");
+  if (typeof v === "function") return v.name ? `[Function: ${v.name}]` : "[Function]";
   if (v === null || typeof v !== "object") return String(v);
   if (v instanceof Error) return `${v.name}: ${v.message}`;
   if (v instanceof Promise) return "Promise";
@@ -47,7 +47,8 @@ export async function rodarJs(preparo: string, codigo: string, casos: Caso[] | u
   let avaliar: (expressao: string) => Promise<{ valor: unknown }>;
   try {
     avaliar = (await new AsyncFunction("console", corpo)(consoleDaAula)) as typeof avaliar;
-    if (typeof avaliar !== "function") throw new Error("o código terminou antes da hora (há um return solto?)");
+    // Um return solto encerra o código antes dos testes. A mensagem é a mesma do navegador, nos dois idiomas.
+    if (typeof avaliar !== "function") throw new SyntaxError("Illegal return statement");
   } catch (e) {
     return { erro: descrever(e) };
   }
