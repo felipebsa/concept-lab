@@ -95,7 +95,7 @@ Bind for 0.0.0.0:18080 failed:
 port is already allocated
 ```
 
-Another process already uses that port on your machine: stop it or change the left number. And looking for the database at `localhost` from inside the application container:
+Another container already published that port: find it with `docker ps`, stop it or change the left number. And looking for the database at `localhost` from inside the application container:
 
 ```text
 ConnectionRefusedError:

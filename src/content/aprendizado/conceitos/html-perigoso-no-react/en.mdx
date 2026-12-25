@@ -1,0 +1,49 @@
+Notes now support bold. Someone swapped the text for `dangerouslySetInnerHTML`, and a note now runs code in the browser of whoever opens it.
+
+## The default protects you
+
+```jsx
+<p>{nota}</p>
+```
+
+What goes in braces becomes **text**. If `nota` contains markup, the person sees the angle brackets, and nothing is interpreted.
+
+## The shortcut
+
+```jsx
+<div dangerouslySetInnerHTML={{ __html: texto }} />
+```
+
+We tested in Chromium with this text ("roubado" means stolen):
+
+```text
+oi <img src=x onerror="window.roubado=1">
+```
+
+<Palpite pergunta="Inserted as HTML, does the onerror code run?">
+
+```text
+o onerror rodou? true
+```
+
+It does ("did onerror run?"). The image fails to load, `onerror` fires, and the code has whatever the page has: it can read `localStorage` and call the API as the logged-in person.
+
+</Palpite>
+
+## What to do
+
+1. **No need for HTML?** Use braces. For line breaks, `white-space: pre-wrap` does it without interpreting anything.
+2. **Need formatting?** Store Markdown and use a renderer that rejects raw HTML.
+3. **Must accept HTML?** Run it through a maintained sanitizer, such as DOMPurify, at display time.
+
+Writing your own regex filter is the classic mistake: there are many ways to write the same thing in HTML.
+
+## Other doors
+
+React 19.3 blocks an `href` with `javascript:`: we tested it, and the address becomes code that only throws a warning. Still, for user-supplied addresses allow only `http:`, `https:` and `mailto:`, since they may be used outside React. A server CSP limits damage when something slips through, but it is the second barrier, not the first. Nidaris sends one from `next.config.mjs`.
+
+## How it is asked
+
+**Common question:** "What is XSS and how does React help?" Someone else's code running on your page; automatic escaping; where it does not apply.
+
+<ExpliqueVoce conceito="html-perigoso-no-react" lang="en" pergunta="Explain why the name is harmless in braces and not as raw HTML." />

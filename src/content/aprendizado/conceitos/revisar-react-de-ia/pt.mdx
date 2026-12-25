@@ -1,0 +1,65 @@
+Você pede uma busca de carros. O código chega, roda, e você digita "un" na caixa. Na sua máquina funciona. No celular de alguém, com a rede lenta, aparecem carros que não têm "un".
+
+## O componente
+
+Resumo do que um assistente costuma entregar (exemplo nosso, escrito com os defeitos de propósito):
+
+```jsx
+useEffect(() => {
+  buscar(q).then(setRes)
+}, [q])
+
+useEffect(() => { setTotal(res.length) }, [res])
+```
+
+Fizemos a primeira busca demorar 400 ms e a segunda 50 ms, no Chromium, com React 19.3.
+
+<Palpite pergunta="Depois de digitar un, o que fica na tela?">
+
+```text
+sem limpeza: busca "un": Uno, Up
+  renders (itens/total): 0/0 0/0 1/0 1/1 2/1 2/2
+com limpeza: busca "un": Uno
+  renders (itens/total): 0/0 0/0 1/0 1/1
+```
+
+Fica o resultado de "u". A resposta antiga chegou por último e sobrescreveu.
+
+</Palpite>
+
+A segunda execução usa a limpeza do efeito:
+
+```jsx
+useEffect(() => {
+  let vale = true
+  buscar(q).then(v => { if (vale) setRes(v) })
+  return () => { vale = false }
+}, [q])
+const total = res.length   // sem estado nem efeito
+```
+
+Repare também na contagem: com o `total` em estado, há renderizações em que a lista tem um item e o total diz zero (`1/0`).
+
+## Roteiro de revisão
+
+1. **Cada `useEffect`**: ele fala com algo de fora (rede, DOM, assinatura)? Se só copia ou calcula estado, apague.
+2. **Cada busca**: o que acontece se chegar fora de ordem, falhar ou voltar vazia?
+3. **Cada `key`**: é um id do dado?
+4. **`memo` e `useMemo`**: o que ficaria lento sem eles?
+5. **Estado**: isto devia estar na URL, no servidor ou ser calculado?
+6. **APIs e imports**: existem na versão do seu `package.json`?
+7. **Acessibilidade**: botão é `button`, campo tem `label`, erro é anunciado?
+
+## Como pedir
+
+Peça o caso difícil junto com o código: "mostre como se comporta se a segunda resposta chegar antes; escreva o teste". E confira rodando. Uma explicação convincente não é prova.
+
+## Quando não vale
+
+Um protótipo que vai ser jogado fora não precisa do roteiro inteiro. Os itens 2 e 6 continuam: resultado errado e import inventado estragam até a demonstração.
+
+## Como cobram isso
+
+**Pergunta comum:** "Revise este componente." Diga o que quebra para o usuário antes de falar de estilo, na ordem de gravidade.
+
+<ExpliqueVoce conceito="revisar-react-de-ia" lang="pt" pergunta="Explique como a busca antiga venceu a nova." />

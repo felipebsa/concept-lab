@@ -48,7 +48,7 @@ Data that regenerates from scratch, such as cache, needs none. The most common m
 
 ## Going deeper
 
-Decide two numbers: how much data you may lose (sets frequency) and how long you may be down (sets how you restore).
+Decide two numbers: how much data you may lose, the **RPO** (sets frequency), and how long you may be down, the **RTO** (sets how you restore). The acronyms come up in interviews.
 
 For PostgreSQL, `pg_dump -Fc` makes a logical copy and `pg_restore` brings it back. Without `-Fc` you get a SQL file, which goes back with `psql`, not `pg_restore`. Test on a separate database, never over the original.
 

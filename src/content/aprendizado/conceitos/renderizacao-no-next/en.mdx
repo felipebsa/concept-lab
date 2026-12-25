@@ -1,0 +1,82 @@
+The property list shows last week's data. Or the opposite: a plain text page takes as long as if it queried the database on each visit. Both are the same question: **when** was this HTML made?
+
+## Three moments
+
+| Where | When | Good for |
+| --- | --- | --- |
+| Build | once, before publishing | what is the same for everyone |
+| Request | on every visit | what depends on who asks, or on now |
+| Browser | after loading | what only exists on the device |
+
+This concept uses Next.js 16.5 with `cacheComponents: true`, the default for new projects according to the docs (checked 2026-12-24). Without the option the previous model applies, with different rules.
+
+## What the build tells you
+
+We made a test app: fixed text, a cached list, a clock, a panel that reads a cookie and a page with a parameter.
+
+<Palpite pergunta="Which routes come out static: /sobre, /carros, /hora, /painel?">
+
+```text
+Route (app)         Revalidate  Expire
+┌ ○ /
+├ ○ /_not-found
+├ ○ /api/taxa
+├ ○ /carros                 1h      1d
+├ ◐ /hora
+├   /imovel/[id]
+│ ├ ◐ /imovel/[id]
+│ ├ ○ /imovel/1
+│ └ ○ /imovel/2
+├ ◐ /painel
+└ ○ /sobre
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with
+                        dynamic server-streamed content
+```
+
+`/sobre` and `/carros` are static (the latter is rebuilt hourly). `/hora` and `/painel` are partial.
+
+</Palpite>
+
+## The shell and the hole
+
+The clock route is this:
+
+```jsx
+async function Hora() {
+  await connection() // waits for a real request
+  return <p>agora {new Date().toISOString()}</p>
+}
+export default function Page() {
+  return <><h1>Relógio</h1>
+    <Suspense fallback={<p>carregando</p>}>
+      <Hora />
+    </Suspense></>
+}
+```
+
+The build includes the title and `carregando` (loading). On a request, the server sends that shell at once and fills the hole by streaming, in the same response. Two visits two seconds apart showed two different times.
+
+For parameters, `generateStaticParams` says which values to generate at build: that is why `/imovel/1` and `/imovel/2` show as static.
+
+## When Next refuses
+
+We removed `Suspense` from a page that reads `cookies()`. The build failed:
+
+```text
+Error: Route "/erro": Next.js encountered uncached
+or runtime data during prerendering.
+```
+
+The message itself lists three ways out: put the access inside `Suspense`, cache the result with `"use cache"`, or declare that the route blocks.
+
+## When none of this matters
+
+In a system behind a login, where everything is per user, little is left to generate at build. Nidaris is like that: the screen is a client component that fetches from the API after loading. It is a valid choice, paid for with an empty first moment and no content for search engines.
+
+## How it is asked
+
+**Common question:** "SSG versus SSR versus CSR?" Answer by **when** the HTML is made, give one case each, and say one page can mix all three.
+
+<ExpliqueVoce conceito="renderizacao-no-next" lang="en" pergunta="Explain what went into the clock route's static shell." />

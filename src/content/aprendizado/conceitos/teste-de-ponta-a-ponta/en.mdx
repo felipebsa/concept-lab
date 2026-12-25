@@ -1,0 +1,60 @@
+All tests pass, the deploy goes out and nobody can sign in: the API address variable reached production pointing at `localhost`.
+
+## The test that would see it
+
+A real browser, the built app and a complete task. We ran this script with Playwright against the test app, the page that reads a name from a cookie:
+
+```js
+await p.goto('http://localhost:3112/painel')
+console.log('painel:',
+  await p.getByText('olá,').textContent())
+await p.context().addCookies([{ name: 'nome',
+  value: 'Ana', url: 'http://localhost:3112' }])
+await p.reload()
+console.log('com cookie:',
+  await p.getByText('olá,').textContent())
+await p.getByRole('button', { name: 'Excluir' })
+  .click()
+```
+
+<Palpite pergunta="The first two lines pass. What about clicking a button that does not exist?">
+
+```text
+painel: olá, visitante
+com cookie: olá, Ana
+locator.click: Timeout 3000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Excluir' })
+```
+
+The click does not fail at once: Playwright waits for the button to appear, up to the limit we set (3 s), and only then says what it was waiting for.
+
+</Palpite>
+
+This automatic waiting is what lets you write the test without `sleep`. If you need a fixed pause, you are probably not waiting for something visible.
+
+## The three floors
+
+| Test | Sees | Cost |
+| --- | --- | --- |
+| function | the rule | very low |
+| component | the interaction | low |
+| end-to-end | the assembled system | high |
+
+Many at the bottom, few on top. For a system like Nidaris, a good start would be three tasks: sign in, create a contract and mark a rent as received.
+
+## Keeping it from failing at random
+
+- Each test creates its own data in a test database. Depending on what another left is the most common source of random failures.
+- Find by role and text, not CSS class.
+- Keep the trace on failure, to see the screen at the moment of the error.
+
+## When not to use it
+
+For the twenty validation combinations of a field: it is slow and the failure does not say where. That is a function or component test.
+
+## How it is asked
+
+**Common question:** "What would you test end to end?" A few journeys that cost money if broken, with their own data and no fixed waits.
+
+<ExpliqueVoce conceito="teste-de-ponta-a-ponta" lang="en" pergunta="Explain what this test sees that the component test does not." />

@@ -1,0 +1,30 @@
+id: testar-componentes
+trilha: frontend
+nivel: 2
+pergunta: {"pt": "Como testar um componente React sem testar detalhes internos?", "en": "How to test a React component without testing internals?"}
+resposta: {"pt": "Renderize o componente, encontre os elementos como a pessoa encontra (papel e nome, rótulo), interaja com userEvent e confira o que aparece. Troque só a fronteira, como a chamada à API. Se o teste conhece estado ou nomes de função internos, ele quebra em toda refatoração.", "en": "Render the component, find elements the way a person does (role and name, label), interact with userEvent and check what appears. Replace only the boundary, such as the API call. A test that knows internal state or function names breaks on every refactor."}
+cobrado: ["dia-a-dia", "entrevista"]
+cobrado_porque: {"pt": "Testes de componente são tarefa comum em vaga de front-end.", "en": "Component tests are a common front-end task."}
+portas: []
+prerequisitos: ["formularios-no-react"]
+relacionados: ["o-que-testar", "teste-de-ponta-a-ponta", "passa-no-teste-falha-no-uso"]
+fontes:
+  - {"titulo": "Testing Library: Queries", "url": "https://testing-library.com/docs/queries/about", "acessado": "2026-12-24"}
+  - {"titulo": "Vitest", "url": "https://vitest.dev/guide/", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Qual consulta é a preferida para um botão?", "en": "Which query is preferred for a button?"}
+    alternativas:
+      - {"texto": {"pt": "getByRole com o nome", "en": "getByRole with the name"}, "explica": {"pt": "É como a pessoa e o leitor de tela o encontram.", "en": "It is how people and screen readers find it."}, "correta": true}
+      - {"texto": {"pt": "getByTestId", "en": "getByTestId"}, "explica": {"pt": "Serve quando não há outra forma.", "en": "For when there is no other way."}}
+      - {"texto": {"pt": "container.querySelector por classe", "en": "container.querySelector by class"}, "explica": {"pt": "Quebra ao mudar o estilo.", "en": "Breaks when styling changes."}}
+  - pergunta: {"pt": "O que vale a pena simular no teste de um formulário de login?", "en": "What is worth faking in a login form test?"}
+    alternativas:
+      - {"texto": {"pt": "O useState do componente", "en": "The component useState"}, "explica": {"pt": "É detalhe interno.", "en": "It is an internal detail."}}
+      - {"texto": {"pt": "A chamada à API", "en": "The API call"}, "explica": {"pt": "É a fronteira: lenta, instável e de outro sistema.", "en": "It is the boundary: slow, flaky and another system."}, "correta": true}
+      - {"texto": {"pt": "Os campos", "en": "The fields"}, "explica": {"pt": "Eles são o que se quer testar.", "en": "They are what is being tested."}}
+  - pergunta: {"pt": "Para conferir que o alerta não está na tela, qual consulta?", "en": "To check that the alert is not on screen, which query?"}
+    alternativas:
+      - {"texto": {"pt": "queryByRole", "en": "queryByRole"}, "explica": {"pt": "Devolve null quando não acha.", "en": "Returns null when nothing is found."}, "correta": true}
+      - {"texto": {"pt": "getByRole", "en": "getByRole"}, "explica": {"pt": "Lança erro se não achar.", "en": "It throws if nothing is found."}}
+      - {"texto": {"pt": "findByRole", "en": "findByRole"}, "explica": {"pt": "Espera aparecer e falha.", "en": "It waits and then fails."}}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

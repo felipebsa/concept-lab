@@ -1,0 +1,49 @@
+As notas passaram a aceitar negrito. Alguém trocou o texto por `dangerouslySetInnerHTML`, e uma nota agora roda código no navegador de quem a abre.
+
+## O padrão protege
+
+```jsx
+<p>{nota}</p>
+```
+
+O que vai entre chaves vira **texto**. Se `nota` contém marcação, a pessoa vê os sinais de menor e maior, e nada é interpretado.
+
+## O atalho
+
+```jsx
+<div dangerouslySetInnerHTML={{ __html: texto }} />
+```
+
+Testamos no Chromium com este texto:
+
+```text
+oi <img src=x onerror="window.roubado=1">
+```
+
+<Palpite pergunta="Inserido como HTML, o código do onerror roda?">
+
+```text
+o onerror rodou? true
+```
+
+Roda. A imagem não carrega, o `onerror` dispara, e o código tem acesso ao que a página tem: pode ler o `localStorage` e chamar a API como a pessoa logada.
+
+</Palpite>
+
+## O que fazer
+
+1. **Não precisa de HTML?** Use chaves. Para quebras de linha, `white-space: pre-wrap` resolve, sem interpretar nada.
+2. **Precisa de formatação?** Guarde Markdown e use um renderizador que não aceite HTML cru.
+3. **Precisa aceitar HTML?** Passe por um sanitizador mantido, como o DOMPurify, no momento de exibir.
+
+Escrever o seu filtro com expressão regular é o erro clássico: há muitas formas de escrever a mesma coisa em HTML.
+
+## Outras portas
+
+Um `href` com `javascript:` o React 19.3 bloqueia: testamos, e o endereço vira um código que só lança um aviso. Mesmo assim, num endereço vindo do usuário, aceite só `http:`, `https:` e `mailto:`, porque ele pode ser usado fora do React. Uma política CSP no servidor reduz o estrago quando algo escapa, mas é a segunda barreira, não a primeira. O Nidaris envia uma no `next.config.mjs`.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que é XSS e como o React ajuda?" Código de terceiro executando na sua página; o escape automático; onde ele não vale.
+
+<ExpliqueVoce conceito="html-perigoso-no-react" lang="pt" pergunta="Explique por que o nome parece inofensivo entre chaves e não no HTML cru." />

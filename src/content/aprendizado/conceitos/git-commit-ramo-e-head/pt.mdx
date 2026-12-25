@@ -6,7 +6,7 @@ Você rodou um comando, o trabalho sumiu da tela e você não sabe se perdeu.
 
 ## Como funciona
 
-Um commit guarda o estado do projeto e quem veio antes. O ramo só aponta. Um modelo em poucas linhas:
+Um commit guarda o estado do projeto e quem veio antes. O ramo só aponta para um commit. O `HEAD` diz onde você está: normalmente aponta para um ramo, e por isso um commit novo faz esse ramo andar. Quando aponta direto para um commit (`detached HEAD`), o que você gravar ali fica sem ramo, até você criar um. Um modelo em poucas linhas:
 
 ```python roda
 commits = {"c1": None, "c2": "c1",

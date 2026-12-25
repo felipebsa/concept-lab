@@ -1,0 +1,71 @@
+Três carros numa lista, cada um com um campo de anotação. Você anota no primeiro e no segundo, apaga o primeiro carro, e a anotação do Uno aparece no Gol. Nenhum erro no console.
+
+## O problema
+
+O componente é este. A única diferença entre os dois testes é a `key`:
+
+```jsx
+<ul>
+  {itens.map((c, i) => (
+    <li key={i}>{c.nome} <input /></li>
+  ))}
+</ul>
+```
+
+Testamos com React 19.3 num DOM simulado (jsdom): digitamos nos dois primeiros campos e tiramos o primeiro item.
+
+<Palpite pergunta="Com key={i}, que texto fica ao lado do Gol?">
+
+```text
+key={i}
+  Gol -> nota do Uno
+  Ka  -> nota do Gol
+key={c.id}
+  Gol -> nota do Gol
+  Ka  -> (vazio)
+```
+
+</Palpite>
+
+## Como o React decide
+
+A cada renderização o React compara a lista nova com a anterior. A `key` é o nome de cada item nessa comparação. Com `key={i}`, depois de apagar o Uno ainda existem as keys 0 e 1: o React mantém os dois primeiros `li`, só troca o texto do nome, e o `input` de cada um fica onde estava. Quem some é a key 2.
+
+Com `key={c.id}`, a key 7 (o Uno) deixou de existir, então é o `li` dele que sai, com o campo junto.
+
+Pense no número da cadeira e no nome de quem senta nela. Se o bilhete é da cadeira 1, ele fica ali quando a pessoa levanta. A analogia falha num ponto: o React não "move pessoas" sozinho, ele só compara as keys que você deu.
+
+## Key também zera estado
+
+A mesma regra vale fora de listas. Um componente que continua no mesmo lugar, com a mesma key, **mantém o estado**, mesmo que as props mudem:
+
+```jsx
+function Ficha({ cliente }) {
+  const [rascunho] = useState(cliente)
+  return <p>editando {rascunho}</p>
+}
+```
+
+```text
+sem key: pedi Bruno, a tela diz "editando Ana"
+com key: pedi Bruno, a tela diz "editando Bruno"
+```
+
+A versão com key é `<Ficha key={cliente} cliente={cliente} />`: outra key, outro componente, estado novo.
+
+No Nidaris, a tela de cadastro usa isso para começar limpa quando a página muda:
+
+```jsx
+<ManagementPage key={`${current}-${lugar.tela}`}
+  page={current} />
+```
+
+## Quando o índice serve
+
+Numa lista que nunca muda de ordem, não apaga nem insere no meio, e cujos itens não têm estado próprio, o índice funciona. Fora disso, use um id que venha dos dados. Gerar o id **durante** a renderização (`crypto.randomUUID()` no `map`) é o erro oposto: toda key é nova, e o React recria tudo, perdendo foco e texto.
+
+## Como cobram isso
+
+**Pergunta comum:** "Por que não usar o índice como key?" Uma boa resposta dá um caso em que quebra (apagar ou reordenar com campo de texto) e explica que a key identifica o item entre duas renderizações.
+
+<ExpliqueVoce conceito="chaves-em-listas" lang="pt" pergunta="Explique por que a nota do Uno foi parar no Gol." />
