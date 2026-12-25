@@ -1,0 +1,53 @@
+ordem: 9
+nome: Go
+frase: { pt: "Serviço de rede simples de ler, rápido e num arquivo só.", en: "Network services that are easy to read, fast and in one file." }
+oque:
+  pt: "Go foi criada no Google para programas de servidor. Tem poucas palavras, compila rápido e gera um arquivo único que você copia e roda. Atender milhares de conexões ao mesmo tempo faz parte da linguagem, com as goroutines."
+  en: "Go was created at Google for server programs. It has few keywords, compiles quickly and produces a single file you copy and run. Serving thousands of connections at once is part of the language, through goroutines."
+ficha:
+  desde: { pt: "2009, versão 1.0 em 2012", en: "2009, version 1.0 in 2012" }
+  roda: { pt: "Compila para um programa único, sem instalar mais nada no servidor.", en: "Compiles to a single program, with nothing else to install on the server." }
+  tipos: { pt: "Conferidos antes de rodar, com pouca coisa para escrever.", en: "Checked before running, with little to write." }
+areas:
+  - nome: { pt: "Nuvem e infraestrutura", en: "Cloud and infrastructure" }
+    forca: 3
+    faz: { pt: "As ferramentas que põem outros programas no ar.", en: "The tools that put other programs online." }
+    projeto: { pt: "Um verificador que visita seus sites e avisa quando um cai.", en: "A checker that visits your sites and tells you when one goes down." }
+    com: [docker, kubernetes, terraform]
+    carreira: devops
+  - nome: { pt: "APIs com muito acesso", en: "High-traffic APIs" }
+    forca: 3
+    faz: { pt: "Serviços que esperam rede e banco o tempo todo, gastando pouca memória.", en: "Services that wait on the network and database all the time while using little memory." }
+    projeto: { pt: "Um encurtador de links que conta acessos sem perder nenhum.", en: "A link shortener that counts visits without losing any." }
+    com: [postgresql, redis]
+    carreira: back-end
+  - nome: { pt: "Ferramentas de terminal", en: "Terminal tools" }
+    forca: 3
+    faz: { pt: "Um arquivo só para Windows, Linux e macOS.", en: "One file for Windows, Linux and macOS." }
+    projeto: { pt: "Um comando que acha arquivos repetidos numa pasta.", en: "A command that finds duplicate files in a folder." }
+    com: [github]
+  - nome: { pt: "Fila e processamento", en: "Queues and processing" }
+    forca: 2
+    faz: { pt: "Ler eventos e fazer várias tarefas ao mesmo tempo.", en: "Read events and do several tasks at once." }
+    projeto: { pt: "Baixe cem páginas com no máximo dez por vez.", en: "Download a hundred pages, at most ten at a time." }
+    com: [kafka]
+limites:
+  - quando: { pt: "Dados, gráficos e IA", en: "Data, charts and AI" }
+    melhor: [python]
+    porque: { pt: "Há bem menos bibliotecas prontas em Go.", en: "Go has far fewer ready-made libraries." }
+  - quando: { pt: "Sistema cheio de telas de cadastro, com time pequeno", en: "Form-heavy systems with a small team" }
+    melhor: [php, ruby, python]
+    porque: { pt: "Laravel, Rails e Django já trazem login, painel e formulário.", en: "Laravel, Rails and Django already bring login, admin and forms." }
+  - quando: { pt: "Controle total da memória", en: "Full control over memory" }
+    melhor: [rust, cpp]
+    porque: { pt: "O Go limpa a memória sozinho, em pausas curtas que você não controla.", en: "Go cleans memory on its own, in short pauses you don't control." }
+passos:
+  - { pt: "O tour oficial: tipos, slices, maps e funções.", en: "The official tour: types, slices, maps and functions." }
+  - { pt: "Erro tratado como valor, em cada chamada.", en: "Errors handled as values, on every call." }
+  - { pt: "Uma API com a biblioteca padrão e um banco.", en: "An API with the standard library and a database." }
+  - { pt: "Goroutines, canais e o detector de corrida.", en: "Goroutines, channels and the race detector." }
+usam:
+  - { nome: Kubernetes, url: "https://github.com/kubernetes/kubernetes", oque: { pt: "Mantém contêineres no ar.", en: "Keeps containers running." } }
+  - { nome: Terraform, url: "https://github.com/hashicorp/terraform", oque: { pt: "Cria infraestrutura a partir de arquivos.", en: "Creates infrastructure from files." } }
+trilhas: [logica, arquitetura]
+oficial: https://go.dev/tour/

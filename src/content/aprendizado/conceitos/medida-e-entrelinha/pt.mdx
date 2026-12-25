@@ -1,0 +1,51 @@
+A página de cuidados da vitrificação já tem três tamanhos. No computador do escritório, porém, cada parágrafo vira uma linha que atravessa a tela, e o cliente volta para a linha errada.
+
+## O problema
+
+Ler é um vaivém. O olho percorre a linha e volta para o começo da seguinte. Quanto mais longa a linha, mais longa a volta, e mais fácil cair na linha errada ou reler a mesma. Se as linhas estão apertadas, piora.
+
+<Palpite pergunta="Uma linha muito curta, de umas 20 letras, seria melhor? Por quê?">
+
+Também não: o olho voltaria o tempo todo e a frase ficaria picada. O conforto está no meio.
+
+</Palpite>
+
+<Camadas lang="pt" base={`
+  max-width: none;
+  & h3 { font-size: 26px; line-height: 1.6; margin-bottom: 8px; }
+  & p { font-size: 16px; line-height: 1.1; margin-bottom: 8px; }
+`} html={`
+  <h3>Cuidados depois da vitrificação: a primeira semana</h3>
+  <p>Nos primeiros dias a camada ainda está curando. Não lave o carro, não passe cera por cima e não use pano seco para tirar poeira, porque a sujeira presa no pano risca a superfície. Se pegar chuva, deixe secar sozinho.</p>
+`} passos={[
+  { nome: "Linha curta", motivo: "O texto passa a ter no máximo 60ch. A volta do olho fica curta.", css: "& p { max-width: 60ch; }" },
+  { nome: "Entrelinha do texto", motivo: "1,5 no parágrafo. As linhas se separam e fica fácil achar a próxima.", css: "& p { line-height: 1.5; }" },
+  { nome: "Entrelinha do título", motivo: "O título vai para 1,15. Em letra grande, o espaço proporcional já é muito.", css: "& h3 { line-height: 1.15; }" },
+]} legenda="Exemplo didático. Na tela estreita a linha já é curta: compare no computador." />
+
+## Os números e de onde vêm
+
+O critério [1.4.8 das WCAG](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html), de nível AAA (o mais exigente), pede que exista um jeito de ter no máximo 80 caracteres por linha, entrelinha de ao menos 1,5 no parágrafo e texto sem justificar. Ele fala de o usuário poder chegar a isso, e não de todo site nascer assim. Como ponto de partida para texto corrido, são bons números.
+
+Em CSS, `ch` é a largura do algarismo `0` da fonte, segundo a [MDN](https://developer.mozilla.org/docs/Web/CSS/length). `max-width: 65ch` não conta 65 letras; dá uma largura que cabe mais ou menos isso, e que cresce junto com a fonte.
+
+`line-height` sem unidade, como `1.5`, multiplica o tamanho da letra de cada elemento. Com unidade, o valor calculado é herdado, e um título grande herdaria a linha do texto pequeno.
+
+É como a margem de um livro: a página não usa o papel inteiro, de propósito. A comparação falha porque o livro tem largura fixa, e a sua tela não. Por isso o limite é em `ch`, e não em pixels de margem.
+
+## No código real
+
+No título gigante da [home do Felipe](https://github.com/felipebsa/felipebsa-site/blob/876fe3d6d4528f19415e563acf4def3e3b7c9fff/src/pages/index.astro#L40-L41), a entrelinha é menor que 1, e no parágrafo abaixo é 1,3:
+
+```css
+h1 { font-size: 18.8vw; line-height: 0.76; }
+header p { font-size: 1.15rem; line-height: 1.3; }
+```
+
+0,76 funciona ali porque o nome é em maiúsculas, sem letras que descem, numa linha só. Num título de duas linhas com "g" e "ç", as linhas bateriam.
+
+## Quando não usar
+
+O limite de medida é para texto que se lê em sequência. Tabela, painel e código não devem ser presos em 65ch: código quebrado no meio atrapalha mais que rolagem.
+
+<ExpliqueVoce conceito="medida-e-entrelinha" lang="pt" pergunta="Explique por que a mesma entrelinha serve mal ao parágrafo e ao título." />

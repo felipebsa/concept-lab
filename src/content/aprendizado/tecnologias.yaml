@@ -1,0 +1,494 @@
+# As peças do painel de stacks. O nome de cada item é o do arquivo em public/stacks/.
+# `aqui`: páginas deste site que falam dela (pasta da coleção/id).
+html:
+  ordem: 1
+  nome: HTML
+  grupo: tela
+  faz: { pt: "Diz o que cada parte da página é: título, link, botão, formulário.", en: "Says what each part of a page is: heading, link, button, form." }
+  quando: { pt: "Sempre que existir uma página. É por aqui que se começa no front-end.", en: "Whenever there is a page. This is where front-end starts." }
+  cuidado: { pt: "Usar `div` para tudo tira de graça o teclado e o leitor de tela.", en: "Using `div` for everything throws away keyboard and screen reader support you get for free." }
+  url: https://developer.mozilla.org/en-US/docs/Web/HTML
+css:
+  ordem: 2
+  nome: CSS
+  grupo: tela
+  faz: { pt: "Cuida da aparência: cor, espaço, tamanho e o que muda no celular.", en: "Handles looks: colour, spacing, size and what changes on a phone." }
+  quando: { pt: "Junto do HTML, antes de qualquer framework de estilo.", en: "Together with HTML, before any styling framework." }
+  cuidado: { pt: "Sem entender caixa, cascata e flex, cada ajuste quebra outro.", en: "Without the box model, cascade and flex, every fix breaks something else." }
+  url: https://developer.mozilla.org/en-US/docs/Web/CSS
+tailwind:
+  ordem: 3
+  nome: Tailwind CSS
+  grupo: tela
+  linguagens: [javascript, typescript]
+  faz: { pt: "Dá classes prontas e pequenas para estilizar sem sair do HTML.", en: "Gives small ready-made classes to style without leaving the HTML." }
+  quando: { pt: "Projeto feito de componentes, com time que quer a mesma escala de espaço e cor.", en: "Component-based projects where the team wants one shared scale for spacing and colour." }
+  cuidado: { pt: "Ele não substitui saber CSS. Só muda onde você escreve.", en: "It doesn't replace knowing CSS. It only changes where you write it." }
+  url: https://tailwindcss.com/docs
+react:
+  ordem: 4
+  nome: React
+  grupo: tela
+  linguagens: [javascript, typescript]
+  faz: { pt: "Monta a tela com componentes que se redesenham quando o dado muda.", en: "Builds the screen from components that redraw when data changes." }
+  quando: { pt: "Tela com muito estado: filtros, edição, painel. O React Native leva a ideia para o celular.", en: "Screens with a lot of state: filters, editing, dashboards. React Native takes the idea to phones." }
+  cuidado: { pt: "Página que só mostra texto não precisa dele.", en: "A page that only shows text doesn't need it." }
+  url: https://react.dev/learn
+  aqui: [trade-offs/astro-ou-react, sistemas/excalidraw]
+nextjs:
+  ordem: 5
+  nome: Next.js
+  grupo: tela
+  linguagens: [javascript, typescript]
+  faz: { pt: "Põe rotas, servidor e geração de página em volta do React.", en: "Adds routes, a server and page generation around React." }
+  quando: { pt: "Produto em React que precisa aparecer no Google ou buscar dados no servidor.", en: "A React product that must show up on Google or fetch data on the server." }
+  cuidado: { pt: "Aprenda React antes. Senão fica difícil saber de quem é cada regra.", en: "Learn React first, or it gets hard to tell whose rule is whose." }
+  url: https://nextjs.org/docs
+vue:
+  ordem: 6
+  nome: Vue
+  grupo: tela
+  linguagens: [javascript, typescript]
+  faz: { pt: "Mesma ideia de componentes, com HTML, estilo e código num arquivo só.", en: "The same component idea, with HTML, style and code in one file." }
+  quando: { pt: "Quando você prefere escrever perto do HTML comum, ou a empresa já usa.", en: "When you prefer writing close to plain HTML, or the company already uses it." }
+  cuidado: { pt: "Escolha um framework e vá fundo. Os conceitos passam de um para outro.", en: "Pick one framework and go deep. The concepts carry over." }
+  url: https://vuejs.org/guide/introduction.html
+angular:
+  ordem: 7
+  nome: Angular
+  grupo: tela
+  linguagens: [typescript]
+  faz: { pt: "Traz tudo decidido: rotas, formulários, testes e jeito de organizar.", en: "Comes with everything decided: routing, forms, testing and structure." }
+  quando: { pt: "Sistema grande com muita gente, em que padrão vale mais que liberdade.", en: "Large systems with many people, where standards matter more than freedom." }
+  cuidado: { pt: "Tem mais para aprender antes da primeira tela.", en: "There is more to learn before the first screen." }
+  url: https://angular.dev
+svelte:
+  ordem: 8
+  nome: Svelte
+  grupo: tela
+  linguagens: [javascript, typescript]
+  faz: { pt: "Transforma o componente em código do navegador antes de publicar.", en: "Turns components into browser code before publishing." }
+  quando: { pt: "Projeto próprio ou página em que cada quilobyte conta.", en: "Personal projects, or pages where every kilobyte counts." }
+  cuidado: { pt: "Há menos bibliotecas prontas que no React.", en: "There are fewer ready-made libraries than in React." }
+  url: https://svelte.dev/docs
+astro:
+  ordem: 9
+  nome: Astro
+  grupo: tela
+  linguagens: [javascript, typescript]
+  faz: { pt: "Gera páginas prontas em HTML e só manda JavaScript onde você pede. Este site é feito com ele.", en: "Generates finished HTML pages and only ships JavaScript where you ask. This site is made with it." }
+  quando: { pt: "Portfólio, blog, documentação e site de empresa.", en: "Portfolios, blogs, documentation and company sites." }
+  cuidado: { pt: "Se a tela inteira é interativa, um framework de aplicação encaixa melhor.", en: "If the whole screen is interactive, an app framework fits better." }
+  url: https://docs.astro.build
+  aqui: [trade-offs/astro-ou-react]
+threejs:
+  ordem: 10
+  nome: Three.js
+  grupo: tela
+  linguagens: [javascript, typescript]
+  faz: { pt: "Desenha cenas 3D dentro da página, com câmera, luz e material.", en: "Draws 3D scenes inside the page, with camera, light and materials." }
+  quando: { pt: "Produto que se gira, site com cena e jogo pequeno no navegador.", en: "Products you can rotate, sites with a scene and small browser games." }
+  cuidado: { pt: "Celular simples sofre. Teste num aparelho de verdade.", en: "Basic phones struggle. Test on a real one." }
+  url: https://threejs.org/docs/
+nodejs:
+  ordem: 11
+  nome: Node.js
+  grupo: servidor
+  linguagens: [javascript, typescript]
+  faz: { pt: "Roda JavaScript fora do navegador: servidor, script e ferramenta.", en: "Runs JavaScript outside the browser: servers, scripts and tools." }
+  quando: { pt: "Quando a mesma linguagem na tela e no servidor ajuda o time.", en: "When the same language on screen and server helps the team." }
+  cuidado: { pt: "Uma conta pesada na thread principal trava todos os pedidos.", en: "Heavy computation on the main thread blocks every request." }
+  url: https://nodejs.org/en/learn
+express:
+  ordem: 12
+  nome: Express
+  grupo: servidor
+  linguagens: [javascript, typescript]
+  faz: { pt: "O mínimo para receber um pedido e devolver uma resposta em Node.", en: "The minimum to receive a request and send a response in Node." }
+  quando: { pt: "API pequena, ou para entender o que os maiores escondem.", en: "Small APIs, or to understand what bigger ones hide." }
+  cuidado: { pt: "Validação, organização e segurança ficam por sua conta.", en: "Validation, structure and security are up to you." }
+  url: https://expressjs.com
+nestjs:
+  ordem: 13
+  nome: NestJS
+  grupo: servidor
+  linguagens: [typescript]
+  faz: { pt: "Organiza o back-end em TypeScript com módulos e injeção de dependência.", en: "Structures a TypeScript back-end with modules and dependency injection." }
+  quando: { pt: "API que vai crescer com várias pessoas mexendo.", en: "APIs that will grow with several people working on them." }
+  cuidado: { pt: "Para três rotas, a estrutura pesa mais que ajuda.", en: "For three routes, the structure costs more than it helps." }
+  url: https://docs.nestjs.com
+  aqui: [conceitos/injecao-de-dependencia]
+fastapi:
+  ordem: 14
+  nome: FastAPI
+  grupo: servidor
+  linguagens: [python]
+  faz: { pt: "Cria APIs em Python que conferem os dados pelos tipos e geram a documentação.", en: "Builds Python APIs that check data through types and generate their docs." }
+  quando: { pt: "API nova em Python, inclusive para servir modelo de IA.", en: "New Python APIs, including ones that serve AI models." }
+  cuidado: { pt: "Não traz painel de administração nem banco. Você escolhe as peças.", en: "It has no admin panel or database layer. You pick the parts." }
+  url: https://fastapi.tiangolo.com
+  aqui: [sistemas/nidaris, sistemas/fastapi-template, conceitos/injecao-de-dependencia]
+django:
+  ordem: 15
+  nome: Django
+  grupo: servidor
+  linguagens: [python]
+  faz: { pt: "Site completo em Python, já com login, banco e painel de administração.", en: "Complete Python websites, with login, database and admin panel included." }
+  quando: { pt: "Sistema com muito cadastro que precisa ficar pronto cedo.", en: "Data-entry-heavy systems that need to be ready early." }
+  cuidado: { pt: "Vai bem quando você segue o jeito dele. Brigar com o padrão custa caro.", en: "It works well when you follow its way. Fighting the defaults is expensive." }
+  url: https://docs.djangoproject.com
+flask:
+  ordem: 16
+  nome: Flask
+  grupo: servidor
+  linguagens: [python]
+  faz: { pt: "Um servidor web pequeno em Python, que cresce com extensões.", en: "A small Python web server that grows through extensions." }
+  quando: { pt: "Protótipo, ferramenta interna e site simples.", en: "Prototypes, internal tools and simple sites." }
+  cuidado: { pt: "Projeto grande acaba montando na mão o que o Django já traz.", en: "Large projects end up assembling by hand what Django already has." }
+  url: https://flask.palletsprojects.com
+spring:
+  ordem: 17
+  nome: Spring
+  grupo: servidor
+  linguagens: [java, kotlin]
+  faz: { pt: "A base mais comum de sistemas de empresa em Java. O Spring Boot deixa pronto para rodar.", en: "The most common base for company systems in Java. Spring Boot makes it ready to run." }
+  quando: { pt: "Vaga de Java, banco e sistema que vai durar muitos anos.", en: "Java jobs, banking and systems meant to last many years." }
+  cuidado: { pt: "Muita coisa acontece por anotação. Entenda o que cada uma liga.", en: "A lot happens through annotations. Understand what each one turns on." }
+  url: https://spring.io/guides
+  aqui: [conceitos/inversao-de-controle]
+dotnet:
+  ordem: 18
+  nome: .NET
+  grupo: servidor
+  linguagens: [csharp]
+  faz: { pt: "A plataforma que roda o C#. O ASP.NET Core é a parte de sites e APIs.", en: "The platform that runs C#. ASP.NET Core is the part for sites and APIs." }
+  quando: { pt: "Empresa que usa Microsoft e time de C#. Roda em Windows, Linux e macOS.", en: "Companies on Microsoft and C# teams. It runs on Windows, Linux and macOS." }
+  cuidado: { pt: "O .NET Framework antigo só roda no Windows. Projeto novo usa o .NET atual.", en: "The old .NET Framework is Windows-only. New projects use current .NET." }
+  url: https://learn.microsoft.com/en-us/dotnet/
+laravel:
+  ordem: 19
+  nome: Laravel
+  grupo: servidor
+  linguagens: [php]
+  faz: { pt: "Sistema web completo em PHP: rotas, banco, filas e login.", en: "Complete web systems in PHP: routes, database, queues and login." }
+  quando: { pt: "Sistema para cliente, loja e painel, com entrega rápida.", en: "Client systems, shops and dashboards that must ship fast." }
+  cuidado: { pt: "O ORM deixa fácil fazer uma consulta por item da lista sem perceber.", en: "The ORM makes it easy to run one query per list item without noticing." }
+  url: https://laravel.com/docs
+rails:
+  ordem: 20
+  nome: Ruby on Rails
+  grupo: servidor
+  linguagens: [ruby]
+  faz: { pt: "Site completo em Ruby, com quase tudo decidido por convenção.", en: "Complete websites in Ruby, with nearly everything decided by convention." }
+  quando: { pt: "Produto novo com time pequeno.", en: "New products with a small team." }
+  cuidado: { pt: "O que é automático economiza tempo até você precisar saber por quê.", en: "Automatic behaviour saves time until you need to know why." }
+  url: https://guides.rubyonrails.org
+  aqui: [sistemas/mastodon]
+postgresql:
+  ordem: 21
+  nome: PostgreSQL
+  grupo: dados
+  linguagens: [sql]
+  faz: { pt: "Banco relacional que guarda tabelas, garante regras e também aceita JSON.", en: "A relational database that stores tables, enforces rules and also takes JSON." }
+  quando: { pt: "Na dúvida, comece por ele.", en: "When in doubt, start here." }
+  cuidado: { pt: "Índice certo resolve mais que servidor maior.", en: "The right index solves more than a bigger server." }
+  url: https://www.postgresql.org/docs/current/tutorial.html
+  aqui: [trilhas/sql, trade-offs/colunas-ou-documento]
+mysql:
+  ordem: 22
+  nome: MySQL
+  grupo: dados
+  linguagens: [sql]
+  faz: { pt: "Banco relacional muito comum em hospedagem e em sites PHP.", en: "A relational database very common in web hosting and PHP sites." }
+  quando: { pt: "WordPress, Laravel ou sistema que já nasceu nele.", en: "WordPress, Laravel or systems born on it." }
+  cuidado: { pt: "O SQL básico é igual, mas função e tipo mudam em relação ao PostgreSQL.", en: "Basic SQL is the same, but functions and types differ from PostgreSQL." }
+  url: https://dev.mysql.com/doc/
+sqlite:
+  ordem: 23
+  nome: SQLite
+  grupo: dados
+  linguagens: [sql]
+  faz: { pt: "Um banco inteiro dentro de um arquivo, sem servidor.", en: "A whole database inside one file, with no server." }
+  quando: { pt: "App de celular, programa de computador, teste e site pequeno.", en: "Phone apps, desktop programs, tests and small sites." }
+  cuidado: { pt: "Só uma escrita acontece por vez.", en: "Only one write happens at a time." }
+  url: https://www.sqlite.org/docs.html
+  aqui: [sistemas/sqlite]
+mongodb:
+  ordem: 24
+  nome: MongoDB
+  grupo: dados
+  faz: { pt: "Guarda documentos parecidos com JSON, sem exigir as mesmas colunas.", en: "Stores JSON-like documents without requiring the same columns." }
+  quando: { pt: "Cada registro tem forma própria e costuma ser lido inteiro.", en: "Each record has its own shape and is usually read whole." }
+  cuidado: { pt: "Sem esquema no banco, a regra precisa morar em outro lugar.", en: "With no schema in the database, the rules must live somewhere else." }
+  url: https://www.mongodb.com/docs/
+  aqui: [trade-offs/colunas-ou-documento]
+redis:
+  ordem: 25
+  nome: Redis
+  grupo: dados
+  faz: { pt: "Guarda dados na memória para responder muito rápido.", en: "Keeps data in memory to answer very fast." }
+  quando: { pt: "Cache, sessão, limite de pedidos e fila simples.", en: "Caching, sessions, rate limits and simple queues." }
+  cuidado: { pt: "Decida quando o dado guardado perde a validade.", en: "Decide when cached data expires." }
+  url: https://redis.io/docs/latest/
+  aqui: [sistemas/redis, trade-offs/cache-ou-consulta-melhor]
+elasticsearch:
+  ordem: 26
+  nome: Elasticsearch
+  grupo: dados
+  faz: { pt: "Busca texto em muito conteúdo e ordena pelo que mais combina.", en: "Searches text across lots of content and ranks the best matches." }
+  quando: { pt: "Busca de loja, de documentos e investigação de logs.", en: "Shop search, document search and log investigation." }
+  cuidado: { pt: "É uma cópia dos dados que você precisa manter em dia.", en: "It is a copy of your data that you must keep in sync." }
+  url: https://www.elastic.co/docs
+kafka:
+  ordem: 27
+  nome: Kafka
+  grupo: dados
+  faz: { pt: "Registra eventos em ordem para vários sistemas lerem no próprio ritmo.", en: "Records events in order so several systems can read at their own pace." }
+  quando: { pt: "Muitos sistemas precisam saber do mesmo acontecimento.", en: "Many systems need to know about the same event." }
+  cuidado: { pt: "Para mandar e-mail depois do cadastro, uma fila simples basta.", en: "To send an email after sign-up, a simple queue is enough." }
+  url: https://kafka.apache.org/documentation/
+  aqui: [trade-offs/na-hora-ou-em-fila]
+numpy:
+  ordem: 28
+  nome: NumPy
+  grupo: ia
+  linguagens: [python]
+  faz: { pt: "Faz conta com listas enormes de números de uma vez.", en: "Does maths on huge lists of numbers at once." }
+  quando: { pt: "Base de quase tudo de dados e IA em Python.", en: "The base of nearly everything in Python data and AI." }
+  cuidado: { pt: "Percorrer o array com `for` joga fora a velocidade.", en: "Looping over the array with `for` throws the speed away." }
+  url: https://numpy.org/doc/stable/user/absolute_beginners.html
+pandas:
+  ordem: 29
+  nome: pandas
+  grupo: ia
+  linguagens: [python]
+  faz: { pt: "Abre planilha e tabela para limpar, cruzar e resumir por código.", en: "Opens spreadsheets and tables to clean, join and summarise with code." }
+  quando: { pt: "A planilha ficou grande ou o mesmo relatório se repete todo mês.", en: "The spreadsheet got too big, or the same report repeats every month." }
+  cuidado: { pt: "Carrega tudo na memória. Se o dado já está no banco, tente SQL antes.", en: "It loads everything into memory. If data is already in a database, try SQL first." }
+  url: https://pandas.pydata.org/docs/getting_started/
+scikit-learn:
+  ordem: 30
+  nome: scikit-learn
+  grupo: ia
+  linguagens: [python]
+  faz: { pt: "Traz modelos prontos para prever e agrupar a partir de tabelas.", en: "Ready-made models to predict and group from tables." }
+  quando: { pt: "Prever preço, classificar cliente, achar padrão em dados de tabela.", en: "Predicting prices, classifying customers, finding patterns in tabular data." }
+  cuidado: { pt: "Teste em dados que o modelo nunca viu, ou o acerto engana.", en: "Test on data the model has never seen, or the score will fool you." }
+  url: https://scikit-learn.org/stable/getting_started.html
+pytorch:
+  ordem: 31
+  nome: PyTorch
+  grupo: ia
+  linguagens: [python, cpp]
+  faz: { pt: "Cria e treina redes neurais, usando placa de vídeo.", en: "Builds and trains neural networks, using graphics cards." }
+  quando: { pt: "Treinar ou ajustar um modelo próprio.", en: "Training or fine-tuning your own model." }
+  cuidado: { pt: "Para usar um modelo pronto dentro de um produto, uma API costuma bastar.", en: "To use an existing model inside a product, an API is usually enough." }
+  url: https://docs.pytorch.org/tutorials/
+  aqui: [conceitos/treino-ajuste-e-prompt]
+tensorflow:
+  ordem: 32
+  nome: TensorFlow
+  grupo: ia
+  linguagens: [python]
+  faz: { pt: "Também treina redes neurais, com ferramentas para celular e navegador.", en: "Also trains neural networks, with tools for phones and browsers." }
+  quando: { pt: "Projeto que já usa, ou modelo que vai rodar dentro do aparelho.", en: "Projects already on it, or models that run on the device." }
+  cuidado: { pt: "Aprenda um dos dois primeiro. A ideia de treino é a mesma.", en: "Learn one of the two first. The training idea is the same." }
+  url: https://www.tensorflow.org/tutorials
+jupyter:
+  ordem: 33
+  nome: Jupyter
+  grupo: ia
+  linguagens: [python]
+  faz: { pt: "Um caderno que mistura texto, código e gráfico, rodando por partes.", en: "A notebook mixing text, code and charts, run piece by piece." }
+  quando: { pt: "Explorar dados e mostrar o raciocínio.", en: "Exploring data and showing your reasoning." }
+  cuidado: { pt: "Rodar as células fora de ordem dá resultado que ninguém repete.", en: "Running cells out of order gives results nobody can repeat." }
+  url: https://docs.jupyter.org
+r:
+  ordem: 34
+  nome: R
+  grupo: ia
+  faz: { pt: "Linguagem feita para estatística e gráficos.", en: "A language made for statistics and charts." }
+  quando: { pt: "Pesquisa acadêmica, saúde e análise estatística.", en: "Academic research, health and statistical analysis." }
+  cuidado: { pt: "Para pôr a análise dentro de um sistema, Python costuma encaixar melhor.", en: "To put analysis inside a system, Python usually fits better." }
+  url: https://www.r-project.org
+android:
+  ordem: 35
+  nome: Android
+  grupo: apps
+  linguagens: [kotlin, java]
+  faz: { pt: "O sistema e as ferramentas para fazer apps nativos de Android.", en: "The system and tools to build native Android apps." }
+  quando: { pt: "App que usa câmera, sensores ou precisa funcionar muito bem no Android.", en: "Apps that use the camera, sensors or must work very well on Android." }
+  cuidado: { pt: "Os aparelhos variam muito. Teste em um modelo barato.", en: "Devices vary a lot. Test on a cheap one." }
+  url: https://developer.android.com/courses
+flutter:
+  ordem: 36
+  nome: Flutter
+  grupo: apps
+  faz: { pt: "Um código só para Android e iPhone, escrito na linguagem Dart.", en: "One codebase for Android and iPhone, written in the Dart language." }
+  quando: { pt: "App novo para os dois sistemas com time pequeno.", en: "New apps for both systems with a small team." }
+  cuidado: { pt: "Recurso novo do aparelho às vezes ainda pede código nativo.", en: "New device features sometimes still need native code." }
+  url: https://docs.flutter.dev
+unity:
+  ordem: 37
+  nome: Unity
+  grupo: apps
+  linguagens: [csharp]
+  faz: { pt: "Editor de jogos 2D e 3D em que a lógica é escrita em C#.", en: "A 2D and 3D game editor where logic is written in C#." }
+  quando: { pt: "Primeiro jogo, jogo de celular e simulação.", en: "First games, mobile games and simulations." }
+  cuidado: { pt: "Leia a licença antes de vender. As condições mudam com o faturamento.", en: "Read the licence before selling. Terms change with revenue." }
+  url: https://learn.unity.com
+unreal:
+  ordem: 38
+  nome: Unreal Engine
+  grupo: apps
+  linguagens: [cpp]
+  faz: { pt: "Motor de jogos com foco em gráfico pesado, em C++ ou blocos visuais.", en: "A game engine focused on heavy graphics, in C++ or visual blocks." }
+  quando: { pt: "Jogo 3D realista e vaga em estúdio grande.", en: "Realistic 3D games and jobs at large studios." }
+  cuidado: { pt: "Pede um computador forte já para aprender.", en: "It needs a powerful computer even to learn." }
+  url: https://dev.epicgames.com/documentation/en-us/unreal-engine
+godot:
+  ordem: 39
+  nome: Godot
+  grupo: apps
+  linguagens: [csharp, cpp]
+  faz: { pt: "Motor de jogos livre e leve, com linguagem própria parecida com Python.", en: "A free, light game engine with its own Python-like language." }
+  quando: { pt: "Jogo 2D, computador simples e quem quer abrir o código do motor.", en: "2D games, modest computers and anyone who wants to read the engine's code." }
+  cuidado: { pt: "Há menos vagas que em Unity e Unreal.", en: "There are fewer jobs than for Unity and Unreal." }
+  url: https://docs.godotengine.org
+blender:
+  ordem: 40
+  nome: Blender
+  grupo: apps
+  linguagens: [python]
+  faz: { pt: "Programa livre para modelar, animar e exportar 3D.", en: "Free software to model, animate and export 3D." }
+  quando: { pt: "Criar o objeto que vai para o jogo ou para o Three.js.", en: "Creating the object that goes into a game or Three.js." }
+  cuidado: { pt: "Modelo bonito com polígono demais trava o navegador.", en: "A pretty model with too many polygons freezes the browser." }
+  url: https://docs.blender.org/manual/en/latest/
+git:
+  ordem: 41
+  nome: Git
+  grupo: no-ar
+  faz: { pt: "Guarda cada versão do código e junta o trabalho de várias pessoas.", en: "Keeps every version of the code and merges the work of several people." }
+  quando: { pt: "Desde o primeiro projeto, mesmo sozinho.", en: "From your first project, even alone." }
+  cuidado: { pt: "Senha enviada continua no histórico depois de apagada.", en: "A committed password stays in history after you delete it." }
+  url: https://git-scm.com/book
+  aqui: [sistemas/git]
+github:
+  ordem: 42
+  nome: GitHub
+  grupo: no-ar
+  faz: { pt: "Hospeda repositórios Git e o que vem em volta: revisão, tarefas e portfólio.", en: "Hosts Git repositories and what surrounds them: reviews, issues and portfolios." }
+  quando: { pt: "Mostrar projeto, colaborar e ler código dos outros.", en: "Showing projects, collaborating and reading other people's code." }
+  cuidado: { pt: "Git é a ferramenta e GitHub é um site que a usa.", en: "Git is the tool and GitHub is a site that uses it." }
+  url: https://docs.github.com
+githubactions:
+  ordem: 43
+  nome: GitHub Actions
+  grupo: no-ar
+  faz: { pt: "Roda testes e publica sozinho quando o código muda.", en: "Runs tests and deploys on its own when code changes." }
+  quando: { pt: "Assim que o projeto tiver o primeiro teste.", en: "As soon as the project has its first test." }
+  cuidado: { pt: "Dê só a permissão que o passo precisa.", en: "Grant only the permission each step needs." }
+  url: https://docs.github.com/en/actions
+docker:
+  ordem: 44
+  nome: Docker
+  grupo: no-ar
+  faz: { pt: "Empacota o programa com tudo de que ele precisa para rodar igual em qualquer lugar.", en: "Packs a program with everything it needs to run the same anywhere." }
+  quando: { pt: "\"Na minha máquina funciona\" virou problema.", en: "\"Works on my machine\" became a problem." }
+  cuidado: { pt: "Dado gravado dentro do contêiner some com ele. Use volume.", en: "Data written inside a container goes away with it. Use a volume." }
+  url: https://docs.docker.com/get-started/
+kubernetes:
+  ordem: 45
+  nome: Kubernetes
+  grupo: no-ar
+  faz: { pt: "Mantém muitos contêineres no ar, troca o que caiu e distribui a carga.", en: "Keeps many containers running, replaces failed ones and spreads load." }
+  quando: { pt: "Vários serviços em várias máquinas, com gente para cuidar.", en: "Several services on several machines, with people to look after them." }
+  cuidado: { pt: "Para um sistema só, uma hospedagem comum dá menos trabalho.", en: "For a single system, ordinary hosting is less work." }
+  url: https://kubernetes.io/docs/tutorials/
+  aqui: [trade-offs/monolito-ou-servicos]
+linux:
+  ordem: 46
+  nome: Linux
+  grupo: no-ar
+  faz: { pt: "O sistema em que a maior parte do seu back-end vai rodar.", en: "The system most of your back-end will run on." }
+  quando: { pt: "Antes de Docker e nuvem: pastas, processos, permissões e logs.", en: "Before Docker and the cloud: folders, processes, permissions and logs." }
+  cuidado: { pt: "Leia o comando antes de colar com `sudo`.", en: "Read a command before pasting it with `sudo`." }
+  url: https://labex.io/linuxjourney
+nginx:
+  ordem: 47
+  nome: Nginx
+  grupo: no-ar
+  faz: { pt: "Fica na porta do servidor: entrega arquivos e repassa pedidos ao programa certo.", en: "Stands at the server's door: serves files and passes requests to the right program." }
+  quando: { pt: "Servidor próprio com mais de um serviço, ou HTTPS na frente da API.", en: "Your own server with more than one service, or HTTPS in front of an API." }
+  cuidado: { pt: "Muita hospedagem já faz esse papel por você.", en: "Many hosts already do this for you." }
+  url: https://nginx.org/en/docs/beginners_guide.html
+aws:
+  ordem: 48
+  nome: AWS
+  grupo: no-ar
+  faz: { pt: "Aluga servidor, banco, armazenamento e muito mais, pago pelo uso.", en: "Rents servers, databases, storage and much more, paid by use." }
+  quando: { pt: "Vaga que pede nuvem e produto que precisa crescer.", en: "Jobs that ask for cloud and products that need to grow." }
+  cuidado: { pt: "Crie alerta de gasto no primeiro dia.", en: "Set a billing alert on day one." }
+  url: https://docs.aws.amazon.com
+  aqui: [conceitos/o-que-e-nuvem]
+azure:
+  ordem: 49
+  nome: Azure
+  grupo: no-ar
+  faz: { pt: "A nuvem da Microsoft.", en: "Microsoft's cloud." }
+  quando: { pt: "Empresa que já usa Microsoft, .NET ou Active Directory.", en: "Companies already on Microsoft, .NET or Active Directory." }
+  cuidado: { pt: "O nome dos serviços muda entre nuvens. O conceito, quase nunca.", en: "Service names change between clouds. The concept rarely does." }
+  url: https://learn.microsoft.com/en-us/azure/
+  aqui: [conceitos/o-que-e-nuvem]
+googlecloud:
+  ordem: 50
+  nome: Google Cloud
+  grupo: no-ar
+  faz: { pt: "A nuvem do Google, com destaque para dados: BigQuery é dela.", en: "Google's cloud, strong on data: BigQuery lives here." }
+  quando: { pt: "Projeto de dados ou time que já está nela.", en: "Data projects or teams already on it." }
+  cuidado: { pt: "Aprenda uma nuvem bem antes de comparar as três.", en: "Learn one cloud well before comparing all three." }
+  url: https://docs.cloud.google.com/docs
+  aqui: [conceitos/o-que-e-nuvem]
+terraform:
+  ordem: 51
+  nome: Terraform
+  grupo: no-ar
+  faz: { pt: "Descreve a infraestrutura em arquivos e cria tudo a partir deles.", en: "Describes infrastructure in files and creates it all from them." }
+  quando: { pt: "Quando ninguém lembra mais o que foi clicado no painel da nuvem.", en: "When nobody remembers what was clicked in the cloud console." }
+  cuidado: { pt: "Leia o plano antes de aplicar. Ele também sabe apagar.", en: "Read the plan before applying. It can delete, too." }
+  url: https://developer.hashicorp.com/terraform/tutorials
+pytest:
+  ordem: 52
+  nome: Pytest
+  grupo: qualidade
+  linguagens: [python]
+  faz: { pt: "Roda testes em Python e mostra o que saiu diferente do esperado.", en: "Runs Python tests and shows what differed from what you expected." }
+  quando: { pt: "Assim que uma regra importar: cálculo, permissão, data.", en: "As soon as a rule matters: a calculation, a permission, a date." }
+  cuidado: { pt: "Teste que nunca falhou pode não estar testando nada.", en: "A test that has never failed may not be testing anything." }
+  url: https://docs.pytest.org
+vitest:
+  ordem: 53
+  nome: Vitest
+  grupo: qualidade
+  linguagens: [javascript, typescript]
+  faz: { pt: "Testa código JavaScript e TypeScript e repete ao salvar.", en: "Tests JavaScript and TypeScript code and reruns on save." }
+  quando: { pt: "Função, regra e componente do front-end.", en: "Front-end functions, rules and components." }
+  cuidado: { pt: "Teste o que a pessoa vê, não o detalhe interno.", en: "Test what the person sees, not internal details." }
+  url: https://vitest.dev/guide/
+playwright:
+  ordem: 54
+  nome: Playwright
+  grupo: qualidade
+  linguagens: [javascript, typescript, python, java, csharp]
+  faz: { pt: "Abre um navegador de verdade e usa o site como uma pessoa.", en: "Opens a real browser and uses the site like a person." }
+  quando: { pt: "Fluxo que não pode quebrar: entrar, pagar, cadastrar.", en: "Flows that must not break: sign in, pay, register." }
+  cuidado: { pt: "É lento. Cubra poucos caminhos importantes.", en: "It is slow. Cover a few important paths." }
+  url: https://playwright.dev/docs/intro
+figma:
+  ordem: 55
+  nome: Figma
+  grupo: qualidade
+  faz: { pt: "Desenha telas e protótipos com o time vendo junto.", en: "Designs screens and prototypes with the team watching along." }
+  quando: { pt: "Decidir a tela antes de escrever código.", en: "Deciding on a screen before writing code." }
+  cuidado: { pt: "Desenhe também os estados vazio, com erro e carregando.", en: "Draw the empty, error and loading states too." }
+  url: https://help.figma.com

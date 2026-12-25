@@ -1,0 +1,20 @@
+---
+/** O caminho de uma carreira: passos em ordem, com as trocas possíveis. */
+import type { Lang } from "../../../i18n/aprendizado";
+import { uiStacks } from "../../../i18n/aprendizado-stacks";
+import { stacks } from "../../../lib/aprendizado/stacks";
+import Pecas from "./Pecas.astro";
+const { lang, carreira } = Astro.props as { lang: Lang; carreira: string };
+const t = uiStacks[lang];
+const { caminhos } = await stacks();
+const { passos } = caminhos.find((c) => c.id === carreira)!.data;
+---
+<ol class="passos">
+  {passos.map((p) => (
+    <li>
+      <h3>{p.titulo[lang]}</h3>
+      <Pecas lang={lang} ids={p.itens} tamanho={36} />
+      {p.ou.length > 0 && <div class="passos-ou"><span>{t.ou}</span><Pecas lang={lang} ids={p.ou} tamanho={20} /></div>}
+    </li>
+  ))}
+</ol>

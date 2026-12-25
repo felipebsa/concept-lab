@@ -1,0 +1,53 @@
+ordem: 4
+nome: SQL
+frase: { pt: "Você diz o que quer dos dados. O banco decide como buscar.", en: "You say what you want from the data. The database decides how to get it." }
+oque:
+  pt: "SQL é a linguagem dos bancos relacionais. Em vez de escrever o passo a passo, você descreve o resultado: os devedores, do maior para o menor. Ela não faz um sistema sozinha, mas está por trás de quase todo sistema que guarda alguma coisa."
+  en: "SQL is the language of relational databases. Instead of writing the steps, you describe the result: who owes, largest first. It doesn't make a system on its own, but it sits behind almost every system that stores something."
+ficha:
+  desde: { pt: "Anos 1970, padrão desde 1986", en: "1970s, a standard since 1986" }
+  roda: { pt: "O banco lê a consulta, monta um plano e executa.", en: "The database reads the query, builds a plan and runs it." }
+  tipos: { pt: "Definidos em cada coluna. O banco recusa o que não combina, com diferenças entre um e outro.", en: "Set on each column. The database refuses what doesn't fit, with differences between products." }
+areas:
+  - nome: { pt: "Guardar os dados de um sistema", en: "Storing a system's data" }
+    forca: 3
+    faz: { pt: "Criar tabelas, ligar umas às outras e impedir dado impossível.", en: "Create tables, link them and prevent impossible data." }
+    projeto: { pt: "Desenhe as tabelas de uma biblioteca em que o mesmo livro não sai duas vezes.", en: "Design the tables for a library where the same copy can't be lent twice." }
+    com: [postgresql, mysql, sqlite]
+    carreira: back-end
+  - nome: { pt: "Responder perguntas do negócio", en: "Answering business questions" }
+    forca: 3
+    faz: { pt: "Quanto vendeu por mês, quem parou de comprar, qual produto dá prejuízo.", en: "How much sold per month, who stopped buying, which product loses money." }
+    projeto: { pt: "Ache os três melhores clientes de cada mês numa consulta só.", en: "Find each month's top three customers in a single query." }
+    com: [postgresql, googlecloud]
+    carreira: ciencia-de-dados
+  - nome: { pt: "Levar dado de um lugar a outro", en: "Moving data around" }
+    forca: 3
+    faz: { pt: "Juntar fontes, limpar e deixar pronto para relatório e IA.", en: "Combine sources, clean them and get them ready for reports and AI." }
+    projeto: { pt: "Junte duas planilhas com nomes escritos diferente e conte o que não casou.", en: "Join two spreadsheets with names spelled differently and count what didn't match." }
+    com: [kafka, postgresql, python]
+    carreira: dados
+  - nome: { pt: "Regra dentro do banco", en: "Rules inside the database" }
+    forca: 2
+    faz: { pt: "Garantir valor único, saldo que não fica negativo e transação completa.", en: "Guarantee unique values, balances that never go negative and complete transactions." }
+    projeto: { pt: "Faça uma transferência que não perde dinheiro se cair no meio.", en: "Write a transfer that loses no money if it fails halfway." }
+    com: [postgresql]
+limites:
+  - quando: { pt: "Tela, login, e-mail e chamada a outros serviços", en: "Screens, login, email and calls to other services" }
+    melhor: [python, typescript]
+    porque: { pt: "SQL cuida dos dados. O resto do sistema fica em outra linguagem.", en: "SQL looks after the data. The rest of the system lives in another language." }
+  - quando: { pt: "Conta com muitos passos e repetição", en: "Computation with many steps and loops" }
+    melhor: [python]
+    porque: { pt: "Traga só os dados necessários e calcule fora, com código fácil de testar.", en: "Bring only the data you need and compute outside, in code that is easy to test." }
+confusao: { pt: "SQL é a linguagem. PostgreSQL, MySQL e SQLite são bancos que a entendem, cada um com seu sotaque.", en: "SQL is the language. PostgreSQL, MySQL and SQLite are databases that understand it, each with its own accent." }
+passos:
+  - { pt: "`select`, `where` e `order by` numa tabela só.", en: "`select`, `where` and `order by` on a single table." }
+  - { pt: "`join` e `group by`, com cuidado no que multiplica linha.", en: "`join` and `group by`, watching for what multiplies rows." }
+  - { pt: "Modelagem, chaves e restrições.", en: "Modelling, keys and constraints." }
+  - { pt: "Índice, plano de execução e transação.", en: "Indexes, query plans and transactions." }
+usam:
+  - { nome: Nippon-System, sistema: nippon-system, oque: { pt: "Sistema de uma estética automotiva, com clientes, serviços e caixa.", en: "A car detailing shop's system, with customers, services and cash flow." } }
+  - { nome: "SQLite", url: "https://www.sqlite.org/mostdeployed.html", oque: { pt: "Vem dentro do Android, do iPhone e dos navegadores, segundo a lista do próprio projeto.", en: "Ships inside Android, iPhone and web browsers, according to the project's own list." } }
+trilhas: [sql]
+aulas_nela: [sql]
+oficial: https://www.postgresql.org/docs/current/tutorial.html

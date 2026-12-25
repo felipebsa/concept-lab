@@ -1,0 +1,47 @@
+You open a good site and think "I want to make that". Looking once more teaches nothing. Taking it apart does.
+
+## The problem
+
+A finished layout hides its decisions. You see the whole result and copy the most visible part, like color, which usually matters least on its own.
+
+<Palpite pergunta="A home with a name, a question and three panels. Which layer do you think matters most: grid, space, type or color?">
+
+Press the buttons and compare. The order of importance shows when each one lands on top of the previous.
+
+</Palpite>
+
+The home of [Felipe's site](https://github.com/felipebsa/felipebsa-site/blob/876fe3d6d4528f19415e563acf4def3e3b7c9fff/src/pages/index.astro#L16-L35) is this: the name, "What are you looking for?" and three paths. Below is a simplified version, rebuilt in four layers.
+
+<Camadas lang="en" base={`
+  & .g { display: block; }
+  & h3 { font-size: 18px; font-weight: 400; }
+  & .q { display: block; }
+`} html={`
+  <h3>Felipe Barbosa</h3><p>What are you looking for?</p><div class="g"><div class="q"><b>Clients</b><p>Sites for your business</p></div><div class="q"><b>Jobs</b><p>Projects and code</p></div><div class="q"><b>Study</b><p>Coming soon</p></div></div>
+`} passos={[
+  { nome: "Grid", motivo: "Three equal columns: the three paths weigh the same.", css: "& .g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } & .q { min-width: 0; }" },
+  { nome: "Space", motivo: "Little between name and question, a lot before the panels.", css: "& h3 { margin-bottom: 6px; } & .g { margin-top: 24px; } & .q { padding: 8px; }" },
+  { nome: "Type", motivo: "The name becomes the biggest thing on screen, in capitals. The panel names come next in order.", css: "& h3 { font-size: 34px; font-weight: 800; line-height: 0.95; text-transform: uppercase; } & .q b { display: block; font-size: 12px; text-transform: uppercase; } & .q p { font-size: 12px; }" },
+  { nome: "Color", motivo: "Each panel gets its own background. The one that leads nowhere yet stays the faintest.", css: "& h3 { color: var(--primary); } & .q { min-height: 110px; display: flex; flex-direction: column; justify-content: flex-end; background: var(--surface-sunken); } & .q:nth-child(2) { background: var(--sage); color: var(--on-amber); } & .q:nth-child(3) { background: transparent; border: 1px dashed var(--border-strong); color: var(--ink-muted); }" }
+]} legenda="Simplified rebuild for study, without the original's photos, glass or animation." />
+
+## The layers, in order
+
+1. **What is said and in what order.** Who you reached, what you can do, where to go.
+2. **Grid.** How many columns and what that claims.
+3. **Space.** What belongs together.
+4. **Type.** What is seen first.
+5. **Color.** What stands apart and what fades.
+6. **Motion.** What it explains. In the original, the glass slats rise on entry and ripple under the mouse.
+
+The original also has decisions the rebuild does not show: on phones the clients panel takes the whole row ([lines 43 to 46](https://github.com/felipebsa/felipebsa-site/blob/876fe3d6d4528f19415e563acf4def3e3b7c9fff/src/pages/index.astro#L43-L46)), and on touch screens the ripple is replaced by a still photo, because redrawing every frame was too heavy ([lines 72 to 79](https://github.com/felipebsa/felipebsa-site/blob/876fe3d6d4528f19415e563acf4def3e3b7c9fff/src/pages/index.astro#L72-L79)). A comment in the code says why.
+
+It is like dismantling furniture to learn to assemble it: each piece has a fitting. The comparison breaks because furniture has one right assembly order and a layout has several that work.
+
+## When not to take it all apart
+
+For a small fix, one layer is enough. And not every choice has a strong reason: some are taste. Say "it is taste" when it is.
+
+The common mistake is dismantling only what you see on a computer. Phone decisions are half the work.
+
+<ExpliqueVoce conceito="desmontar-um-layout" lang="en" pergunta="Take apart the first screen of a site you use: what does each layer do?" />
