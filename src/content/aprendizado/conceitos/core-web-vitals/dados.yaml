@@ -1,0 +1,41 @@
+id: core-web-vitals
+trilha: negocio
+nivel: 2
+pergunta: { pt: "O que são LCP, INP e CLS, e quando um site passa?", en: "What are LCP, INP and CLS, and when does a site pass?" }
+resposta:
+  pt: "Carregamento (LCP até 2,5 s), resposta ao toque (INP até 200 ms) e estabilidade visual (CLS até 0,1). Vale o percentil 75 das visitas reais, separado entre celular e computador, nas três."
+  en: "Loading (LCP within 2.5 s), responsiveness (INP within 200 ms) and visual stability (CLS up to 0.1). It is the 75th percentile of real visits, split by mobile and desktop, for all three."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "Aparece em auditoria e em conversa com cliente.", en: "It comes up in audits and client talks." }
+fontes:
+  - { titulo: "web.dev: Optimize LCP", url: "https://web.dev/articles/optimize-lcp", acessado: 2026-12-24 }
+  - { titulo: "web.dev: Web Vitals", url: "https://web.dev/articles/vitals", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Média de LCP 2,0 s. O site passa?", en: "Average LCP 2.0 s. Does it pass?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não dá para saber pela média", en: "The average cannot tell" }
+        explica: { pt: "O critério é o percentil 75.", en: "The criterion is the 75th percentile." }
+      - texto: { pt: "Sim", en: "Yes" }
+        explica: { pt: "A média esconde os lentos.", en: "The average hides slow visits." }
+      - texto: { pt: "Não", en: "No" }
+        explica: { pt: "Também não se conclui.", en: "Nor can you conclude that." }
+  - pergunta: { pt: "Qual o Lighthouse não mede?", en: "Which does Lighthouse not measure?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "INP", en: "INP" }
+        explica: { pt: "Não há usuário interagindo.", en: "No user interacts." }
+      - texto: { pt: "LCP", en: "LCP" }
+        explica: { pt: "Mede.", en: "It does." }
+      - texto: { pt: "CLS", en: "CLS" }
+        explica: { pt: "Mede.", en: "It does." }
+  - pergunta: { pt: "Imagem sem largura e altura piora qual?", en: "An image with no width and height worsens which?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "CLS", en: "CLS" }
+        explica: { pt: "O conteúdo pula quando ela chega.", en: "Content jumps when it arrives." }
+      - texto: { pt: "INP", en: "INP" }
+        explica: { pt: "INP mede a demora para responder a um toque, e a imagem que chega sem espaço desloca o layout.", en: "INP measures the delay answering a tap, while an image with no reserved space shifts the layout." }
+      - texto: { pt: "Nenhum", en: "None" }
+        explica: { pt: "Sem largura e altura o navegador não reserva espaço, e o texto desce quando a foto chega.", en: "With no width and height the browser reserves no space, and text moves down when the photo arrives." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
