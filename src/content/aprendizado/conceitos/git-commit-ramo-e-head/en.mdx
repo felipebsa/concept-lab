@@ -35,6 +35,32 @@ It left the branch, but the commit is still stored. That is what reflog lets you
 
 </Palpite>
 
+## The name comes from the content
+
+Git gives each thing an identifier computed from what it contains. For a file's content (the `blob`), in a repository using SHA-1 (`id_do_blob` means blob id):
+
+```python roda
+import hashlib
+
+def id_do_blob(texto):
+    dados = texto.encode()
+    cab = f"blob {len(dados)}\0".encode()
+    h = hashlib.sha1(cab + dados)
+    return h.hexdigest()
+
+print(id_do_blob("oi\n")[:10])
+print(id_do_blob("oi\n")[:10])
+print(id_do_blob("Oi\n")[:10])
+```
+
+```text saida
+c09fc3cf1b
+c09fc3cf1b
+122f337741
+```
+
+The same text gives the same name, so an unchanged file is not stored again. One different letter gives another. A commit follows the same idea and includes its parent's identifier, which is why rewriting an old commit changes the name of every one after it.
+
 ## An analogy
 
 Commits are notebook pages and the branch is a bookmark. Moving the bookmark tears out nothing. The comparison breaks because pages with no bookmark are eventually collected.

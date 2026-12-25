@@ -18,7 +18,7 @@ quiz:
   - pergunta: {"pt": "A página só mostra o botão Apagar para o dono. A Server Function precisa conferir o dono?", "en": "The page only shows Delete to the owner. Must the Server Function check ownership?"}
     alternativas:
       - {"texto": {"pt": "Sim, ela pode ser chamada sem a página", "en": "Yes, it can be called without the page"}, "explica": {"pt": "Esconder o botão não protege o endpoint.", "en": "Hiding the button does not protect the endpoint."}, "correta": true}
-      - {"texto": {"pt": "Não, o botão já filtra", "en": "No, the button already filters"}, "explica": {"pt": "O pedido não precisa vir do botão.", "en": "The request need not come from the button."}}
+      - {"texto": {"pt": "Não, quem não é dono nem vê o botão para clicar", "en": "No, non-owners never even see the button to click"}, "explica": {"pt": "O pedido não precisa vir do botão.", "en": "The request need not come from the button."}}
       - {"texto": {"pt": "Só em produção", "en": "Only in production"}, "explica": {"pt": "A regra é a mesma em todo lugar.", "en": "The rule is the same everywhere."}}
   - pergunta: {"pt": "O navegador chama uma API em outra origem. O que a API precisa liberar?", "en": "The browser calls an API on another origin. What must the API allow?"}
     alternativas:
@@ -28,6 +28,6 @@ quiz:
   - pergunta: {"pt": "No modelo em que o Next chama a API no servidor, o que ganha?", "en": "When Next calls the API on the server, what do you gain?"}
     alternativas:
       - {"texto": {"pt": "Chaves e endereço interno não vão ao navegador", "en": "Keys and internal addresses stay off the browser"}, "explica": {"pt": "E não há CORS entre Next e API.", "en": "And no CORS between Next and API."}, "correta": true}
-      - {"texto": {"pt": "A API não precisa de autorização", "en": "The API needs no authorization"}, "explica": {"pt": "Ainda precisa.", "en": "It still does."}}
+      - {"texto": {"pt": "A API pode dispensar a autorização, pois confia no Next", "en": "The API can skip authorization, since it trusts Next"}, "explica": {"pt": "Ainda precisa.", "en": "It still does."}}
       - {"texto": {"pt": "Menos saltos de rede", "en": "Fewer network hops"}, "explica": {"pt": "Há um a mais.", "en": "There is one more."}}
 revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

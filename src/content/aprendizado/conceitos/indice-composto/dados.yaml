@@ -16,16 +16,16 @@ quiz:
   - pergunta: {"pt": "Índice (client_id, status). Qual filtro aproveita melhor?", "en": "Index (client_id, status). Which filter uses it best?"}
     alternativas:
       - {"texto": {"pt": "client_id = 42 e status = 'aberto'", "en": "client_id = 42 and status = 'open'"}, "explica": {"pt": "As duas colunas da frente estreitam o trecho lido.", "en": "Both leading columns narrow the part read."}, "correta": true}
-      - {"texto": {"pt": "status = 'aberto' sozinho", "en": "status = 'open' alone"}, "explica": {"pt": "Sem a coluna da frente, os abertos estão espalhados.", "en": "Without the leading column, the open ones are scattered."}}
+      - {"texto": {"pt": "status = 'aberto' sozinho, por estar no índice", "en": "status = 'open' alone, since it is in the index"}, "explica": {"pt": "Sem a coluna da frente, os abertos estão espalhados.", "en": "Without the leading column, the open ones are scattered."}}
       - {"texto": {"pt": "value > 100", "en": "value > 100"}, "explica": {"pt": "value não está no índice.", "en": "value is not in the index."}}
   - pergunta: {"pt": "Um índice (client_id, status) dispensa um índice só em client_id?", "en": "Does an index on (client_id, status) make one on client_id alone unnecessary?"}
     alternativas:
       - {"texto": {"pt": "Quase sempre, porque client_id é a coluna da frente", "en": "Almost always, because client_id is the leading column"}, "explica": {"pt": "Manter os dois gasta escrita e espaço.", "en": "Keeping both costs writes and space."}, "correta": true}
-      - {"texto": {"pt": "Nunca", "en": "Never"}, "explica": {"pt": "O prefixo serve a mesma busca.", "en": "The prefix serves the same search."}}
+      - {"texto": {"pt": "Nunca, porque o composto só serve com as duas colunas", "en": "Never, because the composite only helps with both columns"}, "explica": {"pt": "O prefixo serve a mesma busca.", "en": "The prefix serves the same search."}}
       - {"texto": {"pt": "Só se status não tiver NULL", "en": "Only if status has no NULL"}, "explica": {"pt": "NULL não muda o papel do prefixo.", "en": "NULL does not change the role of the prefix."}}
   - pergunta: {"pt": "Para que serve um índice parcial com where status = 'aberto'?", "en": "What is a partial index with where status = 'open' for?"}
     alternativas:
       - {"texto": {"pt": "Indexar só a parte pequena e consultada", "en": "To index only the small part you query"}, "explica": {"pt": "Fica menor e mais barato de manter.", "en": "It is smaller and cheaper to maintain."}, "correta": true}
       - {"texto": {"pt": "Indexar metade de cada linha", "en": "To index half of each row"}, "explica": {"pt": "O filtro escolhe linhas, não pedaços.", "en": "The filter picks rows, not parts."}}
-      - {"texto": {"pt": "Impedir inserção de outros status", "en": "To block inserting other statuses"}, "explica": {"pt": "Índice parcial não é restrição.", "en": "A partial index is not a constraint."}}
+      - {"texto": {"pt": "Impedir que linhas com outros status sejam inseridas", "en": "To block rows with other statuses from being inserted"}, "explica": {"pt": "Índice parcial não é restrição.", "en": "A partial index is not a constraint."}}
 revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

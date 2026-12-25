@@ -14,7 +14,7 @@ fontes:
 quiz:
   - pergunta: {"pt": "Um efeito faz setTotal(itens.length) quando itens muda. Qual a correção?", "en": "An effect runs setTotal(items.length) when items change. What is the fix?"}
     alternativas:
-      - {"texto": {"pt": "Pôr useCallback no setTotal", "en": "Wrap setTotal in useCallback"}, "explica": {"pt": "O problema é o estado extra.", "en": "The problem is the extra state."}}
+      - {"texto": {"pt": "Envolver o setTotal num useCallback, para estabilizar", "en": "Wrap setTotal in useCallback to stabilise it"}, "explica": {"pt": "O problema é o estado extra.", "en": "The problem is the extra state."}}
       - {"texto": {"pt": "Calcular const total = itens.length na renderização", "en": "Compute const total = items.length during render"}, "explica": {"pt": "O que se deduz do estado não precisa ser estado.", "en": "What can be derived from state need not be state."}, "correta": true}
       - {"texto": {"pt": "Tirar o array de dependências", "en": "Remove the dependency array"}, "explica": {"pt": "Rodaria após toda renderização.", "en": "It would run after every render."}}
   - pergunta: {"pt": "A busca mostra o resultado de um texto antigo. Qual a causa provável?", "en": "Search shows results for older text. Likely cause?"}

@@ -27,6 +27,26 @@ Only the first. Note there is no word script: the attack uses an event attribute
 
 </Palpite>
 
+## Data inside a `<script>`
+
+A common case: the server puts JSON in the page for JavaScript to read. `json.dumps` produces valid JSON and does **not** protect the HTML (`nome` is name):
+
+```python roda
+import json
+
+nome = "</script><script>alert(1)</script>"
+cru = json.dumps({"nome": nome})
+print(cru)
+print(cru.replace("<", "\\u003c"))
+```
+
+```text saida
+{"nome": "</script><script>alert(1)</script>"}
+{"nome": "\u003c/script>\u003cscript>alert(1)\u003c/script>"}
+```
+
+With the first line, the browser would close the block at the first `</script>`, even inside quotes, and open a new one with what came from the user. HTML is read before JavaScript. In the second, `<` became `\u003c`: the JSON still means the same text, and HTML sees no markup at all.
+
 ## An analogy
 
 Reading a letter aloud against doing what it says. The comparison breaks because the browser does not choose: if it looks like markup, it runs.

@@ -17,7 +17,7 @@ quiz:
   - pergunta: {"pt": "Uma divisão por zero não tratada na rota devolve ao cliente?", "en": "An unhandled division by zero in a route returns to the client?"}
     alternativas:
       - {"texto": {"pt": "500 com uma mensagem genérica", "en": "500 with a generic message"}, "explica": {"pt": "O rastro fica no log do servidor.", "en": "The traceback stays in the server log."}, "correta": true}
-      - {"texto": {"pt": "O rastro completo", "en": "The full traceback"}, "explica": {"pt": "Só em modo de depuração, que não deve ir à produção.", "en": "Only in debug mode, which must not reach production."}}
+      - {"texto": {"pt": "O rastro completo do erro, com os arquivos", "en": "The full error traceback, with the files"}, "explica": {"pt": "Só em modo de depuração, que não deve ir à produção.", "en": "Only in debug mode, which must not reach production."}}
       - {"texto": {"pt": "200", "en": "200"}, "explica": {"pt": "É uma falha do servidor.", "en": "It is a server failure."}}
   - pergunta: {"pt": "Serviço 9 não existe. Que status?", "en": "Service 9 does not exist. Which status?"}
     alternativas:
@@ -28,5 +28,5 @@ quiz:
     alternativas:
       - {"texto": {"pt": "404, para não confirmar que o registro existe", "en": "404, so as not to confirm the record exists"}, "explica": {"pt": "403 é válido, mas revela que há algo ali.", "en": "403 is valid but reveals something is there."}, "correta": true}
       - {"texto": {"pt": "500", "en": "500"}, "explica": {"pt": "Não é falha do servidor.", "en": "It is not a server failure."}}
-      - {"texto": {"pt": "200 vazio", "en": "Empty 200"}, "explica": {"pt": "Confunde quem chama.", "en": "It confuses callers."}}
+      - {"texto": {"pt": "200 com um corpo vazio, como se não houvesse nada a mostrar", "en": "200 with an empty body, as if there were nothing to show"}, "explica": {"pt": "Confunde quem chama.", "en": "It confuses callers."}}
 revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

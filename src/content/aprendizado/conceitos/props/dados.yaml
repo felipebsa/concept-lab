@@ -26,7 +26,7 @@ quiz:
       - correta: true
         texto: { pt: "Não; chama uma função recebida", en: "No; it calls a function it was given" }
         explica: { pt: "Quem tem o estado muda.", en: "The owner changes it." }
-      - texto: { pt: "Sim", en: "Yes" }
+      - texto: { pt: "Sim, atribuindo um novo valor dentro dele", en: "Yes, by assigning a new value inside it" }
         explica: { pt: "Props são só leitura.", en: "Props are read-only." }
       - texto: { pt: "Só objetos", en: "Only objects" }
         explica: { pt: "Também não.", en: "Not those either." }
@@ -35,8 +35,8 @@ quiz:
       - correta: true
         texto: { pt: "Não pula: a função é nova a cada vez", en: "Does not skip: the function is new each time" }
         explica: { pt: "A comparação é por referência.", en: "Comparison is by reference." }
-      - texto: { pt: "Pula sempre", en: "Always skips" }
-        explica: { pt: "Não.", en: "No." }
+      - texto: { pt: "Pula, porque a função faz a mesma coisa", en: "Skips, because the function does the same thing" }
+        explica: { pt: "É uma função nova a cada render, e a comparação é por identidade.", en: "It is a new function on every render, and the comparison is by identity." }
       - texto: { pt: "Dá erro", en: "Errors" }
         explica: { pt: "Funciona, sem ganho.", en: "Works, no gain." }
 revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
