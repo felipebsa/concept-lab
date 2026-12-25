@@ -55,7 +55,7 @@ tema: backend          # uma trilha de FILA.md ou comportamental
 nivel: 2               # 1, 2 ou 3
 tipo: trade-off        # conceito, codigo, sql, system-design, trade-off, comportamental
 carreiras: [backend]   # backend, frontend, fullstack, ia, dados, devops
-conceitos: []          # ids de conceitos ligados
+conceitos: []          # ids de conceitos ligados, do principal ao que só aparece
 codigo: []             # igual ao dos conceitos
 titulo: { pt: "...", en: "..." }     # opcional; sem ele, vale a primeira pergunta
 abertura: { pt: "...", en: "..." }   # opcional, Markdown: a situação antes da primeira pergunta
