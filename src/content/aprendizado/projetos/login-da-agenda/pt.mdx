@@ -1,0 +1,878 @@
+No fim da [tela de agendamento](/aprendizado/projetos/tela-de-agendamento) ficou um problema: `GET /bookings` entrega o nome de todos os clientes a qualquer pessoa. Aqui o sistema ganha login. O cliente continua marcando sem conta e vê só o que está ocupado; o barbeiro entra com senha e vê os nomes, **apenas os da própria agenda**.
+
+As saídas vieram da execução deste código, com Python 3.13, FastAPI 0.168, SQLAlchemy 2.1, pwdlib 0.4.2, PostgreSQL 16 e Node 22. Você precisa dos dois projetos anteriores prontos, na pasta `agenda`.
+
+## Etapa 0: partir do que já existe
+
+Em um terminal novo:
+
+```bash
+cd agenda
+source venv/bin/activate   # Git Bash: venv/Scripts/activate
+export DATABASE_URL=postgresql+psycopg://agenda:agenda@localhost/agenda
+export TEST_DATABASE_URL=${DATABASE_URL}_test
+```
+
+`requirements.txt`
+
+```text
+fastapi[standard]==0.168.4
+sqlalchemy==2.1.10
+alembic==1.20.1
+psycopg[binary]==3.3.11
+pytest==9.2.0
+pwdlib[argon2]==0.4.2
+```
+
+```bash
+pip install -r requirements.txt
+```
+
+## Etapa 1: decidir antes de escrever
+
+Duas perguntas diferentes: **quem é você** (autenticação) e **o que você pode ver** (autorização). Login responde só a primeira.
+
+| Decisão | Por quê | O que custa |
+| --- | --- | --- |
+| [Sessão no banco](/aprendizado/conceito/sessao-e-token), não token assinado | Sair da conta apaga uma linha e vale na hora | Uma consulta a mais por pedido |
+| Cookie `HttpOnly`, não `localStorage` | O JavaScript da página não consegue ler o identificador | Precisa pensar em [CSRF](/aprendizado/conceito/csrf) |
+| Sem cadastro público | Quem cria barbeiro é o dono, por um comando | Alguém precisa rodar o comando |
+
+"Entrar com Google" é a outra saída e tira de você a guarda da senha. O preço é depender do provedor e tratar o retorno direito: veja [login com terceiro](/aprendizado/conceito/oauth-login-com-terceiro).
+
+## Etapa 2: tabelas
+
+`app/models.py`
+
+```python
+from datetime import datetime
+
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey
+from sqlalchemy.orm import (
+    DeclarativeBase,
+    Mapped,
+    mapped_column,
+)
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Booking(Base):
+    __tablename__ = "bookings"
+    __table_args__ = (
+        CheckConstraint(
+            "ends_at > starts_at",
+            name="ends_after_start",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    barber_id: Mapped[int]
+    customer: Mapped[str]
+    starts_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True)
+    )
+    ends_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True)
+    )
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(unique=True)
+    password_hash: Mapped[str]
+    barber_id: Mapped[int]
+
+
+class LoginSession(Base):
+    __tablename__ = "sessions"
+
+    # The hash of the token, never the token itself.
+    token_hash: Mapped[str] = mapped_column(
+        primary_key=True
+    )
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE")
+    )
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True)
+    )
+
+
+class LoginFailure(Base):
+    __tablename__ = "login_failures"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(index=True)
+    at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True)
+    )
+```
+
+`migrations/versions/0003_login.py`
+
+```python
+"""users, sessions and failed logins"""
+
+import sqlalchemy as sa
+from alembic import op
+
+revision = "0003"
+down_revision = "0002"
+
+
+def upgrade() -> None:
+    op.create_table(
+        "users",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column(
+            "email",
+            sa.String(),
+            nullable=False,
+            unique=True,
+        ),
+        sa.Column(
+            "password_hash", sa.String(), nullable=False
+        ),
+        sa.Column("barber_id", sa.Integer(), nullable=False),
+    )
+    op.create_table(
+        "sessions",
+        sa.Column(
+            "token_hash", sa.String(), primary_key=True
+        ),
+        sa.Column(
+            "user_id",
+            sa.Integer(),
+            sa.ForeignKey("users.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
+        sa.Column(
+            "expires_at",
+            sa.DateTime(timezone=True),
+            nullable=False,
+        ),
+    )
+    op.create_table(
+        "login_failures",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("email", sa.String(), nullable=False),
+        sa.Column(
+            "at", sa.DateTime(timezone=True), nullable=False
+        ),
+    )
+    op.create_index(
+        "ix_login_failures_email",
+        "login_failures",
+        ["email"],
+    )
+
+
+def downgrade() -> None:
+    op.drop_table("login_failures")
+    op.drop_table("sessions")
+    op.drop_table("users")
+```
+
+A tabela `sessions` guarda o **hash** do identificador. Quem copiar o banco não consegue entrar com o que leu. Para isso um SHA-256 basta, porque o identificador é sorteado e longo. A senha é outra história: é curta e escolhida por gente, então pede um [algoritmo lento](/aprendizado/conceito/guardar-senha).
+
+```bash
+alembic upgrade head
+```
+
+## Etapa 3: entrar e sair
+
+`app/auth.py`
+
+```python
+import hashlib
+import os
+import secrets
+from datetime import UTC, datetime, timedelta
+from typing import Annotated
+
+from fastapi import (
+    APIRouter,
+    Cookie,
+    Depends,
+    HTTPException,
+    Response,
+)
+from pwdlib import PasswordHash
+from pydantic import BaseModel, Field
+from sqlalchemy import delete, func, select
+from sqlalchemy.orm import Session
+
+from app.db import get_session
+from app.models import LoginFailure, LoginSession, User
+
+LIFETIME = timedelta(hours=8)
+MAX_FAILURES = 5
+WINDOW = timedelta(minutes=15)
+SECURE = os.environ.get("COOKIE_SECURE") != "false"
+
+hasher = PasswordHash.recommended()
+# Checked when the e-mail does not exist, so that
+# both wrong cases take about the same time.
+DUMMY = hasher.hash("no such user")
+
+router = APIRouter()
+Db = Annotated[Session, Depends(get_session)]
+
+
+class Credentials(BaseModel):
+    email: str = Field(max_length=254)
+    password: str = Field(max_length=128)
+
+
+def digest(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+@router.post("/login", status_code=204)
+def login(data: Credentials, response: Response, db: Db):
+    email = data.email.strip().lower()
+    now = datetime.now(UTC)
+    # One attempt at a time per e-mail.
+    db.execute(
+        select(
+            func.pg_advisory_xact_lock(
+                1, func.hashtext(email)
+            )
+        )
+    )
+    failures = db.scalar(
+        select(func.count())
+        .select_from(LoginFailure)
+        .where(
+            LoginFailure.email == email,
+            LoginFailure.at > now - WINDOW,
+        )
+    )
+    if failures >= MAX_FAILURES:
+        raise HTTPException(429, "try again later")
+
+    user = db.scalar(
+        select(User).where(User.email == email)
+    )
+    stored = user.password_hash if user else DUMMY
+    right = hasher.verify(data.password, stored)
+    if not (user and right):
+        db.add(LoginFailure(email=email, at=now))
+        db.commit()
+        raise HTTPException(401, "wrong e-mail or password")
+
+    token = secrets.token_urlsafe(32)
+    db.execute(
+        delete(LoginFailure).where(
+            LoginFailure.email == email
+        )
+    )
+    db.add(
+        LoginSession(
+            token_hash=digest(token),
+            user_id=user.id,
+            expires_at=now + LIFETIME,
+        )
+    )
+    db.commit()
+    response.set_cookie(
+        "session",
+        token,
+        max_age=int(LIFETIME.total_seconds()),
+        httponly=True,
+        secure=SECURE,
+        samesite="lax",
+    )
+
+
+def current_user(
+    db: Db,
+    session: Annotated[str | None, Cookie()] = None,
+) -> User:
+    user = db.scalar(
+        select(User)
+        .join(LoginSession)
+        .where(
+            LoginSession.token_hash == digest(session or ""),
+            LoginSession.expires_at > datetime.now(UTC),
+        )
+    )
+    if not user:
+        raise HTTPException(401, "not logged in")
+    return user
+
+
+Logged = Annotated[User, Depends(current_user)]
+
+
+@router.post("/logout", status_code=204)
+def logout(
+    response: Response,
+    db: Db,
+    session: Annotated[str | None, Cookie()] = None,
+):
+    db.execute(
+        delete(LoginSession).where(
+            LoginSession.token_hash == digest(session or "")
+        )
+    )
+    db.commit()
+    response.delete_cookie("session")
+
+
+@router.get("/me")
+def me(user: Logged):
+    return {"email": user.email}
+```
+
+Quatro linhas que parecem detalhe:
+
+- `DUMMY`: sem ela, e-mail que não existe responde mais rápido que senha errada, e dá para descobrir quem tem conta medindo o tempo.
+- A mesma mensagem nos dois casos, pelo mesmo motivo.
+- `samesite="lax"`: o navegador não manda o cookie num `POST` vindo de outro site.
+- `pg_advisory_xact_lock`: um palpite por vez para cada e-mail.
+
+<Palpite pergunta="O código conta as falhas e recusa depois de 5. Sem a linha da trava, quantos de 20 palpites simultâneos são testados?">
+
+Quase todos. Os vinte contam as falhas ao mesmo tempo, todos leem zero e todos passam. Tiramos a trava e rodamos cinco vezes: entre 18 e 19 palpites foram testados.
+
+</Palpite>
+
+É o mesmo defeito do horário duplicado no primeiro projeto: **conferir e depois gravar** não protege contra pedidos simultâneos.
+
+| Outra forma de limitar | O que ganha | O que custa |
+| --- | --- | --- |
+| Por e-mail (a usada aqui) | Protege a conta de quem tenta de vários endereços | Um estranho consegue travar o barbeiro por 15 minutos |
+| Por endereço IP | Não trava a vítima | Muita gente divide um IP, e quem ataca troca de IP |
+
+`app/create_user.py`
+
+```python
+import sys
+from getpass import getpass
+
+from sqlalchemy.orm import Session
+
+from app.auth import hasher
+from app.db import engine
+from app.models import User
+
+
+def main() -> None:
+    email, barber_id = sys.argv[1], int(sys.argv[2])
+    password = getpass("Senha: ")
+    if len(password) < 15:
+        sys.exit("use at least 15 characters")
+
+    with Session(engine) as db:
+        db.add(
+            User(
+                email=email.strip().lower(),
+                password_hash=hasher.hash(password),
+                barber_id=barber_id,
+            )
+        )
+        db.commit()
+    print("user created")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+O mínimo de 15 caracteres é o que o [NIST](https://pages.nist.gov/800-63-4/sp800-63b.html) exige quando a senha é o único fator. Uma frase é mais fácil de lembrar do que símbolos.
+
+## Etapa 4: cada um vê o seu
+
+`app/schemas.py`
+
+```python
+from typing import Self
+
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    model_validator,
+)
+
+
+class BookingIn(BaseModel):
+    barber_id: int = Field(gt=0)
+    customer: str = Field(min_length=1, max_length=80)
+    starts_at: AwareDatetime
+    ends_at: AwareDatetime
+
+    @model_validator(mode="after")
+    def check_order(self) -> Self:
+        if self.ends_at <= self.starts_at:
+            raise ValueError("ends_at must be after starts_at")
+        return self
+
+
+class BookingOut(BookingIn):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+
+
+class Busy(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    starts_at: AwareDatetime
+    ends_at: AwareDatetime
+```
+
+`app/main.py`
+
+```python
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, HTTPException
+from sqlalchemy import func, select, text
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.auth import Logged, router
+from app.db import get_session
+from app.models import Booking
+from app.schemas import BookingIn, BookingOut, Busy
+
+app = FastAPI()
+app.include_router(router)
+Db = Annotated[Session, Depends(get_session)]
+
+
+@app.post(
+    "/bookings",
+    status_code=201,
+    response_model=BookingOut,
+)
+def create_booking(data: BookingIn, db: Db):
+    # One booking at a time per barber.
+    db.execute(
+        select(func.pg_advisory_xact_lock(data.barber_id))
+    )
+    booking = Booking(**data.model_dump())
+    db.add(booking)
+    try:
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+        cause = error.orig.diag.constraint_name
+        if cause != "no_overlap":
+            raise
+        raise HTTPException(409, "time already taken")
+    return booking
+
+
+@app.get("/health")
+def health(db: Db):
+    db.execute(text("SELECT 1"))
+    return {"status": "ok"}
+
+
+@app.get("/busy", response_model=list[Busy])
+def list_busy(barber_id: int, db: Db):
+    query = (
+        select(Booking)
+        .where(Booking.barber_id == barber_id)
+        .order_by(Booking.starts_at, Booking.id)
+    )
+    return db.scalars(query).all()
+
+
+# Who is asking comes from the session, not the URL.
+@app.get("/bookings", response_model=list[BookingOut])
+def list_bookings(user: Logged, db: Db):
+    query = (
+        select(Booking)
+        .where(Booking.barber_id == user.barber_id)
+        .order_by(Booking.starts_at, Booking.id)
+    )
+    return db.scalars(query).all()
+
+
+# The built screen, served from the same origin.
+# Mounted last, so the routes above win.
+DIST = Path("web/dist")
+if DIST.is_dir():
+    app.mount("/", StaticFiles(directory=DIST, html=True))
+```
+
+A rota `/bookings` **não recebe mais** `barber_id`. Se recebesse, o barbeiro 1 trocaria o número na URL e leria a agenda do 2: estaria autenticado e sem [autorização](/aprendizado/conceito/autorizacao-por-dono). O número agora vem da sessão. `/busy` é pública e devolve só começo e fim.
+
+## Etapa 5: a tela do barbeiro
+
+A tela pública passa a ler `/busy`. Em `web/src/api.ts`, troque o endereço de `listBookings`:
+
+```ts
+    `/busy?barber_id=${barberId}`,
+```
+
+`web/vite.config.ts`
+
+```ts
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
+
+const api = 'http://127.0.0.1:8000'
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    proxy: {
+      '/bookings': api,
+      '/busy': api,
+      '/health': api,
+      '/login': api,
+      '/logout': api,
+      '/me': api,
+    },
+  },
+  test: { environment: 'jsdom' },
+})
+```
+
+`web/src/Staff.tsx`
+
+```tsx
+import { useCallback, useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+
+type Booking = {
+  id: number
+  customer: string
+  starts_at: string
+}
+
+const when = new Intl.DateTimeFormat('pt-BR', {
+  dateStyle: 'short',
+  timeStyle: 'short',
+  timeZone: 'America/Sao_Paulo',
+})
+
+async function read(): Promise<Booking[] | 'login'> {
+  const response = await fetch('/bookings')
+  if (response.status === 401) return 'login'
+  if (!response.ok) throw new Error('list failed')
+  return response.json()
+}
+
+const ERRORS: Record<number, string> = {
+  401: 'E-mail ou senha incorretos.',
+  429: 'Muitas tentativas. Espere 15 minutos.',
+}
+
+export default function Staff() {
+  const [rows, setRows] = useState<Booking[] | 'login'>()
+  const [error, setError] = useState('')
+
+  const load = useCallback(
+    () =>
+      read()
+        .then(setRows)
+        .catch(() => setError('Não deu para ler a agenda.')),
+    [],
+  )
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  async function login(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError('')
+    const form = new FormData(event.currentTarget)
+    try {
+      const response = await fetch('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(form)),
+      })
+      if (response.ok) return load()
+      setError(ERRORS[response.status] ?? 'Não deu certo.')
+    } catch {
+      setError('Sem conexão. Tente de novo.')
+    }
+  }
+
+  async function logout() {
+    await fetch('/logout', { method: 'POST' })
+    setRows('login')
+  }
+
+  return (
+    <main>
+      <h1>Minha agenda</h1>
+      {rows === undefined && !error && <p>Carregando...</p>}
+
+      {rows === 'login' && (
+        <form onSubmit={login}>
+          <label>
+            E-mail
+            <input
+              name="email"
+              type="email"
+              autoComplete="username"
+              required
+            />
+          </label>
+          <label>
+            Senha
+            <input
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+            />
+          </label>
+          <button>Entrar</button>
+        </form>
+      )}
+
+      {Array.isArray(rows) && (
+        <>
+          {rows.length === 0 && <p>Nada marcado.</p>}
+          <ol>
+            {rows.map((b) => (
+              <li key={b.id}>
+                {when.format(new Date(b.starts_at))}{' '}
+                {b.customer}
+              </li>
+            ))}
+          </ol>
+          <button type="button" onClick={logout}>
+            Sair
+          </button>
+        </>
+      )}
+
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+```
+
+`web/src/main.tsx`
+
+```tsx
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import App from './App.tsx'
+import './index.css'
+import Staff from './Staff.tsx'
+
+addEventListener('hashchange', () => location.reload())
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    {location.hash === '#painel' ? <Staff /> : <App />}
+  </StrictMode>,
+)
+```
+
+A tela não "sabe" se está logada: o cookie é invisível para o JavaScript. Ela pede a agenda e, se vier `401`, mostra o formulário. Os atributos `autoComplete` deixam o gerenciador de senhas preencher.
+
+## Etapa 6: criar o barbeiro e conferir
+
+```bash
+python -m app.create_user caio@example.com 1
+```
+
+Ele pede a senha sem mostrar o que você digita. Usamos `frase longa de teste`. Suba a API com `uvicorn app.main:app --reload` e, em outro terminal:
+
+```bash
+B='{"barber_id":1,"customer":"Ana",
+"starts_at":"2027-01-04T10:00:00-03:00",
+"ends_at":"2027-01-04T10:30:00-03:00"}'
+J='Content-Type: application/json'
+curl -s -o /dev/null -H "$J" -d "$B" localhost:8000/bookings
+curl -s -w '  %{http_code}\n' localhost:8000/bookings
+curl -s -w '  %{http_code}\n' 'localhost:8000/busy?barber_id=1'
+```
+
+```text
+{"detail":"not logged in"}  401
+[{"starts_at":"2027-01-04T13:00:00Z","ends_at":"2027-01-04T13:30:00Z"}]  200
+```
+
+Agora entrando, com o cookie guardado num arquivo:
+
+```bash
+L='{"email":"caio@example.com",
+"password":"frase longa de teste"}'
+curl -si -c jar -H "$J" -d "$L" localhost:8000/login
+curl -s -b jar -w '  %{http_code}\n' localhost:8000/bookings
+rm jar
+```
+
+Entre as linhas da primeira resposta:
+
+```text
+set-cookie: session=…; HttpOnly; Max-Age=28800; Path=/; SameSite=lax; Secure
+```
+
+E a agenda, com o nome:
+
+```text
+[{"barber_id":1,"customer":"Ana","starts_at":"2027-01-04T13:00:00Z","ends_at":"2027-01-04T13:30:00Z","id":1}]  200
+```
+
+`Secure` manda o cookie só por HTTPS. Chrome e curl abrem exceção para `localhost`. Se o seu navegador não abrir, use `export COOKIE_SECURE=false` **só na sua máquina**.
+
+Na tela, rode `npm run dev` dentro de `web` e abra `http://localhost:5173/#painel`.
+
+## Etapa 7: testar o que um estranho tentaria
+
+`tests/test_auth.py`
+
+```python
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import text, update
+from sqlalchemy.orm import Session
+
+from app.auth import hasher
+from app.db import engine
+from app.main import app
+from app.models import LoginSession, User
+
+PASSWORD = "frase longa de teste"
+HASH = hasher.hash(PASSWORD)
+
+
+@pytest.fixture(autouse=True)
+def one_barber():
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "TRUNCATE users, login_failures "
+                "RESTART IDENTITY CASCADE"
+            )
+        )
+    with Session(engine) as db:
+        db.add(
+            User(
+                email="caio@example.com",
+                password_hash=HASH,
+                barber_id=1,
+            )
+        )
+        db.commit()
+
+
+@pytest.fixture
+def web():
+    # https, or the client drops a Secure cookie.
+    with TestClient(app, base_url="https://test") as c:
+        yield c
+
+
+def login(web, password=PASSWORD, email="caio@example.com"):
+    data = {"email": email, "password": password}
+    return web.post("/login", json=data)
+
+
+def book(web, barber_id, customer, hour):
+    data = {
+        "barber_id": barber_id,
+        "customer": customer,
+        "starts_at": f"2027-01-04T{hour}:00:00-03:00",
+        "ends_at": f"2027-01-04T{hour}:30:00-03:00",
+    }
+    assert web.post("/bookings", json=data).status_code == 201
+
+
+def test_names_need_login(web):
+    book(web, 1, "Ana", "10")
+    assert web.get("/bookings").status_code == 401
+    busy = web.get("/busy?barber_id=1").json()
+    assert list(busy[0]) == ["starts_at", "ends_at"]
+
+
+def test_each_barber_sees_only_their_own(web):
+    book(web, 1, "Ana", "10")
+    book(web, 2, "Bia", "11")
+    assert login(web).status_code == 204
+
+    rows = web.get("/bookings?barber_id=2").json()
+
+    assert [r["customer"] for r in rows] == ["Ana"]
+
+
+def test_wrong_password_and_unknown_email_look_alike(web):
+    wrong = login(web, "outra senha qualquer")
+    unknown = login(web, email="x@example.com")
+    assert wrong.status_code == unknown.status_code == 401
+    assert wrong.json() == unknown.json()
+
+
+def test_logout_kills_the_session(web):
+    login(web)
+    token = web.cookies["session"]
+    web.post("/logout")
+
+    web.cookies.set("session", token)
+    assert web.get("/me").status_code == 401
+
+
+def test_expired_session_is_refused(web):
+    login(web)
+    past = datetime.now(UTC) - timedelta(minutes=1)
+    with engine.begin() as connection:
+        connection.execute(
+            update(LoginSession).values(expires_at=past)
+        )
+    assert web.get("/me").status_code == 401
+
+
+def test_twenty_guesses_at_once_get_five_tries(web):
+    def guess(_):
+        return login(web, "palpite errado").status_code
+
+    with ThreadPoolExecutor(20) as pool:
+        codes = sorted(pool.map(guess, range(20)))
+
+    assert codes == [401] * 5 + [429] * 15
+    assert login(web).status_code == 429
+```
+
+```bash
+pytest -q
+```
+
+```text
+.............                                                            [100%]
+13 passed in 1.30s
+```
+
+Note que os testes usam `https://test`: com `http`, o cliente de teste guardaria o cookie `Secure` e não o mandaria de volta.
+
+## Etapa 8: o que muda no ar
+
+O `Dockerfile` continua o mesmo. No provedor: HTTPS obrigatório, `COOKIE_SECURE` sem definir, e o comando `python -m app.create_user` rodado no terminal do serviço. Não publicamos em provedor nenhum.
+
+| Ainda falta | Por que importa |
+| --- | --- |
+| Trocar e recuperar senha | Sem isso, senha esquecida vira mexida no banco |
+| Segundo fator | Senha vazada em outro site entra aqui |
+| Apagar sessões e falhas vencidas | As duas tabelas só crescem, e qualquer e-mail inventado grava uma falha |
+| Limite para marcar horário | Um script ainda lota a agenda sem ter conta |
+
+## Para praticar
+
+1. Faça o barbeiro cancelar um horário. Teste que ele não cancela o do colega.
+2. Crie "sair de todos os aparelhos".
+3. Escreva a limpeza das falhas antigas e diga quando ela roda.
