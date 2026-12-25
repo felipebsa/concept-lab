@@ -132,7 +132,7 @@ Each index takes space and has to be updated on every `insert`, `update` and `de
 
 ## From the forums: why does LIKE ignore the index?
 
-Someone [showed the PostgreSQL list](https://www.postgresql.org/message-id/20220126121306.k6ilsxl7vy2ppmjn@jrouhaud) a search for `like 'Z 9610%'` that read over a million rows to find one, with an index on the column. The reason is how text is sorted. Many databases sort by the rules of a language, and under those rules texts with the same beginning may not sit together. Here `collate "unicode"` imitates that case:
+Someone [showed the PostgreSQL list](https://www.postgresql.org/message-id/20220126121306.k6ilsxl7vy2ppmjn@jrouhaud) a search for `like 'Z 9610%'` that read over five million rows to find one, with an index on the column. The reason is how text is sorted. Many databases sort by the rules of a language, and under those rules texts with the same beginning may not sit together. Here `collate "unicode"` imitates that case:
 
 ```sql roda
 create table clients (
