@@ -1,11 +1,14 @@
-/** Índice de "Por onde começar": um arquivo por idioma, baixado só por essa página. */
+/** Índice de "Por onde começar" e da busca: um arquivo por idioma, baixado só quando alguém procura. */
 import { getCollection } from "astro:content";
 import type { Lang } from "../../i18n/aprendizado";
 import { conteudo } from "./conteudo";
 import { rotas } from "./rotas";
 import { tradeOffs } from "./trade-offs";
 import { traduz } from "./traduz";
-import type { Item, Stack } from "./sugerir";
+import { rotasCarreira } from "./rotas-carreira";
+import { sistemas } from "./sistemas";
+import { stacks } from "./stacks";
+import { INICIO, type Item, type Stack } from "./sugerir";
 
 // Tema da pergunta ou do trade-off, e trilha do conceito, para as stacks da tela.
 const DE: Record<string, Stack[]> = {
@@ -26,16 +29,44 @@ const DE: Record<string, Stack[]> = {
   "estudar-com-ia": ["ia"],
 };
 
+/** Nomes que a pessoa usaria e que não estão no texto do item. INICIO marca o que serve para quem nunca programou. */
+const TAMBEM: Record<string, string> = {
+  "linguagem/python": INICIO,
+  "ferramenta/html": `${INICIO} site loja store`,
+  "aula/fundamentos/cliente-e-servidor": INICIO,
+  "trilha/frontend": "site pagina tela loja store",
+  "carreira/front-end": "site",
+  "carreira/mobile": "celular app aplicativo",
+  "pergunta/be-limite-de-pedidos": "rate limit rate limiting forca bruta brute force",
+};
+const usados = new Set<string>();
+const tambem = (chave: string) => {
+  usados.add(chave);
+  return TAMBEM[chave] ?? "";
+};
+
 export async function dadosComecar(lang: Lang): Promise<Item[]> {
-  const { conceitos, aulas, perguntas } = await conteudo();
+  const { trilhas, conceitos, aulas, perguntas } = await conteudo();
+  const { linguagens, tecnologias, carreiras } = await stacks();
   const semCrase = (t: string) => t.replaceAll("`", "");
-  return [
-    ...aulas.map(({ id, data: a }) => ({
+  const itens: Item[] = [
+    ...trilhas
+      .filter((x) => x.data.aulas.length)
+      .map((x) => ({
+        url: rotas.trilha(lang, x.id),
+        tipo: "trilha" as const,
+        titulo: traduz(x.data, lang).nome,
+        resumo: traduz(x.data, lang).resumo,
+        termos: tambem(`trilha/${x.id}`),
+        stacks: DE[x.id] ?? [],
+        nivel: 1,
+      })),
+    ...trilhas.flatMap((x) => x.data.aulas.map((nome) => aulas.find((a) => a.id === `${x.id}/${nome}`)!)).map(({ id, data: a }) => ({
       url: rotas.aula(lang, id),
       tipo: "aula" as const,
       titulo: traduz(a, lang).titulo,
       resumo: traduz(a, lang).resumo,
-      termos: "",
+      termos: tambem(`aula/${id}`),
       stacks: DE[id.split("/")[0]!] ?? [],
       nivel: 1,
     })),
@@ -54,7 +85,7 @@ export async function dadosComecar(lang: Lang): Promise<Item[]> {
       titulo: semCrase((p.titulo ?? p.passos[0]!.pergunta)[lang]),
       resumo: semCrase([p.abertura?.[lang], ...p.passos.map((x) => x.pergunta[lang])].filter(Boolean).join(" ")),
       // O id é descritivo (ex.: py-closure-laco) e traz o nome do assunto.
-      termos: [id, ...p.conceitos].join(" ").replaceAll("-", " "),
+      termos: [id, ...p.conceitos].join(" ").replaceAll("-", " ") + " " + tambem(`pergunta/${id}`),
       // As perguntas de Python e as de back-end do banco usam Python.
       stacks: [...(DE[p.tema] ?? []), ...(/^(py|be)-/.test(id) ? (["python"] as const) : [])],
       nivel: p.nivel,
@@ -77,5 +108,45 @@ export async function dadosComecar(lang: Lang): Promise<Item[]> {
       stacks: ["logica" as const],
       nivel: 1,
     })),
+    ...(await sistemas()).map(({ id, data: d }) => ({
+      url: rotas.sistema(lang, id),
+      tipo: "sistema" as const,
+      titulo: `${d.nome}: ${d.pergunta[lang]}`,
+      resumo: `${d.oque[lang]}. ${d.ensina[lang]}`,
+      termos: "",
+      stacks: [],
+      nivel: 2,
+    })),
+    ...linguagens.map(({ id, data: l }) => ({
+      url: rotas.linguagem(lang, id),
+      tipo: "linguagem" as const,
+      titulo: l.nome,
+      resumo: l.frase[lang],
+      termos: `${id} ${tambem(`linguagem/${id}`)}`,
+      cobre: l.areas.map((a) => a.nome[lang]).join(" "),
+      stacks: [],
+      nivel: 1,
+    })),
+    ...tecnologias.map(({ id, data: x }) => ({
+      url: rotas.tecnologia(lang, id),
+      tipo: "ferramenta" as const,
+      titulo: x.nome,
+      resumo: x.faz[lang],
+      termos: `${id} ${tambem(`ferramenta/${id}`)}`,
+      stacks: [],
+      nivel: 1,
+    })),
+    ...carreiras.map(({ id, data: c }) => ({
+      url: rotasCarreira.carreira(lang, id),
+      tipo: "carreira" as const,
+      titulo: c.nome[lang],
+      resumo: c.dia[lang],
+      termos: `${lang === "pt" ? "carreira" : "career"} ${tambem(`carreira/${id}`)}`,
+      stacks: [],
+      nivel: 1,
+    })),
   ];
+  const sobrou = Object.keys(TAMBEM).filter((chave) => !usados.has(chave));
+  if (sobrou.length) throw new Error(`dadosComecar.ts: TAMBEM cita o que não existe: ${sobrou.join(", ")}`);
+  return itens;
 }

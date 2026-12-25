@@ -1,12 +1,12 @@
 ---
-/** Janela de busca. O índice (Pagefind) é gerado no build, um por idioma, e só baixa quando a janela abre. */
+/** Janela de busca. Os dois índices, o de títulos e o do texto (Pagefind), são gerados no build, um por idioma, e só baixam quando a janela abre. */
 import { ui, type Lang } from "../../i18n/aprendizado";
 import { rotas } from "../../lib/aprendizado/rotas";
 const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang].busca;
 const filtros = [["", t.tudo], ["conceito", t.conceitos], ["aula", t.aulas], ["pergunta", t.perguntas], ["trade-off", ui[lang].tradeOff.titulo], ["sistema", ui[lang].sistemas.titulo]] as const;
 ---
-<dialog class="busca" id="busca" aria-labelledby="busca-titulo" data-textos={JSON.stringify(t)}>
+<dialog class="busca" id="busca" aria-labelledby="busca-titulo" data-indice={`${rotas.comecar(lang)}.json`} data-textos={JSON.stringify({ ...t, tipos: ui[lang].comecar.tipos })}>
   <div class="busca-topo">
     <h2 id="busca-titulo">{t.titulo}</h2>
     <button type="button" class="botao-topo" data-fechar aria-label={t.fechar}>
