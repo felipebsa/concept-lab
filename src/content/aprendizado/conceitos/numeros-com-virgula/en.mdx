@@ -89,6 +89,26 @@ The database column is `Numeric(12, 2)`: twelve digits, two after the point. In 
 
 For measurements, charts and statistics, `float` is faster and enough: the data is already approximate. Counting cents with integers also solves money, at the cost of remembering to divide when showing it. The most common mistake is building the `Decimal` from a `float`, which carries the error along. For rounding, decide the rule: `round(2.675, 2)` gives `2.67`, because the stored number is slightly below 2.675.
 
+## From the forums: why does round(2.5) give 2?
+
+[Someone filed this as a Python bug](https://bugs.python.org/issue36082), and the answer was that it is on purpose:
+
+```python roda
+from decimal import Decimal, ROUND_HALF_UP
+
+print([round(v) for v in (0.5, 1.5, 2.5, 3.5)])
+print([str(Decimal(v).quantize(
+    Decimal("1"), rounding=ROUND_HALF_UP))
+    for v in ("0.5", "1.5", "2.5", "3.5")])
+```
+
+```text saida
+[0, 2, 2, 4]
+['1', '2', '3', '4']
+```
+
+Base 2 is not to blame here: 2.5 is stored exactly. When a value falls right in the middle, `round` goes to the **even** neighbour. Always going up would push the sum of many values upwards, and this way some go up and others down. If a contract or the law asks for the rule you learned at school, say so in the code with `ROUND_HALF_UP`.
+
 ## How interviews ask it
 
 **Common question:** "How would you store a price?"

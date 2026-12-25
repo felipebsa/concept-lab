@@ -87,6 +87,21 @@ start_date: datetime
 
 Para arquivos grandes, imagens ou volumes enormes de números, formatos binários ou envio de arquivo gastam menos. Para o resto, JSON ganha por qualquer um conseguir ler. O erro mais comum é confiar que o tipo sobrevive à viagem.
 
+## Dúvida de fórum: o id chegou com o final trocado
+
+A API mandou `3820228000000079015` e a tela [ficou com outro número](https://forum.freecodecamp.org/t/how-to-get-correct-integer-while-using-json-parse/316487), terminado em três zeros. Dá para repetir no Node:
+
+```text
+> JSON.parse('{"id": 3820228000000079015}').id
+3820228000000079000
+> JSON.parse('{"id": "3820228000000079015"}').id
+'3820228000000079015'
+```
+
+O JSON estava certo. Quem perdeu os dígitos foi o JavaScript, que só garante inteiros exatos até `9007199254740991`. Não há erro: a tela passa a pedir um registro que não existe, ou o de outra pessoa.
+
+O conserto é na API: mande o id como **texto**. Ninguém soma ids, então nada se perde. Converter depois do `JSON.parse` não adianta, porque ali o número certo já sumiu.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Como você trafega datas e dinheiro numa API?"

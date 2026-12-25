@@ -64,6 +64,26 @@ A sealed envelope carried by a courier who shows ID. The comparison breaks becau
 
 TLS protects the road. It does not protect what the server does with data, nor against a look-alike name. The most common development mistake is turning verification off (`-k`, `verify=False`) "just to test" and forgetting.
 
+## From the forums: can the URL be read on the way?
+
+[The question](https://www.linuxquestions.org/questions/linux-security-4/can-url-used-inside-an-https-session-be-read-by-http-proxy-659199/) was about an address with the password in it, and the only reply said HTTPS does not protect the URL. We measured it. We put a middleman between `curl` and a server with TLS, asked for `https://loja.exemplo/entrar?senha=abc123` (`entrar` is sign in, `senha` password) and searched for each part in the bytes that went by:
+
+```text
+loja.exemplo  shows up
+/entrar       does not
+abc123        does not
+```
+
+Someone on the way sees **which site** you talk to, and neither the page nor the parameters. The [US government's HTTPS guide](https://https.cio.gov/faq) says the same. The exception is a network that installed its own certificate on the machine, as some companies do: it opens the connection in the middle.
+
+Even so, do not put a password in the URL. In the same test, the server's log read:
+
+```text
+"GET /entrar?senha=abc123 HTTP/1.1" 200
+```
+
+TLS ends at the server, and there the whole URL goes into the log. It also stays in the browser history. A secret goes in the body or in a header.
+
 ## How interviews ask it
 
 **Common question:** "What does HTTPS protect?"
