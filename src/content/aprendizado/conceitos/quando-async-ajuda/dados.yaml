@@ -28,14 +28,14 @@ quiz:
         explica: { pt: "É processador, não espera.", en: "That is CPU, not waiting." }
       - texto: { pt: "Chamar três APIs", en: "Calling three APIs" }
         explica: { pt: "É espera.", en: "That is waiting." }
-      - texto: { pt: "Várias consultas com driver assíncrono", en: "Several queries with an async driver" }
+      - texto: { pt: "Várias consultas ao banco feitas com um driver assíncrono", en: "Several database queries made through an async driver" }
         explica: { pt: "É espera.", en: "That is waiting." }
   - pergunta: { pt: "await numa linha depois da outra roda junto?", en: "Do awaits on consecutive lines run together?" }
     alternativas:
       - correta: true
         texto: { pt: "Não; a segunda começa quando a primeira termina", en: "No; the second starts when the first ends" }
         explica: { pt: "Para juntar, use gather ou tarefas.", en: "To overlap, use gather or tasks." }
-      - texto: { pt: "Sim, sempre", en: "Yes, always" }
+      - texto: { pt: "Sim, o await faz as duas chamadas rodarem ao mesmo tempo", en: "Yes, await makes both calls run at the same time" }
         explica: { pt: "await espera.", en: "await waits." }
       - texto: { pt: "Só em FastAPI", en: "Only in FastAPI" }
         explica: { pt: "É do Python.", en: "It is Python." }

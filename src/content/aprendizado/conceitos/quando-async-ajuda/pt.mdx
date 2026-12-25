@@ -58,6 +58,31 @@ Há **uma** linha de execução. Em cada `await` a tarefa devolve o controle ao 
 
 Se o frete depende do estoque, a fila é obrigatória. E juntar duzentas chamadas de uma vez pode derrubar o serviço do outro lado: limite quantas vão juntas.
 
+## Conta não se sobrepõe
+
+A mesma forma, agora com processamento no lugar da espera:
+
+```python roda
+async def somar(nome):
+    print("começa", nome)
+    sum(range(100_000))
+    print("termina", nome)
+
+async def duas():
+    await asyncio.gather(somar("a"), somar("b"))
+
+asyncio.run(duas())
+```
+
+```text saida
+começa a
+termina a
+começa b
+termina b
+```
+
+Mesmo com `gather`, `b` só começa quando `a` acaba: não houve `await` no meio para ceder a vez. No trabalho, o caso aparece em relatório, redimensionar imagem e hash de senha.
+
 ## Onde a analogia falha
 
 É a lanchonete em que você pega a senha e conversa enquanto espera, imagem da [documentação do FastAPI](https://fastapi.tiangolo.com/async/). Falha num ponto: conta pesada não é espera na fila, é você mesmo na chapa.
@@ -65,5 +90,11 @@ Se o frete depende do estoque, a fila é obrigatória. E juntar duzentas chamada
 ## Quando não usar
 
 Sem espera, `async` só acrescenta complicação. O erro mais comum é escrever `async def` em tudo e continuar chamando um await depois do outro.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença entre concorrência e paralelismo? Quando `async` ajuda?"
+
+Uma boa resposta diz que `async` alterna enquanto há espera, numa linha de execução só, e que conta pesada pede outro processo.
 
 <ExpliqueVoce conceito="quando-async-ajuda" lang="pt" pergunta="Numa rota sua, o que é espera e o que é processamento?" />

@@ -43,6 +43,19 @@ O dono vê **tudo**, até você pedir `FORCE ROW LEVEL SECURITY`.
 
 </Palpite>
 
+## Escrita também é filtrada
+
+No mesmo banco embutido, como `app` na loja a, com um pedido de cada loja:
+
+```sql
+UPDATE pedidos SET total = 0 WHERE id = 2;
+-- 0 linhas: o pedido é da loja b
+DELETE FROM pedidos;
+-- 1 linha: só a da loja a
+```
+
+Não há erro. A linha da outra loja simplesmente não existe para essa consulta, e por isso o código deve olhar quantas linhas mudaram. Sem um `WITH CHECK` próprio, a política usa o `USING` também para conferir o que é inserido ou alterado.
+
 ## Quem passa por cima
 
 A [documentação](https://www.postgresql.org/docs/current/ddl-rowsecurity.html) (lida em 24/12/2026): superusuários e papéis com `BYPASSRLS` sempre ignoram; o dono ignora, salvo `FORCE`. Então a aplicação conecta com um usuário que não é nenhum dos três, e as migrações usam outro.
@@ -60,5 +73,11 @@ Um pool entrega a mesma conexão a pedidos diferentes. Se `app.loja` for definid
 Com um banco por cliente, a separação já existe. A política também entra no plano de cada consulta, então meça e crie índice na coluna da loja.
 
 O erro mais comum é ligar a RLS, testar como superusuário, ver tudo e concluir que "não funciona", ou pior, testar pouco e achar que funciona.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que é Row Level Security e quando ela não protege?"
+
+Uma boa resposta explica a política, cita superusuário, `BYPASSRLS` e dono sem `FORCE`, e o cuidado de definir o cliente por transação quando há pool.
 
 <ExpliqueVoce conceito="isolamento-no-banco" lang="pt" pergunta="Com que usuário a sua aplicação conecta no banco, e a RLS valeria para ele?" />

@@ -68,6 +68,35 @@ Rodamos cinco pedidos simultâneos, cada um esperando 1 s, com FastAPI 0.168.4:
 
 A [documentação](https://fastapi.tiangolo.com/async/) (lida em 24/12/2026) explica a última linha: rotas `def` rodam num grupo de threads. E aconselha: na dúvida, `def`.
 
+## Como descobrir que está travando
+
+Como não há erro, meça. Um vigia dorme um tempo curto e confere quanto acordou atrasado:
+
+```python roda
+async def vigia():
+    antes = time.perf_counter()
+    await asyncio.sleep(0.01)
+    return time.perf_counter() - antes > 0.04
+
+async def medir(tarefa):
+    r = await asyncio.gather(vigia(), tarefa())
+    print("travou?", r[0])
+
+asyncio.run(medir(bloqueia))
+asyncio.run(medir(em_thread))
+```
+
+```text saida
+relatório começa
+relatório termina
+travou? True
+relatório começa
+relatório termina
+travou? False
+```
+
+O vigia pediu 10 ms e, com o relatório bloqueando, só voltou depois dos 50. O mesmo sinal em produção é o `/health` lento sem que o banco ou a CPU expliquem. Suspeitos comuns: um cliente HTTP ou driver de banco síncrono, leitura de arquivo grande e hash de senha.
+
 ## Onde a analogia falha
 
 É um caixa único que sai para buscar algo no estoque. Falha porque na vida a fila reclama; aqui o sintoma é só lentidão geral, sem erro.
@@ -77,5 +106,11 @@ A [documentação](https://fastapi.tiangolo.com/async/) (lida em 24/12/2026) exp
 O grupo de threads tem tamanho finito, e conta pesada em Python continua disputando o processador. Para isso, outro processo ou uma fila de tarefas.
 
 O erro mais comum é trocar `def` por `async def` "para ficar mais rápido".
+
+## Como cobram isso
+
+**Pergunta comum:** "O que acontece se eu chamar uma função lenta e síncrona dentro de uma rota `async`?"
+
+Uma boa resposta diz que o laço de eventos para para todos, e oferece as saídas: biblioteca com `await`, rota `def`, `to_thread` ou uma fila para o que é pesado.
 
 <ExpliqueVoce conceito="chamada-que-bloqueia" lang="pt" pergunta="Procure uma rota async no seu código e diga se tudo que ela chama tem await." />

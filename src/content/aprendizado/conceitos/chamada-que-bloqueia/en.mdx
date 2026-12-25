@@ -68,6 +68,35 @@ We ran five simultaneous requests, each waiting 1 s, with FastAPI 0.168.4:
 
 The [documentation](https://fastapi.tiangolo.com/async/) (read on 2026-12-24) explains the last row: `def` routes run in a thread pool. And it advises: if in doubt, `def`.
 
+## How to find out it is freezing
+
+There is no error, so measure. A watcher sleeps briefly and checks how late it woke up:
+
+```python roda
+async def watcher():
+    before = time.perf_counter()
+    await asyncio.sleep(0.01)
+    return time.perf_counter() - before > 0.04
+
+async def measure(task):
+    r = await asyncio.gather(watcher(), task())
+    print("frozen?", r[0])
+
+asyncio.run(measure(blocks))
+asyncio.run(measure(threaded))
+```
+
+```text saida
+report starts
+report ends
+frozen? True
+report starts
+report ends
+frozen? False
+```
+
+The watcher asked for 10 ms and, with the report blocking, only came back after 50. The same sign in production is a slow `/health` that neither the database nor the CPU explains. Usual suspects: a synchronous HTTP client or database driver, reading a large file and password hashing.
+
 ## Where the analogy fails
 
 It is a single cashier who leaves to fetch something from the storeroom. It fails because in life the queue complains; here the only symptom is general slowness, with no error.
@@ -77,5 +106,11 @@ It is a single cashier who leaves to fetch something from the storeroom. It fail
 The thread pool has a finite size, and heavy computation in Python still competes for the processor. For that, another process or a task queue.
 
 The most common mistake is switching `def` to `async def` "to make it faster".
+
+## How it gets asked
+
+**Common question:** "What happens if I call a slow synchronous function inside an `async` route?"
+
+A good answer says the event loop stops for everyone, and offers the ways out: a library with `await`, a `def` route, `to_thread`, or a queue for heavy work.
 
 <ExpliqueVoce conceito="chamada-que-bloqueia" lang="en" pergunta="Find an async route in your code and say whether everything it calls has await." />

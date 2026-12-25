@@ -58,6 +58,35 @@ O pytest vê o parâmetro `banco` e chama a fixture. Com as mesmas funções, um
 
 Criar um banco por teste é lento. O comum é criar o esquema uma vez, abrir uma transação antes de cada teste e desfazer depois. Atenção: se o código testado faz `commit`, o arranjo precisa dar conta disso, e a solução depende da biblioteca.
 
+## Desfazer em vez de recriar, e onde isso fura
+
+```python roda
+db = novo()
+db.commit()
+
+def com_rollback(teste):
+    try:
+        return teste(db)
+    finally:
+        db.rollback()
+
+def que_grava(db):
+    db.execute("INSERT INTO pedidos VALUES (50)")
+    db.commit()
+
+com_rollback(confere_soma)
+print(total(db))
+com_rollback(que_grava)
+print(total(db))
+```
+
+```text saida
+0
+50
+```
+
+O primeiro teste foi desfeito. O segundo fez `commit` e a linha ficou: o `rollback` não apaga o que já foi confirmado. Se o seu código confirma por conta própria, a sessão do teste precisa de um arranjo que segure esse commit, ou o banco tem de ser recriado.
+
 ## Onde a analogia falha
 
 É lavar a louça entre um prato e outro. Falha porque o banco não é a única sobra: arquivo, variável global, cache e relógio também passam de um teste a outro.
@@ -65,5 +94,11 @@ Criar um banco por teste é lento. O comum é criar o esquema uma vez, abrir uma
 ## Quando compartilhar
 
 Recurso caro e só de leitura pode ter escopo de sessão. O erro mais comum é alargar o escopo para ganhar tempo e criar testes que dependem da ordem.
+
+## Como cobram isso
+
+**Pergunta comum:** "Um teste falha só quando roda junto com os outros. Por onde você começa?"
+
+Uma boa resposta procura estado compartilhado, roda os dois testes em ordem para reproduzir, e isola com uma fixture que limpa o que criou.
 
 <ExpliqueVoce conceito="banco-isolado-no-teste" lang="pt" pergunta="O que, além do banco, pode passar de um teste para outro no seu projeto?" />
