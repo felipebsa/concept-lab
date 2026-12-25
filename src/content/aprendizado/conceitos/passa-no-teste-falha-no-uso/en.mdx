@@ -94,4 +94,8 @@ A static text page needs no concurrency test. Spend attention where the mistake 
 
 The most common mistake is reviewing only style, the easiest thing to see and the least likely to break.
 
+## How interviews ask it
+
+A common question: "tests pass; what else do you check?" A good answer: repetition, concurrency, edge values, failure midway and access to someone else's data. Read the diff starting with the tests and turn each finding into a test that fails before the fix.
+
 <ExpliqueVoce conceito="passa-no-teste-falha-no-uso" lang="en" pergunta="Take a function of yours that passes its tests and write the repeated, simultaneous and failure-halfway cases." />

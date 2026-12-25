@@ -73,4 +73,8 @@ Se o pedido muda algo fora (cobrar, enviar), repetir pode duplicar. Mande um ide
 
 O erro mais comum é repetir 400 em laço, gastando tempo sem nunca dar certo.
 
+## Como cobram isso
+
+Pergunta comum: "quais erros de API você tenta de novo?" Uma boa resposta: limite de taxa, erro interno e sobrecarga, com espera crescente, um pouco de aleatório e um teto de tempo, obedecendo `retry-after`. Pedido inválido não. Lembre que repetir uma ação pede identificador para não duplicar.
+
 <ExpliqueVoce conceito="erros-e-retentativa" lang="pt" pergunta="Desenhe a regra de retentativa de uma integração sua e diga quando ela para." />

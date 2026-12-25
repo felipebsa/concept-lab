@@ -68,4 +68,8 @@ If the check takes ten minutes, running it on every finish kills the pace. Leave
 
 The most common mistake is a hook that fails silently: a script without execute permission or a wrong path, and you go on believing you are protected. Test it with the failure.
 
+## How interviews ask it
+
+A common question: "how do you make sure tests run before the agent stops?" A good answer: with a hook on stop, which is a program and not a reminder: exit code `2` sends the agent back to work. Mention failures unrelated to the code, the risk of running commands from an unknown repository and CI as a second barrier.
+
 <ExpliqueVoce conceito="hooks-de-ciclo" lang="en" pergunta="Pick a check of yours, say which event runs it and what happens if it fails for an unrelated reason." />
