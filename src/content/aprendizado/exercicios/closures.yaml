@@ -1,0 +1,58 @@
+linguagem: js
+titulo:
+  pt: "um limite de tentativas"
+  en: "a limit on attempts"
+enunciado:
+  pt: |
+    Escreva `limitar(fn, vezes)`, que devolve uma nova função. Ela chama `fn` com os mesmos argumentos só nas primeiras `vezes` chamadas. Depois disso devolve a string `"bloqueado"` sem chamar `fn`.
+
+    Cada função criada tem a própria contagem.
+  en: |
+    Write `limit(fn, times)`, returning a new function. It calls `fn` with the same arguments only on the first `times` calls. After that it returns the string `"blocked"` without calling `fn`.
+
+    Each created function keeps its own count.
+dicas:
+  - pt: "Onde a contagem precisa morar para sobreviver entre uma chamada e outra, sem ser global?"
+    en: "Where must the count live to survive between calls without being global?"
+  - pt: "Declare a variável em `limitar` e use-a na função que você devolve."
+    en: "Declare the variable inside `limit` and use it in the function you return."
+  - pt: "Os argumentos podem ser quaisquer: `...args` recebe e repassa todos."
+    en: "The arguments can be anything: `...args` collects and forwards them all."
+pt:
+  inicial: |
+    function limitar(fn, vezes) {
+      // devolva uma função
+    }
+  solucao: |
+    function limitar(fn, vezes) {
+      let usadas = 0;
+      return (...args) => {
+        if (usadas >= vezes) return "bloqueado";
+        usadas += 1;
+        return fn(...args);
+      };
+    }
+  testes:
+    - ['(() => { const f = limitar((a, b) => a + b, 2); return [f(1, 2), f(3, 4), f(5, 6)]; })()', '[3, 7, "bloqueado"]']
+    - ['(() => { let n = 0; const f = limitar(() => ++n, 1); f(); f(); f(); return n; })()', '1']
+    - ['(() => { const a = limitar(() => 1, 1), b = limitar(() => 2, 1); a(); return [a(), b()]; })()', '["bloqueado", 2]']
+    - ['limitar(() => 1, 0)()', '"bloqueado"']
+en:
+  inicial: |
+    function limit(fn, times) {
+      // return a function
+    }
+  solucao: |
+    function limit(fn, times) {
+      let used = 0;
+      return (...args) => {
+        if (used >= times) return "blocked";
+        used += 1;
+        return fn(...args);
+      };
+    }
+  testes:
+    - ['(() => { const f = limit((a, b) => a + b, 2); return [f(1, 2), f(3, 4), f(5, 6)]; })()', '[3, 7, "blocked"]']
+    - ['(() => { let n = 0; const f = limit(() => ++n, 1); f(); f(); f(); return n; })()', '1']
+    - ['(() => { const a = limit(() => 1, 1), b = limit(() => 2, 1); a(); return [a(), b()]; })()', '["blocked", 2]']
+    - ['limit(() => 1, 0)()', '"blocked"']

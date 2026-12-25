@@ -1,4 +1,4 @@
-/** Exercício de Python conferido por testes. O nome do arquivo é o id do conceito. */
+/** Exercício de Python ou JavaScript conferido por testes. O nome do arquivo é o id do conceito. */
 import { z } from "astro/zod";
 
 const bi = z.strictObject({ pt: z.string().min(1), en: z.string().min(1) });
@@ -11,6 +11,7 @@ const codigo = z.strictObject({
 });
 
 export const exercicio = z.strictObject({
+  linguagem: z.enum(["python", "js"]).default("python"),
   titulo: bi,
   enunciado: bi,
   /** Da mais vaga à mais concreta. Nenhuma entrega o código. */
