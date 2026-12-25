@@ -1,0 +1,127 @@
+Uma fila em que o mais importante passa na frente.
+
+## O problema
+
+Tarefas chegam o tempo todo e você sempre quer a de maior prioridade. Ordenar a lista a cada chegada desperdiça trabalho.
+
+## Como funciona
+
+```cpp
+#include <functional>
+#include <iostream>
+#include <queue>
+#include <vector>
+
+int main() {
+    std::priority_queue<int> maior;
+    std::priority_queue<int,
+        std::vector<int>,
+        std::greater<int>> menor;
+    for (int x : {4, 9, 2}) {
+        maior.push(x);
+        menor.push(x);
+    }
+    std::cout << maior.top() << " "
+              << menor.top() << "\n";
+}
+```
+
+```text
+9 2
+```
+
+<Palpite pergunta="Entram 4, 9 e 2. Qual o topo de cada uma?">
+
+9 na fila padrão e 2 na que usa `greater`. A escrita com três parâmetros é longa; decore-a como um bloco.
+
+</Palpite>
+
+## Um problema completo
+
+Há cordas de tamanhos 4, 3, 2 e 6. Unir duas custa a soma delas. Qual o menor custo total para virar uma só? A ideia: sempre una as duas **menores**.
+
+```cpp
+#include <functional>
+#include <iostream>
+#include <queue>
+#include <vector>
+
+int main() {
+    std::priority_queue<int,
+        std::vector<int>,
+        std::greater<int>> q;
+    for (int x : {4, 3, 2, 6}) q.push(x);
+    int custo = 0;
+    while (q.size() > 1) {
+        int a = q.top(); q.pop();
+        int b = q.top(); q.pop();
+        custo += a + b;
+        q.push(a + b);
+    }
+    std::cout << custo << "\n";
+}
+```
+
+```text
+29
+```
+
+Une 2 e 3 (custo 5), depois 4 e 5 (custo 9), depois 6 e 9 (custo 15): total 29. Sem a fila de prioridade, você ordenaria a cada passo.
+
+## Cuidados
+
+`top()` e `pop()` numa fila vazia não são permitidos: confira `empty()` ou o tamanho. `pop()` não devolve o valor, então leia `top()` antes. E não há como percorrer a fila nem alterar um item no meio.
+
+Para guardar pares, `std::pair<int, int>` compara o primeiro campo e depois o segundo. É o formato usado em caminhos mínimos.
+
+## Os k maiores
+
+Para guardar só os três maiores de uma sequência, use a fila com o **menor** no topo. Entrou o quarto, sai o menor:
+
+```cpp
+#include <functional>
+#include <iostream>
+#include <queue>
+#include <vector>
+
+int main() {
+  std::priority_queue<
+      int, std::vector<int>,
+      std::greater<int>> q;
+  for (int x : {5, 1, 9, 3, 8, 2}) {
+    q.push(x);
+    if (q.size() > 3) q.pop();
+  }
+  while (!q.empty()) {
+    std::cout << q.top() << ' ';
+    q.pop();
+  }
+  std::cout << '\n';
+}
+```
+
+```text
+5 8 9
+```
+
+Parece invertido, e é esse o ponto: o topo é o mais fraco dos escolhidos, o primeiro a perder a vaga. A fila nunca passa de quatro elementos, então a memória não cresce com a entrada. Cada número custa um tempo proporcional ao logaritmo de `k`, e não de `n`.
+
+## Uma analogia
+
+A triagem de um pronto-socorro: entra quem é mais grave, não quem chegou primeiro. A comparação falha porque lá a gravidade de um paciente muda enquanto ele espera, e na fila o valor inserido fica parado.
+
+## Quando não usar
+
+Se todos os itens já estão na mão e você vai percorrer tudo, `std::sort` é mais simples. Se precisa remover itens específicos, um `set` ou `multiset` serve melhor.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como achar os k maiores de uma sequência longa?"
+
+Fila de menor no topo com tamanho k: ao passar de k, remova o topo. Diga o custo.
+
+**Pergunta de aprofundamento:** "Como atualizar a prioridade de um item que já está na fila?"
+
+Não há operação para isso. O costume é inserir de novo com o valor novo e ignorar a entrada velha quando ela chegar ao topo.
+
+<ExpliqueVoce conceito="priority-queue" lang="pt" pergunta="Simule no papel a união das cordas." />

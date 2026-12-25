@@ -1,0 +1,32 @@
+id: string-em-c
+trilha: c-cpp
+nivel: 1
+apelidos: {"pt": ["string", "char[]"], "en": ["string", "char[]"]}
+pergunta: {"pt": "O que é uma string em C?", "en": "What is a string in C?"}
+resposta: {"pt": "Um vetor de char terminado pelo caractere nulo. Ele ocupa uma posição a mais que o texto. Copiar sem conferir o espaço escreve fora do vetor.", "en": "A char array ended by the null character. It takes one more slot than the text. Copying without checking the room writes past the array."}
+cobrado: ["prova", "entrevista"]
+cobrado_porque: {"pt": "Cai em prova de C e da OBI, e em entrevista de quem pede C ou C++.", "en": "Asked in C exams and olympiads, and in interviews that require C or C++."}
+portas: []
+prerequisitos: ["vetor-em-c"]
+relacionados: ["leitura-de-entrada"]
+codigo: [{"repo": "felipebsa/Language-C", "caminho": "Lesson03/string_info.c", "commit": "62a61ce6f7e521d5431a5964eeffc1d16b7f819c", "linhas": "6-17"}]
+fontes:
+  - {"titulo": "cppreference: Null-terminated byte strings", "url": "https://en.cppreference.com/w/c/string/byte", "acessado": "2026-12-24"}
+  - {"titulo": "Clang: AddressSanitizer", "url": "https://clang.llvm.org/docs/AddressSanitizer.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Quantas posições para guardar \"casa\"?", "en": "How many slots to store a four letter word?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "5", "en": "5"}, "explica": {"pt": "Quatro letras e o nulo.", "en": "Four letters and the null."}}
+      - {"texto": {"pt": "4", "en": "4"}, "explica": {"pt": "Falta o terminador.", "en": "The terminator is missing."}}
+      - {"texto": {"pt": "8", "en": "8"}, "explica": {"pt": "Não é o mínimo.", "en": "Not the minimum."}}
+  - pergunta: {"pt": "strlen conta o terminador?", "en": "Does strlen count the terminator?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não", "en": "No"}, "explica": {"pt": "Conta só até ele.", "en": "It counts up to it."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "sizeof é que conta.", "en": "sizeof does."}}
+      - {"texto": {"pt": "Só em C++", "en": "Only in C++"}, "explica": {"pt": "É igual.", "en": "Same."}}
+  - pergunta: {"pt": "fgets guarda o quê no fim da linha?", "en": "What does fgets keep at the line end?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "O \\n, se couber", "en": "The newline, if it fits"}, "explica": {"pt": "Por isso costuma ser removido.", "en": "That is why it is usually removed."}}
+      - {"texto": {"pt": "Nada", "en": "Nothing"}, "explica": {"pt": "Guarda a quebra.", "en": "It keeps the break."}}
+      - {"texto": {"pt": "Um espaço", "en": "A space"}, "explica": {"pt": "fgets não acrescenta espaço; só o nulo no fim.", "en": "fgets adds no space, only the final null."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

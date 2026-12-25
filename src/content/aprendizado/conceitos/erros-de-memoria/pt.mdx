@@ -1,0 +1,113 @@
+Em C, um programa errado pode dar a resposta certa. Por algum tempo.
+
+## O problema
+
+Funciona no seu computador, falha no corretor, e acrescentar um `printf` faz o erro sumir. Quase sempre é memória ou estouro.
+
+## A ferramenta
+
+```bash
+g++ -std=c++17 -Wall -Wextra \
+    -fsanitize=address,undefined -g \
+    solucao.cpp -o solucao
+```
+
+Os avisos apontam parte dos problemas ao compilar. Os sanitizers vigiam a execução. O `address` para no ponto do erro; o `undefined` avisa e deixa o programa seguir. O `-g` faz o relatório citar a linha.
+
+## Estouro de inteiro
+
+```c
+#include <stdio.h>
+#include <limits.h>
+
+int main(void) {
+    int x = INT_MAX;
+    x = x + 1;
+    printf("%d\n", x);
+}
+```
+
+```text
+-2147483648
+runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'
+```
+
+<Palpite pergunta="O número impresso é confiável?">
+
+Não. Aqui saiu o menor `int`, mas a linguagem não promete nada para estouro com sinal.
+
+</Palpite>
+
+## Divisão inteira
+
+Não é erro para o compilador, e engana muito:
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    printf("%d\n", 7 / 2);
+    printf("%.1f\n", 7 / 2.0);
+}
+```
+
+```text
+3
+3.5
+```
+
+Se os dois lados são inteiros, a fração é cortada. Faça um dos lados ser `double` quando quiser a parte decimal.
+
+## Lista de suspeitos
+
+- índice igual a `n`, ou -1;
+- variável usada sem valor inicial;
+- vetor pequeno para o limite do enunciado;
+- soma ou produto que passa de cerca de 2 bilhões em `int`;
+- ponteiro usado depois de `free`;
+- função que deveria devolver valor e termina sem `return`.
+
+## Ler os avisos
+
+Este código compila e gera executável:
+
+```c
+int sinal(int x) {
+  int r;
+  if (x > 0) r = 1;
+  return r;
+}
+
+int dobro(int x) {
+  x * 2;
+}
+```
+
+Com `-Wall -Wextra`, o `gcc` disse:
+
+```text
+warning: statement with no effect [-Wunused-value]
+warning: control reaches end of non-void function [-Wreturn-type]
+```
+
+O primeiro é o `x * 2` que calcula e joga fora. O segundo é a função sem `return`. Repare no que **não** apareceu: `r` sem valor quando `x` não é positivo. Nesta compilação, sem otimização, o `gcc` ficou calado. Aviso ajuda e não prova que está certo. Dê valor inicial às variáveis por hábito.
+
+## Uma analogia
+
+Um detector de fumaça: não apaga o fogo, avisa onde começou. A comparação falha porque o detector está sempre ligado, e o sanitizer só enxerga o caminho que o seu teste percorreu. Teste com o menor e o maior caso.
+
+## Quando não usar
+
+Na versão entregue ao corretor não se escolhe: ele compila do jeito dele. Para medir tempo, compile sem sanitizer, senão a medida engana.
+
+## Como cobram isso
+
+**Pergunta comum:** "Seu programa falha só às vezes. Como investiga?"
+
+Avisos, sanitizers, casos extremos e reduzir a entrada até o menor exemplo que falha.
+
+**Pergunta de aprofundamento:** "O sanitizer passou. O programa está correto?"
+
+Não. Ele só observa os caminhos que rodaram, e não sabe qual resposta era esperada. Faltam casos de borda e comparação com uma solução simples.
+
+<ExpliqueVoce conceito="erros-de-memoria" lang="pt" pergunta="Que três erros desta lista você já cometeu?" />

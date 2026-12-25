@@ -1,0 +1,31 @@
+id: ponteiro
+trilha: c-cpp
+nivel: 1
+apelidos: {"pt": ["ponteiros", "endereço"], "en": ["pointers", "address"]}
+pergunta: {"pt": "O que é um ponteiro?", "en": "What is a pointer?"}
+resposta: {"pt": "Uma variável que guarda o endereço de outra. Com & você pega o endereço; com * você lê ou escreve no que está lá. Passar um ponteiro deixa a função mudar a variável de quem chamou.", "en": "A variable holding the address of another. & takes the address; * reads or writes what is there. Passing a pointer lets a function change the caller's variable."}
+cobrado: ["prova", "entrevista"]
+cobrado_porque: {"pt": "Cai em prova de C e da OBI, e em entrevista de quem pede C ou C++.", "en": "Asked in C exams and olympiads, and in interviews that require C or C++."}
+portas: []
+prerequisitos: []
+relacionados: ["pilha-e-heap"]
+codigo: [{"repo": "felipebsa/Language-C", "caminho": "Lesson05/swap.c", "commit": "62a61ce6f7e521d5431a5964eeffc1d16b7f819c", "linhas": "1-17"}]
+fontes:
+  - {"titulo": "cppreference: Pointer declaration", "url": "https://en.cppreference.com/w/c/language/pointer", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Em int *a, b; o que é b?", "en": "In int *a, b; what is b?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Um int comum", "en": "A plain int"}, "explica": {"pt": "O asterisco pertence a cada nome.", "en": "The star belongs to each name."}}
+      - {"texto": {"pt": "Um ponteiro", "en": "A pointer"}, "explica": {"pt": "Seria preciso *b.", "en": "It would need *b."}}
+      - {"texto": {"pt": "Um erro", "en": "An error"}, "explica": {"pt": "É válido.", "en": "It is valid."}}
+  - pergunta: {"pt": "Por que troca(x, y) com int não troca nada?", "en": "Why does swapping two int arguments change nothing?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "A função recebe cópias", "en": "The function gets copies"}, "explica": {"pt": "C passa tudo por valor.", "en": "C passes everything by value."}}
+      - {"texto": {"pt": "Falta return", "en": "A return is missing"}, "explica": {"pt": "O problema é a cópia.", "en": "The problem is the copy."}}
+      - {"texto": {"pt": "int é constante", "en": "int is constant"}, "explica": {"pt": "Não é.", "en": "It is not."}}
+  - pergunta: {"pt": "O que *p = 5 faz?", "en": "What does *p = 5 do?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Escreve 5 onde p aponta", "en": "Writes 5 where p points"}, "explica": {"pt": "É a variável apontada que muda.", "en": "The pointed variable changes."}}
+      - {"texto": {"pt": "Muda o endereço em p", "en": "Changes the address in p"}, "explica": {"pt": "Isso seria p = ...", "en": "That would be p = ..."}}
+      - {"texto": {"pt": "Declara um ponteiro", "en": "Declares a pointer"}, "explica": {"pt": "Na declaração há um tipo antes.", "en": "A declaration has a type first."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

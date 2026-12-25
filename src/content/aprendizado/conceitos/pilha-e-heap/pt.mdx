@@ -1,0 +1,142 @@
+Toda variável mora em algum lugar, e o lugar decide quanto tempo ela vive.
+
+## O problema
+
+Uma função cria um vetor local e devolve o endereço dele. Ao voltar, o espaço já não é mais dela, e o ponteiro aponta para lixo.
+
+## Como funciona
+
+A **pilha** cresce a cada chamada e encolhe no retorno, sem você fazer nada. O **heap** é pedido com `malloc` e devolvido com `free`, e por isso sobrevive à função:
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int *criar(int n) {
+    int *v = malloc(n * sizeof *v);
+    if (v == NULL) exit(1);
+    for (int i = 0; i < n; i++)
+        v[i] = i * i;
+    return v;
+}
+
+int main(void) {
+    int *v = criar(4);
+    printf("%d\n", v[3]);
+    free(v);
+}
+```
+
+```text
+9
+```
+
+<Palpite pergunta="criar(4) preenche com i ao quadrado. Quanto vale v[3]?">
+
+9. O vetor continua válido depois do retorno porque está no heap.
+
+</Palpite>
+
+Três hábitos: conferir se `malloc` devolveu `NULL`, usar `sizeof *v` no lugar do nome do tipo, e um `free` para cada `malloc`.
+
+## O que dá errado
+
+Usar depois de liberar. Compilamos com `-fsanitize=address`:
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *p = malloc(sizeof *p);
+    *p = 7;
+    free(p);
+    printf("%d\n", *p);
+}
+```
+
+```text
+AddressSanitizer: heap-use-after-free
+```
+
+O próprio `gcc` avisou na compilação que o ponteiro foi usado depois do `free`. Leia os avisos.
+
+O outro erro é perder o único ponteiro para o bloco:
+
+```c
+#include <stdlib.h>
+
+int main(void) {
+    int *p = malloc(100);
+    p = NULL;
+    return p != NULL;
+}
+```
+
+```text
+ERROR: LeakSanitizer: detected memory leaks
+Direct leak of 100 byte(s) in 1 object(s)
+```
+
+São os 100 bytes que ninguém mais consegue liberar. Num programa que roda o dia todo, isso cresce até faltar memória.
+
+## Dois erros da pilha
+
+Devolver o endereço de uma variável local:
+
+```c
+int *criar(void) {
+  int x = 10;
+  return &x;
+}
+```
+
+O `gcc` avisa na hora de compilar:
+
+```text
+warning: function returns address of local variable [-Wreturn-local-addr]
+```
+
+`x` deixa de existir no retorno. Se o valor precisa sobreviver, devolva o próprio `int`, ou use o heap.
+
+O segundo erro é acabar com a pilha. Uma recursão sem caso de parada empilha chamadas até não caber mais:
+
+```c
+#include <stdio.h>
+
+int conta(int n) {
+  volatile char peso[1000];
+  peso[0] = 1;
+  return conta(n + 1) + peso[0];
+}
+
+int main(void) {
+  printf("%d\n", conta(0));
+}
+```
+
+```text
+AddressSanitizer: stack-overflow
+```
+
+Cada chamada reserva cerca de 1000 bytes, e o sanitizer dá nome ao problema. Em tarefa de olimpíada, recursão muito funda (uma busca em cadeia de 100000 nós, por exemplo) pede atenção ao tamanho do que cada chamada guarda.
+
+## Uma analogia
+
+A pilha é a mesa de trabalho: ao terminar a tarefa, você limpa. O heap é um armário alugado: fica até você devolver a chave. A comparação falha porque no armário ninguém entra, e em C um ponteiro velho ainda abre a porta.
+
+## Quando não usar o heap
+
+Se o tamanho é pequeno e conhecido, um vetor local basta. Em C++, prefira `std::vector` e `std::string`, que liberam sozinhos. Vetores muito grandes como locais podem estourar a pilha, e aí o heap (ou uma variável global, em programação competitiva) é a saída.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que é um vazamento de memória?"
+
+Memória pedida que o programa não consegue mais liberar. Cite a ferramenta que você usaria para achar.
+
+**Pergunta de aprofundamento:** "Quem libera o bloco que uma função devolveu?"
+
+Quem chamou. C não tem como dizer isso no tipo, então o nome ou o comentário da função precisa avisar que o resultado deve passar por `free`.
+
+<ExpliqueVoce conceito="pilha-e-heap" lang="pt" pergunta="Explique por que devolver o endereço de uma variável local é um erro." />

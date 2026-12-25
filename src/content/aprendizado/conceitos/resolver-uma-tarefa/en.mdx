@@ -1,0 +1,162 @@
+Before you write the first line, the statement has already said almost everything.
+
+## The task
+
+A made up task in olympiad style. You get `n` daily sales and a number `k`. Find the **largest sum of `k` consecutive days**. Limits: `n` up to 100000, each sale between 0 and 100000.
+
+Sample input: `5 2` then `3 1 4 1 5`. Answer: 6, from the days with 1 and 5.
+
+## Limits first
+
+The direct way adds `k` numbers for each possible start. In the worst case:
+
+```cpp
+#include <iostream>
+
+int main() {
+    long long n = 100000, k = 50000;
+    std::cout << (n - k + 1) * k << " "
+              << n << "\n";
+}
+```
+
+```text
+2500050000 100000
+```
+
+<Palpite pergunta="About 2.5 billion additions. Does it fit in one second?">
+
+Do not count on it. The rule of thumb is a few hundred million simple operations per second, and it varies by machine.
+
+</Palpite>
+
+## The idea
+
+Moving one day, the window gains a number and loses another. Just add what enters and subtract what leaves, in a single pass (`soma` is the sum, `melhor` the best):
+
+```cpp
+#include <iostream>
+
+int main() {
+    int n, k;
+    std::cin >> n >> k;
+    long long soma = 0, melhor = 0;
+    int v[100005];
+    for (int i = 0; i < n; i++) {
+        std::cin >> v[i];
+        soma += v[i];
+        if (i >= k) soma -= v[i - k];
+        if (soma > melhor) melhor = soma;
+    }
+    std::cout << melhor << "\n";
+}
+```
+
+```text
+6
+```
+
+The input used was the sample one.
+
+Note that `melhor` is compared even before the window holds `k` days. That is safe here because no sale is negative: completing the window never lowers the sum. If the statement allowed negative values, you would compare only from `i >= k - 1` and start `melhor` with the first full window, not with zero.
+
+## The type
+
+The sum can reach 10 billion. In an `int`, three terms of one billion already overflow:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int soma = 0;
+    for (int i = 0; i < 3; i++)
+        soma += 1000000000;
+    std::cout << soma << "\n";
+}
+```
+
+```text
+-1294967296
+runtime error: signed integer overflow: 2000000000 + 1000000000 cannot be represented in type 'int'
+```
+
+That is why `soma` and `melhor` are `long long`.
+
+## Before submitting
+
+Test the extremes: `k = 1`, `k = n`, all zeros, all at the maximum. Compile with sanitizers. Remove any "type a number" text: the judge compares the whole output.
+
+## When it fails
+
+Wrong answer: return to the statement and look for a case you assumed. Time limit: count the operations again. Runtime error: an index outside the array is the suspect.
+
+In a real exercise from the study repository, an array of 100 slots holds data by friend number. Before reusing that idea, check in the statement whether the number can be exactly 100: then 101 slots would be needed.
+
+## Compare with the slow way
+
+The slow way takes long but is easy to trust. Use it as the answer key: generate many small cases and compare both answers (`lento` is slow, `rapido` fast; the message means 1000 equal tests).
+
+```cpp
+#include <algorithm>
+#include <cstdlib>
+#include <iostream>
+#include <vector>
+
+using Vec = std::vector<long long>;
+
+long long lento(const Vec &v, int k) {
+  long long m = 0;
+  for (size_t i = 0; i+k <= v.size(); i++) {
+    long long s = 0;
+    for (int j = 0; j < k; j++) s += v[i + j];
+    m = std::max(m, s);
+  }
+  return m;
+}
+
+long long rapido(const Vec &v, int k) {
+  long long s = 0, m = 0;
+  for (size_t i = 0; i < v.size(); i++) {
+    s += v[i];
+    if (i >= (size_t)k) s -= v[i - k];
+    m = std::max(m, s);
+  }
+  return m;
+}
+
+int main() {
+  std::srand(1);
+  for (int t = 0; t < 1000; t++) {
+    Vec v(1 + std::rand() % 8);
+    for (auto &x : v) x = std::rand() % 10;
+    int k = 1 + std::rand() % v.size();
+    if (lento(v, k) != rapido(v, k)) {
+      std::cout << "difere no " << t << '\n';
+      return 1;
+    }
+  }
+  std::cout << "1000 testes iguais\n";
+}
+```
+
+```text
+1000 testes iguais
+```
+
+We also ran it with sanitizers, with no errors. If they differed, the program would say on which test, and a case of up to 8 numbers can be traced on paper. The fixed seed (`srand(1)`) brings the same case back on the next run. Values from 0 to 9 and short arrays produce ties and edges, which is where bugs live.
+
+## An analogy
+
+Assembling furniture: reading the manual first avoids taking it apart. The comparison breaks because here nobody gives the pieces in order, and finding the order is the problem.
+
+## How it gets asked
+
+**Common question:** "How do you approach a new problem?"
+
+Limits, sample by hand, simple idea, cost, improvement, extreme cases. Say each step aloud.
+
+**Follow-up:** "Your solution passes the sample and is rejected. Now what?"
+
+Test the statement's extremes, compare against a slow solution on random cases, and review the type of every sum and product.
+
+<ExpliqueVoce conceito="resolver-uma-tarefa" lang="en" pergunta="Explain the sliding window with the sample numbers." />
