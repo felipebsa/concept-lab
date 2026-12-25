@@ -62,6 +62,23 @@ False
 
 Veja também a [pergunta sobre innerHTML](/aprendizado/perguntas/fe-innerhtml-xss).
 
+**Dentro de um atributo a regra muda.** Aqui as aspas são o que importa:
+
+```python roda
+from html import escape
+
+x = 'a" onmouseover="alert(1)'
+print(f'<b title="{escape(x)}">')
+print(f'<b title="{escape(x, quote=False)}">')
+```
+
+```text saida
+<b title="a&quot; onmouseover=&quot;alert(1)">
+<b title="a" onmouseover="alert(1)">
+```
+
+Na segunda linha o texto fechou o `title` e criou um atributo de evento, sem usar `<` nem `>`. Por isso "eu troco os sinais de menor e maior" não basta. Deixe o atributo sempre entre aspas e use a função feita para aquele lugar.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Como você previne XSS?"

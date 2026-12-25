@@ -73,6 +73,32 @@ False
 
 A better test still is restoring and counting rows.
 
+**With a real PostgreSQL.** We created a two row table, dumped it, restored into an empty database and checked:
+
+```bash
+$ pg_dump -Fc -f lab.dump lab
+$ pg_restore -d lab2 lab.dump
+$ psql -tA lab2 -c \
+    'select count(*), sum(v) from p'
+2|30
+```
+
+Two errors we also provoked. Restoring again over a database that already has the table:
+
+```text
+pg_restore: error: could not execute query:
+ERROR:  relation "p" already exists
+```
+
+And restoring a truncated file, only its first bytes:
+
+```text
+pg_restore: error: could not read from
+input file: end of file
+```
+
+The second is the backup that "existed". Only a restore exposes it, and better in a routine test.
+
 ## How it gets asked
 
 **Common question:** "What is your backup like?"

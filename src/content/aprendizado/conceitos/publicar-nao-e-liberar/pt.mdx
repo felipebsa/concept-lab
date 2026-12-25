@@ -70,6 +70,25 @@ print(len(set(estavel)))
 
 Com sorteio a mesma pessoa viu as duas versões; com o identificador, sempre uma.
 
+**Quando desligar.** Decida o limite antes, com números, para a decisão não depender de quem está olhando:
+
+```python roda
+def decidir(erros, pedidos, limite=1):
+    taxa = erros * 100 / pedidos
+    return "desligar" if taxa > limite \
+        else "seguir"
+
+print(decidir(2, 1000))
+print(decidir(30, 1000))
+```
+
+```text saida
+seguir
+desligar
+```
+
+Compare a taxa do grupo novo com a do antigo, e não com zero: sempre há algum erro de fundo. E com poucos pedidos a taxa balança muito, então espere um volume mínimo antes de concluir.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Como você publicaria uma mudança arriscada?"

@@ -68,6 +68,21 @@ falta 'BANCO'
 
 O erro claro na partida é melhor que o sucesso no lugar errado.
 
+**Um caso comum: tudo chega como texto.** Um tempo de espera lido sem converter quebra longe da causa:
+
+```python roda
+env = {"ESPERA": "5"}
+print(env["ESPERA"] * 3)
+print(int(env["ESPERA"]) * 3)
+```
+
+```text saida
+555
+15
+```
+
+Não há erro na primeira linha, só um valor absurdo. Converta e valide na partida, num único lugar, e o resto do programa recebe números.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Como você configura ambientes?"

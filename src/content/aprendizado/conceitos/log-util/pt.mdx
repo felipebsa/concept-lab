@@ -72,6 +72,25 @@ erro: invalid literal for int() with base 10: 'abc'
 
 A segunda diz o que veio e o que falhou.
 
+**Um erro que confunde todo mundo uma vez.** Sem configurar o nível, o `info` some:
+
+```python roda
+import logging, sys
+logging.basicConfig(
+    stream=sys.stdout,
+    format="%(levelname)s %(message)s")
+log = logging.getLogger("pg")
+
+log.info("iniciou")
+log.warning("demorou %s ms", 900)
+```
+
+```text saida
+WARNING demorou 900 ms
+```
+
+O padrão do Python mostra de `warning` para cima. Se a mensagem de marco não aparece em produção, procure o nível antes de desconfiar do código. E passe os valores como argumentos (`"%s", valor`), para o texto só ser montado quando a linha for de fato gravada.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Como você investigaria uma falha em produção?"

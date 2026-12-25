@@ -67,6 +67,26 @@ Give the database user only the permissions the application needs. That limits d
 
 The same idea, data becoming code, returns in XSS and in instructions hidden for an AI model. Practise with the [injection question](/en/aprendizado/perguntas/be-injecao-sql).
 
+**The sign that shows before the attack.** Often what reveals the flaw is a surname with an apostrophe:
+
+```python roda
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("create table n(owner)")
+name = "O'Brien"
+try:
+    db.execute(
+        f"select * from n where owner='{name}'")
+except sqlite3.OperationalError as error:
+    print(error)
+```
+
+```text saida
+near "Brien": syntax error
+```
+
+The database read the apostrophe as the end of the text and the rest as a command. If an ordinary name breaks the query, a hostile text rewrites it. With `?`, the same name is just a name.
+
 ## How it gets asked
 
 **Common question:** "What is SQL injection?"

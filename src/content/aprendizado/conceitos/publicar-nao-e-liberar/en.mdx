@@ -70,6 +70,25 @@ print(len(set(stable)))
 
 With a draw the same person saw both versions; with the identifier, always one.
 
+**When to switch off.** Decide the limit beforehand, in numbers, so the call does not depend on who is watching:
+
+```python roda
+def decide(errors, requests, limit=1):
+    rate = errors * 100 / requests
+    return "switch off" if rate > limit \
+        else "keep"
+
+print(decide(2, 1000))
+print(decide(30, 1000))
+```
+
+```text saida
+keep
+switch off
+```
+
+Compare the new group's rate with the old one's, not with zero: there is always some background error. And with few requests the rate swings widely, so wait for a minimum volume before concluding.
+
 ## How it gets asked
 
 **Common question:** "How would you ship a risky change?"

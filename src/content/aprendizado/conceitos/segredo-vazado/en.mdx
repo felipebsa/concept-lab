@@ -67,6 +67,18 @@ print(suspects(versions))
 
 The first search sees nothing; the second points at the old version.
 
+**In practice.** In a test repository we committed a fake key and then a commit removing it. Git finds both and shows the old value:
+
+```text
+$ git log -S 'falsa-123' --format=%s
+remove chave
+liga pagamento
+$ git show HEAD~1:c.py
+CHAVE="falsa-123"
+```
+
+`git log -S` lists the commits where the number of occurrences of that text changed. It is how you find when the key entered, and so since when to treat it as exposed.
+
 ## How it gets asked
 
 **Common question:** "You committed a password. What do you do?"

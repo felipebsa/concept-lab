@@ -88,6 +88,22 @@ True
 
 The database is in the other container, so `localhost` does not find it.
 
+**The two most common network errors**, provoked here. Starting a second container on the same port:
+
+```text
+Bind for 0.0.0.0:18080 failed:
+port is already allocated
+```
+
+Another process already uses that port on your machine: stop it or change the left number. And looking for the database at `localhost` from inside the application container:
+
+```text
+ConnectionRefusedError:
+[Errno 111] Connection refused
+```
+
+There `localhost` is the container itself. Use the service name.
+
 ## How it gets asked
 
 **Common question:** "What is the difference between image and container?"

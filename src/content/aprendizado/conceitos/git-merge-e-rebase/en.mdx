@@ -71,6 +71,35 @@ print(push("c4", "c4", "r1"))
 
 In the first case the remote moved since you last looked.
 
+**The errors as they look.** We caused a conflict in a test repository:
+
+```text
+CONFLICT (content): Merge conflict in regra.py
+Automatic merge failed; fix conflicts
+and then commit the result.
+```
+
+The file ends up like this, with both sides marked:
+
+```python
+<<<<<<< HEAD
+multa = 5
+=======
+multa = 3
+>>>>>>> r
+```
+
+Above `=======` is your current branch, below is what is arriving. Picking a line blindly is the mistake: someone has to know which fine is right. Remove the marks, keep the right value and run the tests.
+
+The other daily scare is a refused push, when the remote moved:
+
+```text
+ ! [rejected]  main -> main (fetch first)
+error: failed to push some refs
+```
+
+Bring the changes (`git fetch`, then merge or rebase) and push again. `--force` would make the message disappear along with your colleague's work.
+
 ## How it gets asked
 
 **Common question:** "What is the difference between merge and rebase?"
