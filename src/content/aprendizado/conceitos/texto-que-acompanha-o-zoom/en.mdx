@@ -68,4 +68,10 @@ The first has a ceiling slightly above twice the floor and fits the range. In th
 
 For reading text the gain is small: `1rem` or `1.125rem` work on any screen. Fluid sizing earns its complexity on large headings, which would overflow on a phone.
 
+## How it gets asked
+
+**Common question:** "What is wrong with a `font-size` set only in `vw`?"
+
+The text follows the window and ignores zoom. Propose `clamp` with `rem` in the floor, the ceiling and added to `vw`, and say you check at 200% zoom.
+
 <ExpliqueVoce conceito="texto-que-acompanha-o-zoom" lang="en" pergunta="Explain why zoom does not enlarge vw text, using the numbers in the output." />
