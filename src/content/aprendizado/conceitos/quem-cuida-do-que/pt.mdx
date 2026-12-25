@@ -16,6 +16,30 @@ Você quer publicar uma API e um banco. Pode alugar uma máquina vazia ou entreg
 
 A última linha não muda: quem escolhe a senha e quem pode ver o dado é você.
 
+## A fronteira na prática
+
+A plataforma e o seu código combinam coisas por variáveis de ambiente, e cuidar desse combinado é seu:
+
+```python roda
+def porta(ambiente):
+    return int(ambiente.get("PORT", "8000"))
+
+print(porta({}))
+print(porta({"PORT": "10000"}))
+try:
+    porta({"PORT": ""})
+except ValueError as erro:
+    print(erro)
+```
+
+```text saida
+8000
+10000
+invalid literal for int() with base 10: ''
+```
+
+O terceiro caso é o que engana: a variável **existe**, mas vazia. O valor padrão não entra, e o serviço não sobe. Na plataforma isso aparece como "a publicação falhou" no log dela, e o conserto está no seu código ou no painel de variáveis, não no suporte.
+
 ## Uma analogia
 
 Cozinhar em casa, alugar uma cozinha, pedir marmita com a sua receita, comer no restaurante. A comparação falha porque, na nuvem, os modelos se misturam no mesmo sistema.

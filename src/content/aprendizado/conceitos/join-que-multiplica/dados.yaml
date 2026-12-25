@@ -32,7 +32,7 @@ quiz:
       - correta: true
         texto: { pt: "Não: dois serviços com o mesmo preço viram um só", en: "No: two services with the same price become one" }
         explica: { pt: "DISTINCT olha o valor, e não a linha de origem.", en: "DISTINCT looks at the value, not at the source row." }
-      - texto: { pt: "Sim, sempre", en: "Yes, always" }
+      - texto: { pt: "Sim, porque o DISTINCT desfaz as linhas repetidas pelo JOIN", en: "Yes, because DISTINCT undoes the rows duplicated by the join" }
         explica: { pt: "Funciona por acaso quando os preços são todos diferentes.", en: "It works by luck when all prices differ." }
       - texto: { pt: "Só com LEFT JOIN", en: "Only with LEFT JOIN" }
         explica: { pt: "O tipo de junção não desfaz a multiplicação.", en: "The join type does not undo the multiplication." }
@@ -43,6 +43,6 @@ quiz:
         explica: { pt: "Com uma linha por carro de cada lado, nada se multiplica.", en: "With one row per car on each side, nothing multiplies." }
       - texto: { pt: "Dividir a soma por três", en: "Divide the sum by three" }
         explica: { pt: "O número de pagamentos muda de carro para carro.", en: "The number of payments differs from car to car." }
-      - texto: { pt: "Adicionar GROUP BY", en: "Add GROUP BY" }
+      - texto: { pt: "Adicionar GROUP BY cliente, que junta as linhas repetidas antes de somar", en: "Add GROUP BY customer, which merges the duplicated rows before summing" }
         explica: { pt: "O GROUP BY soma as linhas que o JOIN já multiplicou.", en: "GROUP BY adds up the rows the join already multiplied." }
 revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

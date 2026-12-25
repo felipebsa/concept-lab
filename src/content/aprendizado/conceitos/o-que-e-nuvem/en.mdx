@@ -38,6 +38,31 @@ Elastic. With a 24-hour peak the two tie, and a lower fixed price would then win
 
 </Palpite>
 
+## Where the bill flips
+
+A machine reserved for a long time usually has a lower hourly price. Assume, again with **made up** numbers, that fixed costs 40% less:
+
+```python roda
+def elastico(horas_pico, preco=1.0):
+    fora = 24 - horas_pico
+    return (8 * horas_pico + 2 * fora) * preco
+
+fixo = 8 * 24 * 0.6
+for horas in (4, 8, 12, 16):
+    e = elastico(horas)
+    melhor = "fixo" if fixo < e else "elastico"
+    print(horas, e, round(fixo, 1), melhor)
+```
+
+```text saida
+4 72.0 115.2 elastico
+8 96.0 115.2 elastico
+12 120.0 115.2 fixo
+16 144.0 115.2 fixo
+```
+
+With four or eight peak hours, elastic wins (`fixo` is fixed, `melhor` best). At twelve it no longer does. The deciding question is how many hours a day the peak lasts, and you measure that before choosing. Many people combine both: reserve the base and let only the excess be elastic.
+
 ## An analogy
 
 Mains electricity instead of your own generator. The comparison breaks because the socket is standard, and leaving a cloud provider can be a lot of work.

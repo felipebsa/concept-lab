@@ -26,6 +26,6 @@ quiz:
   - pergunta: {"pt": "where client_id + 0 = 42 usa o índice em client_id?", "en": "Does where client_id + 0 = 42 use the index on client_id?"}
     alternativas:
       - {"texto": {"pt": "Não: a conta esconde a coluna do índice", "en": "No: the arithmetic hides the indexed column"}, "explica": {"pt": "Compare a coluna sozinha, ou indexe a expressão.", "en": "Compare the bare column, or index the expression."}, "correta": true}
-      - {"texto": {"pt": "Sim, o banco simplifica", "en": "Yes, the database simplifies it"}, "explica": {"pt": "O PostgreSQL não reescreve essa conta para usar o índice.", "en": "PostgreSQL does not rewrite that to use the index."}}
+      - {"texto": {"pt": "Sim, o banco passa o zero para o outro lado e usa o índice", "en": "Yes, the database moves the zero across and uses the index"}, "explica": {"pt": "O PostgreSQL não reescreve essa conta para usar o índice.", "en": "PostgreSQL does not rewrite that to use the index."}}
       - {"texto": {"pt": "Só com ORDER BY", "en": "Only with ORDER BY"}, "explica": {"pt": "ORDER BY não muda isso.", "en": "ORDER BY does not change it."}}
 revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

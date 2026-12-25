@@ -4,7 +4,7 @@
  * Sem JavaScript, as seis portas aparecem abertas. Dados em lib/aprendizado/sistema.ts.
  */
 import { ui, type Lang } from "../../i18n/aprendizado";
-import { aluguel, pedidos, portas, respostas, trechos } from "../../lib/aprendizado/sistema";
+import { aluguel, aprenda, pedidos, portas, respostas, trechos } from "../../lib/aprendizado/sistema";
 import { conteudo } from "../../lib/aprendizado/conteudo";
 import { rotas } from "../../lib/aprendizado/rotas";
 
@@ -29,7 +29,7 @@ const inicial = "outra-pessoa";
     <ol>
       {portas.map((p) => {
         const { linhas, forte, fonte } = trechos[p];
-        const ligados = conceitos.filter((c) => c.data.portas.includes(p)).slice(0, 2);
+        const ligados = aprenda[p].flatMap((id) => conceitos.filter((c) => c.id === id));
         return (
           <li class="porta" data-porta={p}>
             <h3>

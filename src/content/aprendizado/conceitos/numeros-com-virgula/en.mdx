@@ -46,6 +46,29 @@ print(a + b == Decimal("0.30"))
 True
 ```
 
+## Splitting without losing a cent
+
+`Decimal` does not solve everything. A hundred in three installments has no exact answer at money's precision (`cada` is each, `parcelas` installments):
+
+```python roda
+from decimal import Decimal, ROUND_HALF_UP
+
+total = Decimal("100.00")
+cada = (total / 3).quantize(
+    Decimal("0.01"), rounding=ROUND_HALF_UP)
+print(cada, cada * 3)
+
+parcelas = [cada, cada, total - 2 * cada]
+print(*parcelas, "=", sum(parcelas))
+```
+
+```text saida
+33.33 99.99
+33.33 33.33 33.34 = 100.00
+```
+
+Rounding each part loses one cent. The way out is to compute two and let the last be **what remains**. The sum closes, and the one cent difference sits in an agreed place. Which installment takes the adjustment is a business rule, worth asking about instead of choosing alone.
+
 ## An analogy
 
 It is like measuring with a ruler marked only in 1/2, 1/4, 1/8. You can get very close to 1/10, never exactly. The comparison breaks because the computer has dozens of marks, and the error only shows far past the point.

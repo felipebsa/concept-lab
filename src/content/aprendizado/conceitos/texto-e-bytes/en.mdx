@@ -38,6 +38,29 @@ ação
 
 The bytes are identical. Only the reading changed. When you see `Ã` followed by a symbol, it is nearly always UTF-8 read as Latin-1 or similar.
 
+## The error in the other direction
+
+A file saved as Latin-1 and read as UTF-8 does not become `Ã`: the program stops.
+
+```python roda
+dados = "João".encode("latin-1")
+
+try:
+    dados.decode("utf-8")
+except UnicodeDecodeError as erro:
+    print(erro.reason, "na posição",
+          erro.start)
+
+print(dados.decode("utf-8", "replace"))
+```
+
+```text saida
+invalid continuation byte na posição 2
+Jo�o
+```
+
+Python raises a `UnicodeDecodeError` naming the byte and the position (`na posição` is at position). Stopping is good, because nothing got corrupted. `errors="replace"` lets the read go on, swapping what it cannot understand for `�`, and the original letter **is lost** if you save the result. Use it to inspect a file, not to import customers. The right move is to find the source encoding and read with it.
+
 ## An analogy
 
 Sheet music read with the wrong clef: the marks on paper are the same, another tune comes out. The comparison breaks because here the mistake can be saved over, and undoing it after several rounds is not always possible.

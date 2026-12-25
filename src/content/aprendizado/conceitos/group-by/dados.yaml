@@ -17,7 +17,7 @@ quiz:
   - pergunta: {"pt": "select client, title, sum(value) from services group by client. O que acontece?", "en": "select client, title, sum(value) from services group by client. What happens?"}
     alternativas:
       - {"texto": {"pt": "Erro: title precisa estar no GROUP BY ou numa função de agregação", "en": "Error: title must be in GROUP BY or an aggregate"}, "explica": {"pt": "A Ana tem dois títulos; não há um único valor para a linha dela.", "en": "Ana has two titles; there is no single value for her row."}, "correta": true}
-      - {"texto": {"pt": "Traz o primeiro título de cada cliente", "en": "It returns each customer's first title"}, "explica": {"pt": "O PostgreSQL não escolhe por você. Para isso, diga como: min(title), por exemplo.", "en": "PostgreSQL does not choose for you. Say how: min(title), for example."}}
+      - {"texto": {"pt": "Traz o primeiro título que encontrar de cada cliente, junto com a soma dos valores", "en": "It returns the first title found for each customer, along with the sum of the values"}, "explica": {"pt": "O PostgreSQL não escolhe por você. Para isso, diga como: min(title), por exemplo.", "en": "PostgreSQL does not choose for you. Say how: min(title), for example."}}
       - {"texto": {"pt": "Traz uma linha por serviço", "en": "It returns one row per service"}, "explica": {"pt": "group by client reduz a uma linha por cliente.", "en": "group by client reduces it to one row per customer."}}
   - pergunta: {"pt": "group by client, title produz uma linha por quê?", "en": "group by client, title gives one row per what?"}
     alternativas:

@@ -16,6 +16,30 @@ You want to publish an API and a database. You can rent an empty machine or hand
 
 The last row does not change: you pick the password and who may see the data.
 
+## The border in practice
+
+The platform and your code agree on things through environment variables, and looking after that agreement is your job (`porta` is port):
+
+```python roda
+def porta(ambiente):
+    return int(ambiente.get("PORT", "8000"))
+
+print(porta({}))
+print(porta({"PORT": "10000"}))
+try:
+    porta({"PORT": ""})
+except ValueError as erro:
+    print(erro)
+```
+
+```text saida
+8000
+10000
+invalid literal for int() with base 10: ''
+```
+
+The third case is the deceptive one: the variable **exists** but is empty. The default does not apply and the service does not start. On the platform this shows as "deploy failed" in its log, and the fix is in your code or in the variables panel, not with support.
+
 ## An analogy
 
 Cooking at home, renting a kitchen, ordering meals from your recipe, eating out. The comparison breaks because in the cloud the models mix within one system.

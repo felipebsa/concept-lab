@@ -16,16 +16,16 @@ quiz:
   - pergunta: {"pt": "sum(value) over () numa tabela de 5 linhas devolve quantas linhas?", "en": "sum(value) over () on a 5-row table returns how many rows?"}
     alternativas:
       - {"texto": {"pt": "5, com o mesmo total em cada", "en": "5, with the same total on each"}, "explica": {"pt": "A janela vazia é a tabela toda, e nenhuma linha é juntada.", "en": "An empty window is the whole table, and no row is merged."}, "correta": true}
-      - {"texto": {"pt": "1", "en": "1"}, "explica": {"pt": "Isso seria sum sem over, que agrupa.", "en": "That would be sum without over, which groups."}}
+      - {"texto": {"pt": "1, como acontece com um sum comum, que junta as linhas", "en": "1, as with a plain sum, which collapses the rows"}, "explica": {"pt": "Isso seria sum sem over, que agrupa.", "en": "That would be sum without over, which groups."}}
       - {"texto": {"pt": "Uma por cliente", "en": "One per customer"}, "explica": {"pt": "Para isso, group by client.", "en": "For that, group by client."}}
   - pergunta: {"pt": "Por que where sum(value) over (...) > 500 falha?", "en": "Why does where sum(value) over (...) > 500 fail?"}
     alternativas:
       - {"texto": {"pt": "A janela é calculada depois do WHERE", "en": "Windows are computed after WHERE"}, "explica": {"pt": "Faça a janela numa subquery ou CTE e filtre por fora.", "en": "Compute the window in a subquery or CTE and filter outside."}, "correta": true}
-      - {"texto": {"pt": "Porque sum não funciona com over", "en": "Because sum does not work with over"}, "explica": {"pt": "Funciona.", "en": "It does."}}
+      - {"texto": {"pt": "Porque sum não pode ser usado com over, só com group by", "en": "Because sum cannot be used with over, only with group by"}, "explica": {"pt": "sum aceita over. O problema é a ordem: o WHERE roda antes da janela.", "en": "sum accepts over. The problem is order: WHERE runs before the window."}}
       - {"texto": {"pt": "Porque falta group by", "en": "Because group by is missing"}, "explica": {"pt": "A janela dispensa group by.", "en": "A window needs no group by."}}
   - pergunta: {"pt": "O que order by dentro do over muda numa soma?", "en": "What does order by inside over change in a sum?"}
     alternativas:
       - {"texto": {"pt": "Passa a somar do início até a linha atual, incluindo empates", "en": "It sums from the start up to the current row, peers included"}, "explica": {"pt": "É o quadro padrão com order by. Linhas empatadas recebem o mesmo acumulado.", "en": "That is the default frame with order by. Tied rows get the same running total."}, "correta": true}
-      - {"texto": {"pt": "Só ordena a saída", "en": "It only sorts the output"}, "explica": {"pt": "A ordem de saída é a do order by de fora.", "en": "Output order comes from the outer order by."}}
+      - {"texto": {"pt": "Só a ordem em que as linhas saem; o total continua o mesmo em todas", "en": "Only the order rows come out; the total stays the same on every row"}, "explica": {"pt": "A ordem de saída é a do order by de fora.", "en": "Output order comes from the outer order by."}}
       - {"texto": {"pt": "Nada", "en": "Nothing"}, "explica": {"pt": "Muda o conjunto de linhas somadas.", "en": "It changes which rows are summed."}}
 revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

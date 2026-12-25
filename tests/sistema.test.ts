@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pedidos, portas, respostas, trechos } from "../src/lib/aprendizado/sistema.ts";
+import { existsSync } from "node:fs";
+import { aprenda, pedidos, portas, respostas, trechos } from "../src/lib/aprendizado/sistema.ts";
 import { ui } from "../src/i18n/aprendizado.ts";
 
 test("toda linha decisiva existe no trecho da porta", () => {
@@ -20,4 +21,8 @@ test("só um pedido chega a ser gravado, e ele termina no banco", () => {
 
 test("o código aponta para um commit fixo", () => {
   for (const p of portas) if (trechos[p].fonte) assert.match(trechos[p].fonte.url, /\/blob\/[0-9a-f]{40}\//);
+});
+
+test("os conceitos sugeridos por cada porta existem", () => {
+  for (const id of Object.values(aprenda).flat()) assert.ok(existsSync(`src/content/aprendizado/conceitos/${id}/dados.yaml`), id);
 });
