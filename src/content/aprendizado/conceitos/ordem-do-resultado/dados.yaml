@@ -24,7 +24,7 @@ quiz:
       - correta: true
         texto: { pt: "Não: funcionou por coincidência e pode mudar sem aviso", en: "No: it worked by coincidence and may change without notice" }
         explica: { pt: "O banco não promete ordem. Um UPDATE, um índice ou um plano diferente bastam para mudar.", en: "The database promises no order. An UPDATE, an index or a different plan is enough to change it." }
-      - texto: { pt: "Sim, a tabela guarda a ordem de inserção", en: "Yes, the table keeps insertion order" }
+      - texto: { pt: "Sim, a tabela guarda as linhas na ordem em que foram inseridas", en: "Yes, the table keeps rows in the order they were inserted" }
         explica: { pt: "No PostgreSQL, atualizar uma linha grava uma versão nova, que pode aparecer em outro lugar.", en: "In PostgreSQL, updating a row writes a new version, which may show up elsewhere." }
       - texto: { pt: "Sim, se a tabela tiver chave primária", en: "Yes, if the table has a primary key" }
         explica: { pt: "A chave garante que não há duas linhas iguais. Não diz em que ordem elas saem.", en: "The key guarantees no duplicates. It says nothing about output order." }
@@ -33,7 +33,7 @@ quiz:
       - correta: true
         texto: { pt: "Qualquer um dos dois; falta um desempate", en: "Either one; a tie breaker is missing" }
         explica: { pt: "Acrescente uma coluna única: ORDER BY value, service_id.", en: "Add a unique column: ORDER BY value, service_id." }
-      - texto: { pt: "O de menor id", en: "The one with the lowest id" }
+      - texto: { pt: "O de menor id, que o banco usa como desempate automático", en: "The one with the lowest id, used as an automatic tie breaker" }
         explica: { pt: "Só se você pedir. O banco não usa o id como desempate por conta própria.", en: "Only if you ask. The database does not use the id as a tie breaker on its own." }
       - texto: { pt: "Os dois", en: "Both" }
         explica: { pt: "LIMIT 1 devolve uma linha. Para trazer empatados existe FETCH FIRST ... WITH TIES.", en: "LIMIT 1 returns one row. To include ties there is FETCH FIRST ... WITH TIES." }

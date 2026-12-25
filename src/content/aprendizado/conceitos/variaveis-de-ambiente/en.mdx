@@ -32,6 +32,28 @@ Because `bool` of any non empty string is `True`, "false" included.
 
 </Palpite>
 
+## The child inherits everything
+
+You can watch inheritance happen. The program sets a variable and starts another process, which received nothing as an argument (`CHAVE_DE_TESTE` means test key):
+
+```python roda
+import os, subprocess, sys
+
+os.environ["CHAVE_DE_TESTE"] = "abc"
+codigo = ("import os;"
+  "print(os.environ['CHAVE_DE_TESTE'])")
+r = subprocess.run(
+    [sys.executable, "-c", codigo],
+    capture_output=True, text=True)
+print("o filho leu:", r.stdout.strip())
+```
+
+```text saida
+o filho leu: abc
+```
+
+The child read the value. That applies to any command your program calls, third party tools included. When the child does not need the secret, pass it its own environment through the `env` parameter of `subprocess.run`, with only what is needed.
+
 ## An analogy
 
 Each country's socket: the appliance is the same and the place decides the voltage. The comparison breaks because a wrong variable makes no spark: the program runs in the wrong place.

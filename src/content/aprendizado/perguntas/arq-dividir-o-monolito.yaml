@@ -1,0 +1,106 @@
+id: arq-dividir-o-monolito
+tema: arquitetura
+nivel: 3
+tipo: trade-off
+carreiras: [backend, fullstack, devops]
+conceitos: [monolito-modular, monolito-e-microsservicos, comparar-trocas, falha-parcial]
+titulo: { pt: "O time quer dividir o sistema em microsserviços", en: "The team wants to split the system into microservices" }
+abertura:
+  pt: |
+    O sistema tem quatro anos, seis pessoas e publicação demorada. Alguém propõe microsserviços. O entrevistador pergunta o que você responde na reunião.
+  en: |
+    The system is four years old, has six people and slow deploys. Someone proposes microservices. The interviewer asks what you say in the meeting.
+passos:
+  - id: qual-dor
+    pergunta: { pt: "O que você pergunta antes de ser contra ou a favor?", en: "What do you ask before being for or against?" }
+    boa_resposta:
+      - { pt: "Qual é a dor, com exemplo e número: publicação, equipe, carga ou queda.", en: "What the pain is, with an example and a number: deploys, team, load or outages." }
+      - { pt: "O que já foi tentado por um preço menor.", en: "What has been tried at a lower price." }
+      - { pt: "O que mudaria em três meses se desse certo, e como mediriam.", en: "What would change in three months if it worked, and how they'd measure it." }
+    comentada:
+      pt: |
+        "Microsserviços" é uma resposta. A reunião ainda não disse a pergunta.
+
+        | Dor | Tente antes | Dividir ajuda? |
+        | --- | --- | --- |
+        | publicação leva 40 minutos | achar o passo lento, testar em paralelo | pouco |
+        | um mexe e quebra o do outro | módulos com fronteira cobrada | sim, e módulos também |
+        | relatório derruba a venda | tirar o relatório do pedido, limitar | sim, só o relatório |
+        | o código é confuso | arrumar o código | não, espalha a confusão |
+
+        A última linha é a mais comum e a menos dita. Quem não achou a fronteira dentro de um programa vai errá-la entre dois, e lá mover uma função custa um projeto.
+
+        Repare que nenhuma linha diz "nunca". A comparação inteira está em [monolito ou serviços](/aprendizado/trade-offs/monolito-ou-servicos).
+      en: |
+        "Microservices" is an answer. The meeting hasn't stated the question yet.
+
+        | Pain | Try first | Does splitting help? |
+        | --- | --- | --- |
+        | deploys take 40 minutes | find the slow step, test in parallel | a little |
+        | one person's change breaks another's | modules with enforced boundaries | yes, and so do modules |
+        | reports bring down sales | take reports out of the request, limit them | yes, just the reports |
+        | the code is confusing | tidy the code | no, it spreads the confusion |
+
+        The last row is the most common and the least spoken. Whoever couldn't find the boundary inside one program will get it wrong between two, and there moving a function costs a project.
+
+        Notice that no row says "never". The full comparison is in [monolith or services](/en/aprendizado/trade-offs/monolito-ou-servicos).
+    erro_comum:
+      pt: "Responder com o tamanho da empresa que usa. Ela tem centenas de equipes. Você tem seis pessoas."
+      en: "Answering with the size of a company that does it. It has hundreds of teams. You have six people."
+  - id: o-que-se-perde
+    pergunta: { pt: "Vocês separam pagamentos. O que era uma transação e agora são duas chamadas. O que muda?", en: "You split out payments. What was one transaction is now two calls. What changes?" }
+    boa_resposta:
+      - { pt: "Pode gravar de um lado e falhar do outro. Não existe mais desfazer os dois juntos.", en: "It may save on one side and fail on the other. Undoing both together no longer exists." }
+      - { pt: "Aparecem estados no meio, como \"aguardando pagamento\", e a tela precisa mostrá-los.", en: "In-between states appear, such as \"awaiting payment\", and the screen has to show them." }
+      - { pt: "A chamada pode demorar ou não responder. Precisa de limite de tempo, repetição segura e um plano para quando cair.", en: "The call may be slow or never answer. It needs a time limit, safe retries and a plan for outages." }
+      - { pt: "A disponibilidade multiplica.", en: "Availability multiplies." }
+    comentada:
+      pt: |
+        Se um pedido depende de cinco serviços, cada um no ar 99,9% do tempo, e as quedas são independentes, o conjunto fica no ar 99,5%. Ninguém piorou, e o tempo fora multiplicou por cinco.
+
+        O antídoto é transformar dependência **obrigatória** em **opcional**. O pedido é gravado mesmo com pagamentos fora, e a cobrança segue quando voltar. Isso exige a [caixa de saída](/aprendizado/conceito/gravar-e-avisar), para o aviso não se perder entre gravar e enviar.
+
+        Conte também o que não aparece no desenho: seguir um erro por cinco registros diferentes, rodar cinco programas no computador para testar um, combinar mudanças de contrato. Com equipes separadas, isso se paga. Com seis pessoas, são as mesmas seis fazendo os dois lados.
+      en: |
+        If a request depends on five services, each up 99.9% of the time, and outages are independent, the whole is up 99.5%. Nobody got worse, and downtime went up five times.
+
+        The antidote is turning a **mandatory** dependency into an **optional** one. The order is saved even with payments down, and the charge goes through when it returns. That needs an [outbox](/en/aprendizado/conceito/gravar-e-avisar), so the notice isn't lost between saving and sending.
+
+        Also count what doesn't show in the diagram: following an error through five different logs, running five programs on your machine to test one, coordinating contract changes. With separate teams, that pays off. With six people, it's the same six doing both sides.
+    prova:
+      comando: { pt: "Cada serviço no ar 99,9%, com quedas independentes, todos obrigatórios. Mês de 30 dias:", en: "Each service up 99.9%, with independent outages, all mandatory. A 30-day month:" }
+      saida: |
+        serviços   no ar    fora no mês
+            1      99.9%        43 min
+            3      99.7%       129 min
+            5      99.5%       216 min
+           10      99.0%       430 min
+      legenda: { pt: "É só multiplicação. Na vida real, uma causa comum pode derrubar vários juntos, e a conta muda.", en: "Columns: services, up, down in the month. It's just multiplication. In real life one shared cause can take several down together, and the figure changes." }
+    erro_comum:
+      pt: "Separar os programas e manter o mesmo banco para os dois. Fica o preço da rede, e a dependência continua, agora escondida."
+      en: "Splitting the programs and keeping the same database for both. You pay for the network, and the dependency remains, now hidden."
+  - id: se-for-dividir
+    pergunta: { pt: "A decisão foi dividir. Por onde você começa, e quando pararia?", en: "The decision is to split. Where do you start, and when would you stop?" }
+    boa_resposta:
+      - { pt: "Uma parte só, com fronteira já clara e motivo próprio, como o envio de relatórios.", en: "A single part, with a clear boundary already and a reason of its own, such as report generation." }
+      - { pt: "Primeiro separa dentro do programa. Se funcionar como módulo, sai.", en: "First separate it inside the program. If it works as a module, move it out." }
+      - { pt: "Combina antes o que faria desistir.", en: "Agree beforehand on what would make you give up." }
+    comentada:
+      pt: |
+        Comece pelo que pode falhar sem parar o negócio. Pagamentos é tentador por ser importante, e por isso mesmo é um péssimo lugar para aprender.
+
+        O teste do módulo sai barato: mova o código para uma pasta com uma entrada só e proíba o resto de tocar nas tabelas dele. **Se em um mês ninguém precisou furar a regra, a fronteira existe.** Se furaram cinco vezes, você descobriu isso sem pagar por rede.
+
+        Marque a data de olhar para trás: "em três meses, a publicação de relatórios leva menos de 10 minutos e a venda não cai mais por causa deles". Se não aconteceu, parar é um resultado, e não um fracasso.
+      en: |
+        Start with something that can fail without stopping the business. Payments is tempting because it's important, which is exactly why it's a terrible place to learn.
+
+        The module test is cheap: move the code to a folder with a single entrance and forbid the rest from touching its tables. **If after a month nobody needed to break the rule, the boundary exists.** If they broke it five times, you found out without paying for a network.
+
+        Set a date to look back: "in three months, deploying reports takes under 10 minutes and sales no longer go down because of them". If it didn't happen, stopping is a result, not a failure.
+    erro_comum:
+      pt: "Planejar os doze serviços finais. O desenho certo do quarto só aparece depois de operar o primeiro."
+      en: "Planning all twelve final services. The right shape of the fourth only appears after running the first."
+fontes:
+  - { titulo: "The Calculus of Service Availability (ACM)", url: "https://cacm.acm.org/practice/the-calculus-of-service-availability/", acessado: 2026-12-25 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

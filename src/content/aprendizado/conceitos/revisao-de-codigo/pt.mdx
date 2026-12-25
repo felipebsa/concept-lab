@@ -31,6 +31,26 @@ A lista vazia. A de um zero funciona. Esse é o tipo de comentário que vale a r
 
 </Palpite>
 
+## Um achado que o diff não grita
+
+Esta função passa fácil por uma leitura rápida. Um revisor que a chama **duas vezes** descobre o problema:
+
+```python roda
+def adicionar(item, lista=[]):
+    lista.append(item)
+    return lista
+
+print(adicionar("a"))
+print(adicionar("b"))
+```
+
+```text saida
+['a']
+['a', 'b']
+```
+
+A lista padrão é criada uma vez, quando a função é definida, e todas as chamadas a compartilham. O comentário útil diz o que acontece e propõe o conserto: "a segunda chamada devolve também o item da primeira; usar `lista=None` e criar dentro". Um teste que chama só uma vez não vê isso.
+
 ## Uma analogia
 
 Um colega que confere a conta antes de o cliente ver. A comparação falha porque o revisor não vê o sistema rodando, só o trecho que mudou.

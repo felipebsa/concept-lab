@@ -1,0 +1,130 @@
+id: arq-revisar-desenho-da-ia
+tema: arquitetura
+nivel: 2
+tipo: trade-off
+carreiras: [backend, fullstack, ia]
+conceitos: [resposta-plausivel, conta-de-guardanapo, comparar-trocas, registrar-uma-decisao]
+titulo: { pt: "A IA desenhou a arquitetura. Você aprova?", en: "The AI drew the architecture. Do you approve it?" }
+abertura:
+  pt: |
+    Você pediu a uma IA a arquitetura de um sistema para uma oficina com 12 funcionários. Ela devolveu um desenho bonito e confiante. O entrevistador mostra a resposta e pergunta o que você faz com ela. O desenho foi escrito por nós para este exercício.
+  en: |
+    You asked an AI for the architecture of a system for a repair shop with 12 employees. It returned a neat, confident design. The interviewer shows you the answer and asks what you do with it. We wrote the design ourselves for this exercise.
+passos:
+  - id: cortar
+    pergunta: { pt: "Que peças você corta, e como justifica cada corte?", en: "Which parts do you cut, and how do you justify each cut?" }
+    trecho:
+      linguagem: text
+      codigo: |
+        - API Gateway
+        - 5 serviços: clientes, ordens,
+          estoque, pagamentos, avisos
+        - um banco para cada serviço
+        - Kafka entre eles
+        - Redis para cache
+        - Kubernetes
+      legenda: { pt: "O desenho recebido", en: "The design received: a gateway, 5 services (customers, orders, stock, payments, notices), one database each, Kafka, Redis, Kubernetes" }
+    boa_resposta:
+      - { pt: "Faz a conta: 12 pessoas criando talvez 100 ordens por dia.", en: "Do the sum: 12 people creating perhaps 100 orders a day." }
+      - { pt: "Para cada peça, pergunta que problema de hoje ela resolve. Sem resposta, sai.", en: "For each part, ask which of today's problems it solves. No answer, it goes." }
+      - { pt: "Sobra um programa, um PostgreSQL e backup testado.", en: "What's left is one program, one PostgreSQL and a tested backup." }
+      - { pt: "Diz o que faria cada peça voltar.", en: "Say what would bring each part back." }
+    comentada:
+      pt: |
+        Cem ordens por dia, com vinte ações em cada, são 2 mil pedidos. Dá um a cada 43 segundos, contando o dia todo.
+
+        | Peça | Volta quando |
+        | --- | --- |
+        | Kafka | vários sistemas precisarem do mesmo acontecimento |
+        | Redis | uma consulta medida ficar lenta e se repetir |
+        | cinco serviços | houver equipes separadas |
+        | Kubernetes | houver muitos programas e alguém para cuidar dele |
+
+        O desenho não está *errado*. Ele responde a outra empresa. A IA não sabia do tamanho, ou sabia e preferiu o que aparece mais nos textos que leu. É a [resposta plausível](/aprendizado/conceito/resposta-plausivel): cada peça existe e faz sentido em algum lugar.
+
+        O contrário também merece um olhar. Se alguém disser "são 12 pessoas, uma planilha resolve", pergunte se duas mexem na mesma ordem.
+      en: |
+        A hundred orders a day, with twenty actions each, is 2,000 requests. That's one every 43 seconds, counting the whole day.
+
+        | Part | Comes back when |
+        | --- | --- |
+        | Kafka | several systems need the same event |
+        | Redis | a measured query is slow and repeats |
+        | five services | there are separate teams |
+        | Kubernetes | there are many programs and someone to look after it |
+
+        The design isn't *wrong*. It answers a different company. The AI didn't know the size, or knew it and preferred what appears most in what it read. That's the [plausible answer](/en/aprendizado/conceito/resposta-plausivel): every part exists and makes sense somewhere.
+
+        The opposite deserves a look too. If someone says "it's 12 people, a spreadsheet will do", ask whether two of them edit the same order.
+    erro_comum:
+      pt: "Aprovar porque \"assim já fica pronto para crescer\". A oficina paga hoje, todo mês, por um crescimento que talvez não venha."
+      en: "Approving because \"this way it's ready to grow\". The shop pays today, every month, for growth that may never come."
+  - id: o-que-falta
+    pergunta: { pt: "O que falta no desenho, que você só percebe conhecendo a oficina?", en: "What's missing from the design that you only notice by knowing the shop?" }
+    boa_resposta:
+      - { pt: "O que acontece quando a internet da oficina cai.", en: "What happens when the shop's internet goes down." }
+      - { pt: "Quem pode ver e mudar valores.", en: "Who may see and change prices." }
+      - { pt: "Backup restaurado de verdade, e quem atende quando algo parar.", en: "A backup that has actually been restored, and who responds when something stops." }
+      - { pt: "O histórico do que já existe: planilhas, cadernos e o cadastro antigo.", en: "What already exists: spreadsheets, notebooks and the old records." }
+    comentada:
+      pt: |
+        É mais fácil criticar o que está no papel. **O que não está exige conhecer o lugar**, e essa parte continua sendo sua.
+
+        Uma técnica simples: conte um dia inteiro. O carro chega às 8h, alguém anota a placa com a mão suja de graxa, o cliente aprova o orçamento por mensagem, a peça não vem. Em cada cena, o sistema ajuda, atrapalha ou nem aparece?
+
+        Essa história costuma mudar o projeto mais que qualquer escolha de banco. Se o orçamento é aprovado por mensagem, talvez a primeira tela seja um link para o cliente dizer sim.
+      en: |
+        It's easier to criticise what's on paper. **What isn't there takes knowing the place**, and that part is still yours.
+
+        A simple technique: tell the story of a whole day. The car arrives at 8:00, someone writes down the plate with greasy hands, the customer approves the quote by message, the part doesn't come. In each scene, does the system help, get in the way or not show up at all?
+
+        That story usually changes the project more than any choice of database. If quotes are approved by message, perhaps the first screen is a link for the customer to say yes.
+    erro_comum:
+      pt: "Pedir à IA \"o que falta?\" e parar ali. Ela lista o que falta em sistemas em geral."
+      en: "Asking the AI \"what's missing?\" and stopping there. It lists what's missing from systems in general."
+  - id: pedir-melhor
+    pergunta: { pt: "Como você pediria de novo, para a IA ajudar na decisão em vez de decidir por você?", en: "How would you ask again, so the AI helps with the decision instead of making it for you?" }
+    boa_resposta:
+      - { pt: "Dá os números e os limites: pessoas, volume, dinheiro, quem mantém.", en: "Give the numbers and limits: people, volume, money, who maintains it." }
+      - { pt: "Pede duas ou três opções, com o que cada uma ganha, paga e o que faria mudar.", en: "Ask for two or three options, with what each gains, pays and what would change the choice." }
+      - { pt: "Pede que ataque a sua escolha, em uma conversa nova.", en: "Ask it to attack your choice, in a fresh conversation." }
+      - { pt: "Escreve a decisão com as suas palavras. Se não consegue, ainda não decidiu.", en: "Write the decision in your own words. If you can't, you haven't decided yet." }
+    comentada:
+      pt: |
+        ```text
+        Oficina: 12 pessoas, 100 ordens/dia.
+        Uma pessoa mantém o sistema.
+        Até R$ 150 por mês de servidor.
+        Compare 3 opções. Para cada uma:
+        o que ganha, o que custa manter,
+        e que número me faria trocar.
+        Diga o que você supôs.
+        ```
+
+        A última linha é a mais útil. As suposições são onde a resposta pode estar errada sem parecer.
+
+        Depois registre em cinco linhas: o contexto, o que escolheu, o que recusou, por quê, e quando rever. Daqui a um ano, quem perguntar "por que não usamos Kafka?" encontra a conta, e não um dar de ombros. Veja [registrar uma decisão](/aprendizado/conceito/registrar-uma-decisao).
+
+        Em entrevista, isso responde sem alarde à pergunta que está por baixo: *você sabe trabalhar com IA, ou só copia?*
+      en: |
+        ```text
+        Shop: 12 people, 100 orders/day.
+        One person maintains the system.
+        Up to R$ 150 a month for servers.
+        Compare 3 options. For each one:
+        what it gains, what upkeep costs,
+        and what number would change it.
+        Say what you assumed.
+        ```
+
+        The last line is the most useful. Assumptions are where the answer can be wrong without looking it.
+
+        Then record it in five lines: the context, what you chose, what you turned down, why, and when to review it. A year from now, whoever asks "why don't we use Kafka?" finds the sum instead of a shrug. See [recording a decision](/en/aprendizado/conceito/registrar-uma-decisao).
+
+        In an interview, this quietly answers the question underneath: *can you work with AI, or do you just copy?*
+    erro_comum:
+      pt: "Perguntar \"qual é a melhor arquitetura?\". Sem os seus limites, a melhor é a mais comum nos textos."
+      en: "Asking \"what is the best architecture?\". Without your limits, the best one is whatever is most common in the texts."
+fontes:
+  - { titulo: "Michael Nygard: Documenting Architecture Decisions", url: "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions", acessado: 2026-12-25 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

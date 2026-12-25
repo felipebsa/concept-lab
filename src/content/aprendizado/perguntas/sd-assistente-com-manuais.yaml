@@ -1,0 +1,76 @@
+id: sd-assistente-com-manuais
+tema: ia
+nivel: 3
+tipo: system-design
+carreiras: [ia, backend, fullstack]
+conceitos: [depurar-rag, permissao-minima, custo-por-chamada, evals-com-casos]
+titulo: { pt: "Projete um assistente que responde pelos manuais da empresa", en: "Design an assistant that answers from company manuals" }
+abertura:
+  pt: |
+    Uma empresa com 800 funcionários quer perguntar em português e receber respostas tiradas dos manuais internos. Alguns manuais são só para o RH.
+  en: |
+    A company with 800 employees wants to ask in plain language and get answers drawn from internal manuals. Some manuals are for HR only.
+passos:
+  - id: permissao-primeiro
+    pergunta: { pt: "Onde entra a permissão: na busca, no texto enviado ao modelo ou na resposta?", en: "Where does permission go: in the search, in the text sent to the model, or in the answer?" }
+    boa_resposta:
+      - { pt: "Na busca. O trecho que a pessoa não pode ler nunca chega ao modelo.", en: "In the search. A passage the person may not read never reaches the model." }
+      - { pt: "Pedir ao modelo \"não conte\" não é controle de acesso.", en: "Asking the model \"don't tell\" isn't access control." }
+      - { pt: "Quando a permissão muda, a busca precisa saber logo.", en: "When permission changes, the search must know soon." }
+      - { pt: "Resposta guardada em cache também tem dono.", en: "A cached answer has an owner too." }
+    comentada:
+      pt: |
+        É o mesmo princípio de [uma conta nunca vê a outra](/aprendizado/perguntas/nidaris-uma-conta-nao-ve-a-outra): o filtro fica na consulta, e o que não é seu nem aparece.
+
+        Há duas formas de filtrar, com preços diferentes:
+
+        | | Permissão copiada no índice | Permissão consultada na hora |
+        | --- | --- | --- |
+        | A favor | busca rápida e simples | sempre atual |
+        | Contra | atrasa quando alguém muda de setor | mais uma consulta por pergunta |
+
+        Copiar costuma servir se a mudança chega em minutos. Para quem foi desligado, minutos podem ser demais, então o acesso ao assistente inteiro cai na hora, pelo login.
+
+        E o caso esquecido: o RH pergunta sobre salários, a resposta vai para o cache, e outra pessoa faz a mesma pergunta.
+      en: |
+        It's the same principle as [one account never sees another](/en/aprendizado/perguntas/nidaris-uma-conta-nao-ve-a-outra): the filter sits in the query, and what isn't yours never appears.
+
+        There are two ways to filter, at different prices:
+
+        | | Permission copied into the index | Permission checked at query time |
+        | --- | --- | --- |
+        | For | fast, simple search | always current |
+        | Against | lags when someone changes department | one more query per question |
+
+        Copying usually works if changes arrive within minutes. For someone who was let go, minutes may be too long, so access to the whole assistant drops at once, through the login.
+
+        And the forgotten case: HR asks about salaries, the answer goes into the cache, and someone else asks the same question.
+    erro_comum:
+      pt: "Indexar tudo e filtrar a resposta pronta. O modelo já leu o que não devia, e pode contar com outras palavras."
+      en: "Indexing everything and filtering the finished answer. The model has already read what it shouldn't, and may tell it in other words."
+  - id: nao-sei
+    pergunta: { pt: "Quando o assistente deve dizer \"não sei\"? E como você prova que ele está bom?", en: "When should the assistant say \"I don't know\"? And how do you prove it's any good?" }
+    boa_resposta:
+      - { pt: "Quando a busca não achou nada que sustente a resposta. Aí ele diz isso e mostra com quem falar.", en: "When the search found nothing to support an answer. Then it says so and shows whom to ask." }
+      - { pt: "Toda resposta cita o manual e o trecho, para a pessoa conferir.", en: "Every answer cites the manual and passage, so the person can check." }
+      - { pt: "Um conjunto de perguntas reais, com o trecho esperado, separa erro de busca de erro de resposta.", en: "A set of real questions, with the expected passage, separates search errors from answer errors." }
+      - { pt: "O conjunto inclui perguntas sem resposta nos manuais.", en: "The set includes questions the manuals can't answer." }
+    comentada:
+      pt: |
+        "Não sei" é uma troca, e quem escolhe o ponto é a empresa. Exigente demais, ele recusa perguntas que saberia responder, e as pessoas desistem. Frouxo demais, inventa uma regra de férias, e alguém compra passagem confiando nela.
+
+        O assunto decide o lado: para "onde fica o formulário", arrisque. Para "quantos dias eu tenho", prefira recusar e apontar o manual.
+
+        Antes de construir, tente derrubar o projeto: **os manuais estão certos?** Se dois se contradizem, o assistente vai citar um deles com toda a segurança. Às vezes a primeira entrega é arrumar vinte documentos. E se os manuais couberem inteiros no contexto, talvez a busca nem seja necessária. Compare em [RAG ou contexto](/aprendizado/perguntas/ia-rag-ou-contexto).
+      en: |
+        "I don't know" is a trade, and the company picks the point. Too strict, and it refuses questions it could answer, so people give up. Too loose, and it invents a holiday rule, and someone buys a ticket trusting it.
+
+        The subject decides which side: for "where is the form", take the risk. For "how many days do I get", prefer refusing and pointing to the manual.
+
+        Before building, try to knock the project down: **are the manuals right?** If two contradict each other, the assistant will cite one of them with full confidence. Sometimes the first delivery is tidying up twenty documents. And if the manuals fit whole in the context, search may not be needed at all. Compare in [RAG or context](/en/aprendizado/perguntas/ia-rag-ou-contexto).
+    erro_comum:
+      pt: "Mostrar para a diretoria cinco perguntas que funcionam. Elas foram escolhidas por quem sabia a resposta."
+      en: "Showing management five questions that work. They were chosen by someone who knew the answers."
+fontes:
+  - { titulo: "OWASP: LLM01:2026 Prompt Injection", url: "https://genai.owasp.org/llm2026/llm012026-prompt-injection/", acessado: 2026-12-25 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

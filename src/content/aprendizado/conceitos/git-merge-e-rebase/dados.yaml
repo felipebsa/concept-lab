@@ -16,16 +16,16 @@ quiz:
   - pergunta: {"pt": "O que o rebase faz com os seus commits?", "en": "What does rebase do to your commits?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Cria commits novos, com outros hashes", "en": "Creates new commits with other hashes"}, "explica": {"pt": "Testamos: o hash mudou.", "en": "We tested: the hash changed."}}
-      - {"texto": {"pt": "Apenas os move", "en": "Just moves them"}, "explica": {"pt": "O pai faz parte do commit.", "en": "The parent is part of the commit."}}
+      - {"texto": {"pt": "Apenas muda os mesmos commits de lugar", "en": "It only moves the same commits elsewhere"}, "explica": {"pt": "O pai faz parte do commit.", "en": "The parent is part of the commit."}}
       - {"texto": {"pt": "Junta todos em um", "en": "Squashes them"}, "explica": {"pt": "Isso é outra operação.", "en": "That is another operation."}}
   - pergunta: {"pt": "Quando não fazer rebase?", "en": "When not to rebase?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Em commits que outras pessoas já têm", "en": "On commits others already have"}, "explica": {"pt": "A história delas passa a divergir.", "en": "Their history diverges."}}
-      - {"texto": {"pt": "Em ramo só seu", "en": "On your own branch"}, "explica": {"pt": "Aí é seguro.", "en": "That is safe."}}
+      - {"texto": {"pt": "Em um ramo que só existe na sua máquina", "en": "On a branch that only exists on your machine"}, "explica": {"pt": "Aí é seguro.", "en": "That is safe."}}
       - {"texto": {"pt": "Antes de abrir o PR", "en": "Before opening a PR"}, "explica": {"pt": "Costuma ser um bom momento.", "en": "Often a good moment."}}
   - pergunta: {"pt": "Deu conflito. O que significa?", "en": "A conflict appeared. What does it mean?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Os dois lados mudaram o mesmo trecho", "en": "Both sides changed the same lines"}, "explica": {"pt": "O Git pede que você decida.", "en": "Git asks you to decide."}}
-      - {"texto": {"pt": "O repositório quebrou", "en": "The repository broke"}, "explica": {"pt": "É situação normal.", "en": "It is normal."}}
+      - {"texto": {"pt": "O repositório se corrompeu e precisa ser clonado", "en": "The repository is corrupted and must be recloned"}, "explica": {"pt": "É situação normal.", "en": "It is normal."}}
       - {"texto": {"pt": "Falta internet", "en": "No internet"}, "explica": {"pt": "O conflito é local.", "en": "It is local."}}
 revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

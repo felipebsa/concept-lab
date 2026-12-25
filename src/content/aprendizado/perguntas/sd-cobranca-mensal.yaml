@@ -1,0 +1,105 @@
+id: sd-cobranca-mensal
+tema: arquitetura
+nivel: 3
+tipo: system-design
+carreiras: [backend, fullstack]
+conceitos: [idempotencia, restricoes-no-banco, datas-e-fuso, observar-e-voltar-atras]
+titulo: { pt: "Projete a cobrança de todo dia 1º", en: "Design the billing that runs on the 1st" }
+abertura:
+  pt: |
+    Todo dia 1º o sistema cria a cobrança de 50 mil contratos e avisa cada cliente. Ninguém pode ser cobrado duas vezes, e ninguém pode ficar de fora.
+  en: |
+    On the 1st of each month the system creates the charge for 50,000 contracts and notifies each customer. Nobody may be charged twice, and nobody may be left out.
+passos:
+  - id: rodou-duas-vezes
+    pergunta: { pt: "A tarefa rodou duas vezes no mesmo dia. O que impede a cobrança dobrada?", en: "The job ran twice on the same day. What prevents double charging?" }
+    trecho:
+      linguagem: sql
+      codigo: |
+        UNIQUE (contrato, mes)
+
+        INSERT INTO cobranca
+        SELECT id, date '2026-12-01'
+        FROM contrato
+        ON CONFLICT DO NOTHING;
+      legenda: { pt: "A regra mora na tabela", en: "The rule lives in the table (contract, month)" }
+    boa_resposta:
+      - { pt: "Uma restrição única de contrato e mês. A segunda execução não encontra nada para criar.", en: "A unique constraint on contract and month. The second run finds nothing to create." }
+      - { pt: "O mês é da cobrança, e não a data em que o programa rodou.", en: "The month belongs to the charge, not to the date the program ran." }
+      - { pt: "Assim, rodar de novo vira o conserto, e não o problema.", en: "That way, running again becomes the fix, not the problem." }
+    comentada:
+      pt: |
+        Vai rodar duas vezes. Alguém aperta o botão achando que falhou, o servidor reinicia, ou duas cópias do programa têm o mesmo agendamento. **Desenhe para que não importe.**
+
+        Uma trava do tipo "só um roda por vez" ajuda a economizar trabalho, e sozinha não basta: ela não cobre a segunda execução uma hora depois.
+
+        A mesma ideia vale para o aviso por e-mail, com a chave *cobrança e tipo de aviso*. E para o gateway de pagamento, que costuma aceitar uma chave de idempotência. São três efeitos, e cada um precisa da sua proteção.
+      en: |
+        It will run twice. Someone presses the button thinking it failed, the server restarts, or two copies of the program share the schedule. **Design so that it doesn't matter.**
+
+        An "only one at a time" lock helps save work, and isn't enough by itself: it doesn't cover a second run an hour later.
+
+        The same idea applies to the email notice, keyed by *charge and notice type*. And to the payment gateway, which usually accepts an idempotency key. Those are three effects, and each needs its own protection.
+    prova:
+      comando: { pt: "50 mil contratos no PostgreSQL 16. Cobranças criadas em cada execução:", en: "50,000 contracts in PostgreSQL 16. Charges created by each run:" }
+      saida: |
+        uma depois da outra
+          50000   0
+        duas ao mesmo tempo
+          50000   0
+      legenda: { pt: "Nas duas situações, o mês ficou com 50 mil cobranças.", en: "One after the other; both at once. In both cases the month ended with 50,000 charges." }
+    erro_comum:
+      pt: "Perguntar ao banco \"já cobrei este mês?\" uma vez, no começo. Se a execução anterior parou no meio, a resposta é sim, e metade fica sem cobrança."
+      en: "Asking the database \"have I billed this month?\" once, at the start. If the previous run stopped halfway, the answer is yes, and half go unbilled."
+  - id: nao-rodou
+    pergunta: { pt: "Pior: no dia 1º a tarefa não rodou, e ninguém percebeu. Como você descobriria?", en: "Worse: on the 1st the job didn't run, and nobody noticed. How would you find out?" }
+    boa_resposta:
+      - { pt: "Um alerta para a ausência: se até as 6h não houver o sinal de que terminou, alguém é avisado.", en: "An alert for absence: if there's no completion signal by 6:00, someone is notified." }
+      - { pt: "Uma conferência do resultado: quantos contratos ativos e quantas cobranças no mês.", en: "A check on the result: how many active contracts and how many charges this month." }
+      - { pt: "Rodar todo dia, criando o que faltar, torna o dia 1º menos especial.", en: "Running every day, creating whatever is missing, makes the 1st less special." }
+    comentada:
+      pt: |
+        Erro faz barulho. **O que não aconteceu fica em silêncio**, e por isso precisa de alguém esperando por ele.
+
+        A terceira ideia é a mais forte. Em vez de "todo dia 1º, crie", escreva "todo dia, garanta que cada contrato ativo tenha a cobrança deste mês". Se o servidor passou o dia 1º desligado, o dia 2 resolve sozinho. Contrato assinado no dia 10 também entra, sem caso especial.
+
+        O alerta deve vigiar **o resultado**, e não o programa. "Rodou sem erro" e criou zero cobranças é um dos incidentes mais comuns desse tipo.
+      en: |
+        Errors make noise. **What didn't happen is silent**, which is why someone has to be waiting for it.
+
+        The third idea is the strongest. Instead of "on the 1st, create", write "every day, make sure each active contract has this month's charge". If the server spent the 1st switched off, the 2nd fixes it by itself. A contract signed on the 10th gets in too, with no special case.
+
+        The alert should watch **the result**, not the program. "Ran without errors" and created zero charges is one of the most common incidents of this kind.
+    erro_comum:
+      pt: "Confiar no e-mail de \"tarefa concluída\". Quando ele para de chegar, ninguém nota a falta."
+      en: "Relying on the \"job finished\" email. When it stops arriving, nobody notices it's missing."
+  - id: dia-31-e-valor
+    pergunta: { pt: "O vencimento é dia 31, e o preço mudou no meio do mês. Que decisões não são técnicas?", en: "The due date is the 31st, and the price changed mid-month. Which decisions aren't technical?" }
+    boa_resposta:
+      - { pt: "Fevereiro não tem 31. Alguém precisa dizer se vence no último dia ou no primeiro do mês seguinte.", en: "February has no 31st. Someone must say whether it falls on the last day or on the 1st of the next month." }
+      - { pt: "A cobrança guarda o valor do momento, para não mudar quando o contrato mudar.", en: "The charge stores the amount at that moment, so it doesn't change when the contract does." }
+      - { pt: "O fuso decide quando o dia 1º começa.", en: "The time zone decides when the 1st begins." }
+      - { pt: "Pergunta antes de escrever, e deixa a resposta em um teste com nome claro.", en: "Asks before writing, and leaves the answer in a clearly named test." }
+    comentada:
+      pt: |
+        Guardar o valor na cobrança parece repetir dado. Não é: o contrato diz **quanto custa agora**, a cobrança diz **quanto foi cobrado**. São fatos diferentes que nasceram iguais.
+
+        Guarde também o dia original do vencimento. Quem calcula o próximo a partir do anterior transforma 31 em 28 em fevereiro, e o cliente passa a vencer dia 28 para sempre.
+
+        O servidor costuma estar em UTC. À meia-noite em UTC ainda são 21h do dia anterior em São Paulo. Uma tarefa marcada para "00h do dia 1º" pode cobrar no dia 31.
+
+        Em uma entrevista, separar "isto eu decido" de "isto eu pergunto a quem conhece o negócio" pesa a seu favor.
+      en: |
+        Storing the amount on the charge looks like duplicated data. It isn't: the contract says **what it costs now**, the charge says **what was charged**. They're different facts that started out equal.
+
+        Store the original due day too. Calculating the next date from the previous one turns 31 into 28 in February, and the customer is due on the 28th forever.
+
+        Servers are usually on UTC. At midnight UTC it's still 21:00 the day before in São Paulo. A job set for "00:00 on the 1st" may charge on the 31st.
+
+        In an interview, separating "this I decide" from "this I ask someone who knows the business" counts in your favour.
+    erro_comum:
+      pt: "Escolher em silêncio a regra do dia 31 e só descobrir a regra certa pela reclamação."
+      en: "Silently choosing the rule for the 31st and learning the right one from a complaint."
+fontes:
+  - { titulo: "PostgreSQL 16: INSERT, ON CONFLICT", url: "https://www.postgresql.org/docs/16/sql-insert.html", acessado: 2026-12-25 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

@@ -17,15 +17,15 @@ quiz:
     alternativas:
       - {"correta": true, "texto": {"pt": "O cookie enviado automaticamente", "en": "The automatically sent cookie"}, "explica": {"pt": "O navegador o anexa sozinho.", "en": "The browser attaches it itself."}}
       - {"texto": {"pt": "A senha digitada", "en": "The typed password"}, "explica": {"pt": "O atacante não a vê.", "en": "The attacker never sees it."}}
-      - {"texto": {"pt": "Uma falha no HTML", "en": "An HTML flaw"}, "explica": {"pt": "Isso é XSS.", "en": "That is XSS."}}
+      - {"texto": {"pt": "Uma falha que deixa injetar HTML na página", "en": "A flaw that lets HTML be injected into the page"}, "explica": {"pt": "Isso é XSS.", "en": "That is XSS."}}
   - pergunta: {"pt": "SameSite=Lax sozinho resolve tudo?", "en": "Is SameSite=Lax alone enough?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Não, é uma camada a mais", "en": "No, it is one extra layer"}, "explica": {"pt": "O guia da OWASP recomenda somar token.", "en": "OWASP recommends adding a token."}}
-      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "GET de navegação ainda envia o cookie.", "en": "Top level GET still sends it."}}
+      - {"texto": {"pt": "Sim, nenhum outro cuidado é preciso", "en": "Yes, no other care is needed"}, "explica": {"pt": "GET de navegação ainda envia o cookie.", "en": "Top level GET still sends it."}}
       - {"texto": {"pt": "Só com HTTPS", "en": "Only with HTTPS"}, "explica": {"pt": "HTTPS não muda isso.", "en": "HTTPS does not change it."}}
   - pergunta: {"pt": "Por que não apagar coisas com GET?", "en": "Why not delete with GET?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Um link ou imagem basta para disparar", "en": "A link or image is enough to trigger it"}, "explica": {"pt": "GET deve só ler.", "en": "GET should only read."}}
-      - {"texto": {"pt": "É lento", "en": "It is slow"}, "explica": {"pt": "Não é o motivo.", "en": "Not the reason."}}
+      - {"texto": {"pt": "Porque uma requisição GET é mais lenta que um POST", "en": "Because a GET request is slower than a POST"}, "explica": {"pt": "Não é o motivo.", "en": "Not the reason."}}
       - {"texto": {"pt": "O banco não deixa", "en": "The database forbids it"}, "explica": {"pt": "Deixa.", "en": "It allows it."}}
 revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

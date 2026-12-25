@@ -28,7 +28,7 @@ quiz:
     explica: {pt: Mais gente batendo no recurso que já está cheio., en: More callers on the resource that is already full.}
   - texto: {pt: dobra a capacidade, en: doubles capacity}
     explica: {pt: A capacidade é a do recurso mais apertado., en: Capacity is that of the tightest resource.}
-  - texto: {pt: reduz o CPU do banco, en: lowers database CPU}
+  - texto: {pt: "reduz a CPU do banco, porque os pedidos se dividem entre eles", en: "lowers database CPU, because requests are split between them"}
     explica: {pt: Não há motivo para isso., en: Nothing would cause that.}
 - pergunta: {pt: '15 conexões, cada pedido segura uma por 100 ms. Teto aproximado:', en: '15 connections, each request holds one for 100 ms. Rough ceiling:'}
   alternativas:
@@ -37,14 +37,14 @@ quiz:
     explica: {pt: Cada conexão faz 10 por segundo., en: Each connection serves 10 per second.}
   - texto: {pt: 15 pedidos por segundo, en: 15 per second}
     explica: {pt: Cada conexão é reaproveitada várias vezes por segundo., en: Each connection is reused several times a second.}
-  - texto: {pt: 1.500 por segundo, en: '1,500 per second'}
+  - texto: {pt: "1.500 pedidos por segundo", en: "1,500 requests per second"}
     explica: {pt: Seria com 10 ms por pedido., en: That would take 10 ms per request.}
 - pergunta: {pt: 'Antes de adicionar máquinas, vale:', en: 'Before adding machines, it is worth:'}
   alternativas:
   - correta: true
     texto: {pt: olhar as consultas mais caras e seus planos, en: looking at the costliest queries and plans}
     explica: {pt: Um índice pode custar muito menos., en: An index may cost far less.}
-  - texto: {pt: reescrever em microsserviços, en: rewriting as microservices}
+  - texto: {pt: "reescrever a parte lenta como um microsserviço separado", en: "rewrite the slow part as a separate microservice"}
     explica: {pt: Não ataca o gargalo e adiciona rede., en: It misses the bottleneck and adds network.}
   - texto: {pt: desligar os logs, en: turning off logs}
     explica: {pt: 'Raramente é o problema, e perde a visão.', en: 'Rarely the problem, and you lose sight.'}
