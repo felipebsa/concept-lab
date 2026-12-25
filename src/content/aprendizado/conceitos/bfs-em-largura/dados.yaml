@@ -30,7 +30,7 @@ quiz:
   - correta: true
     texto: {pt: Para ele não entrar na fila várias vezes, en: So it does not enter the queue several times}
     explica: {pt: Dois vizinhos poderiam enfileirá-lo antes de ele sair., en: Two neighbors could enqueue it before it leaves.}
-  - texto: {pt: Porque ao tirar não há como marcar, en: Because it cannot be marked when dequeued}
+  - texto: {pt: "Porque depois de tirar o nó da fila já não há como marcá-lo", en: "Because after taking the node out of the queue it can no longer be marked"}
     explica: {pt: Há como. Só fica repetido., en: It can. It just repeats.}
   - texto: {pt: Não faz diferença nenhuma, en: It makes no difference}
     explica: {pt: 'A resposta sai, com trabalho repetido.', en: 'The answer comes out, with repeated work.'}
@@ -39,7 +39,7 @@ quiz:
   - correta: true
     texto: {pt: vira busca em profundidade e perde a garantia de menor caminho, en: turns it into depth-first and loses the shortest path guarantee}
     explica: {pt: A fila é o que dá a ordem por camadas., en: The queue is what gives the layer order.}
-  - texto: {pt: só deixa mais lento, en: only makes it slower}
+  - texto: {pt: "só fica mais lento, mas continua achando o menor caminho do mesmo jeito", en: "it only gets slower, but still finds the shortest path in the same way"}
     explica: {pt: Muda a ordem de visita., en: It changes the visit order.}
   - texto: {pt: não muda nada, en: changes nothing}
     explica: {pt: Muda o algoritmo., en: It changes the algorithm.}
@@ -48,7 +48,7 @@ quiz:
   - correta: true
     texto: {pt: 'Não, só o de menos trechos', en: 'No, only the fewest segments'}
     explica: {pt: 'Para pesos, use Dijkstra.', en: For weights use Dijkstra.}
-  - texto: {pt: Sim, en: 'Yes'}
+  - texto: {pt: "Sim, o primeiro caminho achado é o mais rápido", en: "Yes, the first path found is the fastest one"}
     explica: {pt: Um caminho longo em trechos pode ser mais rápido., en: A path with more segments may be faster.}
   - texto: {pt: Só em grafos pequenos, en: Only on small graphs}
     explica: {pt: Tamanho não muda a regra., en: Size does not change the rule.}
