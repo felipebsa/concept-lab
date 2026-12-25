@@ -1,0 +1,47 @@
+ordem: 8
+linguagem: python
+conceitos: ["cache-e-dado-velho", "filtro-por-cliente"]
+titulo: {"pt": "Relatório do mês", "en": "Monthly report"}
+pedido: {"pt": "O total recebido no mês é lento de calcular. Coloque um cache.", "en": "The month's total received is slow to compute. Add a cache."}
+codigo: |
+  cache = {}
+
+  def monthly_report(db, account_id, month):
+      key = f"report:{month}"
+      if key not in cache:
+          total = db.execute(
+              "SELECT COALESCE(SUM(amount), 0) FROM payments WHERE account_id = ? AND month = ?",
+              (account_id, month),
+          ).fetchone()[0]
+          cache[key] = total
+      return cache[key]
+defeitos:
+  - {"linhas": [4], "titulo": {"pt": "Uma conta vê o total de outra", "en": "One account sees another account's total"}, "explica": {"pt": "A consulta filtra pela conta, mas a chave do cache não. A primeira conta a pedir o mês grava o total dela, e as seguintes recebem esse número. A chave precisa ter tudo que muda o resultado.", "en": "The query filters by account, but the cache key does not. The first account to ask for the month stores its total, and the next ones get that number. The key must include everything that changes the result."}}
+fecho: {"pt": "Fica um segundo assunto para a conversa: este cache nunca vence. Um pagamento novo no mês não aparece até o programa reiniciar.", "en": "A second topic remains for the conversation: this cache never expires. A new payment in the month does not show until the program restarts."}
+correcao: |
+  cache = {}
+
+  def monthly_report(db, account_id, month):
+      key = (account_id, month)
+      if key not in cache:
+          total = db.execute(
+              "SELECT COALESCE(SUM(amount), 0) FROM payments WHERE account_id = ? AND month = ?",
+              (account_id, month),
+          ).fetchone()[0]
+          cache[key] = total
+      return cache[key]
+prova:
+  codigo: |
+    import sqlite3
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE payments (account_id INTEGER, month TEXT, amount INTEGER)")
+    db.executemany("INSERT INTO payments VALUES (?, ?, ?)", [(1, "2026-12", 1500), (2, "2026-12", 90)])
+    print(monthly_report(db, 1, "2026-12"))
+    print(monthly_report(db, 2, "2026-12"))
+  legenda: {"pt": "Duas contas pedem o mesmo mês.", "en": "Two accounts ask for the same month."}
+  saida: |
+    1500
+    1500
+  saida_corrigida: |
+    1500
+    90

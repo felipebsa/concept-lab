@@ -1,0 +1,53 @@
+ordem: 5
+linguagem: python
+conceitos: ["erro-engolido", "erros-e-retentativa"]
+titulo: {"pt": "Enviar recibos", "en": "Send receipts"}
+pedido: {"pt": "Envie o recibo de cada pagamento e devolva quantos foram enviados. Um erro não pode parar os outros.", "en": "Send a receipt for each payment and return how many were sent. One error must not stop the others."}
+codigo: |
+  def send_receipts(mailer, payments):
+      sent = 0
+      for payment in payments:
+          try:
+              mailer.send(payment["email"], f"Receipt {payment['id']}")
+          except Exception:
+              pass
+          sent += 1
+      return {"sent": sent}
+defeitos:
+  - {"linhas": [6, 7], "titulo": {"pt": "O erro é engolido", "en": "The error is swallowed"}, "explica": {"pt": "`except Exception: pass` some com a falha: sem registro, ninguém sabe qual recibo não saiu nem por quê. Pega também erro de programação, como uma chave escrita errada. Capture só o que é esperado e registre.", "en": "`except Exception: pass` makes the failure vanish: with no log, nobody knows which receipt did not go out or why. It also catches programming mistakes, such as a misspelled key. Catch only what you expect, and log it."}}
+  - {"linhas": [8], "titulo": {"pt": "A contagem inclui o que falhou", "en": "The count includes the ones that failed"}, "explica": {"pt": "A linha roda com ou sem erro, então o retorno diz que tudo foi enviado. Conte no `else` do `try` e devolva quais falharam.", "en": "The line runs with or without an error, so the result says everything was sent. Count in the `else` of the `try` and return which ones failed."}}
+fecho: {"pt": "\"Um erro não pode parar os outros\" foi atendido. O que o pedido não disse, e a revisão precisa cobrar, é o que fazer com quem falhou.", "en": "\"One error must not stop the others\" was met. What the request left unsaid, and review has to ask for, is what happens to the ones that failed."}
+correcao: |
+  import logging
+
+  log = logging.getLogger(__name__)
+
+  def send_receipts(mailer, payments):
+      sent, failed = 0, []
+      for payment in payments:
+          try:
+              mailer.send(payment["email"], f"Receipt {payment['id']}")
+          except ConnectionError as error:
+              log.warning("receipt %s not sent: %s", payment["id"], error)
+              failed.append(payment["id"])
+          else:
+              sent += 1
+      return {"sent": sent, "failed": failed}
+prova:
+  codigo: |
+    class Mailer:
+        def send(self, to, subject):
+            if to == "bruno@example.com":
+                raise ConnectionError("mail server timed out")
+
+    payments = [
+        {"id": 1, "email": "ana@example.com"},
+        {"id": 2, "email": "bruno@example.com"},
+        {"id": 3, "email": "carla@example.com"},
+    ]
+    print(send_receipts(Mailer(), payments))
+  legenda: {"pt": "O envio do segundo falha.", "en": "Sending the second one fails."}
+  saida: |
+    {'sent': 3}
+  saida_corrigida: |
+    {'sent': 2, 'failed': [2]}

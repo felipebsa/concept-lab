@@ -1,0 +1,30 @@
+ordem: 7
+linguagem: python
+conceitos: ["injecao-de-sql", "paginacao-e-versoes"]
+titulo: {"pt": "Listar imóveis", "en": "List properties"}
+pedido: {"pt": "Liste os imóveis da conta, deixando escolher a ordem (nome ou aluguel) e quantos vêm.", "en": "List the account's properties, letting the caller choose the order (name or rent) and how many."}
+codigo: |
+  ALLOWED_SORT = {"name": "name", "rent": "rent"}
+
+  def list_properties(db, account_id, sort="name", limit=20):
+      column = ALLOWED_SORT.get(sort, "name")
+      limit = max(1, min(int(limit), 100))
+      rows = db.execute(
+          f"SELECT name, rent FROM properties WHERE account_id = ? ORDER BY {column}, id LIMIT ?",
+          (account_id, limit),
+      )
+      return rows.fetchall()
+defeitos: []
+fecho: {"pt": "O `f` antes do SQL chama atenção, mas `column` só pode ser um dos dois valores da lista, e nome de coluna não pode ir como parâmetro. A conta e o limite vão como parâmetros, o limite tem teto, e o `id` desempata a ordem. Apontar defeito onde não há também custa: a pessoa para de confiar na revisão.", "en": "The `f` before the SQL catches the eye, but `column` can only be one of the two values on the list, and a column name cannot be passed as a parameter. The account and the limit are parameters, the limit has a ceiling, and `id` breaks ties in the order. Flagging a defect that is not there has a cost too: people stop trusting the review."}
+prova:
+  codigo: |
+    import sqlite3
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE properties (id INTEGER PRIMARY KEY, account_id INTEGER, name TEXT, rent INTEGER)")
+    db.executemany("INSERT INTO properties (account_id, name, rent) VALUES (?, ?, ?)", [(1, "Flat 2", 1800), (1, "Flat 1", 2100), (2, "House", 5000)])
+    print(list_properties(db, 1, sort="rent; DROP TABLE properties", limit=10**9))
+    print(list_properties(db, 1, sort="rent", limit=-5))
+  legenda: {"pt": "Uma ordem maliciosa cai na padrão, e limites absurdos são ajustados.", "en": "A malicious order falls back to the default, and absurd limits are clamped."}
+  saida: |
+    [('Flat 1', 2100), ('Flat 2', 1800)]
+    [('Flat 2', 1800)]

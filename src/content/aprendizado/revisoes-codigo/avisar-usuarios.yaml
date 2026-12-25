@@ -1,0 +1,33 @@
+ordem: 9
+linguagem: js
+conceitos: ["async-await", "promises"]
+titulo: {"pt": "Avisar usuários", "en": "Notify users"}
+pedido: {"pt": "Envie o aviso para todos os usuários e devolva quantos receberam.", "en": "Send the notice to every user and return how many received it."}
+codigo: |
+  async function notifyAll(users, send) {
+    let delivered = 0;
+    users.forEach(async (user) => {
+      await send(user.email);
+      delivered++;
+    });
+    return { delivered };
+  }
+defeitos:
+  - {"linhas": [3, 7], "titulo": {"pt": "A função responde antes de enviar", "en": "The function returns before sending"}, "explica": {"pt": "`forEach` não espera a função `async`: ele dispara os envios e segue, e o retorno sai com zero. Pior, um envio que falha vira uma promessa rejeitada que ninguém trata, e no Node isso derruba o processo por padrão. Use `Promise.allSettled` com `map` e devolva as falhas.", "en": "`forEach` does not wait for the `async` function: it fires the sends and moves on, so the result comes out as zero. Worse, a failed send becomes an unhandled rejected promise, which by default takes a Node process down. Use `Promise.allSettled` with `map` and return the failures."}}
+fecho: {"pt": "Com milhares de usuários, disparar tudo de uma vez também estouraria o limite do provedor. O passo seguinte seria enviar em lotes ou por uma fila.", "en": "With thousands of users, firing everything at once would also blow through the provider's rate limit. The next step would be batches or a queue."}
+correcao: |
+  async function notifyAll(users, send) {
+    const results = await Promise.allSettled(users.map((user) => send(user.email)));
+    const failed = users.filter((_, i) => results[i].status === "rejected").map((user) => user.email);
+    return { delivered: users.length - failed.length, failed };
+  }
+prova:
+  codigo: |
+    const send = () => new Promise((done) => setTimeout(done, 5));
+    const users = [{ email: "ana@example.com" }, { email: "bruno@example.com" }];
+    console.log(JSON.stringify(await notifyAll(users, send)));
+  legenda: {"pt": "Cada envio leva 5 milissegundos e dá certo.", "en": "Each send takes 5 milliseconds and succeeds."}
+  saida: |
+    {"delivered":0}
+  saida_corrigida: |
+    {"delivered":2,"failed":[]}

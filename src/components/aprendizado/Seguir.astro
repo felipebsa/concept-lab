@@ -33,6 +33,7 @@ const pratica = [
   ...(await getCollection("algoritmos", daqui)).map((a) => ({ tipo: s.animacao, href: rotas.algoritmo(lang, a.id), nome: traduz(a.data, lang).nome })),
   ...perguntas.filter(daqui).sort((a, b) => posicao(a) - posicao(b)).slice(0, 4).map((p) => ({ tipo: s.pergunta, href: rotas.pergunta(lang, p.id), nome: semCrase((p.data.titulo ?? p.data.passos[0]!.pergunta)[lang]) })),
   ...(await projetos()).filter(daqui).map((x) => ({ tipo: s.projeto, href: rotas.projeto(lang, x.id), nome: x.data.titulo[lang] })),
+  ...(await getCollection("revisoesCodigo", daqui)).map((r) => ({ tipo: s.revisaoDeCodigo, href: rotas.revisaoCodigo(lang, r.id), nome: r.data.titulo[lang] })),
   ...(await tradeOffs()).filter(daqui).map((x) => ({ tipo: s.escolha, href: rotas.tradeOff(lang, x.id), nome: x.data.pergunta[lang] })),
 ];
 ---
