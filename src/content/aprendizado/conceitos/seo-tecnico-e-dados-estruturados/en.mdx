@@ -15,9 +15,9 @@ Technical SEO is the sign and the house number: one address, visible, and a labe
   & .tit { display: block; font-size: 1.15rem; font-weight: 600; color: var(--primary); }
   & .bom, & .extra { display: none; }
 `} html={`
-  <div class="res"><span class="url">salao.example › cortes</span><span class="tit"><span class="ruim">Home</span><span class="bom">Haircut and beard in Moema | Salão Exemplo</span></span><span class="extra">Tue to Sat, 9am to 7pm · (11) 90000-0001</span></div>
-  <div class="res copia"><span class="url">www.salao.example › cortes/</span><span class="tit"><span class="ruim">Home</span><span class="bom">Haircut and beard in Moema | Salão Exemplo</span></span></div>
-  <div class="res copia"><span class="url">salao.example › cortes?origem=panfleto</span><span class="tit"><span class="ruim">Home</span><span class="bom">Haircut and beard in Moema | Salão Exemplo</span></span></div>
+  <div class="res"><span class="url">salao.example › cuts</span><span class="tit"><span class="ruim">Home</span><span class="bom">Cuts and beards in Moema | Salão Exemplo</span></span><span class="extra">Tue to Sat, 9am to 7pm · (11) 90000-0001</span></div>
+  <div class="res copia"><span class="url">www.salao.example › cuts/</span><span class="tit"><span class="ruim">Home</span><span class="bom">Cuts and beards in Moema | Salão Exemplo</span></span></div>
+  <div class="res copia"><span class="url">salao.example › cuts?from=flyer</span><span class="tit"><span class="ruim">Home</span><span class="bom">Cuts and beards in Moema | Salão Exemplo</span></span></div>
 `} passos={[
   { nome: "One address", motivo: "A redirect and canonical join the three addresses into one, and they stop competing.", css: "& .copia { display: none; }" },
   { nome: "A title that says something", motivo: "The page title gives the service, the neighbourhood and the name. Home says nothing.", css: "& .ruim { display: none; } & .bom { display: inline; }" },
@@ -45,7 +45,8 @@ business = {
   "url": "https://salao.example/",
   "openingHoursSpecification": [{
     "@type": "OpeningHoursSpecification",
-    "dayOfWeek": ["Tuesday", "Saturday"],
+    "dayOfWeek": ["Tuesday", "Wednesday", "Thursday",
+                  "Friday", "Saturday"],
     "opens": "09:00", "closes": "19:00"}]
 }
 

@@ -9,7 +9,7 @@ enunciado:
   en: |
     Write `canonical(url)`, returning the address that would go in the salon's `canonical`.
 
-    Rules: always `https`, lowercase domain without `www.`, no trailing slash (the root stays `/`) and without the `origem` and `utm_...` parameters. Other parameters stay, because they change the content.
+    Rules: always `https`, lowercase domain without `www.`, no trailing slash (the root stays `/`) and without the `from` and `utm_...` parameters. Other parameters stay, because they change the content.
 dicas:
   - pt: "Cortar o texto na mão quebra fácil. A biblioteca padrão separa um endereço em partes."
     en: "Cutting the string by hand breaks easily. The standard library splits an address into parts."
@@ -48,14 +48,14 @@ en:
     def canonical(url):
         u = urlsplit(url)
         host = u.netloc.lower().removeprefix("www.")
-        caminho = u.path.rstrip("/") or "/"
-        resto = [(k, v) for k, v in parse_qsl(u.query)
-                 if k != "origem" and not k.startswith("utm_")]
-        consulta = "?" + urlencode(resto) if resto else ""
-        return f"https://{host}{caminho}{consulta}"
+        path = u.path.rstrip("/") or "/"
+        rest = [(k, v) for k, v in parse_qsl(u.query)
+                 if k != "from" and not k.startswith("utm_")]
+        query = "?" + urlencode(rest) if rest else ""
+        return f"https://{host}{path}{query}"
   testes:
-    - ['canonical(''http://www.salao.example/cortes/'')', '''https://salao.example/cortes''']
-    - ['canonical(''https://salao.example/cortes?origem=panfleto'')', '''https://salao.example/cortes''']
-    - ['canonical(''https://salao.example/cortes?pagina=2&utm_source=x'')', '''https://salao.example/cortes?pagina=2''']
+    - ['canonical(''http://www.salao.example/cuts/'')', '''https://salao.example/cuts''']
+    - ['canonical(''https://salao.example/cuts?from=flyer'')', '''https://salao.example/cuts''']
+    - ['canonical(''https://salao.example/cuts?page=2&utm_source=x'')', '''https://salao.example/cuts?page=2''']
     - ['canonical(''https://WWW.Salao.Example'')', '''https://salao.example/''']
     - ['canonical(''https://salao.example/www.pdf'')', '''https://salao.example/www.pdf''']

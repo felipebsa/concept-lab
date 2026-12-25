@@ -46,15 +46,15 @@ en:
   solucao: |
     import re
 
-    def number(texto):
-        d = re.sub(r"\D", "", texto)
+    def number(text):
+        d = re.sub(r"\D", "", text)
         if d.startswith("55") and len(d) > 11:
             d = d[2:]
         return d
 
     def mismatched(sources):
-        certo = number(sources["site"])
-        return sorted(k for k, v in sources.items() if number(v) != certo)
+        right = number(sources["site"])
+        return sorted(k for k, v in sources.items() if number(v) != right)
   testes:
     - ['mismatched({''site'': ''(11) 90000-0001'', ''map'': ''+55 11 90000-0001'', ''social'': ''(11) 3000-0002''})', '[''social'']']
     - ['mismatched({''site'': ''11 90000-0001'', ''map'': ''11900000001''})', '[]']

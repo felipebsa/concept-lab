@@ -52,15 +52,15 @@ en:
         pass
   solucao: |
     def where_stopped(page, links, blocked, noindex):
-        known, fila = {"/"}, ["/"]
-        while fila:
-            atual = fila.pop()
-            if atual in blocked:
+        known, queue = {"/"}, ["/"]
+        while queue:
+            current = queue.pop()
+            if current in blocked:
                 continue
-            for destino in links.get(atual, []):
-                if destino not in known:
-                    known.add(destino)
-                    fila.append(destino)
+            for target in links.get(current, []):
+                if target not in known:
+                    known.add(target)
+                    queue.append(target)
         if page not in known:
             return "discovery"
         if page in blocked:
