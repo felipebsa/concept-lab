@@ -25,7 +25,7 @@ quiz:
         explica: { pt: "O modelo não tem o que não recebeu.", en: "The model lacks what it was not given." }
       - texto: { pt: "Sim, peça para ele saber", en: "Yes, ask it to know" }
         explica: { pt: "Pedir não cria a informação.", en: "Asking does not create information." }
-      - texto: { pt: "Sim, com modelo maior", en: "Yes, with a bigger model" }
+      - texto: { pt: "Sim, desde que se troque o modelo por um maior", en: "Yes, as long as you switch to a bigger model" }
         explica: { pt: "Ele também não recebeu o trecho.", en: "It did not get the passage either." }
   - pergunta:
       pt: "Como testar só a busca?"
@@ -36,7 +36,7 @@ quiz:
         explica: { pt: "Sem chamar o modelo gerador.", en: "Without calling the generator." }
       - texto: { pt: "Ler a resposta final", en: "Reading the final answer" }
         explica: { pt: "Mistura as duas etapas.", en: "It mixes both stages." }
-      - texto: { pt: "Perguntar ao modelo o que buscou", en: "Asking the model what it searched" }
+      - texto: { pt: "Perguntar ao modelo quais trechos ele acha que buscou em cada caso", en: "Ask the model which passages it thinks it searched in each of the cases" }
         explica: { pt: "Ele não registra a sua busca.", en: "It does not log your search." }
   - pergunta:
       pt: "O trecho veio e a resposta contradiz. Onde olhar?"
@@ -45,7 +45,7 @@ quiz:
       - correta: true
         texto: { pt: "Instrução, quantidade de texto e trechos conflitantes no pedido", en: "Instructions, amount of text and conflicting passages in the request" }
         explica: { pt: "Problema de geração.", en: "A generation problem." }
-      - texto: { pt: "No índice", en: "The index" }
+      - texto: { pt: "No índice da busca, que trouxe o trecho certo mas pode estar desatualizado", en: "In the search index, which returned the right passage but may be out of date" }
         explica: { pt: "Ele fez o trabalho.", en: "It did its job." }
       - texto: { pt: "No tamanho do trecho apenas", en: "Passage size only" }
         explica: { pt: "Pode ser parte, mas não é o primeiro lugar.", en: "It may be part, but not the first place." }
