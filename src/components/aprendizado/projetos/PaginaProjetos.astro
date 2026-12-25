@@ -1,0 +1,27 @@
+---
+import Aprendizado from "../../../layouts/Aprendizado.astro";
+import { ui, type Lang } from "../../../i18n/aprendizado";
+import { rotas, par } from "../../../lib/aprendizado/rotas";
+import { projetos } from "../../../lib/aprendizado/projetos";
+
+const { lang } = Astro.props as { lang: Lang };
+const s = { pt: { titulo: "Projetos guiados", resumo: "Um sistema pequeno construído do começo ao fim, com o motivo e o preço de cada decisão." }, en: { titulo: "Guided projects", resumo: "A small system built from start to finish, with the reason and the price of each decision." } }[lang];
+const lista = await projetos();
+---
+<Aprendizado titulo={s.titulo} descricao={s.resumo} lang={lang} enderecos={par(rotas.projetos)}>
+  <div class="estudo">
+    <div class="leitura">
+      <p class="migalhas"><a href={rotas.inicio(lang)}>{ui[lang].nome}</a></p>
+      <h1 class="titulo-pagina">{s.titulo}</h1>
+      <p class="resumo">{s.resumo}</p>
+      <ul>
+        {lista.map((x) => (
+          <li>
+            <h2><a href={rotas.projeto(lang, x.id)}>{x.data.titulo[lang]}</a></h2>
+            <p>{x.data.resumo[lang]}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</Aprendizado>
