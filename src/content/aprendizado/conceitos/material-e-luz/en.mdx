@@ -1,0 +1,74 @@
+The ball bounces, the motion is right, and it still looks like a round sticker going up and down. You try more polygons and nothing changes.
+
+## The problem
+
+The eye reads shape from how light falls on an object: bright on one side, dark on the other, with a soft passage. Without that difference, a sphere and a disc are the same picture.
+
+<Palpite pergunta="With the Basic material, does changing either light do anything?">
+
+No. Basic paints the requested color everywhere and reads no light at all.
+
+</Palpite>
+
+<Cena3D lang="en" nome="luz" alt="An olive sphere lit from above and the right." legenda="Set directional to zero and watch the volume vanish. Then set ambient to zero and watch the dark side close." />
+
+## How it works
+
+A **mesh** joins geometry, which is the shape, and material, which says how the surface responds.
+
+- `MeshBasicMaterial`: flat color, no lighting. Good for things that glow on their own, and for testing.
+- `MeshStandardMaterial`: computes color from light. It has `roughness` (0 is mirror-smooth, 1 is matte) and `metalness` (0 is plastic or wood, 1 is metal).
+
+And light:
+
+- **Ambient**: the same everywhere, no direction. It is the fill, so the dark side is not a hole.
+- **Directional**: parallel rays, like the sun. It is the key light, the one that draws volume.
+- **Point** and **Spot**: a bulb and a flashlight, which dim with distance.
+
+Metal shows little color of its own: it reflects its surroundings. An empty scene has nothing to reflect, which is why it looks dark in the demo.
+
+## In real code
+
+```js
+const ambientLight =
+  new THREE.AmbientLight(0xffffff, 0.5);
+const directionalLight =
+  new THREE.DirectionalLight(0xffffff, 2.5);
+directionalLight.position.set(3, 5, 2);
+```
+
+[See `lab-02/main.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-02/main.js#L75-L81). In the lab the values sit in constants at the top, and keys A and D switch each light off. Do the same in any scene: killing one light at a time shows what each one does.
+
+Position (3, 5, 2) puts the light above, a bit to the side and in front. Straight on, the object flattens; fully sideways, half of it disappears.
+
+## A calculation that helps
+
+The matte part of a surface receives directional light in proportion to the cosine of the angle between the face and the light direction. Real materials add reflection on top, but this is the idea:
+
+```python roda
+import math
+
+for angle in (0, 45, 70, 90, 120):
+    factor = max(math.cos(math.radians(angle)), 0)
+    print(f"{angle:>3} degrees: {factor:.2f}")
+```
+
+```text saida
+  0 degrees: 1.00
+ 45 degrees: 0.71
+ 70 degrees: 0.34
+ 90 degrees: 0.00
+120 degrees: 0.00
+```
+
+From 90 degrees on, the directional light does not reach, and only ambient prevents black.
+
+## When not to use light
+
+If the object must have exactly the brand color, or lighting is already painted into the texture, `MeshBasicMaterial` is the right choice and is cheaper. The cost is that it reacts to nothing: if the scene changes hour or color, it stays the same. The common mistake is the opposite, piling up lights until it looks good: each enters the math of every pixel, and the result tends to lose direction.
+
+## How it gets asked
+
+"This scene has no depth. What do you change?" A good answer looks in this order: does the material respond to light? Is there a directional light stronger than the fill? Does it come from an angle that leaves one side dark? Only then talk about shadows or effects.
+
+<ExpliqueVoce conceito="material-e-luz" lang="en" pergunta="Why do more polygons not fix the disc look? What does?" />

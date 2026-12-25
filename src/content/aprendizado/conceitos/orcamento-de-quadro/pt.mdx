@@ -1,0 +1,71 @@
+No computador a cena roda lisa. No celular do cliente, trava na rolagem e o aparelho esquenta. O código é o mesmo, o aparelho não.
+
+## O problema
+
+Animação fluida é uma corrida contra o relógio a cada quadro. O que passa do prazo vira salto. E o celular tem tela densa, muitos pixels, uma placa menor e bateria.
+
+<Palpite pergunta="Uma tela de 390 por 844 com pixel ratio 3 tem mais ou menos pixels que um monitor de 1920 por 1080?">
+
+Quase 3 milhões contra pouco mais de 2 milhões: o celular tem mais.
+
+</Palpite>
+
+```python roda
+for fps in (30, 60, 120):
+    print(f"{fps} quadros/s: {1000 / fps:.1f} ms por quadro")
+for nome, l, a, r in (("celular r=3", 390, 844, 3), ("celular r=2", 390, 844, 2), ("monitor", 1920, 1080, 1)):
+    print(f"{nome}: {l * r * a * r / 1e6:.1f} milhões de pixels")
+```
+
+```text saida
+30 quadros/s: 33.3 ms por quadro
+60 quadros/s: 16.7 ms por quadro
+120 quadros/s: 8.3 ms por quadro
+celular r=3: 3.0 milhões de pixels
+celular r=2: 1.3 milhões de pixels
+monitor: 2.1 milhões de pixels
+```
+
+## Onde o tempo vai
+
+- **Pixels**: pixel ratio, efeitos de tela cheia, transparências sobrepostas.
+- **Chamadas de desenho**: cada malha com seu material é uma ordem separada para a placa.
+- **Triângulos**: os modelos.
+- **Sombras**: um desenho a mais por luz.
+- **JavaScript no quadro**: alocar objetos dentro do loop.
+
+<Cena3D lang="pt" nome="instancias" alt="Uma parede de caixas coloridas." legenda="Suba o número de caixas e compare as chamadas de desenho com e sem InstancedMesh." />
+
+`renderer.info.render` traz `calls` e `triangles` do último quadro.
+
+## No código real
+
+```js
+const LIMITE_PIXEL_RATIO = 2;
+renderer.setPixelRatio(
+  Math.min(devicePixelRatio, LIMITE_PIXEL_RATIO));
+```
+
+[Ver `cena.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-04-meteoro-torre/cena.js#L26-L42). A anotação do Felipe marca o valor 2 como algo ainda a conferir: é uma escolha comum, não uma regra. No celular, testar 1,5 é razoável.
+
+## Definir o orçamento
+
+Escreva antes: quadros por segundo no aparelho alvo, peso máximo de download, chamadas e triângulos. Meça no celular de verdade, pelo cabo, com as ferramentas do navegador. O emulador do computador usa a sua placa e engana.
+
+## Quando não otimizar
+
+Se a cena mantém o ritmo no aparelho alvo e cabe no download, parar é o certo. Juntar tudo num `InstancedMesh` complica animar uma peça só. O erro comum é otimizar no computador, onde nada está lento.
+
+## Separar as causas em um minuto
+
+Faça três testes rápidos no aparelho, um de cada vez. Ponha o pixel ratio em 1: se o ritmo melhora muito, o custo está nos pixels. Desligue o mapa de sombra: se melhora, está nas sombras. Pare de chamar as suas funções de atualização e deixe só o `render`: se melhora, está no JavaScript. O que não mudar nada sai da lista.
+
+## Desenhar só quando precisa
+
+Fora da tela, pare o loop. Um `IntersectionObserver` avisa quando a figura saiu da vista, e a aba escondida já pausa o `requestAnimationFrame` na maioria dos navegadores. Uma cena parada também não precisa redesenhar. Isso não melhora o quadro, melhora a bateria e o calor, e um aparelho quente reduz a própria velocidade.
+
+## Como cobram isso
+
+"A animação engasga no celular. Como investiga?" Uma boa resposta mede no aparelho, separa pixels, chamadas, triângulos e JavaScript, testa uma hipótese por vez (baixar o pixel ratio é o teste mais rápido de pixels) e fala do plano B.
+
+<ExpliqueVoce conceito="orcamento-de-quadro" lang="pt" pergunta="Explique por que o celular pode ter mais pixels para desenhar que o monitor." />

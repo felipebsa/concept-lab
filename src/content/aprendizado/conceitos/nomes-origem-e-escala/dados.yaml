@@ -1,0 +1,48 @@
+id: nomes-origem-e-escala
+trilha: web3d
+nivel: 1
+pergunta:
+  pt: "Por que o modelo gira pelo lugar errado ou chega gigante?"
+  en: "Why does the model turn around the wrong point or arrive huge?"
+resposta:
+  pt: "A origem é o ponto em volta do qual o objeto gira e escala, e a escala não aplicada vai junto no arquivo. Ponha a origem onde o movimento acontece, aplique rotação e escala no Blender e nomeie as peças que o código vai procurar."
+  en: "The origin is the point the object rotates and scales around, and unapplied scale travels in the file. Put the origin where the motion happens, apply rotation and scale in Blender and name the parts the code will look for."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "É o que separa um modelo bonito de um modelo que dá para animar."
+  en: "It is what separates a pretty model from an animatable one."
+prerequisitos: [glb-sem-travar-a-cena]
+codigo:
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: notes/threejs/05-carregar-glb/notes.pt-BR.md, linhas: "44-47" }
+fontes:
+  - { titulo: "Blender Manual: glTF 2.0", url: "https://docs.blender.org/manual/en/latest/addons/import_export/scene_gltf2.html", acessado: 2026-12-24 }
+  - { titulo: "three.js r187: Object3D.getObjectByName", url: "https://github.com/mrdoob/three.js/blob/r187/src/core/Object3D.js", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "A porta gira em torno do centro. Onde consertar de preferência?", en: "The door rotates around its center. Where to fix it preferably?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Movendo a origem para a dobradiça no Blender", en: "Moving the origin to the hinge in Blender" }
+        explica: { pt: "O código fica simples: rotation.y abre a porta. Um grupo pai no código é a alternativa.", en: "The code stays simple: rotation.y opens the door. A parent group in code is the alternative." }
+      - texto: { pt: "Somando um valor à posição x a cada quadro da abertura", en: "Adding a value to the x position on every frame of the opening" }
+        explica: { pt: "Uma conta frágil que depende do ângulo.", en: "A fragile computation that depends on the angle." }
+      - texto: { pt: "Aumentando o near", en: "Raising near" }
+        explica: { pt: "Não tem relação.", en: "Unrelated." }
+  - pergunta: { pt: "getObjectByName('porta_esquerda') devolve undefined. Causa mais provável?", en: "getObjectByName('left_door') returns undefined. Likeliest cause?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "O nome no arquivo é outro", en: "The name in the file differs" }
+        explica: { pt: "Liste os nomes com traverse antes de chutar.", en: "List names with traverse before guessing." }
+      - texto: { pt: "O formato glb não guarda o nome das peças", en: "The glb format does not store any part names" }
+        explica: { pt: "Guarda o nome dos nós.", en: "It stores node names." }
+      - texto: { pt: "Precisa de um render antes", en: "A render is needed first" }
+        explica: { pt: "Os nomes existem assim que o modelo carrega.", en: "Names exist once the model loads." }
+  - pergunta: { pt: "A peça aparece 100 vezes maior. O que olhar?", en: "The part shows up 100 times bigger. What to check?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "A escala no Blender e as unidades, antes de compensar no código", en: "Scale and units in Blender, before compensating in code" }
+        explica: { pt: "Uma constante mágica no código esconde o problema e quebra no próximo modelo.", en: "A magic constant in code hides it and breaks on the next model." }
+      - texto: { pt: "O pixel ratio", en: "Pixel ratio" }
+        explica: { pt: "Muda nitidez.", en: "Changes sharpness." }
+      - texto: { pt: "A intensidade da luz", en: "Light intensity" }
+        explica: { pt: "Não altera tamanho.", en: "Does not change size." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

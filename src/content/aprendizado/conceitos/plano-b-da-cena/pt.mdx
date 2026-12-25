@@ -1,0 +1,66 @@
+O visitante abre o site num celular antigo com economia de dados. No lugar da abertura 3D, um retângulo preto. O texto que explicava o produto aparecia junto com a animação, que nunca rodou.
+
+## O problema
+
+A cena é a parte mais frágil da página: depende de placa de vídeo, memória, rede e de um script grande. Se o conteúdo depende dela, qualquer falha leva tudo junto.
+
+<Palpite pergunta="Quantos motivos diferentes para a cena não rodar você lista em um minuto?">
+
+Movimento reduzido, economia de dados, rede lenta, WebGL desligado ou ausente, memória curta, contexto perdido, erro de script, leitor de tela.
+
+</Palpite>
+
+## Como funciona
+
+1. **Primeiro a página sem 3D.** Título, texto, imagem e botão funcionam sozinhos.
+2. **A cena entra por cima** quando pode: tela grande, ponteiro fino, sem economia de dados e sem pedido de menos movimento.
+3. **Fora disso, um botão.** Quem quiser liga.
+4. **Falhou, avisa** e mantém a imagem.
+5. **Tem pausa** se algo se move sozinho.
+
+As cenas desta trilha seguem essas regras. Abra uma no celular: você vê a foto e o botão.
+
+## No código
+
+```js
+const calmo = matchMedia(
+  '(prefers-reduced-motion: reduce)').matches;
+try {
+  renderer = new THREE.WebGLRenderer();
+} catch (erro) {
+  // fica a imagem; nada mais quebra
+}
+```
+
+Na marcenaria, o movimento reduzido vira imagens paradas, uma por ato:
+
+```js
+const parada = (p) => ATOS.findLast(
+  ([, a]) => p >= a - 0.04)[3];
+```
+
+[Ver `chapa.js`](https://github.com/felipebsa/woodshop-lsa/blob/f2bd104d9dc6e9780bd2676c23a235cc0e536519/src/scripts/chapa.js#L90-L91) (trecho simplificado aqui).
+
+## A imagem parada
+
+Use um quadro que conte a história, do mesmo tamanho da cena para o layout não pular. Escreva o `alt` descrevendo o que importa. Gere a imagem a partir da própria cena, para as duas não divergirem.
+
+## Quando não fazer um botão
+
+Se a cena é pura decoração, não ofereça botão: a imagem basta e é menos uma coisa para decidir. Se a cena é o produto (um configurador), o plano B precisa permitir comprar mesmo assim: fotos e lista de opções. O erro comum é testar só com tudo ligado.
+
+## Como testar o plano B
+
+Ligue "reduzir movimento" no sistema e recarregue. Ative a economia de dados no celular. Desligue o JavaScript no navegador. Bloqueie o arquivo da biblioteca nas ferramentas de rede. Em cada caso, pergunte: entendo o que o produto é e consigo agir? Se a resposta é não, falta conteúdo fora da cena.
+
+## O contexto perdido
+
+O aparelho pode tirar o WebGL de uma página no meio do uso, por exemplo quando a memória aperta. O canvas fica preto e o JavaScript continua rodando. O evento `webglcontextlost` avisa: use para mostrar a imagem de volta ou um recado.
+
+Anote no projeto quais desses testes você fez e em que aparelho, para a próxima entrega não depender de memória.
+
+## Como cobram isso
+
+"O que acontece com essa página sem JavaScript ou sem WebGL?" Uma boa resposta garante o conteúdo no HTML, carrega a biblioteca só quando vai usar, trata o erro, respeita movimento reduzido e diz como testou.
+
+<ExpliqueVoce conceito="plano-b-da-cena" lang="pt" pergunta="Liste as situações em que sua cena não deve rodar e o que aparece em cada uma." />

@@ -1,0 +1,58 @@
+Os dois modelos do lab do meteoro foram gerados por uma ferramenta de IA. Bonitos no editor, pesados no celular: o meteoro tinha 101.452 triângulos em 1,74 MB.
+
+## O problema
+
+Cada triângulo é trabalho por quadro, cada textura é memória e cada byte é espera antes de aparecer. Um modelo feito para render offline não leva nada disso em conta.
+
+<Palpite pergunta="Reduzir de 101 mil para 7 mil triângulos deixa o meteoro visivelmente pior na cena?">
+
+Na distância em que ele passa, o projeto ficou com 6.786. O relevo das crateras veio de um normal map, que muda como a luz bate sem criar geometria.
+
+</Palpite>
+
+<Cena3D lang="pt" nome="poligonos" alt="Uma pedra facetada feita de triângulos." legenda="Mexa nas subdivisões e ligue os triângulos. Repare a partir de onde a silhueta para de mudar para o seu olho." />
+
+## Como funciona
+
+1. **Medir.** Triângulos, número e tamanho das texturas, bytes do arquivo.
+2. **Geometria.** Reduzir no Blender (modificador Decimate) ou por ferramenta.
+3. **Detalhe.** O que é só relevo vai para um **normal map**.
+4. **Textura.** Reduzir o lado: metade do lado é um quarto da memória. WebP encolhe o download.
+5. **Limpar.** Tirar material, animação e dado que a cena não usa.
+6. **Comprimir**, se ainda precisar: Draco ou Meshopt para geometria, com o decodificador ligado ao carregador.
+
+## O resultado no projeto
+
+```python roda
+antes = {"meteoro": (101452, 1.74), "torre": (37016, 0.64)}
+depois = {"meteoro": (6786, 0.30), "torre": (10918, 0.28)}
+
+for nome in antes:
+    (t0, mb0), (t1, mb1) = antes[nome], depois[nome]
+    print(f"{nome}: {1 - t1 / t0:.0%} menos triângulos, {1 - mb1 / mb0:.0%} menos bytes")
+```
+
+```text saida
+meteoro: 93% menos triângulos, 83% menos bytes
+torre: 71% menos triângulos, 56% menos bytes
+```
+
+Os números vêm da [anotação do laboratório](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/notes/threejs/05-carregar-glb/notes.pt-BR.md#L34-L56). Lá, a ferramenta [glTF Transform](https://gltf-transform.dev/) também centralizou a origem do meteoro e converteu a textura para WebP.
+
+## O que conferir depois
+
+Abra o modelo otimizado na cena, na menor e na maior distância em que aparece. Olhe a silhueta, emendas na textura, se o pivô continua no lugar e se as peças que você anima ainda têm nome. Uma otimização que junta todas as malhas economiza desenho e acaba com a porta que abria.
+
+## Quando não otimizar
+
+Se o modelo tem poucos milhares de triângulos, uma textura pequena e carrega rápido no celular que você testou, comprimir adiciona um decodificador para baixar e um passo no processo sem ganho que se note. Meça antes de mexer. O erro comum é otimizar o que não era o gargalo: a cena lenta por causa de sombra ou pixel ratio continua lenta com o modelo menor.
+
+## Guarde o original
+
+A otimização destrói informação. Mantenha o arquivo de origem e um script que gera o otimizado, em vez de salvar por cima. Quando o cliente pedir um enquadramento mais perto, você muda um número no script e gera de novo, sem refazer o modelo. No projeto, o script faz esse papel para o meteoro e a torre.
+
+## Como cobram isso
+
+"Este site 3D demora 8 segundos para aparecer no celular. O que você faz?" Uma boa resposta mede o peso de cada arquivo, separa download de tempo de desenho, ataca o maior primeiro e diz como confere que a aparência se manteve.
+
+<ExpliqueVoce conceito="enxugar-um-modelo" lang="pt" pergunta="Por que um arquivo pequeno pode ocupar muita memória? Dê o exemplo da textura." />

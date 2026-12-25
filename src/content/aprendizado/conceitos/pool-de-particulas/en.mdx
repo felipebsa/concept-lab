@@ -1,0 +1,78 @@
+You ask for an ember trail. The code creates a new sphere every frame and removes old ones. In a second there are dozens of objects, in a minute the page stutters.
+
+## The problem
+
+Creating and destroying objects 60 times a second feeds the garbage collector, which now and then stops everything, and each mesh is a separate draw call.
+
+<Palpite pergunta="180 embers are born per second and each lasts 0.8 s. How many exist at once?">
+
+144. The number stops growing: when one is born, another has died.
+
+</Palpite>
+
+<Cena3D lang="en" nome="particulas" alt="A trail of orange embers curving in the dark." legenda="Raise rate and life until the math exceeds the pool: the trail shortens, because the oldest get recycled early." />
+
+## How it works
+
+1. A position array and a color array of fixed size (the **pool**).
+2. One `THREE.Points` draws them all at once.
+3. An index wraps around and points at the next to be reborn.
+4. Each frame: age, move, darken.
+5. Set `needsUpdate = true`.
+
+With additive blending, black adds no light: turning a particle off is zeroing its color. Overlapping ones get brighter, like embers.
+
+```python roda
+POOL, RATE, LIFE, DT = 200, 180, 0.8, 1 / 60
+ages = [LIFE] * POOL
+nxt, rest = 0, 0.0
+for frame in range(180):
+    rest += RATE * DT
+    while rest >= 1:
+        ages[nxt] = 0.0
+        nxt = (nxt + 1) % POOL
+        rest -= 1
+    ages = [a + DT for a in ages]
+    if frame in (29, 59, 179):
+        print(frame + 1, sum(a < LIFE for a in ages))
+```
+
+```text saida
+30 90
+60 141
+180 141
+```
+
+The math says 144; the simulation settles at 141 because age and birth move in one-frame steps.
+
+## In real code
+
+```js
+const TAMANHO_POOL = 200;
+const PARTICULAS_POR_SEGUNDO = 180;
+const posicoes =
+  new Float32Array(TAMANHO_POOL * 3);
+rastro.frustumCulled = false;
+```
+
+[See `rastro.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-04-meteoro-torre/rastro.js#L10-L60). The file also spreads new particles between the previous and current position, so a fast scroll does not leave the trail in clumps.
+
+## When not to do particles on the CPU
+
+A few hundred or thousand work fine this way. For tens of thousands the math moves to the shader, on the graphics card, which costs writing GLSL. For a still glow, a transparent image is enough. The common mistake is a per-frame rate, which doubles the trail on a 120 Hz screen.
+
+## The sprite and draw order
+
+Without a texture each point is a square. The lab draws a soft-edged circle on a canvas, once, and both particle systems share that texture.
+
+Two settings go along with transparency. `depthWrite: false` stops a particle from hiding those behind and showing cut-out squares. And fog should be off on the material: the code comment says that when the fog turned red at impact, dead particles, which should be invisible, became a stain in the sky.
+
+## Hide when empty
+
+When none are alive, the lab marks the object invisible and uploads nothing. That is one draw call and one upload fewer most of the time.
+
+## How it gets asked
+
+"How would you do many particles without dropping frames?" A good answer covers the pool, a single object, updating arrays without allocating, time in seconds and when to move to the shader.
+
+<ExpliqueVoce conceito="pool-de-particulas" lang="en" pergunta="Explain the pool with the rate times life math." />

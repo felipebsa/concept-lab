@@ -1,0 +1,94 @@
+Você pede à IA um cubo girando. O código vem, roda sem nenhum erro no console, e a página é um retângulo vazio. Não há mensagem para colar de volta. Para consertar, você precisa saber quais peças tinham que estar lá.
+
+## O problema
+
+Em uma página comum, um elemento escrito no HTML aparece. Em 3D não: entre o objeto e o pixel há quatro coisas que você liga à mão, e cada uma falha em silêncio.
+
+Pense em um set de filmagem. A **cena** é o cenário, a **câmera** é de onde se filma, o **renderizador** revela a foto e a coloca na página, e o **loop** repete isso para virar filme. A analogia falha em um ponto: no set, o que está lá é filmado. Aqui, um objeto pode existir na memória e não estar no cenário.
+
+<Palpite pergunta="Desligue mentalmente o scene.add do cubo. O que o console mostra?">
+
+Nada. O cubo existe como objeto do JavaScript, a cena está vazia, e desenhar uma cena vazia é uma operação válida.
+
+</Palpite>
+
+Quebre você mesmo, uma peça por vez.
+
+<Cena3D lang="pt" nome="tela-preta" alt="Um cubo verde-oliva sobre fundo escuro." legenda="Desligue o scene.add, leve a câmera para 0 ou troque o material e tire a luz." />
+
+## Como funciona
+
+1. **Cena.** Um contêiner. Só o que entra com `scene.add` é desenhado.
+2. **Câmera.** A `PerspectiveCamera` imita o olho: o que está longe fica menor. Recebe quatro números: `fov` (abertura vertical em graus), `aspect` (largura dividida por altura), `near` e `far` (a menor e a maior distância que ela enxerga).
+3. **Renderizador.** Cria um `<canvas>` e desenha nele, usando a placa de vídeo pelo WebGL. O canvas não entra sozinho na página.
+4. **Loop.** Cada `render` é uma foto. Sem repetir, a imagem fica parada.
+
+Objetos visíveis têm duas partes: a **geometria** (a forma) e o **material** (a aparência). O `MeshBasicMaterial` mostra a cor chapada e ignora luz. O `MeshStandardMaterial` calcula a cor a partir da luz; sem luz, sai preto.
+
+## No código real
+
+O primeiro laboratório do Felipe marca cada peça com um comentário:
+
+```js
+const scene = new THREE.Scene();
+const cube = new THREE.Mesh(
+  new THREE.BoxGeometry(1, 1, 1),
+  new THREE.MeshBasicMaterial({ color: 0x9b9b3b })
+);
+scene.add(cube);
+
+const camera = new THREE.PerspectiveCamera(
+  75, innerWidth / innerHeight, 0.1, 100);
+camera.position.z = 3;
+
+const renderer = new THREE.WebGLRenderer();
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+```
+
+[Ver `lab-01/main.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-01/main.js#L3-L38)
+
+## A ordem de conferir
+
+Com a tela vazia ou preta, nesta ordem:
+
+1. O objeto foi adicionado à cena?
+2. Algo chama `render`?
+3. O canvas está na página e tem tamanho maior que zero?
+4. A câmera está afastada do objeto e apontada para ele? Ele está entre `near` e `far`?
+5. Aparece, mas preto? Falta luz para o material. Troque por `MeshBasicMaterial` para separar as duas causas. O fundo padrão também é preto, e um objeto sem luz some nele: durante o teste, dê uma cor ao `scene.background`.
+
+A conta de "cabe na câmera?" é trigonometria simples:
+
+```python roda
+import math
+
+def altura_visivel(fov, distancia):
+    return 2 * distancia * math.tan(math.radians(fov) / 2)
+
+for distancia in (0.5, 3, 10):
+    h = altura_visivel(75, distancia)
+    print(f"a {distancia:>4} de distância cabem {h:.2f} de altura")
+```
+
+```text saida
+a  0.5 de distância cabem 0.77 de altura
+a    3 de distância cabem 4.60 de altura
+a   10 de distância cabem 15.35 de altura
+```
+
+Um cubo de lado 1 visto a 3 unidades ocupa cerca de um quinto da altura. A 0,5, sua face da frente está em cima da câmera.
+
+## Quando a janela muda
+
+Ao redimensionar ou girar o celular, três linhas: `camera.aspect = largura / altura`, `camera.updateProjectionMatrix()` e `renderer.setSize(largura, altura)`. A matriz de projeção é a conta que leva um ponto 3D para a tela; ela fica velha até você mandar recalcular.
+
+## Quando não usar Three.js
+
+Para um produto que só precisa ser mostrado de um ângulo, uma foto ou um vídeo pesa menos, funciona em qualquer aparelho e não deixa tela preta. 3D em tempo real compensa quando a pessoa controla algo: gira, abre, troca a cor, ou quando a cena reage à rolagem de um jeito que um vídeo não faria. O erro mais comum é o contrário: montar uma cena inteira para um enfeite.
+
+## Como cobram isso
+
+"Uma cena em Three.js não mostra nada e não há erro. Como você investiga?" Uma boa resposta não chuta: separa as causas. Primeiro confirma que o canvas está na página e tem tamanho; depois se há `render`; depois se o objeto está na cena, na frente da câmera e entre `near` e `far`; por último luz e material, trocando por `MeshBasicMaterial` para isolar. Mostrar a ordem e o motivo vale mais que decorar nomes de classe.
+
+<ExpliqueVoce conceito="cena-camera-renderizador" lang="pt" pergunta="Minha tela está preta e sem erro. Que perguntas você faz, em que ordem, e por que nessa ordem?" />

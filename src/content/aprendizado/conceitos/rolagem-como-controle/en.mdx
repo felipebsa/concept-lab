@@ -1,0 +1,78 @@
+You made the sphere drop when the section appears. It drops once, fast, and whoever scrolled quickly missed it. Scrolling back up does not replay it either.
+
+## The problem
+
+A triggered animation has its own clock. A scrolling person wants to be in charge: stop halfway, go back, see again.
+
+<Palpite pergunta="With the animation tied to scroll, what happens scrolling back?">
+
+It goes back too. Every scroll position has a scene position.
+
+</Palpite>
+
+<Cena3D lang="en" nome="scrub" alt="A faceted sphere above a floor, descending with the scroll." legenda="The slider imitates scrolling. Compare scrub true, 0.5 and 3: move fast and let go. Paused, there is no lag." />
+
+## How it works
+
+ScrollTrigger measures where the page is between two points, `start` and `end`, and turns that into a number from 0 to 1.
+
+- `start: 'top top'`: begins when the trigger's top reaches the viewport's top.
+- `end: 'bottom bottom'`: ends when its bottom reaches the viewport's bottom.
+- `scrub`: ties animation progress to that number.
+- `markers: true`: draws the points on screen. During development only.
+
+Smoothing is a chase: each frame the value moves part of the remaining distance. GSAP has its own curve; the idea looks like this:
+
+```python roda
+def follow(target, frames, part=0.1):
+    value = 0.0
+    marks = {}
+    for n in range(1, frames + 1):
+        value += (target - value) * part
+        if n in (1, 10, 30, 60):
+            marks[n] = round(value, 3)
+    return marks
+
+print(follow(1.0, 60))
+```
+
+```text saida
+{1: 0.1, 10: 0.651, 30: 0.958, 60: 0.998}
+```
+
+It gets close fast and takes long to touch 1. That is why end-of-scroll triggers use a threshold.
+
+## In real code
+
+```js
+gsap.to(estado, {
+  progresso: 1,
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '#pagina',
+    start: 'top top',
+    end: 'bottom bottom',
+    pin: '#cena',
+    pinSpacing: false,
+    scrub: 0.5,
+  },
+});
+```
+
+[See `scroll.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-03b-modular/scroll.js#L14-L32). The only number coming out is `estado.progresso`; the scene is drawn in the loop. Felipe's note says `scrub` 23 was far too slow.
+
+In the meteor, the impact threshold is `0.995` and a flag stops it from repeating while the scroll rests at the end: [see it](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-04-meteoro-torre/scroll.js#L13-L27).
+
+## When not to use it
+
+Text the person must read should not depend on a scrub: if they stop halfway, it stays half visible. On phones, a scene pinned for many screens tires. If the animation is an entrance ornament, firing once is simpler and cheaper. The common mistake is hijacking the scroll by changing page speed: here the page scrolls normally, only the scene follows.
+
+## Test the way back
+
+Scroll to the end, come back slowly, jump to the middle with the scrollbar and reload the page halfway. In every case the scene must show the frame matching that position. If it does not, some value is being accumulated instead of computed.
+
+## How it gets asked
+
+"How would you sync a 3D scene with scrolling?" A good answer separates the parts: the scroll library writes a number, the loop draws from it, smoothing has a limit, and event triggers use a threshold and a flag.
+
+<ExpliqueVoce conceito="rolagem-como-controle" lang="en" pergunta="Explain scrub true versus scrub 0.5 and when each makes sense." />

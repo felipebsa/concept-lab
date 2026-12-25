@@ -1,0 +1,69 @@
+The tower looks good from one angle. The request: as the person scrolls, the camera starts far, goes around and stops at the door. Your first version adds a bit to the position on every scroll event, and the camera gets lost.
+
+## The problem
+
+Adding increments stores the past inside the position. A missed event, a fast scroll or a rounding, and the way back does not match the way there.
+
+<Palpite pergunta="If position comes only from progress, what happens jumping straight from 0 to 1?">
+
+The camera appears at the end point, correct. It need not pass through the middle.
+
+</Palpite>
+
+<Cena3D lang="en" nome="camera-trilho" alt="A tower with an orange door seen by a moving camera." legenda="Drag progress. Then turn off lookAt and go again." />
+
+## How it works
+
+**Two points.** `camera.position.lerpVectors(start, end, p)` puts the camera a fraction `p` along the way.
+
+**Several points.** A `CatmullRomCurve3` passes smoothly through them, and `curve.getPoint(p, camera.position)` reads a point.
+
+**Looking.** `camera.lookAt(target)` after positioning. The target can move too: from the middle of the tower to the door.
+
+```python roda
+def lerp(a, b, p):
+    return tuple(round(x + (y - x) * p, 2) for x, y in zip(a, b))
+
+start, end = (8.0, 6.0, 14.0), (0.0, 1.2, 3.5)
+for p in (0, 0.5, 1):
+    print(p, lerp(start, end, p))
+```
+
+```text saida
+0 (8.0, 6.0, 14.0)
+0.5 (4.0, 3.6, 8.75)
+1 (0.0, 1.2, 3.5)
+```
+
+It is like a train on a track: the kilometer marker says where it is. The comparison fails because the camera must also look somewhere, and the track does not decide that.
+
+## In real code
+
+In the meteor lab the rock follows progress and the camera is fixed:
+
+```js
+meteoro.position.lerpVectors(
+  POSICAO_INICIAL, POSICAO_FINAL, p);
+```
+
+[See `meteoro.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-04-meteoro-torre/meteoro.js#L79-L83). For the camera, the example is the shake, which always starts from the base position: [`cena.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-04-meteoro-torre/cena.js#L44-L55). Same rule as the path: nothing accumulates.
+
+## Portrait phones
+
+A wide framing cuts the sides on a narrow screen. Pull the camera back or raise `fov` when `aspect < 1`, and test with the phone in hand.
+
+## When not to move the camera
+
+If only one object needs to be seen, turning the object is easier to control than orbiting. Full-screen camera motion can cause nausea in sensitive people: under reduced motion, swap it for cuts between still positions. The common mistake is a long path that goes through walls because the curve swings wider than expected.
+
+## A bug that shows up late
+
+The camera moves but `near` and `far` stay as before. Along one stretch the floor vanishes or the tower is cut in half, only there. Check the extremes: the shortest distance to an object must exceed `near` and the longest must stay below `far`. Do not fix it with a tiny `near` and a huge `far`: depth precision is shared between them, and nearby surfaces start flickering over each other.
+
+Test the whole path in ten percent steps, stopped at each, before wiring the scroll.
+
+## How it gets asked
+
+"Make the camera go through three points with scroll." A good answer uses progress as the only input, a curve or interpolation, a separate look target, a portrait adjustment and a motionless alternative.
+
+<ExpliqueVoce conceito="camera-em-um-caminho" lang="en" pergunta="Why is computing position from progress better than adding every frame?" />

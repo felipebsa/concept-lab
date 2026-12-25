@@ -1,0 +1,84 @@
+The site intro: the title rises, then the subtitle, then the button. You wrote `delay: 0`, `delay: 0.8`, `delay: 1.4`. The client asks for a slightly slower title, and the other two now run over it.
+
+## The problem
+
+A delay is an absolute time computed in your head. Every change forces redoing the sum, and a wrong sum becomes an overlap you only see on screen.
+
+<Palpite pergunta="Three 1-second moves in a queue last 3 seconds. Overlapped by 0.7 each, how long?">
+
+1.6 seconds: the second starts at 0.3 and the third at 0.6.
+
+</Palpite>
+
+<Cena3D lang="en" nome="linha-do-tempo" alt="Three colored boxes moving left to right." legenda="Change the position and drag the time. Since it is a timeline, you can go back and forth." />
+
+## How it works
+
+```js
+const tl = gsap.timeline({
+  defaults: { duration: 1, ease: 'power2.inOut' },
+});
+tl.to(title, { y: 0 })
+  .to(subtitle, { y: 0 }, '-=0.7')
+  .to(button, { y: 0 }, '<');
+```
+
+The third argument is the **position**:
+
+| Value | Starts |
+| --- | --- |
+| nothing | at the end of the timeline |
+| `'<'` | with the previous one |
+| `'-=0.7'` | 0.7 s before the end |
+| `'+=0.5'` | 0.5 s after the end |
+| `2` | at second 2 |
+
+And the math the browser does:
+
+```python roda
+def schedule(positions, duration=1.0):
+    end, starts = 0.0, []
+    for p in positions:
+        start = end if p is None else end + p
+        starts.append(round(start, 1))
+        end = max(end, start + duration)
+    return starts, round(end, 1)
+
+print("queued     ", schedule([None, None, None]))
+print("overlapped ", schedule([None, -0.7, -0.7]))
+print("with gap   ", schedule([None, 0.5, 0.5]))
+```
+
+```text saida
+queued      ([0.0, 1.0, 2.0], 3.0)
+overlapped  ([0.0, 0.3, 0.6], 1.6)
+with gap    ([0.0, 1.5, 3.0], 4.0)
+```
+
+A timeline is also a single object: `tl.pause()`, `tl.reverse()`, `tl.progress(0.5)`. That is why it connects well to scrolling.
+
+## Where Felipe uses it
+
+His [note](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/notes/gsap/01-scrolltrigger-scrub-pin/notes.en.md) defines it: a tween goes from one point to another, a timeline is a sequence of them. The scroll labs use a single tween; a sequence comes in when there is more than one phase, like fall, hit and shake.
+
+## Accessibility
+
+With reduced motion, show the end: `tl.progress(1)`. All content appears, without the trip. Never leave text invisible waiting for an animation that may not run.
+
+## When not to use a timeline
+
+For one element, a tween is enough. If each part reacts to something different (a click here, the scroll there), putting it all in one timeline ties what is independent, and reversing one reverses all. The common mistake is a long intro that makes people wait to read.
+
+## Labels instead of counting seconds
+
+When the sequence grows, name the moments with `tl.addLabel('intro')` and position by it: `'intro+=0.2'`. Readers get the intent, and moving the label moves everything that depends on it.
+
+## How to debug
+
+A wrong sequence goes by too fast for the eye. Slow the clock with `tl.timeScale(0.2)` and watch in slow motion, or stop at a point with `tl.pause(1.2)` and inspect the values. If an element jumps at the start, two tweens are probably fighting over the same property: the single-writer rule applies here too.
+
+## How it gets asked
+
+"How would you build this intro with three elements?" A good answer uses a timeline with relative positions, notes the content must be readable early, and handles reduced motion without hiding anything.
+
+<ExpliqueVoce conceito="linha-do-tempo" lang="en" pergunta="Explain why a timeline beats summed delays, using the slower title case." />

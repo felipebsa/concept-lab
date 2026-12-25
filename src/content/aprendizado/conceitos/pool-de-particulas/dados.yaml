@@ -1,0 +1,48 @@
+id: pool-de-particulas
+trilha: web3d
+nivel: 1
+pergunta:
+  pt: "Como fazer rastro e faíscas sem engasgar a animação?"
+  en: "How do you make trails and sparks without stuttering the animation?"
+resposta:
+  pt: "Crie um número fixo de partículas uma vez e reaproveite: a mais velha vira a próxima. Desenhe todas num único objeto Points e, a cada quadro, só mude números nos arrays. Nascimento e vida contam em segundos, para o rastro ser igual em qualquer tela."
+  en: "Create a fixed number of particles once and reuse them: the oldest becomes the next. Draw them all in one Points object and each frame only change numbers in the arrays. Birth and life count in seconds, so the trail is the same on any screen."
+cobrado: [dia-a-dia, entrevista]
+cobrado_porque:
+  pt: "Reaproveitar objetos em vez de criar e destruir aparece em jogo, em 3D na web e em pergunta de desempenho."
+  en: "Reusing objects instead of creating and destroying shows up in games, web 3D and performance questions."
+prerequisitos: [liberar-o-que-criou]
+codigo:
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: lab-04-meteoro-torre/rastro.js, linhas: "10-60" }
+fontes:
+  - { titulo: "three.js r187: Points", url: "https://github.com/mrdoob/three.js/blob/r187/src/objects/Points.js", acessado: 2026-12-24 }
+  - { titulo: "three.js r187: PointsMaterial", url: "https://github.com/mrdoob/three.js/blob/r187/src/materials/PointsMaterial.js", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "180 partículas por segundo, cada uma vive 0,8 s. Qual o menor pool que não corta o rastro?", en: "180 particles per second, each lives 0.8 s. Smallest pool that does not cut the trail?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "144", en: "144" }
+        explica: { pt: "Vivas ao mesmo tempo = ritmo x vida = 180 x 0,8. O laboratório usa 200, com folga.", en: "Alive at once = rate x life = 180 x 0.8. The lab uses 200, with headroom." }
+      - texto: { pt: "180", en: "180" }
+        explica: { pt: "Esse é o número de nascimentos por segundo, não o de vivas.", en: "That is births per second, not alive count." }
+      - texto: { pt: "800", en: "800" }
+        explica: { pt: "Sobraria quase tudo.", en: "Almost all would be idle." }
+  - pergunta: { pt: "Por que o rastro some quando o meteoro sai de perto de onde nasceu?", en: "Why does the trail vanish when the meteor moves away from where it started?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "A caixa de contorno calculada no início não acompanha; desligue frustumCulled", en: "The bounding volume computed at start does not follow; turn off frustumCulled" }
+        explica: { pt: "O renderizador acha que o objeto saiu da tela e não o desenha.", en: "The renderer thinks the object left the screen and skips it." }
+      - texto: { pt: "Faltou uma luz", en: "A light is missing" }
+        explica: { pt: "Points com esse material não usa luz.", en: "Points with this material uses no light." }
+      - texto: { pt: "O pool acabou", en: "The pool ran out" }
+        explica: { pt: "Ele gira em círculo, nunca acaba.", en: "It wraps around, never runs out." }
+  - pergunta: { pt: "Você muda os valores do array e nada se move na tela. O que falta?", en: "You change array values and nothing moves on screen. What is missing?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "attribute.needsUpdate = true", en: "attribute.needsUpdate = true" }
+        explica: { pt: "Os dados precisam ser enviados de novo à placa de vídeo.", en: "The data must be sent to the graphics card again." }
+      - texto: { pt: "Criar o Points de novo", en: "Create the Points again" }
+        explica: { pt: "Funciona, e é o desperdício que o pool evita.", en: "Works, and is the waste the pool avoids." }
+      - texto: { pt: "scene.add de novo", en: "scene.add again" }
+        explica: { pt: "Ele já está na cena.", en: "It is already in the scene." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

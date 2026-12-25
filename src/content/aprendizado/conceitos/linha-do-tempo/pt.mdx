@@ -1,0 +1,84 @@
+A abertura do site: o título sobe, depois o subtítulo, depois o botão. Você escreveu `delay: 0`, `delay: 0.8`, `delay: 1.4`. O cliente pede o título um pouco mais lento, e os outros dois passam a atropelar.
+
+## O problema
+
+Atraso é um horário absoluto calculado de cabeça. Cada ajuste obriga a refazer a soma, e uma soma errada vira uma sobreposição que só aparece na tela.
+
+<Palpite pergunta="Três movimentos de 1 segundo em fila duram 3 segundos. Sobrepostos em 0,7 cada, quanto dura?">
+
+1,6 segundo: o segundo começa em 0,3 e o terceiro em 0,6.
+
+</Palpite>
+
+<Cena3D lang="pt" nome="linha-do-tempo" alt="Três caixas coloridas que andam da esquerda para a direita." legenda="Troque a posição e arraste o tempo. Como é uma timeline, dá para ir e voltar." />
+
+## Como funciona
+
+```js
+const tl = gsap.timeline({
+  defaults: { duration: 1, ease: 'power2.inOut' },
+});
+tl.to(titulo, { y: 0 })
+  .to(subtitulo, { y: 0 }, '-=0.7')
+  .to(botao, { y: 0 }, '<');
+```
+
+O terceiro argumento é a **posição**:
+
+| Valor | Começa |
+| --- | --- |
+| nada | no fim da timeline |
+| `'<'` | junto do anterior |
+| `'-=0.7'` | 0,7 s antes do fim |
+| `'+=0.5'` | 0,5 s depois do fim |
+| `2` | no segundo 2 |
+
+E a conta que o navegador faz:
+
+```python roda
+def agendar(posicoes, duracao=1.0):
+    fim, inicios = 0.0, []
+    for p in posicoes:
+        inicio = fim if p is None else fim + p
+        inicios.append(round(inicio, 1))
+        fim = max(fim, inicio + duracao)
+    return inicios, round(fim, 1)
+
+print("em fila     ", agendar([None, None, None]))
+print("sobrepostas ", agendar([None, -0.7, -0.7]))
+print("com pausa   ", agendar([None, 0.5, 0.5]))
+```
+
+```text saida
+em fila      ([0.0, 1.0, 2.0], 3.0)
+sobrepostas  ([0.0, 0.3, 0.6], 1.6)
+com pausa    ([0.0, 1.5, 3.0], 4.0)
+```
+
+Uma timeline também é um objeto só: `tl.pause()`, `tl.reverse()`, `tl.progress(0.5)`. Por isso ela se liga bem à rolagem.
+
+## Onde o Felipe usa
+
+A [anotação dele](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/notes/gsap/01-scrolltrigger-scrub-pin/notes.pt-BR.md#L5-L9) define: um tween vai de um ponto a outro, uma timeline é uma sequência deles. Os laboratórios de rolagem usam um tween só; a sequência entra quando houver mais de uma fase, como cair, bater e tremer.
+
+## Acessibilidade
+
+Com movimento reduzido, mostre o fim: `tl.progress(1)`. O conteúdo aparece todo, sem a viagem. Nunca deixe texto invisível esperando uma animação que pode não rodar.
+
+## Quando não usar timeline
+
+Para um elemento só, um tween basta. Se cada parte reage a uma coisa diferente (um clique aqui, a rolagem ali), juntar tudo numa timeline amarra o que é independente, e reverter uma reverte todas. O erro comum é uma abertura longa que obriga a pessoa a esperar para ler.
+
+## Rótulos para não contar segundos
+
+Quando a sequência cresce, dê nome aos momentos com `tl.addLabel('entrada')` e posicione por ele: `'entrada+=0.2'`. Quem lê entende a intenção, e mover o rótulo move tudo que depende dele.
+
+## Como depurar
+
+Uma sequência errada passa depressa demais para o olho. Diminua o relógio com `tl.timeScale(0.2)` e assista em câmera lenta, ou pare num ponto com `tl.pause(1.2)` e inspecione os valores. Se um elemento pula no começo, é provável que dois tweens disputem a mesma propriedade: a mesma regra do escritor único vale aqui.
+
+## Como cobram isso
+
+"Como você faria esta abertura com três elementos?" Uma boa resposta usa timeline com posições relativas, comenta que o conteúdo precisa ser legível cedo, e trata movimento reduzido sem esconder nada.
+
+<ExpliqueVoce conceito="linha-do-tempo" lang="pt" pergunta="Explique por que timeline é melhor que delays somados, com o caso do título mais lento." />
