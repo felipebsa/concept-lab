@@ -64,6 +64,39 @@ O sal é sorteado, então a mesma senha gera hashes diferentes. `compare_digest`
 
 Os parâmetros acima são **didáticos e pequenos** para rodar rápido aqui. A [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) (lida em 24/12/2026) prefere Argon2id, com pelo menos 19 MiB, 2 iterações e paralelismo 1; para scrypt, o mínimo é `n=2^17, r=8, p=1`. Em produção use uma biblioteca de senhas, que guarda algoritmo e parâmetros junto do hash.
 
+## Aumentar o custo sem pedir senha nova
+
+Guarde os parâmetros junto do hash. No dia em que o custo subir, o próximo login certo regrava:
+
+```python roda
+def novo_hash(senha, n):
+    sal = os.urandom(16)
+    h = hashlib.scrypt(senha.encode(), salt=sal,
+                       n=n, r=8, p=1)
+    return f"{n}${sal.hex()}${h.hex()}"
+
+def entrar(senha, salvo, custo=2**14):
+    n, sal, h = salvo.split("$")
+    novo = hashlib.scrypt(
+        senha.encode(), salt=bytes.fromhex(sal),
+        n=int(n), r=8, p=1)
+    if not hmac.compare_digest(novo.hex(), h):
+        return False, salvo
+    if int(n) < custo:
+        salvo = novo_hash(senha, custo)
+    return True, salvo
+
+antigo = novo_hash("futebol10", 2**10)
+ok, atual = entrar("futebol10", antigo)
+print(ok, antigo.split("$")[0], atual.split("$")[0])
+```
+
+```text saida
+True 1024 16384
+```
+
+Só dá para recalcular no login, porque é o único momento em que o servidor vê a senha. Na mesma rota, responda igual para "e-mail não existe" e "senha errada", para não contar quem tem conta, e limite as tentativas.
+
 ## Onde a analogia falha
 
 É como um cadeado que demora a abrir. Falha porque o cadeado não protege uma senha fraca: `123456` cai em poucos palpites, lentos ou não.
@@ -71,5 +104,11 @@ Os parâmetros acima são **didáticos e pequenos** para rodar rápido aqui. A [
 ## Quando não fazer isso
 
 Se o login pode ser delegado a um provedor (Google, GitHub), não guardar senha nenhuma é melhor. O erro mais comum é criar o próprio esquema com `sha256(senha + "segredo")`.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você guardaria senhas num banco?"
+
+Uma boa resposta nomeia Argon2id ou scrypt, explica sal e custo, diz que hash não se desfaz e cita biblioteca pronta e limite de tentativas.
 
 <ExpliqueVoce conceito="guardar-senha" lang="pt" pergunta="Explique o que o sal resolve e o que ele não resolve." />

@@ -64,6 +64,39 @@ The salt is drawn at random, so the same password gives different hashes. `compa
 
 The parameters above are **teaching values, small** so they run fast here. [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) (read on 2026-12-24) prefers Argon2id with at least 19 MiB, 2 iterations and parallelism 1; for scrypt the minimum is `n=2^17, r=8, p=1`. In production use a password library, which stores algorithm and parameters with the hash.
 
+## Raising the cost without asking for a new password
+
+Store the parameters next to the hash. The day the cost goes up, the next correct login rewrites it:
+
+```python roda
+def new_hash(password, n):
+    salt = os.urandom(16)
+    h = hashlib.scrypt(password.encode(), salt=salt,
+                       n=n, r=8, p=1)
+    return f"{n}${salt.hex()}${h.hex()}"
+
+def login(password, saved, cost=2**14):
+    n, salt, h = saved.split("$")
+    new = hashlib.scrypt(
+        password.encode(), salt=bytes.fromhex(salt),
+        n=int(n), r=8, p=1)
+    if not hmac.compare_digest(new.hex(), h):
+        return False, saved
+    if int(n) < cost:
+        saved = new_hash(password, cost)
+    return True, saved
+
+old = new_hash("futebol10", 2**10)
+ok, current = login("futebol10", old)
+print(ok, old.split("$")[0], current.split("$")[0])
+```
+
+```text saida
+True 1024 16384
+```
+
+It can only be recomputed at login, the one moment the server sees the password. In the same route, answer the same for "no such email" and "wrong password", so you do not reveal who has an account, and limit attempts.
+
 ## Where the analogy fails
 
 It is like a lock that is slow to open. It fails because the lock does not protect a weak password: `123456` falls in a few guesses, slow or not.
@@ -71,5 +104,11 @@ It is like a lock that is slow to open. It fails because the lock does not prote
 ## When not to do this
 
 If login can be delegated to a provider (Google, GitHub), storing no password at all is better. The most common mistake is inventing a scheme such as `sha256(password + "secret")`.
+
+## How it gets asked
+
+**Common question:** "How would you store passwords in a database?"
+
+A good answer names Argon2id or scrypt, explains salt and cost, says a hash cannot be reversed and mentions a ready-made library and attempt limits.
 
 <ExpliqueVoce conceito="guardar-senha" lang="en" pergunta="Explain what the salt solves and what it does not." />
