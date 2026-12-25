@@ -38,6 +38,22 @@ Roda. A imagem não carrega, o `onerror` dispara, e o código tem acesso ao que 
 
 Escrever o seu filtro com expressão regular é o erro clássico: há muitas formas de escrever a mesma coisa em HTML.
 
+## O que o sanitizador faz
+
+Passamos uma entrada com as duas armadilhas pelo DOMPurify 3.5.2, no Chromium:
+
+```js
+DOMPurify.sanitize(
+  '<b>oi</b> <img src=x onerror="window.roubado=1">' +
+  ' <a href="javascript:alert(1)">x</a>')
+```
+
+```text
+<b>oi</b> <img src="x"> <a>x</a>
+```
+
+O negrito fica. O `onerror` e o endereço `javascript:` saem, mas a imagem e o link continuam. O sanitizador tira o que executa, não decide o que você quer exibir: uma imagem externa ainda avisa o servidor dela que alguém abriu a nota. Se só quer negrito e listas, diga isso na configuração, com uma lista de tags permitidas.
+
 ## Outras portas
 
 Um `href` com `javascript:` o React 19.3 bloqueia: testamos, e o endereço vira um código que só lança um aviso. Mesmo assim, num endereço vindo do usuário, aceite só `http:`, `https:` e `mailto:`, porque ele pode ser usado fora do React. Uma política CSP no servidor reduz o estrago quando algo escapa, mas é a segunda barreira, não a primeira. O Nidaris envia uma no `next.config.mjs`.

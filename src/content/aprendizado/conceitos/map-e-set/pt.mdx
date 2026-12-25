@@ -1,0 +1,115 @@
+Contar coisas e saber se já viu algo: é para isso que eles existem.
+
+## O problema
+
+Com um `vector`, procurar um nome exige olhar um por um. Com milhares de nomes e milhares de consultas, o tempo estoura.
+
+## Como funciona
+
+```cpp
+#include <iostream>
+#include <map>
+#include <set>
+#include <string>
+
+int main() {
+    std::map<std::string, int> m;
+    for (auto p : {"b", "a", "b"})
+        m[p]++;
+    for (auto &[k, n] : m)
+        std::cout << k << n << " ";
+    std::set<int> s = {3, 1, 3};
+    std::cout << "| " << s.size() << "\n";
+}
+```
+
+```text
+a1 b2 | 2
+```
+
+<Palpite pergunta="Entram b, a, b no map, e 3, 1, 3 no set. O que é impresso?">
+
+`a1 b2 | 2`. O `map` sai em ordem de chave, não de chegada, e o `set` ignora o 3 repetido.
+
+</Palpite>
+
+`m[p]++` funciona porque uma chave nova nasce com valor zero.
+
+## O que dá errado
+
+A mesma comodidade cria chaves sem você querer:
+
+```cpp
+#include <iostream>
+#include <map>
+
+int main() {
+    std::map<int, int> m;
+    if (m[7] == 0)
+        std::cout << m.size() << "\n";
+    std::cout << m.count(8) << " "
+              << m.size() << "\n";
+}
+```
+
+```text
+1
+0 1
+```
+
+A condição `m[7] == 0` parecia só uma consulta e inseriu a chave 7. Já `count(8)` respondeu 0 e não inseriu nada. Num problema que pergunta "quantos valores distintos", isso muda a resposta.
+
+## Custo
+
+Buscar, inserir e apagar custam tempo logarítmico. Com um milhão de chaves, são cerca de vinte comparações. `std::unordered_map` costuma ser mais rápido em média e não mantém ordem.
+
+Precisa do primeiro valor maior ou igual a x? `s.lower_bound(x)` responde, também em tempo logarítmico.
+
+## O vizinho mais próximo
+
+A ordem permite perguntas que uma tabela de espalhamento não responde. `lower_bound(x)` devolve o primeiro elemento maior ou igual a `x`:
+
+```cpp
+#include <iostream>
+#include <set>
+
+int main() {
+  std::set<int> s = {10, 20, 30};
+  for (int x : {5, 20, 25, 31}) {
+    auto it = s.lower_bound(x);
+    if (it == s.end())
+      std::cout << "- ";
+    else
+      std::cout << *it << ' ';
+  }
+  std::cout << '\n';
+}
+```
+
+```text
+10 20 30 -
+```
+
+Para 31 não há nenhum, e o resultado é `end()`, que não pode ser lido. Por isso o teste vem antes do `*it`. Use o método do próprio `set`: a função genérica `std::lower_bound` funciona, mas anda elemento por elemento num `set` e perde o tempo logarítmico.
+
+`std::multiset` aceita repetidos. Nele, `erase(valor)` apaga **todas** as cópias, e `erase(it)` apaga uma.
+
+## Uma analogia
+
+Uma agenda em ordem alfabética: acha-se rápido abrindo no meio. A comparação falha porque na agenda procurar um nome inexistente não o escreve lá, e `m[chave]` escreve.
+
+## Quando não usar
+
+Se as chaves são inteiros pequenos, de 0 a 1000, um `vector` indexado pela chave é mais simples e mais rápido. Se só precisa saber o maior a cada momento, veja a fila de prioridade.
+
+## Como cobram isso
+
+**Pergunta comum:** "map ou unordered_map?"
+
+Ordem e pior caso previsível contra velocidade média. Diga qual o problema precisa.
+
+**Pergunta de aprofundamento:** "Posso alterar um elemento dentro de um set?"
+
+Não diretamente, porque a posição depende do valor. Apague e insira o novo.
+
+<ExpliqueVoce conceito="map-e-set" lang="pt" pergunta="Como você contaria palavras repetidas de um texto?" />

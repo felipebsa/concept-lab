@@ -44,8 +44,31 @@ Confira os dois modos com o contraste medido, não no olho: um cinza que lê bem
 
 Token é o nome de uma tinta no catálogo: troca a lata, muda a casa toda. Falha porque nomear por aparência (`verde`) envelhece mal quando a marca muda.
 
+## Um valor que troca no escuro
+
+```css
+@theme inline {
+  --color-fundo: var(--fundo);
+}
+:root { --fundo: #ffffff; }
+.dark { --fundo: #111111; }
+```
+
+Compilamos e medimos o fundo de um `div` com `bg-fundo`:
+
+```text
+sem .dark:  rgb(255, 255, 255)
+com .dark:  rgb(17, 17, 17)
+```
+
+O HTML não muda e não tem nenhum `dark:`. A palavra `inline` faz a utilitária usar `var(--fundo)` direto, então ela acompanha a troca da variável em qualquer elemento abaixo de `.dark`.
+
 ## Quando não usar
 
 Valor usado uma vez pode ficar entre colchetes. O erro mais comum é escrever `dark:` em todo elemento em vez de trocar o valor de variáveis.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você faria um tema escuro?" Cores nomeadas pelo papel, valores trocados em um lugar, escolha da pessoa guardada e aplicada antes da primeira pintura, e contraste conferido nos dois.
 
 <ExpliqueVoce conceito="tokens-e-temas" lang="pt" pergunta="Liste os três valores que mais se repetem no seu CSS." />

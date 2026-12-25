@@ -49,8 +49,22 @@ A prefix is a condition: `md:flex` applies from 48rem up, `hover:` when the poin
 
 It is a storekeeper who fetches only what is written on the order. It fails because they do not understand it: a class mentioned in a comment is generated too.
 
+## Two classes that fight
+
+```html
+<div class="p-4 p-2">x</div>
+```
+
+We compiled with Tailwind 4.3.5 and measured in Chromium: `padding` of **16px**. `p-4` wins, although `p-2` is written last in the HTML. What counts is the order in the generated CSS, where `.p-2` comes before `.p-4`; the order of classes in the attribute does not matter.
+
+This happens when a component has `p-4` and its user adds `p-2` to tighten it: nothing changes. The fix is for the component to offer a variant, or to merge classes with a function that drops the conflicting one (Nidaris has the `tailwind-merge` package for that).
+
 ## When not to use it
 
 A value from the user, like a picked colour, goes in `style` or a CSS variable. The most common mistake is bracket values everywhere, losing the scale.
+
+## How it gets asked
+
+**Common question:** "Why did my Tailwind class do nothing?" Three suspects, in order: the name was built at runtime, another utility sets the same property, or the variant does not apply at that width.
 
 <ExpliqueVoce conceito="classes-utilitarias" lang="en" pergunta="Search your project for a class built with a variable." />

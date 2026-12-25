@@ -1,0 +1,43 @@
+id: seo-tecnico-e-dados-estruturados
+trilha: negocio
+nivel: 2
+pergunta: { pt: "O que o programador controla no SEO de um site pequeno?", en: "What does the developer control in a small site's SEO?" }
+resposta:
+  pt: "Um endereço por conteúdo, com redirecionamento ou canonical, sitemap, título próprio por página e dados estruturados corretos. Marcação certa habilita recursos na busca, mas não garante que apareçam."
+  en: "One address per content, with a redirect or canonical, a sitemap, a title per page and correct structured data. Correct markup enables search features but does not guarantee they show."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "Entra em todo site que se entrega.", en: "It goes into every site delivered." }
+prerequisitos: [como-o-google-encontra]
+fontes:
+  - { titulo: "Google: Build and submit a sitemap", url: "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap", acessado: 2026-12-24 }
+  - { titulo: "Google: Canonical URLs", url: "https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls", acessado: 2026-12-24 }
+  - { titulo: "Google: LocalBusiness structured data", url: "https://developers.google.com/search/docs/appearance/structured-data/local-business", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Duas URLs com o mesmo conteúdo. Qual sinal é mais forte?", en: "Two URLs with the same content. Which signal is strongest?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Redirecionamento permanente", en: "A permanent redirect" }
+        explica: { pt: "É o mais forte da lista.", en: "It is the strongest in the list." }
+      - texto: { pt: "Sitemap", en: "Sitemap" }
+        explica: { pt: "Estar no sitemap é o sinal mais fraco dos três; serve de dica.", en: "Being in the sitemap is the weakest of the three; it is a hint." }
+      - texto: { pt: "robots.txt", en: "robots.txt" }
+        explica: { pt: "Ele impede o robô de ler a página, então não diz qual endereço é o principal.", en: "It stops the bot from reading the page, so it cannot say which address is the main one." }
+  - pergunta: { pt: "Obrigatórios no LocalBusiness?", en: "Required in LocalBusiness?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "name e address", en: "name and address" }
+        explica: { pt: "O resto é recomendado.", en: "The rest is recommended." }
+      - texto: { pt: "aggregateRating", en: "aggregateRating" }
+        explica: { pt: "Recomendado, com regras.", en: "Recommended, with rules." }
+      - texto: { pt: "priceRange", en: "priceRange" }
+        explica: { pt: "Recomendado.", en: "Recommended." }
+  - pergunta: { pt: "Marcação válida garante resultado enriquecido?", en: "Does valid markup guarantee a rich result?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não", en: "No" }
+        explica: { pt: "O Google não garante.", en: "Google does not guarantee." }
+      - texto: { pt: "Sim", en: "Yes" }
+        explica: { pt: "A marcação torna a página elegível; quem decide mostrar é o Google, a cada busca.", en: "Markup makes the page eligible; Google decides whether to show it, per search." }
+      - texto: { pt: "Só com HTTPS", en: "Only with HTTPS" }
+        explica: { pt: "HTTPS é necessário por outros motivos e não transforma elegibilidade em garantia.", en: "HTTPS matters for other reasons and does not turn eligibility into a guarantee." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

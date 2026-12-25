@@ -1,0 +1,119 @@
+Pointers scare because of the symbol. The idea is short: store **where** something is.
+
+## The problem
+
+C passes arguments **by value**: the function gets a copy. To swap two of the caller's variables it must know where they live.
+
+## How it works
+
+`&x` is the address of `x`. `int *a` is a variable holding the address of an `int`. `*a` is the box at that address.
+
+This is a swap exercise with an easy mistake. Read it slowly (`troca` means swap):
+
+```c
+#include <stdio.h>
+
+void troca(int *a, int *b) {
+    int t = *a;
+    *b = *a;
+    *a = t;
+}
+
+int main(void) {
+    int x = 10, y = 20;
+    troca(&x, &y);
+    printf("%d %d\n", x, y);
+}
+```
+
+<Palpite pergunta="x is 10 and y is 20. What is printed?">
+
+```text
+10 10
+```
+
+No swap. The line `*b = *a` writes 10 into `y` before 20 is kept anywhere, and `*a = t` returns that same 10.
+
+</Palpite>
+
+## What goes wrong and the fix
+
+The temporary keeps the value of `*a`. Then `*a` receives `*b`, and only then `*b` receives the kept value:
+
+```c
+#include <stdio.h>
+
+void troca(int *a, int *b) {
+    int t = *a;
+    *a = *b;
+    *b = t;
+}
+
+int main(void) {
+    int x = 10, y = 20;
+    troca(&x, &y);
+    printf("%d %d\n", x, y);
+}
+```
+
+```text
+20 10
+```
+
+To find this kind of bug, trace on paper a table with `x`, `y` and `t`, one row per statement.
+
+## Returning more than one result
+
+A C function returns a single value. To deliver two, it receives the addresses to write to. That is also why `scanf` needs `&` (`menor` is smallest, `maior` largest):
+
+```c
+#include <stdio.h>
+
+void extremos(const int *v, int n,
+              int *menor, int *maior) {
+  *menor = v[0];
+  *maior = v[0];
+  for (int i = 1; i < n; i++) {
+    if (v[i] < *menor) *menor = v[i];
+    if (v[i] > *maior) *maior = v[i];
+  }
+}
+
+int main(void) {
+  int v[] = {7, 2, 9, 4}, a, b;
+  extremos(v, 4, &a, &b);
+  printf("%d %d\n", a, b);
+}
+```
+
+```text
+2 9
+```
+
+`const int *v` promises not to change the array, and `menor` and `maior` are the outputs. The function starts by writing `v[0]` to both: without that it would compare against whatever garbage was there. It also assumes `n >= 1`, which is worth writing down for the caller.
+
+## The misleading declaration
+
+`int *a, b;` creates **one** pointer (`a`) and a plain `int` (`b`). For two pointers, `int *a, *b;`. One declaration per line removes the doubt.
+
+## An analogy
+
+A pointer is the address written on a slip, not the house. Copying the slip does not copy the house, and following any copy reaches the same place. The comparison breaks because an old slip still points to a plot that may now belong to someone else.
+
+## When not to use it
+
+If the function only needs to read a number, pass the number. The most common mistake is using a pointer that points to nothing valid: give it a value when declaring, or `NULL`, and check before use.
+
+In C++, references (`int &a`) do the same swap with cleaner writing, and `std::swap` already exists.
+
+## How it gets asked
+
+**Common question:** "What is the difference between passing by value and by pointer?"
+
+Say the function always receives a copy, and that copying an address allows changing the original. Draw the swap.
+
+**Follow-up:** "Why does scanf take &n while printf takes just n?"
+
+`scanf` must write into the variable, so it needs the address. `printf` only needs the value. Passing `n` to `scanf` is a mistake `-Wall` usually reports.
+
+<ExpliqueVoce conceito="ponteiro" lang="en" pergunta="Explain why the first program prints 10 10." />

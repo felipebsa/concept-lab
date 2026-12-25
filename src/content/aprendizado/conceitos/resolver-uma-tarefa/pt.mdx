@@ -1,0 +1,162 @@
+Antes de escrever a primeira linha, o enunciado já disse quase tudo.
+
+## A tarefa
+
+Uma tarefa inventada, no estilo de olimpíada. São dadas `n` vendas diárias e um número `k`. Ache a **maior soma de `k` dias seguidos**. Limites: `n` até 100000, cada venda entre 0 e 100000.
+
+Entrada de exemplo: `5 2` e depois `3 1 4 1 5`. Resposta: 6, dos dias com 1 e 5.
+
+## Primeiro, os limites
+
+O jeito direto soma `k` números para cada começo possível. No pior caso:
+
+```cpp
+#include <iostream>
+
+int main() {
+    long long n = 100000, k = 50000;
+    std::cout << (n - k + 1) * k << " "
+              << n << "\n";
+}
+```
+
+```text
+2500050000 100000
+```
+
+<Palpite pergunta="São cerca de 2,5 bilhões de somas. Cabe em um segundo?">
+
+Não conte com isso. A regra prática é pensar em algo como algumas centenas de milhões de operações simples por segundo, e o valor varia com a máquina.
+
+</Palpite>
+
+## A ideia
+
+Ao andar um dia, a janela ganha um número e perde outro. Basta somar o que entra e subtrair o que sai, uma passada só:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int n, k;
+    std::cin >> n >> k;
+    long long soma = 0, melhor = 0;
+    int v[100005];
+    for (int i = 0; i < n; i++) {
+        std::cin >> v[i];
+        soma += v[i];
+        if (i >= k) soma -= v[i - k];
+        if (soma > melhor) melhor = soma;
+    }
+    std::cout << melhor << "\n";
+}
+```
+
+```text
+6
+```
+
+A entrada usada foi a do exemplo.
+
+Repare que `melhor` é comparado antes mesmo de a janela ter `k` dias. Aqui isso não erra, porque nenhuma venda é negativa: completar a janela nunca diminui a soma. Se o enunciado permitisse valores negativos, seria preciso comparar só a partir de `i >= k - 1` e começar `melhor` com a primeira janela completa, não com zero.
+
+## O tipo
+
+A soma pode chegar a 10 bilhões. Em `int`, três parcelas de um bilhão já estouram:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int soma = 0;
+    for (int i = 0; i < 3; i++)
+        soma += 1000000000;
+    std::cout << soma << "\n";
+}
+```
+
+```text
+-1294967296
+runtime error: signed integer overflow: 2000000000 + 1000000000 cannot be represented in type 'int'
+```
+
+Por isso `soma` e `melhor` são `long long`.
+
+## Antes de enviar
+
+Teste os extremos: `k = 1`, `k = n`, todos zeros, todos no valor máximo. Compile com os sanitizers. Retire qualquer texto de "digite": o corretor compara a saída inteira.
+
+## Quando der errado
+
+Resposta errada: volte ao enunciado e procure um caso que você assumiu. Tempo excedido: conte as operações de novo. Erro de execução: índice fora do vetor é o suspeito.
+
+Num exercício real do repositório de estudo, um vetor de 100 posições guarda dados por número de amigo. Antes de reusar essa ideia, confira no enunciado se o número pode ser exatamente 100: então seriam precisas 101 posições.
+
+## Comparar com o jeito lento
+
+O jeito lento é demorado, mas fácil de acreditar. Use-o como gabarito: gere muitos casos pequenos e compare as duas respostas.
+
+```cpp
+#include <algorithm>
+#include <cstdlib>
+#include <iostream>
+#include <vector>
+
+using Vec = std::vector<long long>;
+
+long long lento(const Vec &v, int k) {
+  long long m = 0;
+  for (size_t i = 0; i+k <= v.size(); i++) {
+    long long s = 0;
+    for (int j = 0; j < k; j++) s += v[i + j];
+    m = std::max(m, s);
+  }
+  return m;
+}
+
+long long rapido(const Vec &v, int k) {
+  long long s = 0, m = 0;
+  for (size_t i = 0; i < v.size(); i++) {
+    s += v[i];
+    if (i >= (size_t)k) s -= v[i - k];
+    m = std::max(m, s);
+  }
+  return m;
+}
+
+int main() {
+  std::srand(1);
+  for (int t = 0; t < 1000; t++) {
+    Vec v(1 + std::rand() % 8);
+    for (auto &x : v) x = std::rand() % 10;
+    int k = 1 + std::rand() % v.size();
+    if (lento(v, k) != rapido(v, k)) {
+      std::cout << "difere no " << t << '\n';
+      return 1;
+    }
+  }
+  std::cout << "1000 testes iguais\n";
+}
+```
+
+```text
+1000 testes iguais
+```
+
+Também rodamos com os sanitizers, sem erros. Se desse diferença, o programa diria em qual teste, e um caso de até 8 números dá para simular no papel. A semente fixa (`srand(1)`) faz o mesmo caso voltar na próxima execução. Valores de 0 a 9 e vetores curtos produzem empates e bordas, que é onde os erros moram.
+
+## Uma analogia
+
+Montar um móvel: ler o manual antes evita desmontar. A comparação falha porque aqui ninguém dá as peças na ordem, e descobrir a ordem é o problema.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você aborda um problema novo?"
+
+Limites, exemplo à mão, ideia simples, custo, melhoria, casos extremos. Fale em voz alta cada passo.
+
+**Pergunta de aprofundamento:** "Sua solução passa no exemplo e é recusada. E agora?"
+
+Testar os extremos do enunciado, comparar com uma solução lenta em casos aleatórios e revisar o tipo de cada soma e produto.
+
+<ExpliqueVoce conceito="resolver-uma-tarefa" lang="pt" pergunta="Explique a janela deslizante com os números do exemplo." />

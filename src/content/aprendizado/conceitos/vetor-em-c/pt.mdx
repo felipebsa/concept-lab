@@ -1,0 +1,130 @@
+O vetor em C é só uma fileira de caixas na memória. Ele não sabe o próprio tamanho.
+
+## O problema
+
+A função precisa somar um vetor e não tem como saber quantos elementos há.
+
+## Como funciona
+
+Na maioria das expressões, o nome do vetor vira o endereço do primeiro elemento. Na lista de parâmetros, `int v[]` é o mesmo que `int *v`. Veja o que `sizeof` responde nos dois lugares:
+
+```c
+#include <stdio.h>
+
+void ver(int v[]) {
+    printf("%zu\n", sizeof v);
+}
+
+int main(void) {
+    int v[10] = {0};
+    printf("%zu\n", sizeof v);
+    ver(v);
+}
+```
+
+```text
+40
+8
+```
+
+<Palpite pergunta="v tem 10 inteiros. Os dois números são iguais?">
+
+Não: 40 no `main` (10 inteiros de 4 bytes) e 8 na função (um ponteiro nesta máquina). O compilador avisa: `sizeof` num parâmetro devolve o tamanho do ponteiro.
+
+</Palpite>
+
+## O jeito certo
+
+Calcule o tamanho onde o vetor foi declarado e passe junto. `const` diz que a função não vai alterar:
+
+```c
+#include <stdio.h>
+
+int soma(const int *v, int n) {
+    int s = 0;
+    for (int i = 0; i < n; i++)
+        s += v[i];
+    return s;
+}
+
+int main(void) {
+    int v[] = {3, 8, 1};
+    int n = sizeof v / sizeof v[0];
+    printf("%d\n", soma(v, n));
+}
+```
+
+```text
+12
+```
+
+## O que dá errado
+
+Um `<=` no lugar de `<` lê uma posição que não existe:
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int v[3] = {1, 2, 3};
+    int s = 0;
+    for (int i = 0; i <= 3; i++)
+        s += v[i];
+    printf("%d\n", s);
+}
+```
+
+```text
+AddressSanitizer: stack-buffer-overflow
+```
+
+Sem o sanitizer, esse programa costuma imprimir um número qualquer e sair normalmente. É o pior tipo de erro, porque passa no seu teste e falha no corretor.
+
+## Vetor como contador
+
+O índice também pode ser o **dado**. Para contar notas de 0 a 5, reserve seis caixas, uma por nota:
+
+```c
+#include <stdio.h>
+
+int main(void) {
+  int nota[] = {3, 5, 3, 0, 5, 3};
+  int vezes[6] = {0};
+  for (int i = 0; i < 6; i++)
+    vezes[nota[i]]++;
+  for (int k = 0; k <= 5; k++)
+    if (vezes[k] > 0)
+      printf("%d:%d ", k, vezes[k]);
+  printf("\n");
+}
+```
+
+```text
+0:1 3:3 5:2
+```
+
+`{0}` zera o vetor inteiro. Um vetor local sem essa inicialização começa com valores quaisquer. A conta usa o tamanho 6, e não 5, porque a nota 5 existe e precisa da própria posição. É o mesmo cuidado das posições de 1 a N.
+
+Esse truque só funciona quando os valores são inteiros pequenos e não negativos. Uma nota -1 ou 7 escreveria fora do vetor, então confira a faixa no enunciado.
+
+## Uma analogia
+
+Uma fileira de armários numerados a partir do zero, sem placa dizendo onde acaba. A comparação falha porque num corredor você vê a parede, e em C a leitura segue no vizinho.
+
+## Quando não usar
+
+Em C++, use `std::vector`, que carrega o tamanho e tem `at()` com conferência. Em prova de C, a regra é sempre passar `n` e usar `i < n`.
+
+Para ler vetores, a mesma atenção: se o enunciado permite até 100000 valores, declare com folga e confira se o índice que você usa pode chegar ao próprio limite (posições de 1 a N pedem N + 1 caixas).
+
+## Como cobram isso
+
+**Pergunta comum:** "Por que passar o tamanho junto com o vetor?"
+
+Porque o parâmetro é só um ponteiro. Cite o erro do sizeof e o acesso fora dos limites.
+
+**Pergunta de aprofundamento:** "Como devolver um vetor de uma função?"
+
+Não se devolve o vetor local. Ou quem chama passa o vetor para a função preencher, ou a função aloca no heap e quem chamou libera.
+
+<ExpliqueVoce conceito="vetor-em-c" lang="pt" pergunta="Explique o que muda entre declarar v[100] e precisar do índice 100." />

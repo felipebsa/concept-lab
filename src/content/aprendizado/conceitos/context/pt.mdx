@@ -37,8 +37,30 @@ Bons candidatos: usuário logado, tema, idioma. Mau candidato: o texto de um cam
 
 É o rádio do prédio: quem sintoniza ouve. Falha porque aqui não dá para sintonizar só uma notícia: qualquer mudança no valor acorda todos.
 
+## O objeto novo a cada render
+
+Às vezes nada mudou e o leitor renderiza assim mesmo. O provedor recebe `value={{ nome: 'ana' }}`, e o componente que o monta muda um estado que não tem relação:
+
+```text
+-- objeto novo
+render App 0
+  render Nome ana
+render App 1
+  render Nome ana
+-- com useMemo
+render App 0
+  render Nome ana
+render App 1
+```
+
+Na segunda versão o valor é `useMemo(() => ({ nome: 'ana' }), [])`, o mesmo objeto entre renderizações, e o `Nome` memoizado fica parado. O context compara o valor por identidade.
+
 ## Quando não usar
 
 Para dois níveis, props são mais claras. O erro mais comum é um context único com tudo do app.
+
+## Como cobram isso
+
+**Pergunta comum:** "Context substitui uma biblioteca de estado?" Ele entrega um valor à distância, mas não filtra: todo leitor renderiza quando o valor muda. Para pouca mudança e muitos leitores, serve; para atualização frequente em partes, procure outra coisa ou divida o context.
 
 <ExpliqueVoce conceito="context" lang="pt" pergunta="Liste o que no seu app muda pouco e é lido em muitos lugares." />

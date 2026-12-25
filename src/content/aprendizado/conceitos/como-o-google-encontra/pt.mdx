@@ -1,0 +1,72 @@
+
+## O problema
+
+O Salão Exemplo (um negócio inventado, que acompanha toda a trilha) pôs o site no ar na segunda. Na sexta, a dona procura "salão exemplo" no Google e não acha. Ela pergunta se o site está quebrado. Ele abre normalmente no navegador, então o problema é outro: estar no ar e estar no Google são coisas diferentes.
+
+Sem saber onde o processo parou, a tentação é reescrever textos, trocar o título três vezes e comprar um domínio novo. Nada disso ajuda se o robô nem chegou lá.
+
+## A analogia e onde ela falha
+
+O Google é uma biblioteca: primeiro alguém precisa saber que o livro existe, depois ele é catalogado, e só então aparece quando um leitor pede o assunto. Falha em dois pontos. O bibliotecário não é obrigado a pôr o seu livro na estante. E o "livro" muda: ele volta para relê-lo quando quiser, não quando você edita.
+
+## Como funciona
+
+1. **Descoberta e rastreamento.** O robô conhece uma URL por um link ou por um sitemap e baixa a página. Ele executa o JavaScript com uma versão recente do Chrome.
+2. **Indexação.** O conteúdo é analisado: texto, título, imagens. Pode ficar de fora por `noindex` ou por ser cópia de outra página.
+3. **Exibição.** Para cada busca, as páginas do índice que parecem relevantes são ordenadas.
+
+Não há garantia em nenhuma etapa, e o Google diz que não aceita pagamento para rastrear mais ou posicionar melhor ([How Search works](https://developers.google.com/search/docs/fundamentals/how-search-works), lido em 24/12/2026). Anúncio é outra coisa, separada e identificada.
+
+## Um modelo de brinquedo
+
+Isto não é o algoritmo do Google. É o suficiente para ver por que um link esquecido esconde uma página.
+
+```python roda
+links = {"/": ["/servicos", "/obrigado"],
+         "/servicos": ["/"],
+         "/promocao": [], "/obrigado": []}
+noindex = {"/obrigado"}
+
+fila, visto = ["/"], []
+while fila:
+    p = fila.pop(0)
+    if p not in visto:
+        visto.append(p)
+        fila += links[p]
+```
+
+<Palpite pergunta="Quais páginas do salão são descobertas, e quais entram no índice?">
+
+```python roda
+print(sorted(visto))
+print(sorted(set(visto) - noindex))
+```
+
+```text saida
+['/', '/obrigado', '/servicos']
+['/', '/servicos']
+```
+
+`/promocao` não recebe link de ninguém, então o robô do modelo nunca chega. `/obrigado` é visitada e fica fora de propósito.
+
+</Palpite>
+
+## O que conferir, na ordem
+
+Faça a busca `site:seudominio` no Google: se aparecer algo, há páginas no índice. No Search Console, a inspeção de URL diz se aquela página foi descoberta, se pôde ser baixada e se está indexada. Procure três esquecimentos comuns do ambiente de teste: `noindex` no HTML, bloqueio no `robots.txt` e senha na frente do site.
+
+Um detalhe que engana: bloquear no `robots.txt` não tira da busca. Se o robô não pode abrir a página, ele não vê o `noindex` dela ([Google](https://developers.google.com/search/docs/crawling-indexing/block-indexing), lido em 24/12/2026).
+
+## Sobre mitos
+
+O [guia inicial](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) (lido em 24/12/2026) diz que a etiqueta de palavras-chave não é usada e que não existe número ideal de palavras. Diz também que o efeito de uma mudança pode levar de horas a meses. Essa frase precisa chegar à dona do salão antes da entrega, e não depois da primeira reclamação.
+
+## Quando não se preocupar
+
+A área onde a equipe vê a agenda não deve aparecer na busca, e o lugar dela é atrás de login. O erro mais comum com o cliente é prometer primeira página, coisa que ninguém controla.
+
+## Como cobram isso
+
+Pergunta típica: "um site está no ar e não aparece no Google; como você investiga?". Uma boa resposta separa as três etapas, diz o que olha em cada uma (link e sitemap, `robots.txt` e `noindex`, inspeção de URL) e não promete posição.
+
+<ExpliqueVoce conceito="como-o-google-encontra" lang="pt" pergunta="Explique a um dono de padaria por que o site novo ainda não aparece." />

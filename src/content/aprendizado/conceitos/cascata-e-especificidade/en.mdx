@@ -31,8 +31,23 @@ That explains why a component library sometimes "will not obey": its selector ha
 
 It is a tie-break by category, like a medal table: one gold beats eleven silvers. It fails because origin, `!important` and `@layer` come first.
 
+## A layer beats specificity
+
+```css
+@layer base {
+  #t { color: red; }
+}
+p { color: green; }
+```
+
+We measured green in Chromium: `rgb(0, 128, 0)`. The id selector loses to an element selector, because it sits in a layer and the other one does not. And `p { color: green !important }` also beats a normal `#t`. Before counting columns, ask whether both rules share a layer and importance.
+
 ## When not to use it
 
 Avoid ids and long selectors for styling: only something stronger beats them later. The most common mistake is stacking `!important`.
+
+## How it gets asked
+
+**Common question:** "Two rules set the same colour. Which wins?" Answer in the browser's order: importance, layer, specificity, source order. And say how you would find out: the inspector strikes through the losing rule.
 
 <ExpliqueVoce conceito="cascata-e-especificidade" lang="en" pergunta="Take a struck-through rule in the inspector and say why it lost." />

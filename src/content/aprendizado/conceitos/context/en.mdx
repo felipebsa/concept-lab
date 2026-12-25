@@ -37,8 +37,30 @@ Good candidates: signed-in user, theme, language. Bad candidate: a field's text,
 
 It is building radio: whoever tunes in hears. It fails because you cannot tune to one item: any change to the value wakes everyone.
 
+## A new object on every render
+
+Sometimes nothing changed and the reader renders anyway. The provider gets `value={{ nome: 'ana' }}`, and the component building it changes unrelated state:
+
+```text
+-- objeto novo
+render App 0
+  render Nome ana
+render App 1
+  render Nome ana
+-- com useMemo
+render App 0
+  render Nome ana
+render App 1
+```
+
+("objeto novo" means new object.) In the second version the value is `useMemo(() => ({ nome: 'ana' }), [])`, the same object across renders, and the memoized `Nome` stays put. Context compares values by identity.
+
 ## When not to use it
 
 For two levels props are clearer. The most common mistake is one context holding the whole app.
+
+## How it gets asked
+
+**Common question:** "Does context replace a state library?" It delivers a value at a distance but does not filter: every reader renders when the value changes. For rare changes and many readers it fits; for frequent updates to parts, look elsewhere or split the context.
 
 <ExpliqueVoce conceito="context" lang="en" pergunta="List what changes rarely in your app and is read in many places." />
