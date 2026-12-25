@@ -1,0 +1,104 @@
+Uma quadra, um sábado às 10h, duas pessoas tocando em **Reservar** no mesmo segundo. Só uma pode ficar.
+
+## O problema
+
+O caminho óbvio é perguntar "está livre?" e, se estiver, gravar. Entre a pergunta e a gravação existe um intervalo, e nele cabe outro pedido. Os dois ouvem "livre", os dois gravam. O nome disso é [condição de corrida](/aprendizado/conceito/condicao-de-corrida).
+
+## Quatro caminhos
+
+| Caminho | Como funciona | Preço |
+| --- | --- | --- |
+| Conferir e gravar | `select`, depois `insert` | Não impede nada |
+| Travar o recurso | `select ... for update` na linha da quadra | Os pedidos daquela quadra entram em fila |
+| Regra no banco | unicidade ou exclusão | Você trata o erro |
+| Reserva com prazo | um `update` que só pega se estiver livre | Precisa decidir o prazo |
+
+## Travar o recurso
+
+Testamos no PostgreSQL 16 com duas conexões. A primeira travou a quadra 1 e demorou a terminar. A segunda, com `lock_timeout` de 500 ms, pegou a quadra 2 na hora e, na quadra 1, recebeu:
+
+```text
+ERROR:  canceling statement due to lock timeout
+CONTEXT:  while locking tuple (0,1) in relation "quadra"
+```
+
+Só quem disputa o mesmo recurso espera. A trava precisa ser numa linha que **já existe** (a quadra), porque não dá para travar uma reserva que ainda não foi criada. E todo caminho que reserva tem de travar do mesmo jeito.
+
+## Regra no banco
+
+Horários que se cruzam não são iguais, então `unique` não basta. O PostgreSQL tem a restrição de **exclusão**:
+
+```sql
+create extension btree_gist;
+create table reserva (
+  quadra int,
+  periodo tstzrange,
+  exclude using gist
+    (quadra with =, periodo with &&));
+```
+
+Lê-se: não podem existir duas linhas com a mesma quadra **e** períodos que se cruzam (`&&`). Inserimos 10h às 11h e depois 10h30 às 11h30:
+
+```text
+ERROR:  conflicting key value violates exclusion
+constraint "reserva_quadra_periodo_excl"
+```
+
+A de 11h às 12h entrou, porque o intervalo `[)` inclui o começo e não o fim. A API traduz esse erro em `409 Conflict`.
+
+## Reserva que vence
+
+Pagamento demora, e não se segura uma transação aberta esperando a pessoa. Grave quem está segurando e **até quando**. A condição vai dentro do próprio `update`, então só um pedido consegue. O tempo aqui é um número de segundos, para o exemplo dar sempre o mesmo resultado:
+
+```python roda
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("""create table vaga (
+    id int primary key,
+    dono text, vence int)""")
+db.execute(
+    "insert into vaga (id) values (1)")
+
+def segurar(quem, agora):
+    r = db.execute("""update vaga
+        set dono = ?, vence = ?
+        where id = 1 and
+          (dono is null or vence <= ?)""",
+        (quem, agora + 600, agora))
+    return r.rowcount == 1
+
+print(segurar("ana", 0))
+print(segurar("bia", 30))
+print(segurar("bia", 600))
+```
+
+```text saida
+True
+False
+True
+```
+
+Ana segurou por dez minutos. Bia tentou aos 30 segundos e não conseguiu; no segundo 600 o prazo venceu e ela pegou. No pagamento, confirme com outro `update` que exija o mesmo dono e prazo ainda válido. Se o pagamento chegar atrasado, estorne. E use [idempotência](/aprendizado/conceito/idempotencia) para o aviso repetido do provedor não confirmar duas vezes.
+
+## O que esperam em cada nível
+
+- **Júnior:** percebe a corrida e propõe restrição no banco ou trava.
+- **Pleno:** escolhe entre as duas com motivo, trata o erro na API e fala do prazo da reserva.
+- **Sênior:** fala do que acontece quando milhares disputam o mesmo show (fila de entrada, leitura em cache que pode estar velha, pagamento que chega depois do prazo) e de como saberia que vendeu errado.
+
+## Uma analogia
+
+A mesa com plaquinha de "reservado até 20h". A comparação falha porque o garçom enxerga a sala inteira, e dois servidores não enxergam um ao outro sem o banco.
+
+## Quando não complicar
+
+Um sistema de uma barbearia resolve com a restrição e uma mensagem clara. Trava distribuída e fila de espera só se justificam quando o banco não dá conta, e isso se mede.
+
+## Como cobram isso
+
+**Pergunta comum:** "Desenhe o agendamento de quadras. Como não vender o mesmo horário duas vezes?"
+
+Diga a corrida primeiro, escolha onde a regra mora, depois o prazo da reserva e o pagamento atrasado. O [trade-off sobre onde garantir uma regra](/aprendizado/trade-offs/onde-garantir-uma-regra) ajuda a justificar.
+
+<ExpliqueVoce conceito="reserva-sem-colisao" lang="pt" pergunta="Explique para um colega por que conferir antes de gravar não basta." />
