@@ -8,6 +8,7 @@ import { traduz } from "../../lib/aprendizado/traduz";
 import "../../styles/aprendizado/stacks.css";
 import { uiStacks } from "../../i18n/aprendizado-stacks";
 import { stacks } from "../../lib/aprendizado/stacks";
+import MapaTrilha from "./MapaTrilha.astro";
 import Pecas from "./stacks/Pecas.astro";
 
 const { lang, id } = Astro.props as { lang: Lang; id: string };
@@ -40,6 +41,7 @@ const lista = trilha.data.aulas.map((a) => aulas.find((x) => x.id === `${id}/${a
           ))}
         </ol>
       )}
+      {lista.length > 0 && <MapaTrilha lang={lang} id={id} />}
     </div>
     <nav class="lateral" aria-label={t.trilhas}>
       <h2>{t.trilhas}</h2>

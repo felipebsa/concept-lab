@@ -118,7 +118,7 @@ print(len(phrase), len(phrase.encode()))
 63 81
 ```
 
-A 63-letter phrase with accents is already over the limit. Cutting at 72 repeats the old behaviour and works for checking hashes that already exist, but two passwords that match in their first 72 bytes still open the same account. In a new system, Argon2id has no such limit. If you used `passlib`, which has been idle for years, the FastAPI documentation now shows `pwdlib` in its place. Also set a maximum length in the route, far above any real phrase, so nobody sends a password of several megabytes.
+A 63-letter phrase with accents is already over the limit. Cutting at 72 repeats the old behaviour and works for checking hashes that already exist, but two passwords that match in their first 72 bytes still open the same account. In a new system, Argon2id has no such limit. What if the password is short and the error still shows up? Then it is `passlib` 1.7.4, from 2020: when it starts, it tests the library with a long dummy password, and bcrypt 5 refuses it. We tried a 5-letter password and got the same error. `passlib` began releasing again in late 2026, and 1.9.6 no longer has this problem. The FastAPI documentation now uses `pwdlib`. Also set a maximum length in the route, far above any real phrase, so nobody sends a password of several megabytes.
 
 ## How interviews ask it
 
