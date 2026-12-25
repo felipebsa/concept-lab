@@ -62,6 +62,30 @@ The shop enters at construction, from the session. Whoever uses the repository c
 
 A separate schema does not prevent access by itself: the database user's permission does.
 
+## Leaking on writes costs more
+
+On a read, a forgotten filter shows a wrong number. On a write, it damages the other shop's data:
+
+```python roda
+db.commit()
+c = db.execute("UPDATE orders SET total = 0")
+print("rows:", c.rowcount)
+db.rollback()
+
+c = db.execute(
+    "UPDATE orders SET total = 0 WHERE shop = ?",
+    ("a",))
+print("rows:", c.rowcount)
+db.rollback()
+```
+
+```text saida
+rows: 3
+rows: 2
+```
+
+The same goes for lookups by id: `WHERE id = ?` hands out any shop's order. Use `WHERE id = ? AND shop = ?`. And check what runs outside a web request, such as the nightly report job: there is no session there, so the shop has to travel as an argument of the task.
+
 ## Where the analogy fails
 
 They are flats in a building. It fails because a wall stands by itself; here it is a `WHERE` someone has to write.
@@ -69,5 +93,11 @@ They are flats in a building. It fails because a wall stands by itself; here it 
 ## When not to use it
 
 If each customer runs their own installation there is nothing to separate. The most common mistake is filtering the list and forgetting reports, exports and background jobs.
+
+## How it gets asked
+
+**Common question:** "How would you separate the data of several companies in one system?"
+
+A good answer compares column, schema and database, says where the tenant comes from (the session), concentrates the filter in one place and tests with two companies.
 
 <ExpliqueVoce conceito="filtro-por-cliente" lang="en" pergunta="Where in a system of yours could a query run without the customer filter?" />

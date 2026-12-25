@@ -48,6 +48,18 @@ op.alter_column(table, 'value', type_=sa.Numeric(12, 2),
 
 Think of building instructions with numbered stages: every building follows the same order. The analogy fails because "going back" does not always rebuild: drop a column, go back, and its content is still gone.
 
+## An error that shows up in teams
+
+Two people create a migration from the same version. Each works alone; together on one branch, the chain forks. We reproduced it with Alembic 1.20.1, with `b1` and `b2` both pointing to `a1`:
+
+```text
+$ alembic upgrade head
+FAILED: Multiple head revisions are present
+for given argument 'head'
+```
+
+The fix is `alembic merge heads`, which creates a revision joining both, or rebuilding yours on top of the other before merging the code. It is worth running `alembic heads` in CI: more than one line fails there and not at deploy time.
+
 ## Cautions
 
 Do not edit a migration that already ran somewhere; create another. The common mistake is trusting `downgrade` to undo data loss: it recreates the column, empty. That is what backups are for.

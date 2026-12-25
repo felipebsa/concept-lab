@@ -70,6 +70,35 @@ print(pode_apagar({"papel": "admin"},
 
 O teste que importa não é "ana vê o seu", e sim "ana **não** vê o da bia", para ler, alterar e apagar. Para isso, o banco de teste precisa ter dados de duas pessoas.
 
+## O erro real: proteger a leitura e esquecer a escrita
+
+A rota de ver confere o dono. A de alterar, escrita depois, não. Na escrita, ponha o dono no `WHERE` e olhe quantas linhas mudaram:
+
+```python roda
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE p (id INT, dono TEXT, total INT)")
+db.execute("INSERT INTO p VALUES (42, 'bia', 80)")
+
+def alterar(usuario, id, total):
+    c = db.execute(
+        "UPDATE p SET total = ? "
+        "WHERE id = ? AND dono = ?",
+        (total, id, usuario))
+    return 200 if c.rowcount else 404
+
+print(alterar("ana", 42, 0))
+print(alterar("bia", 42, 90))
+```
+
+```text saida
+404
+200
+```
+
+Uma só consulta decide e grava, sem intervalo entre conferir e alterar. O 404 não conta para Ana que o pedido 42 existe. O 403 diz "existe, mas não é seu": use quando isso não for segredo, como um documento que a pessoa sabe que foi compartilhado com a equipe.
+
 ## Onde a analogia falha
 
 É o porteiro que confere o crachá mas deixa abrir qualquer armário. Falha porque o armário é visível; uma rota nova sem a checagem passa despercebida.
@@ -79,5 +108,11 @@ O teste que importa não é "ana vê o seu", e sim "ana **não** vê o da bia", 
 Dado público, como o catálogo, não tem dono. O erro mais comum é proteger a listagem e esquecer a rota de detalhe, ou o contrário.
 
 Treine nas perguntas sobre [401 e 403](/aprendizado/perguntas/be-401-403) e sobre [acesso a objeto](/aprendizado/perguntas/be-acesso-objeto).
+
+## Como cobram isso
+
+**Pergunta comum:** "Um usuário troca o id na URL e vê o pedido de outro. Como você corrige?"
+
+Uma boa resposta separa autenticação de autorização, filtra pelo dono na própria consulta, cobre ler, alterar e apagar, e propõe um teste com duas pessoas.
 
 <ExpliqueVoce conceito="autorizacao-por-dono" lang="pt" pergunta="Liste as rotas de um sistema seu que recebem um id e diga qual confere o dono." />

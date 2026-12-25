@@ -43,6 +43,19 @@ The owner sees **everything**, until you ask for `FORCE ROW LEVEL SECURITY`.
 
 </Palpite>
 
+## Writes are filtered too
+
+In the same embedded database, as `app` on shop a, with one order per shop:
+
+```sql
+UPDATE pedidos SET total = 0 WHERE id = 2;
+-- 0 rows: the order belongs to shop b
+DELETE FROM pedidos;
+-- 1 row: only shop a's
+```
+
+There is no error. The other shop's row simply does not exist for that query, which is why code should check how many rows changed. Without its own `WITH CHECK`, the policy also uses `USING` to check what is inserted or updated.
+
 ## Who bypasses it
 
 The [documentation](https://www.postgresql.org/docs/current/ddl-rowsecurity.html) (read on 2026-12-24): superusers and roles with `BYPASSRLS` always bypass; the owner bypasses unless `FORCE`. So the application connects with a role that is none of the three, and migrations use another.
@@ -60,5 +73,11 @@ It is a second lock. It fails because it opens by itself for whoever holds the m
 With a database per customer the separation already exists. The policy also enters every query plan, so measure and index the shop column.
 
 The most common mistake is enabling RLS, testing as superuser, seeing everything and concluding "it does not work", or worse, testing little and believing it does.
+
+## How it gets asked
+
+**Common question:** "What is Row Level Security and when does it fail to protect?"
+
+A good answer explains the policy, mentions superusers, `BYPASSRLS` and the owner without `FORCE`, and the care of setting the tenant per transaction when there is a pool.
 
 <ExpliqueVoce conceito="isolamento-no-banco" lang="en" pergunta="Which role does your application use on the database, and would RLS apply to it?" />

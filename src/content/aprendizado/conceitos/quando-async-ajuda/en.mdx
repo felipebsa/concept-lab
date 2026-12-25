@@ -58,6 +58,31 @@ There is **one** thread of execution. At each `await` the task hands control bac
 
 If shipping depends on stock, the queue is required. And firing two hundred calls at once may knock over the service on the other side: limit how many go together.
 
+## Computation does not overlap
+
+The same shape, now with processing instead of waiting:
+
+```python roda
+async def add_up(name):
+    print("start", name)
+    sum(range(100_000))
+    print("end", name)
+
+async def two():
+    await asyncio.gather(add_up("a"), add_up("b"))
+
+asyncio.run(two())
+```
+
+```text saida
+start a
+end a
+start b
+end b
+```
+
+Even with `gather`, `b` only starts when `a` is done: there was no `await` in between to give up the turn. At work this shows up in reports, image resizing and password hashing.
+
 ## Where the analogy fails
 
 It is the burger shop where you take a ticket and chat while waiting, an image from the [FastAPI documentation](https://fastapi.tiangolo.com/async/). It fails in one place: heavy computation is not waiting in line, it is you at the grill.
@@ -65,5 +90,11 @@ It is the burger shop where you take a ticket and chat while waiting, an image f
 ## When not to use it
 
 With no waiting, `async` only adds complication. The most common mistake is writing `async def` everywhere and still awaiting one call after another.
+
+## How it gets asked
+
+**Common question:** "What is the difference between concurrency and parallelism? When does `async` help?"
+
+A good answer says `async` switches while something waits, on a single thread, and that heavy computation needs another process.
 
 <ExpliqueVoce conceito="quando-async-ajuda" lang="en" pergunta="In a route of yours, what is waiting and what is processing?" />
