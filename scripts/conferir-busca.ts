@@ -23,6 +23,7 @@ const FRASES: Record<"pt" | "en", [frase: string, pagina: string][]> = {
     ["n+1", "conceito/n-mais-um"],
     ["quero trabalhar com dados", "carreiras/dados"],
     ["meu join está duplicando linhas", "conceito/join-que-multiplica"],
+    ["quero fazer um projeto", "projetos/agendamento"],
     ["app de celular", "carreiras/mobile"],
   ],
   en: [

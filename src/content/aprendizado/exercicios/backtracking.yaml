@@ -1,0 +1,69 @@
+titulo:
+  pt: "montar o time dentro do orçamento"
+  en: "build the team within budget"
+enunciado:
+  pt: |
+    Escreva `times(precos, k, orcamento)`, que lista todas as formas de escolher exatamente `k` jogadores cujo preço somado não passe do orçamento.
+
+    Cada time é uma lista de posições em `precos`, em ordem crescente. A lista de times também sai em ordem: primeiro os que começam com as posições menores.
+  en: |
+    Write `teams(prices, k, budget)`, which lists every way of picking exactly `k` players whose total price stays within the budget.
+
+    Each team is a list of positions in `prices`, in increasing order. The list of teams is ordered too: teams starting with smaller positions come first.
+dicas:
+  - pt: "A cada passo há uma escolha: qual posição entra agora. Depois de voltar, ela precisa sair."
+    en: "At each step there is one choice: which position goes in now. After returning, it must come out."
+  - pt: "A função interna recebe a partir de qual posição ainda pode escolher. Isso evita repetir o mesmo time em outra ordem."
+    en: "The inner function receives the position from which it may still choose. That avoids repeating a team in another order."
+  - pt: "Quando o time tem `k` jogadores, guarde uma cópia, não a própria lista."
+    en: "When the team has `k` players, store a copy, not the list itself."
+pt:
+  inicial: |
+    def times(precos, k, orcamento):
+        achados = []
+        return achados
+  solucao: |
+    def times(precos, k, orcamento):
+        achados, time = [], []
+        def escolhe(inicio, gasto):
+            if len(time) == k:
+                achados.append(time[:])
+                return
+            for i in range(inicio, len(precos)):
+                if gasto + precos[i] <= orcamento:
+                    time.append(i)
+                    escolhe(i + 1, gasto + precos[i])
+                    time.pop()
+        escolhe(0, 0)
+        return achados
+  testes:
+    - ['times([5, 4, 6], 2, 10)', '[[0, 1], [1, 2]]']
+    - ['times([1, 2, 3], 2, 100)', '[[0, 1], [0, 2], [1, 2]]']
+    - ['times([9, 9], 1, 5)', '[]']
+    - ['times([3, 1], 0, 0)', '[[]]']
+    - ['len(times([1] * 10, 3, 3))', '120']
+en:
+  inicial: |
+    def teams(prices, k, budget):
+        found = []
+        return found
+  solucao: |
+    def teams(prices, k, budget):
+        found, team = [], []
+        def pick(start, spent):
+            if len(team) == k:
+                found.append(team[:])
+                return
+            for i in range(start, len(prices)):
+                if spent + prices[i] <= budget:
+                    team.append(i)
+                    pick(i + 1, spent + prices[i])
+                    team.pop()
+        pick(0, 0)
+        return found
+  testes:
+    - ['teams([5, 4, 6], 2, 10)', '[[0, 1], [1, 2]]']
+    - ['teams([1, 2, 3], 2, 100)', '[[0, 1], [0, 2], [1, 2]]']
+    - ['teams([9, 9], 1, 5)', '[]']
+    - ['teams([3, 1], 0, 0)', '[[]]']
+    - ['len(teams([1] * 10, 3, 3))', '120']

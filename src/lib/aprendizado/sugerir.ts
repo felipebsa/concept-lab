@@ -12,7 +12,7 @@ const NOMES: Record<string, Stack> = {
   algoritmo: "logica", algoritmos: "logica", algorithm: "logica", algorithms: "logica", ia: "ia", ai: "ia",
 };
 
-export const TIPOS_DE_ITEM = ["trilha", "aula", "conceito", "pergunta", "trade-off", "algoritmo", "sistema", "linguagem", "ferramenta", "carreira", "base"] as const;
+export const TIPOS_DE_ITEM = ["trilha", "aula", "conceito", "pergunta", "trade-off", "algoritmo", "sistema", "projeto", "linguagem", "ferramenta", "carreira", "base"] as const;
 
 export interface Item {
   url: string;
@@ -119,7 +119,7 @@ function preparar(itens: Item[]) {
 }
 
 /** Em pedido de uma palavra só ("python"), e para quem está começando, a visão geral vem antes do detalhe. */
-const GERAIS: Item["tipo"][] = ["base", "linguagem", "trilha", "ferramenta"];
+const GERAIS: Item["tipo"][] = ["base", "linguagem", "trilha", "ferramenta", "projeto"];
 
 export function sugerir(itens: Item[], texto: string, stacks: Stack[] = [], maximo = 6): Sugestao[] {
   const termos = termosDoPedido(texto);
@@ -141,7 +141,7 @@ export function sugerir(itens: Item[], texto: string, stacks: Stack[] = [], maxi
       const porque = termos.filter((_, t) => pesos[t]![i]);
       const soma = termos.reduce((total, _, t) => total + pesos[t]![i]! * raridade[t]!, 0);
       const cobertura = porque.length / termos.length;
-      const geral = termos.length === 1 && GERAIS.includes(p.item.tipo) && pesos[0]![i]! >= (termos[0] === INICIO ? 2.5 : 3) ? 1.3 : 1;
+      const geral = termos.length === 1 && GERAIS.includes(p.item.tipo) && pesos[0]![i]! >= (termos[0] === INICIO || p.item.tipo === "projeto" ? 2.5 : 3) ? 1.3 : 1;
       // Com texto, só entra o que o texto achou; a stack desempata.
       return { item: p.item, porque: porque.filter((t) => t !== INICIO), pontos: soma * (0.5 + cobertura / 2) * geral * (soma && naStack(p) ? 1.15 : 1) };
     })

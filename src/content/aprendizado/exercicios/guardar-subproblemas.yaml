@@ -1,0 +1,63 @@
+titulo:
+  pt: "os caminhos na grade com buracos"
+  en: "paths on a grid with holes"
+enunciado:
+  pt: |
+    Um robô vai do canto de cima à esquerda até o de baixo à direita andando só para a direita ou para baixo. Escreva `caminhos(linhas, colunas, buracos)`, que conta os caminhos sem passar por um buraco. `buracos` é um conjunto de `(linha, coluna)`.
+
+    A grade chega a 100 por 100. Testar caminho por caminho não termina.
+  en: |
+    A robot goes from the top left corner to the bottom right one, moving only right or down. Write `paths(rows, cols, holes)`, counting the paths that avoid every hole. `holes` is a set of `(row, column)`.
+
+    The grid goes up to 100 by 100. Trying path by path never finishes.
+dicas:
+  - pt: "Quantos caminhos saem de uma casa, se você já sabe a resposta da casa à direita e da de baixo?"
+    en: "How many paths leave a cell, if you already know the answer for the cell to its right and the one below?"
+  - pt: "Casos base: fora da grade, em um buraco e na chegada."
+    en: "Base cases: outside the grid, on a hole and at the goal."
+  - pt: "A mesma casa é pedida muitas vezes. Guarde a resposta, por exemplo com `@cache` numa função interna."
+    en: "The same cell is asked for many times. Store the answer, for example with `@cache` on an inner function."
+pt:
+  inicial: |
+    def caminhos(linhas, colunas, buracos):
+        pass
+  solucao: |
+    from functools import cache
+
+    def caminhos(linhas, colunas, buracos):
+        @cache
+        def de(l, c):
+            if l == linhas or c == colunas or (l, c) in buracos:
+                return 0
+            if (l, c) == (linhas - 1, colunas - 1):
+                return 1
+            return de(l + 1, c) + de(l, c + 1)
+        return de(0, 0)
+  testes:
+    - ['caminhos(2, 2, set())', '2']
+    - ['caminhos(3, 3, {(1, 1)})', '2']
+    - ['caminhos(1, 1, set())', '1']
+    - ['caminhos(2, 2, {(1, 1)})', '0']
+    - ['caminhos(100, 100, set()) == __import__(''math'').comb(198, 99)', 'True']
+en:
+  inicial: |
+    def paths(rows, cols, holes):
+        pass
+  solucao: |
+    from functools import cache
+
+    def paths(rows, cols, holes):
+        @cache
+        def from_(r, c):
+            if r == rows or c == cols or (r, c) in holes:
+                return 0
+            if (r, c) == (rows - 1, cols - 1):
+                return 1
+            return from_(r + 1, c) + from_(r, c + 1)
+        return from_(0, 0)
+  testes:
+    - ['paths(2, 2, set())', '2']
+    - ['paths(3, 3, {(1, 1)})', '2']
+    - ['paths(1, 1, set())', '1']
+    - ['paths(2, 2, {(1, 1)})', '0']
+    - ['paths(100, 100, set()) == __import__(''math'').comb(198, 99)', 'True']

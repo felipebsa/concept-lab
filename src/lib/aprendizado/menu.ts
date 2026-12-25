@@ -22,6 +22,7 @@ export const ITENS: Item[] = [
   { grupo: "praticar", pagina: "perguntas", pt: ["Banco de perguntas", "Responder com as suas palavras e conferir."], en: ["Question bank", "Answer in your own words and check."] },
   { grupo: "praticar", pagina: "algoritmos", pt: ["Algoritmos animados", "Prever cada passo e mudar os números."], en: ["Animated algorithms", "Predict each step and change the numbers."] },
   { grupo: "praticar", pagina: "trade-offs", pt: ["Trade-offs", "Escolher entre opções conforme a situação."], en: ["Trade-offs", "Choose between options for each situation."] },
+  { grupo: "praticar", pagina: "projetos", pt: ["Projetos guiados", "Construir um sistema pequeno, do banco até o ar."], en: ["Guided projects", "Build a small system, from database to production."] },
   { grupo: "praticar", pagina: "simulados", pt: ["Simulados", "Entrevista com tempo, resposta só no fim."], en: ["Mock interviews", "Timed, answers only at the end."] },
   { grupo: "explorar", pagina: "sistemas/caminho-de-um-contrato", pt: ["O caminho de um contrato", "O sistema aberto: um pedido, da tela ao banco, e o que quebra."], en: ["The path of a contract", "The system opened up: one request, from screen to database, and what breaks."] },
   { grupo: "explorar", pagina: "sistemas/caminho-de-um-login", pt: ["O caminho de um login", "O que o sistema confere, o que ele não conta e o que vai no token."], en: ["The path of a login", "What the system checks, what it leaves unsaid and what goes in the token."] },

@@ -1,0 +1,55 @@
+titulo:
+  pt: "contar arquivos em pastas dentro de pastas"
+  en: "count files in folders inside folders"
+enunciado:
+  pt: |
+    Uma pasta é um dict: cada nome aponta para um texto (arquivo) ou para outro dict (pasta). Escreva `profundos(pasta)`, recursiva, que devolve a tupla `(arquivos, niveis)`: quantos arquivos há no total e quantos níveis de pasta existem, contando a primeira.
+  en: |
+    A folder is a dict: each name points to a string (a file) or to another dict (a folder). Write `deep(folder)`, recursive, returning the tuple `(files, levels)`: how many files there are in total and how many folder levels exist, counting the first one.
+dicas:
+  - pt: "Qual é a resposta para uma pasta sem subpastas? Esse é o caso base."
+    en: "What is the answer for a folder with no subfolders? That is the base case."
+  - pt: "Para uma subpasta, chame a própria função e confie no que ela devolve."
+    en: "For a subfolder, call the function itself and trust what it returns."
+  - pt: "Os arquivos se somam. Os níveis, não: vale o ramo mais fundo, mais um."
+    en: "Files add up. Levels do not: the deepest branch counts, plus one."
+pt:
+  inicial: |
+    def profundos(pasta):
+        pass
+  solucao: |
+    def profundos(pasta):
+        arquivos, abaixo = 0, 0
+        for item in pasta.values():
+            if isinstance(item, dict):
+                a, n = profundos(item)
+                arquivos += a
+                abaixo = max(abaixo, n)
+            else:
+                arquivos += 1
+        return arquivos, abaixo + 1
+  testes:
+    - ['profundos({})', '(0, 1)']
+    - ['profundos({''a.txt'': '''', ''b.txt'': ''''})', '(2, 1)']
+    - ['profundos({''fotos'': {''praia'': {''1.jpg'': ''''}}, ''x'': ''''})', '(2, 3)']
+    - ['profundos({''a'': {''b.py'': ''''}, ''c'': {''d'': {}, ''e.py'': ''''}})', '(2, 3)']
+en:
+  inicial: |
+    def deep(folder):
+        pass
+  solucao: |
+    def deep(folder):
+        files, below = 0, 0
+        for item in folder.values():
+            if isinstance(item, dict):
+                f, n = deep(item)
+                files += f
+                below = max(below, n)
+            else:
+                files += 1
+        return files, below + 1
+  testes:
+    - ['deep({})', '(0, 1)']
+    - ['deep({''a.txt'': '''', ''b.txt'': ''''})', '(2, 1)']
+    - ['deep({''photos'': {''beach'': {''1.jpg'': ''''}}, ''x'': ''''})', '(2, 3)']
+    - ['deep({''a'': {''b.py'': ''''}, ''c'': {''d'': {}, ''e.py'': ''''}})', '(2, 3)']

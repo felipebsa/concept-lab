@@ -1,0 +1,49 @@
+titulo:
+  pt: "muitas perguntas sobre o mesmo mês"
+  en: "many questions about the same month"
+enunciado:
+  pt: |
+    Escreva `medias(vendas, perguntas)`. Cada pergunta é um par `(i, j)`, e a resposta é a média das vendas do dia `i` ao dia `j`, incluindo os dois. Devolva a lista das respostas.
+
+    São 100 mil dias e 100 mil perguntas: somar o trecho a cada pergunta não termina a tempo.
+  en: |
+    Write `averages(sales, queries)`. Each query is a pair `(i, j)`, and the answer is the average of the sales from day `i` to day `j`, both included. Return the list of answers.
+
+    There are 100 thousand days and 100 thousand queries: summing the segment for each query does not finish in time.
+dicas:
+  - pt: "O que dá para calcular uma vez só, antes da primeira pergunta?"
+    en: "What can be computed just once, before the first query?"
+  - pt: "Guarde o total acumulado antes de cada dia, começando em 0."
+    en: "Store the running total before each day, starting at 0."
+  - pt: "Um trecho é a diferença entre dois acumulados. Cuidado com o `+ 1` e com quantos dias há de `i` a `j`."
+    en: "A segment is the difference of two running totals. Watch the `+ 1` and how many days there are from `i` to `j`."
+pt:
+  inicial: |
+    def medias(vendas, perguntas):
+        pass
+  solucao: |
+    from itertools import accumulate
+
+    def medias(vendas, perguntas):
+        acum = list(accumulate(vendas, initial=0))
+        return [(acum[j + 1] - acum[i]) / (j - i + 1) for i, j in perguntas]
+  testes:
+    - ['medias([3, 5, 1, 7], [(0, 1), (1, 3)])', '[4.0, 13 / 3]']
+    - ['medias([10], [(0, 0)])', '[10.0]']
+    - ['medias([1, 2], [])', '[]']
+    - ['sum(medias([2] * 100000, [(0, 99999)] * 100000))', '200000.0']
+en:
+  inicial: |
+    def averages(sales, queries):
+        pass
+  solucao: |
+    from itertools import accumulate
+
+    def averages(sales, queries):
+        running = list(accumulate(sales, initial=0))
+        return [(running[j + 1] - running[i]) / (j - i + 1) for i, j in queries]
+  testes:
+    - ['averages([3, 5, 1, 7], [(0, 1), (1, 3)])', '[4.0, 13 / 3]']
+    - ['averages([10], [(0, 0)])', '[10.0]']
+    - ['averages([1, 2], [])', '[]']
+    - ['sum(averages([2] * 100000, [(0, 99999)] * 100000))', '200000.0']

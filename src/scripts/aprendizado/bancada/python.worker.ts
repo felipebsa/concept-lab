@@ -1,4 +1,5 @@
 /** Python de verdade (Pyodide) dentro de um worker: um laço infinito não trava a página e o "Parar" derruba o worker. */
+import { ARNES, type Conferencia } from "../../../lib/aprendizado/arnes";
 import { juntarSaida, limparErro } from "./texto";
 import type { Pedido, Resposta } from "./tipos";
 
@@ -40,7 +41,8 @@ async function abrir() {
   const { loadPyodide } = (await import(/* @vite-ignore */ `${base}pyodide.mjs`)) as { loadPyodide(o: object): Promise<Pyodide> };
   const py = await loadPyodide({ indexURL: base });
   const comecar = py.runPython(PREPARAR) as () => { destroy(): void };
-  return { py, comecar };
+  const conferir = py.runPython(ARNES) as (casos: string, escopo: unknown) => string;
+  return { py, comecar, conferir };
 }
 const carregando = abrir().then(
   (m) => (responder({ tipo: "pronto" }), m),
@@ -54,7 +56,8 @@ self.addEventListener("unhandledrejection", (e) => e.preventDefault());
 self.onmessage = async ({ data }: MessageEvent<Pedido>) => {
   const motor = await carregando;
   if (!motor) return;
-  const { py, comecar } = motor;
+  const { py, comecar, conferir } = motor;
+  let testes: Conferencia[] | undefined;
   const saida = juntarSaida();
   let erro: string | undefined;
   try {
@@ -65,6 +68,7 @@ self.onmessage = async ({ data }: MessageEvent<Pedido>) => {
     try {
       if (data.preparo) await py.runPythonAsync(data.preparo, { globals: globais, filename: "preparo.py" });
       await py.runPythonAsync(data.codigo, { globals: globais, filename: "codigo.py" });
+      if (data.testes) testes = JSON.parse(conferir(JSON.stringify(data.testes), globais)) as Conferencia[];
     } finally {
       py.runPython("import sys; sys.stdout.flush(); sys.stderr.flush()");
       globais.destroy();
@@ -73,5 +77,5 @@ self.onmessage = async ({ data }: MessageEvent<Pedido>) => {
     erro = limparErro(e instanceof Error ? e.message : String(e));
     if (/^SystemExit(: (0|None))?$/m.test(erro)) erro = undefined; // sys.exit() sem código é um fim normal
   }
-  responder({ tipo: "resultado", saidas: saida.fim(), erro });
+  responder({ tipo: "resultado", saidas: saida.fim(), erro, testes });
 };

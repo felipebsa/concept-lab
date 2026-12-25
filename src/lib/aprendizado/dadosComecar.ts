@@ -7,6 +7,7 @@ import { rotas } from "./rotas";
 import { tradeOffs } from "./trade-offs";
 import { traduz } from "./traduz";
 import { rotasCarreira } from "./rotas-carreira";
+import { projetos } from "./projetos";
 import { sistemas } from "./sistemas";
 import { stacks } from "./stacks";
 import { INICIO, type Item, type Stack } from "./sugerir";
@@ -116,6 +117,15 @@ export async function dadosComecar(lang: Lang): Promise<Item[]> {
       titulo: `${d.nome}: ${d.pergunta[lang]}`,
       resumo: `${d.oque[lang]}. ${d.ensina[lang]}`,
       termos: "",
+      stacks: [],
+      nivel: 2,
+    })),
+    ...(await projetos()).map(({ id, data: p }) => ({
+      url: rotas.projeto(lang, id),
+      tipo: "projeto" as const,
+      titulo: p.titulo[lang],
+      resumo: p.resumo[lang],
+      termos: lang === "pt" ? "projeto pratico guiado" : "guided project",
       stacks: [],
       nivel: 2,
     })),
