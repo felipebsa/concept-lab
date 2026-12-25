@@ -1,6 +1,6 @@
 /** Simulado sorteado: sorteia, guarda a cada tecla, corrige pergunta por pergunta e aponta o que estudar. */
 import type { DadosSorteio } from "../../lib/aprendizado/dadosSorteio";
-import { oQueEstudar, sortear, type Nivel } from "../../lib/aprendizado/sorteio";
+import { faltouNivel, oQueEstudar, sortear, type Nivel } from "../../lib/aprendizado/sorteio";
 import { praticar } from "./pratica";
 import { progresso, type Tentativa } from "./progresso";
 
@@ -99,13 +99,14 @@ function respondendo() {
   });
   const ir = (passo: number) => {
     t!.passo = passo;
+    aviso.textContent = "";
     salvar();
     mostrar(true);
   };
   const botoes = el("div", { class: "passo-botoes" });
   if (atual > 0) botoes.append(botao(textos.anterior!, () => ir(atual - 1)));
   if (atual < passos.length - 1) botoes.append(botao(textos.proxima!, () => ir(atual + 1), true));
-  else botoes.append(botao(textos.terminar!, () => { t!.fim = Date.now(); salvar(); mostrar(true); }, true));
+  else botoes.append(botao(textos.terminar!, () => { t!.fim = Date.now(); aviso.textContent = ""; salvar(); mostrar(true); }, true));
 
   // Dois toques para largar, sem caixa de confirmação do navegador.
   let certeza = false;
@@ -265,8 +266,10 @@ form.addEventListener("submit", async (e) => {
   escolhendo = false;
   revendo = undefined;
   // Só troca a tentativa guardada depois que o texto chegou.
-  if (await abrir()) salvar();
-  else {
+  if (await abrir()) {
+    salvar();
+    if (faltouNivel(perguntas.map((id) => porId.get(id)!), pedido.nivel)) aviso.textContent = textos.faltouNivel!;
+  } else {
     t = guardada;
     mostrar();
   }

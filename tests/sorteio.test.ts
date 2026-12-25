@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { minutosDe, oQueEstudar, sortear, type Ficha, type Nivel } from "../src/lib/aprendizado/sorteio.ts";
+import { faltouNivel, minutosDe, oQueEstudar, sortear, type Ficha, type Nivel } from "../src/lib/aprendizado/sorteio.ts";
 import { limpar } from "../src/scripts/aprendizado/copia.ts";
 
 const ficha = (id: string, nivel: Nivel, mais: Partial<Ficha> = {}): Ficha => ({ id, nivel, tema: "sql", tipo: "conceito", carreiras: ["backend"], conceitos: [], minutos: 3, ...mais });
@@ -44,6 +44,13 @@ test("a área filtra, e faltando pergunta do nível o sorteio desce antes de sub
   const b = [ficha("x1", 1), ficha("x2", 2), ficha("x3", 3), ficha("y2", 2, { carreiras: ["ia"] })];
   assert.deepEqual(sortear(b, { nivel: 2, area: "backend", minutos: 6 }, [], semente(1)), ["x1", "x2"]);
   assert.deepEqual(sortear(b, { nivel: 2, area: "dados", minutos: 15 }), []);
+});
+
+test("avisa quando menos da metade das técnicas é do nível pedido", () => {
+  const time = ficha("time", 3, { tipo: "comportamental" });
+  assert.equal(faltouNivel([ficha("a", 2), ficha("b", 2), ficha("c", 3), time], 3), true);
+  assert.equal(faltouNivel([ficha("a", 2), ficha("c", 3), time], 3), false);
+  assert.equal(faltouNivel([time], 1), false);
 });
 
 test("o que estudar vem do que faltou, do mais repetido para o menos", () => {

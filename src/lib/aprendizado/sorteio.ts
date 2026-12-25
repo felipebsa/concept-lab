@@ -65,6 +65,12 @@ export function sortear(banco: Ficha[], pedido: Pedido, antes: string[] = [], ac
   return escolhidas.sort((a, b) => peso(a) - peso(b)).map((f) => f.id);
 }
 
+/** Se menos da metade das perguntas técnicas é do nível pedido. A tela avisa, para ninguém achar que o nível é aquele. */
+export function faltouNivel(perguntas: Pick<Ficha, "tipo" | "nivel">[], nivel: Nivel) {
+  const tecnicas = perguntas.filter((p) => p.tipo !== "comportamental");
+  return tecnicas.filter((p) => p.nivel === nivel).length * 2 < tecnicas.length;
+}
+
 /** Conceitos das perguntas em que a pessoa não deu conta, dos que mais faltaram para os que menos faltaram. */
 export function oQueEstudar(perguntas: Pick<Ficha, "id" | "conceitos">[], deuConta: Record<string, boolean>) {
   const faltou = perguntas.filter((p) => deuConta[p.id] === false);
