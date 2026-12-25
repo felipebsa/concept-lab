@@ -18,7 +18,7 @@ quiz:
   - pergunta: {"pt": "O pai muda o estado. O filho recebe as mesmas props e não usa memo. Ele renderiza?", "en": "The parent changes state. The child gets the same props and has no memo. Does it render?"}
     alternativas:
       - {"texto": {"pt": "Sim, porque o pai renderizou", "en": "Yes, because the parent rendered"}, "explica": {"pt": "É o padrão: o React desce pela árvore.", "en": "That is the default: React walks down the tree."}, "correta": true}
-      - {"texto": {"pt": "Não, as props são iguais", "en": "No, the props are equal"}, "explica": {"pt": "Só com memo (ou o compilador).", "en": "Only with memo (or the compiler)."}}
+      - {"texto": {"pt": "Não, porque as props continuam iguais", "en": "No, because the props stay the same"}, "explica": {"pt": "Só com memo (ou o compilador).", "en": "Only with memo (or the compiler)."}}
       - {"texto": {"pt": "Só se o DOM mudar", "en": "Only if the DOM changes"}, "explica": {"pt": "É o contrário: renderiza para descobrir se muda.", "en": "The reverse: it renders to find out."}}
   - pergunta: {"pt": "Renderizar de novo sempre altera o DOM?", "en": "Does rendering again always change the DOM?"}
     alternativas:
@@ -28,6 +28,6 @@ quiz:
   - pergunta: {"pt": "Um filho com memo lê um context cujo valor é um objeto novo a cada render do pai. Ele renderiza?", "en": "A memo child reads a context whose value is a new object on each parent render. Does it render?"}
     alternativas:
       - {"texto": {"pt": "Sim, o valor mudou por identidade", "en": "Yes, the value changed by identity"}, "explica": {"pt": "memo não bloqueia context.", "en": "memo does not block context."}, "correta": true}
-      - {"texto": {"pt": "Não, memo bloqueia", "en": "No, memo blocks it"}, "explica": {"pt": "memo compara props.", "en": "memo compares props."}}
+      - {"texto": {"pt": "Não, o memo barra qualquer renderização", "en": "No, memo blocks any render at all"}, "explica": {"pt": "memo compara props.", "en": "memo compares props."}}
       - {"texto": {"pt": "Só se o texto mudar", "en": "Only if the text changes"}, "explica": {"pt": "A comparação não olha dentro do objeto.", "en": "The comparison does not look inside."}}
 revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

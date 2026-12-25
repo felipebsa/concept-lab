@@ -14,7 +14,7 @@ quiz:
   - pergunta: {"pt": "Que tipo usar para preço?", "en": "Which type for a price?"}
     alternativas:
       - {"texto": {"pt": "numeric(10,2) ou centavos em inteiro", "en": "numeric(10,2) or integer cents"}, "explica": {"pt": "Os dois são exatos.", "en": "Both are exact."}, "correta": true}
-      - {"texto": {"pt": "double precision", "en": "double precision"}, "explica": {"pt": "É aproximado; a documentação recomenda numeric para dinheiro.", "en": "It is inexact; the documentation recommends numeric for money."}}
+      - {"texto": {"pt": "double precision, que aceita muitas casas decimais", "en": "double precision, which accepts many decimal places"}, "explica": {"pt": "É aproximado; a documentação recomenda numeric para dinheiro.", "en": "It is inexact; the documentation recommends numeric for money."}}
       - {"texto": {"pt": "text", "en": "text"}, "explica": {"pt": "Não soma nem compara como número.", "en": "It cannot be summed or compared as a number."}}
   - pergunta: {"pt": "Dividir 100 por 3 com 2 casas e somar as 3 partes dá?", "en": "Splitting 100 by 3 with 2 decimals and adding the 3 parts gives?"}
     alternativas:
@@ -24,6 +24,6 @@ quiz:
   - pergunta: {"pt": "round(2.5) dá o mesmo em numeric e em double precision?", "en": "Is round(2.5) the same in numeric and double precision?"}
     alternativas:
       - {"texto": {"pt": "Não: 3 no numeric e, na maioria das máquinas, 2 no float", "en": "No: 3 in numeric and, on most machines, 2 in float"}, "explica": {"pt": "O float arredonda o meio para o par mais próximo.", "en": "Float rounds halves to the nearest even number."}, "correta": true}
-      - {"texto": {"pt": "Sim, sempre 3", "en": "Yes, always 3"}, "explica": {"pt": "Os dois tipos usam regras diferentes para o meio.", "en": "The two types use different rules for halves."}}
+      - {"texto": {"pt": "Sim, sempre 3, porque o arredondamento é o do SQL", "en": "Yes, always 3, because SQL defines the rounding"}, "explica": {"pt": "Os dois tipos usam regras diferentes para o meio.", "en": "The two types use different rules for halves."}}
       - {"texto": {"pt": "Sim, sempre 2", "en": "Yes, always 2"}, "explica": {"pt": "O numeric afasta do zero.", "en": "numeric rounds away from zero."}}
 revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}
