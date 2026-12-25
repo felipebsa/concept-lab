@@ -16,7 +16,7 @@ quiz:
   - pergunta: {"pt": "finished_at between '2026-06-01' and '2026-06-30' inclui um serviço de 30/06 às 10h?", "en": "Does finished_at between '2026-06-01' and '2026-06-30' include a service on June 30 at 10am?"}
     alternativas:
       - {"texto": {"pt": "Não: o limite é 30/06 à meia-noite", "en": "No: the upper bound is June 30 at midnight"}, "explica": {"pt": "Uma data sem hora vira 00:00. Use menor que 1º de julho.", "en": "A date with no time becomes 00:00. Use less than July 1st."}, "correta": true}
-      - {"texto": {"pt": "Sim, BETWEEN inclui o dia inteiro", "en": "Yes, BETWEEN covers the whole day"}, "explica": {"pt": "Inclui o instante do limite, e não o dia.", "en": "It includes the boundary instant, not the day."}}
+      - {"texto": {"pt": "Sim, BETWEEN inclui o último dia até 23h59", "en": "Yes, BETWEEN covers the last day up to 23:59"}, "explica": {"pt": "Inclui o instante do limite, e não o dia.", "en": "It includes the boundary instant, not the day."}}
       - {"texto": {"pt": "Só se houver índice", "en": "Only with an index"}, "explica": {"pt": "Índice não muda o resultado.", "en": "An index does not change results."}}
   - pergunta: {"pt": "O timestamptz guarda o fuso original?", "en": "Does timestamptz keep the original zone?"}
     alternativas:

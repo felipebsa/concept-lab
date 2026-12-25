@@ -1,0 +1,58 @@
+O armário saiu lindo no Blender. No site, ele aparece deitado, ocupa o mundo inteiro e a porta abre atravessando o próprio meio.
+
+## O problema
+
+O arquivo leva o modelo como ele está, com transformações, origens e nomes. O código só consegue mexer bem no que foi preparado para isso.
+
+<Palpite pergunta="Uma porta com a origem no centro gira 90 graus. Onde vai parar a borda da dobradiça?">
+
+Sai do lugar: ela descreve um arco em volta do meio da porta.
+
+</Palpite>
+
+<Cena3D lang="pt" nome="pivo" alt="Uma porta verde num batente, aberta pela metade." legenda="Troque a origem e abra. A bolinha laranja marca o eixo do giro." />
+
+## O que arrumar antes de exportar
+
+1. **Origem** onde o movimento acontece: dobradiça na porta, base no que fica no chão, centro no que rola.
+2. **Aplicar** rotação e escala (Ctrl+A no Blender), para os valores ficarem em 0 e 1.
+3. **Tamanho real**: uma unidade do Blender como um metro, se a cena seguir essa medida.
+4. **Nomes** claros em cada peça animada: `porta_esquerda`, não `Cube.004`.
+5. **Hierarquia**: o que se move junto é filho do mesmo pai.
+
+No Blender o eixo para cima é o Z; no glTF e no Three.js é o Y. O exportador tem a opção "+Y Up" para converter.
+
+## No código
+
+```js
+gltf.scene.traverse((peca) => {
+  console.log(peca.type, peca.name);
+});
+const porta =
+  gltf.scene.getObjectByName('porta_esquerda');
+porta.rotation.y = -Math.PI / 2;
+```
+
+A [anotação do Felipe](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/notes/threejs/05-carregar-glb/notes.pt-BR.md#L44-L47) resume o que quebra: escala errada deixa o modelo gigante ou invisível, origem errada faz girar em torno do ponto errado, como o meteoro que girava pela base. No projeto, isso foi corrigido no script de otimização.
+
+## Se não der para mudar o arquivo
+
+Crie um `Group` na posição da dobradiça e ponha a peça dentro, deslocada. O grupo gira, a porta acompanha. É o que a demonstração faz. Funciona, e o custo é um número de posição escrito no código.
+
+## Quando não se preocupar
+
+Um modelo que só aparece parado, sem animação nem interação, pode ficar com origem e nomes como vieram, desde que o tamanho e a posição estejam certos. O erro comum é consertar no código com números que só valem para aquele arquivo e quebram na próxima exportação.
+
+## Um combinado antes do modelo
+
+Se outra pessoa, ou uma ferramenta de IA, vai gerar o modelo, escreva o combinado antes: lista das peças com nome, onde fica a origem de cada uma, o tamanho em metros e o que abre ou gira. Pedir depois custa uma nova rodada.
+
+Ao receber, confira em cinco minutos: liste os nomes com `traverse`, carregue ao lado de uma caixa de 1 unidade para ver o tamanho, e gire cada peça móvel 45 graus. O que estiver errado aparece antes de você escrever a animação em cima.
+
+Modelos gerados por IA costumam chegar como uma malha só. Nesse caso não há porta para abrir até alguém separar as peças no Blender.
+
+## Como cobram isso
+
+"Recebemos um modelo e a porta precisa abrir. O que você pede ou faz?" Uma boa resposta fala em peça separada e nomeada, origem na dobradiça, transformações aplicadas, como listar os nomes e a alternativa com grupo pai.
+
+<ExpliqueVoce conceito="nomes-origem-e-escala" lang="pt" pergunta="Explique origem com o exemplo da porta, para alguém do design." />

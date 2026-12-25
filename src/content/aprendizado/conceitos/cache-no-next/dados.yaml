@@ -15,9 +15,9 @@ fontes:
 quiz:
   - pergunta: {"pt": "Depois de revalidateTag(tag, \"max\"), o primeiro pedido recebe o quê?", "en": "After revalidateTag(tag, \"max\"), what does the first request get?"}
     alternativas:
-      - {"texto": {"pt": "O valor novo, esperando a consulta", "en": "The new value, after waiting"}, "explica": {"pt": "Para isso, updateTag em Server Action ou expire 0.", "en": "For that, updateTag in a Server Action or expire 0."}}
+      - {"texto": {"pt": "O valor novo, porque o pedido espera a consulta terminar", "en": "The new value, because the request waits for the query"}, "explica": {"pt": "Para isso, updateTag em Server Action ou expire 0.", "en": "For that, updateTag in a Server Action or expire 0."}}
       - {"texto": {"pt": "O valor antigo, enquanto o novo é buscado", "en": "The old value, while the new one is fetched"}, "explica": {"pt": "É stale-while-revalidate.", "en": "That is stale-while-revalidate."}, "correta": true}
-      - {"texto": {"pt": "Um erro", "en": "An error"}, "explica": {"pt": "O antigo continua disponível.", "en": "The old one is still available."}}
+      - {"texto": {"pt": "Um erro de cache vazio até a próxima compilação", "en": "An empty cache error until the next build"}, "explica": {"pt": "O antigo continua disponível.", "en": "The old one is still available."}}
   - pergunta: {"pt": "Uma função com use cache recebe o id do usuário como argumento. O que acontece?", "en": "A use cache function takes the user id as argument. What happens?"}
     alternativas:
       - {"texto": {"pt": "Todos recebem o primeiro resultado", "en": "Everyone gets the first result"}, "explica": {"pt": "Seria assim se o dado do usuário viesse de fora dos argumentos.", "en": "Only if user data came from outside the arguments."}}

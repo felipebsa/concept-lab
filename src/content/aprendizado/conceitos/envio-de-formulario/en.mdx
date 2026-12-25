@@ -1,0 +1,82 @@
+
+## The problem
+
+At the snack bar (made up), the order reaches the kitchen without the note the person typed. And clicking "Coupon" sends the order too early. There is no console error: the browser did exactly what the HTML asked.
+
+## The analogy and where it fails
+
+It is a paper slip the counter collects and takes to the kitchen. It fails because on paper an untitled field is still read; here a field with no `name` is not copied, and to the server it does not exist.
+
+## The form
+
+```html
+<form method="post" action="/orders">
+  <label for="n">Name</label><input id="n" name="name">
+  <input id="o" placeholder="note">
+  <label><input type="checkbox" name="takeaway"> takeaway</label>
+  <button>Send</button>
+  <button id="coupon">Coupon</button>
+</form>
+```
+
+<Palpite pergunta="I typed Ana and 'no salt', left takeaway unchecked and clicked Coupon. What body does the server get?">
+
+Received on a local server, with Chromium (the field names there were in Portuguese):
+
+```text
+name=Ana
+```
+
+The coupon button submitted the form. The note has no `name`; the unchecked box is not sent.
+
+</Palpite>
+
+## How submission works
+
+The browser walks the form controls, builds `name=value` pairs and sends them to `action`. With `method="get"` the pairs go in the URL, fine for a search and never for a password. With `post` they go in the body. A `button` inside a `form` submits by default.
+
+The three fixes: `name="note"` on the field, `type="button"` on the button that does not submit and, on the server, treating a missing box as "no".
+
+## On the server
+
+The body is text, and whoever writes it may not be your screen. So the server reads and checks again:
+
+```js roda
+function check(body) {
+  const d = new URLSearchParams(body);
+  const errors = [];
+  if (!d.get("name")?.trim()) errors.push("name missing");
+  return {
+    takeaway: d.has("takeaway"),
+    extras: d.getAll("extra"),
+    errors,
+  };
+}
+console.log(JSON.stringify(check("name=Ana&extra=egg&extra=bacon")));
+console.log(JSON.stringify(check("name=+++&takeaway=on")));
+```
+
+```text saida
+{"takeaway":false,"extras":["egg","bacon"],"errors":[]}
+{"takeaway":true,"extras":[],"errors":["name missing"]}
+```
+
+`get` returns one value; `getAll` returns all with the same name, as in several add-on boxes. `has` says whether the box came. In the browser, `new FormData(form)` builds the same pairs from the form.
+
+## Two validations
+
+`required` and `type="email"` warn at once and save a trip. [MDN](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_forms) (read on 2026-12-24) is direct: this does not stop malicious data, because client code can be changed. You need both. And accepted text is still someone else's text: when showing it back, what [XSS](/en/aprendizado/conceito/xss) says applies.
+
+## After sending
+
+If the POST answers with the page itself, reloading repeats the submission. Servers usually answer with a redirect to a confirmation page. Disabling the button while sending helps against double clicks but does not replace server protection, explained in [idempotency](/en/aprendizado/conceito/idempotencia).
+
+## When not to use native submission
+
+If the screen must not reload, intercept `submit` on the form with `preventDefault` and use `fetch`. The most common mistake is listening to the button `click` and losing submission by Enter.
+
+## How interviews ask it
+
+A typical question: "the field shows on screen and does not reach the server; why?". A good answer looks for a missing `name`, an unchecked box or a `disabled` field, reads the body in the network tab before touching code and recalls that screen validation does not protect the server.
+
+<ExpliqueVoce conceito="envio-de-formulario" lang="en" pergunta="In a form of yours, what happens if the person presses Enter?" />

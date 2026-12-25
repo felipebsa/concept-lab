@@ -1,0 +1,68 @@
+Você exporta, carrega no site e o modelo está cinza, sem o chanfro e com uma luz do Blender que veio junto sem você pedir.
+
+## O problema
+
+O `.glb` não é uma foto da janela do Blender. Ele leva só o que o formato sabe descrever e só o que você mandou incluir.
+
+<Palpite pergunta="Um brilho feito com o efeito Bloom do render aparece no arquivo?">
+
+Não. Efeito de render não faz parte do modelo. No site, seria outro efeito, feito lá.
+
+</Palpite>
+
+## Conferência antes de exportar
+
+| O que | Por quê |
+| --- | --- |
+| Formato **glTF Binary (.glb)** | um arquivo só |
+| **+Y Up** ligado | converte o eixo para cima |
+| **Apply Modifiers** | exporta a malha já modificada |
+| Só os selecionados | deixa de fora câmera, luz e rascunho |
+| Materiais **Principled BSDF** | viram PBR do glTF |
+| Texturas já em imagem | nós procedurais não viajam |
+| Compressão (Draco) | só se o site tiver o decodificador |
+
+O manual do Blender descreve essas opções e lista o que é exportado: material PBR metálico e rugoso, e o sem iluminação.
+
+## Depois de exportar
+
+Meça o arquivo antes de publicar. Uma verificação curta, que roda em qualquer máquina, lê o cabeçalho do `.glb`:
+
+```python roda
+import struct
+
+def cabecalho(dados):
+    magia, versao, tamanho = struct.unpack("<4sII", dados[:12])
+    return magia.decode(), versao, tamanho
+
+exemplo = struct.pack("<4sII", b"glTF", 2, 312800)
+print(cabecalho(exemplo))
+print(round(cabecalho(exemplo)[2] / 1024), "KB")
+```
+
+```text saida
+('glTF', 2, 312800)
+305 KB
+```
+
+O exemplo monta um cabeçalho com o tamanho do meteoro otimizado do projeto. Para ver o conteúdo (nós, materiais, triângulos), use um visualizador de glTF ou o `inspect` do glTF Transform.
+
+A anotação do Felipe marcava [a opção +Y Up como algo a confirmar](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/notes/threejs/01-scene-camera-renderer-loop/notes.pt-BR.md#L58-L62). Confirme olhando o painel de exportação da sua versão.
+
+## Quando não exportar o modelo
+
+Se a cena é um render fixo, exporte quadros, não o modelo. Se a forma é simples, faça com geometria no código. O erro comum é exportar o arquivo de trabalho inteiro, com as versões antigas escondidas pesando junto.
+
+## O que muda de aparência mesmo estando certo
+
+O Blender e o navegador não iluminam igual. As luzes do seu arquivo, o ambiente (HDRI) e o tratamento de cor do viewport não são o material. Um modelo correto pode parecer mais escuro ou sem brilho na cena porque lá há outra luz, e um metal sem nada para refletir fica quase preto.
+
+Antes de culpar o exportador, abra o `.glb` em um visualizador neutro. Se lá está bom, o problema é a iluminação da sua cena. Se lá também está errado, o problema está no arquivo: volte ao Blender.
+
+Compare sempre uma coisa por vez, anotando qual opção mudou entre um arquivo e outro, para saber o que resolveu.
+
+## Como cobram isso
+
+"O modelo chegou diferente do Blender. Por onde começa?" Uma boa resposta separa orientação e escala, modificadores, materiais e texturas, abre o arquivo num visualizador para saber se o problema está no arquivo ou no código, e exporta de novo mudando uma coisa.
+
+<ExpliqueVoce conceito="exportar-para-glb" lang="pt" pergunta="Por que o material procedural não chega ao site? O que fazer?" />

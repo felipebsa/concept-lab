@@ -1,0 +1,25 @@
+---
+/**
+ * Cena 3D de uma aula. Antes de ligar, e sem JavaScript ou WebGL, fica a imagem parada
+ * (public/cenas/<nome>.jpg, gerada por scripts/fotografar-cenas.ts). `alt` descreve a cena.
+ */
+import type { Lang } from "../../i18n/aprendizado";
+import "../../styles/aprendizado/cena3d.css";
+interface Props { lang: Lang; nome: string; alt: string; legenda?: string }
+const { lang, nome, alt, legenda } = Astro.props;
+const t = lang === "pt"
+  ? { ligar: "Ligar a cena 3D", carregando: "Carregando…", pausar: "Pausar movimento", animar: "Animar", falhou: "Este aparelho não conseguiu desenhar a cena. A imagem e o texto dizem o mesmo.", controles: "Controles da cena" }
+  : { ligar: "Start the 3D scene", carregando: "Loading…", pausar: "Pause motion", animar: "Animate", falhou: "This device could not draw the scene. The picture and the text say the same.", controles: "Scene controls" };
+---
+<figure class="cena3d" data-cena={nome} data-lang={lang} data-carregando={t.carregando} data-pausar={t.pausar} data-animar={t.animar} data-falhou={t.falhou} data-pagefind-ignore>
+  <div class="cena3d-palco">
+    <img src={`/cenas/${nome}.jpg`} alt={alt} width="800" height="600" loading="lazy" />
+    <button type="button" class="botao cena3d-ligar" hidden>{t.ligar}</button>
+  </div>
+  <div class="cena3d-controles" role="group" aria-label={t.controles} hidden></div>
+  <p class="cena3d-leitura" hidden></p>
+  {legenda && <figcaption>{legenda}</figcaption>}
+</figure>
+<script>
+  import "../../scripts/aprendizado/cena3d";
+</script>

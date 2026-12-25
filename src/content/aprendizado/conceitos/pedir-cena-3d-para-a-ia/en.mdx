@@ -1,0 +1,62 @@
+"Make a meteor falling on a tower with an impact effect, nice." Back comes a 300-line file. The meteor starts behind the camera, the tower is the size of a grain and nothing happens on scroll.
+
+## The problem
+
+The request left to the AI everything it cannot see: where things are, what size, which device and what is acceptable.
+
+<Palpite pergunta="What do you know about your scene that the AI cannot know?">
+
+How it looks right now, the client's device, your model sizes, what was already tried.
+
+</Palpite>
+
+## What goes in the request
+
+1. **Versions**: three, GSAP, and whether there is a bundler.
+2. **Structure**: which files exist and who writes state.
+3. **Space**: units, camera and object positions, model sizes.
+4. **Target device** and budget.
+5. **Plan B** and reduced motion.
+6. **One phase** at a time, with a done criterion.
+
+## A template
+
+```text
+Context: three r187, GSAP 3.15, no framework.
+Files: cena.js, estado.js (only scroll.js writes),
+loop.js, scroll.js.
+Camera at (5, 3, 21) looking at (-3, 9, 0).
+Tower 8 units tall at the origin.
+Phase 1: the meteor falls from (-34, 32, -30) to
+(-9, 0.5, -12) following estado.progresso. No
+impact yet.
+Constraints: no new in the loop, pixel ratio up to 2,
+with reduced motion show the final state.
+Say what I should see and how to test it.
+```
+
+The numbers are those of Felipe's project. The phase split is the lab's: scene and meteor, then trail, then impact.
+
+## Close the loop
+
+After each phase: run, take a screenshot, copy the console, say what you expected and what you saw. Ask for the smallest change that fixes it and check in the diff that it left the rest alone. [Felipe's note](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/notes/threejs/06-efeitos-lab-04/notes.en.md) sums it up: give versions, structure and limits, send screenshots and console, ask for small steps.
+
+## When not to ask the AI
+
+Tweaking a position number or an intensity is faster in the code, with the screen open, than describing it. The common mistake is accepting a whole rewrite to fix one line.
+
+## Ask for the controls too
+
+Along with the scene, ask for what you need to judge it: named constants at the top for position, speed and strength, a key that replays the effect and an on-screen frame and draw-call counter during development. Then the fine tuning stays with you, without a new conversation per number.
+
+## When it repeats the same mistake
+
+After two attempts that do not fix it, stop asking for the fix. Ask it to list the hypotheses and how to test each, run the test yourself and send back only the result. If the chat has grown long and muddled, start a new one with the current code and the problem in one sentence.
+
+Also ask it to say what it does not know. An answer that separates what it checked from what it assumed saves a whole round of trial.
+
+## How it gets asked
+
+"How do you use AI on a 3D project?" A good answer shows context and limits in the request, short phases, checking on the device, and that the person can explain what was accepted.
+
+<ExpliqueVoce conceito="pedir-cena-3d-para-a-ia" lang="en" pergunta="Write a request for the meteor trail phase. What must be in it?" />

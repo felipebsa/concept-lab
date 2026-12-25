@@ -16,7 +16,7 @@ quiz:
       - correta: true
         texto: { pt: "Esperado; o código ignora o repetido", en: "Expected; the code ignores the repeat" }
         explica: { pt: "Guarde o id.", en: "Store the id." }
-      - texto: { pt: "Ataque", en: "An attack" }
+      - texto: { pt: "Um ataque, então bloquear o provedor", en: "An attack, so block the provider" }
         explica: { pt: "Pode ser só reenvio.", en: "It may be a redelivery." }
       - texto: { pt: "Impossível", en: "Impossible" }
         explica: { pt: "O provedor reenvia quando não recebe o 2xx a tempo, mesmo que você já tenha processado.", en: "The provider resends when it gets no 2xx in time, even if you already processed it." }
@@ -27,14 +27,14 @@ quiz:
         explica: { pt: "A conferência falha.", en: "Verification fails." }
       - texto: { pt: "É mais rápido", en: "It is faster" }
         explica: { pt: "A velocidade não muda de forma relevante; o que importa é conferir os mesmos bytes que foram assinados.", en: "Speed barely changes; what matters is checking the same bytes that were signed." }
-      - texto: { pt: "JSON é inseguro", en: "JSON is unsafe" }
+      - texto: { pt: "Porque o formato JSON é inseguro por natureza", en: "Because the JSON format is unsafe by nature" }
         explica: { pt: "O formato não é o problema: reserializar muda espaços e ordem, e a assinatura deixa de bater.", en: "The format is not the problem: reserialising changes spacing and order, and the signature stops matching." }
   - pergunta: { pt: "Aviso com assinatura válida e valor menor que a cobrança?", en: "Valid signature but amount below the charge?" }
     alternativas:
       - correta: true
         texto: { pt: "Não liberar o pedido", en: "Do not release the order" }
         explica: { pt: "Confira contra o seu registro.", en: "Check against your record." }
-      - texto: { pt: "Liberar", en: "Release" }
+      - texto: { pt: "Liberar, já que a assinatura conferiu", en: "Release it, since the signature checked out" }
         explica: { pt: "Assinatura não diz que o valor serve.", en: "A signature does not say the amount suffices." }
       - texto: { pt: "Apagar a cobrança", en: "Delete the charge" }
         explica: { pt: "Registre e investigue.", en: "Log and investigate." }

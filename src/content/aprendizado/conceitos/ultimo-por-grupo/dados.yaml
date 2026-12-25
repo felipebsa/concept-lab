@@ -16,7 +16,7 @@ quiz:
   - pergunta: {"pt": "Por que max(day) com group by client não basta?", "en": "Why is max(day) with group by client not enough?"}
     alternativas:
       - {"texto": {"pt": "Dá a data, mas não o resto da linha", "en": "It gives the date, not the rest of the row"}, "explica": {"pt": "O valor e o id daquela linha ficam de fora do grupo.", "en": "That row's value and id are left out of the group."}, "correta": true}
-      - {"texto": {"pt": "max não funciona com datas", "en": "max does not work with dates"}, "explica": {"pt": "Funciona.", "en": "It does."}}
+      - {"texto": {"pt": "max não funciona com datas, só com colunas numéricas", "en": "max does not work with dates, only numeric columns"}, "explica": {"pt": "max aceita datas. O que falta é o resto da linha.", "en": "max accepts dates. What is missing is the rest of the row."}}
       - {"texto": {"pt": "group by não aceita cliente", "en": "group by does not accept client"}, "explica": {"pt": "Aceita.", "en": "It does."}}
   - pergunta: {"pt": "Onde se filtra row_number() = 1?", "en": "Where do you filter row_number() = 1?"}
     alternativas:
@@ -27,5 +27,5 @@ quiz:
     alternativas:
       - {"texto": {"pt": "Começar por client e depois dizer qual linha vence", "en": "Start with client, then say which row wins"}, "explica": {"pt": "DISTINCT ON guarda a primeira linha de cada client na ordem pedida.", "en": "DISTINCT ON keeps the first row of each client in that order."}, "correta": true}
       - {"texto": {"pt": "Não precisa existir", "en": "It need not exist"}, "explica": {"pt": "Sem ORDER BY, a linha escolhida é imprevisível.", "en": "Without ORDER BY the chosen row is unpredictable."}}
-      - {"texto": {"pt": "Ordenar só por day", "en": "Sort only by day"}, "explica": {"pt": "O PostgreSQL exige que a ordem comece pela expressão do DISTINCT ON.", "en": "PostgreSQL requires the order to start with the DISTINCT ON expression."}}
+      - {"texto": {"pt": "Ordenar só por day, para o mais recente vir em primeiro", "en": "Sort only by day, so the most recent comes first"}, "explica": {"pt": "O PostgreSQL exige que a ordem comece pela expressão do DISTINCT ON.", "en": "PostgreSQL requires the order to start with the DISTINCT ON expression."}}
 revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

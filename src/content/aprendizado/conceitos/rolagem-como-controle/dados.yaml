@@ -1,0 +1,48 @@
+id: rolagem-como-controle
+trilha: web3d
+nivel: 1
+pergunta:
+  pt: "Como fazer a rolagem controlar a animação?"
+  en: "How do you make scrolling control the animation?"
+resposta:
+  pt: "Ligue o progresso da animação à posição da rolagem, com scrub do ScrollTrigger. Com true ele acompanha na hora; com um número, leva esse tempo em segundos para alcançar. Rolar para trás desfaz o movimento, porque a posição manda, não o relógio."
+  en: "Tie animation progress to scroll position, with ScrollTrigger's scrub. With true it follows instantly; with a number, it takes that many seconds to catch up. Scrolling back undoes the motion, because position rules, not the clock."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "É o efeito mais pedido em site de apresentação e o que mais dá problema quando feito à mão."
+  en: "It is the most requested effect on showcase sites, and the most troublesome when hand-made."
+prerequisitos: [linha-do-tempo]
+codigo:
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: lab-03b-modular/scroll.js, linhas: "14-32" }
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: lab-04-meteoro-torre/scroll.js, linhas: "19-27" }
+fontes:
+  - { titulo: "GSAP: ScrollTrigger", url: "https://gsap.com/docs/v3/Plugins/ScrollTrigger/", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "scrub: 3 no lugar de true. O que a pessoa sente?", en: "scrub: 3 instead of true. What does the person feel?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "A cena continua se mexendo depois que a rolagem para", en: "The scene keeps moving after scrolling stops" }
+        explica: { pt: "O número é o tempo para alcançar a rolagem. Três segundos parecem um elástico.", en: "The number is the catch-up time. Three seconds feel like a rubber band." }
+      - texto: { pt: "A rolagem fica três vezes mais lenta", en: "Scrolling gets three times slower" }
+        explica: { pt: "A página rola igual; quem atrasa é a animação.", en: "The page scrolls the same; the animation lags." }
+      - texto: { pt: "A animação roda em 3 segundos sozinha", en: "The animation runs by itself in 3 seconds" }
+        explica: { pt: "Isso seria uma animação disparada, sem scrub.", en: "That would be a triggered animation, without scrub." }
+  - pergunta: { pt: "O impacto deve acontecer quando o meteoro chega (progresso 1). Por que o laboratório dispara em 0,995?", en: "The impact should happen when the meteor arrives (progress 1). Why does the lab fire at 0.995?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Com scrub suavizado, o 1 exato demora a chegar", en: "With smoothed scrub, exact 1 takes long to arrive" }
+        explica: { pt: "O progresso se aproxima devagar no fim; esperar o 1 atrasaria o impacto.", en: "Progress approaches slowly at the end; waiting for 1 would delay the impact." }
+      - texto: { pt: "Porque o JavaScript não representa o número 1 com exatidão", en: "Because JavaScript cannot represent the number 1 exactly" }
+        explica: { pt: "Representa sem erro.", en: "It represents it exactly." }
+      - texto: { pt: "Para o impacto acontecer antes, de enfeite", en: "To fire early for flair" }
+        explica: { pt: "A diferença é de meio por cento.", en: "The difference is half a percent." }
+  - pergunta: { pt: "A animação começa antes de a seção aparecer. Qual ajuste olhar?", en: "The animation starts before the section shows. Which setting to check?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "start e end, com markers ligado para ver", en: "start and end, with markers on to see them" }
+        explica: { pt: "start: 'top top' significa: o topo do elemento chega ao topo da tela.", en: "start: 'top top' means the element's top reaches the viewport's top." }
+      - texto: { pt: "A duração do tween, que decide quando ele começa", en: "The tween duration, which decides when it starts" }
+        explica: { pt: "Com scrub, a duração não decide quando começa.", en: "With scrub, duration does not decide the start." }
+      - texto: { pt: "O z-index da seção", en: "The section z-index" }
+        explica: { pt: "Só muda o que fica por cima.", en: "It only changes what is on top." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

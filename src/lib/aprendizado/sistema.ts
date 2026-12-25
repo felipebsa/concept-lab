@@ -5,6 +5,16 @@
 export const portas = ["tela", "login", "dados", "imovel", "inquilino", "banco"] as const;
 export type Porta = (typeof portas)[number];
 
+/** Os dois conceitos que cada porta sugere na abertura, escolhidos à mão. O campo `portas` do conceito é mais amplo. */
+export const aprenda: Record<Porta, [string, string]> = {
+  tela: ["pedido-http", "o-que-e-uma-api"],
+  login: ["sessao-e-token", "codigos-de-status"],
+  dados: ["validacao-com-pydantic", "dinheiro-exato"],
+  imovel: ["autorizacao-por-dono", "codigos-de-status"],
+  inquilino: ["autorizacao-por-dono", "injecao-de-dependencia"],
+  banco: ["transacao", "restricoes-no-banco"],
+};
+
 const COMMIT = "aa5384ab89ee70c95060e2b6d914a9c3b5404ca1";
 const fonte = (caminho: string, linhas: string) => ({
   caminho,

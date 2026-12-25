@@ -1,0 +1,78 @@
+A cena começou com 40 linhas. Agora tem luz, sombra, rolagem, redimensionamento e duas animações em um arquivo só. A esfera às vezes aparece no lugar errado, e há quatro trechos que mexem na posição dela.
+
+## O problema
+
+Quando tudo alcança tudo, a pergunta "quem mudou este valor?" obriga a ler o arquivo inteiro. Pedir um ajuste à IA piora: ela acrescenta um quinto trecho em vez de achar o certo.
+
+<Palpite pergunta="Se o loop e o scroll escrevem a mesma posição, quem vence?">
+
+Quem rodar por último naquele quadro. E essa ordem pode mudar quando alguém reorganiza o código.
+
+</Palpite>
+
+## Como funciona
+
+O laboratório modular do Felipe separa assim:
+
+| Arquivo | Assunto |
+| --- | --- |
+| `estado.js` | o dado compartilhado |
+| `scroll.js` | o único que conhece o GSAP e escreve o progresso |
+| `loop.js` | lê o estado, atualiza e renderiza |
+| `cena.js`, `luzes.js`, `objetos.js` | montam as peças |
+| `main.js` | liga tudo |
+
+O dado anda num sentido: `scroll → estado → loop → cena`. É como uma fila de balcão: o pedido entra por um lado e sai pelo outro. A comparação falha porque nada no JavaScript impede alguém de pular a fila: a regra é um acordo, e um comentário no topo do arquivo ajuda a manter.
+
+## No código real
+
+```js
+// Só o scroll.js escreve; o loop.js só lê.
+export const estado = { progresso: 0 };
+```
+
+```js
+renderer.setAnimationLoop(() => {
+  const p = estado.progresso;
+  posicionarEsfera(p);
+  renderer.render(scene, camera);
+});
+```
+
+[Ver `estado.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-03b-modular/estado.js) e [`loop.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-03b-modular/loop.js#L8-L21). O nome disso é separação de responsabilidades. A própria anotação do Felipe lembra que não é o mesmo que SOLID, um conjunto de princípios de orientação a objetos.
+
+## O ganho: testar sem tela
+
+Se a posição é uma função do progresso, ela se testa sem navegador:
+
+```python roda
+RAIO, ALTURA = 0.6, 1.8
+
+def altura_da_esfera(progresso):
+    return RAIO + ALTURA * (1 - progresso)
+
+for p in (0, 0.5, 1):
+    print(p, round(altura_da_esfera(p), 2))
+```
+
+```text saida
+0 2.4
+0.5 1.5
+1 0.6
+```
+
+No topo a esfera está em 2,4; no fim, em 0,6, que é o raio: encostada no chão. O mesmo teste em JavaScript cabe no projeto real. E rolar para trás devolve a esfera ao lugar, porque nada é acumulado.
+
+## O que pedir à IA
+
+"Separe entrada, estado e desenho. Só um arquivo escreve cada valor. Diga qual." Depois confira com uma busca por `estado.progresso =`: deve haver um lugar. Se houver dois, peça para justificar.
+
+## Quando não separar
+
+Um experimento de uma tela, como o primeiro cubo, fica melhor em um arquivo: dá para ler de cima a baixo. Seis arquivos para 40 linhas custam mais navegação do que ajudam. Separe quando aparecer a segunda entrada, a segunda animação ou quando você não achar onde algo muda. O erro comum é o contrário do bolo: dividir em módulos que se importam em círculo e continuam dividindo o mesmo estado.
+
+## Como cobram isso
+
+"Como você organizaria o estado de uma cena interativa?" Uma boa resposta fala em fluxo de um sentido, dono único por valor, desenho como função do estado e em quando isso seria exagero.
+
+<ExpliqueVoce conceito="um-so-escreve" lang="pt" pergunta="Explique a regra de um único escritor com o exemplo da esfera." />

@@ -30,6 +30,34 @@ No. The old version stays reachable by anyone who clones.
 
 </Palpite>
 
+## What a scanner sees and misses
+
+Scanning tools look for shapes. A minimal version (`senha` is password, `chave` key):
+
+```python roda
+import re
+
+padrao = re.compile(
+    r"(senha|token|chave)\s*=\s*['\"]\w{6,}",
+    re.I)
+
+linhas = [
+    'TOKEN = "abc123def"',
+    'token = os.environ["TOKEN"]',
+    'x = "abc123def"',
+]
+for linha in linhas:
+    print(bool(padrao.search(linha)), linha)
+```
+
+```text saida
+True TOKEN = "abc123def"
+False token = os.environ["TOKEN"]
+False x = "abc123def"
+```
+
+The first is caught and the second, which reads from the environment, passes. The third is the same key under a name that says nothing, and it **slips through**. Real tools also recognise each provider's key format and measure how random a string looks, but they remain a net with holes. A clean scan does not prove there is no secret, and does not replace reading the diff.
+
 ## An analogy
 
 A photo already shared: deleting it from your phone does not delete it from others. The comparison breaks because here you can make the key useless by rotating it.

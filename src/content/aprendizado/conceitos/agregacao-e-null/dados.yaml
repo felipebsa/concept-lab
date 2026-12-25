@@ -15,12 +15,12 @@ quiz:
   - pergunta: {"pt": "Descontos 50, NULL, 0 e NULL. Quanto é avg(discount)?", "en": "Discounts 50, NULL, 0 and NULL. What is avg(discount)?"}
     alternativas:
       - {"texto": {"pt": "25, porque só os dois valores conhecidos entram", "en": "25, because only the two known values count"}, "explica": {"pt": "50 + 0 dividido por 2. Os NULL ficam fora da conta e do divisor.", "en": "50 + 0 divided by 2. NULLs stay out of the sum and the divisor."}, "correta": true}
-      - {"texto": {"pt": "12,5", "en": "12.5"}, "explica": {"pt": "Seria a média se NULL valesse zero. Use avg(coalesce(discount, 0)).", "en": "That is the average if NULL meant zero. Use avg(coalesce(discount, 0))."}}
+      - {"texto": {"pt": "12,5, contando cada NULL como zero", "en": "12.5, counting each NULL as zero"}, "explica": {"pt": "Seria a média se NULL valesse zero. Use avg(coalesce(discount, 0)).", "en": "That is the average if NULL meant zero. Use avg(coalesce(discount, 0))."}}
       - {"texto": {"pt": "NULL", "en": "NULL"}, "explica": {"pt": "Só daria NULL se não houvesse nenhum valor.", "en": "It would be NULL only with no values at all."}}
   - pergunta: {"pt": "Um LEFT JOIN traz um cliente sem serviço. count(*) do grupo dele dá quanto?", "en": "A LEFT JOIN returns a customer with no service. What is count(*) for that group?"}
     alternativas:
       - {"texto": {"pt": "1, a linha preenchida com NULL também é uma linha", "en": "1, the row filled with NULL is still a row"}, "explica": {"pt": "Use count(s.service_id) para dar 0.", "en": "Use count(s.service_id) to get 0."}, "correta": true}
-      - {"texto": {"pt": "0", "en": "0"}, "explica": {"pt": "count(*) não olha o conteúdo, só conta linhas.", "en": "count(*) does not look at content, it counts rows."}}
+      - {"texto": {"pt": "0, porque o cliente não tem nenhum serviço", "en": "0, because the customer has no service at all"}, "explica": {"pt": "count(*) não olha o conteúdo, só conta linhas.", "en": "count(*) does not look at content, it counts rows."}}
       - {"texto": {"pt": "NULL", "en": "NULL"}, "explica": {"pt": "count nunca devolve NULL.", "en": "count never returns NULL."}}
   - pergunta: {"pt": "sum(value) sobre nenhuma linha devolve?", "en": "sum(value) over no rows returns?"}
     alternativas:

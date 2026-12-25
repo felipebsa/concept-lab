@@ -15,16 +15,16 @@ quiz:
   - pergunta: {"pt": "Telefone do cliente repetido em cada linha de serviço. O que acontece se ele mudar?", "en": "A customer's phone repeated on every service row. What happens when it changes?"}
     alternativas:
       - {"texto": {"pt": "É preciso mudar várias linhas, e esquecer uma deixa dado contraditório", "en": "Several rows must change, and missing one leaves contradictory data"}, "explica": {"pt": "É a anomalia de atualização.", "en": "That is the update anomaly."}, "correta": true}
-      - {"texto": {"pt": "O banco atualiza todas sozinho", "en": "The database updates them all on its own"}, "explica": {"pt": "Sem uma regra, ele não sabe que são o mesmo telefone.", "en": "Without a rule it cannot know they are the same phone."}}
+      - {"texto": {"pt": "O banco percebe que são do mesmo cliente e atualiza todas as linhas sozinho", "en": "The database notices they are the same customer and updates every row by itself"}, "explica": {"pt": "Sem uma regra, ele não sabe que são o mesmo telefone.", "en": "Without a rule it cannot know they are the same phone."}}
       - {"texto": {"pt": "Dá erro ao inserir", "en": "Inserting raises an error"}, "explica": {"pt": "Nada impede.", "en": "Nothing stops it."}}
   - pergunta: {"pt": "Guardar o preço no item do pedido, além do preço no catálogo, é erro?", "en": "Is storing the price on the order item, besides the catalog price, a mistake?"}
     alternativas:
       - {"texto": {"pt": "Não: são fatos diferentes, o preço cobrado e o preço atual", "en": "No: they are different facts, the charged price and the current price"}, "explica": {"pt": "A nota antiga não pode mudar quando o catálogo sobe.", "en": "The old invoice must not change when the catalog goes up."}, "correta": true}
-      - {"texto": {"pt": "Sim, é redundância sempre", "en": "Yes, it is always redundancy"}, "explica": {"pt": "Redundância é o mesmo fato duas vezes.", "en": "Redundancy is the same fact twice."}}
+      - {"texto": {"pt": "Sim, toda informação repetida é redundância e deve vir do catálogo", "en": "Yes, any repeated information is redundancy and must come from the catalog"}, "explica": {"pt": "Redundância é o mesmo fato duas vezes.", "en": "Redundancy is the same fact twice."}}
       - {"texto": {"pt": "Só é erro sem índice", "en": "Only without an index"}, "explica": {"pt": "Índice não tem relação.", "en": "Indexes are unrelated."}}
   - pergunta: {"pt": "Onde guardar o nome do cliente de um serviço?", "en": "Where should a service's customer name live?"}
     alternativas:
       - {"texto": {"pt": "Na tabela de clientes, e o serviço aponta por client_id", "en": "In the customers table; the service points by client_id"}, "explica": {"pt": "Um fato, um lugar.", "en": "One fact, one place."}, "correta": true}
-      - {"texto": {"pt": "No serviço, como texto", "en": "In the service, as text"}, "explica": {"pt": "Vira várias grafias da mesma pessoa.", "en": "You end up with several spellings of one person."}}
+      - {"texto": {"pt": "No próprio serviço, como texto, para a tela não precisar de JOIN", "en": "In the service itself, as text, so the screen needs no JOIN"}, "explica": {"pt": "Vira várias grafias da mesma pessoa.", "en": "You end up with several spellings of one person."}}
       - {"texto": {"pt": "Nos dois, sempre", "en": "In both, always"}, "explica": {"pt": "Só se for para congelar o que valia na data.", "en": "Only to freeze what held on that date."}}
 revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

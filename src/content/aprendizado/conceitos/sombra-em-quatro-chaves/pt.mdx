@@ -1,0 +1,71 @@
+A bola agora tem volume, mas parece flutuar sem relação com o chão. Você escreve `bola.castShadow = true`, recarrega, e nada.
+
+## O problema
+
+A sombra projetada é o que diz a que altura um objeto está. No Three.js ela vem desligada em quatro lugares, e ligar três é o mesmo que ligar nenhum. Não há aviso no console.
+
+<Palpite pergunta="Se desligar só o castShadow da bola, o lado escuro dela também some?">
+
+Não. O lado escuro é a sombra própria, que vem da direção da luz. As chaves controlam só a sombra projetada em outra superfície.
+
+</Palpite>
+
+<Cena3D lang="pt" nome="sombra" alt="Uma esfera quica sobre um chão claro e projeta sombra." legenda="Desligue uma chave por vez. Com movimento pausado, a bola fica no ar e a sombra continua visível." />
+
+## Como funciona
+
+A luz tira uma "foto" da cena do ponto de vista dela, guardando só a distância de cada ponto. Ao desenhar o chão, o renderizador compara: se algo está mais perto da luz naquela direção, o ponto está na sombra. Essa foto é o **mapa de sombra**.
+
+Daí as quatro chaves:
+
+1. `renderer.shadowMap.enabled`: o renderizador calcula sombras.
+2. `light.castShadow`: esta luz tira a foto.
+3. `objeto.castShadow`: este objeto aparece na foto.
+4. `chao.receiveShadow`: esta superfície consulta a foto.
+
+É como uma sala com um interruptor geral, um da lâmpada e dois de tomada. A comparação falha porque aqui nada indica qual está desligado.
+
+## No código real
+
+```js
+renderer.shadowMap.enabled = true; // 1
+light.castShadow = true;           // 2
+sphere.castShadow = true;          // 3
+floor.receiveShadow = true;        // 3
+light.shadow.mapSize.set(1024, 1024);
+light.shadow.bias = -0.00005;
+```
+
+[Ver `lab-02/main.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-02/main.js#L64-L95). O comentário do Felipe numera três grupos (renderizador, luz e objetos); o terceiro tem as duas chaves dos objetos.
+
+## Resolução e bias
+
+O mapa tem 512 por 512 pontos se você não disser outra coisa. Mais pontos dão borda mais limpa e custam memória ao quadrado:
+
+```python roda
+for lado in (512, 1024, 2048, 4096):
+    print(f"{lado:>4} x {lado:<4} = {lado * lado / 1_000_000:5.1f} milhões de pontos")
+```
+
+```text saida
+ 512 x 512  =   0.3 milhões de pontos
+1024 x 1024 =   1.0 milhões de pontos
+2048 x 2048 =   4.2 milhões de pontos
+4096 x 4096 =  16.8 milhões de pontos
+```
+
+O `bias` é um empurrão pequeno na comparação de distâncias. Ele existe para curar listras na superfície iluminada (chamadas de shadow acne). Grande demais, a sombra se descola do objeto. Só mexa quando vir o defeito. Há outra armadilha: a luz direcional fotografa uma área limitada, e um objeto fora dela fica sem sombra.
+
+## Se ainda não aparecer
+
+Com as quatro ligadas e o chão sem sombra, três causas sobram: o objeto está fora da área que a luz fotografa, a sombra cai atrás do próprio objeto do ponto de vista da câmera, ou a luz está abaixo da superfície. Ponha um `CameraHelper` em `light.shadow.camera` e a área fotografada vira uma caixa desenhada na cena.
+
+## Quando não usar sombra
+
+Para um produto parado sobre um fundo, uma imagem borrada e transparente colada no chão dá o apoio visual sem desenhar nada a mais por quadro. No celular, essa troca costuma valer. Ela perde quando o objeto gira ou se move de um jeito que a mancha não acompanha. O erro comum é ligar `castShadow` em tudo: comece com uma luz com sombra e só os objetos que precisam.
+
+## Como cobram isso
+
+"Ative sombra nesta cena e me diga o preço." Uma boa resposta cita as quatro chaves, diz que cada luz com sombra redesenha a cena, que a resolução custa memória ao quadrado e propõe a alternativa barata quando nada se move.
+
+<ExpliqueVoce conceito="sombra-em-quatro-chaves" lang="pt" pergunta="Cite as quatro chaves e diga o que cada uma autoriza, sem olhar." />

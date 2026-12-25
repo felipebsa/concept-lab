@@ -21,6 +21,13 @@ export const CHAVE_AGENDA = "aprendizado:revisao:v1";
 export const CHAVE_LISTA = "aprendizado:lista:v1";
 export const CHAVE_RESPOSTAS = "aprendizado:respostas:v1";
 export const CHAVE_SIMULADOS = "aprendizado:simulados:v1";
+export const CHAVE_VISITA = "aprendizado:visita:v1";
+
+/** A última aula em que a pessoa ficou lendo. */
+export interface Visita {
+  aula: string;
+  quando: number;
+}
 
 /** Um simulado em andamento ou terminado. */
 export interface Tentativa {
@@ -143,6 +150,11 @@ export function criarProgresso(obterArmazem: () => Armazem, agora: () => number 
       guardar(CHAVE_LISTA, tem ? atual.filter((x) => x !== id) : [...atual, id]);
       return !tem;
     },
+    visita(): Visita | undefined {
+      const v = obter(CHAVE_VISITA) as Visita | null | undefined;
+      return typeof v?.aula === "string" && typeof v.quando === "number" ? v : undefined;
+    },
+    visitar: (aula: string) => guardar(CHAVE_VISITA, { aula, quando: agora() } satisfies Visita),
     resposta: (chave: string) => respostas()[chave] ?? "",
     salvarResposta: (chave: string, texto: string) => guardar(CHAVE_RESPOSTAS, { ...respostas(), [chave]: texto }),
     marcarEstudado: (id: string, estudado: boolean) => gravar(id, { estudado }),

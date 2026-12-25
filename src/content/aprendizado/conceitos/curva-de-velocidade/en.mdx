@@ -1,0 +1,67 @@
+The box leaves one side and reaches the other in one second, as asked. It still looks like someone dragging it with a ruler.
+
+## The problem
+
+Nothing with weight starts and stops at top speed. When the screen does that, the eye finds it odd without saying why.
+
+<Palpite pergunta="Two balls leave together and arrive together, one linear and one with power3.out. Halfway in time, which is ahead?">
+
+The power3.out one: it has covered 94% of the path, against 50% for the other.
+
+</Palpite>
+
+<Cena3D lang="en" nome="easing" alt="Two spheres running left to right, one above the other." legenda="Change the bottom curve. Both have the same duration." />
+
+## How it works
+
+A **tween** takes values from A to B over a time. **Easing** is the function turning "how much time passed" into "how much path was covered". The name has two parts: the strength (`power1`, `power2`, `power3`, `back`, `elastic`) and the direction (`.in`, `.out`, `.inOut`).
+
+The `power` curves are powers. You can do the math:
+
+```python roda
+def power_out(t, strength):
+    return 1 - (1 - t) ** (strength + 1)
+
+for t in (0.25, 0.5, 0.75):
+    print(t, round(t, 2), round(power_out(t, 1), 2), round(power_out(t, 3), 2))
+```
+
+```text saida
+0.25 0.25 0.44 0.68
+0.5 0.5 0.75 0.94
+0.75 0.75 0.94 1.0
+```
+
+The columns are time, path with `none`, with `power1.out` and with `power3.out`. The formula is that of GSAP's `power` curves, where `power1` is the power of 2.
+
+It is like a car reaching a red light: it brakes before stopping. The comparison fails because nothing on screen has mass: you pick the feel, you do not simulate physics.
+
+## In real code
+
+```js
+gsap.to(estado, {
+  progresso: 1,
+  ease: 'none', // proportional to scroll
+  scrollTrigger: { /* ... */ },
+});
+```
+
+[See `scroll.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-03b-modular/scroll.js#L18-L31). GSAP draws nothing here: it animates a number, and the three.js loop uses it. That goes for anything numeric: position, rotation, opacity, light intensity.
+
+## A note on licensing
+
+Felipe's note left the license for client sites open. [GSAP's standard license](https://gsap.com/standard-license), checked on December 24, 2026, allows free use on websites, commercial ones included; what it forbids is using GSAP to build a visual animation tool that competes with Webflow without permission. Licenses change: check the page before delivering.
+
+## When not to use GSAP
+
+A button that changes color or a card that lifts on hover works with a CSS `transition`, downloading nothing, and honors `prefers-reduced-motion` in three lines. GSAP earns its weight when there is sequence, scroll, non-CSS values (like a 3D scene's) or control midway. The common mistake is too many curves: each element with a different effect.
+
+## Duration is part of the curve too
+
+The same curve feels different at 0.2 s and at 1.2 s. As a starting point: response to a click or tap between 150 and 250 ms, a block entering between 400 and 700 ms. Movement that covers more of the screen asks for a little more. These are ranges to start from, not law: watch it on the device, and if you notice you are waiting, it is too long.
+
+## How it gets asked
+
+"This animation feels off. What would you change?" A good answer treats curve and duration separately, picks `out` for what responds to the person, `inOut` for what crosses the screen and `none` for what follows scroll or finger.
+
+<ExpliqueVoce conceito="curva-de-velocidade" lang="en" pergunta="Explain in and out with the panel that opens on click." />

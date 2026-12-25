@@ -1,0 +1,89 @@
+The cube shows up. You make it spin by adding a little to the angle every frame, like the speed, and send the link. On the other person's device it spins twice as fast. Same code.
+
+## The problem
+
+The renderer takes one photo per call. To animate, you call it again on every screen update, with `requestAnimationFrame` or three.js's `setAnimationLoop`. How often those calls happen follows the screen: 60 times a second on many, 90, 120 or more on others, and fewer when the device cannot keep up.
+
+```js
+cube.rotation.y += 0.01; // per frame
+```
+
+"0.01 per frame" is not a speed. It is a speed multiplied by something you do not control.
+
+<Palpite pergunta="At 0.01 radian per frame, how far does the cube turn in one second at 30, 60 and 120 frames?">
+
+0.3, 0.6 and 1.2 radians. Same code, three speeds.
+
+</Palpite>
+
+```python roda
+def turned(fps, seconds, step_per_frame=None, per_second=None):
+    angle = 0.0
+    delta = 1 / fps
+    for _ in range(fps * seconds):
+        angle += step_per_frame if step_per_frame else per_second * delta
+    return round(angle, 2)
+
+for fps in (30, 60, 120):
+    print(fps, turned(fps, 2, step_per_frame=0.01), turned(fps, 2, per_second=0.6))
+```
+
+```text saida
+30 0.6 1.2
+60 1.2 1.2
+120 2.4 1.2
+```
+
+The first column is frames per second, the second the angle with a fixed step, the third with delta.
+
+See both side by side. The selector limits how many frames the scene draws per second, to mimic different screens.
+
+<Cena3D lang="en" nome="delta" alt="Two cubes spinning side by side: the left one moves per frame, the right one per time." legenda="Left: fixed step per frame. Right: speed times delta. Above what your screen delivers, the selector speeds nothing up." />
+
+## How it works
+
+1. On each frame, measure how many seconds passed since the last one. That is **delta**.
+2. Write speeds in units **per second**.
+3. Add `speed * delta`.
+4. After updating, render.
+
+It is like a car's speed: 60 km per hour holds no matter how many times you glance at the speedometer.
+
+## In real code
+
+```js
+const timer = new THREE.Timer();
+renderer.setAnimationLoop((now) => {
+  timer.update(now);
+  const delta = timer.getDelta(); // seconds
+  cube.rotation.x += delta * 0.5;
+  cube.rotation.y += delta;
+  renderer.render(scene, camera);
+});
+```
+
+[See `lab-01/main.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-01/main.js#L23-L31). Old tutorials use `THREE.Clock`, marked deprecated since r183.
+
+The meteor lab has one more line:
+
+```js
+timer.connect(document);
+```
+
+With it, `Timer` uses page visibility: coming back from another tab, the first delta does not carry all the time you were away. Without it, a minute away becomes a one-minute step. If the physics must not jump, cap the value too: `Math.min(delta, 0.1)`.
+
+## Not everything moves by time
+
+In Felipe's meteor, the **position** comes from scrolling (scroll back and the rock returns) while the **spin**, trail and impact come from time. Before adding delta, ask who drives that motion: the clock or the person.
+
+## When not to use a loop
+
+A still scene does not need redrawing 60 times a second. If nothing changes on its own, render when something changes: a control, the scroll, the size. It saves battery, and it is what these lessons' scenes do with reduced motion on. The cost is remembering to ask for a frame: miss one spot and the screen is stale.
+
+To move a button or a card, CSS does it without JavaScript, and the browser handles time.
+
+## How it gets asked
+
+"Why use `requestAnimationFrame` instead of `setInterval`, and what can still go wrong?" A good answer says `requestAnimationFrame` fires at the pace the browser paints and usually stops in hidden tabs; that the pace differs between screens, so motion must use elapsed time; and that coming back from a pause can bring a huge delta, handled with a cap or with `Timer` tied to page visibility.
+
+<ExpliqueVoce conceito="loop-e-delta-time" lang="en" pergunta="Explain delta time to someone who only tested on their own computer and thinks all is well." />

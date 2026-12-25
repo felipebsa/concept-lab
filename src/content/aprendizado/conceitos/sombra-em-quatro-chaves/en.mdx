@@ -1,0 +1,71 @@
+The ball now has volume, but it seems to float with no relation to the floor. You write `ball.castShadow = true`, reload, and nothing.
+
+## The problem
+
+A cast shadow is what tells how high an object is. In Three.js it is off in four places, and turning on three is the same as turning on none. The console says nothing.
+
+<Palpite pergunta="If you turn off only the ball's castShadow, does its dark side vanish too?">
+
+No. The dark side is self-shadow, which comes from the light direction. The switches control only the shadow cast on another surface.
+
+</Palpite>
+
+<Cena3D lang="en" nome="sombra" alt="A sphere bounces on a light floor and casts a shadow." legenda="Turn off one switch at a time. With motion paused, the ball stays in the air and the shadow remains visible." />
+
+## How it works
+
+The light takes a "photo" of the scene from its own point of view, storing only the distance to each point. When drawing the floor, the renderer compares: if something is closer to the light in that direction, the point is in shadow. That photo is the **shadow map**.
+
+Hence the four switches:
+
+1. `renderer.shadowMap.enabled`: the renderer computes shadows.
+2. `light.castShadow`: this light takes the photo.
+3. `object.castShadow`: this object appears in the photo.
+4. `floor.receiveShadow`: this surface consults the photo.
+
+It is like a room with a main breaker, a lamp switch and two socket switches. The comparison fails because here nothing tells you which one is off.
+
+## In real code
+
+```js
+renderer.shadowMap.enabled = true; // 1
+light.castShadow = true;           // 2
+sphere.castShadow = true;          // 3
+floor.receiveShadow = true;        // 3
+light.shadow.mapSize.set(1024, 1024);
+light.shadow.bias = -0.00005;
+```
+
+[See `lab-02/main.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-02/main.js#L64-L95). Felipe's comment numbers three groups (renderer, light and objects); the third holds the two object switches.
+
+## Resolution and bias
+
+The map is 512 by 512 texels unless you say otherwise. More texels give a cleaner edge and cost memory squared:
+
+```python roda
+for side in (512, 1024, 2048, 4096):
+    print(f"{side:>4} x {side:<4} = {side * side / 1_000_000:5.1f} million texels")
+```
+
+```text saida
+ 512 x 512  =   0.3 million texels
+1024 x 1024 =   1.0 million texels
+2048 x 2048 =   4.2 million texels
+4096 x 4096 =  16.8 million texels
+```
+
+`bias` is a small nudge in the distance comparison. It exists to cure stripes on lit surfaces (called shadow acne). Too large, and the shadow detaches from the object. Touch it only when you see the defect. Another trap: the directional light photographs a limited area, and an object outside it gets no shadow.
+
+## If it still does not show
+
+With all four on and no shadow on the floor, three causes remain: the object is outside the area the light photographs, the shadow falls behind the object as seen by the camera, or the light is below the surface. Put a `CameraHelper` on `light.shadow.camera` and the photographed area becomes a box drawn in the scene.
+
+## When not to use shadows
+
+For a still product on a backdrop, a blurred transparent image stuck on the floor gives the visual support without drawing anything extra per frame. On phones the trade usually pays. It loses when the object turns or moves in ways the blob does not follow. The common mistake is setting `castShadow` on everything: start with one shadowed light and only the objects that need it.
+
+## How it gets asked
+
+"Enable shadows in this scene and tell me the price." A good answer names the four switches, says each shadowed light redraws the scene, that resolution costs memory squared, and offers the cheap alternative when nothing moves.
+
+<ExpliqueVoce conceito="sombra-em-quatro-chaves" lang="en" pergunta="Name the four switches and what each allows, without looking." />

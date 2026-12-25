@@ -1,0 +1,66 @@
+The visitor opens the site on an old phone with data saver. Instead of the 3D intro, a black rectangle. The text explaining the product appeared with the animation, which never ran.
+
+## The problem
+
+The scene is the most fragile part of the page: it depends on graphics, memory, network and a big script. If content depends on it, any failure takes everything along.
+
+<Palpite pergunta="How many different reasons for the scene not to run can you list in a minute?">
+
+Reduced motion, data saver, slow network, WebGL off or missing, low memory, lost context, script error, screen reader.
+
+</Palpite>
+
+## How it works
+
+1. **First the page without 3D.** Heading, text, image and button work alone.
+2. **The scene comes on top** when it can: large screen, fine pointer, no data saver and no request for less motion.
+3. **Otherwise a button.** Whoever wants it turns it on.
+4. **If it fails, say so** and keep the image.
+5. **Offer pause** if something moves on its own.
+
+The scenes in this track follow these rules. Open one on a phone: you see the picture and the button.
+
+## In code
+
+```js
+const calm = matchMedia(
+  '(prefers-reduced-motion: reduce)').matches;
+try {
+  renderer = new THREE.WebGLRenderer();
+} catch (error) {
+  // the image stays; nothing else breaks
+}
+```
+
+In the woodshop, reduced motion becomes still images, one per act:
+
+```js
+const still = (p) => ATOS.findLast(
+  ([, a]) => p >= a - 0.04)[3];
+```
+
+[See `chapa.js`](https://github.com/felipebsa/woodshop-lsa/blob/f2bd104d9dc6e9780bd2676c23a235cc0e536519/src/scripts/chapa.js#L90-L91) (simplified here).
+
+## The still image
+
+Use a frame that tells the story, the same size as the scene so the layout does not jump. Write `alt` describing what matters. Generate the image from the scene itself, so the two do not drift apart.
+
+## When not to offer a button
+
+If the scene is pure decoration, offer no button: the image is enough and is one less thing to decide. If the scene is the product (a configurator), plan B must still let people buy: photos and a list of options. The common mistake is testing only with everything on.
+
+## How to test plan B
+
+Turn on "reduce motion" in the system and reload. Enable data saver on the phone. Disable JavaScript in the browser. Block the library file in the network tools. In each case ask: do I understand what the product is, and can I act? If not, content is missing outside the scene.
+
+## Lost context
+
+A device can take WebGL away from a page mid-use, for instance under memory pressure. The canvas goes black and JavaScript keeps running. The `webglcontextlost` event tells you: use it to bring back the image or show a note.
+
+Write down in the project which of these tests you ran and on which device, so the next delivery does not rely on memory.
+
+## How it gets asked
+
+"What happens to this page without JavaScript or WebGL?" A good answer keeps content in the HTML, loads the library only when it will be used, handles errors, honors reduced motion and says how it was tested.
+
+<ExpliqueVoce conceito="plano-b-da-cena" lang="en" pergunta="List the situations where your scene should not run and what appears in each." />

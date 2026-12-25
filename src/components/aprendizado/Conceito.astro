@@ -14,6 +14,7 @@ import Palpite from "./Palpite.astro";
 import Setas from "./Setas.astro";
 import Ordem from "./Ordem.astro";
 import Camadas from "./Camadas.astro";
+import Cena3D from "./Cena3D.astro";
 import ExpliqueVoce from "./ExpliqueVoce.astro";
 import H3 from "./H3.astro";
 import Bancada from "./Bancada.astro";
@@ -29,7 +30,7 @@ const exercicio = await getEntry("exercicios", conceito.id);
 const texto = (await getEntry("textos", `${conceito.id}/${lang}`))!;
 const { Content } = await render(texto);
 // Na aula o título do conceito é h2, então as seções do texto descem para h3.
-const pecas = { Camadas, Troca, Palpite, Setas, Ordem, ExpliqueVoce, Bancada, Terminal };
+const pecas = { Camadas, Cena3D, Troca, Palpite, Setas, Ordem, ExpliqueVoce, Bancada, Terminal };
 const componentes = nivel === 1 ? pecas : { ...pecas, h2: H3 };
 const Titulo = `h${nivel}` as "h1" | "h2";
 ---

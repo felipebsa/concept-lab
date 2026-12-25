@@ -16,15 +16,15 @@ quiz:
     alternativas:
       - {"texto": {"pt": "Não, vale só para a consulta em que foi escrita", "en": "No, it lives only for the query it is written in"}, "explica": {"pt": "Depois do ponto e vírgula, o nome não existe.", "en": "After the semicolon the name is gone."}, "correta": true}
       - {"texto": {"pt": "Sim, até a conexão fechar", "en": "Yes, until the connection closes"}, "explica": {"pt": "Isso é tabela temporária.", "en": "That is a temporary table."}}
-      - {"texto": {"pt": "Sim, como uma view", "en": "Yes, like a view"}, "explica": {"pt": "A view fica gravada; a CTE não.", "en": "A view is stored; a CTE is not."}}
+      - {"texto": {"pt": "Sim, como uma view, disponível para outras consultas", "en": "Yes, like a view, available to other queries"}, "explica": {"pt": "A view fica gravada; a CTE não.", "en": "A view is stored; a CTE is not."}}
   - pergunta: {"pt": "Por que somar numa CTE antes de juntar duas tabelas?", "en": "Why sum in a CTE before joining two tables?"}
     alternativas:
       - {"texto": {"pt": "Para ter uma linha por chave e não multiplicar", "en": "To get one row per key and avoid multiplying"}, "explica": {"pt": "É o conserto do JOIN que dobra a soma.", "en": "It is the fix for the join that doubles the sum."}, "correta": true}
-      - {"texto": {"pt": "Porque a CTE é sempre mais rápida", "en": "Because a CTE is always faster"}, "explica": {"pt": "O motivo é a correção do resultado.", "en": "The reason is correctness."}}
+      - {"texto": {"pt": "Porque a CTE é sempre mais rápida que uma subquery no FROM", "en": "Because a CTE is always faster than a subquery in FROM"}, "explica": {"pt": "O motivo é a correção do resultado.", "en": "The reason is correctness."}}
       - {"texto": {"pt": "Porque JOIN não aceita subquery", "en": "Because JOIN does not accept subqueries"}, "explica": {"pt": "Aceita.", "en": "It does."}}
   - pergunta: {"pt": "MATERIALIZED numa CTE faz o quê?", "en": "What does MATERIALIZED do on a CTE?"}
     alternativas:
       - {"texto": {"pt": "Obriga a calcular o resultado separadamente, sem fundir", "en": "Forces it to be computed separately, not merged"}, "explica": {"pt": "Útil quando o cálculo é caro e usado várias vezes; impede que filtros de fora entrem nele.", "en": "Useful when the computation is expensive and reused; outer filters cannot be pushed into it."}, "correta": true}
-      - {"texto": {"pt": "Grava a CTE em disco para sempre", "en": "Saves the CTE to disk forever"}, "explica": {"pt": "Vale só durante a consulta.", "en": "It lasts only for the query."}}
+      - {"texto": {"pt": "Grava o resultado em disco para as próximas consultas usarem", "en": "Saves the result to disk for later queries to reuse"}, "explica": {"pt": "Vale só durante a consulta.", "en": "It lasts only for the query."}}
       - {"texto": {"pt": "Cria um índice", "en": "Creates an index"}, "explica": {"pt": "Não cria índice.", "en": "It creates no index."}}
 revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

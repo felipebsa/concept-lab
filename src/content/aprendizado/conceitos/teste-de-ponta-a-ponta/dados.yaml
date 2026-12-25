@@ -15,17 +15,17 @@ fontes:
 quiz:
   - pergunta: {"pt": "O botão existe no DOM, mas um aviso o cobre. Qual teste tende a pegar?", "en": "A button exists but a banner covers it. Which test tends to catch it?"}
     alternativas:
-      - {"texto": {"pt": "Teste de componente no jsdom", "en": "Component test in jsdom"}, "explica": {"pt": "jsdom não tem layout.", "en": "jsdom has no layout."}}
+      - {"texto": {"pt": "Teste de componente no jsdom, que também tem DOM", "en": "Component test in jsdom, which also has a DOM"}, "explica": {"pt": "jsdom não tem layout.", "en": "jsdom has no layout."}}
       - {"texto": {"pt": "Ponta a ponta em navegador real", "en": "End-to-end in a real browser"}, "explica": {"pt": "O clique espera o elemento receber o evento.", "en": "The click waits for the element to receive the event."}, "correta": true}
       - {"texto": {"pt": "Teste unitário da função", "en": "A unit test of the function"}, "explica": {"pt": "Não vê a tela.", "en": "It never sees the screen."}}
   - pergunta: {"pt": "Um teste falha às vezes porque usa espera fixa de 1 segundo. O que fazer?", "en": "A test fails sometimes because it sleeps 1 second. What to do?"}
     alternativas:
-      - {"texto": {"pt": "Aumentar para 10 segundos", "en": "Raise it to 10 seconds"}, "explica": {"pt": "Fica lento e ainda pode falhar.", "en": "Slow and may still fail."}}
+      - {"texto": {"pt": "Aumentar a espera fixa para 10 segundos", "en": "Raise the fixed wait to 10 seconds"}, "explica": {"pt": "Fica lento e ainda pode falhar.", "en": "Slow and may still fail."}}
       - {"texto": {"pt": "Repetir até passar", "en": "Retry until it passes"}, "explica": {"pt": "Esconde o problema.", "en": "It hides the problem."}}
       - {"texto": {"pt": "Esperar pelo que precisa aparecer", "en": "Wait for what must appear"}, "explica": {"pt": "As consultas do Playwright já esperam.", "en": "Playwright locators already wait."}, "correta": true}
   - pergunta: {"pt": "Por que cada teste cria o próprio dado?", "en": "Why does each test create its own data?"}
     alternativas:
-      - {"texto": {"pt": "Para ficar mais rápido", "en": "To run faster"}, "explica": {"pt": "Criar dado custa tempo.", "en": "Creating data costs time."}}
+      - {"texto": {"pt": "Para a suíte rodar mais rápido em um só processo", "en": "So the suite runs faster in a single process"}, "explica": {"pt": "Criar dado custa tempo.", "en": "Creating data costs time."}}
       - {"texto": {"pt": "Para não depender do que outro deixou", "en": "So it does not depend on what another left"}, "explica": {"pt": "Assim a ordem não importa.", "en": "Then order does not matter."}, "correta": true}
       - {"texto": {"pt": "Porque o navegador exige", "en": "Because the browser requires it"}, "explica": {"pt": "O navegador não exige nada disso.", "en": "The browser requires no such thing."}}
 revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

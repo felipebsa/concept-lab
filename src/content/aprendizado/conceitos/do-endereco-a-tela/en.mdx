@@ -1,0 +1,71 @@
+
+## The problem
+
+"The orders page is slow." The snack bar (made up) complains, and someone has already started compressing images. Before changing anything you need to know in which part of the path the time goes.
+
+## The analogy and where it fails
+
+It is a delivery order: find the address, call, wait for the cooking, receive and plate it. It fails because the browser does not wait for the whole delivery: it starts building the screen with what has arrived and keeps asking for the rest.
+
+## The path
+
+1. **DNS**: name becomes IP ([IP and DNS](/en/aprendizado/conceito/ip-e-dns)).
+2. **Connection and TLS** ([HTTPS and TLS](/en/aprendizado/conceito/https-e-tls)).
+3. **Request and response**: the HTML arrives ([HTTP request](/en/aprendizado/conceito/pedido-http)).
+4. **Trees**: DOM from HTML, CSSOM from CSS.
+5. **Layout and paint**: positions and pixels.
+
+[MDN](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work) (read on 2026-12-24) details each. The browser also fetches files early while reading the HTML. Steps already done may be skipped: the IP is cached and the connection reused.
+
+## The part you control most
+
+```html
+<head><script src="/a.js"></script></head>
+<body><h1>Orders</h1></body>
+```
+
+```js
+console.log(String(document.querySelector("h1")));
+```
+
+<Palpite pergunta="What does the script print? And with defer on the tag?">
+
+Run in Chromium:
+
+```text
+without: null
+defer: [object HTMLHeadingElement]
+```
+
+Without `defer`, the script ran before the `h1` existed. `type="module"` behaved like `defer`.
+
+</Palpite>
+
+CSS also holds the screen: the browser paints only once it has the styles. So CSS goes in `head`, lean, and the script gets `defer`.
+
+## Find the largest part
+
+The times below are **made up**, shaped like what the network tab shows for the first file:
+
+```js roda
+const stages = { DNS: 20, connect: 40, first_byte: 900, download: 60 };
+const total = Object.values(stages).reduce((a, b) => a + b, 0);
+const [worst, ms] = Object.entries(stages).sort((a, b) => b[1] - a[1])[0];
+console.log(total, worst, Math.round((ms / total) * 100) + "%");
+```
+
+```text saida
+1020 first_byte 88%
+```
+
+Here compressing images changes nothing: 88% of this request is waiting for the first byte. The cause is on the server (a slow query, say) or in the distance. If download were the largest, the file would be big. If everything arrived fast and the screen stayed frozen, the suspect would be JavaScript on the main thread, the subject of the [event loop](/en/aprendizado/conceito/event-loop).
+
+## When not to go into detail
+
+For a 500 error, how the page is drawn does not matter: read the server log. The most common mistake is optimising what is easy to see instead of the part that is slow. Measure, change one thing and measure again, on the same network and with the cache in the same state, or the comparison means nothing.
+
+## How interviews ask it
+
+A typical question: "what happens when you type an address and press Enter?". A good answer follows the order, says what may come from cache, goes deeper where you know best and ties each step to a symptom you have seen or could measure.
+
+<ExpliqueVoce conceito="do-endereco-a-tela" lang="en" pergunta="Open the network tab on a site of yours: which stretch takes longest?" />

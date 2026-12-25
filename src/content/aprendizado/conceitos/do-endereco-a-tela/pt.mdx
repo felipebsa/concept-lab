@@ -1,0 +1,71 @@
+
+## O problema
+
+"A página de pedidos está lenta." A lanchonete (inventada) reclama, e alguém já começou a comprimir imagens. Antes de mexer, é preciso saber em que trecho do caminho o tempo está indo.
+
+## A analogia e onde ela falha
+
+É um pedido de delivery: achar o endereço, ligar, esperar o preparo, receber e montar o prato. Falha porque o navegador não espera a entrega completa: ele começa a montar a tela com o que já chegou e vai pedindo o resto.
+
+## O caminho
+
+1. **DNS**: nome vira IP ([IP e DNS](/aprendizado/conceito/ip-e-dns)).
+2. **Conexão e TLS** ([HTTPS e TLS](/aprendizado/conceito/https-e-tls)).
+3. **Pedido e resposta**: chega o HTML ([pedido HTTP](/aprendizado/conceito/pedido-http)).
+4. **Árvores**: DOM a partir do HTML, CSSOM a partir do CSS.
+5. **Layout e pintura**: posições e pixels.
+
+A [MDN](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work) (lida em 24/12/2026) detalha cada um. O navegador também adianta a busca de arquivos enquanto lê o HTML. Etapas já feitas podem ser puladas: o IP fica em cache e a conexão é reaproveitada.
+
+## O trecho que você controla mais
+
+```html
+<head><script src="/a.js"></script></head>
+<body><h1>Pedidos</h1></body>
+```
+
+```js
+console.log(String(document.querySelector("h1")));
+```
+
+<Palpite pergunta="O que o script imprime? E com defer na tag?">
+
+Rodado em Chromium:
+
+```text
+sem: null
+defer: [object HTMLHeadingElement]
+```
+
+Sem `defer`, o script rodou antes de o `h1` existir. `type="module"` se comportou como `defer`.
+
+</Palpite>
+
+O CSS também segura a tela: o navegador só pinta depois de ter os estilos. Por isso o CSS vai no `head`, enxuto, e o script leva `defer`.
+
+## Achar o maior trecho
+
+Os tempos abaixo são **inventados**, no formato do que a aba de rede mostra para o primeiro arquivo:
+
+```js roda
+const etapas = { DNS: 20, conexao: 40, primeiro_byte: 900, download: 60 };
+const total = Object.values(etapas).reduce((a, b) => a + b, 0);
+const [pior, ms] = Object.entries(etapas).sort((a, b) => b[1] - a[1])[0];
+console.log(total, pior, Math.round((ms / total) * 100) + "%");
+```
+
+```text saida
+1020 primeiro_byte 88%
+```
+
+Aqui, comprimir imagem não mexe em nada: 88% do tempo deste pedido é esperar o primeiro byte. A causa está no servidor (uma consulta lenta, por exemplo) ou na distância. Se o maior fosse o download, o arquivo estaria grande. Se tudo baixasse rápido e a tela continuasse travada, o suspeito seria JavaScript na thread principal, tema do [event loop](/aprendizado/conceito/event-loop).
+
+## Quando não detalhar
+
+Para um erro 500, o desenho da página não importa: olhe o log do servidor. O erro mais comum é otimizar o que é fácil de ver em vez do trecho que demora. Meça, mude uma coisa e meça de novo, na mesma rede e com o cache no mesmo estado, senão a comparação não vale.
+
+## Como cobram isso
+
+Pergunta típica: "o que acontece quando você digita um endereço e aperta Enter?". Uma boa resposta segue a ordem, diz o que pode vir do cache, aprofunda no trecho que você conhece melhor e liga cada etapa a um sintoma que já viu ou saberia medir.
+
+<ExpliqueVoce conceito="do-endereco-a-tela" lang="pt" pergunta="Abra a aba de rede num site seu: qual trecho leva mais tempo?" />

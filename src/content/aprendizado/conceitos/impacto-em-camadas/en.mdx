@@ -1,0 +1,71 @@
+The meteor reaches the ground and simply stops. You add an orange sphere that appears, and it looks like a balloon.
+
+## The problem
+
+A real hit changes several things at once: the light of the place, the air, the ground, the viewer's eye. A single effect, however big, reads as a new object.
+
+<Palpite pergunta="Which should last less: the flash or the sparks?">
+
+The flash. In the lab it peaks in 0.05 s and falls; sparks live 1 to 2.6 s.
+
+</Palpite>
+
+<Cena3D lang="en" nome="impacto" alt="An orange ring opens on the ground beside a tower, lit by a flash." legenda="Trigger with one layer at a time and then all. With motion paused nothing shakes." />
+
+## How it works
+
+1. **Trigger.** Once, when progress crosses the threshold. A flag stops repeats.
+2. **Flash.** Rises linearly to the peak and falls exponentially.
+3. **Wave.** A ring that grows with a soft out and loses opacity.
+4. **Sparks.** Particles from the pool, with gravity.
+5. **Shake.** Strength falling squared to zero, always around the base position.
+
+```python roda
+import math
+
+def flash(t, attack=0.05, decay=0.35):
+    return t / attack if t < attack else math.exp(-(t - attack) / decay)
+
+for t in (0.025, 0.05, 0.4, 1.0):
+    print(f"{t:>5} s: {flash(t):.2f}")
+```
+
+```text saida
+0.025 s: 0.50
+ 0.05 s: 1.00
+  0.4 s: 0.37
+  1.0 s: 0.07
+```
+
+## In real code
+
+```js
+efeitos.flash = tempo < ATAQUE_FLASH
+  ? tempo / ATAQUE_FLASH
+  : Math.exp(
+      -(tempo - ATAQUE_FLASH) / DECAIMENTO_FLASH);
+```
+
+[See `impacto.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-04-meteoro-torre/impacto.js#L86-L120) and the [flag in `scroll.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-04-meteoro-torre/scroll.js#L13-L27). `impacto.js` only computes numbers; the light, camera and sky files apply them.
+
+## Accessibility
+
+WCAG rule 2.3.1 is no more than three flashes per second, unless small or faint enough. With reduced motion, show the result (red sky, rock on the ground) without flash or shake.
+
+## When not to overdo it
+
+On a product site, a screen shake or flash gets in the way of what you are selling. Keep the impact for one moment. The common mistake is giving every layer the same duration: all start and end together and lose weight.
+
+## Going back
+
+Scroll allows going back, so the impact must know how to undo. In the lab, when progress drops below the threshold the flag re-arms, the rock reappears and the red sky falls faster than it rose. Sparks already emitted finish falling. Decide for each layer: is it an event, running to the end, or a state, following position? Mixing them without deciding leaves a red sky over a meteor still in the air.
+
+## Tuning the numbers
+
+Put every duration and strength in a constant at the top of the file, as `impacto.js` does, and add a key or button that fires the effect without scrolling. You will replay it dozens of times until it is right, and scrolling the page each try tires.
+
+## How it gets asked
+
+"How do you fire an effect only once from scrolling?" A good answer uses a threshold, a re-arming flag, time animation separate from scroll position, and mentions reduced motion.
+
+<ExpliqueVoce conceito="impacto-em-camadas" lang="en" pergunta="Describe the impact layers and why each has its own duration." />

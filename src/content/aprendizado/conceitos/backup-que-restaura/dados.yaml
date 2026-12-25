@@ -17,16 +17,16 @@ quiz:
   - pergunta: {"pt": "Qual prova que o backup funciona?", "en": "What proves a backup works?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Restaurar e conferir os dados", "en": "Restoring and checking the data"}, "explica": {"pt": "É o único teste real.", "en": "It is the only real test."}}
-      - {"texto": {"pt": "O arquivo existir", "en": "The file existing"}, "explica": {"pt": "Pode estar vazio ou corrompido.", "en": "It may be empty or corrupt."}}
+      - {"texto": {"pt": "Ver que o arquivo do backup existe", "en": "Seeing that the backup file exists"}, "explica": {"pt": "Pode estar vazio ou corrompido.", "en": "It may be empty or corrupt."}}
       - {"texto": {"pt": "O agendamento dizer que rodou", "en": "The schedule saying it ran"}, "explica": {"pt": "Rodar não é salvar certo.", "en": "Running is not saving right."}}
   - pergunta: {"pt": "Réplica do banco substitui backup?", "en": "Does a database replica replace backup?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Não, um apagamento é replicado", "en": "No, a deletion replicates"}, "explica": {"pt": "A réplica copia o erro.", "en": "The replica copies the mistake."}}
-      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "Protege de falha de máquina, não de erro.", "en": "It protects against machine failure, not mistakes."}}
+      - {"texto": {"pt": "Sim, pois há outra cópia dos dados", "en": "Yes, as there is another copy of the data"}, "explica": {"pt": "Protege de falha de máquina, não de erro.", "en": "It protects against machine failure, not mistakes."}}
       - {"texto": {"pt": "Só com duas", "en": "Only with two"}, "explica": {"pt": "Todas copiam.", "en": "All copy."}}
   - pergunta: {"pt": "Por que várias datas?", "en": "Why several dates?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "O dano pode ser percebido dias depois", "en": "Damage may be noticed days later"}, "explica": {"pt": "A última cópia já vem estragada.", "en": "The latest copy is already broken."}}
       - {"texto": {"pt": "Para gastar espaço", "en": "To use space"}, "explica": {"pt": "É proteção.", "en": "It is protection."}}
-      - {"texto": {"pt": "Exigência do banco", "en": "Database requirement"}, "explica": {"pt": "É decisão sua.", "en": "It is your call."}}
+      - {"texto": {"pt": "Porque o banco exige várias datas para restaurar", "en": "Because the database requires several dates to restore"}, "explica": {"pt": "É decisão sua.", "en": "It is your call."}}
 revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

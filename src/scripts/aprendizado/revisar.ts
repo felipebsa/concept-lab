@@ -130,6 +130,7 @@ function fim(todas: PerguntaRevisao[], acertos: number, total: number, erradas: 
   if (total) titulo.focus();
 }
 
+if (!vistos().size) pagina.querySelector(".resumo")!.textContent = textos.resumoNovo!;
 estado.textContent = textos.carregando!;
 fetch(pagina.dataset.dados!)
   .then((r) => (r.ok ? (r.json() as Promise<PerguntaRevisao[]>) : Promise.reject(new Error(String(r.status)))))
