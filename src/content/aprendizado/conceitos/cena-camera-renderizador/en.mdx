@@ -1,0 +1,94 @@
+You ask an AI for a spinning cube. The code arrives, runs with no console error, and the page is an empty rectangle. There is no message to paste back. To fix it, you need to know which pieces had to be there.
+
+## The problem
+
+On an ordinary page, an element written in HTML shows up. In 3D it does not: between the object and the pixel there are four things you wire by hand, and each one fails silently.
+
+Think of a film set. The **scene** is the stage, the **camera** is where you shoot from, the **renderer** develops the picture and puts it on the page, and the **loop** repeats that to make a film. The analogy fails in one place: on a set, whatever is there gets filmed. Here an object can exist in memory and not be on stage.
+
+<Palpite pergunta="Mentally remove the cube's scene.add. What does the console show?">
+
+Nothing. The cube exists as a JavaScript object, the scene is empty, and drawing an empty scene is a valid operation.
+
+</Palpite>
+
+Break it yourself, one piece at a time.
+
+<Cena3D lang="en" nome="tela-preta" alt="An olive cube on a dark background." legenda="Turn off scene.add, move the camera to 0, or change the material and remove the light." />
+
+## How it works
+
+1. **Scene.** A container. Only what goes in through `scene.add` is drawn.
+2. **Camera.** `PerspectiveCamera` mimics the eye: far things look smaller. It takes four numbers: `fov` (vertical angle in degrees), `aspect` (width divided by height), `near` and `far` (the shortest and longest distance it sees).
+3. **Renderer.** Creates a `<canvas>` and draws on it, using the graphics card through WebGL. The canvas does not put itself on the page.
+4. **Loop.** Each `render` is one photo. Without repeating, the picture stays still.
+
+Visible objects have two parts: **geometry** (the shape) and **material** (the look). `MeshBasicMaterial` shows flat color and ignores light. `MeshStandardMaterial` computes color from light; with no light it comes out black.
+
+## In real code
+
+Felipe's first lab labels each piece with a comment:
+
+```js
+const scene = new THREE.Scene();
+const cube = new THREE.Mesh(
+  new THREE.BoxGeometry(1, 1, 1),
+  new THREE.MeshBasicMaterial({ color: 0x9b9b3b })
+);
+scene.add(cube);
+
+const camera = new THREE.PerspectiveCamera(
+  75, innerWidth / innerHeight, 0.1, 100);
+camera.position.z = 3;
+
+const renderer = new THREE.WebGLRenderer();
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+```
+
+[See `lab-01/main.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-01/main.js#L3-L38)
+
+## The order to check
+
+With an empty or black screen, in this order:
+
+1. Was the object added to the scene?
+2. Is anything calling `render`?
+3. Is the canvas on the page, with a size above zero?
+4. Is the camera away from the object and pointing at it? Is the object between `near` and `far`?
+5. It shows, but black? The material lacks light. Swap in `MeshBasicMaterial` to tell the two causes apart.
+
+"Does it fit in the camera?" is simple trigonometry:
+
+```python roda
+import math
+
+def visible_height(fov, distance):
+    return 2 * distance * math.tan(math.radians(fov) / 2)
+
+for distance in (0.5, 3, 10):
+    h = visible_height(75, distance)
+    print(f"at {distance:>4} away, {h:.2f} of height fits")
+```
+
+```text saida
+at  0.5 away, 0.77 of height fits
+at    3 away, 4.60 of height fits
+at   10 away, 15.35 of height fits
+```
+
+A cube of side 1 seen from 3 units takes about a fifth of the height. At 0.5, its front face is right on top of the camera.
+
+## When the window changes
+
+On resize or phone rotation, three lines: `camera.aspect = width / height`, `camera.updateProjectionMatrix()` and `renderer.setSize(width, height)`. The projection matrix is the math that takes a 3D point to the screen; it stays stale until you ask for a recalculation.
+
+## When not to use Three.js
+
+For a product that only needs to be shown from one angle, a photo or video is lighter, works on any device and never leaves a black screen. Real-time 3D pays off when the person controls something: turns it, opens it, changes the color, or when the scene reacts to scrolling in a way a video could not. The common mistake is the opposite: building a whole scene for an ornament.
+
+## How it gets asked
+
+"A Three.js scene shows nothing and there is no error. How do you investigate?" A good answer does not guess: it separates causes. First confirm the canvas is on the page and has a size; then that `render` runs; then that the object is in the scene, in front of the camera and between `near` and `far`; last, light and material, swapping in `MeshBasicMaterial` to isolate. Showing the order and the reason is worth more than reciting class names.
+
+<ExpliqueVoce conceito="cena-camera-renderizador" lang="en" pergunta="My screen is black with no error. What do you ask, in what order, and why that order?" />

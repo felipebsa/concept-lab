@@ -153,3 +153,7 @@ Gráfico de mercado: um arquivo em `mercado/<id>.yaml`. `fonte`, `url`, `licenca
 - Logo novo: `public/stacks/<id>.svg` (ou `.webp`), com a cor e a forma da marca, sem mudança. Anote a origem em `public/stacks/LICENSE.txt`.
 
 O build para e diz o arquivo quando uma ligação aponta para algo que não existe.
+
+## Cena 3D
+
+`<Cena3D lang="pt" nome="tela-preta" alt="..." legenda="..." />`. A cena é `src/scripts/aprendizado/cenas/<nome>.ts`, que exporta por padrão uma função `Montar` (veja `cenas/tipos.ts`): devolve os controles, `quadro(dt, valores)` e `medir`. O `three` só é baixado quando a cena liga: sozinha no computador, e com um toque no celular, com economia de dados ou com movimento reduzido (aí ela também começa parada). A imagem parada `public/cenas/<nome>.jpg` sai de `node scripts/fotografar-cenas.ts http://localhost:4321/aprendizado/conceitos/<id>` com o `npm run preview` ligado.

@@ -1,0 +1,49 @@
+id: loop-e-delta-time
+trilha: web3d
+nivel: 1
+pergunta:
+  pt: "Por que a animação corre mais rápido em alguns aparelhos?"
+  en: "Why does the animation run faster on some devices?"
+resposta:
+  pt: "Porque ela anda um passo fixo por quadro, e telas diferentes mostram quantidades diferentes de quadros por segundo. Meça o tempo desde o quadro anterior (delta) e multiplique a velocidade por ele. Assim a velocidade fica em unidades por segundo."
+  en: "Because it takes a fixed step per frame, and different screens show different numbers of frames per second. Measure the time since the previous frame (delta) and multiply the speed by it. Speed is then in units per second."
+cobrado: [dia-a-dia, entrevista]
+cobrado_porque:
+  pt: "Aparece em qualquer animação feita à mão com requestAnimationFrame, e é uma pergunta comum sobre como o navegador desenha."
+  en: "It shows up in any hand-made requestAnimationFrame animation, and is a common question about how the browser paints."
+prerequisitos: [cena-camera-renderizador]
+codigo:
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: lab-01/main.js, linhas: "23-31" }
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: lab-04-meteoro-torre/loop.js, linhas: "19-62" }
+fontes:
+  - { titulo: "MDN: requestAnimationFrame", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame", acessado: 2026-12-24 }
+  - { titulo: "three.js r187: Timer", url: "https://github.com/mrdoob/three.js/blob/r187/src/core/Timer.js", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "O loop faz bola.position.x += 0.05. Numa tela de 60 Hz a bola cruza a cena em 4 segundos. E numa de 120 Hz?", en: "The loop does ball.position.x += 0.05. On a 60 Hz screen the ball crosses in 4 seconds. On 120 Hz?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Em 2 segundos", en: "In 2 seconds" }
+        explica: { pt: "O dobro de quadros por segundo dá o dobro de passos por segundo.", en: "Twice the frames per second means twice the steps per second." }
+      - texto: { pt: "Nos mesmos 4 segundos, só que mais lisa", en: "In the same 4 seconds, only smoother" }
+        explica: { pt: "Seria assim se o passo dependesse do tempo. Aqui ele depende do número de quadros.", en: "That would be true if the step depended on time. Here it depends on the frame count." }
+      - texto: { pt: "Em 8 segundos", en: "In 8 seconds" }
+        explica: { pt: "Mais quadros não dividem o passo, repetem o passo mais vezes.", en: "More frames do not split the step, they repeat it more often." }
+  - pergunta: { pt: "A pessoa volta à aba depois de um minuto e o meteoro atravessa o chão. Qual a causa provável?", en: "The person returns to the tab after a minute and the meteor goes through the floor. Likely cause?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "O primeiro delta veio com o minuto inteiro", en: "The first delta carried the whole minute" }
+        explica: { pt: "Abas escondidas pausam o loop. Timer.connect(document) zera a contagem na volta; limitar o delta também protege.", en: "Hidden tabs pause the loop. Timer.connect(document) resets on return; capping delta also protects." }
+      - texto: { pt: "O navegador desenhou os quadros atrasados todos de uma vez", en: "The browser drew all the missed frames at once" }
+        explica: { pt: "Quadros perdidos não são refeitos.", en: "Missed frames are not replayed." }
+      - texto: { pt: "A câmera perdeu a matriz de projeção", en: "The camera lost its projection matrix" }
+        explica: { pt: "A matriz não muda por trocar de aba.", en: "Switching tabs does not change the matrix." }
+  - pergunta: { pt: "Dentro do loop, qual ordem está certa?", en: "Inside the loop, which order is right?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Atualizar o estado e depois renderizar", en: "Update state, then render" }
+        explica: { pt: "A foto sai com o estado deste quadro.", en: "The photo shows this frame's state." }
+      - texto: { pt: "Renderizar e depois atualizar", en: "Render, then update" }
+        explica: { pt: "A tela fica sempre um quadro atrasada.", en: "The screen is always one frame behind." }
+      - texto: { pt: "Tanto faz, são quadros muito curtos", en: "It does not matter, frames are short" }
+        explica: { pt: "O atraso de um quadro aparece em tudo que segue o dedo ou a rolagem.", en: "A one-frame lag shows in anything that follows a finger or the scroll." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
