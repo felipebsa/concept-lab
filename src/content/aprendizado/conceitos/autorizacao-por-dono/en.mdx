@@ -50,6 +50,22 @@ select(Order).where(Order.id == id,
 
 An administrator may see everything. That rule lives in a single function called by every route, so it changes in one place. [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) advises denying by default and checking permission on every request.
 
+The role comes from the session too. If the route believes what the client wrote, anyone becomes an administrator:
+
+```python roda
+def may_delete(body, session):
+    loose = body.get("role") == "admin"
+    right = session["role"] == "admin"
+    return loose, right
+
+print(may_delete({"role": "admin"},
+                 {"role": "member"}))
+```
+
+```text saida
+(True, False)
+```
+
 ## Test the hostile case
 
 The test that matters is not "ana sees hers" but "ana does **not** see bia's", for reading, changing and deleting. That needs a test database holding two people's data.
@@ -61,5 +77,7 @@ It is the doorman who checks the badge but lets you open any locker. It fails be
 ## When it is not needed
 
 Public data, such as the catalogue, has no owner. The most common mistake is protecting the list and forgetting the detail route, or the reverse.
+
+Practise with the questions on [401 and 403](/en/aprendizado/perguntas/be-401-403) and on [object access](/en/aprendizado/perguntas/be-acesso-objeto).
 
 <ExpliqueVoce conceito="autorizacao-por-dono" lang="en" pergunta="List the routes of a system of yours that take an id and say which check the owner." />

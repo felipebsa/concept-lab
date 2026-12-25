@@ -1,0 +1,78 @@
+The client form says "name too short" and, at the same time, wipes what the person typed. To see why, start with the two places a value can live.
+
+## Controlled: state is in charge
+
+```jsx
+const [v, set] = useState('')
+<input value={v}
+  onChange={e => set(e.target.value.toUpperCase())} />
+```
+
+The field always shows the state. Each keystroke calls `set` and renders again. We typed three letters in a test with React 19.3 ("controlado" means controlled):
+
+```text
+controlado: ANA renders: 4
+```
+
+One initial render and one per key. That is normal and cheap for a field, and it is what enables masks, counters and buttons that react to the text.
+
+## On submit: the DOM holds it
+
+If the value only matters on submit, you need no state. In React 19, pass a function to `action`: it receives a `FormData` with everything that has a `name`. `useActionState` keeps what the function returns and tells you whether it is still running.
+
+```jsx
+async function salvar(anterior, dados) {
+  const nome = dados.get('nome').trim()
+  if (nome.length < 2)
+    return { erro: 'Nome curto demais', nome }
+  return { salvo: nome }
+}
+
+function Cadastro() {
+  const [estado, enviar, pendente] =
+    useActionState(salvar, {})
+  return (
+    <form action={enviar}>
+      <input name="nome" />
+      <p>{estado.erro}</p>
+      <button disabled={pendente}>Salvar</button>
+    </form>
+  )
+}
+```
+
+<Palpite pergunta="The person types only A and submits. Does the field still hold A?">
+
+```text
+sem devolver o valor: erro="Nome curto demais" campo=""
+com defaultValue do estado: erro="Nome curto demais" campo="A"
+```
+
+It does not. When the action finishes without throwing, React resets uncontrolled fields. A validation error that is **returned** is a normal finish. The second line uses `<input name="nome" defaultValue={estado.nome} />`: the value comes back.
+
+</Palpite>
+
+## In real code
+
+Nidaris takes the other path: controlled fields in a `values` object and an `onSubmit` that locks the button, calls the API and shows the error.
+
+```jsx
+async function submit(event) {
+  event.preventDefault()
+  setError(null)
+  setSaving(true)
+  // builds the body and calls the API
+}
+```
+
+There the form changes with what you pick (extra fields per property type), so keeping values in state earns its cost.
+
+## Watch out
+
+Validating in the browser helps the person and protects nothing: the API must validate again. Disabling the button while sending prevents double clicks, but does not replace [idempotency](/en/aprendizado/conceito/idempotencia) on the server.
+
+## How it is asked
+
+**Common question:** "Controlled versus uncontrolled components?" A good answer says who holds the value (state or DOM), what each makes easy and one case for each.
+
+<ExpliqueVoce conceito="formularios-no-react" lang="en" pergunta="Explain why the field ended up empty after the error." />

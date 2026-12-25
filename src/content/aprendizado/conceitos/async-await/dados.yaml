@@ -1,0 +1,57 @@
+id: async-await
+trilha: javascript
+nivel: 2
+apelidos: {pt: [async, await, assíncrono], en: [async, await, asynchronous]}
+pergunta: {pt: 'await trava o programa?', en: 'Does await block the program?'}
+resposta: {pt: 'Não. await pausa só aquela função async e devolve o controle; o resto segue. A função continua quando a promise termina. Dois await seguidos esperam um de cada vez: para rodar juntos, crie as promises e espere com Promise.all.', en: 'No. await pauses only that async function and hands control back; everything else goes on. The function resumes when the promise settles. Two awaits in a row wait one after the other: to run together, create the promises and await Promise.all.'}
+cobrado:
+- entrevista
+- dia-a-dia
+cobrado_porque: {pt: 'É como se escreve código assíncrono hoje, e await em série é um desperdício comum.', en: 'It is how async code is written today, and serial awaits are a common waste.'}
+portas: []
+prerequisitos:
+- promises
+relacionados:
+- event-loop
+- quando-async-ajuda
+fontes:
+- titulo: 'MDN: async function'
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function
+  acessado: &id001 2026-12-24
+- titulo: 'MDN: Using promises'
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises
+  acessado: *id001
+codigo:
+- {repo: JS-Studies, caminho: practice/DOM/04/script.js, commit: 20f34cdcd0d872cbf01160ddc727e1127a810576, linhas: 65-81}
+quiz:
+- pergunta: {pt: 'O que uma função async devolve?', en: 'What does an async function return?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Sempre uma promise, en: Always a promise}
+    explica: {pt: Até um return 1 vira promise., en: Even return 1 becomes a promise.}
+  - texto: {pt: O valor direto, en: The value itself}
+    explica: {pt: Ele vem embrulhado., en: It comes wrapped.}
+  - texto: {pt: undefined até o await, en: undefined until the await}
+    explica: {pt: A promise é devolvida na hora., en: The promise is returned at once.}
+- pergunta: {pt: 'Duas buscas independentes de 1 s cada, com await uma depois da outra, levam quanto?', en: 'Two independent 1 s requests, awaited one after the other, take how long?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Cerca de 2 s, en: About 2 s}
+    explica: {pt: A segunda só começa quando a primeira acaba., en: The second only starts when the first ends.}
+  - texto: {pt: Cerca de 1 s, en: About 1 s}
+    explica: {pt: Só se as duas começarem juntas., en: Only if both start together.}
+  - texto: {pt: Instantâneo, en: Instantly}
+    explica: {pt: A rede continua demorando., en: The network still takes time.}
+- pergunta: {pt: 'Como tratar o erro de um await?', en: 'How do you handle the error of an await?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Com try e catch em volta, en: With try and catch around it}
+    explica: {pt: A rejeição vira exceção naquele ponto., en: The rejection becomes an exception there.}
+  - texto: {pt: Com if no resultado, en: With an if on the result}
+    explica: {pt: O resultado nem chega a existir., en: The result never comes to exist.}
+  - texto: {pt: Não há como, en: There is no way}
+    explica: {pt: 'Há, com try.', en: 'There is, with try.'}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

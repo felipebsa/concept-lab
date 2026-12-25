@@ -1,0 +1,60 @@
+Todos os testes passam, o deploy sai e ninguém consegue entrar: a variável com o endereço da API foi para a produção apontando para `localhost`.
+
+## O teste que veria
+
+Um navegador de verdade, o app construído e uma tarefa completa. Rodamos este script com Playwright contra o app de teste, a página que lê o nome de um cookie:
+
+```js
+await p.goto('http://localhost:3112/painel')
+console.log('painel:',
+  await p.getByText('olá,').textContent())
+await p.context().addCookies([{ name: 'nome',
+  value: 'Ana', url: 'http://localhost:3112' }])
+await p.reload()
+console.log('com cookie:',
+  await p.getByText('olá,').textContent())
+await p.getByRole('button', { name: 'Excluir' })
+  .click()
+```
+
+<Palpite pergunta="As duas primeiras linhas passam. E o clique em um botão que não existe?">
+
+```text
+painel: olá, visitante
+com cookie: olá, Ana
+locator.click: Timeout 3000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Excluir' })
+```
+
+O clique não falha na hora: o Playwright espera o botão aparecer, até o limite que demos (3 s), e só então diz o que esperava.
+
+</Palpite>
+
+Essa espera automática é o que permite escrever o teste sem `sleep`. Se você precisa de uma pausa fixa, provavelmente falta esperar por algo visível.
+
+## Os três andares
+
+| Teste | Vê | Custo |
+| --- | --- | --- |
+| função | a regra | muito baixo |
+| componente | a interação | baixo |
+| ponta a ponta | o sistema montado | alto |
+
+Muitos embaixo, poucos em cima. Para um sistema como o Nidaris, um bom começo seriam três tarefas: entrar, cadastrar um contrato e marcar um aluguel recebido.
+
+## Para não virar um teste que falha à toa
+
+- Cada teste cria o próprio dado, num banco de teste. Depender do que outro deixou é a fonte mais comum de falha aleatória.
+- Encontre por papel e texto, não por classe CSS.
+- Guarde o rastro (trace) quando falhar, para ver a tela no momento do erro.
+
+## Quando não usar
+
+Para as vinte combinações de validação de um campo: é lento e a falha não diz onde. Isso é teste de função ou de componente.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que você testaria de ponta a ponta?" Poucas jornadas que dão prejuízo se quebrarem, com dado próprio e sem espera fixa.
+
+<ExpliqueVoce conceito="teste-de-ponta-a-ponta" lang="pt" pergunta="Explique o que este teste vê que o teste de componente não vê." />

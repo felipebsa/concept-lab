@@ -1,0 +1,82 @@
+A lista de imóveis mostra o dado da semana passada. Ou, ao contrário, uma página de texto demora como se consultasse o banco a cada visita. As duas perguntas são a mesma: **quando** este HTML foi feito?
+
+## Três momentos
+
+| Onde | Quando | Bom para |
+| --- | --- | --- |
+| Build | uma vez, antes de publicar | o que é igual para todos |
+| Pedido | a cada visita | o que depende de quem pede ou de agora |
+| Navegador | depois de carregar | o que só existe no aparelho |
+
+Este conceito usa o Next.js 16.5 com `cacheComponents: true`, o padrão de projetos novos segundo a documentação (consultada em 24/12/2026). Sem a opção vale o modelo anterior, com regras diferentes.
+
+## O que o build conta
+
+Criamos um app de teste: um texto fixo, uma lista com cache, um relógio, um painel que lê cookie e uma ficha com parâmetro.
+
+<Palpite pergunta="Quais rotas saem estáticas: /sobre, /carros, /hora, /painel?">
+
+```text
+Route (app)         Revalidate  Expire
+┌ ○ /
+├ ○ /_not-found
+├ ○ /api/taxa
+├ ○ /carros                 1h      1d
+├ ◐ /hora
+├   /imovel/[id]
+│ ├ ◐ /imovel/[id]
+│ ├ ○ /imovel/1
+│ └ ○ /imovel/2
+├ ◐ /painel
+└ ○ /sobre
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with
+                        dynamic server-streamed content
+```
+
+`/sobre` e `/carros` são estáticas (a segunda é refeita de hora em hora). `/hora` e `/painel` são parciais.
+
+</Palpite>
+
+## A casca e o buraco
+
+A rota do relógio é assim:
+
+```jsx
+async function Hora() {
+  await connection() // espera um pedido real
+  return <p>agora {new Date().toISOString()}</p>
+}
+export default function Page() {
+  return <><h1>Relógio</h1>
+    <Suspense fallback={<p>carregando</p>}>
+      <Hora />
+    </Suspense></>
+}
+```
+
+No build entram o título e o `carregando`. No pedido, o servidor manda essa casca na hora e completa o buraco por streaming, na mesma resposta. Duas visitas com dois segundos de intervalo mostraram dois horários diferentes.
+
+Nos parâmetros, `generateStaticParams` diz quais valores gerar no build: por isso `/imovel/1` e `/imovel/2` aparecem como estáticas.
+
+## Quando o Next recusa
+
+Tiramos o `Suspense` de uma página que lê `cookies()`. O build falhou:
+
+```text
+Error: Route "/erro": Next.js encountered uncached
+or runtime data during prerendering.
+```
+
+Há três saídas, que a própria mensagem lista: pôr o acesso dentro de um `Suspense`, guardar o resultado com `"use cache"` ou declarar que a rota bloqueia.
+
+## Quando nada disso importa
+
+Num sistema atrás de login, onde tudo é por usuário, sobra pouco para gerar no build. O Nidaris é assim: a tela é um componente de cliente que busca os dados na API depois de carregar. É uma escolha válida, que paga com uma tela vazia no primeiro momento e nenhum conteúdo para buscador.
+
+## Como cobram isso
+
+**Pergunta comum:** "Diferença entre SSG, SSR e CSR?" Responda pelo **momento** em que o HTML é feito, dê um caso de cada e diga que uma mesma página pode misturar os três.
+
+<ExpliqueVoce conceito="renderizacao-no-next" lang="pt" pergunta="Explique o que entrou na casca estática da rota do relógio." />

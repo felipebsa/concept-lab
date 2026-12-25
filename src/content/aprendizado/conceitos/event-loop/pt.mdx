@@ -1,0 +1,115 @@
+Você pede "daqui a 0 milissegundos" e a linha de baixo ainda roda antes.
+
+## O problema
+
+```js roda
+console.log("1");
+setTimeout(() => console.log("timer"), 0);
+Promise.resolve().then(() => console.log("then"));
+console.log("2");
+```
+
+<Palpite pergunta="Em que ordem saem as quatro linhas?">
+
+```text saida
+1
+2
+then
+timer
+```
+
+Primeiro o código atual até o fim. Depois a fila das promises. Por último o timer.
+
+</Palpite>
+
+## As três peças
+
+- **Pilha:** o que está rodando agora.
+- **Fila de microtarefas:** `then`, `catch`, o que vem depois de `await`, `queueMicrotask`.
+- **Fila de tarefas:** timers, cliques, respostas de rede.
+
+A regra: esvaziou a pilha, rodam **todas** as microtarefas, inclusive as criadas nesse meio tempo. Então uma tarefa. E repete.
+
+## Microtarefa que cria microtarefa
+
+```js roda
+setTimeout(() => console.log("timer"), 0);
+queueMicrotask(() => {
+  console.log("m1");
+  queueMicrotask(() => console.log("m2"));
+});
+```
+
+```text saida
+m1
+m2
+timer
+```
+
+`m2` nasceu depois do timer e passou na frente. Uma microtarefa que sempre cria outra trava o timer para sempre.
+
+## Rodar até o fim
+
+```js roda
+const inicio = Date.now();
+setTimeout(() => {
+  const d = Date.now() - inicio;
+  console.log(d >= 100);
+}, 0);
+while (Date.now() - inicio < 100) {}
+console.log("fim do laço");
+```
+
+```text saida
+fim do laço
+true
+```
+
+O timer de 0 ms esperou pelo menos 100. Nada interrompe um trecho em execução, e no navegador isso significa tela sem responder a clique.
+
+## Uma analogia
+
+Um atendente só. Atende um cliente até o fim. Antes de chamar a próxima senha, resolve todos os bilhetes urgentes da mesa. A imagem falha porque a espera da rede não ocupa o atendente: quem espera é o navegador, e só a resposta entra na fila.
+
+## Onde aparece
+
+No [exercício que busca dados](https://github.com/felipebsa/JS-Studies/blob/20f34cdcd0d872cbf01160ddc727e1127a810576/practice/DOM/04/script.js), `loadLanterns()` é chamada na última linha. A lista local é desenhada antes, e os itens da API entram quando a resposta chega, sem travar a página.
+
+## Dividir trabalho pesado
+
+Se um cálculo longo não pode ir para um Worker, parta-o em pedaços e devolva a vez entre eles:
+
+```js roda
+const pausa = () =>
+  new Promise((ok) => setTimeout(ok, 0));
+
+async function somar(total) {
+  let soma = 0;
+  for (let i = 1; i <= total; i++) {
+    soma += i;
+    if (i % 1000 === 0) await pausa();
+  }
+  console.log("soma", soma);
+}
+setTimeout(() => console.log("outra tarefa"), 0);
+await somar(3000);
+```
+
+```text saida
+outra tarefa
+soma 4501500
+```
+
+A outra tarefa entrou no meio. A pausa precisa ser uma **tarefa**: esperar uma promise já resolvida só cria microtarefa e não devolve a vez aos cliques.
+
+## Quando não usar
+
+Não use `setTimeout(..., 0)` para "esperar ficar pronto": você aposta numa ordem. Espere pela promise ou pelo evento. Para cálculo pesado, o event loop não ajuda: leve para um Web Worker. O erro mais comum é achar que `async` faz o cálculo rodar em paralelo.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a ordem da saída deste código?"
+
+Separe em três: síncrono, microtarefas, tarefas. Diga a regra antes de responder.
+
+<ExpliqueVoce conceito="event-loop" lang="pt" pergunta="Por que o then passa na frente do setTimeout?" />

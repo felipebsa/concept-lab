@@ -1,0 +1,45 @@
+The last two cards in the list are wider than the rest.
+
+## Same container, five items
+
+Width 320px, `gap: 10px`.
+
+```css
+.flex { display: flex; flex-wrap: wrap; }
+.flex > i { flex: 1 1 100px; }
+
+.grid { display: grid;
+  grid-template-columns:
+    repeat(auto-fill, minmax(100px, 1fr)); }
+```
+
+<Palpite pergunta="How wide are items 4 and 5 in each?">
+
+Measured in Chromium:
+
+```text
+flex: 100 100 100 / 155 155
+grid: 100 100 100 / 100 100
+```
+
+In flex each row shares out its own leftover.
+
+</Palpite>
+
+[MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Relationship_with_other_layout_methods) (read on 2026-12-24).
+
+## Reading the three properties
+
+`flex: 1 1 100px` says: may grow, may shrink, starts at 100px. Three fit on the first row (300px plus 20px of gap). Two are left for the second, and they split the 310px free: 155 each.
+
+`repeat(auto-fill, minmax(100px, 1fr))` says: create as many columns of at least 100px as fit and share the rest among them. Three fit, and the second row uses the same columns, leaving one empty. It is a responsive grid with no media query. With `auto-fit` instead, empty columns collapse, which changes the result when there are few items.
+
+## Where the analogy fails
+
+Flex is a queue that squeezes; grid is assigned seating. It fails because they combine: grid for the page, flex inside the card.
+
+## When not to use it
+
+Running text needs neither. The most common mistake is a 12-column grid out of habit where flex would do.
+
+<ExpliqueVoce conceito="flex-ou-grid" lang="en" pergunta="Sketch a layout of yours and mark what is one direction and what is two." />

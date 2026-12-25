@@ -1,0 +1,108 @@
+Nobody wants backup. They want restore.
+
+## The problem
+
+The copy script has run for a year. On disaster day the file is zero bytes.
+
+## How it works
+
+Copy, restore and **check**:
+
+```python roda
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("create table p(v)")
+db.executemany(
+    "insert into p values(?)",
+    [(10,), (20,)])
+
+db.commit()
+copy = sqlite3.connect(":memory:")
+db.backup(copy)
+db.execute("delete from p")
+
+sql = "select sum(v) from p"
+print(db.execute(sql).fetchone()[0])
+print(copy.execute(sql).fetchone()[0])
+```
+
+<Palpite pergunta="After the delete, what is left in each?">
+
+```text saida
+None
+30
+```
+
+The original is empty and the copy keeps the sum 30. Checking a total is a simple restore test.
+
+</Palpite>
+
+## An analogy
+
+A fire extinguisher: you only know it works by testing. The comparison breaks because an extinguisher does not go stale every day, and a backup does.
+
+## When not to use it
+
+Data that regenerates from scratch, such as cache, needs none. The most common mistake is keeping the copy on the same disk.
+
+## Going deeper
+
+Decide two numbers: how much data you may lose, the **RPO** (sets frequency), and how long you may be down, the **RTO** (sets how you restore). The acronyms come up in interviews.
+
+For PostgreSQL, `pg_dump -Fc` makes a logical copy and `pg_restore` brings it back. Without `-Fc` you get a SQL file, which goes back with `psql`, not `pg_restore`. Test on a separate database, never over the original.
+
+Protect the copy: it holds the same personal data, so it needs restricted access and encryption.
+
+**What goes wrong and the fix.** Only checking the file exists accepts an empty copy:
+
+```python roda
+copy = b""
+print(copy is not None)
+
+def usable(c, minimum=10):
+    return len(c) >= minimum
+
+print(usable(copy))
+```
+
+```text saida
+True
+False
+```
+
+A better test still is restoring and counting rows.
+
+**With a real PostgreSQL.** We created a two row table, dumped it, restored into an empty database and checked:
+
+```bash
+$ pg_dump -Fc -f lab.dump lab
+$ pg_restore -d lab2 lab.dump
+$ psql -tA lab2 -c \
+    'select count(*), sum(v) from p'
+2|30
+```
+
+Two errors we also provoked. Restoring again over a database that already has the table:
+
+```text
+pg_restore: error: could not execute query:
+ERROR:  relation "p" already exists
+```
+
+And restoring a truncated file, only its first bytes:
+
+```text
+pg_restore: error: could not read from
+input file: end of file
+```
+
+The second is the backup that "existed". Only a restore exposes it, and better in a routine test.
+
+## How it gets asked
+
+**Common question:** "What is your backup like?"
+
+Frequency, where it lives, how many dates, encryption and when you last restored.
+
+<ExpliqueVoce conceito="backup-que-restaura" lang="en" pergunta="If your database vanished now, what would you do, step by step?" />

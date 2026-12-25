@@ -1,0 +1,38 @@
+Você muda a cor no CSS, recarrega, e nada.
+
+## Duas brigas
+
+```css
+#t { color: red; }
+.a.b.c.d.e.f.g.h.i.j.k { color: blue; }
+p { color: green; }
+```
+
+<Palpite pergunta="O parágrafo tem o id t e as onze classes. De que cor fica?">
+
+Vermelho: `rgb(255, 0, 0)` no Chromium. A especificidade tem três colunas, id, classe e elemento, comparadas da esquerda para a direita.
+
+</Palpite>
+
+```html
+<style>.x { color: red }  .y { color: blue }</style>
+<p class="y x">x</p>
+```
+
+Aqui medimos azul. As duas regras empatam, e `.y` está depois na folha. [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Specificity) (lida em 24/12/2026).
+
+## A ordem das perguntas
+
+O navegador decide nesta ordem: há `!important`? as regras estão em camadas diferentes? qual seletor é mais específico? e só então qual veio depois. Um estilo escrito no atributo `style` passa na frente de qualquer seletor normal.
+
+Isso explica por que uma biblioteca de componentes às vezes "não obedece": o seletor dela tem mais colunas que a sua classe. Em vez de aumentar o seu, coloque o CSS de terceiros numa camada declarada antes: o que está fora de camada vence o que está dentro, qualquer que seja a especificidade. O Tailwind 4 usa camadas, então um CSS seu sem camada ganha das utilitárias.
+
+## Onde a analogia falha
+
+É um desempate por categorias, como quadro de medalhas: um ouro vale mais que onze pratas. Falha porque antes dele vêm origem, `!important` e camadas (`@layer`).
+
+## Quando não usar
+
+Evite ids e seletores longos para estilo: depois só algo mais forte os vence. O erro mais comum é empilhar `!important`.
+
+<ExpliqueVoce conceito="cascata-e-especificidade" lang="pt" pergunta="Pegue uma regra riscada no inspetor e diga por que perdeu." />

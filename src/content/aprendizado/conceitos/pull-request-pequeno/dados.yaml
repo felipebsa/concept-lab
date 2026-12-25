@@ -1,0 +1,31 @@
+id: pull-request-pequeno
+trilha: entrega
+nivel: 1
+apelidos: {"pt": ["PR", "pull request"], "en": ["PR", "pull request"]}
+pergunta: {"pt": "Como abrir um pull request que alguém consiga revisar?", "en": "How do you open a pull request someone can review?"}
+resposta: {"pt": "Um assunto só, pequeno, com descrição que diz o problema, o que mudou e como foi testado. PR grande demora, é lido por cima e é difícil de desfazer.", "en": "One subject, small, with a description saying the problem, what changed and how it was tested. A large PR is slow, skimmed and hard to undo."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Revisão de código faz parte do trabalho e da entrevista.", "en": "Code review is part of the job and of interviews."}
+portas: []
+prerequisitos: ["git-commit-ramo-e-head"]
+relacionados: ["revisao-de-codigo"]
+codigo: []
+fontes:
+  - {"titulo": "Google Engineering Practices: Small CLs", "url": "https://google.github.io/eng-practices/review/developer/small-cls.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Refatoração e funcionalidade no mesmo PR. Problema?", "en": "Refactor and feature in one PR. Problem?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Sim, quem revisa não separa o que muda o comportamento", "en": "Yes, the reviewer cannot tell what changes behaviour"}, "explica": {"pt": "Dois PRs são mais claros.", "en": "Two PRs are clearer."}}
+      - {"texto": {"pt": "Não", "en": "No"}, "explica": {"pt": "Mistura esconde erro.", "en": "Mixing hides bugs."}}
+      - {"texto": {"pt": "Só se for em outra linguagem", "en": "Only in another language"}, "explica": {"pt": "Não depende disso.", "en": "It does not depend on that."}}
+  - pergunta: {"pt": "O que vai na descrição?", "en": "What goes in the description?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Problema, mudança, como testar e o que ficou de fora", "en": "Problem, change, how to test and what was left out"}, "explica": {"pt": "Quem revisa entende sem adivinhar.", "en": "The reviewer need not guess."}}
+      - {"texto": {"pt": "Só o título", "en": "Just the title"}, "explica": {"pt": "O porquê se perde.", "en": "The why is lost."}}
+      - {"texto": {"pt": "A lista de arquivos", "en": "The file list"}, "explica": {"pt": "O diff já mostra.", "en": "The diff shows it."}}
+  - pergunta: {"pt": "Vantagem de PR pequeno se algo der errado?", "en": "Advantage of a small PR when something breaks?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "É mais fácil reverter só aquilo", "en": "Easier to revert just that"}, "explica": {"pt": "O estrago fica contido.", "en": "Damage is contained."}}
+      - {"texto": {"pt": "Nenhuma", "en": "None"}, "explica": {"pt": "Há várias.", "en": "There are several."}}
+      - {"texto": {"pt": "Não precisa testar", "en": "No need to test"}, "explica": {"pt": "Precisa igual.", "en": "You still need to."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

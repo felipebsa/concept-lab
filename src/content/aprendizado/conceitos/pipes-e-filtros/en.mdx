@@ -1,0 +1,91 @@
+A server has no pretty editor. It has text and programs that filter text.
+
+## The problem
+
+The site returns errors and the log has thousands of lines. Which address is failing?
+
+## How it works
+
+We tested on a small file:
+
+```bash
+grep ' 500$' access.log \
+  | awk '{print $2}' \
+  | sort | uniq -c | sort -rn
+```
+
+The output was `2 /b` and `1 /c`. The same reasoning in Python:
+
+```python roda
+from collections import Counter
+
+log = ["GET /a 200", "GET /b 500",
+       "GET /a 200", "GET /b 500",
+       "GET /c 500"]
+
+errors = [l.split()[1] for l in log
+          if l.endswith(" 500")]
+for path, n in Counter(errors).most_common():
+    print(n, path)
+```
+
+<Palpite pergunta="Which route fails most?">
+
+```text saida
+2 /b
+1 /c
+```
+
+`/b`. Filter, cut, count and sort: the same four steps as in the terminal.
+
+</Palpite>
+
+## An analogy
+
+An assembly line: each station does one thing. The comparison breaks because stations work at the same time, and a `head` at the end can stop the earlier ones.
+
+## When not to use it
+
+To analyse months of data, use a log tool or a script. The most common mistake is memorising huge lines without testing each stage.
+
+## Going deeper
+
+Build the command **one pipe at a time**, looking at each step's output. That is how you debug it.
+
+A small set solves a lot: `ls`, `cd`, `pwd` to find your place; `less` and `tail -f` to read; `grep -i` to search ignoring case; `grep -r` for folders; `wc -l` to count; `>` to write and `>>` to append.
+
+Beware of `>`: it overwrites without asking. And before an `rm` with a wildcard, run `ls` with the same pattern to see what would go.
+
+`man command` opens the manual, and most accept `--help`. On Windows, Git Bash brings many of these tools.
+
+## What goes wrong and the fix
+
+Without sorting, counting adjacent repeats splits the count:
+
+```python roda
+from itertools import groupby
+
+paths = ["/b", "/c", "/b"]
+
+def count(x):
+    return [(k, len(list(g)))
+            for k, g in groupby(x)]
+
+print(count(paths))
+print(count(sorted(paths)))
+```
+
+```text saida
+[('/b', 1), ('/c', 1), ('/b', 1)]
+[('/b', 2), ('/c', 1)]
+```
+
+`uniq -c` behaves like `groupby`. That is why `sort` comes first.
+
+## How it gets asked
+
+**Common question:** "How would you find the most common errors in a log?"
+
+Describe the sequence: filter, extract the field, sort, count. Say you check each step.
+
+<ExpliqueVoce conceito="pipes-e-filtros" lang="en" pergunta="Write the command that counts lines containing the word error." />

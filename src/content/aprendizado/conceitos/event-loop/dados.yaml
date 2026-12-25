@@ -1,0 +1,61 @@
+id: event-loop
+trilha: javascript
+nivel: 2
+apelidos: {pt: [microtask, fila de tarefas, call stack], en: [microtask, task queue, call stack]}
+pergunta: {pt: 'Por que o setTimeout de 0 ms não roda na hora?', en: 'Why does a 0 ms setTimeout not run right away?'}
+resposta: {pt: 'O JavaScript executa um trecho por vez até o fim. O resto espera em filas. Quando a pilha esvazia, o event loop roda primeiro todas as microtarefas, como as de promises, e só depois a próxima tarefa, como um timer.', en: 'JavaScript runs one piece at a time to completion. The rest waits in queues. When the stack empties, the event loop runs all microtasks first, such as promise callbacks, and only then the next task, such as a timer.'}
+cobrado:
+- entrevista
+- dia-a-dia
+cobrado_porque: {pt: 'A pergunta da ordem da saída é muito conhecida, e explica telas que travam.', en: 'The output order question is well known, and it explains frozen screens.'}
+portas: []
+prerequisitos: []
+relacionados:
+- promises
+- processo-e-thread
+fontes:
+- titulo: 'MDN: JavaScript execution model'
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model
+  acessado: &id001 2026-12-24
+- titulo: 'MDN: Using promises'
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises
+  acessado: *id001
+videos:
+- titulo: 'JavaScript Visualized: Event Loop, Web APIs, (Micro)task Queue'
+  canal: Lydia Hallie
+  url: https://www.youtube.com/watch?v=eiC58R16hb8
+- titulo: What the heck is the event loop anyway?
+  canal: JSConf (Philip Roberts)
+  url: https://www.youtube.com/watch?v=8aGhZQkoFbQ
+quiz:
+- pergunta: {pt: 'Qual roda primeiro depois do código atual: um then já resolvido ou um setTimeout 0?', en: 'Which runs first after the current code: a resolved then or a setTimeout 0?'}
+  alternativas:
+  - correta: true
+    texto: {pt: O then, en: The then}
+    explica: {pt: Microtarefas vêm antes da próxima tarefa., en: Microtasks come before the next task.}
+  - texto: {pt: O setTimeout, en: The setTimeout}
+    explica: {pt: O timer é uma tarefa e espera as microtarefas., en: The timer is a task and waits for microtasks.}
+  - texto: {pt: Ao mesmo tempo, en: At the same time}
+    explica: {pt: Só um trecho roda por vez., en: Only one piece runs at a time.}
+- pergunta: {pt: 'Um laço de 3 segundos faz o quê com os cliques na página?', en: 'What does a 3 second loop do to clicks on the page?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Eles esperam o laço terminar, en: They wait for the loop to end}
+    explica: {pt: Nada interrompe um trecho em execução., en: Nothing interrupts a running piece.}
+  - texto: {pt: São tratados no meio do laço, en: They are handled in the middle of the loop}
+    explica: {pt: Não há interrupção., en: There is no interruption.}
+  - texto: {pt: Rodam em outra thread, en: They run on another thread}
+    explica: {pt: O seu código de evento roda na mesma., en: Your event code runs on the same one.}
+- pergunta: {pt: 'O que o número do setTimeout garante?', en: 'What does the setTimeout number guarantee?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Um tempo mínimo de espera, en: A minimum waiting time}
+    explica: {pt: 'Se houver trabalho na frente, demora mais.', en: 'If work is ahead, it takes longer.'}
+  - texto: {pt: Um horário exato, en: An exact time}
+    explica: {pt: Ele não interrompe o que está rodando., en: It does not interrupt what is running.}
+  - texto: {pt: Um tempo máximo, en: A maximum time}
+    explica: {pt: Pode passar bastante dele., en: It can run well past it.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

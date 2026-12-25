@@ -1,0 +1,118 @@
+Depois de entender protótipos, `class` é uma escrita mais curta e com algumas travas úteis.
+
+## O problema
+
+Montar o construtor, pendurar métodos no protótipo e lembrar do `new` à mão é repetitivo e fácil de errar.
+
+## A mesma coisa, mais curta
+
+```js roda
+class Lanterna {
+  #votos = 0;
+  constructor(titulo) {
+    this.titulo = titulo;
+  }
+  votar() {
+    this.#votos += 1;
+    return this;
+  }
+  get votos() {
+    return this.#votos;
+  }
+}
+const l = new Lanterna("My dog").votar();
+console.log(l.titulo, l.votos);
+console.log(Object.keys(l));
+console.log(Object.hasOwn(l, "votar"));
+```
+
+<Palpite pergunta="#votos aparece em Object.keys?">
+
+```text saida
+My dog 1
+[ 'titulo' ]
+false
+```
+
+Não aparece: o campo é privado. E `votar` não está no objeto, está em `Lanterna.prototype`.
+
+</Palpite>
+
+## Herança
+
+```js roda
+class ErroDeForm extends Error {
+  constructor(campo) {
+    super(`campo inválido: ${campo}`);
+    this.name = "ErroDeForm";
+    this.campo = campo;
+  }
+}
+const e = new ErroDeForm("email");
+console.log(e.message);
+console.log(e instanceof Error);
+```
+
+```text saida
+campo inválido: email
+true
+```
+
+`super` chama o construtor de cima e precisa vir antes de usar `this`. Um erro próprio é um dos usos mais comuns de `extends`.
+
+## O this continua o mesmo
+
+Método de classe é função comum. Passado solto, perde o [this](/aprendizado/conceito/this-quem-chamou). Quando for virar callback, use `() => obj.metodo()` ou `bind`.
+
+## Uma analogia
+
+A classe é uma forma de bolo. Falha porque a forma não participa do bolo depois de pronto, e o protótipo participa: os objetos continuam consultando ele a cada chamada de método.
+
+## Quando usar
+
+Quando há dados e regras que andam juntos e várias instâncias: um carrinho, uma conexão, um tipo de erro. Os campos privados garantem que o estado só muda pelos métodos, e a regra fica num lugar só.
+
+## static
+
+Um membro `static` pertence à classe, não às instâncias. Serve para fábricas e constantes:
+
+```js roda
+class Dinheiro {
+  static deReais(valor) {
+    return new Dinheiro(Math.round(valor * 100));
+  }
+  constructor(centavos) {
+    this.centavos = centavos;
+  }
+}
+const d = Dinheiro.deReais(19.9);
+console.log(d.centavos);
+console.log(typeof d.deReais);
+```
+
+```text saida
+1990
+undefined
+```
+
+O nome `deReais` diz a unidade que entra, o que um `new Dinheiro(19.9)` não diria.
+
+## Não é içada
+
+Uma `function` declarada pode ser chamada antes da linha dela. Uma classe não: usar antes dá `ReferenceError`, como em `let` e `const`. Declare a classe base antes das que herdam dela.
+
+## Classe ou closure
+
+Os dois escondem estado. A classe compartilha os métodos entre as instâncias e aceita `instanceof`. A [closure](/aprendizado/conceito/closures) dispensa `this`, então a função pode ser passada adiante sem `bind`.
+
+## Quando não usar
+
+Para um punhado de dados sem regra, um objeto literal basta. Para uma função só, escreva uma função. O custo da classe é cerimônia e, com herança funda, ter de ler três arquivos para entender um método. O erro mais comum é herdar só para reaproveitar código, quando passar o objeto como argumento resolveria.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que `class` muda em relação a protótipos?"
+
+Uma boa resposta: o mecanismo é o mesmo, os métodos ficam em `Classe.prototype`. Muda a escrita, o `new` passa a ser obrigatório, o corpo roda em modo estrito e há campos privados com `#`. Costuma vir junto com [protótipos](/aprendizado/conceito/prototipos) e `this`.
+
+<ExpliqueVoce conceito="classes-em-js" lang="pt" pergunta="O que class faz que protótipos já não faziam?" />

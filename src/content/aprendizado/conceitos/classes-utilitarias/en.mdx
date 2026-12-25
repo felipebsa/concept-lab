@@ -1,0 +1,56 @@
+The code has `text-red-500`, built from a variable. On screen, nothing.
+
+## Actually compiled
+
+This is the file the compiler read:
+
+```html
+<div class="p-4 md:flex w-[37%]"></div>
+<script>
+  const cor = "red";
+  el.className = `text-${cor}-500`;
+</script>
+```
+
+<Palpite pergunta="Does any rule for text-red-500 come out?">
+
+No. With `@tailwindcss/cli` 4.3.5 the generated rules were (condensed):
+
+```css
+.w-\[37\%\] { width: 37%; }
+.p-4 { padding:
+  calc(var(--spacing) * 4); }
+@media (width >= 48rem) {
+  .md\:flex { display: flex; }
+}
+```
+
+</Palpite>
+
+## The fix
+
+```js
+const colors = {
+  error: "text-red-500",
+  ok: "text-green-600",
+};
+el.className = colors[state];
+```
+
+[Tailwind](https://tailwindcss.com/docs/detecting-classes-in-source-files) (read on 2026-12-24).
+
+## What the class replaces
+
+`p-4` is a ready rule with a value from the scale: 4 times `--spacing`, which is 0.25rem. Using the scale is what keeps spacing alike across screens written on different days.
+
+A prefix is a condition: `md:flex` applies from 48rem up, `hover:` when the pointer is over. With no prefix it always applies, so you write the phone first. When the same class list repeats, extract a component rather than a new class: the component carries the markup too. When reviewing AI code, look for names built with backticks and for classes that fight each other, like `p-2 p-4` on one element.
+
+## Where the analogy fails
+
+It is a storekeeper who fetches only what is written on the order. It fails because they do not understand it: a class mentioned in a comment is generated too.
+
+## When not to use it
+
+A value from the user, like a picked colour, goes in `style` or a CSS variable. The most common mistake is bracket values everywhere, losing the scale.
+
+<ExpliqueVoce conceito="classes-utilitarias" lang="en" pergunta="Search your project for a class built with a variable." />

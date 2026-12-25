@@ -1,0 +1,70 @@
+The login used to show "wrong password" and, after a change, stopped. Nobody noticed until a customer complained.
+
+## The test
+
+The component receives `entrar` (sign in) as a prop. In the test it is fake and rejects. Everything else is the real component, with Vitest 5.1 and Testing Library:
+
+```jsx
+test('mostra o erro quando a API recusa', async () => {
+  const entrar = vi.fn()
+    .mockRejectedValue(new Error('401'))
+  render(<Login entrar={entrar} />)
+  await userEvent.type(
+    screen.getByLabelText('E-mail'), 'ana@exemplo.com')
+  await userEvent.type(
+    screen.getByLabelText('Senha'), 'errada123')
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Entrar' }))
+  expect((await screen.findByRole('alert')).textContent)
+    .toBe('E-mail ou senha incorretos')
+})
+```
+
+No line mentions state, CSS classes or internal function names. The test does what the person does and checks what they see.
+
+## When it fails
+
+We changed the button text from "Entrar" to "Acessar" and ran again.
+
+<Palpite pergunta="Does the test pass? If it fails, what does the message show?">
+
+```text
+TestingLibraryElementError: Unable to find an
+accessible element with the role "button"
+and name "Entrar"
+
+Here are the accessible roles:
+  textbox:  Name "E-mail"
+  button:   Name "Acessar"
+```
+
+It fails, and the message lists what is on screen. If the new text is right, update the test: the button the person looks for changed.
+
+</Palpite>
+
+## Which query to use
+
+| Query | When |
+| --- | --- |
+| `getByRole` | button, link, heading, alert |
+| `getByLabelText` | form fields |
+| `getByText` | content |
+| `getByTestId` | last resort |
+
+`get` fails if nothing is found. `find` returns a promise and waits for the element, up to 1 s by default. `query` returns `null`, to check something is **not** there.
+
+A nice side effect: if you cannot find the field by its label, neither can a screen reader.
+
+## What this test cannot see
+
+jsdom does not draw: there is no layout, CSS or size. A button covered by another element passes. And the API is fake: if the server format changed, the test stays green.
+
+## What not to test
+
+That React updates the screen when state changes, or the whole HTML in a snapshot everyone updates without reading. Test what would break the person's task.
+
+## How it is asked
+
+**Common question:** "How would you test this form?" Happy path, API error, validation and double submit; role queries; only the network faked.
+
+<ExpliqueVoce conceito="testar-componentes" lang="en" pergunta="Explain why the test uses nothing internal to the component." />

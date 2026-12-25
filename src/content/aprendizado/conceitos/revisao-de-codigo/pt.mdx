@@ -1,0 +1,79 @@
+Revisar é ler procurando o caso que o autor não imaginou.
+
+## O problema
+
+A revisão vira uma fila de comentários sobre espaço e nome, e o erro de divisão passa.
+
+## Como funciona
+
+Uma boa técnica é chamar o código com entradas incômodas:
+
+```python roda
+def media(valores):
+    return sum(valores) / len(valores)
+
+for caso in ([10, 20], [], [0]):
+    try:
+        print(caso, media(caso))
+    except ZeroDivisionError:
+        print(caso, "quebra")
+```
+
+<Palpite pergunta="Qual das três entradas derruba a função?">
+
+```text saida
+[10, 20] 15.0
+[] quebra
+[0] 0.0
+```
+
+A lista vazia. A de um zero funciona. Esse é o tipo de comentário que vale a revisão.
+
+</Palpite>
+
+## Uma analogia
+
+Um colega que confere a conta antes de o cliente ver. A comparação falha porque o revisor não vê o sistema rodando, só o trecho que mudou.
+
+## Quando não usar
+
+Um ajuste de texto não pede debate longo. O erro mais comum é aprovar sem entender para não atrasar o colega.
+
+## Indo mais fundo
+
+Uma ordem que funciona: ler a descrição; olhar os testes para saber o que se promete; ler o código procurando o que acontece quando algo falha; por último, nomes e clareza.
+
+Olhe também o que **não** está no diff. Mudou o formato de um dado: quem mais o lê? Entrou uma rota nova: quem pode chamá-la? Entrou uma coluna: há migração e volta?
+
+Marque o peso do comentário. "Obrigatório: vaza dado de outra conta" e "opcional: outro nome ficaria mais claro" pedem reações diferentes.
+
+Ao receber revisão, responda a cada ponto, mesmo que seja para discordar. E trate a pergunta "por que assim?" como sinal de que falta um comentário ou um nome melhor no código.
+
+## O que dá errado e o conserto
+
+Depois do comentário sobre a lista vazia, o conserto vem com o caso no teste:
+
+```python roda
+def media(v):
+    if not v:
+        return None
+    return sum(v) / len(v)
+
+print(media([]))
+print(media([10, 20]))
+```
+
+```text saida
+None
+15.0
+```
+
+Decidir o que a lista vazia significa (`None`, zero ou erro) também é assunto da revisão.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que você olha numa revisão?"
+
+Cite comportamento, falhas, segurança, testes e legibilidade, nessa ordem, e que formatação é da ferramenta.
+
+<ExpliqueVoce conceito="revisao-de-codigo" lang="pt" pergunta="Revise a função media: que comentário você escreveria?" />

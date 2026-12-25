@@ -1,0 +1,40 @@
+Dois cartões com `width: 200px`, e um é mais largo que o outro.
+
+## Medido
+
+```css
+div { width: 200px; padding: 20px;
+      border: 5px solid; }
+#b  { box-sizing: border-box; }
+```
+
+<Palpite pergunta="Que largura cada um ocupa na tela?">
+
+Medido no Chromium com `getBoundingClientRect`:
+
+```text
+#a  250px
+#b  200px
+```
+
+200 + 20 + 20 + 5 + 5 = 250.
+
+</Palpite>
+
+Muitos projetos aplicam `box-sizing: border-box` a tudo no começo da folha, e o Preflight do Tailwind faz isso. [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/box-sizing) (lida em 24/12/2026).
+
+## Onde isso aparece
+
+Um campo com `width: 100%` e `padding: 12px` passa da largura do formulário: são 100% mais 24px. Aparece uma barra de rolagem horizontal no celular, e o instinto é esconder com `overflow: hidden`, que corta conteúdo em vez de consertar.
+
+Para achar o culpado, abra o inspetor e olhe o desenho da caixa: conteúdo, padding, borda e margem vêm em camadas, cada uma com o seu número. Em flex e grid há um segundo suspeito: um item não encolhe abaixo do conteúdo por padrão, e uma palavra longa alarga a coluna. `min-width: 0` no item libera o encolhimento.
+
+## Onde a analogia falha
+
+É uma caixa de presente com enchimento. Falha porque a margem não é parte da caixa: é o espaço que ela exige das vizinhas, e margens verticais podem se fundir.
+
+## Quando não usar
+
+Não há o que trocar em componentes de terceiros que contam com o padrão. O erro mais comum é compensar com `calc` em vez de mudar o `box-sizing`.
+
+<ExpliqueVoce conceito="modelo-de-caixa" lang="pt" pergunta="Ache um elemento seu que estoura e some as quatro partes." />

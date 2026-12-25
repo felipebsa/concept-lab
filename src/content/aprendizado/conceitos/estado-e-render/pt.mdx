@@ -1,0 +1,49 @@
+O botão "+3" soma 1.
+
+## O contador
+
+```jsx
+const [n, setN] = useState(0);
+console.log("render", n);
+
+function somar() {
+  setN(n + 1);
+  setN(n + 1);
+  setN(n + 1);
+  console.log("no clique, n =", n);
+}
+```
+
+<Palpite pergunta="O que aparece no console depois de um clique?">
+
+React 19.3.1:
+
+```text
+render 0
+no clique, n = 0
+render 1
+```
+
+As três chamadas pediram o mesmo: 0 + 1. E houve uma renderização só.
+
+</Palpite>
+
+Trocando por `setN(x => x + 1)` três vezes, o clique seguinte imprimiu `render 4`. [React](https://react.dev/learn/state-as-a-snapshot) (lida em 24/12/2026).
+
+## O que acontece num clique
+
+O tratador roda inteiro com a foto atual. Cada `setN` entra numa fila. Quando o tratador termina, o React processa a fila e renderiza uma vez: é o agrupamento de atualizações.
+
+Com valores, a fila fica "vire 1, vire 1, vire 1". Com funções, fica "some 1" três vezes, aplicada em sequência. Use a forma de função sempre que o novo valor depender do anterior.
+
+Para objetos e listas, a regra é criar outro: `setItens([...itens, novo])`. O React compara a referência; se você fizer `itens.push(novo)` e devolver o mesmo array, ele entende que nada mudou.
+
+## Onde a analogia falha
+
+Cada renderização é uma fotografia. Falha porque a foto é de todos os valores daquela vez, inclusive das funções criadas nela: um temporizador guarda a foto antiga.
+
+## Quando não usar
+
+O que não aparece na tela pode ficar em `useRef`, e o que dá para calcular não precisa de estado. O erro mais comum é alterar o array do estado em vez de criar outro.
+
+<ExpliqueVoce conceito="estado-e-render" lang="pt" pergunta="Explique a um colega por que o log do clique mostra o valor velho." />

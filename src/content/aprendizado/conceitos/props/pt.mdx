@@ -1,0 +1,47 @@
+Digitar num campo redesenha a página inteira.
+
+## Dois filhos
+
+```jsx
+const Memo = memo(function M() {
+  console.log("  render Memo");
+});
+
+// dentro do Pai, que tem estado n:
+<Filho nome="x" />
+<Memo />
+```
+
+<Palpite pergunta="Depois de um clique que muda n, quem renderiza?">
+
+React 19.3.1:
+
+```text
+render Pai 0
+  render Filho x
+  render Memo
+render Pai 1
+  render Filho x
+```
+
+O `Filho` voltou a rodar com a mesma prop. O `Memo` não.
+
+</Palpite>
+
+Renderizar não é mexer na tela: o React compara o resultado e só altera o que mudou. [memo](https://react.dev/reference/react/memo) (lida em 24/12/2026).
+
+## Por que o memo falha
+
+`memo` compara cada prop com a anterior por referência. Um número ou texto igual passa. Um objeto, array ou função escritos no JSX são novos a cada renderização, mesmo com o mesmo conteúdo, e o filho renderiza de novo sem avisar que o `memo` não serviu.
+
+Antes de `useMemo` e `useCallback`, meça: a aba Profiler das ferramentas do React mostra o que renderizou e quanto levou. Muitas vezes a saída é de estrutura. Se o estado de um campo de busca mora no componente do campo, digitar não redesenha o resto. Ou o conteúdo pesado chega como `children`, criado por quem está acima.
+
+## Onde a analogia falha
+
+Props são argumentos de função. Falha porque argumento não te avisa quando muda; no React, uma prop nova vem sempre de uma nova renderização de quem passa.
+
+## Quando não usar
+
+Não espalhe `memo` por precaução. Muitas vezes basta descer o estado para perto de quem usa.
+
+<ExpliqueVoce conceito="props" lang="pt" pergunta="Ache um estado seu que poderia morar mais embaixo." />

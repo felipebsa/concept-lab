@@ -1,0 +1,79 @@
+Duas coisas explicam boa parte dos mistérios em automação.
+
+## O problema
+
+O script roda no seu computador e falha no servidor. Ou falha no meio e o processo diz que deu certo.
+
+## Como funciona
+
+Num teste nosso, `./s.sh` deu `Permission denied` com código 126, e rodou depois de `chmod +x s.sh`. Já `false | true` terminou com 0, e com `set -o pipefail` terminou com 1. O mesmo em Python:
+
+```python roda
+def pipeline(codigos, pipefail=False):
+    if pipefail:
+        ruins = [c for c in codigos if c]
+        return ruins[-1] if ruins else 0
+    return codigos[-1]
+
+print(pipeline([1, 0]))
+print(pipeline([1, 0], pipefail=True))
+```
+
+<Palpite pergunta="O primeiro comando falhou. O pipeline falhou?">
+
+```text saida
+0
+1
+```
+
+Sem `pipefail`, não. O erro some, e o passo seguinte roda em cima de um resultado vazio.
+
+</Palpite>
+
+## Uma analogia
+
+Permissão é a chave de uma sala; o código de saída é o "deu certo?" ao sair dela. A comparação falha porque o programa pode devolver 0 mesmo tendo feito a coisa errada.
+
+## Quando não usar
+
+Não marque como executável o que é só dado. O erro mais comum é `chmod 777` para fazer a mensagem sumir.
+
+## Indo mais fundo
+
+As permissões têm três grupos: **dono**, **grupo** e **outros**, cada um com ler (r), escrever (w) e executar (x). `ls -l` mostra algo como `-rwxr-xr-x`.
+
+`$?` guarda o código do último comando. `&&` só segue se deu certo, `||` só se falhou. Em scripts, `set -euo pipefail` para no primeiro erro, acusa variável não definida e considera o pipe inteiro. Há exceções em que o `-e` não para, como comandos dentro de um `if`.
+
+Isso importa porque ferramentas de CI decidem pelo código de saída. Um passo que engole o erro fica verde e publica o que não devia.
+
+`sudo` roda como administrador. Antes de usá-lo para "resolver" uma permissão, entenda de quem é o arquivo.
+
+## O que dá errado e o conserto
+
+A permissão é um número de três dígitos. Ler um evita o 777 por reflexo:
+
+```python roda
+def rwx(d):
+    return "".join(
+        l if d & b else "-"
+        for l, b in zip("rwx", (4, 2, 1)))
+
+for modo in ("755", "777"):
+    print(modo, [rwx(int(c))
+                 for c in modo])
+```
+
+```text saida
+755 ['rwx', 'r-x', 'r-x']
+777 ['rwx', 'rwx', 'rwx']
+```
+
+Em 755 só o dono escreve. Em 777, qualquer um.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que é um exit code?"
+
+Zero é sucesso, o resto é falha, e automações dependem disso. Cite o caso do pipe.
+
+<ExpliqueVoce conceito="permissao-e-codigo-de-saida" lang="pt" pergunta="Explique por que um deploy ficou verde mesmo com um comando falhando." />

@@ -1,0 +1,54 @@
+A pessoa abre a lista de contratos, filtra "vencidos", abre um deles e aperta **voltar**. Ela espera a lista filtrada. Se tudo mora em `useState`, o navegador não sabe de nada e volta para o site anterior.
+
+## A URL é estado que o navegador entende
+
+Faça a pergunta para cada pedaço de estado: "se a pessoa recarregar, voltar ou mandar o link, ela espera ver isso de novo?" Página, filtro, aba e item aberto, quase sempre sim. Menu aberto e texto pela metade, quase sempre não.
+
+## No Next.js: pastas viram rotas
+
+No App Router, cada `page` dentro de `app` é um endereço:
+
+| Arquivo | Endereço |
+| --- | --- |
+| `app/page.js` | `/` |
+| `app/sobre/page.js` | `/sobre` |
+| `app/imovel/[id]/page.js` | `/imovel/1`, `/imovel/2`... |
+
+Colchetes são um parâmetro. `<Link href="/sobre">` troca de rota sem recarregar o documento.
+
+## Sem as rotas do framework
+
+O Nidaris é uma página só do Next que cuida da própria navegação com a History API. A ideia inteira cabe aqui (exemplo didático, mais simples que o dele):
+
+```jsx
+function useRota() {
+  const [rota, set] = useState(location.pathname)
+  useEffect(() => {
+    const voltou = () => set(location.pathname)
+    addEventListener('popstate', voltou)
+    return () =>
+      removeEventListener('popstate', voltou)
+  }, [])
+  const ir = (destino) => {
+    history.pushState(null, '', destino)
+    set(destino)
+  }
+  return [rota, ir]
+}
+```
+
+São duas metades, e esquecer uma é o erro comum. `pushState` muda o endereço, mas não renderiza nada. `popstate` avisa que a pessoa voltou ou avançou, mas não dispara no `pushState`.
+
+No Nidaris, o mesmo lugar ainda guarda a posição da rolagem de cada tela, para devolver a lista onde a pessoa estava.
+
+## Quando não fazer à mão
+
+Roteador próprio dá controle (no Nidaris, "voltar" fecha primeiro o formulário aberto) e cobra tudo o que o framework daria: endereço direto, carregamento por rota, renderização no servidor, foco e rolagem. Num site com páginas públicas, use as rotas do framework.
+
+Nunca ponha na URL o que não pode aparecer em histórico, log de servidor ou print: token, CPF, senha.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que você guardaria na URL e o que no estado?" Responda com o teste de recarregar, voltar e compartilhar, e um exemplo de cada lado.
+
+<ExpliqueVoce conceito="rotas-e-url" lang="pt" pergunta="Explique por que pushState sozinho não basta." />

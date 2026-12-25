@@ -1,0 +1,60 @@
+You save a new car, go back to the list and it is not there. The data was written. The screen came from a cache.
+
+## Caching is something you ask for
+
+```jsx
+import { cacheLife, cacheTag } from 'next/cache'
+
+export async function carros() {
+  'use cache'
+  cacheLife('hours')
+  cacheTag('carros')
+  console.log('consultando o banco')
+  return { lidoEm: new Date().toISOString(),
+           lista: ['Uno', 'Gol'] }
+}
+```
+
+`'use cache'` keeps the return value. The key includes the arguments. `cacheLife('hours')` sets the lifetime and `cacheTag` the name. We built and ran it with `next start` (Next.js 16.5.3): the `console.log` ("querying the database") appeared once during the build, and two visits two seconds apart showed the same time.
+
+## Invalidating
+
+A route that calls `revalidateTag('carros', 'max')`, then two visits:
+
+<Palpite pergunta="Does the first visit after invalidating already show fresh data?">
+
+```text
+antes               lido em 21:34:13
+1a depois do POST   lido em 21:34:13
+2a, 2 s depois      lido em 21:34:22
+```
+
+(Time only; "lido em" means read at.) No. With `'max'`, the first request gets the old value at once and triggers the refresh; the next one sees the new value.
+
+</Palpite>
+
+## Choosing the tool
+
+| I want | Use |
+| --- | --- |
+| periodic refresh | `cacheLife` |
+| mark as stale without making anyone wait | `revalidateTag(tag, 'max')` |
+| the person who saved sees it at once | `updateTag(tag)`, Server Actions only |
+
+The one-argument `revalidateTag(tag)` is marked as deprecated in the docs.
+
+## Where the cache lives
+
+By default in server memory, and the docs warn that on serverless it does not survive between requests. With several instances each has its own unless you configure shared storage. A new deploy starts empty.
+
+## When not to cache
+
+Balances, stock, anything where an hour-old value leads to a wrong decision: read on each request, inside `Suspense`. And mind per-person data: whatever tells one user from another must come in through the **arguments**, or one person's result can be served to another.
+
+Caching before measuring is free complexity. If the query takes a few milliseconds, the gain does not pay for "why did it not update?".
+
+## How it is asked
+
+**Common question:** "What is stale-while-revalidate?" Serve what you have while fetching the new one. Say who pays (the first sees old data) and when that is unacceptable.
+
+<ExpliqueVoce conceito="cache-no-next" lang="en" pergunta="Explain why the first visit still showed old data." />

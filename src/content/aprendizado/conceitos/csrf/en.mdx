@@ -1,0 +1,98 @@
+CSRF is someone using your session without knowing your password.
+
+## The problem
+
+You are logged in and open another page, which sends a hidden form to the system.
+
+## How it works
+
+The examples are made up and run only in memory. The server now requires a value the other site cannot read:
+
+```python roda
+def accepts(req, session):
+    return (req["cookie"] == session["id"]
+            and req.get("token")
+            == session["token"])
+
+s = {"id": "c1", "token": "t9"}
+mine = {"cookie": "c1", "token": "t9"}
+fake = {"cookie": "c1"}
+
+print(accepts(mine, s))
+print(accepts(fake, s))
+```
+
+<Palpite pergunta="The forged request has the right cookie. Does it pass?">
+
+```text saida
+True
+False
+```
+
+No, the token is missing. The cookie goes by itself; the token must be put by whoever read your page.
+
+</Palpite>
+
+## An analogy
+
+Someone signing a cheque with your stamp, always left on the desk. The token is the second signature. The comparison breaks because the browser stamps without noticing.
+
+## When not to use it
+
+An API using only a header token, no cookie, does not suffer this classic attack. The most common mistake is thinking CORS protects.
+
+## Going deeper
+
+**CORS** decides whether one site may **read** another's response. A plain form can still **send**. So CORS does not replace CSRF protection.
+
+Use the framework's protection if there is one. Add `SameSite` to the cookie, with `Secure` and `HttpOnly`. And check that routes changing data do not answer GET.
+
+An XSS on your own page knocks the defence down, because the attacker's script reads the token. The two protections go together.
+
+**What goes wrong and the fix.** Deleting on GET lets an image trigger the action:
+
+```python roda
+def route(method, action):
+    if action == "delete" and method == "GET":
+        return 405
+    return 200
+
+print(route("GET", "delete"))
+print(route("POST", "delete"))
+```
+
+```text saida
+405
+200
+```
+
+The POST still needs the token: changing the method alone is not enough.
+
+Practise with the [CSRF question](/en/aprendizado/perguntas/be-csrf).
+
+**Where the token comes from.** It must be unpredictable and tied to the session. In Python use `secrets`, never `random`, and compare with `compare_digest`, which does not reveal through timing where the texts differ:
+
+```python roda
+import secrets, hmac
+
+token = secrets.token_hex(16)
+print(len(token))
+print(hmac.compare_digest(token, token))
+print(hmac.compare_digest(token, "0"*32))
+```
+
+```text saida
+32
+True
+False
+```
+
+In practice the framework does this for you. Your job is not to switch protection off to "fix" a 403 on a form. That 403 is usually the token missing from the request: include it.
+
+## How it gets asked
+
+**Common question:** "Explain CSRF and how it differs from CORS."
+
+Automatic cookie, token, SameSite, and that CORS governs cross origin reading.
+
+<ExpliqueVoce conceito="csrf" lang="en" pergunta="Does your login use a cookie or a header? What does that change?" />
