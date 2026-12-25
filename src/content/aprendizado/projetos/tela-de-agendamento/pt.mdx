@@ -214,7 +214,11 @@ export function useBookings(barberId: number) {
       loaded?.barberId === barberId
         ? loaded.bookings
         : undefined,
-    reload: () => setVersion((v) => v + 1),
+    reload: () => {
+      // After an error, show "loading" again.
+      if (loaded?.bookings === 'error') setLoaded(undefined)
+      setVersion((v) => v + 1)
+    },
   }
 }
 ```
@@ -255,16 +259,17 @@ export default function App() {
   const [message, setMessage] = useState('')
   const { bookings, reload } = useBookings(barberId)
 
-  const slots = Array.isArray(bookings)
-    ? daySlots(day, bookings)
-    : []
+  const slots =
+    day && Array.isArray(bookings)
+      ? daySlots(day, bookings)
+      : []
   const chosen = slots.find(
     (s) => s.time === time && !s.taken,
   )
 
   async function submit(event: FormEvent) {
     event.preventDefault()
-    if (!chosen) return
+    if (!chosen || sending) return
     setSending(true)
     const result = await book(barberId, customer, chosen)
     setSending(false)
@@ -278,65 +283,68 @@ export default function App() {
     <main>
       <h1>Marcar horário</h1>
 
-      <label>
-        Barbeiro
-        <select
-          value={barberId}
-          onChange={(e) => {
-            setBarberId(Number(e.target.value))
-            setTime('')
-            setMessage('')
-          }}
-        >
-          {BARBERS.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <fieldset disabled={sending}>
+        <label>
+          Barbeiro
+          <select
+            value={barberId}
+            onChange={(e) => {
+              setBarberId(Number(e.target.value))
+              setTime('')
+              setMessage('')
+            }}
+          >
+            {BARBERS.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name}
+              </option>
+            ))}
+          </select>
+        </label>
 
-      <label>
-        Dia
-        <input
-          type="date"
-          value={day}
-          onChange={(e) => {
-            setDay(e.target.value)
-            setTime('')
-            setMessage('')
-          }}
-        />
-      </label>
+        <label>
+          Dia
+          <input
+            type="date"
+            value={day}
+            onChange={(e) => {
+              setDay(e.target.value)
+              setTime('')
+              setMessage('')
+            }}
+          />
+        </label>
 
-      {bookings === undefined && <p>Carregando...</p>}
-      {bookings === 'error' && (
-        <p role="alert">
-          Não deu para ler a agenda.{' '}
-          <button type="button" onClick={reload}>
-            Tentar de novo
-          </button>
-        </p>
-      )}
-
-      <ul aria-label="Horários">
-        {slots.map((s) => (
-          <li key={s.time}>
-            <button
-              type="button"
-              disabled={s.taken}
-              aria-pressed={chosen?.time === s.time}
-              onClick={() => {
-                setTime(s.time)
-                setMessage('')
-              }}
-            >
-              {s.time}{' '}
-              {s.taken && <small>ocupado</small>}
+        {!day && <p>Escolha um dia.</p>}
+        {bookings === undefined && <p>Carregando...</p>}
+        {bookings === 'error' && (
+          <p role="alert">
+            Não deu para ler a agenda.{' '}
+            <button type="button" onClick={reload}>
+              Tentar de novo
             </button>
-          </li>
-        ))}
-      </ul>
+          </p>
+        )}
+
+        <ul aria-label="Horários">
+          {slots.map((s) => (
+            <li key={s.time}>
+              <button
+                type="button"
+                disabled={s.taken}
+                aria-pressed={chosen?.time === s.time}
+                onClick={() => {
+                  setTime(s.time)
+                  setMessage('')
+                }}
+              >
+                {s.time}{' '}
+                {s.taken && <small>ocupado</small>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </fieldset>
 
       <form onSubmit={submit}>
         <label>
@@ -348,7 +356,7 @@ export default function App() {
             onChange={(e) => setCustomer(e.target.value)}
           />
         </label>
-        <button disabled={!chosen || sending}>
+        <button aria-disabled={!chosen || sending}>
           {sending
             ? 'Marcando...'
             : chosen
@@ -363,10 +371,11 @@ export default function App() {
 }
 ```
 
-Três detalhes que passam despercebidos:
+Quatro detalhes que passam despercebidos:
 
 - O horário escolhido é **calculado**: se ele for ocupado depois de uma nova leitura, `chosen` fica vazio sozinho, sem efeito para "limpar".
-- `disabled={!chosen || sending}` impede o clique duplo. A garantia continua no banco: a tela só evita o pedido à toa.
+- O botão usa `aria-disabled`, e não `disabled`: um botão desativado perde o foco, e quem usa teclado volta para o começo da página. Quem impede o envio duplo é o `return` no início do `submit`. A garantia continua no banco.
+- O `fieldset disabled={sending}` trava barbeiro, dia e horários enquanto o pedido está no ar, para a resposta não cair em cima de outra escolha.
 - `role="status"` faz o leitor de tela anunciar a mensagem sem mover o foco.
 
 `web/src/main.tsx`
@@ -420,6 +429,17 @@ ul {
   gap: 0.5rem;
   padding: 0;
   list-style: none;
+}
+
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+[aria-disabled='true'] {
+  opacity: 0.6;
 }
 
 li button,
@@ -634,8 +654,6 @@ venv
 web/node_modules
 web/dist
 ```
-
-A raiz continua com o `.gitignore` do projeto anterior. Acrescente nele as duas linhas novas, `web/node_modules` e `web/dist`.
 
 Construímos a imagem e subimos o contêiner numa máquina local: a página abriu, `/health` respondeu `200` e a marcação em duas abas se comportou igual. Não publicamos em provedor nenhum.
 
