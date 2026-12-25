@@ -26,6 +26,7 @@ const enunciado = p.titulo?.[lang] ?? primeira;
 const titulo = enunciado.replaceAll("`", ""); // para a aba do navegador
 const tituloHtml = await linha(enunciado);
 const abertura = p.abertura ? await markdown(p.abertura[lang]) : "";
+const esperado = p.esperado && (await Promise.all((["junior", "pleno", "senior"] as const).map(async (c) => [b.cargos[c], await linha(p.esperado![c][lang])] as const)));
 const passos = await Promise.all(
   p.passos.map(async (s) => ({
     ...s,
@@ -98,6 +99,14 @@ const passos = await Promise.all(
         </li>
       ))}
     </ol>
+
+    {esperado && (
+      <details class="esperado">
+        <summary class="botao">{b.esperado}</summary>
+        <dl>{esperado.map(([cargo, texto]) => <div><dt>{cargo}</dt><dd set:html={texto} /></div>)}</dl>
+        <p class="passo-dica">{b.esperadoNota}</p>
+      </details>
+    )}
 
     <p><a class="botao" hidden data-proxima-lista data-base={rotas.perguntas(lang)}>{b.proximaDaLista}</a></p>
 

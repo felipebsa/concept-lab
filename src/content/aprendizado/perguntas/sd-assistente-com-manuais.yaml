@@ -10,6 +10,16 @@ abertura:
     Uma empresa com 800 funcionários quer perguntar em português e receber respostas tiradas dos manuais internos. Alguns manuais são só para o RH.
   en: |
     A company with 800 employees wants to ask in plain language and get answers drawn from internal manuals. Some manuals are for HR only.
+esperado:
+  junior:
+    pt: "busca os trechos dos manuais e pede ao modelo para responder só com eles, citando a fonte."
+    en: "retrieves passages from the manuals and asks the model to answer only from them, citing the source."
+  pleno:
+    pt: "filtra pela permissão antes da busca devolver trechos e aceita \"não sei\" como resposta."
+    en: "filters by permission before the search returns passages and accepts \"I don't know\" as an answer."
+  senior:
+    pt: "mede a busca e a resposta em separado com perguntas reais, cuida da permissão que mudou e do cache, e sabe o custo por pergunta."
+    en: "measures search and answer separately with real questions, handles changed permissions and the cache, and knows the cost per question."
 passos:
   - id: permissao-primeiro
     pergunta: { pt: "Onde entra a permissão: na busca, no texto enviado ao modelo ou na resposta?", en: "Where does permission go: in the search, in the text sent to the model, or in the answer?" }
