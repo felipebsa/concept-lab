@@ -79,7 +79,7 @@ The most common mistake is the **cycle**: A imports B and B imports A. Neither c
 
 ## From the forums: "partially initialized module"
 
-This is how the cycle shows up in Python, and [people learning Django](https://discuss.python.org/t/importerror-cannot-import-name-room-from-partially-initialized-module/16376) tend to meet it early. In the rental system, the balance needs the payments, and paying needs the balance:
+This is how the cycle shows up in Python, and [a Django beginner](https://discuss.python.org/t/importerror-cannot-import-name-room-from-partially-initialized-module/16376) asked about it. In the rental system, the balance needs the payments, and paying needs the balance:
 
 ```python
 # app/contracts.py

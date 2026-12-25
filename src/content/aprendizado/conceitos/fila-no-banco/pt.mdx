@@ -68,7 +68,7 @@ Poucas tarefas que podem se perder não pedem fila. O erro mais comum é não li
 
 ## Dúvida de fórum: marcar como feita antes ou depois?
 
-Alguém na [lista do RabbitMQ](https://groups.google.com/g/rabbitmq-users/c/BuSLtQIit4c) via a mesma mensagem processada duas vezes, com dinheiro envolvido, e passou a confirmar **antes** de trabalhar. A resposta de lá: aí você troca a repetição pela perda. Veja o que sobra quando o processo cai no meio:
+Alguém na [lista do RabbitMQ](https://groups.google.com/g/rabbitmq-users/c/BuSLtQIit4c) via a mesma mensagem processada duas vezes, com dinheiro envolvido, e já confirmava **antes** de trabalhar. A resposta de lá: aí você troca a repetição pela perda. Veja o que sobra quando o processo cai no meio:
 
 ```python roda
 def trabalhar(ordem, cai_na_primeira):
