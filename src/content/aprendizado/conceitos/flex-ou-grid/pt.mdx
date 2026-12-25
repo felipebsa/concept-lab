@@ -80,6 +80,21 @@ Enquanto o `overflow` do item for `visible`, ele não encolhe, por padrão, abai
 
 Texto corrido não precisa de nenhum. O erro mais comum é usar grid de 12 colunas por hábito onde um flex bastava.
 
+## Dúvida de fórum: align-items: center não centraliza na vertical
+
+[A imagem foi para o meio na horizontal e ficou colada no topo](https://teamtreehouse.com/community/why-is-this-image-not-centering-vertically-using-flex), com as duas propriedades escritas certas. Numa janela de 800 por 600, sem margem no `body`, com uma imagem de 100px, medimos:
+
+```text
+container            altura  topo da imagem
+sem altura           100px   0px
+height: 100%         100px   0px
+min-height: 100vh    600px   250px
+```
+
+O `align-items` funcionou nas três. É que um bloco já ocupa a largura toda, e por isso sobra espaço dos lados, mas a altura dele é a do conteúdo. Sem sobra, não há o que centralizar.
+
+`height: 100%` não ajuda porque é 100% da altura do pai, e o `body` também tem a altura do conteúdo. Quando algo não centraliza, pinte o fundo do container: o tamanho dele costuma dar a resposta.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Quando usar flex e quando grid?" Uma direção, com o conteúdo definindo o tamanho: flex. Linhas e colunas que precisam se alinhar: grid. Dê um exemplo de cada de uma tela que você fez.

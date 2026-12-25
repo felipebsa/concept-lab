@@ -71,6 +71,25 @@ Ali o formulário muda conforme o que se escolhe (campos extras por tipo de imó
 
 Validar no navegador ajuda a pessoa e não protege nada: a API precisa validar de novo. E desabilitar o botão durante o envio evita o clique duplo, mas não substitui [idempotência](/conceito/idempotencia) no servidor.
 
+## Dúvida de fórum: "changing an uncontrolled input to be controlled"
+
+[A pessoa atualizou o React](https://github.com/react/react/issues/6222) e o campo de busca começou a dar esse aviso. O valor vinha de um dado que, na primeira renderização, ainda era `undefined`:
+
+```jsx
+const [c, set] = useState({})
+<input value={c.nome}
+  onChange={e => set({ nome: e.target.value })} />
+```
+
+Para o React, `value={undefined}` quer dizer "não controlo este campo". Quando o nome chega, ele passa a controlar, e avisa. Parece só barulho, até alguém limpar o formulário com `set({})`:
+
+```text
+nome = 'Ana'       campo: "Ana"
+nome = undefined   campo: "Ana"
+```
+
+O estado esvaziou e a tela continua com Ana, porque o campo voltou a ser do DOM. Use `value={c.nome ?? ''}` ou comece com `{ nome: '' }`. Campo vazio é texto vazio, e é isso que a [documentação](https://react.dev/reference/react-dom/components/input) pede.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Qual a diferença entre componente controlado e não controlado?" Boa resposta: quem guarda o valor (estado ou DOM), o que cada um facilita e um caso para cada.

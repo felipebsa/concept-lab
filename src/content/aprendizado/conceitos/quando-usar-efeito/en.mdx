@@ -62,6 +62,32 @@ conecta
 
 Use one for timers, subscriptions, third-party maps and visit logging. The most common mistake is chains of effects setting state for each other.
 
+## From the forums: the linter asks for a dependency that loops forever
+
+[The question](https://forum.freecodecamp.org/t/fix-linter-error-in-useeffect-without-causing-infinite-loop/521772) was about a list that grows with each page fetched. The warning says to include `users`, and then the screen never stops fetching:
+
+```jsx
+useEffect(() => {
+  load(page).then(u =>
+    setUsers([...users, u]))
+}, [page, users])
+```
+
+We counted the requests, with a brake at the fifth:
+
+```text
+[page, users]: 5 requests, stopped by the brake
+[page]:        1 request
+```
+
+Each response creates a new list, the dependency changed, and the effect runs again. Silencing the linter would hide the problem. The way out is for the effect **not to need** the list:
+
+```jsx
+setUsers(current => [...current, u])
+```
+
+Now `[page]` is complete, and the warning goes away. The same loop shows up with an object or array created in the component body and placed in the dependencies, if the effect changes state: it is new on every render.
+
 ## How interviews ask it
 
 **Common question:** "Why does my effect run twice?" `StrictMode` in development, to test cleanup. Say what your cleanup undoes, and do not suggest turning the mode off.
