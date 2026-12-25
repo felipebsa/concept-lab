@@ -31,6 +31,26 @@ The empty list. A single zero works. That is the kind of comment that makes revi
 
 </Palpite>
 
+## A finding the diff does not shout
+
+This function slips past a quick read. A reviewer who calls it **twice** finds the problem (`adicionar` means add):
+
+```python roda
+def adicionar(item, lista=[]):
+    lista.append(item)
+    return lista
+
+print(adicionar("a"))
+print(adicionar("b"))
+```
+
+```text saida
+['a']
+['a', 'b']
+```
+
+The default list is created once, when the function is defined, and every call shares it. The useful comment says what happens and proposes the fix: "the second call also returns the first call's item; use `lista=None` and create it inside". A test that calls only once does not see it.
+
 ## An analogy
 
 A colleague checking the sum before the customer sees it. The comparison breaks because the reviewer does not see the system running, only the changed piece.

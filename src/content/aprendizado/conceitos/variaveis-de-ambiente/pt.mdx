@@ -32,6 +32,28 @@ Porque `bool` de qualquer texto não vazio é `True`, inclusive de "false".
 
 </Palpite>
 
+## O filho herda tudo
+
+Dá para ver a herança acontecendo. O programa define uma variável e abre outro processo, que não recebeu nada como argumento:
+
+```python roda
+import os, subprocess, sys
+
+os.environ["CHAVE_DE_TESTE"] = "abc"
+codigo = ("import os;"
+  "print(os.environ['CHAVE_DE_TESTE'])")
+r = subprocess.run(
+    [sys.executable, "-c", codigo],
+    capture_output=True, text=True)
+print("o filho leu:", r.stdout.strip())
+```
+
+```text saida
+o filho leu: abc
+```
+
+O filho leu o valor. Vale para qualquer comando que o seu programa chame, inclusive ferramentas de terceiros. Quando o processo filho não precisa do segredo, passe um ambiente próprio pelo parâmetro `env` do `subprocess.run`, só com o necessário.
+
 ## Uma analogia
 
 A tomada de cada país: o aparelho é o mesmo e o local decide a voltagem. A comparação falha porque uma variável errada não faz faísca: o programa roda no lugar errado.

@@ -27,6 +27,26 @@ Só na primeira. Repare que não há a palavra script: o ataque usa um atributo 
 
 </Palpite>
 
+## Dados dentro de um `<script>`
+
+Um caso comum: o servidor põe um JSON na página para o JavaScript ler. `json.dumps` produz JSON válido e **não** protege o HTML:
+
+```python roda
+import json
+
+nome = "</script><script>alert(1)</script>"
+cru = json.dumps({"nome": nome})
+print(cru)
+print(cru.replace("<", "\\u003c"))
+```
+
+```text saida
+{"nome": "</script><script>alert(1)</script>"}
+{"nome": "\u003c/script>\u003cscript>alert(1)\u003c/script>"}
+```
+
+Na primeira linha, o navegador fecharia o bloco no primeiro `</script>`, mesmo estando dentro de aspas, e abriria um novo com o que veio do usuário. O HTML é lido antes do JavaScript. Na segunda, o `<` virou `\u003c`: o JSON continua valendo o mesmo texto, e o HTML não vê marcação nenhuma.
+
 ## Uma analogia
 
 Ler uma carta em voz alta contra cumprir o que ela manda. A comparação falha porque o navegador não escolhe: se parece marcação, ele executa.
