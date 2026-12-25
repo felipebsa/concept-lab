@@ -1,0 +1,87 @@
+id: sd-cliente-gigante
+tema: arquitetura
+nivel: 3
+tipo: system-design
+carreiras: [backend, devops, dados]
+conceitos: [filtro-por-cliente, fila-no-banco, achar-o-gargalo]
+titulo: { pt: "Um cliente grande está deixando todos lentos", en: "One big customer is slowing everyone down" }
+abertura:
+  pt: |
+    Seu sistema atende 300 empresas no mesmo banco e na mesma fila. Uma delas fechou o mês e pediu 10 mil relatórios. As outras ligam dizendo que o sistema parou.
+  en: |
+    Your system serves 300 companies from the same database and the same queue. One of them closed its month and asked for 10,000 reports. The others call to say the system has stopped.
+passos:
+  - id: fila-justa
+    pergunta: { pt: "A fila atende por ordem de chegada. Isso é justo?", en: "The queue serves in order of arrival. Is that fair?" }
+    boa_resposta:
+      - { pt: "É justo entre tarefas, e injusto entre clientes. Quem pede muito ocupa todo mundo.", en: "It's fair between jobs, and unfair between customers. Whoever asks for a lot occupies everyone." }
+      - { pt: "Rodízio: uma tarefa de cada cliente por vez.", en: "Round robin: one job from each customer at a time." }
+      - { pt: "Ou um limite de tarefas ao mesmo tempo por cliente.", en: "Or a limit on simultaneous jobs per customer." }
+      - { pt: "O gigante termina quase na mesma hora. Quem pediu pouco ganha horas.", en: "The giant finishes at almost the same time. Those who asked for little gain hours." }
+    comentada:
+      pt: |
+        Olhe a última coluna da prova: o rodízio atrasou o cliente grande em **100 segundos em quase três horas**, e devolveu o sistema a vinte clientes. É raro uma troca tão boa.
+
+        Mais trabalhadores não resolvem sozinhos. A fila esvazia mais rápido, e a ordem continua injusta.
+
+        | | Rodízio | Limite por cliente |
+        | --- | --- | --- |
+        | A favor | usa toda a capacidade | simples de explicar e de configurar |
+        | Contra | a consulta da próxima tarefa fica mais elaborada | capacidade parada quando só há um cliente |
+
+        Antes de mudar, confirme que a fila é o gargalo. Se for o banco, o rodízio espalha a lentidão com muita justiça.
+      en: |
+        Look at the last column of the proof: round robin delayed the big customer by **100 seconds in almost three hours**, and gave the system back to twenty customers. Trades this good are rare.
+
+        More workers don't fix it alone. The queue drains faster, and the order is still unfair.
+
+        | | Round robin | Limit per customer |
+        | --- | --- | --- |
+        | For | uses all the capacity | simple to explain and configure |
+        | Against | the next-job query gets more elaborate | idle capacity when there's a single customer |
+
+        Before changing it, confirm the queue is the bottleneck. If it's the database, round robin spreads the slowness very fairly.
+    prova:
+      comando: { pt: "Simulação: 1 trabalhador, 1 s por tarefa. O gigante pede 10 mil, e depois 20 pequenos pedem 5 cada:", en: "Simulation: 1 worker, 1 s per job. The giant asks for 10,000, then 20 small ones ask for 5 each:" }
+      saida: |
+                    último     gigante
+                    pequeno    termina
+        chegada     10100 s    10000 s
+        rodízio       105 s    10100 s
+      legenda: { pt: "De quase três horas para menos de dois minutos.", en: "Columns: last small customer done, giant done. Rows: order of arrival, round robin. From almost three hours to under two minutes." }
+    erro_comum:
+      pt: "Criar uma \"fila prioritária\" e colocar nela quem reclama. Em seis meses, todos estão nela."
+      en: "Creating a \"priority queue\" and putting whoever complains in it. In six months everyone is there."
+  - id: separar-ou-nao
+    pergunta: { pt: "O cliente grande pede um banco só dele. Você aceita?", en: "The big customer asks for a database of their own. Do you agree?" }
+    boa_resposta:
+      - { pt: "Pergunta o motivo: desempenho, exigência legal ou confiança. Cada um tem uma saída diferente.", en: "Asks why: performance, a legal requirement or trust. Each has a different way out." }
+      - { pt: "Separar isola a carga e o risco, e multiplica migrações, backups e alertas.", en: "Separating isolates load and risk, and multiplies migrations, backups and alerts." }
+      - { pt: "Dá para separar um só, se o endereço do banco for escolhido pelo cliente em um único lugar do código.", en: "You can separate just one, if the database address is chosen per customer in a single place in the code." }
+    comentada:
+      pt: |
+        | | Tudo junto | Banco por cliente |
+        | --- | --- | --- |
+        | Atualizar a estrutura | uma vez | 300 vezes, e uma falha no meio |
+        | Esquecer o filtro do dono | mostra dado de outro | não encontra nada |
+        | Restaurar só um cliente | difícil | simples |
+        | Relatório de todos | uma consulta | um projeto |
+
+        A escolha comum é a mistura: 299 juntos e um separado, **que paga por isso**. O contrato cobre o trabalho a mais.
+
+        O que mais pesa é a decisão tomada no começo: ter o dono em toda tabela. Com ele, mover um cliente é copiar as linhas dele. Sem ele, é investigação. Veja [filtro por cliente](/aprendizado/conceito/filtro-por-cliente).
+      en: |
+        | | All together | Database per customer |
+        | --- | --- | --- |
+        | Changing the schema | once | 300 times, and a failure halfway |
+        | Forgetting the owner filter | shows someone else's data | finds nothing |
+        | Restoring one customer | hard | simple |
+        | A report across all | one query | a project |
+
+        The common choice is a mix: 299 together and one apart, **who pays for it**. The contract covers the extra work.
+
+        What weighs most is a decision made at the start: having the owner in every table. With it, moving a customer means copying their rows. Without it, it's an investigation. See [filter per customer](/en/aprendizado/conceito/filtro-por-cliente).
+    erro_comum:
+      pt: "Decidir pela tecnologia sem perguntar o motivo. Às vezes o cliente só queria um documento dizendo onde os dados ficam."
+      en: "Deciding on technology without asking why. Sometimes the customer only wanted a document saying where the data lives."
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

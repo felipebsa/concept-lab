@@ -1,0 +1,108 @@
+id: sd-importar-planilha
+tema: arquitetura
+nivel: 2
+tipo: system-design
+carreiras: [backend, fullstack, dados]
+conceitos: [idempotencia, fila-no-banco, gravar-e-avisar]
+titulo: { pt: "Projete a importação de planilhas de 200 mil linhas", en: "Design the import of 200,000-row spreadsheets" }
+abertura:
+  pt: |
+    Clientes sobem planilhas de cadastro. As pequenas funcionam. As grandes terminam em erro de tempo esgotado, e ninguém sabe dizer o que entrou.
+  en: |
+    Customers upload spreadsheets of records. Small ones work. Large ones end in a timeout, and nobody can say what went in.
+passos:
+  - id: fora-do-pedido
+    pergunta: { pt: "O que muda no caminho da planilha, e o que a pessoa vê?", en: "What changes in the spreadsheet's path, and what does the person see?" }
+    boa_resposta:
+      - { pt: "O pedido só guarda o arquivo, cria uma tarefa e responde na hora com um endereço para acompanhar.", en: "The request only stores the file, creates a job and answers right away with an address to follow." }
+      - { pt: "Um trabalhador lê e grava em lotes.", en: "A worker reads and writes in batches." }
+      - { pt: "A tela mostra quantas linhas foram, quantas deram erro e permite sair e voltar.", en: "The screen shows how many rows are done, how many failed, and lets the person leave and return." }
+    comentada:
+      pt: |
+        Aumentar o tempo limite é a primeira ideia e adia o problema. A conexão pode cair por outro motivo aos 50 segundos, e a pessoa fica sem saber de nada.
+
+        O que se paga para sair do pedido: mais um processo, uma tela de andamento e um jeito de avisar no fim. Para planilhas de 200 linhas, não compensa. Dá para ter os dois caminhos, ou só o segundo, que é um código a menos para manter.
+
+        Leia o arquivo **aos poucos**. Carregar tudo funciona no seu computador com um cliente, e derruba o servidor quando dez sobem juntos. A comparação completa está em [na hora ou em fila](/aprendizado/trade-offs/na-hora-ou-em-fila).
+      en: |
+        Raising the timeout is the first idea and only postpones the problem. The connection may drop for another reason at 50 seconds, and the person is left knowing nothing.
+
+        What you pay to leave the request: one more process, a progress screen and a way to notify at the end. For 200-row spreadsheets it isn't worth it. You can keep both paths, or only the second, which is less code to maintain.
+
+        Read the file **bit by bit**. Loading it all works on your machine with one customer, and takes the server down when ten upload together. The full comparison is in [right away or in a queue](/en/aprendizado/trade-offs/na-hora-ou-em-fila).
+    prova:
+      comando: { pt: "Um CSV de 9 MB com 200 mil linhas, lido em Python. Pico de memória:", en: "A 9 MB CSV with 200,000 rows, read in Python. Peak memory:" }
+      saida: |
+        tudo em uma lista     60 MB
+        linha por linha     0.05 MB
+      legenda: { pt: "Na memória, o arquivo ficou quase sete vezes maior que no disco.", en: "All in a list; row by row. In memory the file took almost seven times its size on disk." }
+    erro_comum:
+      pt: "Responder \"importado com sucesso\" quando a tarefa só foi criada."
+      en: "Answering \"imported successfully\" when the job has only been created."
+  - id: caiu-no-meio
+    pergunta: { pt: "O trabalhador caiu na linha 120 mil. O que acontece quando ele volta?", en: "The worker died at row 120,000. What happens when it comes back?" }
+    boa_resposta:
+      - { pt: "Pode recomeçar do início sem duplicar, porque cada linha tem uma chave única.", en: "It can start from the beginning without duplicating, because each row has a unique key." }
+      - { pt: "Cada lote é uma transação: entra inteiro ou não entra.", en: "Each batch is a transaction: it goes in whole or not at all." }
+      - { pt: "O tamanho do lote troca velocidade por retrabalho quando cai.", en: "Batch size trades speed for rework after a crash." }
+    comentada:
+      pt: |
+        Anotar "parei na 120 mil" também funciona, desde que a anotação entre na mesma transação do lote. Se forem separadas, uma queda entre as duas deixa a anotação mentindo.
+
+        A chave pode vir da planilha, como CPF ou código do produto, ou ser o par *arquivo e número da linha*. A escolha muda o significado: com o código do produto, subir a planilha de novo **não cria nada repetido**. Com o número da linha, uma planilha corrigida é outro arquivo, e tudo entra outra vez.
+
+        Pergunte o que fazer com quem já existe: pular, atualizar ou avisar. É pergunta de negócio, e quase sempre alguém esquece.
+      en: |
+        Writing down "stopped at 120,000" works too, as long as the note is in the same transaction as the batch. If they're separate, a crash between them leaves the note lying.
+
+        The key can come from the spreadsheet, such as a tax number or product code, or be the pair *file and row number*. The choice changes the meaning: with the product code, uploading the spreadsheet again **creates nothing twice**. With the row number, a corrected spreadsheet is a different file, and everything goes in again.
+
+        Ask what to do with records that already exist: skip, update or warn. It's a business question, and someone almost always forgets it.
+    prova:
+      comando: { pt: "PostgreSQL 16, lotes de mil com ON CONFLICT DO NOTHING:", en: "PostgreSQL 16, batches of a thousand with ON CONFLICT DO NOTHING:" }
+      saida: |
+        um COMMIT por linha      46 s
+        lotes de mil            2.4 s
+
+        parou em             120000
+        recomeço gravou       80000
+        total                200000
+      legenda: { pt: "Recomeçou da primeira linha e gravou só o que faltava. O tempo por linha foi projetado a partir de 5 mil.", en: "One COMMIT per row; batches of a thousand; stopped at; restart wrote; total. It restarted from the first row and wrote only what was missing. The per-row time was projected from 5,000." }
+    erro_comum:
+      pt: "Colocar as 200 mil linhas em uma transação só \"para garantir\". Um erro na última desfaz tudo, e a limpeza do banco espera por ela."
+      en: "Putting all 200,000 rows in a single transaction \"to be safe\". An error on the last one undoes everything, and the database's cleanup waits for it."
+  - id: linhas-com-erro
+    pergunta: { pt: "Trezentas linhas estão erradas. Você importa as boas ou recusa tudo?", en: "Three hundred rows are wrong. Do you import the good ones or refuse everything?" }
+    boa_resposta:
+      - { pt: "Depende do que a planilha significa. Lista de contatos aceita parcial. Folha de pagamento, não.", en: "It depends on what the spreadsheet means. A contact list can go in partially. A payroll can't." }
+      - { pt: "Conferir tudo antes de gravar e mostrar o resumo deixa a pessoa decidir.", en: "Checking everything before saving and showing a summary lets the person decide." }
+      - { pt: "O relatório traz linha, coluna e motivo, em um arquivo que dá para corrigir e subir de novo.", en: "The report gives row, column and reason, in a file that can be fixed and uploaded again." }
+    comentada:
+      pt: |
+        | | Entram as boas | Tudo ou nada |
+        | --- | --- | --- |
+        | A favor | o trabalho anda | o resultado é fácil de entender |
+        | Contra | alguém precisa cuidar das que sobraram | uma vírgula segura 199.999 linhas |
+        | Bom para | contatos, catálogo | valores que precisam fechar |
+
+        O caminho do meio costuma agradar: duas etapas. Primeiro o sistema confere e diz "199.700 prontas, 300 com erro". Depois a pessoa aperta importar.
+
+        Para o tudo ou nada com muita linha, grave em uma tabela de preparo e mova no fim, em um passo curto.
+
+        Se um cliente sobe dez arquivos e trava os outros, a pergunta já é [outra](/aprendizado/perguntas/sd-cliente-gigante).
+      en: |
+        | | Good rows go in | All or nothing |
+        | --- | --- | --- |
+        | For | work moves on | the result is easy to understand |
+        | Against | someone must handle the leftovers | one comma holds up 199,999 rows |
+        | Good for | contacts, catalogue | amounts that must add up |
+
+        The middle road usually pleases: two stages. First the system checks and says "199,700 ready, 300 with errors". Then the person presses import.
+
+        For all-or-nothing with many rows, write to a staging table and move them at the end, in one short step.
+
+        If one customer uploads ten files and blocks the others, that's already [another question](/en/aprendizado/perguntas/sd-cliente-gigante).
+    erro_comum:
+      pt: "Parar no primeiro erro. A pessoa corrige um, sobe de novo, encontra o segundo, e isso se repete trezentas vezes."
+      en: "Stopping at the first error. The person fixes one, uploads again, meets the second, and repeats that three hundred times."
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

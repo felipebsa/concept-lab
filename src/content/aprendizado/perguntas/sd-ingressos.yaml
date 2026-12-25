@@ -1,0 +1,109 @@
+id: sd-ingressos
+tema: arquitetura
+nivel: 3
+tipo: system-design
+carreiras: [backend, fullstack]
+conceitos: [condicao-de-corrida, fila-no-banco, roteiro-de-system-design]
+titulo: { pt: "Projete a venda de ingressos de um show disputado", en: "Design ticket sales for a sought-after concert" }
+abertura:
+  pt: |
+    São 5 mil lugares. A venda abre às 10h, e às 9h59 há 200 mil pessoas com a página aberta. Nenhum lugar pode ser vendido duas vezes.
+  en: |
+    There are 5,000 seats. Sales open at 10:00, and at 9:59 there are 200,000 people with the page open. No seat may be sold twice.
+passos:
+  - id: o-que-e-dificil
+    pergunta: { pt: "O que torna esse sistema diferente de uma loja comum?", en: "What makes this system different from an ordinary shop?" }
+    boa_resposta:
+      - { pt: "A carga é um pico de minutos, e não uma média.", en: "The load is a spike lasting minutes, not an average." }
+      - { pt: "Todos disputam os mesmos poucos registros.", en: "Everyone fights over the same few records." }
+      - { pt: "Quase todo mundo vai sair sem comprar. O sistema precisa dizer não depressa e com clareza.", en: "Almost everyone will leave without buying. The system must say no quickly and clearly." }
+      - { pt: "Separa os dois problemas: vender certo e aguentar a multidão.", en: "Separates the two problems: selling correctly and surviving the crowd." }
+    comentada:
+      pt: |
+        195 mil das 200 mil pessoas não vão comprar. Então **a resposta mais importante do sistema é "acabou"**, e ela precisa ser barata.
+
+        Isso já desenha metade da solução. A página do show, igual para todos, vai para cache ou CDN. Só quem está comprando chega ao banco. E 5 mil vendas são pouco trabalho para um PostgreSQL. O difícil é impedir que as outras 195 mil pessoas o derrubem.
+
+        Pergunte também o que o organizador considera justo: ordem de chegada, sorteio, limite por CPF? Isso muda o desenho mais que a escolha do banco.
+      en: |
+        195,000 of the 200,000 people won't buy. So **the system's most important answer is "sold out"**, and it must be cheap.
+
+        That already draws half the solution. The concert page, the same for everyone, goes to a cache or CDN. Only people who are buying reach the database. And 5,000 sales is little work for a PostgreSQL. The hard part is stopping the other 195,000 people from bringing it down.
+
+        Also ask what the organiser considers fair: order of arrival, a lottery, a limit per person? That changes the design more than the choice of database.
+    erro_comum:
+      pt: "Falar só em \"colocar mais servidores\". Mais servidores levam a multidão mais rápido até o mesmo banco."
+      en: "Talking only about \"adding servers\". More servers bring the crowd faster to the same database."
+  - id: nao-vender-duas-vezes
+    pergunta: { pt: "Como você garante que não vende mais lugares do que existem?", en: "How do you guarantee you don't sell more seats than exist?" }
+    trecho:
+      linguagem: sql
+      codigo: |
+        UPDATE evento
+        SET vagas = vagas - 1
+        WHERE id = 1 AND vagas > 0
+        RETURNING vagas;
+      legenda: { pt: "Conferir e descontar em um comando só", en: "Checking and subtracting in a single command (\"vagas\" means seats left)" }
+    boa_resposta:
+      - { pt: "Conferir e descontar no mesmo comando. Se nenhuma linha voltar, acabou.", en: "Check and subtract in the same command. If no row comes back, it's sold out." }
+      - { pt: "Com lugar marcado, uma linha por lugar e restrição única, no lugar do contador.", en: "With assigned seating, one row per seat and a unique constraint, instead of the counter." }
+      - { pt: "O contador faz todos esperarem a mesma linha. Uma linha por lugar espalha a disputa.", en: "The counter makes everyone wait on one row. One row per seat spreads the contention." }
+    comentada:
+      pt: |
+        Ler as vagas, conferir no programa e gravar depois é a [condição de corrida](/aprendizado/conceito/condicao-de-corrida) clássica. No teste, vendeu 800 ingressos de 100, **e o contador ainda mostrava 75 vagas**. O número na tela não acusa o erro.
+
+        | | Contador | Uma linha por lugar |
+        | --- | --- | --- |
+        | Serve para | pista, vaga em curso | assento numerado |
+        | Disputa | todos na mesma linha | só quem quer o mesmo lugar |
+        | Cancelar | somar de volta | liberar aquela linha |
+
+        Não há escolha única. Pista com 5 mil pessoas funciona com contador. Se a fila na linha virar gargalo, dá para dividir em dez contadores de 500, e aceitar que um acabe antes do outro.
+      en: |
+        Reading the seats left, checking in the program and writing later is the classic [race condition](/en/aprendizado/conceito/condicao-de-corrida). In the test it sold 800 tickets out of 100, **and the counter still showed 75 seats left**. The number on screen doesn't reveal the mistake.
+
+        | | Counter | One row per seat |
+        | --- | --- | --- |
+        | Good for | standing area, course places | numbered seats |
+        | Contention | everyone on one row | only people wanting the same seat |
+        | Cancelling | add one back | free that row |
+
+        There's no single choice. A standing area for 5,000 works with a counter. If waiting on the row becomes a bottleneck, you can split it into ten counters of 500, and accept that one runs out before another.
+    prova:
+      comando: { pt: "PostgreSQL 16, 100 vagas, 40 conexões, 800 pedidos:", en: "PostgreSQL 16, 100 seats, 40 connections, 800 requests:" }
+      saida: |
+                     vendidos  vagas
+        ler e gravar      800     75
+        um comando        100      0
+      legenda: { pt: "O mesmo banco e os mesmos pedidos. Só mudou onde a conferência acontece.", en: "Columns: sold, seats left. Rows: read then write; single command. Same database, same requests. Only where the check happens changed." }
+    erro_comum:
+      pt: "Guardar as vagas em uma variável do programa. Com duas cópias no ar, cada uma vende os mesmos lugares."
+      en: "Keeping the seats left in a program variable. With two copies running, each sells the same seats."
+  - id: segurar-enquanto-paga
+    pergunta: { pt: "O pagamento leva dois minutos. O lugar fica com quem nesse tempo?", en: "Payment takes two minutes. Who holds the seat meanwhile?" }
+    boa_resposta:
+      - { pt: "Uma reserva com hora para vencer, gravada no banco.", en: "A reservation with an expiry time, stored in the database." }
+      - { pt: "Nunca uma transação aberta esperando a pessoa digitar o cartão.", en: "Never a transaction left open while someone types their card." }
+      - { pt: "Pagamento que chega depois do vencimento precisa de regra: tentar outro lugar ou devolver o dinheiro.", en: "A payment arriving after expiry needs a rule: try another seat or refund." }
+      - { pt: "Uma sala de espera deixa entrar só o que o banco aguenta.", en: "A waiting room lets in only what the database can take." }
+    comentada:
+      pt: |
+        A reserva tem três estados: `livre`, `reservado até 10:12`, `vendido`. Quem confere o vencimento é a própria consulta de compra, então o sistema não depende de um robô de limpeza chegar na hora.
+
+        O prazo é uma troca sem resposta certa. **Curto** derruba quem está com o app do banco lento. **Longo** deixa lugares presos com quem desistiu, enquanto outros veem "esgotado". Dez minutos é um ponto de partida para medir.
+
+        O caso que separa as respostas é o pagamento atrasado: o prazo venceu, o lugar foi para outra pessoa, e o aviso de pago chega agora. O dinheiro já saiu. Decida antes, e escreva na tela.
+
+        A sala de espera resolve a multidão: a pessoa recebe um número, e entram 500 por vez. É menos emocionante que "tente a sorte apertando F5" e muito mais fácil de explicar a quem ficou de fora.
+      en: |
+        The reservation has three states: `free`, `held until 10:12`, `sold`. The purchase query itself checks the expiry, so the system doesn't depend on a cleanup job arriving on time.
+
+        The deadline is a trade with no right answer. **Short** drops people whose banking app is slow. **Long** keeps seats stuck with people who gave up, while others see "sold out". Ten minutes is a starting point to measure from.
+
+        What separates the answers is the late payment: the deadline passed, the seat went to someone else, and the paid notice arrives now. The money has already left. Decide beforehand, and say it on the screen.
+
+        The waiting room handles the crowd: each person gets a number, and 500 go in at a time. It's less thrilling than "try your luck by hitting refresh" and far easier to explain to those who missed out.
+    erro_comum:
+      pt: "Só marcar o lugar depois do pagamento. Duas pessoas pagam pelo mesmo, e uma delas vai receber um pedido de desculpas."
+      en: "Marking the seat only after payment. Two people pay for the same one, and one of them gets an apology."
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
