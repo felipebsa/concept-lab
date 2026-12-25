@@ -1,14 +1,23 @@
-"On my laptop it opens at once." The client's customer has an entry-level phone on 4G.
 
-## Three measures
+## The problem
+
+The owner of Salão Exemplo complains the site is "slow". On your laptop, on fibre, it opens instantly. Her customer has an entry-level phone, on a bus. The hero photo is 4 MB, the booking button appears and then jumps down when a banner loads. You need a way to measure this that is not your impression.
+
+## The analogy and where it fails
+
+Three exams on one patient: how long to see, how long to respond and how much things move. It fails because an exam is done with the patient present, while here the official result summarises many past visits and is slow to reflect your fix.
+
+## The three measures
 
 | Measure | Question | Good |
 | :- | :- | :- |
-| LCP | did the main thing show? | ≤ 2.5 s |
-| INP | does it answer a tap? | ≤ 200 ms |
-| CLS | does the layout jump? | ≤ 0.1 |
+| LCP | did the largest element show? | up to 2.5 s |
+| INP | does it answer a tap? | up to 200 ms |
+| CLS | does the layout jump? | up to 0.1 |
 
-## The average misleads
+The criterion is the 75th percentile of visits, split by mobile and desktop, and a page passes when it meets all three ([web.dev](https://web.dev/articles/vitals), read on 2026-12-24).
+
+## Why not the average
 
 ```python roda
 def p75(v):
@@ -23,34 +32,45 @@ print(round(sum(lcp) / len(lcp), 2))
 2.38
 ```
 
-<Palpite pergunta="The average is 2.38 s, under 2.5. Does the site pass?">
+<Palpite pergunta="These are eight visits to the salon site. The average is 2.38 s. Does it pass?">
 
 ```python roda
 print(p75(lcp))
+print(sum(t > 2.5 for t in lcp), "of", len(lcp))
 ```
 
 ```text saida
 3.8
+3 of 8
 ```
 
-No. One visit in four takes 3.8 s or more.
+It does not. Three of the eight visits were above 2.5 s, and the average diluted them.
 
 </Palpite>
 
+The function uses the nearest-rank method. Different tools may interpolate and report a slightly different number.
+
+## Finding the cause
+
+LCP time splits into four parts: waiting for the first byte, delay before the resource starts loading, the download and delay before rendering ([Optimize LCP](https://web.dev/articles/optimize-lcp), read on 2026-12-24). At the salon:
+
+- a 4 MB hero photo: download. Shrink it and use a modern format.
+- a photo referenced only from CSS or with `loading="lazy"`: it starts late. The hero belongs in the HTML, without lazy.
+- synchronous scripts in `head`: render delay.
+- a slow server or many redirects: first byte.
+
+For CLS, give images `width` and `height` and reserve room for the banner. For INP, look for heavy JavaScript running at tap time.
+
 ## Field and lab
 
-Field data comes from real visitors (PageSpeed Insights, Search Console). Lighthouse simulates: good for finding causes, and it does not measure INP. A new site may have no field data yet. Criteria on [web.dev](https://web.dev/articles/vitals) (read on 2026-12-24).
-
-## Common causes
-
-LCP: a huge or late hero image. CLS: images without dimensions, a banner pushing text. INP: heavy JavaScript at tap time.
-
-## Where the analogy fails
-
-It is an exam with three subjects. It fails because a high mark in one does not offset another.
+Field data comes from real visitors (PageSpeed Insights and Search Console). Lighthouse simulates a load: good for finding causes, and it does not measure INP, since nobody taps anything. A new salon site may not have enough visits for field data. In that case say "I measured in the lab", not "it passed".
 
 ## When to stop
 
-Passing all three in the field: the next hour pays more in content. The most common mistake is chasing 100 in Lighthouse.
+Passing all three in the field? The next hour pays more in better photos and service descriptions. The most common mistake is chasing 100 in Lighthouse and selling that as a result.
+
+## How interviews ask it
+
+A typical question: "LCP is 4 s; what do you do?". A good answer asks whether the number is field or lab, identifies which element it is, looks at the four parts, attacks the largest and measures again.
 
 <ExpliqueVoce conceito="core-web-vitals" lang="en" pergunta="Run PageSpeed on a site of yours: is the data field or lab?" />

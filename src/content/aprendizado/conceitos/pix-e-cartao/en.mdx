@@ -1,12 +1,24 @@
-The shop owner checked the "receipt" on the customer's screen, and the money never arrived.
 
-## Two QR codes and a recurrence
+## The problem
 
-The [Central Bank manual](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf) (read on 2026-12-24): a static code holds everything, only the key being mandatory; a dynamic one holds an address from which the app fetches the charge. For monthly fees, [Pix Automático](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/pix-automatico-FAQ-participantes.pdf) debits after the payer authorises it, and that can be cancelled.
+Salão Exemplo starts charging a R$ 20 deposit to hold a slot, because people book and do not show. In the first month the front desk checks "receipts" on customers' phone screens. One was a scheduled Pix later cancelled. The slot stayed blocked and the money never came.
+
+## The analogy and where it fails
+
+A static QR is the sign on the counter; a dynamic one is a tab, one per visit. It fails because you can tear up a paper tab, while the charge in the system goes on existing, with an expiry, a state and an identifier your code must keep.
+
+## How it works
+
+The [Central Bank manual](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf) (read on 2026-12-24) separates two cases:
+
+- **Static:** all the data is inside the QR. Only the key is mandatory; amount and identifier (`txid`) are optional, and it can be paid many times.
+- **Dynamic:** the QR holds an address, and the payer's app fetches there the data of that charge, created by your provider.
+
+For the deposit, the dynamic charge is the one that lets you tie a payment to a slot. If the salon sells a monthly haircut plan, [Pix Automático](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/pix-automatico-FAQ-participantes.pdf) (read on 2026-12-24) debits on a recurring basis after the payer authorises it, and that can be cancelled.
 
 ## The check code
 
-The "copy and paste" string ends in a CRC16. The standard library computes it:
+The "copy and paste" string ends in a CRC16, which the standard library computes:
 
 ```python roda
 import binascii
@@ -21,36 +33,41 @@ print(crc("123456789"))
 29B1
 ```
 
-<Palpite pergunta="If someone changes the amount in the text and recomputes the CRC, is the code still valid?">
+<Palpite pergunta="Someone changes the amount in the text and recomputes the CRC. Does the code pass the check?">
 
 ```python roda
-a = "amount=10.00|6304"
-b = "amount=99.00|6304"
-print(crc(a) != crc(b))
+def valid(text):
+    body, tail = text[:-4], text[-4:]
+    return crc(body) == tail
+
+forged = "amount=0.01|6304"
+print(valid(forged + crc(forged)))
 ```
 
 ```text saida
 True
 ```
 
-The CRC changes, and the forger only has to recompute it. It catches typos and bad scans, not fraud. (The text above is simplified; it is not a full BR Code.)
+It passes. The CRC catches typos and bad scans, and holds no secret at all. (The text is simplified, not a full BR Code.)
 
 </Palpite>
 
 ## Who confirms
 
-The order turns "paid" when **your** server hears from the bank or provider, amount checked. Never from a screenshot.
+The slot turns "confirmed" when **your** server gets confirmation from the bank or provider and checks the amount against the charge it created. Receipts, photos and the "thank you" screen change no state. The webhooks lesson shows how to receive that confirmation.
 
-## Cards and gateways
+## Cards
 
-For cards use the provider's form: the number does not pass through your server. Fees and payout times vary and change; check the provider's table on the day and put the date in the proposal.
+If the salon takes cards on the site, use the provider's form or page so the card number does not pass through your server. [Stripe](https://docs.stripe.com/security/guide) (read on 2026-12-24) explains this reduces your obligations under PCI DSS, the card security standard, without removing them. It is one example of documentation; in Brazil, read that of the provider the client picks.
 
-## Where the analogy fails
-
-A static QR is the sign on the counter. It fails because the sign does not say who paid what: two equal payments blur together.
+Fees and payout times vary by provider and change. Do not quote a number from memory: check the table on the day and put the date in the proposal.
 
 ## When not to integrate
 
-Ten sales a month can be checked on the statement. The most common mistake is automating before there is volume.
+With few visits a month, the counter sign and a look at the bank statement do the job, with no code, provider or webhook to maintain. Integration pays off once checking by hand takes time or causes mistakes. The most common mistake is automating earlier and leaving the owner depending on you to get paid.
+
+## How interviews ask it
+
+A typical question: "how would you implement a Pix deposit?". A good answer creates the charge on the server with amount and identifier, stores "pending", changes it only on verified confirmation, handles expiry and never trusts the browser or a receipt.
 
 <ExpliqueVoce conceito="pix-e-cartao" lang="en" pergunta="How would your client know today that a Pix really arrived?" />

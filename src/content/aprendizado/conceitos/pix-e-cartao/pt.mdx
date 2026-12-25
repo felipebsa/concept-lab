@@ -1,12 +1,24 @@
-O lojista conferiu o "comprovante" na tela do cliente e o dinheiro nunca chegou.
 
-## Dois QR e uma recorrência
+## O problema
 
-O [manual do Banco Central](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf) (lido em 24/12/2026): o estático tem tudo dentro, e só a chave é obrigatória; o dinâmico traz um endereço de onde o app busca a cobrança. Para mensalidade, o [Pix Automático](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/pix-automatico-FAQ-participantes.pdf) debita depois de uma autorização do pagador, que pode ser cancelada.
+O Salão Exemplo passa a cobrar um sinal de R$ 20 para segurar o horário, porque gente marca e não aparece. No primeiro mês a recepção confere "comprovantes" na tela do celular das clientes. Um deles era um agendamento de Pix que foi cancelado depois. O horário ficou preso e o dinheiro não veio.
+
+## A analogia e onde ela falha
+
+O QR estático é a plaquinha do balcão; o dinâmico é uma comanda, uma por atendimento. Falha porque a comanda de papel você rasga, e a cobrança no sistema continua existindo, com validade, estado e um identificador que o seu código precisa guardar.
+
+## Como funciona
+
+O [manual do Banco Central](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf) (lido em 24/12/2026) separa dois casos:
+
+- **Estático:** todos os dados vão dentro do QR. Só a chave é obrigatória; valor e identificador (`txid`) são opcionais, e ele pode ser pago muitas vezes.
+- **Dinâmico:** o QR leva um endereço, e o app do pagador busca ali os dados daquela cobrança, criada pelo seu provedor.
+
+Para o sinal, a cobrança dinâmica é a que permite ligar um pagamento a um horário. Se o salão vender um plano mensal de cortes, o [Pix Automático](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/pix-automatico-FAQ-participantes.pdf) (lido em 24/12/2026) debita de forma recorrente depois de uma autorização do pagador, que pode ser cancelada.
 
 ## O código de conferência
 
-O "copia e cola" termina num CRC16. Dá para calcular com a biblioteca padrão:
+O "copia e cola" termina num CRC16, que a biblioteca padrão calcula:
 
 ```python roda
 import binascii
@@ -21,36 +33,41 @@ print(crc("123456789"))
 29B1
 ```
 
-<Palpite pergunta="Se alguém trocar o valor no texto e recalcular o CRC, o código continua válido?">
+<Palpite pergunta="Alguém troca o valor no texto e recalcula o CRC. O código passa na conferência?">
 
 ```python roda
-a = "valor=10.00|6304"
-b = "valor=99.00|6304"
-print(crc(a) != crc(b))
+def valido(texto):
+    corpo, final = texto[:-4], texto[-4:]
+    return crc(corpo) == final
+
+falso = "valor=0.01|6304"
+print(valido(falso + crc(falso)))
 ```
 
 ```text saida
 True
 ```
 
-O CRC muda, e quem adulterou só precisa recalcular. Ele pega erro de digitação ou leitura, não fraude. (O texto acima é simplificado; não é um BR Code completo.)
+Passa. O CRC pega erro de digitação e de leitura, e não tem segredo nenhum. (O texto é simplificado, não é um BR Code completo.)
 
 </Palpite>
 
 ## Quem confirma
 
-O pedido muda para "pago" quando o **seu** servidor ouve do banco ou do provedor, com valor conferido. Nunca por foto de comprovante.
+O horário vira "confirmado" quando o **seu** servidor recebe a confirmação do banco ou do provedor e confere o valor contra a cobrança que ele mesmo criou. Comprovante, foto e a tela de "obrigado" não mudam estado nenhum. A aula de webhooks mostra como receber essa confirmação.
 
-## Cartão e gateway
+## Cartão
 
-Com cartão, use o formulário do provedor: o número não passa pelo seu servidor. Taxas e prazos de repasse variam e mudam; consulte a tabela do provedor no dia e escreva a data na proposta.
+Se o salão aceitar cartão no site, use o formulário ou a página do provedor, para o número do cartão não passar pelo seu servidor. A [Stripe](https://docs.stripe.com/security/guide) (lido em 24/12/2026) explica que isso reduz as suas obrigações com o PCI DSS, o padrão de segurança de cartões, sem acabar com elas. Ela é um exemplo de documentação; no Brasil, leia a do provedor que o cliente escolher.
 
-## Onde a analogia falha
-
-O QR estático é a plaquinha do balcão. Falha porque a plaquinha não diz quem pagou o quê: dois pagamentos de mesmo valor se confundem.
+Taxa e prazo de repasse variam por provedor e mudam. Não escreva número de memória: consulte a tabela no dia e ponha a data na proposta.
 
 ## Quando não integrar
 
-Dez vendas por mês se conferem no extrato. O erro mais comum é automatizar antes de ter volume.
+Com poucos atendimentos por mês, a plaquinha e uma olhada no extrato do banco resolvem, sem código, sem provedor e sem webhook para manter. A integração passa a valer quando conferir à mão toma tempo ou gera erro. O erro mais comum é automatizar antes disso e deixar a dona dependendo de você para cobrar.
+
+## Como cobram isso
+
+Pergunta típica: "como você implementaria pagamento de sinal com Pix?". Uma boa resposta cria a cobrança no servidor com valor e identificador, guarda o estado "pendente", só muda por confirmação verificada, trata expiração e nunca confia no navegador nem no comprovante.
 
 <ExpliqueVoce conceito="pix-e-cartao" lang="pt" pergunta="Como o seu cliente saberia hoje que um Pix realmente entrou?" />

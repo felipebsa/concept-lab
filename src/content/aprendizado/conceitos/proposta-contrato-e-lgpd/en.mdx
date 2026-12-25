@@ -1,18 +1,33 @@
+
 **This lesson does not replace a lawyer.** It shows what to ask. It is about Brazilian law.
 
-The client stopped paying and says site and domain are theirs. Where is it written?
+## The problem
+
+Salão Exemplo stops paying the monthly fee. The owner says site, photos and domain are hers and asks for everything. You think the code is yours. Nothing is written beyond chat messages. And the system holds names and phones of hundreds of her customers.
+
+## The analogy and where it fails
+
+A contract is the map of what was agreed, to consult when memories diverge. It fails because the map does not change the ground: a clause against the law is not valid just because it was signed.
 
 ## The proposal
 
-[Consumer code art. 40](https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm), when it is a consumer relationship, requires a prior estimate with labour, materials, payment terms and dates, valid for ten days unless agreed otherwise. Add: what is excluded, how many revisions, what happens on late payment and at the end.
+In a consumer relationship, [consumer code art. 40](https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm) (read on 2026-12-24) requires a prior estimate with labour, materials and equipment, payment terms and start and end dates. Unless agreed otherwise it holds for ten days from receipt (§ 1). Once approved it binds both sides and changes only by new negotiation (§ 2). And the consumer does not answer for extra third-party costs missing from the estimate (§ 3): if the domain and messaging service are billed apart, write it.
+
+Whether a salon is a "consumer" of a website is a legal debate. A detailed estimate pays off either way.
 
 ## Who owns what
 
-[Law 9.609 art. 4](https://www.planalto.gov.br/ccivil_03/leis/l9609.htm) says that, unless agreed otherwise, software made under contract belongs to the contracting party. If you want to reuse your own components, write it. Register the domain in the client's name.
+For the program, [Law 9.609 art. 4](https://www.planalto.gov.br/ccivil_03/leis/l9609.htm) (read on 2026-12-24) says that, unless agreed otherwise, what is developed under a service contract belongs to the contracting party. If you want to reuse your components, it must be written.
 
-## Personal data
+Copy, photos and layout are not the program: they fall under the [copyright law, 9.610](https://www.planalto.gov.br/ccivil_03/leis/l9610.htm) (read on 2026-12-24). Art. 49 allows transferring rights, but a total and permanent transfer requires a written contract; without one the maximum term is five years. Art. 50 requires assignment in writing and presumes it is paid. For the salon: who took the photos, and with what permission are they on the site? Register the domain in her name.
 
-Before creating a field answer: what for, on which [legal basis](https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) (LGPD art. 7) and until when.
+## The end
+
+Write what happens on late payment: after how many days the site goes offline, what is handed over (code, copy, a data export) and in which format.
+
+## The customers' data
+
+Under LGPD, Brazil's data protection law, the salon that decides what the data is for is the controller, and you, processing it on its behalf, are the operator (art. 5). Before creating a field answer what for, on which legal basis (art. 7: consent, contract performance, legitimate interest, among others) and until when ([Law 13.709](https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) (read on 2026-12-24)).
 
 ```python roda
 fields = {
@@ -22,12 +37,12 @@ fields = {
 }
 ```
 
-<Palpite pergunta="Which field should not be on the form?">
+<Palpite pergunta="The salon form asks for these three. Which should not be there?">
 
 ```python roda
-for field, (why, months) in fields.items():
+for c, (why, months) in fields.items():
     if not why or not months:
-        print("no reason:", field)
+        print("no reason:", c)
 ```
 
 ```text saida
@@ -36,14 +51,14 @@ no reason: tax_id
 
 </Palpite>
 
-The person may request access, correction and other art. 18 rights, and a relevant incident must be reported (art. 48). The periods in the example are made up. Laws read on 2026-12-24.
-
-## Where the analogy fails
-
-A contract is a map of the deal. It fails because there are things it cannot change: a clause against the law is not valid just because it is signed.
+The periods are made up. A customer may request access, correction and other art. 18 rights, so the system must find and export one person's data. An incident that may cause relevant risk or damage is reported by the controller to the authority and the people affected (art. 48). Agree how you warn the owner.
 
 ## When to simplify
 
-A small job fits on one page. The most common mistake is copying a contract from the internet unread.
+A small job fits on one page: scope, price, deadline, ownership, ending and data. The most common mistake is copying a contract from the internet, with clauses unrelated to the service.
+
+## How you get asked
+
+A typical question, from the client: "if I cancel, is the site mine?". A good answer points to the clause, separates program, content and domain, and does not improvise legal opinion.
 
 <ExpliqueVoce conceito="proposta-contrato-e-lgpd" lang="en" pergunta="Which data does your form ask for without needing it?" />

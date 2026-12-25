@@ -1,52 +1,86 @@
-You charged a round figure, the client asked for "just one more thing" for three weeks, and your hour came out nearly free.
 
-## The sum
+## The problem
 
-The numbers are **made up**, to show the method. Use yours.
+The owner of Salão Exemplo asks what it costs. You answer a round number off the top of your head. Then come "just one more photo", "change the colour", "the hours changed". Three weeks later your hour came out nearly free, and the monthly fee does not even cover hosting plus the time you spend.
+
+## The analogy and where it fails
+
+A price is a cake recipe: add the ingredients and put the margin on top. It fails because the biggest ingredient, your time, is the one you estimate worst, and it comes with no weight printed on it.
+
+## Getting to the number
+
+[Sebrae's guide](https://sebrae.com.br/content/dam/portal-sebrae/na/midias/documentos/pdfs/ebook_precificacao-mei-contrata-brasil.pdf) (read on 2026-12-24), from Brazil's small business agency, says to add direct costs (your work included), indirect costs (internet, power, equipment), taxes and profit. The numbers below are **made up**, to show the method.
 
 ```python roda
 HOUR = 40
-def price(hours, direct, margin):
-    cost = hours * HOUR + direct
-    return round(cost * (1 + margin))
-
-print(price(20, 100, 0.20))
+hours, direct = 20, 100
+cost = hours * HOUR + direct
+print(cost)
 ```
 
 ```text saida
-1080
+900
 ```
 
-<Palpite pergunta="Charging 1080 and spending 35 hours, what did you earn per hour?">
+## Margin on what?
+
+"20% margin" has two meanings, and they give different prices.
+
+<Palpite pergunta="With cost 900, what is cost plus 20%? And what price makes 20% of it profit?">
 
 ```python roda
-print(round((1080 - 100) / 35, 2))
+on_cost = round(cost * 1.20)
+on_price = round(cost / (1 - 0.20))
+for p in (on_cost, on_price):
+    profit = p - cost
+    print(p, profit, f"{profit / p:.1%}")
+```
+
+```text saida
+1080 180 16.7%
+1125 225 20.0%
+```
+
+Adding 20% to cost gives a profit of 180, which is 16.7% of the price. For profit to be 20% of the price, divide cost by 0.80.
+
+</Palpite>
+
+Sebrae's guide defines margin as a percentage added to cost and, in its examples, shows percentages computed over the price. Say which one you use.
+
+## When the estimate is wrong
+
+```python roda
+print(round((1080 - direct) / 35, 2))
 ```
 
 ```text saida
 28.0
 ```
 
-Less than the planned 40, and no margin at all.
-
-</Palpite>
-
-Adding direct costs, indirect costs, taxes and margin follows [Sebrae's guide](https://sebrae.com.br/content/dam/portal-sebrae/na/midias/documentos/pdfs/ebook_precificacao-mei-contrata-brasil.pdf) (read on 2026-12-24). Tax depends on your regime: check the current amount or ask an accountant.
+If the site took 35 hours instead of 20, you earned 28 an hour, not 40, with no profit. Log the hours of each project, talks and tweaks included.
 
 ## The monthly fee
 
-List what it pays: hosting, domain, backups, fixes and how many hours of changes. Beyond that there is an hourly price, agreed beforehand.
+List what it pays: hosting, domain, backups, bug fixes and a number of change hours per month. For the salon: 1 hour (made up), anything beyond billed hourly, agreed beforehand. A bug is what does not work as agreed; a new photo is a change.
 
-## The offer
+## The one-page proposal
 
-The owner buys a result: being found and getting orders. Say that without inventing how many customers they will gain.
+| Item | Salão Exemplo (made up) |
+| :- | :- |
+| Delivery | site with services, hours and booking |
+| Setup | R$ 1,080, half up front |
+| Monthly | R$ 120, with 1 h of changes |
+| Excluded | professional photos, ads |
+| Revisions | two rounds |
 
-## Where the analogy fails
-
-It is a recipe: add the ingredients. It fails because your biggest ingredient, time, is the one you estimate worst. Log the hours of each project.
+Sell the result the owner understands, being found and getting bookings, without inventing how many customers she will gain. Tax depends on your regime: check the current amount or ask an accountant.
 
 ## When to discount
 
-First clients may get one, in exchange for something written, like becoming a portfolio case. The most common mistake is a discount with no end date and nothing in return.
+The first client may get one, in exchange for something written: becoming a portfolio case, for instance, with a date for the normal price. The most common mistake is a discount with no end date and nothing in return.
+
+## How you get asked
+
+A typical question, from the client: "why a monthly fee if the site is done?". A good answer shows the list of what it pays, what happens without it and who owns domain and code if they stop.
 
 <ExpliqueVoce conceito="preco-e-mensalidade" lang="en" pergunta="How many hours did your last project take, talks and tweaks included?" />

@@ -1,14 +1,23 @@
-"No meu notebook abre na hora." O cliente dele usa um celular de entrada no 4G.
 
-## Três medidas
+## O problema
+
+A dona do Salão Exemplo reclama que o site "demora". No seu notebook, na fibra, abre na hora. A cliente dela usa um celular de entrada, no ônibus. A foto de capa tem 4 MB, o botão de agendar aparece e depois pula para baixo quando um aviso carrega. Você precisa de um jeito de medir isso que não seja a sua impressão.
+
+## A analogia e onde ela falha
+
+São três exames de um mesmo paciente: demora para ver, demora para responder e quanto as coisas se mexem. Falha porque exame se faz no paciente presente, e aqui o resultado oficial é um resumo de muitas visitas passadas, que demora a refletir o seu conserto.
+
+## As três medidas
 
 | Medida | Pergunta | Bom |
 | :- | :- | :- |
-| LCP | o principal apareceu? | ≤ 2,5 s |
-| INP | responde ao toque? | ≤ 200 ms |
-| CLS | o layout pula? | ≤ 0,1 |
+| LCP | o maior elemento apareceu? | até 2,5 s |
+| INP | responde ao toque? | até 200 ms |
+| CLS | o layout pula? | até 0,1 |
 
-## A média engana
+O critério é o percentil 75 das visitas, separado entre celular e computador, e a página passa quando atende as três ([web.dev](https://web.dev/articles/vitals), lido em 24/12/2026).
+
+## Por que não a média
 
 ```python roda
 def p75(v):
@@ -23,34 +32,45 @@ print(round(sum(lcp) / len(lcp), 2))
 2.38
 ```
 
-<Palpite pergunta="A média é 2,38 s, abaixo de 2,5. O site passa?">
+<Palpite pergunta="São oito visitas ao site do salão. A média é 2,38 s. Ele passa?">
 
 ```python roda
 print(p75(lcp))
+print(sum(t > 2.5 for t in lcp), "de", len(lcp))
 ```
 
 ```text saida
 3.8
+3 de 8
 ```
 
-Não. Uma em cada quatro visitas demora 3,8 s ou mais.
+Não passa. Três das oito visitas ficaram acima de 2,5 s, e a média as diluiu.
 
 </Palpite>
 
+A função usa o método da posição mais próxima. Ferramentas diferentes podem interpolar e dar um número um pouco diferente.
+
+## Achar a causa
+
+O tempo do LCP se divide em quatro partes: espera pelo primeiro byte, atraso para começar a baixar o recurso, o download e o atraso para desenhar ([Optimize LCP](https://web.dev/articles/optimize-lcp), lido em 24/12/2026). No salão:
+
+- foto de capa de 4 MB: download. Reduza e use formato moderno.
+- foto chamada só pelo CSS ou com `loading="lazy"`: começa tarde. A capa deve estar no HTML, sem lazy.
+- scripts síncronos no `head`: atraso para desenhar.
+- servidor lento ou muitos redirecionamentos: primeiro byte.
+
+Para o CLS, dê `width` e `height` às imagens e reserve espaço para o aviso. Para o INP, procure JavaScript pesado rodando na hora do toque.
+
 ## Campo e laboratório
 
-Dados de campo vêm de visitantes reais (PageSpeed Insights, Search Console). O Lighthouse simula: ajuda a achar a causa, e não mede INP. Site novo pode não ter dados de campo ainda. Critérios na [web.dev](https://web.dev/articles/vitals) (lida em 24/12/2026).
-
-## Causas comuns
-
-LCP: imagem de capa enorme ou carregada tarde. CLS: imagem sem dimensões, aviso que empurra o texto. INP: muito JavaScript na hora do toque.
-
-## Onde a analogia falha
-
-É uma prova com três matérias. Falha porque nota alta numa não compensa a outra.
+Dado de campo vem de visitantes reais (PageSpeed Insights e Search Console). O Lighthouse simula uma carga: serve para achar causa e não mede INP, porque ninguém toca em nada. Um site novo de salão pode não ter visitas suficientes para ter dado de campo. Nesse caso diga "medi em laboratório", e não "passou".
 
 ## Quando parar
 
-Passou nas três no campo: o próximo real gasto rende mais em conteúdo. O erro mais comum é perseguir nota 100 no Lighthouse.
+Passou nas três no campo? A próxima hora rende mais em fotos melhores e no texto dos serviços. O erro mais comum é perseguir nota 100 no Lighthouse e vender isso como resultado.
+
+## Como cobram isso
+
+Pergunta típica: "o LCP está em 4 s; o que você faz?". Uma boa resposta pergunta se o número é de campo ou de laboratório, identifica qual é o elemento, olha as quatro partes e ataca a maior, depois mede de novo.
 
 <ExpliqueVoce conceito="core-web-vitals" lang="pt" pergunta="Rode o PageSpeed num site seu: os dados são de campo ou de laboratório?" />

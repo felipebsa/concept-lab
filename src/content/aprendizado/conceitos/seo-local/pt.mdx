@@ -1,49 +1,75 @@
-O telefone do site é um, o do mapa é outro, e o cliente liga para o antigo.
+
+## O problema
+
+Alguém no bairro procura "corte de cabelo perto" e o Google mostra um mapa com alguns salões. O Salão Exemplo não está entre os primeiros, e quem acha o perfil dele liga para um número antigo, porque o telefone do mapa nunca foi atualizado. O site pode estar impecável: nesse momento o cliente está olhando o mapa.
+
+## A analogia e onde ela falha
+
+O perfil no mapa é a fachada do salão numa rua movimentada: nome, horário e uma vitrine de fotos, vistos por quem passa. Falha porque nessa rua há um dono, o Google, que escolhe a ordem das fachadas para cada pessoa e pode retirar a sua se você quebrar as regras.
 
 ## O que pesa
 
-Relevância (combina com a busca), distância e destaque (o quanto é conhecido, incluindo avaliações e links). A [ajuda do Google](https://support.google.com/business/answer/7091?hl=en) (lida em 24/12/2026) diz que não há como pedir nem pagar posição local. Distância você não muda; o resto, em parte.
+A [ajuda do Google](https://support.google.com/business/answer/7091?hl=en) (lido em 24/12/2026) fala em três fatores:
+
+- **Relevância:** o quanto o perfil combina com o que foi buscado. Categoria certa e serviços descritos ajudam.
+- **Distância:** onde a pessoa está. Você não controla.
+- **Destaque:** o quanto o negócio é conhecido, o que inclui links e avaliações.
+
+A mesma página diz que não há como pedir nem pagar posição local. O que ela recomenda: verificar o negócio, manter informações completas (inclusive horário especial de feriado), responder avaliações e pôr fotos.
 
 ## Conferir se os dados batem
+
+Antes de qualquer estratégia, o nome, o endereço e o telefone precisam ser os mesmos no site, no mapa e na rede social. Formatos diferentes confundem a comparação, então normalize:
 
 ```python roda
 import re
 
-def so_digitos(t):
-    return re.sub(r"\D", "", t)[-11:]
+def numero(t):
+    d = re.sub(r"\D", "", t)
+    if d.startswith("55") and len(d) > 11:
+        d = d[2:]
+    return d
 
 fontes = {"site": "(11) 90000-0001",
           "mapa": "+55 11 90000-0001",
-          "rede": "(11) 90000-0002"}
+          "rede": "(11) 3000-0002"}
 ```
 
-<Palpite pergunta="Quantos números diferentes há aqui?">
+<Palpite pergunta="Quantos números diferentes o salão está divulgando?">
 
 ```python roda
 for nome, tel in fontes.items():
-    print(nome, so_digitos(tel))
+    print(nome, numero(tel))
+print(len({numero(t) for t in fontes.values()}))
 ```
 
 ```text saida
 site 11900000001
 mapa 11900000001
-rede 11900000002
+rede 1130000002
+2
 ```
 
-Dois. O formato diferente não é o problema; o número diferente é.
+Dois. O `+55` não é problema. O fixo antigo na rede social é.
 
 </Palpite>
 
+A função tira o código do país só quando sobra um número maior que 11 dígitos. Celular com DDD tem 11 e fixo tem 10, então cortar "os últimos 11" estragaria o fixo, e o DDD 55 existe.
+
 ## Avaliações
 
-Mande o link ou um QR depois do serviço e responda o que chegar. Oferecer desconto ou brinde por avaliação, ou para mudar uma negativa, é [proibido](https://support.google.com/business/answer/3474122?hl=en-GB) (lido em 24/12/2026).
+Peça depois do serviço, com o link ou o QR que o próprio perfil gera, e responda as que chegarem, inclusive as ruins, sem expor dados do atendimento. Oferecer desconto ou brinde por uma avaliação, ou para mudar ou apagar uma negativa, conta como engajamento falso e é [proibido](https://support.google.com/business/answer/3474122?hl=en-GB) (lido em 24/12/2026). Um cartaz "avalie e ganhe 10%" no balcão é exatamente isso.
 
-## Onde a analogia falha
+## No dia a dia
 
-É o boca a boca do bairro. Falha porque aqui há uma empresa no meio que aplica regras e pode remover o que violar.
+Combine no contrato quem atualiza o perfil: você ou a dona. O perfil deve ser da conta dela, com você como colaborador, para que a saída de um não leve o negócio junto. Horário errado num feriado custa um cliente na porta fechada.
 
 ## Quando não investir
 
-Negócio sem atendimento presencial nem área de atuação ganha pouco com isso. O erro mais comum é criar perfil e nunca atualizar o horário de feriado.
+Um programador que atende só remoto, para clientes de qualquer cidade, ganha pouco com busca local. O erro mais comum é criar o perfil, verificar e nunca mais abrir.
+
+## Como cobram isso
+
+Pergunta típica, de cliente mais que de entrevista: "consegue me colocar em primeiro no mapa?". Uma boa resposta diz que não se garante posição, explica os três fatores, mostra o que está no controle dele e recusa comprar ou trocar avaliação.
 
 <ExpliqueVoce conceito="seo-local" lang="pt" pergunta="Que informação sua está diferente entre site, mapa e rede social?" />

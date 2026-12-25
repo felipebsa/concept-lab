@@ -1,52 +1,86 @@
-Você cobrou um valor redondo, o cliente pediu "só mais uma coisa" por três semanas, e a hora saiu quase de graça.
 
-## A conta
+## O problema
 
-Os números são **inventados**, para mostrar o método. Use os seus.
+A dona do Salão Exemplo pergunta quanto custa. Você responde um número redondo, de cabeça. Depois vêm "só mais uma foto", "troca a cor", "o horário mudou". Três semanas depois a sua hora saiu quase de graça, e a mensalidade nem cobre a hospedagem com o tempo que você gasta.
+
+## A analogia e onde ela falha
+
+Preço é receita de bolo: somam-se os ingredientes e põe-se a margem. Falha porque o maior ingrediente, o seu tempo, é o que você mais erra ao estimar, e ele não vem com o peso escrito.
+
+## Como chegar ao número
+
+O [guia do Sebrae](https://sebrae.com.br/content/dam/portal-sebrae/na/midias/documentos/pdfs/ebook_precificacao-mei-contrata-brasil.pdf) (lido em 24/12/2026) manda somar custos diretos (inclusive o seu trabalho), custos indiretos (internet, energia, equipamento), impostos e lucro. Os números abaixo são **inventados**, para mostrar o método.
 
 ```python roda
 HORA = 40
-def preco(horas, diretos, margem):
-    custo = horas * HORA + diretos
-    return round(custo * (1 + margem))
-
-print(preco(20, 100, 0.20))
+horas, diretos = 20, 100
+custo = horas * HORA + diretos
+print(custo)
 ```
 
 ```text saida
-1080
+900
 ```
 
-<Palpite pergunta="Cobrando 1080 e gastando 35 horas, quanto recebeu por hora?">
+## Margem sobre quê?
+
+"20% de margem" tem dois sentidos, e eles dão preços diferentes.
+
+<Palpite pergunta="Com custo 900, quanto dá somar 20% ao custo? E quanto dá um preço em que 20% é lucro?">
 
 ```python roda
-print(round((1080 - 100) / 35, 2))
+sobre_custo = round(custo * 1.20)
+sobre_preco = round(custo / (1 - 0.20))
+for p in (sobre_custo, sobre_preco):
+    lucro = p - custo
+    print(p, lucro, f"{lucro / p:.1%}")
+```
+
+```text saida
+1080 180 16.7%
+1125 225 20.0%
+```
+
+Somando 20% ao custo, o lucro é 180, que são 16,7% do preço. Para o lucro ser 20% do preço, divide-se o custo por 0,80.
+
+</Palpite>
+
+O guia do Sebrae fala em margem como percentual somado ao custo e, nos exemplos, mostra percentuais calculados sobre o preço. Diga qual dos dois você usa.
+
+## Quando a estimativa erra
+
+```python roda
+print(round((1080 - diretos) / 35, 2))
 ```
 
 ```text saida
 28.0
 ```
 
-Menos que os 40 planejados, e sem margem nenhuma.
+Se o site levou 35 horas em vez de 20, você recebeu 28 por hora, não 40, e sem lucro. Anote as horas de cada projeto, contando conversa e ajuste.
 
-</Palpite>
+## A mensalidade
 
-A ordem de somar custos diretos, indiretos, impostos e margem segue o [guia do Sebrae](https://sebrae.com.br/content/dam/portal-sebrae/na/midias/documentos/pdfs/ebook_precificacao-mei-contrata-brasil.pdf) (lido em 24/12/2026). Imposto depende do seu regime: confira o valor vigente, ou pergunte a um contador.
+Liste o que ela paga: hospedagem, domínio, cópia de segurança, correção de defeito e um número de horas de alteração por mês. Para o salão: 1 hora (inventado), e o excedente por hora, combinado antes. Defeito é o que não funciona como foi combinado; foto nova é alteração.
 
-## Mensalidade
+## A proposta de uma página
 
-Liste o que ela paga: hospedagem, domínio, cópia de segurança, correções e quantas horas de alteração. O que passar disso tem preço por hora, combinado antes.
+| Item | Salão Exemplo (inventado) |
+| :- | :- |
+| Entrega | site com serviços, horário e agendamento |
+| Implantação | R$ 1.080, metade no início |
+| Mensalidade | R$ 120, com 1 h de alteração |
+| Fora | fotos profissionais, anúncios |
+| Revisões | duas rodadas |
 
-## A oferta
-
-O dono do negócio compra resultado: ser achado e receber pedido. Diga isso sem inventar número de clientes que ele vai ganhar.
-
-## Onde a analogia falha
-
-É uma receita: some os ingredientes. Falha porque o seu maior ingrediente, o tempo, é o que você mais erra ao estimar. Anote as horas de cada projeto.
+Venda o resultado que a dona entende, ser achada e receber agendamento, sem inventar quantos clientes ela vai ganhar. Imposto depende do seu regime: confira o valor vigente ou pergunte a um contador.
 
 ## Quando dar desconto
 
-Os primeiros clientes podem ter, em troca de algo escrito, como virar caso no portfólio. O erro mais comum é desconto sem prazo e sem contrapartida.
+O primeiro cliente pode ter, em troca de algo escrito: virar caso no portfólio, por exemplo, com prazo para o preço normal. O erro mais comum é desconto sem prazo nem contrapartida.
+
+## Como cobram isso
+
+Pergunta típica, do cliente: "por que tem mensalidade se o site já está pronto?". Uma boa resposta mostra a lista do que ela paga, o que acontece sem ela e de quem são o domínio e o código se ele parar.
 
 <ExpliqueVoce conceito="preco-e-mensalidade" lang="pt" pergunta="Quantas horas levou o seu último projeto, contando conversa e ajuste?" />

@@ -9,6 +9,7 @@ cobrado: [dia-a-dia]
 cobrado_porque: { pt: "Mensalidade é o centro do modelo de negócio.", en: "Monthly billing is the heart of the business." }
 prerequisitos: [webhook-confiavel]
 fontes:
+  - { titulo: "Banco Central: FAQ Pix Automático", url: "https://www.bcb.gov.br/content/estabilidadefinanceira/pix/pix-automatico-FAQ-participantes.pdf", acessado: 2026-12-24 }
   - { titulo: "Stripe: Webhooks", url: "https://docs.stripe.com/webhooks", acessado: 2026-12-24 }
 quiz:
   - pergunta: { pt: "Avisos chegam: cancelada, depois um 'pago' antigo. O correto?", en: "Notices: cancelled, then an old 'paid'. Correct?" }
@@ -19,16 +20,16 @@ quiz:
       - texto: { pt: "Volta a ativa", en: "Becomes active" }
         explica: { pt: "É o defeito.", en: "That is the bug." }
       - texto: { pt: "Apaga tudo", en: "Delete everything" }
-        explica: { pt: "Não.", en: "No." }
+        explica: { pt: "Apagar perde o histórico que mostra quando e por que a assinatura foi cancelada.", en: "Deleting loses the history showing when and why it was cancelled." }
   - pergunta: { pt: "O provedor garante a ordem?", en: "Does the provider guarantee order?" }
     alternativas:
       - correta: true
         texto: { pt: "Não", en: "No" }
         explica: { pt: "A documentação avisa.", en: "The docs warn." }
       - texto: { pt: "Sim", en: "Yes" }
-        explica: { pt: "Não.", en: "No." }
+        explica: { pt: "Reenvios e filas fazem um aviso antigo chegar depois de um novo.", en: "Retries and queues let an old notice arrive after a new one." }
       - texto: { pt: "Só no cartão", en: "Only for cards" }
-        explica: { pt: "Não.", en: "No." }
+        explica: { pt: "A falta de ordem vem da entrega dos avisos, qualquer que seja o meio de pagamento.", en: "Out-of-order delivery comes from how notices are sent, whatever the payment method." }
   - pergunta: { pt: "Pagamento falhou. O acesso deve...", en: "Payment failed. Access should..." }
     alternativas:
       - correta: true
@@ -37,5 +38,5 @@ quiz:
       - texto: { pt: "Sumir sempre na hora", en: "Always vanish at once" }
         explica: { pt: "Depende do combinado.", en: "It depends on the agreement." }
       - texto: { pt: "Nunca mudar", en: "Never change" }
-        explica: { pt: "Também não.", en: "Nor that." }
+        explica: { pt: "Se nada muda, quem parou de pagar usa o plano para sempre.", en: "If nothing changes, someone who stopped paying uses the plan forever." }
 revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

@@ -1,58 +1,125 @@
-Quem descobre o endereço do seu webhook pode mandar "pago" sem pagar.
 
-## Assinatura, repetição, idade
+## O problema
+
+O Salão Exemplo cobra um sinal de R$ 20 por Pix. Quando o dinheiro entra, o provedor chama um endereço do seu sistema, o webhook, e o horário é confirmado. Esse endereço é público. Quem o descobre pode mandar "pago" sem pagar. E mesmo o provedor honesto pode mandar o mesmo aviso duas vezes.
+
+## A analogia e onde ela falha
+
+É uma carta registrada: tem lacre (a assinatura), data (o horário) e número (o id). Falha porque a mesma carta autêntica pode chegar de novo, e o lacre continua perfeito. Autenticidade não diz se você já cumpriu o que ela pede.
+
+## Como funciona
+
+1. Leia o corpo cru, byte a byte, antes de qualquer conversão.
+2. Recalcule a assinatura com o segredo e compare em tempo constante.
+3. Recuse aviso com horário velho.
+4. Registre o id do evento; se já existe, não faça nada.
+5. Confira a cobrança: existe, está pendente e o valor bate.
+6. Responda 2xx logo e deixe o trabalho demorado para uma fila.
+
+## A primeira versão, e o furo dela
 
 ```python roda
-import hashlib, hmac
+import hashlib, hmac, json, sqlite3
 
-SEGREDO, vistos = b"segredo-de-teste", set()
+SEGREDO = b"segredo-de-teste"
 
 def assinar(t, corpo):
     return hmac.new(SEGREDO, f"{t}.{corpo}".encode(),
                     hashlib.sha256).hexdigest()
 
-def receber(ev, t, corpo, sig, agora):
+vistos = set()
+def ingenuo(ev, t, corpo, sig):
     if not hmac.compare_digest(sig, assinar(t, corpo)):
         return "falso"
-    if agora - t > 300:
-        return "velho"
     if ev in vistos:
         return "repetido"
     vistos.add(ev)
     return "processar"
 ```
 
-<Palpite pergunta="O mesmo aviso duas vezes, depois um com o valor trocado. Três respostas?">
+<Palpite pergunta="O id do evento vem num cabeçalho, fora da assinatura. Um atacante repete o mesmo aviso trocando só o id. O que acontece?">
 
 ```python roda
-s = assinar(1000, "valor=50")
-print(receber("ev1", 1000, "valor=50", s, 1010))
-print(receber("ev1", 1000, "valor=50", s, 1020))
-print(receber("ev2", 1000, "valor=5000", s, 1020))
+corpo = json.dumps({"cobranca": "c1", "valor": 2000})
+s = assinar(1000, corpo)
+print(ingenuo("ev1", 1000, corpo, s))
+print(ingenuo("ev9", 1000, corpo, s))
 ```
 
 ```text saida
 processar
-repetido
-falso
+processar
 ```
+
+Processa duas vezes. A assinatura é válida e o id é novo, porque ninguém assinou o id.
 
 </Palpite>
 
-## O que o exemplo não faz
+## O conserto
 
-`vistos` vive na memória: em produção é uma coluna única no banco, gravada na mesma transação da mudança. Depois da assinatura, confira a cobrança e o valor no seu registro. Veja [idempotência](/aprendizado/conceito/idempotencia).
+O id vai dentro do corpo assinado. E o registro do que já foi processado sai da memória e vai para o banco, na mesma transação que muda a cobrança.
+
+```python roda
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE eventos (id TEXT PRIMARY KEY);
+CREATE TABLE cobrancas (id TEXT PRIMARY KEY,
+  valor INT, estado TEXT);
+INSERT INTO cobrancas VALUES ('c1', 2000, 'pendente');
+""")
+
+def receber(t, corpo, sig, agora):
+    if not hmac.compare_digest(sig, assinar(t, corpo)):
+        return "falso"
+    if agora - t > 300:
+        return "velho"
+    d = json.loads(corpo)
+    try:
+        with db:
+            db.execute("INSERT INTO eventos VALUES (?)",
+                       (d["id"],))
+            r = db.execute(
+              "UPDATE cobrancas SET estado='paga' "
+              "WHERE id=? AND valor=? AND estado='pendente'",
+              (d["cobranca"], d["valor"]))
+    except sqlite3.IntegrityError:
+        return "repetido"
+    return "paga" if r.rowcount else "conferir"
+
+def aviso(ev, valor):
+    c = json.dumps({"id": ev, "cobranca": "c1",
+                    "valor": valor})
+    return 1000, c, assinar(1000, c)
+```
+
+```python roda
+print(receber(*aviso("ev1", 100), 1010))
+print(receber(*aviso("ev2", 2000), 1010))
+print(receber(*aviso("ev2", 2000), 1020))
+print(receber(*aviso("ev3", 2000), 9000))
+```
+
+```text saida
+conferir
+paga
+repetido
+velho
+```
+
+Os quatro casos: valor errado (R$ 1 no lugar de R$ 20, que fica para revisão humana), pagamento certo, reenvio e aviso antigo. O aviso com valor errado tem assinatura válida: quem decide se ele basta é o seu registro, não a assinatura. O `UPDATE` com `estado='pendente'` também impede que um segundo evento pague de novo.
 
 ## O que a documentação avisa
 
-A [Stripe](https://docs.stripe.com/webhooks) (lida em 24/12/2026) reenvia por até três dias, pode repetir, não garante ordem, pede resposta 2xx rápida e usa HMAC-SHA256 com horário, com tolerância padrão de 5 minutos nas bibliotecas. Outros provedores têm esquemas próprios: siga o do seu e prefira a biblioteca oficial.
+A [Stripe](https://docs.stripe.com/webhooks) (lido em 24/12/2026) reenvia por até três dias em produção, pode entregar o mesmo evento mais de uma vez, não garante a ordem e pede 2xx rápido. A assinatura dela é HMAC-SHA256 sobre horário e corpo, com tolerância de 5 minutos nas bibliotecas oficiais. O formato acima é didático: cada provedor tem o seu, e a biblioteca oficial dele é melhor que a sua reimplementação.
 
-## Onde a analogia falha
+Guarde o segredo em variável de ambiente, fora do repositório. Teste o repetido e o falso nos testes automatizados, porque no caminho feliz eles nunca aparecem. Veja também [idempotência](/aprendizado/conceito/idempotencia).
 
-É uma carta registrada. Falha porque a mesma carta pode chegar duas vezes, ambas autênticas.
+## Quando não usar
 
-## Quando consultar em vez de ouvir
+Se o salão tem poucos sinais por dia, consultar o provedor a cada poucos minutos pelas cobranças abertas é mais simples de proteger e testar, ao custo de demora na confirmação. Mesmo com webhook, essa consulta serve de rede de segurança para o aviso que se perdeu. O erro mais comum é confirmar o pedido na página para onde o navegador volta.
 
-Se o aviso não chegar, pergunte ao provedor periodicamente pelas cobranças abertas. O erro mais comum é confiar na página de "obrigado" do navegador.
+## Como cobram isso
+
+Pergunta típica: "o webhook chegou duas vezes, e agora?". Uma boa resposta fala de id único gravado junto com a mudança, assinatura sobre o corpo que contém o id, resposta rápida e o que acontece se o processo cair no meio.
 
 <ExpliqueVoce conceito="webhook-confiavel" lang="pt" pergunta="O que acontece no seu sistema se o mesmo aviso chegar duas vezes?" />

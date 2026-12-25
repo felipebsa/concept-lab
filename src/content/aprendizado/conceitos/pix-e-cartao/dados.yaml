@@ -8,6 +8,7 @@ resposta:
 cobrado: [dia-a-dia]
 cobrado_porque: { pt: "Quase todo cliente no Brasil quer Pix.", en: "Nearly every client in Brazil wants Pix." }
 fontes:
+  - { titulo: "Stripe: Integration security guide", url: "https://docs.stripe.com/security/guide", acessado: 2026-12-24 }
   - { titulo: "Banco Central: Manual de Padrões para Iniciação do Pix", url: "https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf", acessado: 2026-12-24 }
   - { titulo: "Banco Central: FAQ Pix Automático", url: "https://www.bcb.gov.br/content/estabilidadefinanceira/pix/pix-automatico-FAQ-participantes.pdf", acessado: 2026-12-24 }
 quiz:
@@ -19,16 +20,16 @@ quiz:
       - texto: { pt: "Todos no desenho", en: "All in the image" }
         explica: { pt: "Isso é o estático.", en: "That is static." }
       - texto: { pt: "No celular do lojista", en: "On the merchant's phone" }
-        explica: { pt: "Não.", en: "No." }
+        explica: { pt: "O app do pagador busca os dados no endereço do provedor, mesmo com o lojista sem o celular.", en: "The payer's app fetches the data from the provider's address, even if the merchant's phone is away." }
   - pergunta: { pt: "O CRC do BR Code protege contra fraude?", en: "Does the BR Code CRC protect against fraud?" }
     alternativas:
       - correta: true
         texto: { pt: "Não; só detecta erro de leitura", en: "No; it only catches read errors" }
         explica: { pt: "Qualquer um recalcula.", en: "Anyone can recompute it." }
       - texto: { pt: "Sim", en: "Yes" }
-        explica: { pt: "Não há segredo.", en: "There is no secret." }
+        explica: { pt: "O CRC não usa segredo: quem altera o texto recalcula o código e ele confere.", en: "The CRC uses no secret: whoever edits the text recomputes it and it matches." }
       - texto: { pt: "Só no dinâmico", en: "Only on dynamic" }
-        explica: { pt: "Também não.", en: "Not there either." }
+        explica: { pt: "O cálculo é o mesmo nos dois, sem segredo em nenhum.", en: "The computation is the same in both, with no secret in either." }
   - pergunta: { pt: "Pix Automático serve para...", en: "Pix Automático is for..." }
     alternativas:
       - correta: true
@@ -37,5 +38,5 @@ quiz:
       - texto: { pt: "Qualquer compra única", en: "Any one-off purchase" }
         explica: { pt: "Não se aplica.", en: "It does not apply." }
       - texto: { pt: "Debitar sem pedir", en: "Debiting without asking" }
-        explica: { pt: "Não.", en: "No." }
+        explica: { pt: "O pagador autoriza antes e pode cancelar a autorização.", en: "The payer authorises first and can cancel the authorisation." }
 revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

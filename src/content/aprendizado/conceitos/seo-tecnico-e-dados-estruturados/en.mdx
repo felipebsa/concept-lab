@@ -1,53 +1,76 @@
-`site.com/cuts`, `www.site.com/cuts/` and `site.com/cuts?utm=x` show the same page.
 
-## One address
+## The problem
 
-A permanent redirect is the strongest signal; `<link rel="canonical">` comes next; being in the sitemap is weak. Do not use `robots.txt` for this: a blocked URL may still be indexed, without content ([Google](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls), read on 2026-12-24).
+The Salão Exemplo site has been found. Now there is another problem: the haircut page answers at `salao.example/cuts`, at `www.salao.example/cuts/` and at `salao.example/cuts?from=flyer`. To you it is one page; to a bot it may be three, competing with each other. And the opening hours sit in an image, which it cannot reliably use.
+
+## The analogy and where it fails
+
+Technical SEO is the sign and the house number: one address, visible, and a label saying what is inside. It fails because a nice sign brings no traffic by itself. If the content does not answer what people search, a perfect address changes nothing.
+
+## One address per content
+
+There are three signals, strongest first: permanent redirect, `<link rel="canonical">` and presence in the sitemap ([Google](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) (read on 2026-12-24)). For the salon: redirect `www` and the trailing slash, and use `canonical` for the flyer address, which you want to keep accepting.
+
+The sitemap lists full addresses. Each file holds up to 50,000 URLs or 50 MB, Google ignores `priority` and `changefreq`, and submitting is only a hint, with no guarantee ([docs](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) (read on 2026-12-24)).
 
 ## Structured data
 
-It is what is on screen, in a form a machine reads.
+It is what is already on screen, written for a machine. A local business requires `name` and `address`; phone, hours and coordinates are recommended ([LocalBusiness](https://developers.google.com/search/docs/appearance/structured-data/local-business) (read on 2026-12-24)). Here is the salon's, ready:
 
 ```python roda
 import json
 
-business = {"@context": "https://schema.org",
-  "@type": "HairSalon", "name": "Example Salon",
-  "telephone": "+55 11 0000-0000"}
+business = {
+  "@context": "https://schema.org",
+  "@type": "HairSalon",
+  "name": "Salão Exemplo",
+  "telephone": "+55 11 90000-0001",
+  "url": "https://salao.example/",
+  "openingHoursSpecification": [{
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": ["Tuesday", "Saturday"],
+    "opens": "09:00", "closes": "19:00"}]
+}
 
 def missing(d):
     return [k for k in ("name", "address") if k not in d]
 ```
 
-<Palpite pergunta="What is missing for the LocalBusiness to be valid?">
+<Palpite pergunta="This JSON has phone and hours. Is anything required still missing?">
 
 ```python roda
 print(missing(business))
 business["address"] = {"@type": "PostalAddress",
   "streetAddress": "Example St, 1",
-  "addressLocality": "São Paulo"}
+  "addressLocality": "São Paulo",
+  "addressCountry": "BR"}
 print(missing(business))
+text = json.dumps(business, ensure_ascii=False)
+print('"Salão Exemplo"' in text)
 ```
 
 ```text saida
 ['address']
 []
+True
 ```
 
 </Palpite>
 
-It goes in the page inside `<script type="application/ld+json">`. Test it in Google's Rich Results Test. This two-key check is only an illustration: the official test looks at far more.
+It goes into the HTML inside `<script type="application/ld+json">`. Then run the Rich Results Test. The `missing` function above only illustrates the two required keys; the official test checks far more. And even when valid, Google does not guarantee showing the feature.
 
-## The rest of the list
+Note `ensure_ascii=False`: without it the `ã` would come out as an escape sequence. Still valid, just hard to proofread.
 
-A `<title>` and description per page, one `h1` saying the subject, images with `alt`, the sitemap submitted in Search Console and `noindex` removed at launch.
+## The launch list
 
-## Where the analogy fails
-
-It is a product label. It fails because here a label that does not match the content can cost you the search feature.
+A `<title>` of its own per page ("Cuts and beards in Moema | Salão Exemplo" says more than "Home"), an `h1` with the subject, alternative text on photos, the sitemap submitted and no `noindex` left behind. Make the list a step of your process so it does not depend on memory on a Friday night.
 
 ## When not to mark up
 
-Do not mark what is not on the page, nor reviews you wrote yourself. The most common mistake is copying another business's JSON and forgetting a field.
+Do not mark what the page does not show, nor reviews the salon wrote about itself. For a one-page site with no address variants, canonical and sitemap pay little. The most common mistake is copying another client's JSON and publishing it with their phone number.
+
+## How interviews ask it
+
+A typical question: "two URLs with the same content, what do you do?". A good answer picks one address, redirects what it can, uses `canonical` for what must keep existing and explains why `robots.txt` is the wrong tool: a blocked URL may still be indexed, without its content.
 
 <ExpliqueVoce conceito="seo-tecnico-e-dados-estruturados" lang="en" pergunta="Which three addresses on your site show the same thing?" />

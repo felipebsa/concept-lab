@@ -1,6 +1,24 @@
-O cliente cancelou e, na semana seguinte, voltou a ter acesso sozinho.
 
-## Gravar o status não basta
+## O problema
+
+O Salão Exemplo lança um plano: dois cortes por mês, cobrados com recorrência. Uma cliente cancela. Na semana seguinte ela volta a conseguir agendar pelo plano, sem pagar. O sistema apenas gravava o status de cada aviso recebido, e um aviso antigo de "pago" chegou atrasado.
+
+## A analogia e onde ela falha
+
+É a ficha de um paciente com carimbos: cada carimbo só pode vir depois de certos outros. Falha porque na recepção alguém percebe um carimbo fora de ordem; o código aceita o que mandarem, a menos que você escreva a regra.
+
+## Os estados e o que cada um libera
+
+| Estado | Agenda pelo plano? | Vai para |
+| :- | :- | :- |
+| pendente | não | ativa, cancelada |
+| ativa | sim | atrasada, cancelada |
+| atrasada | por 5 dias | ativa, cancelada |
+| cancelada | não | nenhum |
+
+A tabela é a conversa com a dona antes de ser código. Cada célula é uma decisão dela: quantos dias de tolerância, o que acontece com cortes não usados, quem pode cancelar.
+
+## Uma transição de cada vez
 
 ```python roda
 PERMITIDO = {
@@ -11,16 +29,17 @@ PERMITIDO = {
 }
 
 def mudar(atual, novo):
-    return novo if novo in PERMITIDO[atual] else atual
+    ok = novo in PERMITIDO[atual]
+    return novo if ok else atual
 ```
 
-<Palpite pergunta="Chegam ativa, cancelada e um 'ativa' atrasado. Como termina?">
+<Palpite pergunta="Chegam 'ativa', depois 'cancelada', depois um 'ativa' atrasado. Como termina?">
 
 ```python roda
 estado = "pendente"
-for aviso in ["ativa", "cancelada", "ativa"]:
-    estado = mudar(estado, aviso)
-    print(aviso, "->", estado)
+for a in ["ativa", "cancelada", "ativa"]:
+    estado = mudar(estado, a)
+    print(a, "->", estado)
 ```
 
 ```text saida
@@ -31,20 +50,42 @@ ativa -> cancelada
 
 </Palpite>
 
-## As perguntas do cliente
+## A tolerância em código
 
-O que cada estado libera? Quantos dias de tolerância no atraso? Quem pode reativar, e por qual ação? Voltar de cancelada é uma assinatura nova, com pagamento novo.
+A dona decidiu: quem atrasa continua agendando online por 5 dias.
 
-## Ordem
+```python roda
+def pode_agendar(estado, dias=0):
+    if estado == "ativa":
+        return True
+    return estado == "atrasada" and dias <= 5
 
-A tabela resolve o caso acima, e não todos: de "atrasada" um "ativa" antigo ainda passaria. Antes de decidir, consulte o estado atual no provedor, como a [documentação da Stripe](https://docs.stripe.com/webhooks) (lida em 24/12/2026) sugere para objetos que faltam.
+for d in (1, 5, 6):
+    print(d, pode_agendar("atrasada", d))
+```
 
-## Onde a analogia falha
+```text saida
+1 True
+5 True
+6 False
+```
 
-É um semáforo, com sequência fixa. Falha porque o semáforo não recebe ordens atrasadas pelo correio.
+Há um ponto só onde o estado muda. Se amanhã aparecer "pausada" (férias da cliente), a pergunta vira: de onde se chega nela e para onde se sai? A tabela obriga a responder.
+
+## O que a tabela não resolve
+
+De "atrasada", um "ativa" antigo ainda passa, porque essa transição é permitida. Para isso, antes de aplicar um aviso, pergunte ao provedor qual é o estado atual da cobrança, ou guarde a que período ela se refere e ignore avisos de períodos já fechados. A [Stripe](https://docs.stripe.com/webhooks) (lido em 24/12/2026) avisa que não entrega em ordem e que o horário de criação não serve para ordenar eventos.
+
+Registre cada mudança com data e origem. Quando a cliente disser "eu cancelei dia 3", é esse histórico que responde. E o cancelamento precisa parar a cobrança no provedor, não só mudar o seu banco.
+
+No Pix Automático o pagador cancela a autorização pelo próprio banco ([FAQ](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/pix-automatico-FAQ-participantes.pdf) (lido em 24/12/2026)). O seu sistema tem de tratar um cancelamento que não começou nele.
 
 ## Quando não modelar
 
-Pagamento único sem renovação tem dois estados. O erro mais comum é espalhar `if status ==` pelo código em vez de ter um ponto de mudança.
+Um sinal avulso tem dois estados, pago ou não, e uma máquina de estados é peça a mais. O erro mais comum é espalhar `if status == "..."` por telas e rotas, cada um com uma ideia diferente do que "atrasada" significa. Outro é apagar a assinatura ao cancelar, perdendo o histórico que encerra a discussão.
+
+## Como cobram isso
+
+Pergunta típica: "como você modela uma assinatura?". Uma boa resposta lista estados e transições, diz o que cada estado libera, trata evento repetido e fora de ordem, guarda histórico e separa o que é regra do negócio do que o provedor informa.
 
 <ExpliqueVoce conceito="assinatura-como-estados" lang="pt" pergunta="Desenhe os estados da cobrança de um serviço seu." />

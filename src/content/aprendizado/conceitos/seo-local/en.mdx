@@ -1,49 +1,75 @@
-The site shows one phone, the map another, and the client calls the old one.
+
+## The problem
+
+Someone nearby searches "haircut near me" and Google shows a map with a few salons. Salão Exemplo is not among the first, and whoever finds its profile calls an old number, because the phone on the map was never updated. The site may be flawless: at that moment the customer is looking at the map.
+
+## The analogy and where it fails
+
+The map profile is the salon's shopfront on a busy street: name, hours and a window of photos, seen by passers-by. It fails because this street has an owner, Google, who chooses the order of the fronts for each person and can take yours down if you break the rules.
 
 ## What counts
 
-Relevance (matches the search), distance and prominence (how well known, including reviews and links). [Google's help](https://support.google.com/business/answer/7091?hl=en) (read on 2026-12-24) says you cannot request or pay for local rank. Distance you cannot change; the rest, partly.
+[Google's help](https://support.google.com/business/answer/7091?hl=en) (read on 2026-12-24) names three factors:
 
-## Check the data match
+- **Relevance:** how well the profile matches the search. The right category and described services help.
+- **Distance:** where the person is. You do not control it.
+- **Prominence:** how well known the business is, which includes links and reviews.
+
+The same page says you cannot request or pay for local rank. What it advises: verify the business, keep information complete (including holiday hours), reply to reviews and add photos.
+
+## Check that the data match
+
+Before any strategy, name, address and phone must be the same on the site, the map and social media. Different formats muddy the comparison, so normalise:
 
 ```python roda
 import re
 
-def digits(t):
-    return re.sub(r"\D", "", t)[-11:]
+def number(t):
+    d = re.sub(r"\D", "", t)
+    if d.startswith("55") and len(d) > 11:
+        d = d[2:]
+    return d
 
 sources = {"site": "(11) 90000-0001",
            "map": "+55 11 90000-0001",
-           "social": "(11) 90000-0002"}
+           "social": "(11) 3000-0002"}
 ```
 
-<Palpite pergunta="How many different numbers are here?">
+<Palpite pergunta="How many different numbers is the salon publishing?">
 
 ```python roda
 for name, tel in sources.items():
-    print(name, digits(tel))
+    print(name, number(tel))
+print(len({number(t) for t in sources.values()}))
 ```
 
 ```text saida
 site 11900000001
 map 11900000001
-social 11900000002
+social 1130000002
+2
 ```
 
-Two. A different format is not the problem; a different number is.
+Two. The `+55` is not a problem. The old landline on social media is.
 
 </Palpite>
 
+The function strips the country code only when the number is longer than 11 digits. A Brazilian mobile with area code has 11 and a landline has 10, so keeping "the last 11" would break landlines, and area code 55 exists.
+
 ## Reviews
 
-Send the link or a QR after the service and answer what arrives. Offering a discount or gift for a review, or to change a bad one, is [forbidden](https://support.google.com/business/answer/3474122?hl=en-GB) (read on 2026-12-24).
+Ask after the service, with the link or QR the profile itself generates, and answer what arrives, bad ones included, without exposing details of the visit. Offering a discount or gift for a review, or to change or remove a bad one, counts as fake engagement and is [forbidden](https://support.google.com/business/answer/3474122?hl=en-GB) (read on 2026-12-24). A "review us and get 10% off" sign on the counter is exactly that.
 
-## Where the analogy fails
+## Day to day
 
-It is neighbourhood word of mouth. It fails because a company sits in the middle, applies rules and can remove what breaks them.
+Agree in the contract who updates the profile: you or the owner. The profile should belong to her account, with you as a collaborator, so that one of you leaving does not take the business along. Wrong holiday hours cost a customer at a closed door.
 
 ## When not to invest
 
-A business with no premises or service area gains little. The most common mistake is creating the profile and never updating holiday hours.
+A developer working only remotely, for clients anywhere, gains little from local search. The most common mistake is creating the profile, verifying it and never opening it again.
+
+## How you get asked
+
+A typical question, from clients more than interviewers: "can you put me first on the map?". A good answer says rank cannot be guaranteed, explains the three factors, shows what is in their control and refuses to buy or trade reviews.
 
 <ExpliqueVoce conceito="seo-local" lang="en" pergunta="Which piece of your information differs between site, map and social?" />

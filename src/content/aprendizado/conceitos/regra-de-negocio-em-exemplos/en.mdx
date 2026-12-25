@@ -1,14 +1,21 @@
-"Customers can cancel up to two hours before." You build it, and in week one there is a fight.
+
+## The problem
+
+The owner of Salão Exemplo says: "customers can cancel up to two hours before". It sounds clear, and you build it. In week one there is an argument at the desk: one customer cancelled with exactly two hours left, another sent a message at 10 pm for a 9 am slot, and nobody knows whether the deposit comes back.
+
+## The analogy and where it fails
+
+Gathering rules is like a doctor's visit: where it hurts, since when, what makes it worse. It fails because a patient feels the symptom, while the owner often never had to decide the rare case. You are not discovering the rule: sometimes it is born right there, in the conversation.
 
 ## Examples instead of adjectives
 
-[Example Mapping](https://cucumber.io/docs/bdd/example-mapping/) (read on 2026-12-24) uses cards: the story, the rules, an example per rule and open questions.
+[Example Mapping](https://cucumber.io/docs/bdd/example-mapping/) (read on 2026-12-24) organises the talk into cards: the story, the rules, examples of each rule and the unanswered questions. The value is in the last pile, which stays visible instead of becoming an assumption in code.
 
-| Example | Allowed? |
+| Example | May cancel? |
 | :- | :- |
 | 3 h left | yes |
 | 1 h left | no |
-| exactly 2 h | ? |
+| exactly 2 h | ask |
 
 ## The edge becomes a test
 
@@ -19,7 +26,7 @@ def can_cancel(minutes):
 cases = [(180, True), (60, False), (120, True)]
 ```
 
-<Palpite pergunta="Which case fails if the owner says exactly 2 h still counts?">
+<Palpite pergunta="The owner says exactly 2 h still counts. Which case fails?">
 
 ```python roda
 for minutes, expected in cases:
@@ -35,16 +42,43 @@ fails at 120
 
 </Palpite>
 
+## The next question changes the code
+
+"And the R$ 20 deposit, is it refunded?" Her answer: cancel in time and you get it back; no-shows do not; if the salon cancels, always refunded.
+
+```python roda
+def refunds(who, minutes):
+    if who == "salon":
+        return True
+    return minutes >= 120
+
+for c in [("customer", 120), ("customer", 119),
+          ("salon", 10)]:
+    print(*c, refunds(*c))
+```
+
+```text saida
+customer 120 True
+customer 119 False
+salon 10 True
+```
+
+Two rules produced six test cases. And one card stayed unanswered: does "two hours left" count from when the message is sent or when the desk reads it? The system records the sending time by itself, but the choice is hers. Note it and come back.
+
 ## Questions that pay off
 
-"How did the last case go?" "What do you do when it goes wrong?" "Who may make an exception?" And repeat the rule in their words before closing.
+Ask about the past: "how did the last late cancellation go?", "what did you do?", "have you made an exception? for whom?". "Would you use automatic reminders?" invites a polite yes that tells you nothing. End by repeating the rule in her words and sending it in writing.
 
-## Where the analogy fails
+## Where the rule lives
 
-It is a doctor taking a history. It fails because a patient feels the symptom, while the owner often never had to put the rule into words.
+Money and deadline rules live in the back end, with the examples as tests. The screen shows the rule, but someone calling the API directly must not get around it. And keep the deadline configurable if she says "Christmas is different".
 
 ## When not to detail
 
-Page copy and colour need no table. The most common mistake is showing screens before understanding the rule.
+Colour, copy and photo order are settled by showing them. Example tables are for what touches money, time or permission. The most common mistake is presenting nice screens before understanding the rule, and finding the hole with the system live.
+
+## How interviews ask it
+
+A typical question: "the client asked for a vague feature; what do you do?". A good answer asks for the problem and a real case, writes examples including the edge, lists what is open and only then estimates.
 
 <ExpliqueVoce conceito="regra-de-negocio-em-exemplos" lang="en" pergunta="Take a rule of a business you know and write the edge example." />
