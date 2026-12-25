@@ -79,7 +79,7 @@ Think of a front desk that checks the badge and the form before someone goes up.
 
 Shape is not business rule. "Do not finish a finished service" depends on the database: it goes in the route or a service layer. The common mistake is returning the database object directly, with no `response_model`, and leaking `password_hash` the day the model gains a field.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "Where do you validate input?" A good answer separates shape (Pydantic), business rule (service) and constraint in the [database](/en/aprendizado/conceito/chaves-e-restricoes).
 

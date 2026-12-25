@@ -82,7 +82,7 @@ A still scene does not need redrawing 60 times a second. If nothing changes on i
 
 To move a button or a card, CSS does it without JavaScript, and the browser handles time.
 
-## How it gets asked
+## How interviews ask it
 
 "Why use `requestAnimationFrame` instead of `setInterval`, and what can still go wrong?" A good answer says `requestAnimationFrame` fires at the pace the browser paints and usually stops in hidden tabs; that the pace differs between screens, so motion must use elapsed time; and that coming back from a pause can bring a huge delta, handled with a cap or with `Timer` tied to page visibility.
 

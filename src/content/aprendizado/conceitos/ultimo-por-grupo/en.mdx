@@ -111,7 +111,7 @@ order by client, day desc, service_id desc;`} />
 
 If the screen needs only the date, `max(day)` with `group by` is right and simpler. `distinct on` does not exist in databases such as MySQL and SQL Server; if portability matters, use the window. On big tables, measure with `EXPLAIN` and an index on `(client, day desc)`.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "Return each customer's last order." A good answer uses `row_number` with `partition by`, mentions the tie breaker and, in PostgreSQL, `distinct on`.
 

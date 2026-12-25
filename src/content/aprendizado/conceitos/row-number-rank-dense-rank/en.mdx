@@ -79,7 +79,7 @@ order by value desc;`} />
 
 For just the top three, `order by value desc limit 3` is enough, if you accept cutting a tie in half. To include ties there is `fetch first 3 rows with ties`. A window is worth it only when the position must show on the row or restart per group.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "What is the difference between `RANK` and `DENSE_RANK`? Find the second highest salary." A good answer uses `dense_rank`, mentions ties and shows that `limit 1 offset 1` fails when two share the highest salary.
 

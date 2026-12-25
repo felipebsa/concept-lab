@@ -67,7 +67,7 @@ From 90 degrees on, the directional light does not reach, and only ambient preve
 
 If the object must have exactly the brand color, or lighting is already painted into the texture, `MeshBasicMaterial` is the right choice and is cheaper. The cost is that it reacts to nothing: if the scene changes hour or color, it stays the same. The common mistake is the opposite, piling up lights until it looks good: each enters the math of every pixel, and the result tends to lose direction.
 
-## How it gets asked
+## How interviews ask it
 
 "This scene has no depth. What do you change?" A good answer looks in this order: does the material respond to light? Is there a directional light stronger than the fill? Does it come from an angle that leaves one side dark? Only then talk about shadows or effects.
 

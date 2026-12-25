@@ -124,7 +124,52 @@ order by c.name, v.model;`} />
 
 Turning every `JOIN` into `LEFT JOIN` "so nothing gets lost" looks safe and is not. If a service with no car is a data error, `INNER` tells the reader so; `LEFT` hides it, and the `NULL` travels on into sums and screens. A [foreign key](https://www.postgresql.org/docs/current/ddl-constraints.html) with `not null` guarantees the match, and then `INNER` is the honest choice.
 
-## How it gets asked
+## From the forums: counting without losing the zero
+
+Someone [asked on PHP Freaks](https://forums.phpfreaks.com/topic/120225-solved-left-joins-and-count) how to count each user's records and show 0 for those who have none. They used `LEFT JOIN`, and the users with no records still collapsed into a single row. Here is their case in the shop, with one more customer who has no car:
+
+```sql roda
+insert into clients values (4,'Davi');
+
+select v.client_id, count(*) as rows
+from clients c
+left join vehicles v on v.client_id = c.client_id
+group by v.client_id
+order by v.client_id;
+```
+
+```text saida
+client_id | rows
+----------+-----
+1         | 2
+2         | 1
+NULL      | 2
+(3 rows)
+```
+
+Carla and Davi landed in the same group, because `v.client_id` is `NULL` for both. **Group by the left table**, which has everyone, and count a column from the right one, because `count(*)` counts the empty row too:
+
+```sql roda
+select c.name,
+       count(*) as rows,
+       count(v.vehicle_id) as cars
+from clients c
+left join vehicles v on v.client_id = c.client_id
+group by c.client_id, c.name
+order by c.name;
+```
+
+```text saida
+name  | rows | cars
+------+------+-----
+Ana   | 2    | 2
+Bruno | 1    | 1
+Carla | 1    | 0
+Davi  | 1    | 0
+(4 rows)
+```
+
+## How interviews ask it
 
 **Common question:** "What is the difference between `INNER JOIN` and `LEFT JOIN`? How do you list customers with no orders?" A good answer uses an example with someone unmatched, shows `is null` and warns that the row count grows when there are several matches.
 

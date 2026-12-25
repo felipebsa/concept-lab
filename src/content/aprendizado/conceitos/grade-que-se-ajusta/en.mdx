@@ -23,14 +23,14 @@ Two. Three would need 256 × 3 + 32 = 800px.
   { nome: "Let the grid decide", motivo: "As many columns of at least 11rem as fit; on a phone it becomes one, with no breakpoint.", css: "& .g { grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); }" }
 ]} legenda="Teaching example. Use a narrow window to see the difference." />
 
-## The sum the browser does
+## The calculation the browser does
 
 ```css
 .g { grid-template-columns:
   repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
 ```
 
-`minmax` says each column is at least 16rem and at most one share. `auto-fit` creates as many as fit and collapses empty ones, and `auto-fill` does the same without collapsing, as [MDN](https://developer.mozilla.org/docs/Web/CSS/repeat) explains. The sum for how many fit, gap included:
+`minmax` says each column is at least 16rem and at most one share. `auto-fit` creates as many as fit and collapses empty ones, and `auto-fill` does the same without collapsing, as [MDN](https://developer.mozilla.org/docs/Web/CSS/repeat) explains. How many fit, gap included:
 
 ```python roda
 def columns(width, minimum, gap):
@@ -58,7 +58,7 @@ If the number of columns means something (seven days of a week, a calendar), do 
 
 The common mistake is `minmax(300px, 1fr)` without `min()`: it works on your computer and overflows on a 320px phone with padding.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "How do you make cards fit the width without a media query?"
 

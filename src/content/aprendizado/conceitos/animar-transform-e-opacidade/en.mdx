@@ -16,7 +16,7 @@ Prefer what does not touch layout:
 .panel { transition: transform .3s; }
 ```
 
-We tested in Chromium with a half-second animation: animating `width` we counted 30 layout passes, and with `transform`, 2. Numbers vary by machine. The sum behind it is the budget of one frame:
+We tested in Chromium with a half-second animation: animating `width` we counted 30 layout passes, and with `transform`, 2. Numbers vary by machine. The arithmetic behind it is the budget of one frame:
 
 ```python roda
 for hz in (60, 120):
@@ -57,7 +57,7 @@ Heavy glow and blur also weigh, even with `opacity`, because painting a large bl
 
 So the rule is not to ban `width` and `height`. It is knowing the price, measuring on the weakest device that matters and spending where motion explains something.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "Why is your animation stuttering?"
 

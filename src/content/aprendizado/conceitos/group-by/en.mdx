@@ -105,7 +105,7 @@ order by total desc;`} />
 
 If you want each service **and** the customer's total next to it, `GROUP BY` gets in the way, because it erases rows. The route is a [window function](/en/aprendizado/conceito/funcao-de-janela). The common mistake is to "fix" the error by listing every column in `GROUP BY`: the query runs and each group becomes a single row, adding up nothing.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "List the total per customer, only those above R$ 500." A good answer uses `GROUP BY`, filters the total with `HAVING` and explains what happens to the other columns.
 
