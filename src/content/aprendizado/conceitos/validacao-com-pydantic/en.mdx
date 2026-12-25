@@ -79,6 +79,46 @@ Think of a front desk that checks the badge and the form before someone goes up.
 
 Shape is not business rule. "Do not finish a finished service" depends on the database: it goes in the route or a service layer. The common mistake is returning the database object directly, with no `response_model`, and leaking `password_hash` the day the model gains a field.
 
+## From the forums: why did Optional become required?
+
+"Optional fields don't default to None and are required. [Is this a bug or a new feature?](https://github.com/pydantic/pydantic/issues/8264)", someone asked in the Pydantic repository when moving to version 2.
+
+```python
+class Edit(BaseModel):
+    title: str
+    note: str | None
+    discount: str | None = None
+
+try:
+    Edit(title="Polishing")
+except ValueError as e:
+    print([(x["loc"][0], x["type"]) for x in e.errors()])
+print(Edit(title="Polishing", note=None))
+```
+
+```text
+[('note', 'missing')]
+title='Polishing' note=None discount=None
+```
+
+It is on purpose. `str | None`, or `Optional[str]`, says the **value** may be `None`. What says the field may be **absent** is `= None`. In version 1, the first brought the second along.
+
+The difference matters in a `PATCH` route: "did not send the note" means leave it alone, and "sent `null`" means erase it. Give every field a default and ask only for what came:
+
+```python
+class Patch(BaseModel):
+    title: str | None = None
+    note: str | None = None
+
+print(Patch(title="Wax").model_dump(exclude_unset=True))
+print(Patch(note=None).model_dump(exclude_unset=True))
+```
+
+```text
+{'title': 'Wax'}
+{'note': None}
+```
+
 ## How interviews ask it
 
 **Common question:** "Where do you validate input?" A good answer separates shape (Pydantic), business rule (service) and constraint in the [database](/en/aprendizado/conceito/chaves-e-restricoes).

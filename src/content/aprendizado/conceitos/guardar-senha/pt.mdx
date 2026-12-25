@@ -105,6 +105,21 @@ Só dá para recalcular no login, porque é o único momento em que o servidor v
 
 Se o login pode ser delegado a um provedor (Google, GitHub), não guardar senha nenhuma é melhor. O erro mais comum é criar o próprio esquema com `sha256(senha + "segredo")`.
 
+## Dúvida de fórum: "password cannot be longer than 72 bytes"
+
+Em setembro de 2025, [gente que seguia a documentação do FastAPI](https://github.com/fastapi/fastapi/discussions/11773) passou a receber esse erro. O bcrypt sempre olhou só os primeiros 72 bytes. A biblioteca `bcrypt` cortava o resto calada e, na versão 5, passou a recusar. São bytes, e não letras:
+
+```python roda
+frase = "coração" * 9
+print(len(frase), len(frase.encode()))
+```
+
+```text saida
+63 81
+```
+
+Uma frase de 63 letras já passa do limite. Cortar em 72 repete o comportamento antigo e serve para conferir hashes que já existem, mas duas senhas iguais nos primeiros 72 bytes continuam valendo uma pela outra. Em sistema novo, Argon2id não tem esse limite. Quem usava `passlib`, parado há anos, encontra na documentação do FastAPI o `pwdlib` no lugar dele. Ponha também um tamanho máximo na rota, bem acima de qualquer frase, para ninguém mandar uma senha de megabytes.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Como você guardaria senhas num banco?"

@@ -108,6 +108,34 @@ Think of an email draft: `add` is writing, `flush` is saving to the server, `com
 
 One session per request, closed at the end: sharing it across requests mixes transactions. The common mistake is calling `commit` in the middle of a multi-step operation and losing the atomicity of the [transaction](/en/aprendizado/conceito/transacao).
 
+## From the forums: "is not bound to a Session"
+
+A function saves, closes the session and returns the object. The caller reads its `id` and gets an error. [The question](https://groups.google.com/g/sqlalchemy/c/9T-Yy7rueys) has been on the SQLAlchemy list since 2010 and is still current:
+
+```python
+from sqlalchemy.orm.exc import DetachedInstanceError
+
+def create(name):
+    with Session(engine) as s:
+        c = Client(name=name)
+        s.add(c)
+        s.commit()
+        return c
+
+try:
+    print(create("Carla").id)
+except DetachedInstanceError as e:
+    print(type(e).__name__)
+```
+
+```text
+DetachedInstanceError
+```
+
+Two rules meet here. `commit` expired the attributes, so reading `id` needs a query; and the session that would run it is already closed. With a relationship that was not loaded yet, such as `c.cars`, the same happens even without a `commit`.
+
+The best way out is to read everything you need **while the session is open**: keep the whole route inside one session and build the response there. If the object really has to leave, `Session(engine, expire_on_commit=False)` keeps the values from the last commit, which may grow stale, and the relationship has to come loaded, as in [N+1](/en/aprendizado/conceito/n-mais-um).
+
 ## How interviews ask it
 
 **Common question:** "What is the difference between `flush` and `commit`?" A good answer explains sending versus confirming, the id generated at flush and what rollback undoes.

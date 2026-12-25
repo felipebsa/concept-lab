@@ -132,7 +132,7 @@ Cada índice ocupa espaço e precisa ser atualizado em todo `insert`, `update` e
 
 ## Dúvida de fórum: por que o LIKE ignora o índice?
 
-Uma pessoa [mostrou na lista do PostgreSQL](https://www.postgresql.org/message-id/20220126121306.k6ilsxl7vy2ppmjn@jrouhaud) uma busca por `like 'Z 9610%'` que lia mais de um milhão de linhas para achar uma, com índice na coluna. O motivo é a ordem do texto. Muitos bancos ordenam pelas regras de um idioma, e nelas os textos com o mesmo começo podem não ficar juntos. Aqui, `collate "unicode"` imita esse caso:
+Uma pessoa [mostrou na lista do PostgreSQL](https://www.postgresql.org/message-id/20220126121306.k6ilsxl7vy2ppmjn@jrouhaud) uma busca por `like 'Z 9610%'` que lia mais de cinco milhões de linhas para achar uma, com índice na coluna. O motivo é a ordem do texto. Muitos bancos ordenam pelas regras de um idioma, e nelas os textos com o mesmo começo podem não ficar juntos. Aqui, `collate "unicode"` imita esse caso:
 
 ```sql roda
 create table clients (
