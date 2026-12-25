@@ -105,6 +105,21 @@ It is like a lock that is slow to open. It fails because the lock does not prote
 
 If login can be delegated to a provider (Google, GitHub), storing no password at all is better. The most common mistake is inventing a scheme such as `sha256(password + "secret")`.
 
+## From the forums: "password cannot be longer than 72 bytes"
+
+In September 2025, [people following the FastAPI documentation](https://github.com/fastapi/fastapi/discussions/11773) started getting this error. bcrypt has only ever looked at the first 72 bytes. The `bcrypt` library used to cut off the rest in silence, and version 5 began to refuse. Those are bytes, not letters:
+
+```python roda
+phrase = "coração" * 9
+print(len(phrase), len(phrase.encode()))
+```
+
+```text saida
+63 81
+```
+
+A 63-letter phrase with accents is already over the limit. Cutting at 72 repeats the old behaviour and works for checking hashes that already exist, but two passwords that match in their first 72 bytes still open the same account. In a new system, Argon2id has no such limit. If you used `passlib`, which has been idle for years, the FastAPI documentation now shows `pwdlib` in its place. Also set a maximum length in the route, far above any real phrase, so nobody sends a password of several megabytes.
+
 ## How interviews ask it
 
 **Common question:** "How would you store passwords in a database?"

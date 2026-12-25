@@ -79,6 +79,46 @@ Pense numa portaria que confere o crachá e o formulário antes de a pessoa subi
 
 Formato não é regra de negócio. "Não finalizar serviço já finalizado" depende do banco: vai na rota ou numa camada de serviço. O erro comum é devolver o objeto do banco direto, sem `response_model`, e vazar `senha_hash` no dia em que o modelo ganhar um campo.
 
+## Dúvida de fórum: por que o Optional ficou obrigatório?
+
+"Campos opcionais não assumem None e são obrigatórios. [É defeito ou novidade?](https://github.com/pydantic/pydantic/issues/8264)", perguntou alguém no repositório do Pydantic ao passar para a versão 2.
+
+```python
+class Edicao(BaseModel):
+    titulo: str
+    nota: str | None
+    desconto: str | None = None
+
+try:
+    Edicao(titulo="Polimento")
+except ValueError as e:
+    print([(x["loc"][0], x["type"]) for x in e.errors()])
+print(Edicao(titulo="Polimento", nota=None))
+```
+
+```text
+[('nota', 'missing')]
+titulo='Polimento' nota=None desconto=None
+```
+
+É de propósito. `str | None`, ou `Optional[str]`, diz que o **valor** pode ser `None`. Quem diz que o campo pode **faltar** é o `= None`. Na versão 1, o primeiro trazia o segundo junto.
+
+A diferença importa numa rota `PATCH`: "não mandou a nota" é para deixar como está, e "mandou `null`" é para apagar. Dê padrão a todos os campos e pergunte só pelo que veio:
+
+```python
+class Ajuste(BaseModel):
+    titulo: str | None = None
+    nota: str | None = None
+
+print(Ajuste(titulo="Cera").model_dump(exclude_unset=True))
+print(Ajuste(nota=None).model_dump(exclude_unset=True))
+```
+
+```text
+{'titulo': 'Cera'}
+{'nota': None}
+```
+
 ## Como cobram isso
 
 **Pergunta comum:** "Onde você valida os dados de entrada?" Uma boa resposta separa formato (Pydantic), regra de negócio (serviço) e restrição no [banco](/aprendizado/conceito/chaves-e-restricoes).

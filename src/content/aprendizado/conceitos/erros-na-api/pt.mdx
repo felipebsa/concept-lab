@@ -78,6 +78,46 @@ Pense num balcão que responde "não temos esse pedido" sem contar se ele é de 
 
 Em ferramenta interna, uma mensagem detalhada economiza horas. O erro comum é devolver a mensagem do banco ao cliente: ela revela nomes de tabelas e colunas. Registre-a no log e responda uma frase útil.
 
+## Dúvida de fórum: o 500 que aparece como erro de CORS
+
+O console do navegador reclama de CORS, a configuração está certa, e só algumas chamadas falham. [Alguém no FastAPI](https://github.com/fastapi/fastapi/issues/4071) percebeu que eram justamente as que davam 500. Com o CORS ligado do jeito comum:
+
+```python
+from fastapi.middleware.cors import CORSMiddleware
+
+tela = "http://localhost:5601"
+
+def ver_cors(alvo):
+    c = TestClient(alvo, raise_server_exceptions=False)
+    for caminho in ["/servicos/9", "/quebra"]:
+        r = c.get(caminho, headers={"Origin": tela})
+        print(r.status_code,
+              r.headers.get("access-control-allow-origin"))
+
+comum = FastAPI()
+comum.include_router(app.router)
+comum.add_middleware(CORSMiddleware, allow_origins=[tela])
+ver_cors(comum)
+```
+
+```text
+404 http://localhost:5601
+500 None
+```
+
+O 404 passa pelo CORS. O 500 inesperado é montado por uma camada **de fora**, que pega o que ninguém tratou, e sai sem o cabeçalho. O navegador então esconde a resposta e mostra o erro errado.
+
+Primeiro olhe o log do servidor: o defeito está lá. Para a tela enxergar o 500, a [documentação do Starlette](https://www.starlette.dev/middleware/) recomenda pôr o CORS em volta de tudo, no lugar do `add_middleware`:
+
+```python
+ver_cors(CORSMiddleware(app=app, allow_origins=[tela]))
+```
+
+```text
+404 http://localhost:5601
+500 http://localhost:5601
+```
+
 ## Como cobram isso
 
 **Pergunta comum:** "Como você trata erros numa API?" Uma boa resposta separa esperado de inesperado, usa status coerente, registra o detalhe no servidor e nunca devolve o rastro do erro (traceback).
