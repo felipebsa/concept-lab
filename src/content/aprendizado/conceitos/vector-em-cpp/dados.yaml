@@ -1,0 +1,32 @@
+id: vector-em-cpp
+trilha: c-cpp
+nivel: 1
+apelidos: {"pt": ["std::vector"], "en": ["std::vector"]}
+pergunta: {"pt": "Para que serve o vector?", "en": "What is vector for?"}
+resposta: {"pt": "É um vetor que cresce, sabe o próprio tamanho e libera a memória sozinho. Inserir no fim é barato. Quando ele cresce, pode mudar de lugar, e referências antigas deixam de valer.", "en": "An array that grows, knows its size and frees its memory. Appending at the end is cheap. When it grows it may move, and old references stop being valid."}
+cobrado: ["prova", "entrevista"]
+cobrado_porque: {"pt": "Cai em prova de C e da OBI, e em entrevista de quem pede C ou C++.", "en": "Asked in C exams and olympiads, and in interviews that require C or C++."}
+portas: []
+prerequisitos: ["vetor-em-c"]
+relacionados: ["map-e-set", "priority-queue"]
+codigo: [{"repo": "felipebsa/Language-C", "caminho": "C++/OBI/2021/zero/main.cpp", "commit": "62a61ce6f7e521d5431a5964eeffc1d16b7f819c", "linhas": "7-20"}]
+fontes:
+  - {"titulo": "cppreference: std::vector", "url": "https://en.cppreference.com/w/cpp/container/vector", "acessado": "2026-12-24"}
+  - {"titulo": "Clang: AddressSanitizer", "url": "https://clang.llvm.org/docs/AddressSanitizer.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Custo de push_back?", "en": "Cost of push_back?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Constante amortizado", "en": "Amortised constant"}, "explica": {"pt": "Às vezes copia tudo, em média é barato.", "en": "Sometimes it copies all, on average it is cheap."}}
+      - {"texto": {"pt": "Sempre linear", "en": "Always linear"}, "explica": {"pt": "Só quando precisa crescer.", "en": "Only when it must grow."}}
+      - {"texto": {"pt": "Logarítmico", "en": "Logarithmic"}, "explica": {"pt": "É o do map.", "en": "That is map's."}}
+  - pergunta: {"pt": "v[5] num vector de 2 elementos:", "en": "v[5] on a vector of 2:"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Comportamento indefinido", "en": "Undefined behaviour"}, "explica": {"pt": "Só o at() confere.", "en": "Only at() checks."}}
+      - {"texto": {"pt": "Lança exceção", "en": "Throws"}, "explica": {"pt": "Isso é v.at(5).", "en": "That is v.at(5)."}}
+      - {"texto": {"pt": "Aumenta o vector", "en": "Grows the vector"}, "explica": {"pt": "Não.", "en": "No."}}
+  - pergunta: {"pt": "pop_back num vector vazio:", "en": "pop_back on an empty vector:"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "É proibido: confira empty() antes", "en": "It is not allowed: check empty() first"}, "explica": {"pt": "O programa fica sem garantia.", "en": "The program has no guarantee."}}
+      - {"texto": {"pt": "Não faz nada", "en": "Does nothing"}, "explica": {"pt": "Não há essa promessa.", "en": "No such promise."}}
+      - {"texto": {"pt": "Devolve zero", "en": "Returns zero"}, "explica": {"pt": "pop_back não devolve.", "en": "pop_back returns nothing."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

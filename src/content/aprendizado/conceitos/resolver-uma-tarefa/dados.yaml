@@ -1,0 +1,31 @@
+id: resolver-uma-tarefa
+trilha: c-cpp
+nivel: 2
+apelidos: {"pt": ["OBI", "programação competitiva"], "en": ["competitive programming", "olympiad"]}
+pergunta: {"pt": "Como resolver uma tarefa de olimpíada do início ao fim?", "en": "How do you solve an olympiad task from start to finish?"}
+resposta: {"pt": "Leia os limites antes de pensar no código, resolva o exemplo à mão, escolha um algoritmo que caiba no tempo, confira o tipo das somas e teste os casos extremos antes de enviar.", "en": "Read the limits before thinking about code, solve the sample by hand, pick an algorithm that fits the time, check the types of sums and test the extreme cases before submitting."}
+cobrado: ["prova", "entrevista"]
+cobrado_porque: {"pt": "Cai em prova de C e da OBI, e em entrevista de quem pede C ou C++.", "en": "Asked in C exams and olympiads, and in interviews that require C or C++."}
+portas: []
+prerequisitos: ["erros-de-memoria", "vector-em-cpp"]
+relacionados: ["priority-queue"]
+codigo: [{"repo": "felipebsa/Language-C", "caminho": "C++/OBI/2021/tempo/main.cpp", "commit": "62a61ce6f7e521d5431a5964eeffc1d16b7f819c", "linhas": "15-56"}]
+fontes:
+  - {"titulo": "Clang: AddressSanitizer", "url": "https://clang.llvm.org/docs/AddressSanitizer.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Para que ler os limites primeiro?", "en": "Why read the limits first?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Eles dizem que algoritmos cabem e que tipos usar", "en": "They say which algorithms fit and which types to use"}, "explica": {"pt": "n grande elimina o jeito ingênuo.", "en": "A large n rules out the naive way."}}
+      - {"texto": {"pt": "Para decorar", "en": "To memorise"}, "explica": {"pt": "Servem para decidir.", "en": "They serve to decide."}}
+      - {"texto": {"pt": "Não importam", "en": "They do not matter"}, "explica": {"pt": "São metade do problema.", "en": "They are half the problem."}}
+  - pergunta: {"pt": "Soma de 100000 valores de até 100000 cabe em int?", "en": "Does a sum of 100000 values up to 100000 fit an int?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, use long long", "en": "No, use long long"}, "explica": {"pt": "Chega a 10 bilhões.", "en": "It reaches 10 billion."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "int vai até cerca de 2 bilhões.", "en": "int reaches about 2 billion."}}
+      - {"texto": {"pt": "Depende do compilador em toda prova", "en": "It depends on the compiler in every exam"}, "explica": {"pt": "O valor passa do int usual.", "en": "It exceeds the usual int."}}
+  - pergunta: {"pt": "A janela deslizante evita o quê?", "en": "What does the sliding window avoid?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Somar de novo os mesmos elementos", "en": "Adding the same elements again"}, "explica": {"pt": "Entra um, sai um.", "en": "One enters, one leaves."}}
+      - {"texto": {"pt": "Ler a entrada", "en": "Reading input"}, "explica": {"pt": "A leitura continua.", "en": "Reading remains."}}
+      - {"texto": {"pt": "Usar laço", "en": "Using a loop"}, "explica": {"pt": "Há um laço.", "en": "There is one loop."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

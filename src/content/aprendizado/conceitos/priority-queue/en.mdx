@@ -1,0 +1,127 @@
+A queue where the most important goes first.
+
+## The problem
+
+Tasks keep arriving and you always want the highest priority one. Sorting the list on every arrival wastes work.
+
+## How it works
+
+```cpp
+#include <functional>
+#include <iostream>
+#include <queue>
+#include <vector>
+
+int main() {
+    std::priority_queue<int> maior;
+    std::priority_queue<int,
+        std::vector<int>,
+        std::greater<int>> menor;
+    for (int x : {4, 9, 2}) {
+        maior.push(x);
+        menor.push(x);
+    }
+    std::cout << maior.top() << " "
+              << menor.top() << "\n";
+}
+```
+
+```text
+9 2
+```
+
+<Palpite pergunta="4, 9 and 2 go in. What is the top of each?">
+
+9 in the default queue and 2 in the one with `greater` (`maior` is largest, `menor` smallest). The three parameter form is long; memorise it as a block.
+
+</Palpite>
+
+## A full problem
+
+There are ropes of lengths 4, 3, 2 and 6. Joining two costs their sum. What is the lowest total cost to make one? The idea: always join the two **smallest**.
+
+```cpp
+#include <functional>
+#include <iostream>
+#include <queue>
+#include <vector>
+
+int main() {
+    std::priority_queue<int,
+        std::vector<int>,
+        std::greater<int>> q;
+    for (int x : {4, 3, 2, 6}) q.push(x);
+    int custo = 0;
+    while (q.size() > 1) {
+        int a = q.top(); q.pop();
+        int b = q.top(); q.pop();
+        custo += a + b;
+        q.push(a + b);
+    }
+    std::cout << custo << "\n";
+}
+```
+
+```text
+29
+```
+
+Join 2 and 3 (cost 5), then 4 and 5 (cost 9), then 6 and 9 (cost 15): total 29. Without the priority queue you would sort at every step.
+
+## Care
+
+`top()` and `pop()` on an empty queue are not allowed: check `empty()` or the size. `pop()` returns nothing, so read `top()` first. And you cannot traverse the queue or change an item in the middle.
+
+To store pairs, `std::pair<int, int>` compares the first field and then the second. It is the shape used in shortest paths.
+
+## The k largest
+
+To keep only the three largest of a sequence, use the queue with the **smallest** on top. When a fourth enters, the smallest leaves:
+
+```cpp
+#include <functional>
+#include <iostream>
+#include <queue>
+#include <vector>
+
+int main() {
+  std::priority_queue<
+      int, std::vector<int>,
+      std::greater<int>> q;
+  for (int x : {5, 1, 9, 3, 8, 2}) {
+    q.push(x);
+    if (q.size() > 3) q.pop();
+  }
+  while (!q.empty()) {
+    std::cout << q.top() << ' ';
+    q.pop();
+  }
+  std::cout << '\n';
+}
+```
+
+```text
+5 8 9
+```
+
+It looks backwards, and that is the point: the top is the weakest of the chosen ones, first to lose its place. The queue never exceeds four elements, so memory does not grow with the input. Each number costs time proportional to the logarithm of `k`, not of `n`.
+
+## An analogy
+
+Triage in an emergency room: the most serious goes in, not the first to arrive. The comparison breaks because there a patient's condition changes while waiting, and in the queue an inserted value stays put.
+
+## When not to use it
+
+If you already hold all items and will walk through everything, `std::sort` is simpler. If you need to remove specific items, a `set` or `multiset` serves better.
+
+## How it gets asked
+
+**Common question:** "How do you find the k largest of a long sequence?"
+
+A smallest-on-top queue of size k: when it passes k, pop the top. State the cost.
+
+**Follow-up:** "How do you update the priority of an item already queued?"
+
+There is no operation for it. The habit is to insert again with the new value and ignore the stale entry when it reaches the top.
+
+<ExpliqueVoce conceito="priority-queue" lang="en" pergunta="Trace the rope joining on paper." />

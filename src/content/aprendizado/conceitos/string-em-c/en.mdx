@@ -1,0 +1,129 @@
+C has no text type. It has an array of letters with an end mark.
+
+## The problem
+
+Without knowing where the text ends, no function can print or compare it.
+
+## How it works
+
+The end is the null character, `'\0'`. `strlen` counts up to it; `sizeof` counts the whole array:
+
+```c
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char s[] = "oi";
+    printf("%zu %zu\n",
+           strlen(s), sizeof s);
+}
+```
+
+```text
+2 3
+```
+
+<Palpite pergunta="s was created with the text oi. What are the two numbers?">
+
+2 and 3. The third slot holds the terminator.
+
+</Palpite>
+
+## What goes wrong
+
+Four slots cannot hold "casa", which needs five:
+
+```c
+#include <string.h>
+
+int main(void) {
+    char s[4];
+    strcpy(s, "casa");
+    return s[0] == 'x';
+}
+```
+
+```text
+AddressSanitizer: stack-buffer-overflow
+```
+
+`strcpy` copies until it finds the null and never asks whether there is room.
+
+## The fix
+
+Check before copying, and handle the case that does not fit (`nao cabe` means it does not fit):
+
+```c
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    const char *origem = "casa";
+    char s[4] = "";
+    size_t n = strlen(origem);
+    if (n < sizeof s)
+        memcpy(s, origem, n + 1);
+    else
+        puts("nao cabe");
+}
+```
+
+```text
+nao cabe
+```
+
+## Reading a line
+
+`fgets(name, 100, stdin)` respects the size and leaves the `\n` in the text. The habit is replacing it with `'\0'`:
+
+```c
+name[strcspn(name, "\n")] = '\0';
+```
+
+This is safer than `name[strlen(name) - 1]`: if the line comes empty at end of file, `strlen` is zero and the index becomes -1.
+
+To compare use `strcmp(a, b) == 0`. `a == b` compares addresses.
+
+## Comparing
+
+Two arrays with the same text are still two different places (`sim` is yes):
+
+```c
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+  char a[] = "sim";
+  char b[] = "sim";
+  printf("%d %d\n", a == b,
+         strcmp(a, b) == 0);
+}
+```
+
+```text
+0 1
+```
+
+The first number is 0 because `a == b` compares addresses. The second is 1 because `strcmp` walks the letters and returns zero when they match. For ordering, the sign of the result says which comes first: negative if `a` comes before `b`. The order is that of character codes, so "Z" comes before "a".
+
+Accented letters take more than one `char` in UTF-8, which is why `strlen` counts bytes, not letters.
+
+## An analogy
+
+A bead necklace with a black bead at the end. The reader counts up to the black one. The comparison breaks because if that bead falls off, reading carries on into whatever lies beside it.
+
+## When not to use it
+
+In C++, `std::string` grows by itself, compares with `==` and knows its size. Stay with `char[]` when the exam asks for C or a library requires it.
+
+## How it gets asked
+
+**Common question:** "Why is strcpy dangerous?"
+
+It does not receive the destination size. Say how to check first, and the role of the terminator.
+
+**Follow-up:** "What does calling strlen in a loop condition cost?"
+
+It walks the string on every turn, so a simple loop becomes quadratic. Compute the length once, beforehand.
+
+<ExpliqueVoce conceito="string-em-c" lang="en" pergunta="Draw the memory slots of the word oi." />

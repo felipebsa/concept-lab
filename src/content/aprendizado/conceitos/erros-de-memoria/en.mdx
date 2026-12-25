@@ -1,0 +1,113 @@
+In C, a wrong program can give the right answer. For a while.
+
+## The problem
+
+It works on your computer, fails on the judge, and adding a `printf` makes the bug vanish. It is nearly always memory or overflow.
+
+## The tool
+
+```bash
+g++ -std=c++17 -Wall -Wextra \
+    -fsanitize=address,undefined -g \
+    solution.cpp -o solution
+```
+
+Warnings point out part of the problems at compile time. Sanitizers watch the execution and stop where the error happens. `-g` makes the report cite the line.
+
+## Integer overflow
+
+```c
+#include <stdio.h>
+#include <limits.h>
+
+int main(void) {
+    int x = INT_MAX;
+    x = x + 1;
+    printf("%d\n", x);
+}
+```
+
+```text
+-2147483648
+runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'
+```
+
+<Palpite pergunta="Is the printed number reliable?">
+
+No. Here it came out as the smallest `int`, but the language promises nothing for signed overflow.
+
+</Palpite>
+
+## Integer division
+
+Not an error to the compiler, and very deceptive:
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    printf("%d\n", 7 / 2);
+    printf("%.1f\n", 7 / 2.0);
+}
+```
+
+```text
+3
+3.5
+```
+
+If both sides are integers, the fraction is cut. Make one side a `double` when you want the decimals.
+
+## Suspect list
+
+- index equal to `n`, or -1;
+- variable used with no initial value;
+- array too small for the stated limit;
+- sum or product passing about 2 billion in an `int`;
+- pointer used after `free`;
+- function meant to return a value that ends without `return`.
+
+## Reading the warnings
+
+This code compiles and produces an executable (`sinal` is sign, `dobro` is double):
+
+```c
+int sinal(int x) {
+  int r;
+  if (x > 0) r = 1;
+  return r;
+}
+
+int dobro(int x) {
+  x * 2;
+}
+```
+
+With `-Wall -Wextra`, `gcc` said:
+
+```text
+warning: statement with no effect [-Wunused-value]
+warning: control reaches end of non-void function [-Wreturn-type]
+```
+
+The first is the `x * 2` computed and thrown away. The second is the function with no `return`. Note what did **not** show up: `r` having no value when `x` is not positive. In this build, without optimisation, `gcc` stayed silent. Warnings help and do not prove correctness. Give variables an initial value as a habit.
+
+## An analogy
+
+A smoke detector: it does not put out the fire, it says where it started. The comparison breaks because a detector is always on, and the sanitizer only sees the path your test took. Test the smallest and largest cases.
+
+## When not to use it
+
+You do not choose for the judged version: the judge compiles its way. To measure time, compile without sanitizers, or the measurement misleads.
+
+## How it gets asked
+
+**Common question:** "Your program fails only sometimes. How do you investigate?"
+
+Warnings, sanitizers, extreme cases and shrinking the input to the smallest failing example.
+
+**Follow-up:** "The sanitizer passed. Is the program correct?"
+
+No. It only watches the paths that ran and does not know the expected answer. You still need edge cases and a comparison with a simple solution.
+
+<ExpliqueVoce conceito="erros-de-memoria" lang="en" pergunta="Which three mistakes from this list have you made?" />
