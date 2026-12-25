@@ -1,0 +1,51 @@
+A estética tem um verde-oliva. Alguém escreveu o código dele em quinze arquivos e o branco em mais trinta. Chega o pedido de tema escuro.
+
+## O problema
+
+Com cor escrita direto, trocar o tema é caçar valores. E mesmo trocando todos, o verde escuro que lê bem no fundo claro some no fundo escuro.
+
+<Palpite pergunta="O que mais precisa mudar no tema escuro além do fundo?">
+
+Texto, superfícies, bordas e o próprio verde, que no escuro precisa ser mais claro.
+
+</Palpite>
+
+## Nomes pelo trabalho
+
+Uma **variável CSS** guarda um valor com um nome, e outra regra pode mudá-lo, segundo a [MDN](https://developer.mozilla.org/docs/Web/CSS/Using_CSS_custom_properties). Os componentes usam o nome, e o tema troca o valor. Esses nomes com função são chamados de *tokens*.
+
+<Camadas lang="pt" base={`
+  --f: #f2eee3; --s: #ffffff; --t: #22241a; --d: #4f5b2a; --sd: #ffffff;
+  background: var(--f); color: var(--t);
+  & .c { background: var(--s); padding: 14px; }
+  & .b { border: 0; border-radius: 99px; padding: 8px 16px; font-weight: 600; margin-top: 10px; background: var(--d); color: var(--sd); }
+`} html={`
+  <div class="c"><b>Detalhado</b><p>Lavagem, cera e aspiração.</p><button class="b" type="button" tabindex="-1">Agendar</button></div>
+`} passos={[
+  { nome: "Fundo e texto escuros", motivo: "Só trocando três variáveis. O verde continua o do tema claro, e o botão quase some no fundo escuro.", css: "--f: #232a14; --s: #2c3519; --t: #f2eee3;" },
+  { nome: "Verde mais claro", motivo: "No escuro o destaque vira #b9c78a e o texto do botão, escuro. A marca continua oliva.", css: "--d: #b9c78a; --sd: #1b2010;" },
+]} legenda="Exemplo com as cores do portfólio do Felipe." />
+
+Nenhuma regra dos componentes mudou. Só os valores.
+
+## No código real
+
+O [arquivo de tokens do site do Felipe](https://github.com/felipebsa/felipebsa-site/blob/876fe3d6d4528f19415e563acf4def3e3b7c9fff/src/styles/tokens.css#L1-L41) faz exatamente isso: os mesmos nomes em dois blocos, um por tema. O `--primary` vale `#4f5b2a` no claro e `#b9c78a` no escuro.
+
+```css
+:root { --primary: #4f5b2a; --on-primary: #ffffff; }
+:root[data-theme='dark'] {
+  --primary: #b9c78a; --on-primary: #1b2010; }
+```
+
+Repare no par `--primary` e `--on-primary`: a cor e o texto que vai sobre ela trocam juntos.
+
+É como o crachá de uma função: "gerente" continua gerente quando a pessoa muda. A comparação falha porque o tema troca todos os valores de uma vez, e um par esquecido passa despercebido.
+
+## Quando não vale a pena
+
+Uma página única, de vida curta e um tema só, dispensa a camada de nomes. Mas assim que houver um segundo tema ou um segundo autor, o custo de não ter aparece.
+
+O erro comum é nomear pelo tom (`--verde-escuro`) e, no tema escuro, guardar um verde claro nele.
+
+<ExpliqueVoce conceito="cor-de-marca-e-temas" lang="pt" pergunta="Por que o verde da marca precisa de dois valores?" />

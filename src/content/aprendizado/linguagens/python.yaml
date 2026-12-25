@@ -1,0 +1,67 @@
+ordem: 1
+nome: Python
+frase: { pt: "A linguagem que junta as peças: dados, IA, servidor e tarefa chata.", en: "The language that connects the pieces: data, AI, servers and boring chores." }
+oque:
+  pt: "Python lê quase como uma frase e tem biblioteca pronta para muita coisa. Por isso aparece em lugares tão diferentes: o mesmo `for` que renomeia fotos também prepara os dados de um modelo de IA. A conta pesada costuma rodar em C por baixo, e o Python dá as ordens."
+  en: "Python reads almost like a sentence and has ready-made libraries for a lot. That is why it shows up in such different places: the same `for` that renames photos also prepares data for an AI model. The heavy maths usually runs in C underneath, and Python gives the orders."
+ficha:
+  desde: { pt: "1991", en: "1991" }
+  roda: { pt: "Um interpretador lê e executa o arquivo, sem etapa de compilação separada.", en: "An interpreter reads and runs the file, with no separate build step." }
+  tipos: { pt: "Conferidos quando roda. As anotações ajudam o editor e o FastAPI, mas o Python não obriga.", en: "Checked while running. Annotations help your editor and FastAPI, but Python doesn't enforce them." }
+areas:
+  - nome: { pt: "Dados", en: "Data" }
+    forca: 3
+    faz: { pt: "Limpar planilhas, cruzar tabelas, montar relatórios e achar o que mudou nos números.", en: "Clean spreadsheets, join tables, build reports and find what changed in the numbers." }
+    projeto: { pt: "Pegue o extrato do seu banco e descubra em que dia da semana você mais gasta.", en: "Take your bank statement and find out which weekday you spend the most." }
+    com: [pandas, numpy, jupyter]
+    carreira: ciencia-de-dados
+  - nome: { pt: "Inteligência artificial", en: "Artificial intelligence" }
+    forca: 3
+    faz: { pt: "Treinar modelos, chamar modelos prontos por API, montar busca em documentos e agentes.", en: "Train models, call existing models through an API, build document search and agents." }
+    projeto: { pt: "Faça um programa que responde perguntas sobre um PDF seu e mostra de que página tirou.", en: "Build a program that answers questions about one of your PDFs and shows which page it used." }
+    com: [pytorch, scikit-learn, tensorflow]
+    carreira: ia
+  - nome: { pt: "Servidor e APIs", en: "Servers and APIs" }
+    forca: 3
+    faz: { pt: "Receber pedidos de um site ou app, aplicar as regras e falar com o banco.", en: "Receive requests from a site or app, apply the rules and talk to the database." }
+    projeto: { pt: "Uma API de tarefas com login, em que ninguém vê a tarefa do outro.", en: "A to-do API with login, where nobody sees anyone else's tasks." }
+    com: [fastapi, django, flask]
+    carreira: back-end
+  - nome: { pt: "Automação", en: "Automation" }
+    forca: 3
+    faz: { pt: "Renomear arquivos, mandar relatório, ler páginas e repetir o que você faz na mão.", en: "Rename files, send reports, read pages and repeat what you do by hand." }
+    projeto: { pt: "Um script que organiza a pasta Downloads por tipo e por mês.", en: "A script that sorts your Downloads folder by type and month." }
+    com: [playwright]
+  - nome: { pt: "Testes e segurança", en: "Testing and security" }
+    forca: 2
+    faz: { pt: "Testar sistemas pela tela ou pela API e escrever ferramentas de análise.", en: "Test systems through the screen or the API and write analysis tools." }
+    projeto: { pt: "Escreva cinco testes para uma regra de desconto, incluindo os casos de borda.", en: "Write five tests for a discount rule, including the edge cases." }
+    com: [pytest, playwright]
+    carreira: qa
+  - nome: { pt: "Programas com janela e jogos", en: "Desktop apps and games" }
+    forca: 1
+    faz: { pt: "Dá para fazer janelas e jogos pequenos. Serve para aprender e para uso próprio.", en: "You can make windows and small games. Good for learning and personal use." }
+    projeto: { pt: "Um jogo da cobrinha com pontuação guardada em arquivo.", en: "A snake game that saves the score to a file." }
+    com: [blender]
+limites:
+  - quando: { pt: "Tela de site no navegador", en: "Website screens in the browser" }
+    melhor: [javascript, typescript]
+    porque: { pt: "O navegador executa JavaScript direto. O Python fica atrás, no servidor.", en: "Browsers run JavaScript directly. Python stays behind, on the server." }
+  - quando: { pt: "App de celular", en: "Phone apps" }
+    melhor: [kotlin, swift]
+    porque: { pt: "As ferramentas do Android e do iPhone foram feitas para elas.", en: "Android and iPhone tooling was built for them." }
+  - quando: { pt: "Resposta em microssegundos ou pouca memória", en: "Microsecond responses or very little memory" }
+    melhor: [rust, cpp]
+    porque: { pt: "Python gasta mais tempo e memória por operação.", en: "Python spends more time and memory per operation." }
+passos:
+  - { pt: "Variáveis, `if`, `for`, funções, listas e dicionários.", en: "Variables, `if`, `for`, functions, lists and dictionaries." }
+  - { pt: "Arquivos, erros, ambientes virtuais e bibliotecas instaladas com pip.", en: "Files, errors, virtual environments and installing libraries with pip." }
+  - { pt: "Um projeto pequeno seu, com Git e dois ou três testes.", en: "A small project of your own, with Git and two or three tests." }
+  - { pt: "Só então escolha uma raiz: dados, IA ou servidor.", en: "Only then pick a root: data, AI or servers." }
+usam:
+  - { nome: Nidaris, sistema: nidaris, oque: { pt: "Sistema de aluguéis do Felipe, com FastAPI.", en: "Felipe's rental system, built with FastAPI." } }
+  - { nome: Home Assistant, url: "https://github.com/home-assistant/core", oque: { pt: "Casa inteligente: luz, sensor e tomada num lugar só.", en: "Smart home: lights, sensors and plugs in one place." } }
+  - { nome: yt-dlp, url: "https://github.com/yt-dlp/yt-dlp", oque: { pt: "Programa de terminal que baixa vídeos.", en: "A terminal program that downloads videos." } }
+trilhas: [backend, logica, ia]
+aulas_nela: [backend, logica]
+oficial: https://docs.python.org/3/tutorial/

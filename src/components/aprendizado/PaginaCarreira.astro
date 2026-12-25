@@ -2,6 +2,9 @@
 import { getCollection } from "astro:content";
 import Aprendizado from "../../layouts/Aprendizado.astro";
 import "../../styles/aprendizado/carreira.css";
+import "../../styles/aprendizado/stacks.css";
+import { uiStacks } from "../../i18n/aprendizado-stacks";
+import Passos from "./stacks/Passos.astro";
 import { ui, type Lang } from "../../i18n/aprendizado";
 import { uiCarreira } from "../../i18n/aprendizado-carreira";
 import { rotasCarreira } from "../../lib/aprendizado/rotas-carreira";
@@ -37,6 +40,8 @@ const daqui = c.trilhas.flatMap((x) => trilhas.filter((y) => y.id === x && y.dat
     <p>{c.base[lang]}</p>
     <h2 class="menor">{t.stack}</h2>
     <p>{c.stack[lang]}</p>
+    <div class="passos-carreira"><Passos lang={lang} carreira={id} /></div>
+    <p><a href={`${rotas.stacks(lang)}?caminho=${id}`}>{uiStacks[lang].painelCarreira}</a></p>
     <h2 class="menor">{t.comecar}</h2>
     <p>{c.comecar[lang]}</p>
     <h2 class="menor">{t.prova}</h2>

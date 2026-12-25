@@ -1,0 +1,49 @@
+The shop's page grew: how it works, prices, address. Each part is right, and the customer cannot tell where one ends and the next begins.
+
+## The problem
+
+When all space is equal, there is no hierarchy between subjects: a title sits as close to the previous text as to its own. And when every section has the same drawing, scrolling turns into wallpaper.
+
+<Palpite pergunta="Where would you add more space: before or after a section title?">
+
+Before. The title belongs to what follows, so the bigger gap goes above.
+
+</Palpite>
+
+<Camadas lang="en" base={`
+  & h3 { font-size: 20px; margin-bottom: 16px; }
+  & p { margin-bottom: 16px; }
+`} html={`
+  <h3>How it works</h3><p>You pick a time.</p><p>We confirm by message.</p>
+  <h3>Prices</h3><p>Basic: R$ 80</p><p>Detail: R$ 180</p>
+  <h3>Where we are</h3><p>40 Palmeiras Street.</p><p>Open Tuesday to Saturday.</p>
+`} passos={[
+  { nome: "One scale only", motivo: "Inside a section, 8px. These are steps of one scale: 8, 16, 32, 64.", css: "& p { margin-bottom: 8px; } & h3 { margin-bottom: 8px; }" },
+  { nome: "Air between sections", motivo: "32px before each new title. Now you can see where another subject starts.", css: "& h3:not(:first-child) { margin-top: 32px; }" },
+  { nome: "Change the shape", motivo: "Prices become ruled rows. The change of drawing signals a new subject.", css: "& h3:nth-of-type(2) ~ p { padding: 8px 0; border-bottom: 1px solid var(--border); margin: 0; } & h3:nth-of-type(3) ~ p { border: 0; padding: 0; margin-bottom: 8px; }" }
+]} legenda="Teaching example." />
+
+## Rhythm
+
+**Rhythm** here is repeating a few distances and varying the drawing on purpose. It is the [law of proximity](https://www.nngroup.com/articles/gestalt-proximity/) at page scale: little inside, plenty between.
+
+In practice: pick four or five values (8, 16, 32, 64), use only them, and set the distance between sections on the container, not on each element. When the subject changes, the shape may change: text, then price rows, then a map.
+
+It is like music with rests: without them phrases run together. The comparison breaks because the reader controls the speed and can skip whole sections, so each has to make sense on its own.
+
+## In real code
+
+On [Felipe's home page](https://github.com/felipebsa/felipebsa-site/blob/876fe3d6d4528f19415e563acf4def3e3b7c9fff/src/pages/index.astro#L38-L39), the space between blocks grows with screen height, and the one inside the header stays fixed:
+
+```css
+main { gap: clamp(1rem, 2.4svh, 1.75rem); }
+header { gap: 0.7rem; }
+```
+
+## When not to vary
+
+In a product list or a dashboard, changing the drawing per block gets in the way of comparing. There, repetition is what helps.
+
+The common mistake is varying for its own sake: three different styles for the same kind of content.
+
+<ExpliqueVoce conceito="ritmo-entre-secoes" lang="en" pergunta="Why should the space before a title be bigger than after it?" />

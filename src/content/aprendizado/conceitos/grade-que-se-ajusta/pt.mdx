@@ -1,0 +1,61 @@
+Os três cartões ficaram lado a lado no computador. No celular, viraram três tiras estreitas com uma palavra por linha.
+
+## O problema
+
+Três colunas fixas só servem a uma largura. A solução habitual é escrever um `@media` para cada tamanho, e sempre aparece um aparelho no meio.
+
+<Palpite pergunta="Se cada coluna precisa de pelo menos 256px e o intervalo é 16px, quantas cabem em 700px?">
+
+Duas. Três pediriam 256 × 3 + 32 = 800px.
+
+</Palpite>
+
+<Camadas lang="pt" base={`
+  max-width: 40rem;
+  & h3 { font-size: 20px; margin-bottom: 12px; }
+  & .g { display: block; }
+  & .c { background: var(--surface-sunken); padding: 12px; margin-bottom: 8px; }
+`} html={`
+  <h3>Serviços</h3>
+  <div class="g"><div class="c"><b>Simples</b><p>Lavagem externa e rodas. R$ 80.</p></div><div class="c"><b>Detalhado</b><p>Lavagem, cera e aspiração. R$ 180.</p></div><div class="c"><b>Vitrificação</b><p>Proteção de pintura. R$ 900.</p></div></div>
+`} passos={[
+  { nome: "Três colunas fixas", motivo: "No computador fica bom. Abra no celular: cada cartão fica com um terço da tela.", css: "& .g { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; } & .c { margin: 0; min-width: 0; }" },
+  { nome: "Deixar a grade decidir", motivo: "Cabem quantas colunas de pelo menos 11rem houver; no celular vira uma, sem breakpoint.", css: "& .g { grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); }" }
+]} legenda="Exemplo didático. Use a janela estreita para ver a diferença." />
+
+## A conta que o navegador faz
+
+```css
+.g { grid-template-columns:
+  repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
+```
+
+`minmax` diz que cada coluna tem no mínimo 16rem e no máximo uma fração. `auto-fit` cria quantas couberem e recolhe as que sobrarem vazias, e `auto-fill` faz o mesmo sem recolher, como explica a [MDN](https://developer.mozilla.org/docs/Web/CSS/repeat). A conta de quantas cabem, com o intervalo:
+
+```python roda
+def colunas(largura, minimo, intervalo):
+    return (largura + intervalo) // (minimo + intervalo)
+
+for largura in (320, 700, 1100):
+    print(largura, "->", colunas(largura, 256, 16))
+```
+
+```text saida
+320 -> 1
+700 -> 2
+1100 -> 4
+```
+
+O `min(16rem, 100%)` é o detalhe que evita rolagem lateral: se o contêiner for menor que 16rem, o mínimo vira 100%.
+
+O critério [1.4.10 das WCAG](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) (nível AA) pede que o conteúdo se reorganize em 320px de largura de CSS, sem rolar em duas direções. Exceções são coisas como mapas e tabelas de dados.
+
+Pense em livros numa estante: entram quantos couberem na prateleira, o resto vai para a de baixo. A comparação falha porque na estante os livros não engordam para preencher o vão, e aqui as colunas esticam.
+
+## Quando não usar
+
+Se o número de colunas tem significado (sete dias da semana, um calendário), não deixe a grade decidir. Num caso assim, escreva os breakpoints.
+
+O erro comum é `minmax(300px, 1fr)` sem o `min()`: funciona no seu computador e estoura num celular de 320px com margem.
+
+<ExpliqueVoce conceito="grade-que-se-ajusta" lang="pt" pergunta="Para que serve o min(16rem, 100%) dentro do minmax?" />

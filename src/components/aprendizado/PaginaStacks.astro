@@ -1,0 +1,87 @@
+---
+/** Painel de stacks: todas as peças em camadas, a ficha de cada ferramenta e o caminho de cada carreira aceso no painel. */
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import "../../styles/aprendizado/stacks.css";
+import type { Lang } from "../../i18n/aprendizado";
+import { uiStacks } from "../../i18n/aprendizado-stacks";
+import { rotas, par } from "../../lib/aprendizado/rotas";
+import { rotasCarreira } from "../../lib/aprendizado/rotas-carreira";
+import { GRUPOS } from "../../lib/aprendizado/schema-stack";
+import { stacks } from "../../lib/aprendizado/stacks";
+import { linha } from "../../lib/aprendizado/markdown";
+import Placa from "./stacks/Placa.astro";
+import Pecas from "./stacks/Pecas.astro";
+import Passos from "./stacks/Passos.astro";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = uiStacks[lang];
+const { linguagens, tecnologias, caminhos, carreiras, pagina } = await stacks();
+/** Para o painel acender: em que passo cada peça entra, e quais são trocas. */
+const mapa = Object.fromEntries(caminhos.map((c) => [c.id, c.data.passos.map((p) => [p.itens, p.ou])]));
+---
+<Aprendizado titulo={t.menu} descricao={t.resumo} lang={lang} enderecos={par(rotas.stacks)}>
+  <div class="stacks" data-stacks={JSON.stringify(mapa)}>
+    <header class="stacks-topo">
+      <h1 class="titulo-pagina">{t.titulo}</h1>
+      <p class="resumo">{t.resumo}</p>
+    </header>
+
+    <div class="stacks-escolha" role="group" aria-label={t.acender} hidden>
+      <span aria-hidden="true">{t.acender}</span>
+      <div>
+        {carreiras.map((c) => <button type="button" class="botao" aria-pressed="false" data-carreira={c.id}>{c.data.nome[lang]}</button>)}
+        <button type="button" class="botao" aria-pressed="true" data-carreira="">{t.tudo}</button>
+      </div>
+    </div>
+
+    <section class="camada camada-linguagens" aria-labelledby="g-linguagens">
+      <div class="camada-nome"><h2 id="g-linguagens">{t.linguagens[0]}</h2><p>{t.linguagens[1]}</p><p><a href={rotas.compararLinguagens(lang)}>{t.compararChamada}</a></p></div>
+      <ul class="mural">
+        {linguagens.map((l) => <li data-peca={l.id}><a href={rotas.linguagem(lang, l.id)}><Placa id={l.id} tamanho={64} preguica={false} /><strong translate="no">{l.data.nome}</strong></a></li>)}
+      </ul>
+    </section>
+
+    {GRUPOS.map((g) => (
+      <section class="camada" aria-labelledby={`g-${g}`}>
+        <div class="camada-nome"><h2 id={`g-${g}`}>{t.grupos[g][0]}</h2><p>{t.grupos[g][1]}</p></div>
+        <ul class="mural">
+          {tecnologias.filter((x) => x.data.grupo === g).map((x) => (
+            <li data-peca={x.id} id={x.id}><button type="button" popovertarget={`ficha-${x.id}`}><Placa id={x.id} tamanho={48} /><strong translate="no">{x.data.nome}</strong></button></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    <div class="stacks-caminhos">
+      {carreiras.map((c) => (
+        <section class="stacks-caminho" data-caminho={c.id} aria-labelledby={`c-${c.id}`}>
+          <div class="stacks-caminho-topo">
+            <h2 id={`c-${c.id}`} tabindex="-1">{c.data.nome[lang]}</h2>
+            <p>{c.data.gosto[lang]}. <a href={rotasCarreira.carreira(lang, c.id)}>{t.verCarreira}</a></p>
+          </div>
+          <Passos lang={lang} carreira={c.id} />
+          <p class="nota-stack">{t.ordemNota}</p>
+        </section>
+      ))}
+    </div>
+
+    {tecnologias.map(async (x) => (
+      <div popover id={`ficha-${x.id}`} class="ficha-stack" role="dialog" aria-labelledby={`t-${x.id}`}>
+        <div class="ficha-topo"><Placa id={x.id} tamanho={56} /><h2 id={`t-${x.id}`} translate="no">{x.data.nome}</h2>
+          <button type="button" class="botao-topo" popovertarget={`ficha-${x.id}`} popovertargetaction="hide" aria-label={t.fechar}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>
+        <p class="ficha-faz">{x.data.faz[lang]}</p>
+        <dl>
+          <dt>{t.quando}</dt><dd set:html={await linha(x.data.quando[lang])} />
+          <dt>{t.cuidado}</dt><dd set:html={await linha(x.data.cuidado[lang])} />
+          {x.data.linguagens.length > 0 && <><dt>{t.usaCom}</dt><dd><Pecas lang={lang} ids={x.data.linguagens} tamanho={24} /></dd></>}
+          {x.data.aqui.length > 0 && <><dt>{t.aqui}</dt><dd><ul>{x.data.aqui.map((r) => pagina(lang, r)).map((p) => <li><a href={p.href} set:html={linha(p.nome)} /></li>)}</ul></dd></>}
+        </dl>
+        <p><a class="botao" href={x.data.url}>{t.oficial}</a></p>
+      </div>
+    ))}
+    <p class="nota-stack">{t.logos} <a href="https://devicon.dev">Devicon</a>.</p>
+  </div>
+</Aprendizado>
+<script>
+  import "../../scripts/aprendizado/stacks";
+</script>

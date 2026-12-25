@@ -1,0 +1,51 @@
+ordem: 6
+nome: "C#"
+frase: { pt: "Do sistema da empresa ao jogo no Unity, com a mesma linguagem.", en: "From company systems to Unity games, with one language." }
+oque:
+  pt: "C# é a linguagem principal do .NET, da Microsoft. Lembra o Java, com recursos que deixam o código mais curto. Hoje roda em Windows, Linux e macOS, e é também a linguagem de quem faz jogos no Unity."
+  en: "C# is the main language of Microsoft's .NET. It resembles Java, with features that make code shorter. Today it runs on Windows, Linux and macOS, and it is also the language of Unity games."
+ficha:
+  desde: { pt: "Anos 2000", en: "Early 2000s" }
+  roda: { pt: "Compila para um formato próprio, que o .NET executa.", en: "Compiles to its own format, which .NET runs." }
+  tipos: { pt: "Conferidos antes de rodar, com aviso para valor que pode ser nulo.", en: "Checked before running, with warnings for values that may be null." }
+areas:
+  - nome: { pt: "Sistemas de empresa", en: "Company systems" }
+    forca: 3
+    faz: { pt: "APIs, sites internos e integração com o que a empresa já usa da Microsoft.", en: "APIs, internal sites and links with the Microsoft tools a company already has." }
+    projeto: { pt: "Um controle de chamados com três papéis: quem pede, quem atende e quem vê tudo.", en: "A ticket system with three roles: requester, agent and manager." }
+    com: [dotnet, azure]
+    carreira: back-end
+  - nome: { pt: "Jogos", en: "Games" }
+    forca: 3
+    faz: { pt: "Movimento, regras, inimigos e interface de jogos 2D e 3D.", en: "Movement, rules, enemies and interfaces for 2D and 3D games." }
+    projeto: { pt: "Um jogo de plataforma com uma fase só, que dá vontade de repetir.", en: "A one-level platformer you want to play again." }
+    com: [unity, godot]
+    carreira: jogos
+  - nome: { pt: "Programas de Windows", en: "Windows programs" }
+    forca: 3
+    faz: { pt: "Janelas, ferramentas internas e programas ligados a equipamento.", en: "Windows, internal tools and programs tied to equipment." }
+    projeto: { pt: "Um programa que imprime etiquetas a partir de uma planilha.", en: "A program that prints labels from a spreadsheet." }
+    com: [dotnet]
+  - nome: { pt: "Apps de celular", en: "Phone apps" }
+    forca: 1
+    faz: { pt: "O .NET MAUI gera Android e iPhone. É mais usado por quem já é da casa.", en: ".NET MAUI targets Android and iPhone. Mostly used by teams already on .NET." }
+    projeto: { pt: "Leve uma tela do seu sistema .NET para o celular.", en: "Bring one screen of your .NET system to the phone." }
+    com: [dotnet, android]
+limites:
+  - quando: { pt: "Dados e treino de IA", en: "Data and AI training" }
+    melhor: [python]
+    porque: { pt: "As bibliotecas e os exemplos da área estão lá.", en: "The field's libraries and examples are there." }
+  - quando: { pt: "Jogo com gráfico no limite da máquina", en: "Games pushing the hardware to its limit" }
+    melhor: [cpp]
+    porque: { pt: "É a linguagem do Unreal e dá controle direto da memória.", en: "It is Unreal's language and gives direct control of memory." }
+confusao: { pt: "C# não é o C com mais coisas. São linguagens diferentes: em C# você não cuida da memória na mão.", en: "C# is not C with extras. They are different languages: in C# you don't manage memory by hand." }
+passos:
+  - { pt: "Tipos, classes, listas e LINQ.", en: "Types, classes, lists and LINQ." }
+  - { pt: "Interfaces, nulos e testes.", en: "Interfaces, nulls and tests." }
+  - { pt: "Escolha: uma API com ASP.NET Core ou um jogo no Unity.", en: "Choose: an ASP.NET Core API or a Unity game." }
+  - { pt: "`async` e `await` sem travar a tela nem o servidor.", en: "`async` and `await` without freezing the screen or the server." }
+usam:
+  - { nome: Jellyfin, url: "https://github.com/jellyfin/jellyfin", oque: { pt: "Servidor para os seus filmes e músicas.", en: "A server for your own films and music." } }
+  - { nome: Bitwarden, url: "https://github.com/bitwarden/server", oque: { pt: "O servidor do gerenciador de senhas.", en: "The password manager's server." } }
+trilhas: [logica, arquitetura]
+oficial: https://learn.microsoft.com/en-us/dotnet/csharp/

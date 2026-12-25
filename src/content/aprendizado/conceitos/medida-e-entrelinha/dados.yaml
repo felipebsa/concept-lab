@@ -1,0 +1,45 @@
+id: medida-e-entrelinha
+trilha: design
+nivel: 1
+apelidos: { pt: ["line-height", "largura da linha", "65ch"], en: ["line-height", "measure", "line length"] }
+pergunta: { pt: "Por que um parágrafo certo cansa de ler?", en: "Why is a perfectly good paragraph tiring to read?" }
+resposta:
+  pt: "Linha longa demais faz o olho se perder na volta, e linhas coladas fazem pular. Limite o texto corrido a cerca de 60 a 80 caracteres por linha e use entrelinha perto de 1,5. Título grande pede entrelinha menor."
+  en: "Lines that are too long make the eye lose its place on return, and tight lines make it skip. Keep running text around 60 to 80 characters per line with line height near 1.5. Large headings want less."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "É o ajuste de leitura mais barato que existe, e falta em muita página de documentação e e-mail.", en: "It is the cheapest reading fix there is, and many docs pages and emails lack it." }
+relacionados: [escala-de-tamanhos, texto-que-acompanha-o-zoom]
+codigo:
+  - { repo: felipebsa-site, caminho: src/pages/index.astro, commit: 876fe3d6d4528f19415e563acf4def3e3b7c9fff, linhas: "40-41" }
+fontes:
+  - { titulo: "W3C: Understanding SC 1.4.8 Visual Presentation (AAA)", url: "https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html", acessado: 2026-12-24 }
+  - { titulo: "MDN: CSS length units (ch)", url: "https://developer.mozilla.org/docs/Web/CSS/length", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "No monitor largo, o texto corre de ponta a ponta. Qual a correção?", en: "On a wide monitor the text runs edge to edge. Fix?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "max-width: 65ch no bloco de texto", en: "max-width: 65ch on the text block" }
+        explica: { pt: "Limita a linha e acompanha o tamanho da letra.", en: "It caps the line and follows the font size." }
+      - texto: { pt: "Aumentar a fonte até a linha encurtar", en: "Grow the font until lines shorten" }
+        explica: { pt: "Em tela ainda mais larga a linha volta a crescer.", en: "On a wider screen the line grows again." }
+      - texto: { pt: "text-align: justify", en: "text-align: justify" }
+        explica: { pt: "Não encurta a linha, e cria buracos entre palavras.", en: "It does not shorten lines, and opens gaps between words." }
+  - pergunta: { pt: "Um título de 48px em duas linhas parece solto. O que mudar?", en: "A two-line 48px heading looks loose. What to change?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Diminuir a entrelinha, perto de 1,1", en: "Lower the line height, near 1.1" }
+        explica: { pt: "A entrelinha é proporcional: 1,5 em 48px dá 72px de linha.", en: "Line height is proportional: 1.5 at 48px gives a 72px line." }
+      - texto: { pt: "Aumentar a entrelinha para 1,8", en: "Raise it to 1.8" }
+        explica: { pt: "Separa ainda mais as duas linhas.", en: "It pushes the lines further apart." }
+      - texto: { pt: "Usar line-height em px igual ao do texto", en: "Use the body's line height in px" }
+        explica: { pt: "Num título maior que isso, as linhas se sobrepõem.", en: "On a heading larger than that, lines overlap." }
+  - pergunta: { pt: "65ch significa 65 caracteres por linha?", en: "Does 65ch mean 65 characters per line?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não: é 65 vezes a largura do algarismo 0 da fonte", en: "No: it is 65 times the width of the font's digit 0" }
+        explica: { pt: "Letras estreitas cabem em mais quantidade. É uma aproximação útil.", en: "Narrow letters fit in larger numbers. It is a useful approximation." }
+      - texto: { pt: "Sim, o navegador conta os caracteres", en: "Yes, the browser counts characters" }
+        explica: { pt: "O navegador mede largura, não conta.", en: "The browser measures width, it does not count." }
+      - texto: { pt: "Não: ch é um centésimo da tela", en: "No: ch is a hundredth of the screen" }
+        explica: { pt: "Isso é vw.", en: "That is vw." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

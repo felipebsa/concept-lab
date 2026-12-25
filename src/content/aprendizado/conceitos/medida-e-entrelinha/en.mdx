@@ -1,0 +1,51 @@
+The coating care page now has three sizes. On the office computer, though, each paragraph becomes one line across the whole screen, and the customer comes back to the wrong line.
+
+## The problem
+
+Reading is a back and forth. The eye travels the line and returns to the start of the next. The longer the line, the longer the trip back, and the easier it is to land on the wrong one or reread the same one. Tight lines make it worse.
+
+<Palpite pergunta="Would a very short line, about 20 letters, be better? Why?">
+
+No: the eye would be returning all the time and sentences would be chopped. Comfort is in the middle.
+
+</Palpite>
+
+<Camadas lang="en" base={`
+  max-width: none;
+  & h3 { font-size: 26px; line-height: 1.6; margin-bottom: 8px; }
+  & p { font-size: 16px; line-height: 1.1; margin-bottom: 8px; }
+`} html={`
+  <h3>Care after your ceramic coating: the first week</h3>
+  <p>During the first days the layer is still curing. Do not wash the car, do not wax over it and do not dust it with a dry cloth, because grit caught in the cloth scratches the surface. If it rains, let it dry on its own.</p>
+`} passos={[
+  { nome: "Short line", motivo: "The text now has at most 60ch. The eye's trip back gets short.", css: "& p { max-width: 60ch; }" },
+  { nome: "Body line height", motivo: "1.5 on the paragraph. Lines separate and the next one is easy to find.", css: "& p { line-height: 1.5; }" },
+  { nome: "Heading line height", motivo: "The heading goes to 1.15. In large type, proportional space is already a lot.", css: "& h3 { line-height: 1.15; }" },
+]} legenda="Teaching example. On a narrow screen lines are already short: compare on a computer." />
+
+## The numbers and where they come from
+
+[WCAG criterion 1.4.8](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html), level AAA (the strictest), asks for a way to get at most 80 characters per line, line spacing of at least 1.5 inside paragraphs and no justified text. It is about the user being able to get there, not every site shipping that way. As a starting point for running text, they are good numbers.
+
+In CSS, `ch` is the width of the font's digit `0`, per [MDN](https://developer.mozilla.org/docs/Web/CSS/length). `max-width: 65ch` does not count 65 letters; it gives a width that fits roughly that, and grows with the font.
+
+A unitless `line-height` like `1.5` multiplies each element's own font size. With a unit, the computed value is inherited, and a large heading would inherit the line of the small text.
+
+It is like the margin of a book: the page deliberately does not use all the paper. The comparison breaks because a book has a fixed width and your screen does not. That is why the limit is in `ch` and not in margin pixels.
+
+## In real code
+
+On the giant title of [Felipe's home page](https://github.com/felipebsa/felipebsa-site/blob/876fe3d6d4528f19415e563acf4def3e3b7c9fff/src/pages/index.astro#L40-L41), line height is below 1, and 1.3 on the paragraph below:
+
+```css
+h1 { font-size: 18.8vw; line-height: 0.76; }
+header p { font-size: 1.15rem; line-height: 1.3; }
+```
+
+0.76 works there because the name is in capitals, with no descenders, on one line. In a two-line heading with "g" and "y", the lines would collide.
+
+## When not to use it
+
+The measure limit is for text read in sequence. Tables, dashboards and code should not be squeezed into 65ch: code broken mid-line hurts more than scrolling.
+
+<ExpliqueVoce conceito="medida-e-entrelinha" lang="en" pergunta="Explain why the same line height serves paragraph and heading badly." />

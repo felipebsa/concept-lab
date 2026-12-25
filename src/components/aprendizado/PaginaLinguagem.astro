@@ -1,0 +1,122 @@
+---
+/** Visão geral de uma linguagem, antes das trilhas: o que dá para fazer, onde não é a melhor e por onde seguir. */
+import { getCollection } from "astro:content";
+import { Code } from "astro:components";
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import "../../styles/aprendizado/stacks.css";
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { uiStacks } from "../../i18n/aprendizado-stacks";
+import { rotas, par } from "../../lib/aprendizado/rotas";
+import { rotasCarreira } from "../../lib/aprendizado/rotas-carreira";
+import { codigos, stacks } from "../../lib/aprendizado/stacks";
+import { exemploEm, saidaEm } from "../../lib/aprendizado/exemplo-linguagem";
+import { raizes, LARGURA, FUNDO } from "../../lib/aprendizado/raizes";
+import { linha } from "../../lib/aprendizado/markdown";
+import { traduz } from "../../lib/aprendizado/traduz";
+import Placa from "./stacks/Placa.astro";
+import Pecas from "./stacks/Pecas.astro";
+
+const { lang, id } = Astro.props as { lang: Lang; id: string };
+const t = uiStacks[lang];
+const { linguagens, carreiras, trilhas } = await stacks();
+const l = linguagens.find((x) => x.id === id)!.data;
+const daqui = l.trilhas.flatMap((x) => trilhas.filter((y) => y.id === x));
+const caminhos = raizes(l.areas.map((a) => a.forca));
+const aberta = l.areas.findIndex((a) => a.forca === 3);
+// A parte de uso vem do gráfico de mercado, com a mesma fonte.
+const grafico = (await getCollection("mercado")).find((g) => g.id === "so-linguagens")!.data;
+const uso = grafico.dados.find((d) => d.rotulo === l.nome)?.valor;
+const numero = new Intl.NumberFormat(ui[lang].htmlLang);
+const codigo = codigos[id]!;
+---
+<Aprendizado titulo={l.nome} descricao={l.frase[lang]} lang={lang} enderecos={par((x) => rotas.linguagem(x, id))}>
+  <div class="stacks linguagem">
+    <header class="linguagem-topo">
+      <p class="migalhas"><a href={rotas.stacks(lang)}>{t.menu}</a></p>
+      <div class="linguagem-marca"><Placa id={id} tamanho={104} preguica={false} /><div><h1 translate="no">{l.nome}</h1><p>{l.frase[lang]}</p></div></div>
+      <div class="linguagem-oque">
+        <p set:html={await linha(l.oque[lang])} />
+        <dl>
+          <dt>{t.desde}</dt><dd>{l.ficha.desde[lang]}</dd>
+          <dt>{t.roda}</dt><dd set:html={await linha(l.ficha.roda[lang])} />
+          <dt>{t.tipos}</dt><dd set:html={await linha(l.ficha.tipos[lang])} />
+        </dl>
+      </div>
+      {l.confusao && <p class="linguagem-confusao" set:html={await linha(l.confusao[lang])} />}
+    </header>
+
+    <section aria-labelledby="faz">
+      <h2 id="faz">{t.faz(l.nome)}</h2>
+      <p class="linguagem-dica">{t.fazDica}</p>
+      <div class="raizes" data-raizes style={`--n:${l.areas.length}`}>
+        <Placa id={id} tamanho={48} />
+        <svg viewBox={`0 0 ${LARGURA} ${FUNDO[3]}`} preserveAspectRatio="none" aria-hidden="true">
+          {caminhos.map((d, i) => <path d={d} class:list={{ ativa: i === aberta }} />)}
+        </svg>
+        {l.areas.map(async (a, i) => (
+          <>
+            <h3 class="raiz" style={`--fundo:${FUNDO[a.forca]}px;--forca:${a.forca};--col:${i + 1}`}>
+              <button type="button" aria-expanded={i === aberta ? "true" : "false"} aria-controls={`area-${i}`}>
+                <span>{a.nome[lang]}</span>
+                <small>{t.forca[a.forca]}</small>
+              </button>
+            </h3>
+            <div class="area" id={`area-${i}`} data-fechada={i === aberta ? undefined : ""}>
+              <p class="area-faz">{a.faz[lang]}</p>
+              <div class="area-projeto"><h4>{t.projeto}</h4><p set:html={await linha(a.projeto[lang])} /></div>
+              {a.com.length + a.mais.length > 0 && <div><h4>{t.ferramentas}</h4><Pecas lang={lang} ids={a.com} mais={a.mais} tamanho={36} /></div>}
+              {a.carreira && <p class="area-carreira">{t.carreira} <a href={rotasCarreira.carreira(lang, a.carreira)}>{carreiras.find((c) => c.id === a.carreira)!.data.nome[lang]}</a></p>}
+            </div>
+          </>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="limites">
+      <h2 id="limites">{t.limites(l.nome)}</h2>
+      <ul class="limites">
+        {l.limites.map(async (x) => (
+          <li><strong set:html={await linha(x.quando[lang])} /><p set:html={await linha(x.porque[lang])} /><div><span>{t.melhor}</span><Pecas lang={lang} ids={x.melhor} /></div></li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="cara">
+      <h2 id="cara">{t.cara(l.nome)}</h2>
+      <p class="linguagem-dica">{t.caraTexto} <a href={rotas.compararLinguagens(lang)}>{t.compararChamada}</a></p>
+      <div class="cara"><Code code={exemploEm(lang, codigo.texto)} lang={codigo.extensao as "py"} theme="css-variables" />
+        <div><h3>{t.saida}</h3><pre class="codigo prova">{saidaEm(lang)}</pre></div></div>
+    </section>
+
+    <section aria-labelledby="usam">
+      <h2 id="usam">{t.usam}</h2>
+      <ul class="limites usam">
+        {l.usam.map((u) => <li><strong>{u.nome}</strong><p>{u.oque[lang]}</p><div><a href={u.sistema ? rotas.sistema(lang, u.sistema) : u.url}>{u.sistema ? t.abrirSistema : u.url!.includes("github.com") ? t.abrirCodigo : new URL(u.url!).hostname}</a></div></li>)}
+      </ul>
+      {uso && grafico.amostra && <p class="nota-stack">{t.uso(numero.format(uso), numero.format(grafico.amostra), l.nome)} <a href={grafico.url}>{grafico.fonte}</a>.</p>}
+    </section>
+
+    <section class="linguagem-seguir" aria-labelledby="ordem">
+      <div>
+        <h2 id="ordem">{t.passos}</h2>
+        <ol class="aprender">{l.passos.map(async (p) => <li set:html={await linha(p[lang])} />)}</ol>
+        <p><a class="botao" href={l.oficial}>{t.oficial}</a></p>
+      </div>
+      {daqui.length > 0 && (
+        <div>
+          <h2>{t.seguir}</h2>
+          <p>{t.seguirTexto}</p>
+          <ul class="trilhas-daqui">{daqui.map((x) => <li><a href={rotas.trilha(lang, x.id)}><strong>{traduz(x.data, lang).nome}</strong><span>{ui[lang].nAulas(x.data.aulas.length)}</span></a></li>)}</ul>
+        </div>
+      )}
+    </section>
+
+    <nav aria-labelledby="outras">
+      <h2 id="outras">{t.outras}</h2>
+      <Pecas lang={lang} ids={linguagens.filter((x) => x.id !== id).map((x) => x.id)} tamanho={32} />
+    </nav>
+  </div>
+</Aprendizado>
+<script>
+  import "../../scripts/aprendizado/raizes";
+</script>

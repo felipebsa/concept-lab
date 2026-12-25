@@ -1,0 +1,50 @@
+id: agrupar-com-espaco
+trilha: design
+nivel: 1
+apelidos: { pt: ["proximidade", "Gestalt", "espaçamento"], en: ["proximity", "Gestalt", "spacing"] }
+pergunta:
+  pt: "Como o espaço diz o que vai junto?"
+  en: "How does space say what belongs together?"
+resposta:
+  pt: "O olho agrupa o que está perto. Deixe pouco espaço dentro de um grupo e bem mais entre os grupos. Se os dois espaços forem parecidos, ninguém sabe qual rótulo é de qual coisa."
+  en: "The eye groups what sits close. Leave little space inside a group and clearly more between groups. If both gaps look alike, nobody can tell which label belongs to what."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "Aparece em todo formulário, cartão e tela de confirmação que alguém monta."
+  en: "It shows up in every form, card and confirmation screen anyone builds."
+relacionados: [hierarquia-visual, alinhamento]
+codigo:
+  - { repo: felipebsa-site, caminho: src/pages/index.astro, commit: 876fe3d6d4528f19415e563acf4def3e3b7c9fff, linhas: "38-39" }
+fontes:
+  - { titulo: "Nielsen Norman Group: Proximity Principle in Visual Design (Aurora Harley)", url: "https://www.nngroup.com/articles/gestalt-proximity/", acessado: 2026-12-24 }
+videos:
+  - { titulo: "The 80% of UI Design: Typography", canal: "Sajid", url: "https://www.youtube.com/watch?v=9-oefwZ6Z74" }
+quiz:
+  - pergunta: { pt: "Num formulário, o rótulo 'E-mail' fica a 16px do campo de cima e a 16px do campo de baixo. Qual o problema?", en: "In a form, the label 'Email' sits 16px from the field above and 16px from the field below. What is wrong?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não dá para saber de qual campo ele é", en: "You cannot tell which field it belongs to" }
+        explica: { pt: "Distâncias iguais não agrupam nada. Encoste o rótulo no campo dele e afaste do anterior.", en: "Equal distances group nothing. Pull the label close to its field and away from the previous one." }
+      - texto: { pt: "16px é pouco, o certo é 32px nos dois", en: "16px is too little, both should be 32px" }
+        explica: { pt: "Dobrar os dois mantém o empate. O que agrupa é a diferença entre eles.", en: "Doubling both keeps the tie. The difference between them is what groups." }
+      - texto: { pt: "Falta uma linha separando cada campo", en: "It needs a line between every field" }
+        explica: { pt: "A linha ajudaria, mas é mais tinta para resolver o que a distância já resolve.", en: "A line would help, but it is extra ink for something distance already solves." }
+  - pergunta: { pt: "Você quer separar 'data e hora' de 'preço' num cartão. Qual a primeira coisa a tentar?", en: "You want to separate 'date and time' from 'price' on a card. What do you try first?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Mais espaço entre os dois grupos que dentro deles", en: "More space between the two groups than inside them" }
+        explica: { pt: "Custa uma linha de CSS e não acrescenta nada à tela.", en: "It costs one line of CSS and adds nothing to the screen." }
+      - texto: { pt: "Uma caixa com borda em volta de cada um", en: "A bordered box around each" }
+        explica: { pt: "Funciona, mas cartão dentro de cartão cansa. Guarde a caixa para quando o espaço não bastar.", en: "It works, but cards inside cards get tiring. Keep the box for when space is not enough." }
+      - texto: { pt: "Uma cor diferente em cada grupo", en: "A different color per group" }
+        explica: { pt: "A cor passa a parecer que significa algo, e quem não a distingue fica sem o grupo.", en: "Color starts to look meaningful, and whoever cannot tell them apart loses the grouping." }
+  - pergunta: { pt: "Numa lista de 6 opções sem relação entre si, faz sentido juntá-las em pares com espaço?", en: "In a list of 6 unrelated options, should you pair them up with space?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não, o espaço diria que os pares têm algo em comum", en: "No, the space would claim each pair has something in common" }
+        explica: { pt: "Espaço é informação. Grupo inventado confunde.", en: "Space is information. A made-up group confuses." }
+      - texto: { pt: "Sim, pares sempre são mais fáceis de ler", en: "Yes, pairs are always easier to read" }
+        explica: { pt: "A pessoa vai procurar o critério do par e não achar.", en: "People will look for the pairing rule and find none." }
+      - texto: { pt: "Sim, desde que as cores sejam iguais", en: "Yes, as long as colors match" }
+        explica: { pt: "A cor não desfaz o que a distância afirmou.", en: "Color does not undo what distance claimed." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

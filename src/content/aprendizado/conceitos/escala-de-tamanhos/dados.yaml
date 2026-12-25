@@ -1,0 +1,46 @@
+id: escala-de-tamanhos
+trilha: design
+nivel: 1
+apelidos: { pt: ["escala tipográfica", "tamanhos de fonte"], en: ["type scale", "font sizes"] }
+pergunta: { pt: "Quantos tamanhos de letra uma tela precisa?", en: "How many font sizes does a screen need?" }
+resposta:
+  pt: "Poucos: em geral três (título, texto e detalhe). Antes de criar outro tamanho, tente mudar o peso ou a cor. Tamanhos que diferem em 1 ou 2px parecem erro, e não hierarquia."
+  en: "Few: usually three (heading, body and detail). Before adding another size, try weight or color. Sizes that differ by 1 or 2px look like a mistake, not hierarchy."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "Todo projeto com mais de duas telas precisa de uma escala ou vira uma coleção de tamanhos.", en: "Any project with more than two screens needs a scale or turns into a collection of sizes." }
+relacionados: [medida-e-entrelinha, hierarquia-visual]
+codigo:
+  - { repo: felipebsa-site, caminho: src/styles/base.css, commit: 876fe3d6d4528f19415e563acf4def3e3b7c9fff, linhas: "57-58" }
+fontes:
+  - { titulo: "Nielsen Norman Group: Visual Hierarchy in UX", url: "https://www.nngroup.com/articles/visual-hierarchy-ux-definition/", acessado: 2026-12-24 }
+videos:
+  - { titulo: "The 80% of UI Design: Typography", canal: "Sajid", url: "https://www.youtube.com/watch?v=9-oefwZ6Z74" }
+quiz:
+  - pergunta: { pt: "A tela usa 13, 14, 15, 16, 18 e 19px. O que fazer primeiro?", en: "A screen uses 13, 14, 15, 16, 18 and 19px. What first?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Reduzir a poucos degraus bem diferentes", en: "Cut down to a few clearly different steps" }
+        explica: { pt: "14 e 15 não se distinguem de propósito. Ficam, por exemplo, 14, 18 e 28.", en: "14 and 15 are not distinguishable on purpose. Keep, say, 14, 18 and 28." }
+      - texto: { pt: "Aumentar todos em 2px", en: "Add 2px to all of them" }
+        explica: { pt: "As diferenças continuam mínimas.", en: "The differences stay tiny." }
+      - texto: { pt: "Usar uma fonte diferente para cada tamanho", en: "Use a different font per size" }
+        explica: { pt: "Soma variação sem resolver a confusão.", en: "It adds variation without solving the muddle." }
+  - pergunta: { pt: "Um rótulo precisa ficar mais importante que o texto ao lado, sem aumentar. O que tentar?", en: "A label must matter more than the text beside it without growing. What do you try?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Peso maior, ou apagar o texto ao lado", en: "Heavier weight, or soften the text beside it" }
+        explica: { pt: "Os dois criam diferença sem um tamanho novo.", en: "Both create difference without a new size." }
+      - texto: { pt: "Aumentar 1px", en: "Add 1px" }
+        explica: { pt: "Não se percebe, e vira mais um tamanho para manter.", en: "Nobody notices, and it is one more size to maintain." }
+      - texto: { pt: "Sublinhar", en: "Underline it" }
+        explica: { pt: "Na web, sublinhado parece link.", en: "On the web, underline reads as a link." }
+  - pergunta: { pt: "Com base 16 e razão 1,25, quanto dá o segundo degrau acima?", en: "With base 16 and ratio 1.25, what is the second step up?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "25px", en: "25px" }
+        explica: { pt: "16 × 1,25 × 1,25 = 25.", en: "16 × 1.25 × 1.25 = 25." }
+      - texto: { pt: "24px", en: "24px" }
+        explica: { pt: "Isso soma 4 por degrau. A escala multiplica.", en: "That adds 4 per step. A scale multiplies." }
+      - texto: { pt: "20px", en: "20px" }
+        explica: { pt: "Esse é o primeiro degrau.", en: "That is the first step." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

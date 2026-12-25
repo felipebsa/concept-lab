@@ -1,0 +1,49 @@
+A estética monta a tela de planos. Cada plano ganhou uma cor, cada botão também, e o "esgotado" é vermelho. O cliente olha e não sabe onde apertar.
+
+## O problema
+
+Cor chama atenção. Quando tudo tem cor, nada chama. E quando a única diferença entre "disponível" e "esgotado" é a cor, parte das pessoas não vê diferença alguma.
+
+<Palpite pergunta="Imagine a tela em preto e branco. Quais informações somem?">
+
+Somem os estados e a diferença entre os botões: o "esgotado" vira um botão igual aos outros.
+
+</Palpite>
+
+<Camadas lang="pt" base={`
+  & .plano { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  & .b { border: 0; border-radius: 99px; padding: 6px 14px; font-weight: 600; background: var(--peach); color: var(--on-peach); }
+  & .plano:nth-child(1) b { color: var(--brown); }
+  & .plano:nth-child(2) b { color: var(--primary); }
+  & .b.ouro { background: var(--amber); color: var(--on-amber); }
+  & .b.sem { background: var(--sage); color: var(--on-amber); }
+  & .estado { display: none; }
+`} html={`
+  <div class="plano"><b>Simples R$ 80</b><span><span class="estado">✕ Esgotado hoje </span><button class="b sem" type="button" tabindex="-1">Agendar</button></span></div>
+  <div class="plano"><b>Detalhado R$ 180</b><span><button class="b ouro" type="button" tabindex="-1">Agendar</button></span></div>
+  <div class="plano"><b>Vitrificação R$ 900</b><span><button class="b" type="button" tabindex="-1">Agendar</button></span></div>
+`} passos={[
+  { nome: "Tirar as cores", motivo: "Nomes e botões ficam neutros. Dá para ver o que realmente está escrito.", css: "& .plano:nth-child(n) b { color: var(--ink); } & .b, & .b.ouro, & .b.sem { background: transparent; color: var(--ink); border: 1px solid var(--border-strong); }" },
+  { nome: "Destaque para uma ação", motivo: "Só o plano mais vendido, segundo a loja, leva a cor cheia. É uma decisão, e a tela a assume.", css: "& .plano:nth-child(2) .b { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }" },
+  { nome: "Estado com palavra", motivo: "O plano indisponível ganha símbolo e texto, e o botão fica apagado. Nada depende só de cor.", css: "& .estado { display: block; font-size: .85rem; color: var(--ink-muted); } & .b.sem { border-style: dashed; color: var(--ink-muted); }" },
+]} legenda="Exemplo didático. Preços inventados e botões sem função." />
+
+## Cada cor com um trabalho
+
+- **Neutros** (fundo, superfície, texto, texto fraco) ocupam quase tudo.
+- **Uma cor de destaque** diz "aqui é a ação principal".
+- **Cores de estado** (erro, aviso, sucesso) só aparecem quando há estado, sempre com texto ou símbolo.
+
+Uma dica que circula é 60% neutro, 30% secundária e 10% destaque. Use como ponto de partida, e não como lei.
+
+O critério [1.4.1 das WCAG](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html), de nível A, diz que a cor não pode ser o único meio de passar uma informação, indicar uma ação ou distinguir um elemento. O exemplo da própria página é um campo obrigatório marcado em vermelho e também com um ícone.
+
+É como um semáforo: a cor tem um sentido fixo, e a posição o repete (vermelho em cima). Quem não vê a cor usa a posição. A comparação falha porque na sua tela ninguém aprendeu a posição: você precisa escrever a palavra.
+
+## Quando usar mais cor
+
+Gráficos com várias séries precisam de várias cores, mas junto de rótulos diretos, e não só de uma legenda colorida. Ilustração e marca também são outra conversa: ali a cor é conteúdo.
+
+O erro mais comum é criar uma cor nova para cada destaque novo. Se duas coisas fazem o mesmo trabalho, usam a mesma cor.
+
+<ExpliqueVoce conceito="cor-com-funcao" lang="pt" pergunta="Descreva o trabalho de cada cor numa tela que você usa todo dia. Alguma tem dois?" />

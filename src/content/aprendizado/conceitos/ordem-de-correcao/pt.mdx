@@ -1,0 +1,44 @@
+Chega uma tela para consertar. Borda em tudo, três botões iguais, título laranja. A tentação é começar pela cor.
+
+## O problema
+
+Quem começa pelo acabamento gasta horas e continua com a mesma confusão. As mudanças de estrutura alteram o resto, e o que foi polido antes se perde.
+
+<Palpite pergunta="Liste três problemas da tela 'Antes' e diga qual você atacaria primeiro.">
+
+Moldura em volta de tudo, três botões iguais e o aviso de cancelamento antes do serviço reservado. O último vem primeiro: enquanto a ordem estiver errada, o resto enfeita.
+
+</Palpite>
+
+<Camadas lang="pt" base={`
+  & .c { border: 2px solid var(--peach); padding: 6px; text-align: center; }
+  & h3 { font-size: 22px; color: var(--peach); }
+  & .i { border: 1px solid var(--border-strong); margin-bottom: 4px; font-size: 14px; }
+  & .b { display: inline-block; background: var(--amber); color: var(--on-amber); padding: 4px 10px; font-weight: 700; margin: 2px; }
+`} html={`
+  <div class="c"><h3>Reserva do serviço</h3><p class="i">Cancelamento grátis até sexta</p><p class="i">R$ 180,00</p><p class="i">Lavagem detalhada, sábado às 9h30</p><span class="b">Confirmar</span><span class="b">Remarcar</span><span class="b">Cancelar</span></div>
+`} passos={[
+  { nome: "Ordem", motivo: "O serviço, o dia e a hora sobem para logo abaixo do título.", css: "& .c { display: flex; flex-direction: column; align-items: center; } & h3 { order: -2; } & .i:nth-of-type(3) { order: -1; }" },
+  { nome: "Espaço e alinhamento", motivo: "Saem as molduras, entra o espaço. Tudo na mesma borda esquerda.", css: "& .c { border: 0; text-align: left; align-items: flex-start; } & .i { border: 0; margin-bottom: 4px; } & .i:nth-of-type(2) { margin-bottom: 20px; }" },
+  { nome: "Letra", motivo: "Um título menor e um primeiro dado em destaque.", css: "& h3 { font-size: 20px; line-height: 1.2; margin-bottom: 12px; } & .i:nth-of-type(3) { font-weight: 700; }" },
+  { nome: "Cor", motivo: "Uma ação cheia; as outras em contorno.", css: "& h3 { color: var(--ink); } & .b { background: transparent; color: var(--ink); border: 1px solid var(--border-strong); border-radius: 99px; } & .b:first-of-type { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }" }
+]} legenda="Exemplo didático. Aqui a ordem muda por CSS só para a demonstração: na sua tela, mude no HTML, que é a ordem que o teclado e o leitor de tela seguem." />
+
+## A ordem
+
+1. **Conteúdo e ordem.** O que é essencial, o que vem primeiro, o que sai.
+2. **Espaço e alinhamento.** Grupos e uma borda.
+3. **Letra.** Tamanhos e pesos.
+4. **Cor.** Uma ação em destaque, o resto neutro.
+
+Anote o motivo de cada passo. Se não conseguir escrever o motivo, desfaça. Steve Schoger mostra esse jeito de trabalhar, pequeno passo a pequeno passo, em [Refactoring UI: Bad About](https://www.youtube.com/watch?v=S6-q5BheEYU).
+
+É como arrumar um quarto: primeiro decidir o que fica, depois onde, e só no fim a decoração. A comparação falha porque na tela uma mudança de cor pode revelar um problema de ordem, e aí você volta um passo.
+
+## Quando pular a ordem
+
+Se o problema é um só e claro, como um contraste que reprova, conserte direto. A ordem é para quando tudo parece errado.
+
+O erro comum é mudar cinco coisas, gostar mais e não saber por quê.
+
+<ExpliqueVoce conceito="ordem-de-correcao" lang="pt" pergunta="Por que a cor fica por último?" />
