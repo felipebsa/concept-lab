@@ -1,0 +1,64 @@
+linguagem: sql
+titulo:
+  pt: "o total que não dobra"
+  en: "the total that does not double"
+enunciado:
+  pt: |
+    Um pedido tem vários itens e vários pagamentos. Mostre o `id` de cada pedido, o total dos itens e o total pago, ordenado por id. Sem pagamento, o total pago é 0. A consulta inicial infla os números.
+  en: |
+    An order has several items and several payments. Show each order's `id`, the items total and the paid total, ordered by id. With no payment, the paid total is 0. The starter query inflates the numbers.
+dicas:
+  - pt: "Junte à mão: um pedido com 2 itens e 2 pagamentos vira quantas linhas?"
+    en: "Join by hand: an order with 2 items and 2 payments becomes how many rows?"
+  - pt: "Cada soma precisa ser feita antes de a outra tabela entrar."
+    en: "Each sum has to be done before the other table comes in."
+  - pt: "Some cada tabela em uma subconsulta agrupada por pedido e junte os resultados."
+    en: "Sum each table in a subquery grouped by order and join the results."
+pt:
+  preparo: |
+    create table pedidos (id int primary key);
+    create table itens (pedido_id int, valor int not null);
+    create table pagamentos (pedido_id int, valor int not null);
+    insert into pedidos values (1), (2);
+    insert into itens values (1, 30), (1, 20), (2, 40);
+    insert into pagamentos values (1, 25), (1, 25);
+  inicial: |
+    select p.id, sum(i.valor), sum(g.valor)
+    from pedidos p
+    join itens i on i.pedido_id = p.id
+    left join pagamentos g on g.pedido_id = p.id
+    group by p.id
+    order by p.id;
+  solucao: |
+    select p.id, i.total, coalesce(g.total, 0)
+    from pedidos p
+    join (select pedido_id, sum(valor) as total from itens group by pedido_id) i on i.pedido_id = p.id
+    left join (select pedido_id, sum(valor) as total from pagamentos group by pedido_id) g on g.pedido_id = p.id
+    order by p.id;
+  testes:
+    - ['{consulta}', '[["1", "50", "50"], ["2", "40", "0"]]']
+    - ['insert into itens values (1, 30); insert into pagamentos values (2, 40), (2, 1); {consulta}', '[["1", "80", "50"], ["2", "40", "41"]]']
+en:
+  preparo: |
+    create table orders (id int primary key);
+    create table items (order_id int, amount int not null);
+    create table payments (order_id int, amount int not null);
+    insert into orders values (1), (2);
+    insert into items values (1, 30), (1, 20), (2, 40);
+    insert into payments values (1, 25), (1, 25);
+  inicial: |
+    select p.id, sum(i.amount), sum(g.amount)
+    from orders p
+    join items i on i.order_id = p.id
+    left join payments g on g.order_id = p.id
+    group by p.id
+    order by p.id;
+  solucao: |
+    select p.id, i.total, coalesce(g.total, 0)
+    from orders p
+    join (select order_id, sum(amount) as total from items group by order_id) i on i.order_id = p.id
+    left join (select order_id, sum(amount) as total from payments group by order_id) g on g.order_id = p.id
+    order by p.id;
+  testes:
+    - ['{consulta}', '[["1", "50", "50"], ["2", "40", "0"]]']
+    - ['insert into items values (1, 30); insert into payments values (2, 40), (2, 1); {consulta}', '[["1", "80", "50"], ["2", "40", "41"]]']

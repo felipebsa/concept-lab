@@ -1,0 +1,56 @@
+linguagem: sql
+titulo:
+  pt: "o banco recusa o que não pode existir"
+  en: "the database rejects what must not exist"
+enunciado:
+  pt: |
+    Crie a tabela `reservas` com `sala`, `dia` (date) e `pessoas`. O banco precisa recusar: sala ou dia vazio, menos de 1 pessoa e duas reservas da mesma sala no mesmo dia.
+  en: |
+    Create the table `bookings` with `room`, `day` (date) and `people`. The database must reject: an empty room or day, fewer than 1 person and two bookings of the same room on the same day.
+dicas:
+  - pt: "Cada regra da frase tem uma restrição com nome próprio no SQL."
+    en: "Each rule in the sentence has its own named constraint in SQL."
+  - pt: "Obrigatório, condição sobre o valor e unicidade de um par de colunas."
+    en: "Required, a condition on the value and uniqueness of a pair of columns."
+  - pt: "`not null`, `check` e `unique` (ou chave primária) com duas colunas."
+    en: "`not null`, `check` and `unique` (or primary key) with two columns."
+pt:
+  inicial: |
+    create table reservas (
+      sala text,
+      dia date,
+      pessoas int
+    );
+  solucao: |
+    create table reservas (
+      sala text not null,
+      dia date not null,
+      pessoas int not null check (pessoas >= 1),
+      primary key (sala, dia)
+    );
+  testes:
+    - ['{consulta}; insert into reservas values (''A'', ''2026-01-01'', 2), (''A'', ''2026-01-02'', 1), (''B'', ''2026-01-01'', 5); select count(*) from reservas', '[["3"]]']
+    - ['{consulta}; insert into reservas values (null, ''2026-01-01'', 2)', 'erro']
+    - ['{consulta}; insert into reservas values (''A'', null, 2)', 'erro']
+    - ['{consulta}; insert into reservas values (''A'', ''2026-01-01'', 0)', 'erro']
+    - ['{consulta}; insert into reservas values (''A'', ''2026-01-01'', 1), (''A'', ''2026-01-01'', 3)', 'erro']
+en:
+  inicial: |
+    create table bookings (
+      room text,
+      day date,
+      people int
+    );
+  solucao: |
+    create table bookings (
+      room text not null,
+      day date not null,
+      people int not null check (people >= 1),
+      primary key (room, day)
+    );
+  testes:
+    - ['{consulta}; insert into bookings values (''A'', ''2026-01-01'', 2), (''A'', ''2026-01-02'', 1), (''B'', ''2026-01-01'', 5); select count(*) from bookings', '[["3"]]']
+    - ['{consulta}; insert into bookings values (null, ''2026-01-01'', 2)', 'erro']
+    - ['{consulta}; insert into bookings values (''A'', null, 2)', 'erro']
+    - ['{consulta}; insert into bookings values (''A'', ''2026-01-01'', 0)', 'erro']
+    - ['{consulta}; insert into bookings values (''A'', ''2026-01-01'', 1), (''A'', ''2026-01-01'', 3)', 'erro']

@@ -1,0 +1,48 @@
+linguagem: sql
+titulo:
+  pt: "uma página que não repete linha"
+  en: "a page that never repeats a row"
+enunciado:
+  pt: |
+    Devolva a segunda página de 2 produtos, do mais barato ao mais caro: só o `id`. Há preços iguais, e a ordem precisa ser sempre a mesma.
+  en: |
+    Return the second page of 2 products, cheapest first: just the `id`. Some prices are equal, and the order must always be the same.
+dicas:
+  - pt: "Sem `order by`, o banco não promete ordem nenhuma."
+    en: "Without `order by` the database promises no order at all."
+  - pt: "Ordenar só pelo preço deixa os empates soltos."
+    en: "Ordering by price alone leaves ties loose."
+  - pt: "Acrescente uma coluna única como desempate, depois `limit` e `offset`."
+    en: "Add a unique column as tie breaker, then `limit` and `offset`."
+pt:
+  preparo: |
+    create table produtos (id int primary key, preco int not null);
+    insert into produtos values (5, 10), (1, 10), (4, 20), (2, 10), (3, 30);
+  inicial: |
+    select id
+    from produtos
+    limit 2;
+  solucao: |
+    select id
+    from produtos
+    order by preco, id
+    limit 2 offset 2;
+  testes:
+    - ['{consulta}', '[["5"], ["4"]]']
+    - ['insert into produtos values (0, 10); {consulta}', '[["2"], ["5"]]']
+en:
+  preparo: |
+    create table products (id int primary key, price int not null);
+    insert into products values (5, 10), (1, 10), (4, 20), (2, 10), (3, 30);
+  inicial: |
+    select id
+    from products
+    limit 2;
+  solucao: |
+    select id
+    from products
+    order by price, id
+    limit 2 offset 2;
+  testes:
+    - ['{consulta}', '[["5"], ["4"]]']
+    - ['insert into products values (0, 10); {consulta}', '[["2"], ["5"]]']

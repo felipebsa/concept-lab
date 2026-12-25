@@ -1,0 +1,56 @@
+linguagem: python
+titulo:
+  pt: "a página seguinte sem repetir"
+  en: "the next page without repeats"
+enunciado:
+  pt: |
+    Escreva `pagina(itens, depois, tamanho)`. `itens` vem ordenado por `id` crescente. Devolva `(página, cursor)`: os próximos `tamanho` itens com id maior que `depois` (ou do começo, se for `None`) e o id do último, ou `None` quando não há mais nada.
+  en: |
+    Write `page(items, after, size)`. `items` is sorted by increasing `id`. Return `(page, cursor)`: the next `size` items with id greater than `after` (or from the start if `None`) and the id of the last one, or `None` when nothing is left.
+dicas:
+  - pt: "Posição muda quando alguém apaga uma linha. O que não muda?"
+    en: "Position shifts when someone deletes a row. What does not?"
+  - pt: "Filtre pelo id, não pela posição na lista."
+    en: "Filter by id, not by position in the list."
+  - pt: "Para saber se há mais, olhe um item além do tamanho."
+    en: "To know whether there is more, look one item past the size."
+pt:
+  preparo: |
+    ITENS = [{"id": i} for i in (1, 2, 4, 7, 9)]
+    def ids(r):
+        return [i["id"] for i in r[0]], r[1]
+  inicial: |
+    def pagina(itens, depois, tamanho):
+        inicio = depois or 0
+        return itens[inicio:inicio + tamanho], inicio + tamanho
+  solucao: |
+    def pagina(itens, depois, tamanho):
+        restantes = [i for i in itens if depois is None or i["id"] > depois]
+        atual = restantes[:tamanho]
+        return atual, atual[-1]["id"] if len(restantes) > tamanho else None
+  testes:
+    - ['ids(pagina(ITENS, None, 2))', '([1, 2], 2)']
+    - ['ids(pagina(ITENS, 2, 2))', '([4, 7], 7)']
+    - ['ids(pagina(ITENS, 7, 2))', '([9], None)']
+    - ['ids(pagina(ITENS, 4, 2))', '([7, 9], None)']
+    - ['ids(pagina(ITENS[1:], 2, 2))', '([4, 7], 7)']
+en:
+  preparo: |
+    ITEMS = [{"id": i} for i in (1, 2, 4, 7, 9)]
+    def ids(r):
+        return [i["id"] for i in r[0]], r[1]
+  inicial: |
+    def page(items, after, size):
+        start = after or 0
+        return items[start:start + size], start + size
+  solucao: |
+    def page(items, after, size):
+        remaining = [i for i in items if after is None or i["id"] > after]
+        current = remaining[:size]
+        return current, current[-1]["id"] if len(remaining) > size else None
+  testes:
+    - ['ids(page(ITEMS, None, 2))', '([1, 2], 2)']
+    - ['ids(page(ITEMS, 2, 2))', '([4, 7], 7)']
+    - ['ids(page(ITEMS, 7, 2))', '([9], None)']
+    - ['ids(page(ITEMS, 4, 2))', '([7, 9], None)']
+    - ['ids(page(ITEMS[1:], 2, 2))', '([4, 7], 7)']

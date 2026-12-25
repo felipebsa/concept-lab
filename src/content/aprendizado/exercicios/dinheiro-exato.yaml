@@ -1,0 +1,46 @@
+linguagem: sql
+titulo:
+  pt: "dividir a conta sem perder um centavo"
+  en: "split the bill without losing a cent"
+enunciado:
+  pt: |
+    Divida cada `total`, em centavos, entre `pessoas`. Mostre `id`, quanto cada um paga e quanto sobra, ambos em centavos inteiros. Ordene por id.
+  en: |
+    Split each `total`, in cents, among `people`. Show `id`, how much each one pays and how much is left over, both in whole cents. Order by id.
+dicas:
+  - pt: "Trabalhe em centavos inteiros: nada de ponto flutuante."
+    en: "Work in whole cents: no floating point."
+  - pt: "A divisão entre inteiros já descarta o resto."
+    en: "Division between integers already drops the remainder."
+  - pt: "O operador `%` devolve o que sobrou."
+    en: "The `%` operator returns what is left."
+pt:
+  preparo: |
+    create table contas (id int primary key, total int not null, pessoas int not null);
+    insert into contas values (1, 1000, 3), (2, 500, 2), (3, 1, 4);
+  inicial: |
+    select id, total / pessoas::float
+    from contas
+    order by id;
+  solucao: |
+    select id, total / pessoas, total % pessoas
+    from contas
+    order by id;
+  testes:
+    - ['{consulta}', '[["1", "333", "1"], ["2", "250", "0"], ["3", "0", "1"]]']
+    - ['insert into contas values (4, 10001, 7); {consulta}', '[["1", "333", "1"], ["2", "250", "0"], ["3", "0", "1"], ["4", "1428", "5"]]']
+en:
+  preparo: |
+    create table bills (id int primary key, total int not null, people int not null);
+    insert into bills values (1, 1000, 3), (2, 500, 2), (3, 1, 4);
+  inicial: |
+    select id, total / people::float
+    from bills
+    order by id;
+  solucao: |
+    select id, total / people, total % people
+    from bills
+    order by id;
+  testes:
+    - ['{consulta}', '[["1", "333", "1"], ["2", "250", "0"], ["3", "0", "1"]]']
+    - ['insert into bills values (4, 10001, 7); {consulta}', '[["1", "333", "1"], ["2", "250", "0"], ["3", "0", "1"], ["4", "1428", "5"]]']

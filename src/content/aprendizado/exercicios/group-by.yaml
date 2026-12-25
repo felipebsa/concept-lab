@@ -1,0 +1,58 @@
+linguagem: sql
+titulo:
+  pt: "as cidades que passam de um valor"
+  en: "the cities above a threshold"
+enunciado:
+  pt: |
+    Mostre a `cidade` e o faturamento das cidades que faturaram mais de 100, só com vendas não canceladas. Do maior para o menor.
+  en: |
+    Show the `city` and revenue of cities that made more than 100, counting only sales that were not cancelled. Largest first.
+dicas:
+  - pt: "Há dois filtros: um escolhe linhas, outro escolhe grupos."
+    en: "There are two filters: one picks rows, the other picks groups."
+  - pt: "O que depende de uma linha vai no WHERE. O que depende da soma vai depois do GROUP BY."
+    en: "What depends on one row goes in WHERE. What depends on the sum goes after GROUP BY."
+  - pt: "`having` compara a soma do grupo."
+    en: "`having` compares the group's sum."
+pt:
+  preparo: |
+    create table vendas (cidade text not null, valor int not null, cancelada boolean not null);
+    insert into vendas values
+      ('Recife', 80, false), ('Recife', 70, false), ('Natal', 90, false),
+      ('Natal', 200, true), ('Belém', 300, false);
+  inicial: |
+    select cidade, sum(valor)
+    from vendas
+    group by cidade;
+  solucao: |
+    select cidade, sum(valor)
+    from vendas
+    where not cancelada
+    group by cidade
+    having sum(valor) > 100
+    order by sum(valor) desc;
+  testes:
+    - ['{consulta}', '[["Belém", "300"], ["Recife", "150"]]']
+    - ['insert into vendas values (''Natal'', 500, false); {consulta}', '[["Natal", "590"], ["Belém", "300"], ["Recife", "150"]]']
+    - ['insert into vendas values (''Macau'', 100, false); {consulta}', '[["Belém", "300"], ["Recife", "150"]]']
+en:
+  preparo: |
+    create table sales (city text not null, amount int not null, cancelled boolean not null);
+    insert into sales values
+      ('Recife', 80, false), ('Recife', 70, false), ('Natal', 90, false),
+      ('Natal', 200, true), ('Belém', 300, false);
+  inicial: |
+    select city, sum(amount)
+    from sales
+    group by city;
+  solucao: |
+    select city, sum(amount)
+    from sales
+    where not cancelled
+    group by city
+    having sum(amount) > 100
+    order by sum(amount) desc;
+  testes:
+    - ['{consulta}', '[["Belém", "300"], ["Recife", "150"]]']
+    - ['insert into sales values (''Natal'', 500, false); {consulta}', '[["Natal", "590"], ["Belém", "300"], ["Recife", "150"]]']
+    - ['insert into sales values (''Macau'', 100, false); {consulta}', '[["Belém", "300"], ["Recife", "150"]]']

@@ -1,0 +1,56 @@
+linguagem: sql
+titulo:
+  pt: "acima da média da própria categoria"
+  en: "above their own category's average"
+enunciado:
+  pt: |
+    Mostre o `nome` dos produtos mais caros que a média da própria categoria, em ordem alfabética.
+  en: |
+    Show the `name` of products priced above the average of their own category, alphabetically.
+dicas:
+  - pt: "A média não é uma só: depende da categoria da linha que você está olhando."
+    en: "There is no single average: it depends on the category of the row you are looking at."
+  - pt: "Uma subconsulta pode usar uma coluna da consulta de fora."
+    en: "A subquery may use a column from the outer query."
+  - pt: "Compare o preço com o `avg` das linhas da mesma categoria."
+    en: "Compare the price with the `avg` of rows in the same category."
+pt:
+  preparo: |
+    create table produtos (nome text not null, categoria text not null, preco int not null);
+    insert into produtos values
+      ('caneta', 'papelaria', 3), ('caderno', 'papelaria', 25), ('lápis', 'papelaria', 2),
+      ('monitor', 'informática', 900), ('mouse', 'informática', 60);
+  inicial: |
+    select nome
+    from produtos
+    where preco > (select avg(preco) from produtos)
+    order by nome;
+  solucao: |
+    select nome
+    from produtos p
+    where preco > (select avg(preco) from produtos where categoria = p.categoria)
+    order by nome;
+  testes:
+    - ['{consulta}', '[["caderno"], ["monitor"]]']
+    - ['insert into produtos values (''notebook'', ''informática'', 4000); {consulta}', '[["caderno"], ["notebook"]]']
+    - ['delete from produtos where categoria = ''informática''; {consulta}', '[["caderno"]]']
+en:
+  preparo: |
+    create table products (name text not null, category text not null, price int not null);
+    insert into products values
+      ('pen', 'stationery', 3), ('journal', 'stationery', 25), ('pencil', 'stationery', 2),
+      ('monitor', 'computing', 900), ('mouse', 'computing', 60);
+  inicial: |
+    select name
+    from products
+    where price > (select avg(price) from products)
+    order by name;
+  solucao: |
+    select name
+    from products p
+    where price > (select avg(price) from products where category = p.category)
+    order by name;
+  testes:
+    - ['{consulta}', '[["journal"], ["monitor"]]']
+    - ['insert into products values (''laptop'', ''computing'', 4000); {consulta}', '[["journal"], ["laptop"]]']
+    - ['delete from products where category = ''computing''; {consulta}', '[["journal"]]']

@@ -1,0 +1,50 @@
+linguagem: sql
+titulo:
+  pt: "o saldo depois de cada lançamento"
+  en: "the balance after each entry"
+enunciado:
+  pt: |
+    Mostre `conta`, `dia`, `valor` e o saldo acumulado da conta até aquele dia. Ordene por conta e dia. Todas as linhas continuam aparecendo.
+  en: |
+    Show `account`, `day`, `amount` and the account's running balance up to that day. Order by account and day. Every row stays in the result.
+dicas:
+  - pt: "`group by` juntaria as linhas. Você precisa somar sem juntar."
+    en: "`group by` would collapse the rows. You need to sum without collapsing."
+  - pt: "`sum(...) over (...)` soma uma janela de linhas em volta da atual."
+    en: "`sum(...) over (...)` sums a window of rows around the current one."
+  - pt: "Separe a janela por conta e ordene por dia."
+    en: "Partition the window by account and order it by day."
+pt:
+  preparo: |
+    create table lancamentos (conta text not null, dia int not null, valor int not null);
+    insert into lancamentos values
+      ('A', 1, 100), ('A', 2, -30), ('A', 5, 10), ('B', 1, 50), ('B', 3, 50);
+  inicial: |
+    select conta, dia, valor
+    from lancamentos
+    order by conta, dia;
+  solucao: |
+    select conta, dia, valor,
+      sum(valor) over (partition by conta order by dia) as saldo
+    from lancamentos
+    order by conta, dia;
+  testes:
+    - ['{consulta}', '[["A", "1", "100", "100"], ["A", "2", "-30", "70"], ["A", "5", "10", "80"], ["B", "1", "50", "50"], ["B", "3", "50", "100"]]']
+    - ['insert into lancamentos values (''B'', 2, -20); {consulta}', '[["A", "1", "100", "100"], ["A", "2", "-30", "70"], ["A", "5", "10", "80"], ["B", "1", "50", "50"], ["B", "2", "-20", "30"], ["B", "3", "50", "80"]]']
+en:
+  preparo: |
+    create table entries (account text not null, day int not null, amount int not null);
+    insert into entries values
+      ('A', 1, 100), ('A', 2, -30), ('A', 5, 10), ('B', 1, 50), ('B', 3, 50);
+  inicial: |
+    select account, day, amount
+    from entries
+    order by account, day;
+  solucao: |
+    select account, day, amount,
+      sum(amount) over (partition by account order by day) as balance
+    from entries
+    order by account, day;
+  testes:
+    - ['{consulta}', '[["A", "1", "100", "100"], ["A", "2", "-30", "70"], ["A", "5", "10", "80"], ["B", "1", "50", "50"], ["B", "3", "50", "100"]]']
+    - ['insert into entries values (''B'', 2, -20); {consulta}', '[["A", "1", "100", "100"], ["A", "2", "-30", "70"], ["A", "5", "10", "80"], ["B", "1", "50", "50"], ["B", "2", "-20", "30"], ["B", "3", "50", "80"]]']

@@ -1,0 +1,82 @@
+linguagem: python
+titulo:
+  pt: "o que PUT e PATCH prometem"
+  en: "what PUT and PATCH promise"
+enunciado:
+  pt: |
+    Escreva `aplicar(produtos, metodo, id, corpo)` sobre um dict de produtos. `PUT` troca o produto inteiro pelo corpo, criando se não existir. `PATCH` muda só os campos enviados e devolve 404 se não existir. `DELETE` apaga. Devolva o status: 201 ao criar, 200 ao mudar, 204 ao apagar (mesmo que já não exista) e 405 para outro método.
+  en: |
+    Write `apply(products, method, id, body)` over a dict of products. `PUT` replaces the whole product with the body, creating it if missing. `PATCH` changes only the fields sent and returns 404 if missing. `DELETE` removes. Return the status: 201 on create, 200 on change, 204 on delete (even if already gone) and 405 for any other method.
+dicas:
+  - pt: "Repetir um PUT ou um DELETE deve deixar tudo como a primeira vez deixou."
+    en: "Repeating a PUT or a DELETE must leave things as the first time did."
+  - pt: "PUT não mistura com o que havia antes. PATCH mistura."
+    en: "PUT does not merge with what was there. PATCH does."
+  - pt: "Guarde cópias do corpo, e use `pop` com valor padrão no DELETE."
+    en: "Store copies of the body, and use `pop` with a default in DELETE."
+pt:
+  preparo: |
+    def roda(metodo, id, corpo=None):
+        produtos = {1: {"nome": "café", "preco": 10}}
+        status = aplicar(produtos, metodo, id, corpo)
+        return status, produtos.get(id)
+  inicial: |
+    def aplicar(produtos, metodo, id, corpo):
+        produtos.setdefault(id, {}).update(corpo or {})
+        return 200
+  solucao: |
+    def aplicar(produtos, metodo, id, corpo):
+        if metodo == "PUT":
+            status = 200 if id in produtos else 201
+            produtos[id] = dict(corpo)
+            return status
+        if metodo == "PATCH":
+            if id not in produtos:
+                return 404
+            produtos[id].update(corpo)
+            return 200
+        if metodo == "DELETE":
+            produtos.pop(id, None)
+            return 204
+        return 405
+  testes:
+    - ['roda(''PUT'', 1, {''nome'': ''chá''})', '(200, {''nome'': ''chá''})']
+    - ['roda(''PUT'', 2, {''nome'': ''pão''})', '(201, {''nome'': ''pão''})']
+    - ['roda(''PATCH'', 1, {''preco'': 12})', '(200, {''nome'': ''café'', ''preco'': 12})']
+    - ['roda(''PATCH'', 2, {''preco'': 1})', '(404, None)']
+    - ['roda(''DELETE'', 9)', '(204, None)']
+    - ['roda(''DELETE'', 1)', '(204, None)']
+    - ['roda(''TRACE'', 2)', '(405, None)']
+en:
+  preparo: |
+    def run(method, id, body=None):
+        products = {1: {"name": "coffee", "price": 10}}
+        status = apply(products, method, id, body)
+        return status, products.get(id)
+  inicial: |
+    def apply(products, method, id, body):
+        products.setdefault(id, {}).update(body or {})
+        return 200
+  solucao: |
+    def apply(products, method, id, body):
+        if method == "PUT":
+            status = 200 if id in products else 201
+            products[id] = dict(body)
+            return status
+        if method == "PATCH":
+            if id not in products:
+                return 404
+            products[id].update(body)
+            return 200
+        if method == "DELETE":
+            products.pop(id, None)
+            return 204
+        return 405
+  testes:
+    - ['run(''PUT'', 1, {''name'': ''tea''})', '(200, {''name'': ''tea''})']
+    - ['run(''PUT'', 2, {''name'': ''bread''})', '(201, {''name'': ''bread''})']
+    - ['run(''PATCH'', 1, {''price'': 12})', '(200, {''name'': ''coffee'', ''price'': 12})']
+    - ['run(''PATCH'', 2, {''price'': 1})', '(404, None)']
+    - ['run(''DELETE'', 9)', '(204, None)']
+    - ['run(''DELETE'', 1)', '(204, None)']
+    - ['run(''TRACE'', 2)', '(405, None)']

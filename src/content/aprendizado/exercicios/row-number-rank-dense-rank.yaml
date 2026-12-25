@@ -1,0 +1,56 @@
+linguagem: sql
+titulo:
+  pt: "o pódio com empate"
+  en: "a podium with ties"
+enunciado:
+  pt: |
+    Mostre `nome`, `pontos` e a colocação de todos que estão nas três primeiras colocações. Empatados dividem a colocação e a seguinte não é pulada: 1, 1, 2, 3. Ordene por colocação e nome.
+  en: |
+    Show `name`, `points` and the place of everyone in the top three places. Ties share a place and the next one is not skipped: 1, 1, 2, 3. Order by place and name.
+dicas:
+  - pt: "Das três funções de numeração, qual não deixa buraco depois de um empate?"
+    en: "Of the three numbering functions, which leaves no gap after a tie?"
+  - pt: "Não dá para filtrar pelo resultado de uma janela no WHERE da mesma consulta."
+    en: "You cannot filter on a window result in the WHERE of the same query."
+  - pt: "Calcule a colocação em uma subconsulta e filtre por fora."
+    en: "Compute the place in a subquery and filter outside."
+pt:
+  preparo: |
+    create table placar (nome text not null, pontos int not null);
+    insert into placar values ('Ana', 90), ('Bia', 90), ('Caio', 80), ('Duda', 70), ('Edu', 60);
+  inicial: |
+    select nome, pontos
+    from placar
+    order by pontos desc
+    limit 3;
+  solucao: |
+    select nome, pontos, colocacao
+    from (
+      select nome, pontos, dense_rank() over (order by pontos desc) as colocacao
+      from placar
+    ) p
+    where colocacao <= 3
+    order by colocacao, nome;
+  testes:
+    - ['{consulta}', '[["Ana", "90", "1"], ["Bia", "90", "1"], ["Caio", "80", "2"], ["Duda", "70", "3"]]']
+    - ['insert into placar values (''Fê'', 70), (''Gil'', 100); {consulta}', '[["Gil", "100", "1"], ["Ana", "90", "2"], ["Bia", "90", "2"], ["Caio", "80", "3"]]']
+en:
+  preparo: |
+    create table scores (name text not null, points int not null);
+    insert into scores values ('Ana', 90), ('Bea', 90), ('Carl', 80), ('Duda', 70), ('Edu', 60);
+  inicial: |
+    select name, points
+    from scores
+    order by points desc
+    limit 3;
+  solucao: |
+    select name, points, place
+    from (
+      select name, points, dense_rank() over (order by points desc) as place
+      from scores
+    ) p
+    where place <= 3
+    order by place, name;
+  testes:
+    - ['{consulta}', '[["Ana", "90", "1"], ["Bea", "90", "1"], ["Carl", "80", "2"], ["Duda", "70", "3"]]']
+    - ['insert into scores values (''Fê'', 70), (''Gil'', 100); {consulta}', '[["Gil", "100", "1"], ["Ana", "90", "2"], ["Bea", "90", "2"], ["Carl", "80", "3"]]']
