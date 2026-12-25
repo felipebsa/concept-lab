@@ -63,6 +63,31 @@ contrato sem valor | KeyError('valor')
 
 A mensagem ficou na língua do problema e a causa original foi guardada.
 
+## Continuar sem esconder
+
+Às vezes uma linha ruim não deve parar as outras, numa importação, por exemplo. Aí capturar é certo, desde que a falha **apareça**:
+
+```python roda
+linhas = ["1500", "900", "novecentos", "200"]
+
+total, falhas = 0, []
+for n, texto in enumerate(linhas, start=1):
+    try:
+        total += int(texto)
+    except ValueError:
+        falhas.append((n, texto))
+
+print("total:", total)
+print("falhas:", falhas)
+```
+
+```text saida
+total: 2600
+falhas: [(3, 'novecentos')]
+```
+
+O total vem acompanhado do que ficou de fora, com o número da linha. Quem importou consegue corrigir a linha 3 e rodar de novo. A diferença para o `except` que devolve zero não está em capturar, e sim em contar o que aconteceu. Se metade das linhas falhar, o melhor é recusar o arquivo inteiro: provavelmente o formato está errado.
+
 ## Uma analogia
 
 Tampar a luz do óleo no painel do carro. A luz apaga e o motor continua sem óleo. A comparação falha num ponto: no carro você lembra que tampou, e no código o `except` de um ano atrás ninguém lembra.

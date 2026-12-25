@@ -55,6 +55,35 @@ UNIQUE constraint failed: u.email
 
 Agora não importa o caminho nem a ordem. Outras restrições: `not null`, `check (valor > 0)` e chave estrangeira, que impede apontar para algo que não existe.
 
+## `check` e `not null` funcionando
+
+As outras restrições se comportam igual, e a mensagem diz qual regra barrou:
+
+```python roda
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("""create table aluguel (
+    valor int not null check (valor > 0))""")
+
+for v in (1500, -5, None):
+    try:
+        db.execute(
+            "insert into aluguel "
+            "values (?)", (v,))
+        print(v, "ok")
+    except sqlite3.IntegrityError as erro:
+        print(v, erro)
+```
+
+```text saida
+1500 ok
+-5 CHECK constraint failed: valor > 0
+None NOT NULL constraint failed: aluguel.valor
+```
+
+Repare num detalhe: `check (valor > 0)` sozinho deixaria o `NULL` passar, porque a comparação com nulo não dá falso, dá desconhecido. Por isso o `not null` vai junto. Em banco que já está em uso, procure as linhas que violam a regra **antes** de criar a restrição, com um `select` usando a condição contrária, e decida o que fazer com elas.
+
 ## Uma analogia
 
 A catraca do metrô, e não o aviso de "pague antes de entrar". A comparação falha porque a catraca deixa passar quem pula, e o banco não.
