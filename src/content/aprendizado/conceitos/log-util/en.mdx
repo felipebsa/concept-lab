@@ -1,0 +1,100 @@
+The log is the only witness of what happened at three in the morning.
+
+## The problem
+
+The user says payment failed. The log has a thousand lines saying "error".
+
+## How it works
+
+A useful line has fields, and secrets come out masked:
+
+```python roda
+SECRET = {"password", "token"}
+
+def line(event, **fields):
+    parts = [event]
+    for k, v in fields.items():
+        if k in SECRET:
+            v = "***"
+        parts.append(f"{k}={v}")
+    return " ".join(parts)
+
+print(line("login", request="a1",
+           user=7, password="x"))
+```
+
+<Palpite pergunta="What appears instead of the password?">
+
+```text saida
+login request=a1 user=7 password=***
+```
+
+`***`. The mask lives in the logging function, so nobody has to remember.
+
+</Palpite>
+
+## An analogy
+
+A plane's black box records what allows reconstruction. The comparison breaks because logs can leak too, and recording everything raises the risk.
+
+## When not to use it
+
+Do not log every step of a loop. The most common mistake is `except: print("error")`, which erases the cause.
+
+## Going deeper
+
+Use **levels**: `error` for what needs action, `warning` for the odd, `info` for milestones, `debug` off in production. In Python, `logger.exception` inside `except` records the traceback.
+
+Monitoring is watching numbers: error rate, response time, disk use. A simple health address says the process answers, not that the system works.
+
+User text can carry a line break and forge a whole line. Strip the breaks, or write JSON, which escapes them.
+
+The [what not to log question](/en/aprendizado/perguntas/be-o-que-nao-logar) practises this.
+
+**What goes wrong and the fix.** Swallowing the cause leaves only the word error:
+
+```python roda
+try:
+    int("abc")
+except ValueError:
+    print("error")
+
+try:
+    int("abc")
+except ValueError as cause:
+    print("error:", cause)
+```
+
+```text saida
+error
+error: invalid literal for int() with base 10: 'abc'
+```
+
+The second says what arrived and what failed.
+
+**A mistake that confuses everyone once.** Without setting the level, `info` disappears:
+
+```python roda
+import logging, sys
+logging.basicConfig(
+    stream=sys.stdout,
+    format="%(levelname)s %(message)s")
+log = logging.getLogger("pg")
+
+log.info("started")
+log.warning("took %s ms", 900)
+```
+
+```text saida
+WARNING took 900 ms
+```
+
+Python's default shows `warning` and above. If a milestone message is missing in production, check the level before suspecting the code. And pass values as arguments (`"%s", value`), so the text is only built when the line is actually written.
+
+## How it gets asked
+
+**Common question:** "How would you investigate a production failure?"
+
+Search by request id, read the error with its traceback, compare with recent changes. Say what you would not log.
+
+<ExpliqueVoce conceito="log-util" lang="en" pergunta="Pick an important action of your system. What log line does it leave?" />

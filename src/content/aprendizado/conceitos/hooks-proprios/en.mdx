@@ -1,0 +1,43 @@
+You extracted `useCart`, and the page header still shows zero items.
+
+## Two calls
+
+```jsx
+function useCounter() {
+  const [n, setN] = useState(0);
+  return [n, () => setN((x) => x + 1)];
+}
+
+const [a, addA] = useCounter();
+const [b] = useCounter();
+console.log("a", a, "b", b);
+```
+
+<Palpite pergunta="After calling addA once, what is b?">
+
+React 19.3.1:
+
+```text
+a 0 b 0
+a 1 b 0
+```
+
+</Palpite>
+
+The [documentation](https://react.dev/learn/reusing-logic-with-custom-hooks) (read on 2026-12-24) says: they share logic, not state. A good candidate is the fetch effect with its cleanup, written once.
+
+## What a hook can do
+
+A custom hook is a function that calls other hooks. So it follows the same rules: call it at the top of the component, never inside an `if` or a loop, because React identifies each piece of state by call order.
+
+It is for hiding a how and exposing a what: `useSearch(q)` returns results, loading and error, and the stale flag stays inside. The caller need not know there is an effect. If the name you want describes a moment, like "on mount", rather than the subject, the cut is wrong. And if the hook takes ten parameters, it is probably two hooks.
+
+## Where the analogy fails
+
+A hook is a recipe: two people follow it and each has a cake. It fails because a recipe does not rerun, and a hook runs on every render.
+
+## When not to use it
+
+A function with no hooks inside needs no `use`: it is a plain function. The most common mistake is writing `useMount` and hiding the dependencies.
+
+<ExpliqueVoce conceito="hooks-proprios" lang="en" pergunta="Which logic of yours repeats on two screens, and should their state be one?" />

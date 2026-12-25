@@ -1,0 +1,44 @@
+The user name travels through five components that do not use it.
+
+## Who renders
+
+```jsx
+<Ctx.Provider value={{ name, cart: n }}>
+  <Name />   {/* memo; reads name */}
+  <Loose />  {/* memo; reads nothing */}
+</Ctx.Provider>
+```
+
+<Palpite pergunta="Only the cart changes. Does Name render again?">
+
+React 19.3.1:
+
+```text
+render App 0
+  render Name ana
+  render Loose
+render App 1
+  render Name ana
+```
+
+Yes, though the name is the same and there is `memo`.
+
+</Palpite>
+
+Splitting into two contexts, one for what changes often, avoids it. [React](https://react.dev/learn/passing-data-deeply-with-context) (read on 2026-12-24).
+
+## The three pieces
+
+`createContext` creates the channel, the `Provider` publishes a value to everything below, and `useContext` reads it from the nearest provider. With no provider above, the reader gets the default passed to `createContext`, which tends to hide the omission; a custom hook that throws in that case warns early.
+
+Good candidates: signed-in user, theme, language. Bad candidate: a field's text, which changes on every key. For state with many rules, combine it with `useReducer` and publish the state in one context and `dispatch` in another: whoever only fires actions does not render when state changes.
+
+## Where the analogy fails
+
+It is building radio: whoever tunes in hears. It fails because you cannot tune to one item: any change to the value wakes everyone.
+
+## When not to use it
+
+For two levels props are clearer. The most common mistake is one context holding the whole app.
+
+<ExpliqueVoce conceito="context" lang="en" pergunta="List what changes rarely in your app and is read in many places." />

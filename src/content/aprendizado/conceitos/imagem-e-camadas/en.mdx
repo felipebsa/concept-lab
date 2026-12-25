@@ -1,0 +1,92 @@
+An image is the environment ready made, to run the same on any machine.
+
+## The problem
+
+Every one line change reinstalls all dependencies and the build takes minutes.
+
+## How it works
+
+Line order decides the cache:
+
+```dockerfile
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+CMD ["python", "app.py"]
+```
+
+The cache rule: it holds up to the first layer that changed.
+
+```python roda
+layers = ["base", "requirements",
+          "install", "code"]
+
+def rebuild(changed):
+    return layers[layers.index(changed):]
+
+print(rebuild("code"))
+print(rebuild("requirements"))
+```
+
+<Palpite pergunta="Does changing code reinstall dependencies?">
+
+```text saida
+['code']
+['requirements', 'install', 'code']
+```
+
+No, because installing comes first. In our test, changing only `app.py` showed the earlier layers as `CACHED`.
+
+</Palpite>
+
+## An analogy
+
+Stacked transparency sheets. The comparison breaks because deleting a file in an upper layer does not remove it from the lower ones: the image still carries it.
+
+## When not to use it
+
+For a script only you run, a virtual environment is enough. The most common mistake is `COPY . .` without `.dockerignore`, taking `.git`, `.env` and local dependencies.
+
+## Going deeper
+
+A `.dockerignore` leaves out what should not go in. Start with `.git`, `.env`, dependency and build folders.
+
+**Secrets do not go into the image.** In our test, a variable set with `ENV` showed up in `docker history`. Whoever has the image reads it. Pass secrets at run time, or use the build secrets mechanism.
+
+Pin versions: `python:3.12-slim` beats `latest`, which changes version without notice. That tag still gets fixes; to always have the same image, pin the *digest* (`@sha256:...`). Smaller images start faster and have less to attack.
+
+A **multi-stage** build compiles in a stage with tools and copies only the result into a clean image.
+
+By default the process runs as `root` in most base images. Creating an ordinary user with `USER` limits damage if something is exploited.
+
+## What goes wrong and the fix
+
+Copying everything before installing makes any change redo the install:
+
+```python roda
+def rebuilt(layers, changed):
+    return layers[layers.index(changed):]
+
+bad = ["copy all", "install"]
+good = ["deps", "install", "code"]
+
+print(rebuilt(bad, "copy all"))
+print(rebuilt(good, "code"))
+```
+
+```text saida
+['copy all', 'install']
+['code']
+```
+
+One line of code costs the whole install in the first order, and almost nothing in the second.
+
+## How it gets asked
+
+**Common question:** "How would you make a Docker build faster?"
+
+Layer order, `.dockerignore` and a smaller image. Explain the cache.
+
+<ExpliqueVoce conceito="imagem-e-camadas" lang="en" pergunta="Your Dockerfile copies everything then installs. What problem does that cause?" />

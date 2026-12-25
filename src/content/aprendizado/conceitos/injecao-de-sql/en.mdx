@@ -1,0 +1,96 @@
+The problem is one: data becoming code.
+
+## The problem
+
+Search builds the query by joining text. Someone types a piece of SQL into the field.
+
+## How it works
+
+The examples are made up and run only in memory. Compare:
+
+```python roda
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("create table n(owner, t)")
+db.executemany("insert into n values(?,?)",
+    [("ana", "a"), ("bia", "b")])
+
+x = "ana' or '1'='1"
+bad = f"select t from n where owner='{x}'"
+good = "select t from n where owner=?"
+
+print(len(db.execute(bad).fetchall()))
+print(len(db.execute(good, (x,)).fetchall()))
+```
+
+<Palpite pergunta="How many notes does each query return?">
+
+```text saida
+2
+0
+```
+
+The glued one returns both, someone else's included. The parameterised one looks for an owner with that odd name and finds none.
+
+</Palpite>
+
+## An analogy
+
+A form where someone writes "and open the safe" in the name field. If the clerk reads it all as orders, they obey. The comparison breaks because the database suspects nothing: it just interprets.
+
+## When not to use it
+
+There is no case where concatenating user values is acceptable. The most common mistake is parameterising almost everything and concatenating the sort.
+
+## Going deeper
+
+Sorting and table names take no parameter. Map the choice to a value of yours:
+
+```python roda
+ALLOWED = {"date": "created_at",
+           "amount": "amount"}
+
+def column(request):
+    return ALLOWED.get(request,
+                       "created_at")
+
+print(column("amount"))
+print(column("1; drop table n"))
+```
+
+```text saida
+amount
+created_at
+```
+
+Give the database user only the permissions the application needs. That limits damage if something gets through. Do not show database errors to visitors.
+
+The same idea, data becoming code, returns in XSS and in instructions hidden for an AI model. Practise with the [injection question](/en/aprendizado/perguntas/be-injecao-sql).
+
+**The sign that shows before the attack.** Often what reveals the flaw is a surname with an apostrophe:
+
+```python roda
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("create table n(owner)")
+name = "O'Brien"
+try:
+    db.execute(
+        f"select * from n where owner='{name}'")
+except sqlite3.OperationalError as error:
+    print(error)
+```
+
+```text saida
+near "Brien": syntax error
+```
+
+The database read the apostrophe as the end of the text and the rest as a command. If an ordinary name breaks the query, a hostile text rewrites it. With `?`, the same name is just a name.
+
+## How it gets asked
+
+**Common question:** "What is SQL injection?"
+
+Explain data becoming a command, show the parameterised query and mention the allow list.
+
+<ExpliqueVoce conceito="injecao-de-sql" lang="en" pergunta="Find a query built with text in your project. How would you rewrite it?" />

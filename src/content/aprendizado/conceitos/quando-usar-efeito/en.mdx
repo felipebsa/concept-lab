@@ -1,0 +1,46 @@
+The cart total shows 0 for an instant.
+
+## With and without
+
+```jsx
+// with an effect
+const [total, setTotal] = useState(0);
+useEffect(() => {
+  setTotal(sum(items));
+}, [items]);
+
+// without
+const total = sum(items);
+```
+
+<Palpite pergunta="With items 50 and 30, which totals does each show?">
+
+React 19.3.1:
+
+```text
+with effect: total 0
+with effect: total 80
+no effect: total 80
+```
+
+The first rendered twice, wrongly the first time.
+
+</Palpite>
+
+[React](https://react.dev/learn/you-might-not-need-an-effect) (read on 2026-12-24): costly computation goes in `useMemo`, and resetting state per item is done with `key`.
+
+## The deciding question
+
+Ask why the code must run. "Because the component appeared" points to an effect: open a connection, subscribe to an event, draw on a third-party map. "Because the person did something" points to the handler. "Because one value changed and another depends on it" points to computing during render.
+
+Every effect that opens something must close it in the cleanup. In development, with `StrictMode`, React mounts, unmounts and mounts again to expose missing cleanup. If your request shows twice in the network tab only in development, that is why, and the fix is the cleanup, not turning the mode off.
+
+## Where the analogy fails
+
+Derived state is writing the sum on a separate slip. It fails because here the stale slip may show on screen before the fix.
+
+## When it is the right answer
+
+Use one for timers, subscriptions, third-party maps and visit logging. The most common mistake is chains of effects setting state for each other.
+
+<ExpliqueVoce conceito="quando-usar-efeito" lang="en" pergunta="For each effect of yours, name the external system it syncs." />

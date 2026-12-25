@@ -1,0 +1,31 @@
+id: git-merge-e-rebase
+trilha: entrega
+nivel: 2
+apelidos: {"pt": ["merge", "rebase"], "en": ["merge", "rebase"]}
+pergunta: {"pt": "Merge ou rebase?", "en": "Merge or rebase?"}
+resposta: {"pt": "Merge junta as duas histórias num commit novo e não muda as antigas. Rebase refaz seus commits em cima de outra base, criando hashes novos. Não faça rebase do que outras pessoas já usam.", "en": "Merge joins both histories in a new commit and leaves old ones alone. Rebase replays your commits on another base, creating new hashes. Do not rebase what others already use."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Git é usado todo dia e perguntam como ele funciona por dentro.", "en": "Git is used daily and interviews ask how it works inside."}
+portas: []
+prerequisitos: ["git-commit-ramo-e-head"]
+relacionados: ["pull-request-pequeno"]
+codigo: []
+fontes:
+  - {"titulo": "Pro Git: Rebasing", "url": "https://git-scm.com/book/en/v2/Git-Branching-Rebasing", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "O que o rebase faz com os seus commits?", "en": "What does rebase do to your commits?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Cria commits novos, com outros hashes", "en": "Creates new commits with other hashes"}, "explica": {"pt": "Testamos: o hash mudou.", "en": "We tested: the hash changed."}}
+      - {"texto": {"pt": "Apenas os move", "en": "Just moves them"}, "explica": {"pt": "O pai faz parte do commit.", "en": "The parent is part of the commit."}}
+      - {"texto": {"pt": "Junta todos em um", "en": "Squashes them"}, "explica": {"pt": "Isso é outra operação.", "en": "That is another operation."}}
+  - pergunta: {"pt": "Quando não fazer rebase?", "en": "When not to rebase?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Em commits que outras pessoas já têm", "en": "On commits others already have"}, "explica": {"pt": "A história delas passa a divergir.", "en": "Their history diverges."}}
+      - {"texto": {"pt": "Em ramo só seu", "en": "On your own branch"}, "explica": {"pt": "Aí é seguro.", "en": "That is safe."}}
+      - {"texto": {"pt": "Antes de abrir o PR", "en": "Before opening a PR"}, "explica": {"pt": "Costuma ser um bom momento.", "en": "Often a good moment."}}
+  - pergunta: {"pt": "Deu conflito. O que significa?", "en": "A conflict appeared. What does it mean?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Os dois lados mudaram o mesmo trecho", "en": "Both sides changed the same lines"}, "explica": {"pt": "O Git pede que você decida.", "en": "Git asks you to decide."}}
+      - {"texto": {"pt": "O repositório quebrou", "en": "The repository broke"}, "explica": {"pt": "É situação normal.", "en": "It is normal."}}
+      - {"texto": {"pt": "Falta internet", "en": "No internet"}, "explica": {"pt": "O conflito é local.", "en": "It is local."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

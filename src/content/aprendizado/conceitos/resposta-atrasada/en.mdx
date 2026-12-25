@@ -1,0 +1,48 @@
+The box says `cafe` and the list shows what came for `ca`.
+
+## Forcing the delay
+
+The `ca` answer takes 80 ms, `cafe` takes 20 ms.
+
+```jsx
+useEffect(() => {
+  let stale = false;
+  search(q).then((r) => {
+    if (!stale) setRes(r);
+  });
+  return () => { stale = true; };
+}, [q]);
+```
+
+<Palpite pergunta="Without the return line, what stays on screen?">
+
+We ran both versions with React 19.3.1:
+
+```text
+no cleanup
+  cafe: result for ca
+with cleanup
+  cafe: result for cafe
+```
+
+The old answer arrived last and won.
+
+</Palpite>
+
+To save the network, pass a `signal` to `fetch` and call `abort()` in the cleanup. [React](https://react.dev/learn/you-might-not-need-an-effect) (read on 2026-12-24).
+
+## Why the cleanup works
+
+Each run of the effect has its own `stale` variable. When `q` changes, React runs the previous run's cleanup, which flags only that variable, then runs the new effect. The old response arrives, finds `stale` true and is dropped.
+
+The same flag covers a component that left the screen before the response. The rest still needs handling: while waiting, show it is loading; on error, say so, and do not leave the previous result looking current. Waiting until the person stops typing cuts requests but does not guarantee order: the flag is still needed.
+
+## Where the analogy fails
+
+It is ordering two coffees and changing your mind. It fails because the first may arrive after the second, which is the whole problem.
+
+## When not to use it
+
+A data library or the framework's loading already handles order and cache. The most common mistake is fetching in an effect with no cleanup or error handling.
+
+<ExpliqueVoce conceito="resposta-atrasada" lang="en" pergunta="Which of your screens refetch as the user types?" />

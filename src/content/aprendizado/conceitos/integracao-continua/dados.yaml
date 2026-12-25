@@ -1,0 +1,31 @@
+id: integracao-continua
+trilha: entrega
+nivel: 1
+apelidos: {"pt": ["CI", "GitHub Actions"], "en": ["CI", "GitHub Actions"]}
+pergunta: {"pt": "O que a integração contínua faz?", "en": "What does continuous integration do?"}
+resposta: {"pt": "A cada envio, uma máquina limpa instala o projeto e roda as verificações. Se algo falha, todos veem antes de unir. Só vale o que está automatizado e o que alguém não ignora.", "en": "On each push a clean machine installs the project and runs the checks. If something fails, everyone sees it before merging. It only counts if automated and not ignored."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Automatizar testes e publicação é rotina em times e tema de entrevista.", "en": "Automating tests and releases is routine in teams and an interview topic."}
+portas: []
+prerequisitos: ["permissao-e-codigo-de-saida"]
+relacionados: ["publicar-nao-e-liberar"]
+codigo: []
+fontes:
+  - {"titulo": "GitHub Actions: Workflow syntax", "url": "https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Como o CI decide que um passo falhou?", "en": "How does CI decide a step failed?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Pelo código de saída diferente de zero", "en": "By a non zero exit code"}, "explica": {"pt": "É a mesma regra do terminal.", "en": "The same rule as the terminal."}}
+      - {"texto": {"pt": "Lendo o texto do log", "en": "Reading the log text"}, "explica": {"pt": "O código é o que vale.", "en": "The code is what counts."}}
+      - {"texto": {"pt": "Pelo tempo", "en": "By duration"}, "explica": {"pt": "Tempo só conta se houver limite.", "en": "Time matters only with a limit."}}
+  - pergunta: {"pt": "Passou na sua máquina e falhou no CI. Causa comum?", "en": "Passes locally, fails in CI. Common cause?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Algo instalado ou configurado só no seu computador", "en": "Something installed or set only on your machine"}, "explica": {"pt": "A máquina do CI começa limpa.", "en": "The CI machine starts clean."}}
+      - {"texto": {"pt": "O CI está sempre errado", "en": "CI is always wrong"}, "explica": {"pt": "Em geral ele revela dependência escondida.", "en": "It usually reveals a hidden dependency."}}
+      - {"texto": {"pt": "O Git", "en": "Git"}, "explica": {"pt": "Não muda o ambiente.", "en": "It does not change the environment."}}
+  - pergunta: {"pt": "O que jobs.needs faz no GitHub Actions?", "en": "What does jobs.needs do in GitHub Actions?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Faz um job esperar outro terminar com sucesso", "en": "Makes a job wait for another to succeed"}, "explica": {"pt": "Sem ele, rodam em paralelo.", "en": "Without it they run in parallel."}}
+      - {"texto": {"pt": "Instala pacotes", "en": "Installs packages"}, "explica": {"pt": "Isso é um passo.", "en": "That is a step."}}
+      - {"texto": {"pt": "Guarda segredos", "en": "Stores secrets"}, "explica": {"pt": "Não é o papel.", "en": "Not its role."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

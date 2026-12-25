@@ -1,0 +1,47 @@
+Typing in one field redraws the whole page.
+
+## Two children
+
+```jsx
+const Memo = memo(function M() {
+  console.log("  render Memo");
+});
+
+// inside Parent, which has state n:
+<Child name="x" />
+<Memo />
+```
+
+<Palpite pergunta="After a click that changes n, who renders?">
+
+React 19.3.1:
+
+```text
+render Parent 0
+  render Child x
+  render Memo
+render Parent 1
+  render Child x
+```
+
+`Child` ran again with the same prop. `Memo` did not.
+
+</Palpite>
+
+Rendering is not touching the screen: React compares the result and only changes what differs. [memo](https://react.dev/reference/react/memo) (read on 2026-12-24).
+
+## Why memo fails
+
+`memo` compares each prop with the previous one by reference. An equal number or string passes. An object, array or function written in the JSX is new on every render, even with the same content, and the child renders again with no warning that `memo` did nothing.
+
+Before `useMemo` and `useCallback`, measure: the Profiler tab in React's tools shows what rendered and how long it took. Often the way out is structural. If the search box state lives in the box component, typing does not redraw the rest. Or the heavy content arrives as `children`, created by whoever is above.
+
+## Where the analogy fails
+
+Props are function arguments. It fails because an argument does not tell you it changed; in React a new prop always comes from the parent rendering again.
+
+## When not to use it
+
+Do not sprinkle `memo` just in case. Often it is enough to move state down next to where it is used.
+
+<ExpliqueVoce conceito="props" lang="en" pergunta="Find a piece of state of yours that could live lower." />

@@ -1,0 +1,43 @@
+Você extraiu `useCarrinho`, e o topo da página continua mostrando zero itens.
+
+## Duas chamadas
+
+```jsx
+function useContador() {
+  const [n, setN] = useState(0);
+  return [n, () => setN((x) => x + 1)];
+}
+
+const [a, maisA] = useContador();
+const [b] = useContador();
+console.log("a", a, "b", b);
+```
+
+<Palpite pergunta="Depois de chamar maisA uma vez, quanto vale b?">
+
+React 19.3.1:
+
+```text
+a 0 b 0
+a 1 b 0
+```
+
+</Palpite>
+
+A [documentação](https://react.dev/learn/reusing-logic-with-custom-hooks) (lida em 24/12/2026) diz: compartilham lógica, não estado. Um bom candidato a hook é o efeito de busca com a limpeza, escrito uma vez.
+
+## O que um hook pode fazer
+
+Um hook próprio é uma função que chama outros hooks. Por isso segue as mesmas regras: chamar no topo do componente, nunca dentro de `if` ou laço, porque o React identifica cada estado pela ordem das chamadas.
+
+Ele serve para esconder um como e expor um o quê: `useBusca(q)` devolve resultado, carregando e erro, e a flag de resposta velha fica lá dentro. Quem usa não precisa saber que há um efeito. Se o nome que você quer dar descreve o momento, como "ao montar", e não o assunto, o recorte está errado. E se o hook recebe dez parâmetros, são provavelmente dois hooks.
+
+## Onde a analogia falha
+
+Um hook é uma receita: duas pessoas seguem a mesma e cada uma tem o seu bolo. Falha porque a receita não muda enquanto se cozinha, e o hook roda de novo a cada render.
+
+## Quando não usar
+
+Função sem hooks dentro não precisa de `use`: é uma função comum. O erro mais comum é criar `useMount` e esconder as dependências.
+
+<ExpliqueVoce conceito="hooks-proprios" lang="pt" pergunta="Que lógica sua se repete em duas telas, e o estado delas deveria ser um só?" />

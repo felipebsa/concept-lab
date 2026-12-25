@@ -1,0 +1,49 @@
+The "+3" button adds 1.
+
+## The counter
+
+```jsx
+const [n, setN] = useState(0);
+console.log("render", n);
+
+function add() {
+  setN(n + 1);
+  setN(n + 1);
+  setN(n + 1);
+  console.log("in click, n =", n);
+}
+```
+
+<Palpite pergunta="What shows on the console after one click?">
+
+React 19.3.1:
+
+```text
+render 0
+in click, n = 0
+render 1
+```
+
+All three asked the same: 0 + 1. And there was a single render.
+
+</Palpite>
+
+Switching to `setN(x => x + 1)` three times, the next click printed `render 4`. [React](https://react.dev/learn/state-as-a-snapshot) (read on 2026-12-24).
+
+## What happens on a click
+
+The handler runs fully with the current snapshot. Each `setN` goes into a queue. When the handler ends, React processes the queue and renders once: updates are batched.
+
+With values the queue reads "become 1, become 1, become 1". With functions it reads "add 1" three times, applied in sequence. Use the function form whenever the new value depends on the previous one.
+
+For objects and lists, create a new one: `setItems([...items, next])`. React compares the reference; if you call `items.push(next)` and hand back the same array, it concludes nothing changed.
+
+## Where the analogy fails
+
+Each render is a photograph. It fails because the photo includes the functions created in it: a timer keeps the old one.
+
+## When not to use it
+
+What never shows on screen can live in `useRef`, and what can be computed needs no state. The most common mistake is mutating the state array instead of making a new one.
+
+<ExpliqueVoce conceito="estado-e-render" lang="en" pergunta="Explain to a colleague why the click log shows the old value." />

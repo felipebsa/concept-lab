@@ -1,0 +1,31 @@
+id: log-util
+trilha: entrega
+nivel: 1
+apelidos: {"pt": ["logs", "monitoramento"], "en": ["logging", "monitoring"]}
+pergunta: {"pt": "O que escrever no log?", "en": "What to write in the log?"}
+resposta: {"pt": "O que permite reconstruir o que houve: quando, o quê, onde e um identificador do pedido. Nunca senha, token ou dado pessoal sensível. Erro sem contexto não ajuda ninguém.", "en": "What lets you reconstruct what happened: when, what, where and a request identifier. Never passwords, tokens or sensitive personal data. An error without context helps nobody."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Quem opera um sistema precisa enxergar o que houve e recuperar dado.", "en": "Whoever runs a system must see what happened and recover data."}
+portas: []
+prerequisitos: ["variaveis-de-ambiente"]
+relacionados: ["backup-que-restaura"]
+codigo: []
+fontes:
+  - {"titulo": "OWASP: Logging Cheat Sheet", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Qual destes não deve ir para o log?", "en": "Which must not go into logs?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "O token de acesso", "en": "The access token"}, "explica": {"pt": "Quem lê o log entraria como a pessoa.", "en": "Log readers could act as the person."}}
+      - {"texto": {"pt": "O identificador do pedido", "en": "The request id"}, "explica": {"pt": "Ajuda a ligar as linhas.", "en": "It links lines."}}
+      - {"texto": {"pt": "O horário", "en": "The time"}, "explica": {"pt": "É essencial.", "en": "It is essential."}}
+  - pergunta: {"pt": "Para que um id de pedido?", "en": "Why a request id?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Juntar as linhas de uma mesma requisição", "en": "To join the lines of one request"}, "explica": {"pt": "Em paralelo elas se misturam.", "en": "In parallel they interleave."}}
+      - {"texto": {"pt": "Acelerar", "en": "To speed up"}, "explica": {"pt": "Não muda desempenho.", "en": "It does not affect speed."}}
+      - {"texto": {"pt": "Substituir o horário", "en": "To replace the time"}, "explica": {"pt": "Os dois servem.", "en": "Both are useful."}}
+  - pergunta: {"pt": "Alerta que dispara o dia todo. Problema?", "en": "An alert firing all day. Problem?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Sim, passam a ignorá-lo", "en": "Yes, people start ignoring it"}, "explica": {"pt": "Alerta deve pedir ação.", "en": "An alert should ask for action."}}
+      - {"texto": {"pt": "Não, mais é melhor", "en": "No, more is better"}, "explica": {"pt": "O excesso esconde o real.", "en": "Noise hides the real one."}}
+      - {"texto": {"pt": "Só à noite", "en": "Only at night"}, "explica": {"pt": "Vale sempre.", "en": "Always."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
