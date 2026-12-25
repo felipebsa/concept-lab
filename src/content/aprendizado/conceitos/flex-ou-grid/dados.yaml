@@ -1,0 +1,40 @@
+id: flex-ou-grid
+trilha: frontend
+nivel: 2
+pergunta: { pt: "Quando usar flex e quando usar grid?", en: "When do you use flex and when grid?" }
+resposta:
+  pt: "Flex distribui ao longo de uma direção, e o tamanho do conteúdo pesa. Grid define linhas e colunas antes, e os itens se alinham nas duas. Se você força larguras no flex para alinhar, é grid."
+  en: "Flex distributes along one direction and content size matters. Grid defines rows and columns first, and items align in both. If you force widths in flex to line things up, you want grid."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "É a pergunta de CSS mais repetida.", en: "The most repeated CSS question." }
+fontes:
+  - { titulo: "MDN: Grid and other layout methods", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Relationship_with_other_layout_methods", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Cinco cartões quebrando linha, todos da mesma largura, inclusive os da sobra. O que usar?", en: "Five wrapping cards, all the same width, leftovers included. Use?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "grid", en: "grid" }
+        explica: { pt: "As colunas são as mesmas em toda linha.", en: "Columns are the same on every row." }
+      - texto: { pt: "flex com flex: 1", en: "flex with flex: 1" }
+        explica: { pt: "A sobra estica.", en: "Leftovers stretch." }
+      - texto: { pt: "float", en: "float" }
+        explica: { pt: "Legado.", en: "Legacy." }
+  - pergunta: { pt: "Uma barra com logo à esquerda e botões à direita. O que usar?", en: "A bar with logo left and buttons right. Use?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "flex", en: "flex" }
+        explica: { pt: "Uma direção só.", en: "One direction." }
+      - texto: { pt: "grid é obrigatório", en: "grid is required" }
+        explica: { pt: "Funciona, sem necessidade.", en: "Works, not needed." }
+      - texto: { pt: "position absolute", en: "position absolute" }
+        explica: { pt: "Frágil.", en: "Fragile." }
+  - pergunta: { pt: "No flex-wrap, as linhas compartilham colunas?", en: "With flex-wrap, do rows share columns?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não; cada linha se resolve sozinha", en: "No; each row solves itself" }
+        explica: { pt: "Por isso a sobra estica.", en: "So leftovers stretch." }
+      - texto: { pt: "Sim", en: "Yes" }
+        explica: { pt: "Isso é grid.", en: "That is grid." }
+      - texto: { pt: "Só com gap", en: "Only with gap" }
+        explica: { pt: "gap é espaço.", en: "gap is spacing." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
