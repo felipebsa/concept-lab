@@ -1,0 +1,98 @@
+O botão de publicar não precisa ser o momento de risco.
+
+## O problema
+
+A tela nova vai para todo mundo de uma vez, falha, e voltar exige outro build às pressas.
+
+## Como funciona
+
+A chave decide quem vê, por um número estável de cada pessoa:
+
+```python roda
+from hashlib import sha256
+
+def ve_nova(usuario, porcento):
+    h = sha256(str(usuario).encode())
+    return int(h.hexdigest(), 16) % 100 \
+        < porcento
+
+for p in (0, 100):
+    print(p, sum(ve_nova(u, p)
+                 for u in range(50)))
+```
+
+<Palpite pergunta="Com 0%, quantos dos 50 veem a tela nova? E com 100%?">
+
+```text saida
+0 0
+100 50
+```
+
+Nenhum e todos. No meio, cada pessoa cai sempre do mesmo lado.
+
+</Palpite>
+
+## Uma analogia
+
+Um registro de água: a obra está pronta e você abre aos poucos. A comparação falha porque o banco de dados não volta atrás junto com a chave.
+
+## Quando não usar
+
+Para uma correção pequena, publique direto. O erro mais comum é nunca apagar chaves antigas.
+
+## Indo mais fundo
+
+Voltar a versão do código é fácil; voltar o **dado** não. Mudanças de banco devem conviver com a versão anterior: primeiro acrescente, depois use, e só então remova.
+
+Observe antes de aumentar: erro, tempo de resposta e a ação que importa (pagamentos concluídos, por exemplo). Decida de antemão o número que faz desligar.
+
+Com várias chaves, junte o nome da função ao id antes do cálculo. Só com o id, são sempre as mesmas pessoas que estreiam tudo.
+
+**O que dá errado e o conserto.** Sortear a cada acesso faz a tela piscar entre versões:
+
+```python roda
+import random
+random.seed(1)
+
+visitas = [random.random() < .5
+           for _ in range(6)]
+print(len(set(visitas)))
+
+estavel = [7 % 100 < 50
+           for _ in range(6)]
+print(len(set(estavel)))
+```
+
+```text saida
+2
+1
+```
+
+Com sorteio a mesma pessoa viu as duas versões; com o identificador, sempre uma.
+
+**Quando desligar.** Decida o limite antes, com números, para a decisão não depender de quem está olhando:
+
+```python roda
+def decidir(erros, pedidos, limite=1):
+    taxa = erros * 100 / pedidos
+    return "desligar" if taxa > limite \
+        else "seguir"
+
+print(decidir(2, 1000))
+print(decidir(30, 1000))
+```
+
+```text saida
+seguir
+desligar
+```
+
+Compare a taxa do grupo novo com a do antigo, e não com zero: sempre há algum erro de fundo. E com poucos pedidos a taxa balança muito, então espere um volume mínimo antes de concluir.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você publicaria uma mudança arriscada?"
+
+Chave desligada, liberação gradual, o que observar e como voltar, incluindo o banco.
+
+<ExpliqueVoce conceito="publicar-nao-e-liberar" lang="pt" pergunta="Que mudança sua deveria ter saído atrás de uma chave?" />

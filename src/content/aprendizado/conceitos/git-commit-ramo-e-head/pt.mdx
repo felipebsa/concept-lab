@@ -1,0 +1,77 @@
+Quase todo susto com Git passa quando se entende três palavras.
+
+## O problema
+
+Você rodou um comando, o trabalho sumiu da tela e você não sabe se perdeu.
+
+## Como funciona
+
+Um commit guarda o estado do projeto e quem veio antes. O ramo só aponta para um commit. O `HEAD` diz onde você está: normalmente aponta para um ramo, e por isso um commit novo faz esse ramo andar. Quando aponta direto para um commit (`detached HEAD`), o que você gravar ali fica sem ramo, até você criar um. Um modelo em poucas linhas:
+
+```python roda
+commits = {"c1": None, "c2": "c1",
+           "c3": "c2"}
+ramos = {"main": "c3"}
+
+def historia(ramo):
+    c = ramos[ramo]
+    while c:
+        yield c
+        c = commits[c]
+
+ramos["main"] = "c2"      # "reset"
+print(list(historia("main")))
+print("c3" in commits)
+```
+
+<Palpite pergunta="O c3 sumiu da história?">
+
+```text saida
+['c2', 'c1']
+True
+```
+
+Sumiu do ramo, mas o commit continua guardado. É o que o reflog permite achar.
+
+</Palpite>
+
+## Uma analogia
+
+Commits são páginas de um caderno e o ramo é o marcador. Mover o marcador não arranca página. A comparação falha porque páginas sem marcador nenhum acabam sendo recolhidas com o tempo.
+
+## Quando não usar
+
+Não há como evitar esses três. O erro mais comum é apagar a pasta e clonar de novo, jogando fora o que dava para recuperar.
+
+## Indo mais fundo
+
+Num teste nosso, depois de `git reset --hard HEAD~1`, o commit saiu do `git log`, apareceu no `git reflog`, e `git reset --hard 'HEAD@{1}'` o trouxe de volta.
+
+Três cuidados. O reflog é **local**: não vai no clone de outra pessoa. As entradas expiram: pelo padrão, 90 dias, ou 30 para o que nenhum ramo alcança. E `reset --hard` desfaz as mudanças sem commit nos arquivos que o Git acompanha, e isso o reflog não devolve. Arquivo novo, nunca adicionado, fica na pasta. Antes de um comando que assusta, faça um commit ou crie um ramo de segurança com `git branch antes-disso`.
+
+Para ver o Git por dentro, com hashes calculados à mão, abra a [página do Git](/aprendizado/sistemas/git) e a [sequência sobre ponteiros](/aprendizado/perguntas/git-ponteiros).
+
+## O que dá errado e o conserto
+
+Voltar com `reset` move o ramo e tira commits da vista. Um ramo de segurança guarda o ponto antes:
+
+```python roda
+ramos = {"main": "c3"}
+ramos["antes"] = ramos["main"]
+ramos["main"] = "c1"     # reset
+print(ramos["main"], ramos["antes"])
+```
+
+```text saida
+c1 c3
+```
+
+É o `git branch antes-disso`: um nome a mais, sem copiar nada.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que acontece quando você cria um ramo?"
+
+Diga que o Git cria um ponteiro para o commit atual, sem copiar arquivos, e que o ponteiro avança a cada commit.
+
+<ExpliqueVoce conceito="git-commit-ramo-e-head" lang="pt" pergunta="Explique a um colega como recuperar um commit depois de um reset." />

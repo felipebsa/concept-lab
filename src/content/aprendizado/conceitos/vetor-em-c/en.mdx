@@ -1,0 +1,130 @@
+A C array is just a row of boxes in memory. It does not know its own size.
+
+## The problem
+
+A function needs to add up an array and cannot know how many elements there are.
+
+## How it works
+
+In most expressions the array name becomes the address of the first element. In a parameter list, `int v[]` is the same as `int *v`. See what `sizeof` answers in both places:
+
+```c
+#include <stdio.h>
+
+void ver(int v[]) {
+    printf("%zu\n", sizeof v);
+}
+
+int main(void) {
+    int v[10] = {0};
+    printf("%zu\n", sizeof v);
+    ver(v);
+}
+```
+
+```text
+40
+8
+```
+
+<Palpite pergunta="v holds 10 integers. Are the two numbers equal?">
+
+No: 40 in `main` (10 integers of 4 bytes) and 8 in the function (a pointer on this machine). The compiler warns: `sizeof` on a parameter returns the pointer size.
+
+</Palpite>
+
+## The right way
+
+Compute the size where the array was declared and pass it along. `const` says the function will not change it (`soma` means sum):
+
+```c
+#include <stdio.h>
+
+int soma(const int *v, int n) {
+    int s = 0;
+    for (int i = 0; i < n; i++)
+        s += v[i];
+    return s;
+}
+
+int main(void) {
+    int v[] = {3, 8, 1};
+    int n = sizeof v / sizeof v[0];
+    printf("%d\n", soma(v, n));
+}
+```
+
+```text
+12
+```
+
+## What goes wrong
+
+A `<=` instead of `<` reads a slot that does not exist:
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int v[3] = {1, 2, 3};
+    int s = 0;
+    for (int i = 0; i <= 3; i++)
+        s += v[i];
+    printf("%d\n", s);
+}
+```
+
+```text
+AddressSanitizer: stack-buffer-overflow
+```
+
+Without the sanitizer this program usually prints some number and exits normally. It is the worst kind of bug, because it passes your test and fails on the judge.
+
+## An array as a counter
+
+The index can also be the **data**. To count grades from 0 to 5, reserve six boxes, one per grade (`nota` is grade, `vezes` is times):
+
+```c
+#include <stdio.h>
+
+int main(void) {
+  int nota[] = {3, 5, 3, 0, 5, 3};
+  int vezes[6] = {0};
+  for (int i = 0; i < 6; i++)
+    vezes[nota[i]]++;
+  for (int k = 0; k <= 5; k++)
+    if (vezes[k] > 0)
+      printf("%d:%d ", k, vezes[k]);
+  printf("\n");
+}
+```
+
+```text
+0:1 3:3 5:2
+```
+
+`{0}` zeroes the whole array. A local array without it starts with arbitrary values. The size is 6, not 5, because grade 5 exists and needs its own slot. It is the same care as positions 1 to N.
+
+The trick only works when values are small non negative integers. A grade of -1 or 7 would write outside the array, so check the range in the statement.
+
+## An analogy
+
+A row of lockers numbered from zero, with no sign saying where it ends. The comparison breaks because in a corridor you see the wall, and in C the reading carries on into the neighbour.
+
+## When not to use it
+
+In C++ use `std::vector`, which carries its size and has a checked `at()`. In a C exam, the rule is always to pass `n` and use `i < n`.
+
+The same care applies when reading input: if the task allows up to 100000 values, declare with room and check whether the index you use can reach the limit itself (positions 1 to N need N + 1 boxes).
+
+## How it gets asked
+
+**Common question:** "Why pass the size along with the array?"
+
+Because the parameter is only a pointer. Mention the sizeof trap and out of bounds access.
+
+**Follow-up:** "How do you return an array from a function?"
+
+You do not return a local array. Either the caller passes one for the function to fill, or the function allocates on the heap and the caller frees it.
+
+<ExpliqueVoce conceito="vetor-em-c" lang="en" pergunta="Explain the difference between declaring v[100] and needing index 100." />

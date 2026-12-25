@@ -1,0 +1,131 @@
+Many wrong answers in exams come from reading input, not from the algorithm.
+
+## The problem
+
+The program works typing by hand and fails on the judge, which sends all input at once.
+
+## `scanf` tells you, if you ask
+
+It returns how many values it managed to assign. With the input `5 x`:
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int a = -1, b = -1;
+    int n = scanf("%d %d", &a, &b);
+    printf("%d %d %d\n", n, a, b);
+}
+```
+
+```text
+1 5 -1
+```
+
+<Palpite pergunta="a and b start at -1. The input is 5 x. What comes out?">
+
+It read only one value: `n` is 1, `a` is 5 and `b` is still -1. Without checking the return, the program carries on with a number nobody typed.
+
+</Palpite>
+
+To read until end of file the pattern is `while (scanf("%d", &x) == 1)`.
+
+## Mixing `cin` and `getline`
+
+With the input `3`, Enter, `Ana`:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    int n;
+    std::string nome;
+    std::cin >> n;
+    std::getline(std::cin, nome);
+    std::cout << "[" << nome << "]\n";
+}
+```
+
+```text
+[]
+```
+
+`>>` read the 3 and stopped before the newline. `getline` read the rest of that line, which was empty. The fix is discarding pending whitespace with `std::ws`:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    int n;
+    std::string nome;
+    std::cin >> n >> std::ws;
+    std::getline(std::cin, nome);
+    std::cout << "[" << nome << "]\n";
+}
+```
+
+```text
+[Ana]
+```
+
+## Care with text
+
+`scanf("%s", name)` does not know the array size. Give the limit, one less than the array: `scanf("%49s", name)` for `char name[50]`. And `%s` stops at the first space.
+
+## Reading fast
+
+With lots of input in C++, two lines at the start of `main` help: `std::ios::sync_with_stdio(false);` and `std::cin.tie(nullptr);`. After them, do not mix `cin` with `scanf`.
+
+## Reading until the end
+
+When the statement does not say how many numbers come, read while reading succeeds. Input may spread over several lines, and `%d` skips spaces and newlines:
+
+```c
+while (scanf("%d", &x) == 1)
+```
+
+With the input `4 8`, `15` and `16 23 42` on three lines, this program counts and sums (`soma` is sum):
+
+```c
+#include <stdio.h>
+
+int main(void) {
+  int x, n = 0;
+  long long soma = 0;
+  while (scanf("%d", &x) == 1) {
+    soma += x;
+    n++;
+  }
+  printf("%d %lld\n", n, soma);
+}
+```
+
+```text
+6 108
+```
+
+Six numbers, sum 108. In C++ the equivalent is `while (std::cin >> x)`.
+
+To test without typing, keep the input in a file and use `./program < input.txt`. The same case then runs the same way every time.
+
+## An analogy
+
+A conveyor belt: each read takes the next items. What is left goes to the next read. The comparison breaks because on a belt you see the leftovers, and a newline is invisible.
+
+## In the exam
+
+Print **exactly** the requested format. A `printf("Type a number: ")` is fine in a class exercise and sinks the answer on a judge, which compares the whole output.
+
+## How it gets asked
+
+**Common question:** "What do you check about input in a problem?"
+
+Format, limits, the read's return value and whether there are several cases until end of file.
+
+**Follow-up:** "Why does while (!feof(f)) usually go wrong?"
+
+`feof` only becomes true after a read has already failed, so the last turn processes a repeated value. Test the read's own return.
+
+<ExpliqueVoce conceito="leitura-de-entrada" lang="en" pergunta="Explain why an empty line is left after reading a number." />

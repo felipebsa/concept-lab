@@ -1,0 +1,65 @@
+You ask for a car search. The code arrives, runs, and you type "un". It works on your machine. On someone's phone, on a slow network, cars without "un" show up.
+
+## The component
+
+The gist of what an assistant often delivers (our example, written with the flaws on purpose):
+
+```jsx
+useEffect(() => {
+  buscar(q).then(setRes)
+}, [q])
+
+useEffect(() => { setTotal(res.length) }, [res])
+```
+
+We made the first search take 400 ms and the second 50 ms, in Chromium, with React 19.3.
+
+<Palpite pergunta="After typing un, what stays on screen?">
+
+```text
+sem limpeza: busca "un": Uno, Up
+  renders (itens/total): 0/0 0/0 1/0 1/1 2/1 2/2
+com limpeza: busca "un": Uno
+  renders (itens/total): 0/0 0/0 1/0 1/1
+```
+
+The result for "u" stays ("sem limpeza" means without cleanup). The old response arrived last and overwrote the new one.
+
+</Palpite>
+
+The second run uses the effect cleanup:
+
+```jsx
+useEffect(() => {
+  let vale = true
+  buscar(q).then(v => { if (vale) setRes(v) })
+  return () => { vale = false }
+}, [q])
+const total = res.length   // no state, no effect
+```
+
+Note the counts too: with `total` in state there are renders where the list has one item and the total says zero (`1/0`).
+
+## A review checklist
+
+1. **Each `useEffect`**: does it talk to something outside (network, DOM, subscription)? If it only copies or computes state, delete it.
+2. **Each fetch**: what if it arrives out of order, fails or comes back empty?
+3. **Each `key`**: is it an id from the data?
+4. **`memo` and `useMemo`**: what would be slow without them?
+5. **State**: should this be in the URL, on the server, or computed?
+6. **APIs and imports**: do they exist in your `package.json` version?
+7. **Accessibility**: is a button a `button`, does a field have a `label`, is the error announced?
+
+## How to ask
+
+Ask for the hard case along with the code: "show what happens if the second response arrives first; write the test". Then run it. A convincing explanation is not proof.
+
+## When it is overkill
+
+A throwaway prototype does not need the whole list. Items 2 and 6 remain: wrong results and invented imports ruin even a demo.
+
+## How it is asked
+
+**Common question:** "Review this component." Say what breaks for the user before talking style, in order of severity.
+
+<ExpliqueVoce conceito="revisar-react-de-ia" lang="en" pergunta="Explain how the old search beat the new one." />

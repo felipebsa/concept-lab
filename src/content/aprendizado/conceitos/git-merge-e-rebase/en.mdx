@@ -1,0 +1,109 @@
+There are two ways to bring what changed on main into your branch.
+
+## The problem
+
+Your branch left main three days ago. Main moved on. You have to join them.
+
+## How it works
+
+Merge creates a commit with two parents. Rebase copies your commits after main. The hash depends on the content **and the parent**:
+
+```python roda
+from hashlib import sha1
+
+def commit(msg, parent):
+    text = f"{parent}:{msg}"
+    return sha1(text.encode()).hexdigest()
+
+base = commit("one", "")
+main = commit("three", base)
+mine = commit("two", base)
+redone = commit("two", main)
+print(mine == redone)
+```
+
+<Palpite pergunta="Same content and message on another base: is it the same commit?">
+
+```text saida
+False
+```
+
+No. It is a new commit. Whoever had the old one still has it, and histories split.
+
+</Palpite>
+
+## An analogy
+
+Merge is writing in a diary that two paths met. Rebase is rewriting yours as if you had left later. The comparison breaks because rebase may conflict on each replayed commit.
+
+## When not to use it
+
+If the team merges and history bothers nobody, there is nothing to gain. The most common mistake is rebase followed by `push --force` on a shared branch.
+
+## Going deeper
+
+In our test, with one commit on each side, merge left a diamond in `git log --graph`. Rebase left a single line, with the branch commit's hash replaced.
+
+Pro Git's rule: do not rebase commits that exist outside your repository and that people may have based work on. If you must resend a branch of your own, `git push --force-with-lease` refuses when the remote has something you have not seen, which is safer than `--force`. One catch: a `git fetch` already counts as having seen it, even if you did not look. Adding `--force-if-includes` covers that case.
+
+On a conflict, open the file, decide the result by looking at both intentions, run the tests and only then continue (`git merge --continue` or `git rebase --continue`). To give up, there is `--abort`.
+
+Many projects merge pull requests with **squash**: the branch commits become one on main.
+
+## What goes wrong and the fix
+
+A blind forced push erases the commit a colleague just sent. The `--force-with-lease` check avoids it:
+
+```python roda
+def push(remote, seen, new):
+    if remote != seen:
+        return remote, "refused"
+    return new, "pushed"
+
+print(push("c5", "c4", "r1"))
+print(push("c4", "c4", "r1"))
+```
+
+```text saida
+('c5', 'refused')
+('r1', 'pushed')
+```
+
+In the first case the remote moved since you last looked.
+
+**The errors as they look.** We caused a conflict in a test repository:
+
+```text
+CONFLICT (content): Merge conflict in regra.py
+Automatic merge failed; fix conflicts
+and then commit the result.
+```
+
+The file ends up like this, with both sides marked:
+
+```python
+<<<<<<< HEAD
+multa = 5
+=======
+multa = 3
+>>>>>>> r
+```
+
+Above `=======` is your current branch, below is what is arriving. In a rebase the sides swap: the base (main, for example) is on top and your commit, being replayed onto it, is below. Picking a line blindly is the mistake: someone has to know which fine is right. Remove the marks, keep the right value and run the tests.
+
+The other daily scare is a refused push, when the remote moved:
+
+```text
+ ! [rejected]  main -> main (fetch first)
+error: failed to push some refs
+```
+
+Bring the changes (`git fetch`, then merge or rebase) and push again. `--force` would make the message disappear along with your colleague's work.
+
+## How it gets asked
+
+**Common question:** "What is the difference between merge and rebase?"
+
+Talk about a commit with two parents versus recreated commits, and the rule of not rewriting what is shared.
+
+<ExpliqueVoce conceito="git-merge-e-rebase" lang="en" pergunta="Your colleague wants to rebase main. What do you answer?" />

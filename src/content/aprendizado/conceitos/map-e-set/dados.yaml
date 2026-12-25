@@ -1,0 +1,31 @@
+id: map-e-set
+trilha: c-cpp
+nivel: 2
+apelidos: {"pt": ["std::map", "std::set"], "en": ["std::map", "std::set"]}
+pergunta: {"pt": "Quando usar map e set?", "en": "When do you use map and set?"}
+resposta: {"pt": "map liga uma chave a um valor; set guarda valores sem repetição. Os dois mantêm a ordem e buscam em tempo logarítmico. Ler m[chave] cria a chave se ela não existir.", "en": "map ties a key to a value; set keeps unique values. Both keep order and search in logarithmic time. Reading m[key] creates the key if it is missing."}
+cobrado: ["prova", "entrevista"]
+cobrado_porque: {"pt": "Cai em prova de C e da OBI, e em entrevista de quem pede C ou C++.", "en": "Asked in C exams and olympiads, and in interviews that require C or C++."}
+portas: []
+prerequisitos: ["vector-em-cpp"]
+relacionados: ["priority-queue"]
+codigo: []
+fontes:
+  - {"titulo": "cppreference: std::map", "url": "https://en.cppreference.com/w/cpp/container/map", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Em que ordem o map é percorrido?", "en": "In which order is a map traversed?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Pela chave, crescente", "en": "By key, ascending"}, "explica": {"pt": "A ordem de inserção se perde.", "en": "Insertion order is lost."}}
+      - {"texto": {"pt": "Na ordem de inserção", "en": "Insertion order"}, "explica": {"pt": "Não é guardada.", "en": "It is not kept."}}
+      - {"texto": {"pt": "Aleatória", "en": "Random"}, "explica": {"pt": "Isso lembra o unordered_map.", "en": "That resembles unordered_map."}}
+  - pergunta: {"pt": "Como testar se a chave existe sem criá-la?", "en": "How to test a key without creating it?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "m.count(chave) ou m.find(chave)", "en": "m.count(key) or m.find(key)"}, "explica": {"pt": "Nenhum dos dois insere.", "en": "Neither inserts."}}
+      - {"texto": {"pt": "m[chave] == 0", "en": "m[key] == 0"}, "explica": {"pt": "Cria a chave.", "en": "It creates the key."}}
+      - {"texto": {"pt": "m.size()", "en": "m.size()"}, "explica": {"pt": "Só conta.", "en": "It only counts."}}
+  - pergunta: {"pt": "set = {3, 1, 3} tem quantos elementos?", "en": "How many elements in set = {3, 1, 3}?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "2", "en": "2"}, "explica": {"pt": "Repetidos não entram.", "en": "Duplicates are not stored."}}
+      - {"texto": {"pt": "3", "en": "3"}, "explica": {"pt": "Seria um vector.", "en": "That would be a vector."}}
+      - {"texto": {"pt": "1", "en": "1"}, "explica": {"pt": "3 e 1 são diferentes.", "en": "3 and 1 differ."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

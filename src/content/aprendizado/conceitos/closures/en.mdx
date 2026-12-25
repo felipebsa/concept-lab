@@ -1,0 +1,128 @@
+A list on screen, a "remove" button on each row. No button stores a number, and each one deletes the right item.
+
+## The problem
+
+With a single variable for "the current item", the last one created wins, and every button would delete the same thing. Each button has to remember its own.
+
+## What a closure is
+
+A function carries with it access to the variables of the place where it was created.
+
+```js roda
+function makeCounter() {
+  let total = 0;
+  return () => {
+    total += 1;
+    return total;
+  };
+}
+const a = makeCounter();
+const b = makeCounter();
+console.log(a(), a(), b());
+```
+
+<Palpite pergunta="Does b() answer 3 or 1?">
+
+```text saida
+1 2 1
+```
+
+Each call to `makeCounter` created a new `total`. `a` and `b` share nothing. And nobody outside can change `total`.
+
+</Palpite>
+
+## In real code
+
+From the [lantern exercise](https://github.com/felipebsa/JS-Studies/blob/20f34cdcd0d872cbf01160ddc727e1127a810576/practice/DOM/03/script.js), shortened:
+
+```js
+function renderLantern(l) {
+  const li = document.createElement("li");
+  const rBtn = document.createElement("button");
+  // ...
+  rBtn.addEventListener("click", () => {
+    li.remove();
+    // removes l from the list, updates counter
+  });
+}
+```
+
+The click function runs long after `renderLantern` has finished. It still sees `li` and `l` of that call. Seven lanterns, seven calls, seven pairs.
+
+## It is the variable, not a snapshot
+
+```js roda
+let price = 10;
+const read = () => price;
+price = 25;
+console.log(read());
+```
+
+```text saida
+25
+```
+
+## An analogy
+
+A backpack the function takes when it leaves home. The picture fails on the detail above: there are no copies inside, only a link to the variables. If they change, the function sees the new value.
+
+## What it is for
+
+- keeping hidden state, like the counter;
+- configuring a function once and using it many times;
+- tying an event to its data, like the button.
+
+## Only once
+
+A payment button must not fire twice. The closure keeps the memory with no global variable:
+
+```js roda
+function once(fn) {
+  let done = false;
+  return (...args) => {
+    if (done) return "ignored";
+    done = true;
+    return fn(...args);
+  };
+}
+const pay = once((v) => `paid ${v}`);
+console.log(pay(30));
+console.log(pay(30));
+```
+
+```text saida
+paid 30
+ignored
+```
+
+`done` and `fn` live as long as `pay` exists. This only protects the screen: the server still has to handle a [repeated request](/en/aprendizado/conceito/idempotencia).
+
+## The common stale value mistake
+
+A closure reads the variable it captured, not a similar one created later:
+
+```js roda
+let list = ["a"];
+const count = () => list.length;
+const old = list;
+list = ["a", "b"];
+console.log(count(), old.length);
+```
+
+```text saida
+2 1
+```
+
+`count` follows the variable `list`. `old` kept the reference to the first array. When a listener shows outdated data, ask which of the two it held on to.
+
+## When not to use it
+
+If many objects need the same behaviour, a [class](/en/aprendizado/conceito/classes-em-js) method is created once, while a closure creates one function per object. The most common mistake is leaving a listener or a `setInterval` on forever, holding in memory everything it sees.
+
+## How it gets asked
+
+**Common question:** "What is a closure? Give a real use."
+
+Define it in one sentence, show the counter and mention an event. Say that the variable is remembered, not the value.
+
+<ExpliqueVoce conceito="closures" lang="en" pergunta="How does each button delete only its own row?" />

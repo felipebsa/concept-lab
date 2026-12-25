@@ -1,0 +1,129 @@
+Em C não existe tipo texto. Existe um vetor de letras com um sinal de fim.
+
+## O problema
+
+Sem saber onde o texto acaba, nenhuma função consegue imprimir ou comparar.
+
+## Como funciona
+
+O fim é o caractere nulo, `'\0'`. `strlen` conta até ele; `sizeof` conta o vetor inteiro:
+
+```c
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char s[] = "oi";
+    printf("%zu %zu\n",
+           strlen(s), sizeof s);
+}
+```
+
+```text
+2 3
+```
+
+<Palpite pergunta="s foi criada com o texto oi. Quais são os dois números?">
+
+2 e 3. A terceira posição guarda o terminador.
+
+</Palpite>
+
+## O que dá errado
+
+Quatro posições não cabem "casa", que precisa de cinco:
+
+```c
+#include <string.h>
+
+int main(void) {
+    char s[4];
+    strcpy(s, "casa");
+    return s[0] == 'x';
+}
+```
+
+```text
+AddressSanitizer: stack-buffer-overflow
+```
+
+`strcpy` copia até achar o nulo e não pergunta se há espaço.
+
+## O conserto
+
+Conferir antes de copiar, e tratar o caso em que não cabe:
+
+```c
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    const char *origem = "casa";
+    char s[4] = "";
+    size_t n = strlen(origem);
+    if (n < sizeof s)
+        memcpy(s, origem, n + 1);
+    else
+        puts("nao cabe");
+}
+```
+
+```text
+nao cabe
+```
+
+## Ler uma linha
+
+`fgets(nome, 100, stdin)` respeita o tamanho e deixa o `\n` no texto. O costume é trocar o último caractere por `'\0'`:
+
+```c
+nome[strcspn(nome, "\n")] = '\0';
+```
+
+Essa forma é mais segura que `nome[strlen(nome) - 1]`: se a última linha do arquivo vier sem quebra, aquela apagaria uma letra do texto, e com o texto vazio o índice cairia fora do vetor. Confira também se `fgets` devolveu `NULL`: aí não houve leitura.
+
+Para comparar, use `strcmp(a, b) == 0`. `a == b` compara endereços.
+
+## Comparar
+
+Dois vetores com o mesmo texto continuam sendo dois lugares diferentes:
+
+```c
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+  char a[] = "sim";
+  char b[] = "sim";
+  printf("%d %d\n", a == b,
+         strcmp(a, b) == 0);
+}
+```
+
+```text
+0 1
+```
+
+O primeiro número é 0 porque `a == b` compara os endereços. O segundo é 1 porque `strcmp` percorre as letras e devolve zero quando são iguais. Para ordenar, o sinal do resultado diz quem vem antes: negativo se `a` vem antes de `b`. A ordem é a dos códigos dos caracteres, então "Z" vem antes de "a".
+
+Acentos ocupam mais de um `char` em UTF-8, e por isso `strlen` conta bytes, não letras.
+
+## Uma analogia
+
+Um colar de contas com uma conta preta no fim. Quem lê vai contando até a preta. A comparação falha porque, se a conta preta cair, a leitura continua pelo que estiver ao lado.
+
+## Quando não usar
+
+Em C++, `std::string` cresce sozinha, compara com `==` e sabe o tamanho. Fique no `char[]` quando a prova pede C ou a biblioteca exige.
+
+## Como cobram isso
+
+**Pergunta comum:** "Por que strcpy é perigosa?"
+
+Ela não recebe o tamanho do destino. Diga como conferir antes, e o papel do terminador.
+
+**Pergunta de aprofundamento:** "Qual o custo de chamar strlen na condição de um laço?"
+
+Ela percorre a string a cada volta, e um laço simples vira quadrático. Calcule o tamanho uma vez, antes.
+
+<ExpliqueVoce conceito="string-em-c" lang="pt" pergunta="Desenhe as posições de memória da palavra oi." />

@@ -1,0 +1,117 @@
+You create `{ title: "x" }` and call `toString` on it. You never wrote that method, and it answers.
+
+## The problem
+
+A thousand lanterns with the same `describe` method. Copying the function into each one wastes memory, and fixing it later would mean touching all of them.
+
+## The chain
+
+```js roda
+const base = {
+  describe() {
+    return `${this.title} (${this.votes})`;
+  },
+};
+const l = Object.create(base);
+l.title = "My dog";
+l.votes = 3;
+
+console.log(l.describe());
+console.log(Object.hasOwn(l, "describe"));
+console.log(Object.getPrototypeOf(l) === base);
+```
+
+<Palpite pergunta="Is describe a property of l itself?">
+
+```text saida
+My dog (3)
+false
+true
+```
+
+No. It was not found on `l`, so the search went up to `base` and called that function, with `this` being `l`.
+
+</Palpite>
+
+## Finding and shadowing
+
+```js roda
+const parent = { a: 1, b: 2 };
+const child = Object.create(parent);
+child.b = 20;
+console.log(child.a, child.b, child.c);
+
+parent.a = 100;
+console.log(child.a);
+```
+
+```text saida
+1 20 undefined
+100
+```
+
+Writing creates the property **on the object itself** and shadows the one above. Reading climbs the chain. And since it is a link, not a copy, changing the prototype shows in the child.
+
+## You already use it
+
+```js roda
+const list = [1, 2];
+const p = Array.prototype;
+console.log(Object.hasOwn(list, "map"));
+console.log(Object.hasOwn(p, "map"));
+```
+
+```text saida
+false
+true
+```
+
+Every array climbs to `Array.prototype` to find `map`, `filter` and `push`.
+
+## An analogy
+
+A question you cannot answer goes to whoever taught you, and so on. The picture fails because the borrowed function runs on **your** data, through `this`.
+
+## Where it ends
+
+The chain ends at `null`. An object literal goes up to `Object.prototype` and from there to `null`. Reading something that exists nowhere gives `undefined`, with no error, which is why a mistyped name slips by quietly.
+
+## What new does
+
+Before classes, and still underneath them, a function called with `new` creates an object linked to that function's own `prototype`:
+
+```js roda
+function Vote(author) {
+  this.author = author;
+}
+Vote.prototype.text = function () {
+  return `vote by ${this.author}`;
+};
+const v = new Vote("Ana");
+console.log(v.text());
+const proto = Object.getPrototypeOf(v);
+console.log(proto === Vote.prototype);
+```
+
+```text saida
+vote by Ana
+true
+```
+
+Four steps: create an empty object, link it to the prototype, run the function with `this` being it and return it. Forgetting `new` in strict code throws, because `this` is `undefined`.
+
+## Own or inherited
+
+`Object.keys` lists only the object's own properties. A `for...in` loop also walks inherited enumerable ones, which is why it surprises people. To ask whether the data belongs to the object, use `Object.hasOwn`.
+
+## When not to use it
+
+Do not change the language's own prototypes, such as `Array.prototype`: your method may clash with one the language adds later. Long chains also make code harder to read. To share behaviour, a function that takes the object is often enough. The most common mistake is confusing `prototype`, a property of functions and classes, with an object's prototype.
+
+## How it gets asked
+
+**Common question:** "What is the prototype chain?"
+
+Describe the lookup: object, prototype, up to `null`. Say that `class` uses the same mechanism.
+
+<ExpliqueVoce conceito="prototipos" lang="en" pergunta="How does l call a method it does not have?" />

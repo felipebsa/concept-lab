@@ -1,0 +1,32 @@
+id: vetor-em-c
+trilha: c-cpp
+nivel: 1
+apelidos: {"pt": ["array", "vetor"], "en": ["array"]}
+pergunta: {"pt": "Como um vetor chega a uma função em C?", "en": "How does an array reach a function in C?"}
+resposta: {"pt": "Como um ponteiro para o primeiro elemento. O tamanho não vai junto, então passe-o como outro argumento. Acessar fora dos limites não é conferido pela linguagem.", "en": "As a pointer to its first element. The size does not travel with it, so pass it separately. The language does not check out of bounds access."}
+cobrado: ["prova", "entrevista"]
+cobrado_porque: {"pt": "Cai em prova de C e da OBI, e em entrevista de quem pede C ou C++.", "en": "Asked in C exams and olympiads, and in interviews that require C or C++."}
+portas: []
+prerequisitos: ["ponteiro"]
+relacionados: ["string-em-c"]
+codigo: [{"repo": "felipebsa/Language-C", "caminho": "Lesson06/student_array.c", "commit": "62a61ce6f7e521d5431a5964eeffc1d16b7f819c", "linhas": "12-32"}]
+fontes:
+  - {"titulo": "cppreference: Array declaration", "url": "https://en.cppreference.com/w/c/language/array", "acessado": "2026-12-24"}
+  - {"titulo": "Clang: AddressSanitizer", "url": "https://clang.llvm.org/docs/AddressSanitizer.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Dentro da função, sizeof v de um parâmetro int v[] dá o quê?", "en": "Inside a function, what is sizeof v for a parameter int v[]?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "O tamanho de um ponteiro", "en": "The size of a pointer"}, "explica": {"pt": "O vetor virou ponteiro.", "en": "The array became a pointer."}}
+      - {"texto": {"pt": "O número de elementos", "en": "The number of elements"}, "explica": {"pt": "Nem em quem chamou: lá dá bytes.", "en": "Not even in the caller: there it gives bytes."}}
+      - {"texto": {"pt": "O total de bytes do vetor", "en": "The array's total bytes"}, "explica": {"pt": "Só onde o vetor foi declarado.", "en": "Only where it was declared."}}
+  - pergunta: {"pt": "Vetor de 3 posições. Qual índice é o último válido?", "en": "An array of 3. Which is the last valid index?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "2", "en": "2"}, "explica": {"pt": "Começa em 0.", "en": "It starts at 0."}}
+      - {"texto": {"pt": "3", "en": "3"}, "explica": {"pt": "É um a mais.", "en": "One too far."}}
+      - {"texto": {"pt": "1", "en": "1"}, "explica": {"pt": "Há três.", "en": "There are three."}}
+  - pergunta: {"pt": "C avisa ao acessar v[3] em execução?", "en": "Does C report v[3] at run time?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, é comportamento indefinido", "en": "No, it is undefined behaviour"}, "explica": {"pt": "Só ferramentas como o sanitizer acusam.", "en": "Only tools such as sanitizers report it."}}
+      - {"texto": {"pt": "Sim, lança exceção", "en": "Yes, it throws"}, "explica": {"pt": "C não tem exceções.", "en": "C has no exceptions."}}
+      - {"texto": {"pt": "Devolve zero", "en": "It returns zero"}, "explica": {"pt": "Não há garantia.", "en": "No guarantee."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

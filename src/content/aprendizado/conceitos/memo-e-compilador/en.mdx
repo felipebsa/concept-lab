@@ -1,0 +1,74 @@
+Someone added `memo` to the table row to speed it up, and nothing changed. The reason is usually one line above.
+
+## The problem
+
+Same list screen, now with an `onClick` on each row. We changed the search once (React 19.3, no compiler). "função nova" means new function:
+
+```jsx
+function Tela() {
+  const [busca, setBusca] = useState('')
+  const aoClicar = () => {}              // new
+  const fixo = useCallback(() => {}, []) // same one
+  // ...<LinhaMemo aoClicar={???} />
+}
+```
+
+<Palpite pergunta="With memo, passing aoClicar, are the rows skipped?">
+
+```text
+memo + função nova   Tela, Linha Uno, Linha Gol
+memo + useCallback   Tela
+```
+
+Not with the new function. Each `Tela` render creates another function, and `memo` compares by identity.
+
+</Palpite>
+
+## The three tools
+
+| Tool | Keeps | Use it to |
+| --- | --- | --- |
+| `memo` | a component's last result | skip a child with equal props |
+| `useMemo` | a computed value | expensive work, or an object that must stay the same |
+| `useCallback` | a function | hand the same function to whoever compares |
+
+`useCallback` alone speeds up nothing. It only matters if the receiver compares: a `memo` child or a dependency list.
+
+## What the compiler does
+
+The React Compiler is a build step that memoizes for you. We ran this component through plugin 1.0.0:
+
+```jsx
+export function Lista({ itens, filtro }) {
+  const visiveis =
+    itens.filter(i => i.nome.includes(filtro))
+  return <ul>{visiveis.map(
+    i => <li key={i.id}>{i.nome}</li>)}</ul>
+}
+```
+
+Part of the output:
+
+```js
+const $ = _c(7);
+// ...
+if ($[0] !== filtro || $[1] !== itens) {
+  // filters and builds the <li> again
+} else {
+  t1 = $[2];
+}
+```
+
+It created a 7-slot cache and only redoes the filter when `itens` or `filtro` change. It is the `useMemo` nobody wrote.
+
+## When not to use it
+
+Memoization costs reading effort, memory and a new way to be wrong: an incomplete dependency list that serves stale values. In a cheap component the gain never shows. Without the compiler, memoize what the Profiler pointed at. With it, start with nothing manual and keep `useMemo` for when you must guarantee identity.
+
+The compiler relies on the Rules of React: pure components, no mutating props or state in place. `list.sort()` on a prop is the mistake it does not fix.
+
+## How it is asked
+
+**Common question:** "`useMemo` versus `useCallback`?" Value versus function, and above all: when they make **no** difference.
+
+<ExpliqueVoce conceito="memo-e-compilador" lang="en" pergunta="Explain why memo did not help with the new function." />

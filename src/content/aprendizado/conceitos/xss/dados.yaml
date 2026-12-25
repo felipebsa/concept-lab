@@ -1,0 +1,31 @@
+id: xss
+trilha: entrega
+nivel: 2
+apelidos: {"pt": ["cross-site scripting"], "en": ["cross-site scripting"]}
+pergunta: {"pt": "O que é XSS e como evitar?", "en": "What is XSS and how to prevent it?"}
+resposta: {"pt": "Texto de alguém vira script na página de outra pessoa. A defesa é escapar conforme o lugar onde o texto entra, usar o que o framework já escapa e não inserir HTML cru. Bloquear só a palavra script não resolve.", "en": "Someone's text becomes a script on another person's page. The defence is encoding for where the text lands, using what the framework already escapes and not inserting raw HTML. Blocking the word script is not enough."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "É o que mais se cobra de segurança para quem faz web.", "en": "It is the most asked security topic for web developers."}
+portas: []
+prerequisitos: ["injecao-de-sql"]
+relacionados: ["csrf", "html-perigoso-no-react"]
+codigo: []
+fontes:
+  - {"titulo": "OWASP: XSS Prevention", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Qual é a defesa principal?", "en": "What is the main defence?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Codificar a saída conforme o contexto", "en": "Encode output for its context"}, "explica": {"pt": "HTML, atributo, URL e script pedem regras diferentes.", "en": "HTML, attribute, URL and script need different rules."}}
+      - {"texto": {"pt": "Proibir a palavra script", "en": "Ban the word script"}, "explica": {"pt": "Há muitos outros caminhos.", "en": "There are many other routes."}}
+      - {"texto": {"pt": "Usar HTTPS", "en": "Use HTTPS"}, "explica": {"pt": "Protege o transporte.", "en": "It protects transport."}}
+  - pergunta: {"pt": "innerHTML com texto do usuário. O que usar para texto puro?", "en": "innerHTML with user text. What for plain text?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "textContent", "en": "textContent"}, "explica": {"pt": "Ele não interpreta marcação.", "en": "It does not parse markup."}}
+      - {"texto": {"pt": "outerHTML", "en": "outerHTML"}, "explica": {"pt": "Também interpreta.", "en": "It parses too."}}
+      - {"texto": {"pt": "eval", "en": "eval"}, "explica": {"pt": "É pior.", "en": "It is worse."}}
+  - pergunta: {"pt": "Tipos de XSS?", "en": "Kinds of XSS?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Refletido, guardado e no DOM", "en": "Reflected, stored and DOM based"}, "explica": {"pt": "Muda onde o texto passa.", "en": "They differ in where the text flows."}}
+      - {"texto": {"pt": "Só um", "en": "Only one"}, "explica": {"pt": "Há três clássicos.", "en": "There are three classic ones."}}
+      - {"texto": {"pt": "Ativo e passivo", "en": "Active and passive"}, "explica": {"pt": "Não é a divisão usual.", "en": "Not the usual split."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

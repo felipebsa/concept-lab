@@ -1,0 +1,98 @@
+The deploy button need not be the risky moment.
+
+## The problem
+
+The new screen reaches everyone at once, fails, and going back needs another hurried build.
+
+## How it works
+
+The flag decides who sees it by a stable number per person:
+
+```python roda
+from hashlib import sha256
+
+def sees_new(user, percent):
+    h = sha256(str(user).encode())
+    return int(h.hexdigest(), 16) % 100 \
+        < percent
+
+for p in (0, 100):
+    print(p, sum(sees_new(u, p)
+                 for u in range(50)))
+```
+
+<Palpite pergunta="At 0%, how many of the 50 see the new screen? At 100%?">
+
+```text saida
+0 0
+100 50
+```
+
+None and all. In between, each person always lands on the same side.
+
+</Palpite>
+
+## An analogy
+
+A water tap: the work is done and you open it little by little. The comparison breaks because the database does not go back with the flag.
+
+## When not to use it
+
+For a small fix, just deploy. The most common mistake is never deleting old flags.
+
+## Going deeper
+
+Rolling back code is easy; rolling back **data** is not. Database changes must coexist with the previous version: add first, use next, only then remove.
+
+Watch before increasing: errors, response time and the action that matters (completed payments, say). Decide beforehand the number that makes you switch off.
+
+With several flags, join the feature name to the id before hashing. With the id alone, the same people always go first.
+
+**What goes wrong and the fix.** Drawing on each visit makes the screen flicker between versions:
+
+```python roda
+import random
+random.seed(1)
+
+visits = [random.random() < .5
+          for _ in range(6)]
+print(len(set(visits)))
+
+stable = [7 % 100 < 50
+          for _ in range(6)]
+print(len(set(stable)))
+```
+
+```text saida
+2
+1
+```
+
+With a draw the same person saw both versions; with the identifier, always one.
+
+**When to switch off.** Decide the limit beforehand, in numbers, so the call does not depend on who is watching:
+
+```python roda
+def decide(errors, requests, limit=1):
+    rate = errors * 100 / requests
+    return "switch off" if rate > limit \
+        else "keep"
+
+print(decide(2, 1000))
+print(decide(30, 1000))
+```
+
+```text saida
+keep
+switch off
+```
+
+Compare the new group's rate with the old one's, not with zero: there is always some background error. And with few requests the rate swings widely, so wait for a minimum volume before concluding.
+
+## How it gets asked
+
+**Common question:** "How would you ship a risky change?"
+
+A flag that is off, gradual release, what to watch and how to go back, database included.
+
+<ExpliqueVoce conceito="publicar-nao-e-liberar" lang="en" pergunta="Which change of yours should have shipped behind a flag?" />

@@ -1,0 +1,31 @@
+id: memo-e-compilador
+trilha: frontend
+nivel: 3
+pergunta: {"pt": "Quando usar memo, useMemo e useCallback, e o que o React Compiler muda?", "en": "When to use memo, useMemo and useCallback, and what does the React Compiler change?"}
+resposta: {"pt": "memo pula o filho se as props forem iguais por identidade; useMemo guarda um valor e useCallback guarda uma função entre renderizações. Só servem juntos quando algo caro depende deles. O React Compiler faz essa memoização no build, e aí a escrita manual vira exceção.", "en": "memo skips a child if props are identical; useMemo keeps a value and useCallback keeps a function between renders. They only help when something expensive depends on them. The React Compiler does this memoization at build time, so writing it by hand becomes the exception."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "useMemo contra useCallback é pergunta clássica, e código com memoização inútil aparece em revisão.", "en": "useMemo versus useCallback is a classic question, and useless memoization shows up in review."}
+portas: []
+prerequisitos: ["quando-renderiza-de-novo"]
+relacionados: ["revisar-react-de-ia"]
+fontes:
+  - {"titulo": "React: React Compiler", "url": "https://react.dev/learn/react-compiler/introduction", "acessado": "2026-12-24"}
+  - {"titulo": "React: useMemo", "url": "https://react.dev/reference/react/useMemo", "acessado": "2026-12-24"}
+  - {"titulo": "React: useCallback", "url": "https://react.dev/reference/react/useCallback", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Um filho com memo recebe onClick={() => salvar()}. O que acontece quando o pai renderiza?", "en": "A memo child receives onClick={() => salvar()}. What happens when the parent renders?"}
+    alternativas:
+      - {"texto": {"pt": "O filho é pulado: o texto da função é igual", "en": "The child is skipped: the code is the same"}, "explica": {"pt": "O React não compara o código.", "en": "React does not compare code."}}
+      - {"texto": {"pt": "Dá erro", "en": "It errors"}, "explica": {"pt": "É código válido.", "en": "It is valid code."}}
+      - {"texto": {"pt": "O filho renderiza: a função é nova", "en": "The child renders: the function is new"}, "explica": {"pt": "A comparação é por identidade.", "en": "The comparison is by identity."}, "correta": true}
+  - pergunta: {"pt": "useCallback(fn, deps) guarda o quê?", "en": "What does useCallback(fn, deps) keep?"}
+    alternativas:
+      - {"texto": {"pt": "A própria função", "en": "The function itself"}, "explica": {"pt": "Ela só troca quando as deps mudam.", "en": "It only changes when the deps change."}, "correta": true}
+      - {"texto": {"pt": "O resultado da função", "en": "The function result"}, "explica": {"pt": "Isso é o useMemo.", "en": "That is useMemo."}}
+      - {"texto": {"pt": "Os argumentos", "en": "The arguments"}, "explica": {"pt": "Não há cache por argumento.", "en": "There is no cache per argument."}}
+  - pergunta: {"pt": "O que o React Compiler faz?", "en": "What does the React Compiler do?"}
+    alternativas:
+      - {"texto": {"pt": "Elimina toda renderização", "en": "Removes all rendering"}, "explica": {"pt": "Ele só evita trabalho repetido.", "en": "It only avoids repeated work."}}
+      - {"texto": {"pt": "Corrige mutação de props", "en": "Fixes prop mutation"}, "explica": {"pt": "Ele depende das regras do React.", "en": "It relies on the Rules of React."}}
+      - {"texto": {"pt": "Memoiza no build, sem mudar seu código fonte", "en": "Memoizes at build time without changing your source"}, "explica": {"pt": "A saída compilada ganha um cache.", "en": "The compiled output gets a cache."}, "correta": true}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

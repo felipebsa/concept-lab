@@ -1,0 +1,78 @@
+Um pull request é um pedido de leitura. Facilite a leitura.
+
+## O problema
+
+Um PR de 40 arquivos espera dias, recebe um "parece bom" e quebra algo que ninguém viu.
+
+## Como funciona
+
+Antes de abrir, confira o tamanho e a mistura de assuntos:
+
+```python roda
+mudancas = [("app/multa.py", 30),
+            ("tests/test_multa.py", 40),
+            ("web/cores.css", 120),
+            ("web/menu.js", 210)]
+
+areas = {a.split("/")[0]
+         for a, _ in mudancas}
+print(sum(n for _, n in mudancas))
+print(sorted(areas))
+```
+
+<Palpite pergunta="Quantos assuntos este PR parece ter?">
+
+```text saida
+400
+['app', 'tests', 'web']
+```
+
+Pelo menos dois: a multa, com seu teste, e a aparência. Vale separar.
+
+</Palpite>
+
+## Uma analogia
+
+Mandar um capítulo para revisão em vez do livro. A comparação falha porque capítulos se leem em ordem, e PRs dependentes precisam ser empilhados com cuidado.
+
+## Quando não usar
+
+Uma renomeação automática em cem arquivos pode ser um PR grande e fácil. O erro mais comum é dividir de um jeito que deixa a main quebrada no meio do caminho.
+
+## Indo mais fundo
+
+Uma descrição útil cabe em cinco linhas: **qual o problema**, **o que mudou**, **como testei** (comando ou passos), **o que não faz** e **onde quero atenção**. A última é a que mais economiza tempo de quem revisa.
+
+Leia o próprio diff antes de pedir revisão. É onde aparecem o `print` esquecido, o arquivo que não devia ter ido e o segredo colado sem querer.
+
+Se o trabalho é grande, divida por passos que funcionam sozinhos: primeiro a coluna nova, depois o código que escreve nela, depois a tela. Uma chave desligada permite unir código ainda não usado, assunto da [aula de CI](/aprendizado/aula/entrega/integracao-e-liberacao).
+
+Vale dizer também o que você decidiu não fazer e por quê. Isso evita que a revisão vire a discussão de uma funcionalidade que ninguém pediu.
+
+## O que dá errado e o conserto
+
+Um PR que renomeia e muda regra ao mesmo tempo esconde a mudança. Separando, ela fica visível:
+
+```python roda
+antes = "def total(v): return v + 2"
+renomeado = antes.replace("total", "soma")
+depois = renomeado.replace("+ 2", "+ 3")
+
+print(antes == renomeado)
+print(renomeado == depois)
+```
+
+```text saida
+False
+False
+```
+
+Juntos, os dois diffs viram um só e o `+ 3` passa como parte da renomeação. Em dois PRs, o segundo tem uma linha.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você trabalha com pull requests?"
+
+Fale de tamanho, descrição, testes e de como reage a comentários. Dê um exemplo que aconteceu com você.
+
+<ExpliqueVoce conceito="pull-request-pequeno" lang="pt" pergunta="Escreva a descrição do seu último commit como se fosse um PR." />

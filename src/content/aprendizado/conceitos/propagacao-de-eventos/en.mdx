@@ -1,0 +1,102 @@
+A card opens its details when clicked. Inside there is a delete button. Clicking delete deletes and also opens.
+
+## The problem
+
+A click on the button is also a click on everything that contains it.
+
+## The path of an event
+
+The event goes down from the top to the target, the **capture** phase, then back up, the **bubbling** phase. Almost every listener runs on the way up.
+
+```js
+const outer = document.querySelector("#fora");
+const inner = document.querySelector("#dentro");
+
+outer.addEventListener("click",
+  () => console.log("outer, capture"), true);
+inner.addEventListener("click",
+  () => console.log("button"));
+outer.addEventListener("click", (e) =>
+  console.log("outer:", e.target.id,
+    e.currentTarget.id));
+inner.click();
+```
+
+<Palpite pergunta="In what order do the three messages come out?">
+
+```text saida
+outer, capture
+button
+outer: dentro fora
+```
+
+First the capture listener, on the way down. Then the target. Last the outer one, on the way up. The ids in this page are `fora` (outer) and `dentro` (inner).
+
+</Palpite>
+
+## target and currentTarget
+
+`target` is where the event started and does not change. `currentTarget` is the element the running listener was attached to. On the last line, the click was born in `dentro` and heard in `fora`.
+
+## Stopping and cancelling
+
+Two different things:
+
+- `e.stopPropagation()`: the event does not move on to the next elements.
+- `e.preventDefault()`: the browser skips its default action, such as submitting the form.
+
+On the card, the delete button calls `stopPropagation`. Or the card's listener checks where the click came from and ignores the button, which leaves other listeners alone.
+
+## An analogy
+
+A bubble rising from the bottom and passing every floor. The picture fails because before rising the event goes down, and you can catch it on the way.
+
+## Attaching and detaching
+
+```js
+const onLeave = new AbortController();
+button.addEventListener("click", save,
+  { signal: onLeave.signal });
+button.addEventListener("click", greet,
+  { once: true });
+onLeave.abort(); // removes the save one
+```
+
+`once` removes the listener after the first call. To remove with `removeEventListener` you need the **same** function: an arrow written again is [another object](/en/aprendizado/conceito/valor-e-referencia).
+
+## The page in the example
+
+```html
+<div id="fora">
+  <button id="dentro">ok</button>
+</div>
+```
+
+## Forms
+
+Submitting a form reloads the page by default. Listen for `submit` on the form, not `click` on the button: that way the Enter key goes through your code too.
+
+```js
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  add(input.value.trim());
+});
+```
+
+The event belongs to the form, `preventDefault` holds the reload and the data stays on screen. Without it, the message you showed disappears along with the page.
+
+## Which function is listening
+
+Attaching the **same** function twice to an element counts once. Two identical arrows are two functions, and the click runs both. It is a common source of "it saved twice": the code that attaches the listener ran again.
+
+## When not to use it
+
+Avoid `stopPropagation` as a reflex: it hides the click from code that also needed it, such as the one closing a menu on an outside click. The cost shows up months later, in a component that looks unrelated. The most common mistake is confusing it with `preventDefault`.
+
+## How it gets asked
+
+**Common question:** "What is event bubbling?"
+
+Mention both directions, `target` versus `currentTarget`, and link it to [delegation](/en/aprendizado/conceito/delegacao-de-eventos).
+
+<ExpliqueVoce conceito="propagacao-de-eventos" lang="en" pergunta="Why did deleting also open the card?" />

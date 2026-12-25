@@ -1,0 +1,115 @@
+You ask for "0 milliseconds from now" and the line below still runs first.
+
+## The problem
+
+```js roda
+console.log("1");
+setTimeout(() => console.log("timer"), 0);
+Promise.resolve().then(() => console.log("then"));
+console.log("2");
+```
+
+<Palpite pergunta="In what order do the four lines come out?">
+
+```text saida
+1
+2
+then
+timer
+```
+
+First the current code to the end. Then the promise queue. The timer comes last.
+
+</Palpite>
+
+## The three parts
+
+- **Stack:** what is running now.
+- **Microtask queue:** `then`, `catch`, whatever follows `await`, `queueMicrotask`.
+- **Task queue:** timers, clicks, network responses.
+
+The rule: once the stack is empty, **all** microtasks run, including the ones created meanwhile. Then one task. Repeat.
+
+## A microtask that creates a microtask
+
+```js roda
+setTimeout(() => console.log("timer"), 0);
+queueMicrotask(() => {
+  console.log("m1");
+  queueMicrotask(() => console.log("m2"));
+});
+```
+
+```text saida
+m1
+m2
+timer
+```
+
+`m2` was born after the timer and still went first. A microtask that always creates another starves the timer forever.
+
+## Run to completion
+
+```js roda
+const start = Date.now();
+setTimeout(() => {
+  const d = Date.now() - start;
+  console.log(d >= 100);
+}, 0);
+while (Date.now() - start < 100) {}
+console.log("loop done");
+```
+
+```text saida
+loop done
+true
+```
+
+The 0 ms timer waited at least 100. Nothing interrupts running code, and in a browser that means a screen ignoring clicks.
+
+## An analogy
+
+A single clerk. They serve one customer to the end. Before calling the next number, they clear every urgent note on the desk. The picture fails because waiting for the network does not keep the clerk busy: the browser does the waiting, and only the response joins the queue.
+
+## Where it shows up
+
+In the [exercise that fetches data](https://github.com/felipebsa/JS-Studies/blob/20f34cdcd0d872cbf01160ddc727e1127a810576/practice/DOM/04/script.js), `loadLanterns()` is called on the last line. The local list is drawn first, and the API items arrive when the response does, without freezing the page.
+
+## Splitting heavy work
+
+If a long computation cannot move to a Worker, break it into pieces and give up the turn between them:
+
+```js roda
+const pause = () =>
+  new Promise((ok) => setTimeout(ok, 0));
+
+async function add(total) {
+  let sum = 0;
+  for (let i = 1; i <= total; i++) {
+    sum += i;
+    if (i % 1000 === 0) await pause();
+  }
+  console.log("sum", sum);
+}
+setTimeout(() => console.log("other task"), 0);
+await add(3000);
+```
+
+```text saida
+other task
+sum 4501500
+```
+
+The other task got in halfway. The pause has to be a **task**: awaiting an already resolved promise only creates a microtask and does not give clicks a turn.
+
+## When not to use it
+
+Do not use `setTimeout(..., 0)` to "wait until it is ready": you are betting on an order. Wait for the promise or the event. For heavy computation the event loop does not help: move it to a Web Worker. The most common mistake is believing `async` makes a computation run in parallel.
+
+## How it gets asked
+
+**Common question:** "What is the output order of this code?"
+
+Split it in three: synchronous, microtasks, tasks. State the rule before answering.
+
+<ExpliqueVoce conceito="event-loop" lang="en" pergunta="Why does then get ahead of setTimeout?" />

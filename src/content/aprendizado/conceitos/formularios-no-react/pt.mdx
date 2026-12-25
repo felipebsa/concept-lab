@@ -1,0 +1,78 @@
+O formulário de cliente mostra "Nome curto demais" e, ao mesmo tempo, apaga o que a pessoa digitou. Para entender o porquê, comece pelas duas formas de guardar o valor.
+
+## Controlado: o estado manda
+
+```jsx
+const [v, set] = useState('')
+<input value={v}
+  onChange={e => set(e.target.value.toUpperCase())} />
+```
+
+O que aparece no campo é sempre o estado. Cada tecla chama `set` e renderiza de novo. Digitamos três letras num teste com React 19.3:
+
+```text
+controlado: ANA renders: 4
+```
+
+Uma renderização inicial e uma por tecla. Isso é normal e barato em um campo, e é o que permite máscara, contador e botão que liga conforme o texto.
+
+## No envio: o DOM guarda
+
+Se o valor só interessa quando a pessoa envia, não precisa de estado. No React 19, passe uma função em `action`: ela recebe o `FormData` com tudo que tem `name`. `useActionState` guarda o que a função devolve e diz se ela ainda está rodando.
+
+```jsx
+async function salvar(anterior, dados) {
+  const nome = dados.get('nome').trim()
+  if (nome.length < 2)
+    return { erro: 'Nome curto demais', nome }
+  return { salvo: nome }
+}
+
+function Cadastro() {
+  const [estado, enviar, pendente] =
+    useActionState(salvar, {})
+  return (
+    <form action={enviar}>
+      <input name="nome" />
+      <p>{estado.erro}</p>
+      <button disabled={pendente}>Salvar</button>
+    </form>
+  )
+}
+```
+
+<Palpite pergunta="A pessoa digita só A e envia. O campo continua com A?">
+
+```text
+sem devolver o valor: erro="Nome curto demais" campo=""
+com defaultValue do estado: erro="Nome curto demais" campo="A"
+```
+
+Não continua. Quando a action termina sem lançar, o React limpa os campos não controlados. Um erro de validação **devolvido** é um término normal. A segunda linha usa `<input name="nome" defaultValue={estado.nome} />`: o valor volta.
+
+</Palpite>
+
+## No código real
+
+O Nidaris usa o outro caminho: campos controlados num objeto `values` e um `onSubmit`, que trava o envio, chama a API e mostra o erro.
+
+```jsx
+async function submit(event) {
+  event.preventDefault()
+  setError(null)
+  setSaving(true)
+  // monta o corpo e chama a API
+}
+```
+
+Ali o formulário muda conforme o que se escolhe (campos extras por tipo de imóvel), então ter o valor no estado paga o custo.
+
+## Cuidados
+
+Validar no navegador ajuda a pessoa e não protege nada: a API precisa validar de novo. E desabilitar o botão durante o envio evita o clique duplo, mas não substitui [idempotência](/aprendizado/conceito/idempotencia) no servidor.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença entre componente controlado e não controlado?" Boa resposta: quem guarda o valor (estado ou DOM), o que cada um facilita e um caso para cada.
+
+<ExpliqueVoce conceito="formularios-no-react" lang="pt" pergunta="Explique por que o campo ficou vazio depois do erro." />

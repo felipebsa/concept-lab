@@ -1,0 +1,115 @@
+Counting things and knowing whether you have seen something: that is what they are for.
+
+## The problem
+
+With a `vector`, finding a name means looking one by one. With thousands of names and thousands of queries, time runs out.
+
+## How it works
+
+```cpp
+#include <iostream>
+#include <map>
+#include <set>
+#include <string>
+
+int main() {
+    std::map<std::string, int> m;
+    for (auto p : {"b", "a", "b"})
+        m[p]++;
+    for (auto &[k, n] : m)
+        std::cout << k << n << " ";
+    std::set<int> s = {3, 1, 3};
+    std::cout << "| " << s.size() << "\n";
+}
+```
+
+```text
+a1 b2 | 2
+```
+
+<Palpite pergunta="b, a, b go into the map and 3, 1, 3 into the set. What is printed?">
+
+`a1 b2 | 2`. The `map` comes out in key order, not arrival order, and the `set` ignores the repeated 3.
+
+</Palpite>
+
+`m[p]++` works because a new key starts with value zero.
+
+## What goes wrong
+
+The same convenience creates keys you did not want:
+
+```cpp
+#include <iostream>
+#include <map>
+
+int main() {
+    std::map<int, int> m;
+    if (m[7] == 0)
+        std::cout << m.size() << "\n";
+    std::cout << m.count(8) << " "
+              << m.size() << "\n";
+}
+```
+
+```text
+1
+0 1
+```
+
+The condition `m[7] == 0` looked like a mere query and inserted key 7. `count(8)` answered 0 and inserted nothing. In a problem asking how many distinct values there are, this changes the answer.
+
+## Cost
+
+Search, insert and erase take logarithmic time. With a million keys that is about twenty comparisons. `std::unordered_map` is usually faster on average and keeps no order.
+
+Need the first value greater than or equal to x? `s.lower_bound(x)` answers, also in logarithmic time.
+
+## The nearest neighbour
+
+Order allows questions a hash table cannot answer. `lower_bound(x)` returns the first element greater than or equal to `x`:
+
+```cpp
+#include <iostream>
+#include <set>
+
+int main() {
+  std::set<int> s = {10, 20, 30};
+  for (int x : {5, 20, 25, 31}) {
+    auto it = s.lower_bound(x);
+    if (it == s.end())
+      std::cout << "- ";
+    else
+      std::cout << *it << ' ';
+  }
+  std::cout << '\n';
+}
+```
+
+```text
+10 20 30 -
+```
+
+For 31 there is none, and the result is `end()`, which must not be read. That is why the test comes before `*it`. Use the `set`'s own method: the generic `std::lower_bound` works, but on a `set` it walks element by element and loses logarithmic time.
+
+`std::multiset` accepts duplicates. There, `erase(value)` removes **all** copies, and `erase(it)` removes one.
+
+## An analogy
+
+An address book in alphabetical order: you find fast by opening in the middle. The comparison breaks because looking up a missing name does not write it in the book, and `m[key]` does.
+
+## When not to use them
+
+If keys are small integers, 0 to 1000, a `vector` indexed by key is simpler and faster. If you only need the largest at each moment, see the priority queue.
+
+## How it gets asked
+
+**Common question:** "map or unordered_map?"
+
+Order and predictable worst case against average speed. Say which the problem needs.
+
+**Follow-up:** "Can I change an element inside a set?"
+
+Not directly, because its position depends on its value. Erase it and insert the new one.
+
+<ExpliqueVoce conceito="map-e-set" lang="en" pergunta="How would you count repeated words in a text?" />

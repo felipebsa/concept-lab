@@ -1,0 +1,79 @@
+You type in a search box and the whole list stutters. Before optimizing, you need to know what runs on each keystroke.
+
+## The problem
+
+A screen with a search field and two rows. We added a log to each component, changed the search once and noted who ran (React 19.3, without the compiler):
+
+```jsx
+const Linha = ({ nome }) => {
+  log.push('Linha ' + nome)
+  return <li>{nome}</li>
+}
+function Tela() {
+  const [busca, setBusca] = useState('')
+  log.push('Tela')
+  return <ul>{['Uno', 'Gol'].map(
+    n => <Linha key={n} nome={n} />)}</ul>
+}
+```
+
+<Palpite pergunta="The rows do not use the search. Do they render?">
+
+```text
+sem memo             Tela, Linha Uno, Linha Gol
+memo                 Tela
+```
+
+They do ("sem memo" means without memo). The second line is the same test with `const LinhaMemo = memo(Linha)`.
+
+</Palpite>
+
+## The three triggers
+
+1. The component's **state** changes.
+2. The **parent** renders.
+3. A **context** it reads gets a different value.
+
+"Props changed" is not on the list. Without `memo` React does not even compare props: the parent ran, the child runs.
+
+## Render is not the DOM
+
+Rendering means calling your function to learn what the screen should look like. Then comes the commit, which touches only what changed. Two rows running for nothing are no problem. Two thousand, each with a computation inside, are.
+
+## Context goes past memo
+
+A memoized component that reads a context renders when the context value changes, and the comparison is by identity:
+
+```jsx
+function App() {
+  const [n, set] = useState(0)
+  return <Ctx value={{ tema: 'claro' }}>
+    <UsaTema />  {/* memo */}
+  </Ctx>
+}
+```
+
+```text
+context com objeto novo: UsaTema
+```
+
+The theme did not change ("a new object in context: UsaTema ran"), but `{ tema: 'claro' }` is a new object on every `App` render.
+
+In Nidaris the panel context value is built with `useMemo`, tied to `data` and `rev`, for that reason:
+
+```jsx
+const painel = useMemo(() => ({
+  data, rev,
+  // actions: abrir, ir, criar
+}), [data, rev])
+```
+
+## Before optimizing
+
+Record an interaction in the React DevTools Profiler and see what ran and how long it took. Often the fix is structural: move state down to the component that uses it (only the search box renders) or pass heavy content as `children`, which arrives ready from a parent that did not change.
+
+## How it is asked
+
+**Common question:** "What makes a component re-render?" Name the three triggers, the difference between rendering and updating the DOM, and that equal props only matter with memoization.
+
+<ExpliqueVoce conceito="quando-renderiza-de-novo" lang="en" pergunta="Explain why the rows ran without using the search." />

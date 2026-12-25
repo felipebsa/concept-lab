@@ -1,0 +1,56 @@
+id: escopo-em-js
+trilha: javascript
+nivel: 1
+apelidos: {pt: [var let const, escopo léxico, zona morta temporal, hoisting], en: [var let const, lexical scope, temporal dead zone, hoisting]}
+pergunta: {pt: 'Por que a variável do laço vale 3 em todas as funções?', en: 'Why is the loop variable 3 in every function?'}
+resposta: {pt: 'Escopo é a região do código onde um nome existe, decidida por onde você escreveu. let e const valem no bloco entre chaves. var vale na função inteira, então um laço com var tem uma variável só para todas as voltas.', en: 'Scope is the region of code where a name exists, decided by where you wrote it. let and const live in the block between braces. var lives in the whole function, so a var loop has a single variable for all turns.'}
+cobrado:
+- entrevista
+- prova
+cobrado_porque: {pt: A pergunta do laço com var é um clássico para separar quem entende de quem decorou., en: The var loop question is a classic to tell understanding from memorizing.}
+portas: []
+prerequisitos: []
+relacionados:
+- closures
+fontes:
+- titulo: 'MDN: Closures'
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures
+  acessado: &id001 2026-12-24
+- titulo: 'MDN: const'
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/const
+  acessado: *id001
+- titulo: 'MDN: let'
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'Onde uma variável declarada com let dentro de um if existe?', en: 'Where does a variable declared with let inside an if exist?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Só dentro das chaves daquele if, en: Only inside that if's braces}
+    explica: {pt: let tem escopo de bloco., en: let is block scoped.}
+  - texto: {pt: Na função inteira, en: In the whole function}
+    explica: {pt: Isso é o comportamento do var., en: That is how var behaves.}
+  - texto: {pt: No arquivo inteiro, en: In the whole file}
+    explica: {pt: Só se fosse declarada fora de todo bloco., en: Only if declared outside every block.}
+- pergunta: {pt: 'Usar uma variável let antes da linha da declaração causa o quê?', en: 'Using a let variable before its declaration line causes what?'}
+  alternativas:
+  - correta: true
+    texto: {pt: ReferenceError, en: ReferenceError}
+    explica: {pt: É a zona morta temporal., en: That is the temporal dead zone.}
+  - texto: {pt: O valor undefined, en: The value undefined}
+    explica: {pt: Isso acontece com var., en: That happens with var.}
+  - texto: {pt: O valor null, en: The value null}
+    explica: {pt: Nada vira null sozinho., en: Nothing becomes null on its own.}
+- pergunta: {pt: 'Quem decide quais variáveis uma função enxerga?', en: 'Who decides which variables a function can see?'}
+  alternativas:
+  - correta: true
+    texto: {pt: O lugar onde ela foi escrita, en: The place where it was written}
+    explica: {pt: É o escopo léxico., en: That is lexical scoping.}
+  - texto: {pt: O lugar de onde ela foi chamada, en: The place it was called from}
+    explica: {pt: O JavaScript não funciona assim com variáveis., en: JavaScript does not resolve variables that way.}
+  - texto: {pt: A ordem dos arquivos, en: The order of the files}
+    explica: {pt: A ordem não muda o alcance de um nome local., en: Order does not change the reach of a local name.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false
