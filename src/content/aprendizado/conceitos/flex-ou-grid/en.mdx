@@ -51,14 +51,30 @@ auto-fit:  155 155
 
 ## The item that stretches the row
 
-A long file name in a 240px row, next to a button. The text has `text-overflow: ellipsis` and still doesn't get cut:
+A long file name next to a button. The ellipsis is on the paragraph, which is a **child** of the flex item:
 
-```text
-nothing:       text 447px, button 44px
-min-width: 0:  text 196px, button 44px
+```html
+<div class="linha">
+  <div class="item">
+    <p>final-class-report-2026-corrected-version.pdf</p>
+  </div>
+  <button>Open</button>
+</div>
 ```
 
-By default, a flex item doesn't shrink below content that can't wrap. `min-width: 0` on the item allows the cut. Grid does the same with `1fr 1fr`: we measured columns of 447px and 17px inside 240px, and with `minmax(0, 1fr)` both got 120px.
+```css
+body { font: 14px monospace; }
+.linha { display: flex; width: 240px; }
+p { white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; }
+```
+
+```text
+nothing:                 text 379px
+.item with min-width: 0: text 191px
+```
+
+While the item's `overflow` is `visible`, by default it doesn't shrink below content that can't wrap. `min-width: 0` on `.item` allows the cut, and `overflow: hidden` on it does the same. Grid behaves alike: with `1fr 1fr` instead of flex, the first column got 379px inside 240px. With `minmax(0, 1fr)`, both got 120px.
 
 ## When not to use it
 

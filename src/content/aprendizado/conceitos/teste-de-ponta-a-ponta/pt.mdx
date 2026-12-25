@@ -35,7 +35,7 @@ Essa espera automática é o que permite escrever o teste sem `sleep`. Se você 
 
 ## Ler uma vez ou esperar
 
-A espera automática vale para ações como o clique, não para uma leitura solta. Numa página que mostra `salvando…` e meio segundo depois `salvo`, `textContent()` devolve o que há no momento:
+A espera automática do clique não se repete numa leitura: `textContent()` espera o elemento existir, mas não espera o texto mudar. Numa página que mostra `salvando…` e meio segundo depois `salvo`, `textContent()` devolve o que há no momento:
 
 ```text
 leitura direta:       salvando…

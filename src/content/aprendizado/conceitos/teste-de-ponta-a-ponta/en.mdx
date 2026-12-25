@@ -35,7 +35,7 @@ This automatic waiting is what lets you write the test without `sleep`. If you n
 
 ## Reading once or waiting
 
-The automatic wait covers actions like the click, not a loose read. On a page that shows `saving…` and half a second later `saved`, `textContent()` returns whatever is there right now:
+A read doesn't wait the way a click does: `textContent()` waits for the element to exist, but not for its text to change. On a page that shows `saving…` and half a second later `saved`, `textContent()` returns whatever is there right now:
 
 ```text
 direct read:       saving…

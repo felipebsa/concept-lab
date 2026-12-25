@@ -51,14 +51,30 @@ auto-fit:  155 155
 
 ## O item que estica a linha
 
-Um nome de arquivo comprido, numa linha de 240px, ao lado de um botão. O texto tem `text-overflow: ellipsis` e mesmo assim não corta:
+Um nome de arquivo comprido ao lado de um botão. As reticências estão no parágrafo, que é **filho** do item flex:
 
-```text
-sem nada:      texto 447px, botão 44px
-min-width: 0:  texto 196px, botão 44px
+```html
+<div class="linha">
+  <div class="item">
+    <p>relatorio-final-da-turma-de-2026-versao-corrigida.pdf</p>
+  </div>
+  <button>Abrir</button>
+</div>
 ```
 
-Um item flex não encolhe, por padrão, abaixo do conteúdo que não quebra linha. `min-width: 0` no item libera o corte. No grid acontece o mesmo com `1fr 1fr`: medimos colunas de 447px e 17px dentro de 240px, e com `minmax(0, 1fr)` as duas ficaram com 120px.
+```css
+body { font: 14px monospace; }
+.linha { display: flex; width: 240px; }
+p { white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; }
+```
+
+```text
+sem nada:               texto 447px
+.item com min-width: 0: texto 196px
+```
+
+Enquanto o `overflow` do item for `visible`, ele não encolhe, por padrão, abaixo do conteúdo que não quebra linha. `min-width: 0` no `.item` libera o corte, e `overflow: hidden` nele faz o mesmo. No grid é parecido: com `1fr 1fr` no lugar do flex, a primeira coluna ficou com 447px dentro de 240px. Com `minmax(0, 1fr)`, as duas ficaram com 120px.
 
 ## Quando não usar
 
