@@ -2,7 +2,7 @@ Two words sum up most discussions about code organisation: cohesion, inside a mo
 
 ## The problem
 
-A list screen needs page, limit and total. If each route computes this, there are ten similar sums, and one day one of them rounds wrong.
+A list screen needs page, limit and total. If each route computes this, there are ten similar calculations, and one day one of them rounds wrong.
 
 ## How it works
 
@@ -28,7 +28,7 @@ print(paginate(list(range(7)), 3, 3))
 {'items': [6], 'pages': 3}
 ```
 
-The caller does not know the sum. It only knows how to ask for page and limit.
+The caller does not know the math. It only knows how to ask for page and limit.
 
 </Palpite>
 
