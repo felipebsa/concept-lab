@@ -16,13 +16,13 @@ quiz:
   - pergunta: {"pt": "A rede caiu depois de um POST /pedidos. Repetir é seguro?", "en": "The network dropped after POST /orders. Is retrying safe?"}
     alternativas:
       - {"texto": {"pt": "Não sem proteção: pode criar dois pedidos", "en": "Not without protection: it may create two orders"}, "explica": {"pt": "POST não é idempotente por definição. É preciso uma chave de idempotência.", "en": "POST is not idempotent by definition. You need an idempotency key."}, "correta": true}
-      - {"texto": {"pt": "Sim, HTTP ignora repetidos", "en": "Yes, HTTP ignores duplicates"}, "explica": {"pt": "O protocolo não faz isso.", "en": "The protocol does not do that."}}
+      - {"texto": {"pt": "Sim, o próprio HTTP reconhece e ignora um POST repetido", "en": "Yes, HTTP itself recognizes and ignores a repeated POST"}, "explica": {"pt": "O protocolo não faz isso.", "en": "The protocol does not do that."}}
       - {"texto": {"pt": "Sim, se usar HTTPS", "en": "Yes, over HTTPS"}, "explica": {"pt": "Criptografia não muda o efeito.", "en": "Encryption does not change the effect."}}
   - pergunta: {"pt": "DELETE repetido responde 204 e depois 404. Ele é idempotente?", "en": "A repeated DELETE answers 204 then 404. Is it idempotent?"}
     alternativas:
       - {"texto": {"pt": "Sim: o estado do servidor é o mesmo", "en": "Yes: the server state is the same"}, "explica": {"pt": "A idempotência fala do efeito, não da resposta.", "en": "Idempotency is about the effect, not the response."}, "correta": true}
       - {"texto": {"pt": "Não, as respostas diferem", "en": "No, the responses differ"}, "explica": {"pt": "A resposta pode variar.", "en": "The response may vary."}}
-      - {"texto": {"pt": "Só se devolver 204 sempre", "en": "Only if it always returns 204"}, "explica": {"pt": "Não é exigência.", "en": "That is not required."}}
+      - {"texto": {"pt": "Só seria idempotente se devolvesse 204 nas duas vezes", "en": "It would only be idempotent if it returned 204 both times"}, "explica": {"pt": "Não é exigência.", "en": "That is not required."}}
   - pergunta: {"pt": "Um GET que apaga um registro é um problema?", "en": "Is a GET that deletes a record a problem?"}
     alternativas:
       - {"texto": {"pt": "Sim: GET deve ser seguro, e há quem o repita sozinho", "en": "Yes: GET must be safe, and things repeat it on their own"}, "explica": {"pt": "Navegadores e robôs seguem links sem pedir licença.", "en": "Browsers and crawlers follow links without asking."}, "correta": true}
