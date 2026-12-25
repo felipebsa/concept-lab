@@ -9,7 +9,8 @@ LOCAIS = {"localhost", "127.0.0.1"}
 
 
 class Config(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_ignore_empty=True, extra="ignore")
+    # hide_input_in_errors: sem isso, o erro que impede a api de subir escreveria os segredos no registro da hospedagem.
+    model_config = SettingsConfigDict(env_file=".env", env_ignore_empty=True, extra="ignore", hide_input_in_errors=True)
 
     banco_url: SecretStr
     site_url: str

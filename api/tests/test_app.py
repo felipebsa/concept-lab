@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from radicis_api.app import criar_app
+from radicis_api.config import Config
 
 SEM_CHAVES = {f"{p}_client_{c}": None for p in ("github", "google") for c in ("id", "secret")}
 
@@ -40,6 +41,21 @@ def test_origem_e_normalizada_e_segredo_nao_aparece():
     assert config.site_url == SITE
     assert config.banco_url.get_secret_value() == "postgresql+psycopg://u:senha@h/b"
     assert "senha" not in repr(config) and "segredo" not in repr(config)
+
+
+def test_erro_de_configuracao_nao_mostra_segredo(monkeypatch):
+    # Pelo ambiente, como na hospedagem: é este texto que vai para o registro quando a api não sobe.
+    for nome, valor in {
+        "BANCO_URL": "postgres://u:senha@h/b",
+        "SITE_URL": SITE,
+        "API_URL": API,
+        "GOOGLE_CLIENT_SECRET": "segredo",
+    }.items():
+        monkeypatch.setenv(nome, valor)
+    with pytest.raises(ValidationError) as erro:
+        Config(_env_file=None)
+    assert "client_id" in str(erro.value)
+    assert "senha" not in str(erro.value) and "segredo" not in str(erro.value)
 
 
 @pytest.mark.parametrize("origem", ["https://felipebsa.com.br", "https://outro.felipebsa.com.br", "null", ""])

@@ -116,7 +116,7 @@ O que acontece com cada motivo:
 | `copia` | Conteúdo de outra pessoa sem direito | Reter e ouvir quem publicou | 3 dias |
 | `fora` | Fora do assunto | Mover ou fechar, sem punição | 7 dias |
 
-As 2 horas de `intimo` vêm do Decreto 12.976/2026, segundo a página da ANPD. Os outros prazos são escolha deste plano: o Decreto 12.975/2026 deixa os dele para regulamentação (art. 16-D).
+As 2 horas de `intimo` contam da notificação e vêm do Decreto 12.976/2026, art. 7º, § 1º. Os outros prazos são escolha deste plano: o Decreto 12.975/2026 deixa os dele para regulamentação (art. 16-D).
 
 O caminho de uma denúncia, sempre igual:
 
@@ -235,6 +235,7 @@ Só se a fase 3 mostrar que a trilha é um agrupamento pequeno demais. Pede part
 - [Guia da ANPD sobre aferição de idade, dezembro de 2026](https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/guia-mecanismos-de-afericao-de-idade.pdf/@@display-file/file): lido em parte, páginas finais não conferidas
 - [Marco Civil da Internet, Lei 12.965/2014](https://planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l12965.htm)
 - [Decreto 12.975/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d12975.htm)
-- [ANPD sobre o Marco Civil](https://www.gov.br/anpd/pt-br/assuntos/marco-civil-da-internet): também a fonte do prazo de 2 horas do Decreto 12.976/2026
+- [Decreto 12.976/2026](https://www2.camara.leg.br/legin/fed/decret/2026/decreto-12976-20-maio-2026-799137-publicacaooriginal-179397-pe.html)
+- [ANPD sobre o Marco Civil](https://www.gov.br/anpd/pt-br/assuntos/marco-civil-da-internet)
 - [Resolução CD/ANPD 2/2022, agentes de pequeno porte](https://www.normasbrasil.com.br/norma/resolucao-2-2022_426801.html)
 - [LGPD, Lei 13.709/2018](https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm)

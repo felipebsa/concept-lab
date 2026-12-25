@@ -26,6 +26,14 @@ let conta: Conta | null = null;
 
 const pedir = (caminho: string, opcoes: RequestInit = {}) => fetch(API + caminho, { credentials: "include", ...opcoes });
 
+class Falha extends Error {
+  status: number;
+  constructor(status: number) {
+    super(String(status));
+    this.status = status;
+  }
+}
+
 function lerMarca(): { id: string; ultima: number } | null {
   try {
     const m = JSON.parse(localStorage.getItem(CHAVE) ?? "null") as { id: string; ultima: number } | null;
@@ -40,9 +48,10 @@ const daqui = (): Estudo => ({ conceitos: progresso.todos(), revisao: progresso.
 /** Envia o que mudou, recebe tudo e grava junto. Devolve se algo mudou neste navegador. */
 async function sincronizar({ sempre = false, saindo = false } = {}): Promise<boolean> {
   if (!conta) return false;
+  const { id } = conta;
   const marca = lerMarca();
   // O progresso daqui é de outra conta: não vai para esta.
-  const deOutra = marca !== null && marca.id !== conta.id;
+  const deOutra = marca !== null && marca.id !== id;
   const desde = marca && !deOutra ? marca.ultima : 0;
   const inicio = Date.now();
   const envio = deOutra ? { conceitos: {}, revisao: {} } : mudancas(daqui(), desde);
@@ -51,16 +60,18 @@ async function sincronizar({ sempre = false, saindo = false } = {}): Promise<boo
   const corpo = JSON.stringify(envio);
   // Sem espaço na saída, o envio fica para a próxima página: as mudanças continuam aqui.
   if (saindo && corpo.length > MAXIMO_NA_SAIDA) return false;
-  const resposta = await pedir("/progresso", { method: "POST", headers: { "Content-Type": "application/json" }, body: corpo, keepalive: saindo });
-  if (!resposta.ok) throw new Error(String(resposta.status));
+  const resposta = await pedir(`/progresso?conta=${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: corpo, keepalive: saindo });
+  if (!resposta.ok) throw new Falha(resposta.status);
   const remoto = (await resposta.json()) as Estudo;
+  // Saiu enquanto o pedido andava: o progresso não volta para este navegador.
+  if (conta?.id !== id) return false;
 
   // Lê de novo: a pessoa pode ter respondido algo enquanto o pedido andava.
   const antes = daqui();
   const depois = deOutra ? remoto : juntar(antes, remoto);
   const mudou = !iguais(antes, depois);
   if (mudou) gravarEstudo(localStorage, depois.conceitos, depois.revisao);
-  localStorage.setItem(CHAVE, JSON.stringify({ id: conta.id, ultima: inicio }));
+  localStorage.setItem(CHAVE, JSON.stringify({ id, ultima: inicio }));
   if (mudou) document.dispatchEvent(new Event("progresso-juntado"));
   return mudou;
 }
@@ -74,6 +85,8 @@ function iguais(a: Estudo, b: Estudo) {
 }
 
 const avisar = (texto = "") => (recado.textContent = texto);
+/** 409: outra pessoa entrou neste navegador, em outra aba. Tentar de novo aqui nunca daria certo. */
+const avisarFalha = (erro: unknown, texto?: string) => avisar(erro instanceof Falha && erro.status === 409 ? textos.outraConta : texto);
 
 function mostrar() {
   parte("fora").hidden = conta !== null;
@@ -91,8 +104,8 @@ async function salvar(opcoes?: { sempre?: boolean }) {
     const mudou = await sincronizar(opcoes);
     avisar(textos.salvo);
     return mudou;
-  } catch {
-    avisar(textos.naoSalvou);
+  } catch (erro) {
+    avisarFalha(erro, textos.naoSalvou);
     return false;
   }
 }
@@ -120,23 +133,23 @@ aoTocar("sair", async () => {
   try {
     await sincronizar({ sempre: true });
     const resposta = await pedir("/sair", { method: "POST" });
-    if (!resposta.ok) throw new Error();
+    if (!resposta.ok) throw new Falha(resposta.status);
     // Num computador dividido, o próximo não encontra o progresso de quem saiu.
     gravarEstudo(localStorage, {}, {});
     saiuDaConta(textos.saiu!);
     document.dispatchEvent(new Event("progresso-juntado"));
-  } catch {
-    avisar(textos.naoSaiu);
+  } catch (erro) {
+    avisarFalha(erro, textos.naoSaiu);
   }
 });
 
 aoTocar("apagar", async () => {
   try {
-    const resposta = await pedir("/conta", { method: "DELETE" });
-    if (!resposta.ok) throw new Error();
+    const resposta = await pedir(`/conta?conta=${conta!.id}`, { method: "DELETE" });
+    if (!resposta.ok) throw new Falha(resposta.status);
     saiuDaConta(textos.apagou!);
-  } catch {
-    avisar(textos.naoApagou);
+  } catch (erro) {
+    avisarFalha(erro, textos.naoApagou);
   }
 });
 

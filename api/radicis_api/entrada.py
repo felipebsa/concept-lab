@@ -7,6 +7,7 @@ import secrets
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 from urllib.parse import quote, unquote, urlencode, urlsplit
+from uuid import UUID
 
 import httpx2
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -99,6 +100,17 @@ def conta_atual(conta: Annotated[Conta | None, Depends(conta_ou_nada)]) -> Conta
 
 ContaOuNada = Annotated[Conta | None, Depends(conta_ou_nada)]
 ContaAtual = Annotated[Conta, Depends(conta_atual)]
+
+
+def conta_da_pagina(conta: UUID, atual: ContaAtual) -> Conta:
+    """Em quem escreve, o site diz para qual conta. Uma aba antiga pode mostrar uma pessoa
+    depois de outra ter entrado no mesmo navegador, e o cookie sozinho gravaria na conta errada."""
+    if conta != atual.id:
+        raise HTTPException(409, "Este navegador entrou em outra conta. Recarregue a página.")
+    return atual
+
+
+ContaDaPagina = Annotated[Conta, Depends(conta_da_pagina)]
 
 
 def _encerrar(pedido: Request, config: Config, banco: Session) -> None:

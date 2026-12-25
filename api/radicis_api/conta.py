@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, ConfigDict
 
 from . import progresso
-from .entrada import Banco, Configurada, ContaAtual, ContaOuNada, Provedores, tirar_cookie
+from .entrada import Banco, Configurada, ContaAtual, ContaDaPagina, ContaOuNada, Provedores, tirar_cookie
 
 rotas = APIRouter()
 
@@ -39,7 +39,7 @@ def ver(conta: ContaOuNada, provedores: Provedores) -> Situacao:
 
 
 @rotas.post("/progresso")
-def sincronizar(estudo: progresso.Estudo, conta: ContaAtual, banco: Banco) -> progresso.Estudo:
+def sincronizar(estudo: progresso.Estudo, conta: ContaDaPagina, banco: Banco) -> progresso.Estudo:
     """Recebe o que mudou no navegador e devolve tudo já junto. Repetir o mesmo envio não muda nada."""
     try:
         return progresso.juntar(banco, conta.id, estudo)
@@ -60,6 +60,6 @@ def baixar(resposta: Response, conta: ContaAtual, banco: Banco) -> Copia:
 
 
 @rotas.delete("/conta", status_code=204)
-def apagar(resposta: Response, config: Configurada, conta: ContaAtual, banco: Banco) -> None:
+def apagar(resposta: Response, config: Configurada, conta: ContaDaPagina, banco: Banco) -> None:
     banco.delete(conta)
     tirar_cookie(resposta, config, "sessao")

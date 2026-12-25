@@ -18,8 +18,14 @@ def reg(atualizado, estudado=False, acertos=0, erros=0, certa=None):
     return {"estudado": estudado, "acertos": acertos, "erros": erros, "ultimaCerta": certa, "atualizado": atualizado}
 
 
+def da_conta(cliente, caminho):
+    return f"{caminho}?conta={cliente.get('/conta').json()['conta']['id']}"
+
+
 def enviar(cliente, conceitos=None, revisao=None):
-    resposta = cliente.post("/progresso", json={"conceitos": conceitos or {}, "revisao": revisao or {}})
+    resposta = cliente.post(
+        da_conta(cliente, "/progresso"), json={"conceitos": conceitos or {}, "revisao": revisao or {}}
+    )
     assert resposta.status_code == 200, resposta.text
     return resposta.json()
 
@@ -101,14 +107,15 @@ def test_envios_ao_mesmo_tempo(entrar):
     ],
 )
 def test_envio_estranho_e_recusado(entrar, corpo):
-    assert entrar().post("/progresso", json=corpo).status_code == 422
+    cliente = entrar()
+    assert cliente.post(da_conta(cliente, "/progresso"), json=corpo).status_code == 422
 
 
 def test_limite_por_conta(entrar, monkeypatch):
     monkeypatch.setattr(progresso, "MAXIMO", 3)
     cliente = entrar()
     enviar(cliente, {c: reg(1) for c in "abc"})
-    assert cliente.post("/progresso", json={"conceitos": {"d": reg(1)}}).status_code == 413
+    assert cliente.post(da_conta(cliente, "/progresso"), json={"conceitos": {"d": reg(1)}}).status_code == 413
     assert set(enviar(cliente)["conceitos"]) == set("abc")  # o envio recusado não deixa rastro
 
 
@@ -120,7 +127,9 @@ def test_envio_do_tamanho_maximo_cabe(entrar):
 def test_corpo_gigante_e_recusado(entrar):
     cliente = entrar()
     pedacos = (b" " * 100_000 for _ in range(30))  # sem Content-Length
-    resposta = cliente.post("/progresso", content=pedacos, headers={"Content-Type": "application/json"})
+    resposta = cliente.post(
+        da_conta(cliente, "/progresso"), content=pedacos, headers={"Content-Type": "application/json"}
+    )
     assert resposta.status_code == 413
     assert resposta.headers["access-control-allow-origin"] == SITE
 
@@ -135,8 +144,18 @@ def test_baixar_e_apagar(entrar, banco):
     assert copia.json()["estudo"]["conceitos"] == {"a": reg(10, True)}
 
     segunda_sessao = entrar()
-    assert cliente.delete("/conta").status_code == 204
+    assert cliente.delete(da_conta(cliente, "/conta")).status_code == 204
     assert segunda_sessao.get("/conta").json()["conta"] is None
     with banco.begin() as conexao:
         restante = {t: conexao.scalar(select(func.count()).select_from(table(t))) for t in Base.metadata.tables}
     assert restante == {"conta": 1, "sessao": 1, "progresso": 1, "revisao": 0}
+
+
+def test_aba_antiga_nao_mexe_na_conta_de_quem_entrou_depois(entrar):
+    cliente = entrar("github")
+    progresso_da_ana, conta_da_ana = da_conta(cliente, "/progresso"), da_conta(cliente, "/conta")
+    entrar("google", cliente)  # Bruno entra em outra aba do mesmo navegador
+    assert cliente.post(progresso_da_ana, json={"conceitos": {"a": reg(10, True)}}).status_code == 409
+    assert cliente.delete(conta_da_ana).status_code == 409
+    assert cliente.get("/conta").json()["conta"]["nome"] == "Bruno Lima"
+    assert enviar(cliente)["conceitos"] == {}

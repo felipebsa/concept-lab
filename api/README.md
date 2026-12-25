@@ -75,9 +75,9 @@ Apagar a conta apaga tudo na hora, pelas chaves estrangeiras.
 | `GET /entrar/{provedor}?voltar=/caminho` | Manda para o provedor |
 | `GET /retorno/{provedor}` | Recebe do provedor, abre a sessão e volta ao site com `?entrada=ok`, `cancelada` ou `falhou` |
 | `POST /sair` | Encerra a sessão |
-| `POST /progresso` | Recebe o que mudou e devolve tudo junto |
+| `POST /progresso?conta={id}` | Recebe o que mudou e devolve tudo junto |
 | `GET /conta/dados` | Baixa uma cópia de tudo |
-| `DELETE /conta` | Apaga a conta |
+| `DELETE /conta?conta={id}` | Apaga a conta |
 | `GET /saude` | Diz se a api está de pé |
 
 ## Decisões
@@ -86,6 +86,7 @@ Apagar a conta apaga tudo na hora, pelas chaves estrangeiras.
 - **Uma conta por provedor.** Entrar com GitHub e depois com Google cria duas contas. Juntar pelo e-mail permitiria tomar a conta de outra pessoa.
 - **Cookie só da api.** `__Host-`, `HttpOnly`, `Secure`, `SameSite=Lax` e sem `Domain`. Nem o JavaScript nem os outros subdomínios leem ou trocam a sessão.
 - **Origem conferida em toda escrita.** `SameSite` não separa `radicis.felipebsa.com.br` de outro subdomínio de `felipebsa.com.br`, então a api compara o `Origin` com o endereço do site.
+- **Quem escreve diz em qual conta.** Se outra pessoa entrou em outra aba do mesmo navegador, a aba antiga recebe 409, em vez de gravar ou apagar na conta errada.
 - **O token do provedor é jogado fora** logo depois de ler quem é a pessoa.
 - **Sair tira o progresso do navegador**, depois de salvar, para o próximo a usar o computador não encontrar. Se não der para salvar, a pessoa continua dentro.
 - **Bibliotecas:** FastAPI, SQLAlchemy, Alembic e psycopg são a stack do Felipe. `pydantic-settings` lê e confere as variáveis. `httpx2`, continuação do httpx mantida pela Pydantic, fala com os provedores e é a que o cliente de testes do Starlette pede. O OAuth foi escrito à mão, em dois arquivos, porque são três pedidos HTTP.
