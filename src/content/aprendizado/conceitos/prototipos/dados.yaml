@@ -1,0 +1,50 @@
+id: prototipos
+trilha: javascript
+nivel: 2
+apelidos: {pt: [prototype, herança, cadeia de protótipos], en: [prototype, inheritance, prototype chain]}
+pergunta: {pt: 'De onde vem o método que o objeto não tem?', en: 'Where does a method the object does not have come from?'}
+resposta: {pt: 'Todo objeto pode apontar para outro, o protótipo. Se a propriedade não está no objeto, o JavaScript procura no protótipo, depois no protótipo dele, até achar ou chegar a null. É assim que objetos compartilham métodos.', en: 'Every object can point to another one, its prototype. If a property is not on the object, JavaScript looks in the prototype, then in the prototype''s prototype, until it finds it or reaches null. That is how objects share methods.'}
+cobrado:
+- entrevista
+cobrado_porque: {pt: Perguntam como funciona herança em JavaScript., en: Interviewers ask how inheritance works in JavaScript.}
+portas: []
+prerequisitos:
+- valor-e-referencia
+relacionados:
+- classes-em-js
+fontes:
+- titulo: 'MDN: Inheritance and the prototype chain'
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain
+  acessado: 2026-12-24
+quiz:
+- pergunta: {pt: 'Onde fica o método map de um array [1,2]?', en: 'Where does the map method of the array [1,2] live?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Em Array.prototype, en: In Array.prototype}
+    explica: {pt: O array chega até ele pela cadeia., en: The array reaches it through the chain.}
+  - texto: {pt: Copiado dentro de cada array, en: Copied inside each array}
+    explica: {pt: Os arrays compartilham o mesmo método., en: Arrays share the same method.}
+  - texto: {pt: Numa variável global map, en: In a global variable called map}
+    explica: {pt: Não existe essa variável., en: There is no such variable.}
+- pergunta: {pt: 'O objeto e o protótipo têm a mesma propriedade. Qual vale?', en: 'The object and the prototype have the same property. Which one wins?'}
+  alternativas:
+  - correta: true
+    texto: {pt: A do objeto, en: The object's}
+    explica: {pt: A busca para no primeiro que achar., en: The search stops at the first match.}
+  - texto: {pt: A do protótipo, en: The prototype's}
+    explica: {pt: Ele só é consultado quando falta no objeto., en: It is only consulted when missing on the object.}
+  - texto: {pt: As duas são somadas, en: Both are added up}
+    explica: {pt: Não há combinação., en: Nothing is combined.}
+- pergunta: {pt: 'Por que não adicionar métodos em Array.prototype?', en: 'Why not add methods to Array.prototype?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Pode colidir com um método futuro da linguagem, en: It may clash with a future language method}
+    explica: {pt: E afeta todos os arrays do programa., en: And it affects every array in the program.}
+  - texto: {pt: É um erro de sintaxe, en: It is a syntax error}
+    explica: {pt: 'É permitido, e por isso é perigoso.', en: 'It is allowed, which is why it is risky.'}
+  - texto: {pt: Arrays não têm protótipo, en: Arrays have no prototype}
+    explica: {pt: 'Têm, é de lá que vem o map.', en: 'They do, map comes from there.'}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

@@ -1,0 +1,116 @@
+Você muda o título com JavaScript, abre o código-fonte da página e o título antigo continua lá.
+
+## O problema
+
+O HTML é o texto que chegou. A tela mostra outra coisa: uma estrutura viva que o navegador montou a partir dele.
+
+## A árvore
+
+Cada etiqueta vira um **nó**, com pai e filhos. Essa árvore é o DOM. Você a alcança por seletores:
+
+```js
+const titulo = document.querySelector("#title");
+titulo.textContent = "Democrápsulas";
+titulo.classList.add("highlight");
+```
+
+`querySelector` devolve o primeiro que casar, ou `null`. Chamar uma propriedade em `null` é o erro clássico de id escrito errado, ou de script que rodou antes do elemento existir.
+
+## Texto ou HTML
+
+```js
+const t = document.querySelector("#t");
+const nome = "<b>Ana</b>";
+
+t.textContent = nome;
+console.log(t.children.length, t.textContent);
+
+t.innerHTML = nome;
+console.log(t.children.length, t.textContent);
+```
+
+<Palpite pergunta="Quantos elementos filhos há depois de cada atribuição?">
+
+```text saida
+0 <b>Ana</b>
+1 Ana
+```
+
+Com `textContent` aparecem os sinais de menor e maior na tela. Com `innerHTML`, o navegador criou um elemento `<b>`.
+
+</Palpite>
+
+Se `nome` vem de uma pessoa ou de uma API, `innerHTML` deixa quem escreveu o texto injetar marcação na sua página. Esse ataque se chama [XSS](/aprendizado/conceito/xss).
+
+## Criar e remover
+
+```js
+const li = document.createElement("li");
+li.textContent = "My dog";
+document.querySelector("ul").append(li);
+li.remove();
+```
+
+## Lista viva e foto
+
+Aqui a `ul` da página começa vazia.
+
+```js
+const ul = document.querySelector("ul");
+const vivos = ul.children;
+const foto = ul.querySelectorAll("li");
+ul.append(document.createElement("li"));
+console.log(vivos.length, foto.length);
+```
+
+```text saida
+1 0
+```
+
+`children` acompanha a árvore. `querySelectorAll` guarda o que havia na hora.
+
+## Uma analogia
+
+O HTML é a planta, o DOM é a casa construída. Mexer na casa não redesenha a planta. A imagem falha porque o navegador conserta plantas erradas enquanto constrói: a casa pode ter paredes que você não escreveu, como o `tbody` de uma tabela.
+
+## Onde aparece
+
+No [exercício de lanternas](https://github.com/felipebsa/JS-Studies/blob/20f34cdcd0d872cbf01160ddc727e1127a810576/practice/DOM/03/script.js), cada item é criado com `createElement`, recebe `textContent` e entra com `append`. O contador é só outro nó que tem o texto trocado.
+
+## Por que isso pesa
+
+Cada mudança pode obrigar o navegador a recalcular posições e redesenhar. Ler medidas e escrever estilos alternadamente num laço força esse cálculo várias vezes. Junte as leituras, depois as escritas.
+
+## Quando o script roda cedo demais
+
+O navegador monta a árvore de cima para baixo. Um script comum no `head` roda antes de o `body` existir, e `querySelector` devolve `null`. Três saídas:
+
+```html
+<script src="app.js" defer></script>
+<script type="module" src="app.js"></script>
+```
+
+`defer` e módulos esperam o HTML ser lido. A terceira saída é pôr o `script` no fim do `body`.
+
+## Classes em vez de estilo solto
+
+Para mudar a aparência, troque uma classe e deixe o CSS decidir:
+
+```js
+document.body.classList.toggle("dark");
+document.body.classList.contains("dark");
+```
+
+`toggle` põe se não houver e tira se houver. O JavaScript diz o **estado**, o CSS diz como ele se parece. Um [exercício](https://github.com/felipebsa/JS-Studies/blob/20f34cdcd0d872cbf01160ddc727e1127a810576/practice/DOM/02/script.js) usa esse par para o tema escuro.
+
+## Quando não usar
+
+Quando a tela inteira depende de muitos dados que mudam juntos, atualizar nó por nó à mão vira fonte de estado desencontrado, e uma biblioteca como React compensa o peso. Para uma página com dois botões, não compensa. O erro mais comum é montar HTML somando texto em `innerHTML` dentro de um laço, que refaz o conteúdo a cada volta.
+
+## Como cobram isso
+
+**Pergunta comum:** "Diferença entre `textContent` e `innerHTML`?"
+
+Diga o que cada um interpreta e cite o risco.
+
+<ExpliqueVoce conceito="o-dom" lang="pt" pergunta="Por que o código-fonte não mostra a mudança?" />

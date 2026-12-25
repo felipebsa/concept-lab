@@ -1,0 +1,147 @@
+`lantern.vote()` works. You hand `lantern.vote` to a timer and it breaks, with the same code.
+
+## The problem
+
+```js roda
+const lantern = {
+  votes: 0,
+  vote() {
+    this.votes += 1;
+    return this.votes;
+  },
+};
+console.log(lantern.vote());
+
+const loose = lantern.vote;
+try {
+  loose();
+} catch (error) {
+  console.log(error.name);
+}
+```
+
+<Palpite pergunta="Does the second call return 2 or throw?">
+
+```text saida
+1
+TypeError
+```
+
+The function is the same. The call changed: there is no object before the dot, so `this` is `undefined`.
+
+</Palpite>
+
+## The rule
+
+In a regular function, `this` is not decided where you write it. It is decided **on every call**.
+
+```js roda
+function who() {
+  return this?.name;
+}
+const a = { name: "A", who };
+const b = { name: "B", who };
+console.log(a.who(), b.who(), who());
+```
+
+```text saida
+A B undefined
+```
+
+These examples run in strict mode, like modules and class bodies. Outside it, a loose call uses the global object, which hides the bug.
+
+## How to fix it
+
+```js roda
+const account = {
+  total: 5,
+  read() {
+    return this.total;
+  },
+};
+const bound = account.read.bind(account);
+const arrow = () => account.read();
+console.log(bound(), arrow());
+```
+
+```text saida
+5 5
+```
+
+`bind` creates a function with `this` fixed. The arrow calls through the object, so it works.
+
+## An arrow inside a method
+
+```js roda
+const group = {
+  name: "3A",
+  students: ["Ana", "Bia"],
+  list() {
+    return this.students.map(
+      (s) => `${s} (${this.name})`
+    );
+  },
+};
+console.log(group.list());
+```
+
+```text saida
+[ 'Ana (3A)', 'Bia (3A)' ]
+```
+
+The arrow has no `this` of its own: it uses `list`'s. With `function` instead, `this` would be `undefined` in there.
+
+## An analogy
+
+`this` is the word "here" on a note: it means the place where the note is read. The picture fails for arrows, which behave like a note with the address already written.
+
+## Where it shows up on a page
+
+In a listener written with `function`, `this` is the element it was attached to. With an arrow it is not. That is why new code usually reads `event.currentTarget`, which says the same without relying on `this`.
+
+## The timer case
+
+```js roda
+const clock = {
+  name: "c1",
+  start() {
+    setTimeout(() => console.log(this.name), 0);
+  },
+};
+clock.start();
+```
+
+```text saida
+c1
+```
+
+The arrow inside `start` keeps the `this` of that call, even though it runs later. With `setTimeout(function () { ... })`, the timer would call the function its own way, and `this.name` would not be the clock's.
+
+## call and apply
+
+Besides `bind`, there are two ways to call right away while choosing `this`. `call` takes the arguments one by one, `apply` takes a list.
+
+```js roda
+function phrase(end) {
+  return this.name + end;
+}
+console.log(phrase.call({ name: "Ana" }, "!"));
+console.log(phrase.apply({ name: "Bia" }, ["?"]));
+```
+
+```text saida
+Ana!
+Bia?
+```
+
+## When not to use it
+
+If the function does not need an object, pass the data as an argument. The cost of `this` is that the function stops working away from its caller. The most common mistake is using an arrow as a method of an object literal, expecting `this` to be the object.
+
+## How it gets asked
+
+**Common question:** "What is the value of `this` here?"
+
+Look for the call, not the definition: `new`, `bind`/`call`, an object before the dot, or nothing. For an arrow, move up to the outer scope.
+
+<ExpliqueVoce conceito="this-quem-chamou" lang="en" pergunta="Why does loose() fail when lantern.vote() works?" />

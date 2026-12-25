@@ -1,0 +1,102 @@
+Um cartão abre os detalhes quando clicado. Dentro dele há um botão de apagar. Clicar em apagar apaga e também abre.
+
+## O problema
+
+Um clique no botão é também um clique em tudo que o contém.
+
+## O caminho do evento
+
+O evento desce do topo até o alvo, fase de **captura**, e depois sobe, fase de **bubbling**. Quase todo ouvinte roda na subida.
+
+```js
+const fora = document.querySelector("#fora");
+const dentro = document.querySelector("#dentro");
+
+fora.addEventListener("click",
+  () => console.log("fora, captura"), true);
+dentro.addEventListener("click",
+  () => console.log("botão"));
+fora.addEventListener("click", (e) =>
+  console.log("fora:", e.target.id,
+    e.currentTarget.id));
+dentro.click();
+```
+
+<Palpite pergunta="Em que ordem saem as três mensagens?">
+
+```text saida
+fora, captura
+botão
+fora: dentro fora
+```
+
+Primeiro o ouvinte de captura, na descida. Depois o alvo. Por fim o de fora, na subida.
+
+</Palpite>
+
+## target e currentTarget
+
+`target` é onde o evento começou e não muda. `currentTarget` é o elemento em que o ouvinte que está rodando foi ligado. Na última linha, o clique nasceu em `dentro` e foi ouvido em `fora`.
+
+## Parar e cancelar
+
+Duas coisas diferentes:
+
+- `e.stopPropagation()`: o evento não segue para os próximos elementos.
+- `e.preventDefault()`: o navegador não faz a ação padrão, como enviar o formulário.
+
+No cartão, o botão de apagar chama `stopPropagation`. Ou o ouvinte do cartão confere de onde veio o clique e ignora o botão, o que não atrapalha outros ouvintes.
+
+## Uma analogia
+
+Uma bolha que sobe do fundo e passa por cada andar. A imagem falha porque antes de subir o evento desce, e você pode interceptá-lo na descida.
+
+## Ligar e desligar
+
+```js
+const aoSair = new AbortController();
+botao.addEventListener("click", salvar,
+  { signal: aoSair.signal });
+botao.addEventListener("click", saudar,
+  { once: true });
+aoSair.abort(); // remove o de salvar
+```
+
+`once` remove o ouvinte depois do primeiro disparo. Para remover com `removeEventListener`, precisa da **mesma** função: uma arrow escrita de novo é [outro objeto](/aprendizado/conceito/valor-e-referencia).
+
+## A página do exemplo
+
+```html
+<div id="fora">
+  <button id="dentro">ok</button>
+</div>
+```
+
+## Formulários
+
+Enviar um formulário recarrega a página por padrão. Escute `submit` no formulário, e não `click` no botão: assim a tecla Enter também passa pelo seu código.
+
+```js
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  adicionar(input.value.trim());
+});
+```
+
+O evento é do formulário, `preventDefault` segura o recarregamento e os dados continuam na tela. Sem o `preventDefault`, a mensagem que você mostrou some junto com a página.
+
+## Qual função está ouvindo
+
+Ligar a **mesma** função duas vezes no mesmo elemento conta uma só. Duas arrows iguais são duas funções, e o clique roda as duas. É a origem comum de "salvou duas vezes": o código que liga o ouvinte foi executado de novo.
+
+## Quando não usar
+
+Evite `stopPropagation` por reflexo: ele esconde o clique de quem também precisava saber, como o código que fecha um menu ao clicar fora. O custo aparece meses depois, num componente que não parece relacionado. O erro mais comum é confundi-lo com `preventDefault`.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que é event bubbling?"
+
+Fale das duas direções, de `target` contra `currentTarget`, e ligue com [delegação](/aprendizado/conceito/delegacao-de-eventos).
+
+<ExpliqueVoce conceito="propagacao-de-eventos" lang="pt" pergunta="Por que apagar também abria o cartão?" />

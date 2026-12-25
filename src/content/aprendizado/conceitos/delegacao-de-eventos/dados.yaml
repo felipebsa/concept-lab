@@ -1,0 +1,60 @@
+id: delegacao-de-eventos
+trilha: javascript
+nivel: 2
+apelidos: {pt: [event delegation, closest, data-*], en: [event delegation, closest, data-*]}
+pergunta: {pt: 'Preciso ligar um ouvinte em cada botão da lista?', en: 'Do I need a listener on every button in the list?'}
+resposta: {pt: 'Não. Ligue um só no elemento pai e deixe o evento subir até ele. Dentro, use e.target.closest para descobrir em qual item foi o clique. Itens criados depois já funcionam, porque o ouvinte está no pai.', en: 'No. Attach a single one to the parent and let the event bubble up to it. Inside, use e.target.closest to find which item was clicked. Items created later already work, because the listener is on the parent.'}
+cobrado:
+- entrevista
+- dia-a-dia
+cobrado_porque: {pt: 'Listas que mudam são comuns, e a técnica é a continuação natural da pergunta sobre bubbling.', en: 'Changing lists are common, and the technique is the natural follow-up to the bubbling question.'}
+portas: []
+prerequisitos:
+- propagacao-de-eventos
+relacionados:
+- o-dom
+- closures
+fontes:
+- titulo: 'MDN: Event bubbling'
+  url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling
+  acessado: &id001 2026-12-24
+- titulo: 'MDN: Element.closest()'
+  url: https://developer.mozilla.org/en-US/docs/Web/API/Element/closest
+  acessado: *id001
+- titulo: 'MDN: EventTarget.addEventListener()'
+  url: https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
+  acessado: *id001
+codigo:
+- {repo: JS-Studies, caminho: practice/DOM/03/script.js, commit: 20f34cdcd0d872cbf01160ddc727e1127a810576, linhas: 40-55}
+quiz:
+- pergunta: {pt: 'Por que um item criado depois já responde com delegação?', en: 'Why does an item created later already respond with delegation?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'O ouvinte está no pai, que já existia', en: 'The listener is on the parent, which already existed'}
+    explica: {pt: O clique sobe até ele., en: The click bubbles up to it.}
+  - texto: {pt: O navegador copia os ouvintes, en: The browser copies the listeners}
+    explica: {pt: Não copia., en: It does not.}
+  - texto: {pt: O script roda de novo, en: The script runs again}
+    explica: {pt: Ele roda uma vez., en: It runs once.}
+- pergunta: {pt: 'Há um span dentro do botão. Por que usar e.target.closest(''button'')?', en: 'There is a span inside the button. Why use e.target.closest(''button'')?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'target pode ser o span, e closest sobe até o botão', en: 'target may be the span, and closest climbs to the button'}
+    explica: {pt: closest também testa o próprio elemento., en: closest also tests the element itself.}
+  - texto: {pt: target é sempre o botão, en: target is always the button}
+    explica: {pt: É o elemento mais interno clicado., en: It is the innermost element clicked.}
+  - texto: {pt: closest é mais rápido que target, en: closest is faster than target}
+    explica: {pt: São coisas diferentes., en: They are different things.}
+- pergunta: {pt: 'O que fazer quando closest devolve null?', en: 'What should you do when closest returns null?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Sair da função, en: Return from the function}
+    explica: {pt: O clique foi fora de um botão., en: The click was outside any button.}
+  - texto: {pt: Recarregar a página, en: Reload the page}
+    explica: {pt: Não há erro., en: There is no error.}
+  - texto: {pt: Chamar stopPropagation, en: Call stopPropagation}
+    explica: {pt: Não resolve nada., en: It solves nothing.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

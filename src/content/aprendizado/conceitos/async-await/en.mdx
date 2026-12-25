@@ -1,0 +1,153 @@
+`async` and `await` are the same promise, written as top to bottom code.
+
+## The problem
+
+Chains with `then`, `if` and values from earlier steps get hard to read.
+
+## Pausing without blocking
+
+```js roda
+const wait = (ms) =>
+  new Promise((ok) => setTimeout(ok, ms));
+
+async function load() {
+  console.log("A: started");
+  await wait(20);
+  console.log("C: back");
+}
+load();
+console.log("B: the rest goes on");
+```
+
+<Palpite pergunta="Does B come out before or after C?">
+
+```text saida
+A: started
+B: the rest goes on
+C: back
+```
+
+Up to the first `await` the function runs normally. There it pauses and the caller goes on.
+
+</Palpite>
+
+## Errors with try
+
+```js roda
+async function search() {
+  throw new Error("offline");
+}
+try {
+  await search();
+} catch (e) {
+  console.log("handled:", e.message);
+}
+```
+
+```text saida
+handled: offline
+```
+
+Without the `await`, the `try` would catch nothing: the function would just return a rejected promise.
+
+## In series or together
+
+```js roda
+const log = [];
+const task = async (name) => {
+  log.push(`start ${name}`);
+  await null;
+  log.push(`end ${name}`);
+};
+
+await task("a");
+await task("b");
+console.log(log.join(", "));
+log.length = 0;
+await Promise.all([task("a"), task("b")]);
+console.log(log.join(", "));
+```
+
+```text saida
+start a, end a, start b, end b
+start a, start b, end a, end b
+```
+
+In the first form `b` only starts when `a` ends. If neither depends on the other, start both.
+
+## In real code
+
+[This exercise](https://github.com/felipebsa/JS-Studies/blob/20f34cdcd0d872cbf01160ddc727e1127a810576/practice/DOM/04/script.js) fetches five items inside a `try`:
+
+```js
+async function loadLanterns() {
+  try {
+    const response = await fetch(url);
+    const data = await response.json();
+    // draws each item
+  } catch (error) {
+    console.log("something went wrong", error);
+  }
+}
+```
+
+One detail: `fetch` does not reject when the server answers 404 or 500. For that you have to check `response.ok`.
+
+## An analogy
+
+You load the washing machine, do something else and come back when it beeps. It fails because nothing in your code does two things at once: while you handle a click, the beep waits.
+
+## Series and batch loops
+
+```js roda
+const double = async (n) => n * 2;
+
+for (const n of [1, 2]) {
+  console.log(await double(n));
+}
+const all = await Promise.all(
+  [3, 4].map(double)
+);
+console.log(all);
+```
+
+```text saida
+2
+4
+[ 6, 8 ]
+```
+
+`for...of` waits for each one. `map` creates all the promises at once, and `Promise.all` returns the results in list order, not in the order they finished.
+
+## finally to turn off the loading state
+
+```js roda
+let loading = true;
+try {
+  await Promise.reject(new Error("failed"));
+} catch (e) {
+  console.log(e.message);
+} finally {
+  loading = false;
+}
+console.log(loading);
+```
+
+```text saida
+failed
+false
+```
+
+`finally` runs with or without an error. It is where you hide the spinner and enable the button again.
+
+## When not to use it
+
+Inside `forEach`, the caller does not wait for `await`. Use `for...of` for series, or `map` with `Promise.all` to gather. Firing thousands of requests at once can take a server down: send them in batches. The most common mistake is forgetting `await` and testing the promise in an `if`, which is always true.
+
+## How it gets asked
+
+**Common question:** "How is it different from `then`?"
+
+Same mechanism. What changes is the writing and the error, which becomes an exception.
+
+<ExpliqueVoce conceito="async-await" lang="en" pergunta="Who keeps running while the function is at await?" />

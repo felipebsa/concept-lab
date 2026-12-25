@@ -1,0 +1,127 @@
+You save today's score, add one vote and want to compare it with the old one. Both show the same number.
+
+## The problem
+
+```js roda
+const original = { title: "My dog", votes: 3 };
+const before = original;
+
+original.votes += 1;
+console.log(before.votes, original.votes);
+```
+
+<Palpite pergunta="What shows up: 3 4, or 4 4?">
+
+```text saida
+4 4
+```
+
+`before` was never a copy. It is a second name for the same object.
+
+</Palpite>
+
+## Two kinds of value
+
+**Primitives** (number, string, boolean, `undefined`, `null`, `bigint`, `symbol`) never change inside. `votes + 1` produces another number.
+
+**Objects** (arrays and functions included) can change. The variable stores a **reference** to them. Assigning or passing an argument copies the reference.
+
+```js roda
+function vote(lantern) {
+  lantern.votes += 1;
+}
+function swap(lantern) {
+  lantern = { votes: 100 };
+}
+const l = { votes: 3 };
+vote(l);
+swap(l);
+console.log(l.votes);
+```
+
+```text saida
+4
+```
+
+`vote` changed the object. `swap` only pointed its local name elsewhere, and the caller never sees it.
+
+## An analogy
+
+The variable is an address written on a slip of paper. Copying the slip does not build a second house. The picture fails in one place: you cannot do maths with the address, and JavaScript never even shows it to you.
+
+## Equality is identity
+
+```js roda
+const a = { id: 1 };
+const list = [a];
+console.log(list.indexOf(a));
+console.log(list.indexOf({ id: 1 }));
+```
+
+```text saida
+0
+-1
+```
+
+The remove button in a [lantern exercise](https://github.com/felipebsa/JS-Studies/blob/20f34cdcd0d872cbf01160ddc727e1127a810576/practice/DOM/03/script.js) depends on this: it calls `lanterns.indexOf(l)` with the very object that entered the list. If someone rebuilds the objects, the result becomes `-1`, and `splice(-1, 1)` deletes the **last** item.
+
+```js roda
+const items = ["a", "b", "c"];
+items.splice(items.indexOf("x"), 1);
+console.log(items);
+```
+
+```text saida
+[ 'a', 'b' ]
+```
+
+## Copying for real
+
+```js roda
+const p = { title: "Beach", tags: ["sea"] };
+const shallow = { ...p };
+const deep = structuredClone(p);
+
+p.tags.push("sun");
+console.log(shallow.tags, deep.tags);
+```
+
+```text saida
+[ 'sea', 'sun' ] [ 'sea' ]
+```
+
+Spread `...` copies the first level only. `structuredClone` copies everything, but it does not accept functions.
+
+`const` does not protect the contents: it only stops the name from pointing at something else.
+
+## Where it bites in daily work
+
+Three common situations:
+
+- A default settings constant is passed along, someone changes one field, and everyone now sees the new value.
+- `sort` and `reverse` change the array **itself**. Someone who only wanted to show another order has just reordered the original list.
+- A function receives a list, pushes into it for its own use and returns. The caller got an item without asking.
+
+```js roda
+const votes = [3, 1, 2];
+const sorted = [...votes].sort();
+console.log(votes, sorted);
+```
+
+```text saida
+[ 3, 1, 2 ] [ 1, 2, 3 ]
+```
+
+Copying before sorting fixes it. (With no argument, `sort` compares as text, so 10 comes before 9. For numbers, use `sort((a, b) => a - b)`.) Current engines also have `toSorted`, which returns a new array. The practical rule: whoever receives data does not change it unless the function name says so.
+
+## When not to use it
+
+Do not clone everything just in case. It costs time and memory, and hides who owns the data. The most common mistake is believing `{ ...obj }` protects the lists inside.
+
+## How it gets asked
+
+**Common question:** "Does JavaScript pass objects by value or by reference?"
+
+A good answer: the argument is always a copy, and for an object the copied thing is the reference. So you can change the object, but not replace the caller's variable.
+
+<ExpliqueVoce conceito="valor-e-referencia" lang="en" pergunta="Why did swap(l) change nothing while vote(l) did?" />
