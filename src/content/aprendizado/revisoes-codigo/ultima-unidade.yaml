@@ -1,0 +1,54 @@
+ordem: 3
+linguagem: python
+conceitos: ["condicao-de-corrida", "transacao"]
+titulo: {"pt": "Reservar do estoque", "en": "Reserve from stock"}
+pedido: {"pt": "Faça a reserva de um produto: se houver estoque, desconte um.", "en": "Reserve a product: if there is stock, take one off."}
+codigo: |
+  def reserve(db, product_id):
+      row = db.execute("SELECT stock FROM products WHERE id = ?", (product_id,)).fetchone()
+      if row is None or row[0] < 1:
+          return False
+      db.execute("UPDATE products SET stock = ? WHERE id = ?", (row[0] - 1, product_id))
+      return True
+defeitos:
+  - {"linhas": [2, 3, 5], "titulo": {"pt": "Dois pedidos vendem a mesma unidade", "en": "Two requests sell the same unit"}, "explica": {"pt": "Entre ler o estoque e gravar o novo valor, outro pedido lê o mesmo número. Os dois passam pelo `if` e os dois gravam zero. A correção faz a conferência e o desconto num comando só, e olha quantas linhas mudaram.", "en": "Between reading the stock and writing the new value, another request reads the same number. Both get past the `if` and both write zero. The fix does the check and the decrement in a single statement, and looks at how many rows changed."}}
+fecho: {"pt": "Testando sozinho, um pedido por vez, este código sempre acerta. Uma transação no nível padrão do PostgreSQL também não bastaria, porque os dois ainda leriam 1.", "en": "Tested alone, one request at a time, this code is always right. A transaction at PostgreSQL's default level would not be enough either, because both would still read 1."}
+correcao: |
+  def reserve(db, product_id):
+      changed = db.execute("UPDATE products SET stock = stock - 1 WHERE id = ? AND stock > 0", (product_id,))
+      return changed.rowcount == 1
+prova:
+  codigo: |
+    import sqlite3, threading
+    conn = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None)
+    conn.execute("CREATE TABLE products (id INTEGER, stock INTEGER)")
+    conn.execute("INSERT INTO products VALUES (1, 1)")
+    both_read, guard = threading.Barrier(2, timeout=5), threading.Lock()
+
+    class Result:
+        def __init__(self, rows, rowcount):
+            self.rows, self.rowcount = rows, rowcount
+        def fetchone(self):
+            return self.rows[0] if self.rows else None
+
+    class Db:
+        def execute(self, sql, params=()):
+            with guard:
+                cursor = conn.execute(sql, params)
+                result = Result(cursor.fetchall(), cursor.rowcount)
+            if sql.startswith("SELECT"):
+                both_read.wait()
+            return result
+
+    sales = []
+    threads = [threading.Thread(target=lambda: sales.append(reserve(Db(), 1))) for _ in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    print(sorted(sales), conn.execute("SELECT stock FROM products").fetchone()[0])
+  legenda: {"pt": "Há uma unidade e dois pedidos. O teste segura cada um depois da leitura até o outro também ler.", "en": "There is one unit and two requests. The test holds each one after its read until the other has read too."}
+  saida: |
+    [True, True] 0
+  saida_corrigida: |
+    [False, True] 0

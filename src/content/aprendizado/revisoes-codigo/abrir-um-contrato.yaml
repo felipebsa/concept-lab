@@ -1,0 +1,45 @@
+ordem: 2
+linguagem: python
+conceitos: ["autorizacao-por-dono", "filtro-por-cliente"]
+titulo: {"pt": "Abrir um contrato", "en": "Open a contract"}
+pedido: {"pt": "Crie a consulta de um contrato pelo número, só para quem está logado.", "en": "Add a lookup of a contract by its number, for signed-in users only."}
+codigo: |
+  def get_contract(db, current_user, contract_id):
+      if current_user is None:
+          return 401, None
+      row = db.execute(
+          "SELECT id, account_id, rent FROM contracts WHERE id = ?",
+          (contract_id,),
+      ).fetchone()
+      if row is None:
+          return 404, None
+      return 200, {"id": row[0], "rent": row[2]}
+defeitos:
+  - {"linhas": [5, 6, 8, 10], "titulo": {"pt": "Qualquer conta abre o contrato de qualquer outra", "en": "Any account can open any other account's contract"}, "explica": {"pt": "O código confere se há alguém logado, mas não se o contrato é dele. Trocar o número no endereço basta. A consulta precisa filtrar também pela conta de quem pede. Responder 404, e não 403, não conta a um estranho que o contrato existe.", "en": "The code checks that someone is signed in, but not that the contract is theirs. Changing the number in the address is enough. The query has to filter by the caller's account too. Answering 404 rather than 403 does not tell a stranger the contract exists."}}
+fecho: {"pt": "A consulta usa parâmetro e não tem injeção. Estar protegido contra injeção não diz nada sobre quem pode ver a linha.", "en": "The query uses a parameter and has no injection. Being safe from injection says nothing about who may see the row."}
+correcao: |
+  def get_contract(db, current_user, contract_id):
+      if current_user is None:
+          return 401, None
+      row = db.execute(
+          "SELECT id, rent FROM contracts WHERE id = ? AND account_id = ?",
+          (contract_id, current_user["account_id"]),
+      ).fetchone()
+      if row is None:
+          return 404, None
+      return 200, {"id": row[0], "rent": row[1]}
+prova:
+  codigo: |
+    import sqlite3
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE contracts (id INTEGER, account_id INTEGER, rent INTEGER)")
+    db.executemany("INSERT INTO contracts VALUES (?, ?, ?)", [(10, 1, 1500), (11, 2, 4200)])
+    print(get_contract(db, {"account_id": 1}, 10))
+    print(get_contract(db, {"account_id": 1}, 11))
+  legenda: {"pt": "Quem pede é sempre a conta 1. O contrato 11 é da conta 2.", "en": "The caller is always account 1. Contract 11 belongs to account 2."}
+  saida: |
+    (200, {'id': 10, 'rent': 1500})
+    (200, {'id': 11, 'rent': 4200})
+  saida_corrigida: |
+    (200, {'id': 10, 'rent': 1500})
+    (404, None)

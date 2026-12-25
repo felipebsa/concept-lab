@@ -1,0 +1,81 @@
+---
+/** Um caso: marcar as linhas suspeitas e só então ver a resposta. Sem JavaScript, a resposta abre ao tocar. */
+import { getCollection } from "astro:content";
+import { Code } from "astro:components";
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import AvisoIA from "./AvisoIA.astro";
+import type { Lang } from "../../i18n/aprendizado";
+import { uiRevisaoCodigo } from "../../i18n/aprendizado-revisao-codigo";
+import { conteudo } from "../../lib/aprendizado/conteudo";
+import { linha, markdown } from "../../lib/aprendizado/markdown";
+import { par, rotas } from "../../lib/aprendizado/rotas";
+
+const { lang, id } = Astro.props as { lang: Lang; id: string };
+const s = uiRevisaoCodigo[lang];
+const casos = (await getCollection("revisoesCodigo")).sort((a, b) => a.data.ordem - b.data.ordem);
+const posicao = casos.findIndex((c) => c.id === id);
+const { data: caso } = casos[posicao]!;
+const proximo = casos[posicao + 1];
+const { conceitos } = await conteudo();
+const linguagem = caso.linguagem === "js" ? "javascript" : "python";
+const onde = (linhas: number[]) => (linhas.length > 1 ? s.linhas : s.linha).replace("{n}", linhas.join(", "));
+const defeitos = await Promise.all(caso.defeitos.map(async (d) => ({ linhas: d.linhas, titulo: await linha(d.titulo[lang]), explica: await markdown(d.explica[lang]) })));
+const textos = { linha: s.linha, achou: s.achou, falsas: s.falsas, limpoCerto: s.limpoCerto, limpoMarcado: s.limpoMarcado };
+---
+<Aprendizado titulo={`${caso.titulo[lang]} · ${s.titulo}`} descricao={caso.pedido[lang]} lang={lang} enderecos={par((l) => rotas.revisaoCodigo(l, id))}>
+  <div class="banco revisao-codigo" data-textos={JSON.stringify(textos)} data-defeitos={JSON.stringify(caso.defeitos.map((d) => d.linhas))}>
+    <p class="migalhas"><a href={rotas.revisoesCodigo(lang)}>{s.voltar}</a></p>
+    <p class="banco-meta">{s.caso.replace("{i}", String(posicao + 1)).replace("{n}", String(casos.length))}</p>
+    <h1 class="titulo-pagina">{caso.titulo[lang]}</h1>
+    <AvisoIA lang={lang} />
+    <h2>{s.pedido}</h2>
+    <p>{caso.pedido[lang]}</p>
+
+    <h2 id="codigo">{s.codigo}</h2>
+    <p class="passo-dica rev-dica" hidden>{s.marque} {s.aviso}</p>
+    <figure class="trecho rev-codigo" translate="no" aria-labelledby="codigo">
+      <Code code={caso.codigo.trimEnd()} lang={linguagem} theme="css-variables" />
+    </figure>
+
+    <details class="rev-resposta">
+      <summary class="botao botao-forte">{s.resposta}</summary>
+      <p class="rev-placar" role="status" hidden></p>
+      {defeitos.length === 0 && <h2>{s.semDefeito}</h2>}
+      {defeitos.map((d) => (
+        <section class="rev-defeito">
+          <h2 set:html={d.titulo} />
+          <p class="banco-meta">{onde(d.linhas)}</p>
+          <div class="rico" set:html={d.explica} />
+        </section>
+      ))}
+      <p>{caso.fecho[lang]}</p>
+
+      <h2>{s.prova}</h2>
+      <p>{caso.prova.legenda[lang]}</p>
+      <figure class="trecho" translate="no"><Code code={caso.prova.codigo.trimEnd()} lang={linguagem} theme="css-variables" /></figure>
+      <figure class="trecho" translate="no"><figcaption>{s.legendaSaida}</figcaption><pre class="codigo">{caso.prova.saida.trimEnd()}</pre></figure>
+
+      {caso.correcao && (
+        <>
+          <h2>{s.corrigido}</h2>
+          <figure class="trecho" translate="no"><Code code={caso.correcao.trimEnd()} lang={linguagem} theme="css-variables" /></figure>
+          <figure class="trecho" translate="no"><figcaption>{s.saidaCorrigida}</figcaption><pre class="codigo">{caso.prova.saida_corrigida!.trimEnd()}</pre></figure>
+        </>
+      )}
+
+      <h2>{s.estudar}</h2>
+      <ul class="rev-estudar">
+        {caso.conceitos.map((c) => <li><a href={rotas.conceito(lang, c)}>{conceitos.find((x) => x.id === c)!.data.pergunta[lang]}</a></li>)}
+      </ul>
+      <div class="passo-botoes">
+        <button type="button" class="botao" data-denovo hidden>{s.denovo}</button>
+        {proximo
+          ? <a class="botao botao-forte" href={rotas.revisaoCodigo(lang, proximo.id)}>{s.proximo}</a>
+          : <a class="botao botao-forte" href={rotas.revisoesCodigo(lang)}>{s.voltar}</a>}
+      </div>
+    </details>
+  </div>
+  <script>
+    import "../../scripts/aprendizado/revisao-codigo";
+  </script>
+</Aprendizado>

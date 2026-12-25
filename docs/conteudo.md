@@ -164,3 +164,9 @@ O build para e diz o arquivo quando uma ligação aponta para algo que não exis
 ## Cena 3D
 
 `<Cena3D lang="pt" nome="tela-preta" alt="..." legenda="..." />`. A cena é `src/scripts/aprendizado/cenas/<nome>.ts`, que exporta por padrão uma função `Montar` (veja `cenas/tipos.ts`): devolve os controles, `quadro(dt, valores)` e `medir`. O `three` só é baixado quando a cena liga: sozinha no computador, e com um toque no celular, com economia de dados ou com movimento reduzido (aí ela também começa parada). A imagem parada `public/cenas/<nome>.jpg` sai de `node scripts/fotografar-cenas.ts http://localhost:4321/aprendizado/conceitos/<id>` com o `npm run preview` ligado.
+
+## Revisar código de IA
+
+Um arquivo por caso em `src/content/aprendizado/revisoes-codigo/<id>.yaml` (formato em `lib/aprendizado/schema-revisao-codigo.ts`). O código é um só para os dois idiomas. O título e o pedido não podem entregar o defeito. `defeitos: []` é um caso limpo.
+
+Nada entra sem prova: `tests/revisoes-codigo.test.ts` roda o código com `prova.codigo` e compara com `saida`, roda a `correcao` com a mesma prova e compara com `saida_corrigida`. Use só a biblioteca padrão.

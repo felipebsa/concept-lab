@@ -1,0 +1,25 @@
+ordem: 10
+linguagem: python
+conceitos: ["dinheiro-exato", "numeros-com-virgula"]
+titulo: {"pt": "Dividir o aluguel", "en": "Split the rent"}
+pedido: {"pt": "Divida um valor em parcelas iguais.", "en": "Split an amount into equal parts."}
+codigo: |
+  def split_rent(total, parts):
+      share = round(total / parts, 2)
+      return [share] * parts
+defeitos:
+  - {"linhas": [2, 3], "titulo": {"pt": "As parcelas não somam o total", "en": "The parts do not add up to the total"}, "explica": {"pt": "Arredondar uma parcela e repetir perde ou cria centavos: 100 em três vira 99,99. Faça a conta em centavos inteiros e distribua o resto, um centavo por parcela.", "en": "Rounding one share and repeating it loses or creates cents: 100 in three becomes 99.99. Work in integer cents and spread the remainder, one cent per part."}}
+fecho: {"pt": "Trocar `float` por `Decimal` sozinho não resolveria: 100 dividido por 3 continua sem resposta exata em centavos. O que falta é decidir quem fica com o centavo que sobra.", "en": "Switching from `float` to `Decimal` alone would not fix it: 100 divided by 3 still has no exact answer in cents. What is missing is deciding who gets the leftover cent."}
+correcao: |
+  def split_rent(total, parts):
+      base, rest = divmod(round(total * 100), parts)
+      return [(base + (1 if i < rest else 0)) / 100 for i in range(parts)]
+prova:
+  codigo: |
+    shares = split_rent(100, 3)
+    print(shares, round(sum(shares), 2))
+  legenda: {"pt": "Um aluguel de 100 em três vezes.", "en": "A rent of 100 in three parts."}
+  saida: |
+    [33.33, 33.33, 33.33] 99.99
+  saida_corrigida: |
+    [33.34, 33.33, 33.33] 100.0

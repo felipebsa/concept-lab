@@ -9,6 +9,7 @@ import { etapa, dica, empresa, carreira } from "./lib/aprendizado/schema-carreir
 import { exercicio } from "./lib/aprendizado/schema-exercicio";
 import { noticia } from "./lib/aprendizado/schema-noticia";
 import { grafico } from "./lib/aprendizado/schema-mercado";
+import { revisaoCodigo } from "./lib/aprendizado/schema-revisao-codigo";
 import { linguagem, tecnologia, caminhoStack } from "./lib/aprendizado/schema-stack";
 import { algoritmo, aula, simulacao, conceito, pergunta_banco, projeto, simulado, sistema, terminal, tradeOff, trilha } from "./lib/aprendizado/schema";
 
@@ -23,6 +24,7 @@ export const collections = {
   empresas: lista("entrevistas/empresas", empresa),
   carreiras: lista("carreiras", carreira),
   exercicios: lista("exercicios", exercicio),
+  revisoesCodigo: lista("revisoes-codigo", revisaoCodigo),
   // Simulação de um conceito: o nome do arquivo é o id dele.
   simulacoes: lista("simulacoes", simulacao),
   linguagens: lista("linguagens", linguagem),

@@ -1,0 +1,19 @@
+/* Revisar código de IA. */
+@layer components {
+  .revisao-codigo > h2, .rev-resposta h2 { font-size: 1.25rem; font-weight: 650; margin-top: 2rem; }
+  .rev-codigo pre.astro-code { counter-reset: linha; padding-inline: 0; }
+  .rev-codigo code { display: block; width: max-content; min-width: 100%; font-size: 0; }
+  .rev-codigo .line { display: block; counter-increment: linha; min-height: 1.75em; padding-right: 1.3rem; font-size: .925rem; border-left: 3px solid transparent; }
+  .rev-codigo .line::before { content: counter(linha); display: inline-block; width: 3.2em; padding-right: 1em; text-align: right; color: var(--ink-muted); user-select: none; }
+  .rev-codigo .line[role="button"] { cursor: pointer; }
+  .rev-codigo .line[role="button"]:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .rev-codigo .line[aria-pressed="true"] { background: color-mix(in srgb, var(--primary) 18%, transparent); border-left-color: var(--primary); }
+  .rev-codigo .line.rev-errada { border-left-color: var(--brown); border-left-width: 6px; }
+  :root[data-theme="dark"] .rev-codigo .line.rev-errada { border-left-color: var(--amber); }
+  .rev-resposta { margin-top: 1.5rem; }
+  .rev-resposta summary { display: inline-flex; }
+  .rev-resposta[open] > summary { display: none; }
+  .rev-placar { font-weight: 650; font-size: 1.15rem; margin-top: 1rem; }
+  .rev-estudar { list-style: disc; padding-left: 1.4rem; }
+  .revisao-codigo [hidden] { display: none; }
+}
