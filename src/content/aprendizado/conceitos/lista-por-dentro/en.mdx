@@ -75,6 +75,28 @@ That is also why a list can mix types without paying more on reads: every positi
 
 Do not use a list as a queue that leaves from the front. Use a `deque`, covered in [deque and heap](/en/aprendizado/conceito/deque-e-heap). The opposite holds too: for heavy access to the middle, the list beats the `deque`. The most common mistake is thinking "O(1) amortized" means no single append is ever slow.
 
+## From the forums: I removed inside the loop and it skipped items
+
+"[Why is it skipping all the odd numbers?](https://discuss.python.org/t/iterating-list-in-for-loop-with-deletions-skips-members/12963)", someone asked on the Python forum. In the support queue, the same code leaves people behind:
+
+```python roda
+queue = ["Ana", "Bia", "Caio", "Davi"]
+for name in queue:
+    print("helping", name)
+    queue.remove(name)
+print("left over:", queue)
+```
+
+```text saida
+helping Ana
+helping Caio
+left over: ['Bia', 'Davi']
+```
+
+The `for` keeps only a **position**. When Ana was removed, everyone moved one slot: Bia went to position 0, and the loop was already heading to 1. No error shows up.
+
+To filter, build a new list: `queue = [n for n in queue if n not in helped]`. It is safer and also cheaper, because each `remove` searches for the item and shoves the rest: inside a loop, O(n²).
+
 ## How interviews ask it
 
 **Common question:** "What does inserting at the front and at the end of a dynamic array cost? Why?"

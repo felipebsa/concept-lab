@@ -77,6 +77,29 @@ If `RecursionError` shows up, first check that the problem shrinks on each call.
 
 If the problem is a line of items, a loop is simpler and does not overflow. Recursion wins when the structure branches: folders inside folders, trees. The most common mistake is a step that does not shrink the problem, so the base case never comes. Slicing `nums[1:]` is also expensive, since it copies the list at each level.
 
+## From the forums: the recursion works and returns None
+
+[Someone got stuck on this](https://discuss.python.org/t/im-stuck-in-recursive-function/12293) in a card game: the function called itself, reached the end, and the result was `None`. The small version:
+
+```python roda
+def first_even(nums):
+    if not nums:
+        return -1
+    if nums[0] % 2 == 0:
+        return nums[0]
+    first_even(nums[1:])          # the return is missing
+
+print(first_even([4, 5]))
+print(first_even([3, 4]))
+```
+
+```text saida
+4
+None
+```
+
+The inner call found the 4 and returned it to **whoever called it**, not to the `print`. The caller threw the value away and ended without a `return`, which in Python means `None`. The fix is `return first_even(nums[1:])`. The first test passed because the answer was on the first level, so always test a case that goes down at least once.
+
 ## How interviews ask it
 
 **Common question:** "What is the base case, and how much memory does this use?"

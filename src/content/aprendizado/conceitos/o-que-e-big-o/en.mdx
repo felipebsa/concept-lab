@@ -53,6 +53,29 @@ Looking for a name in a room. Asking each person is O(n). Everyone shaking hands
 
 Big-O does not say which code is faster with 20 items. On small input, the simple and readable solution wins. It also does not see where the time really goes: one database query inside an O(n) loop weighs far more than a thousand additions. The most common mistake is calling a loop "O(n)" when it contains `if x in items`. That line hides a loop.
 
+## From the forums: there are two loops, so is it O(n²)?
+
+[The question on freeCodeCamp](https://forum.freecodecamp.org/t/time-complexity-of-return-largest-numbers-in-arrays-from-basic-algorithm-scripting/465803) was about finding the largest number in each list inside a list. Count the steps instead of the loops:
+
+```python roda
+def steps(classes):
+    total = 0
+    for grades in classes:
+        for grade in grades:
+            total += 1
+    return total
+
+print(steps([[7, 9], [5, 8]]))
+print(steps([[7, 9], [5, 8], [6, 4], [3, 10]]))
+```
+
+```text saida
+4
+8
+```
+
+Twice the grades, twice the steps: it is O(n), if `n` is the **total number of grades**. The inner loop does not go through everything again on each turn. It only takes that class's share. You get n² when each item goes past all the others again, as with the emails at the start. So say what `n` is before you say the cost.
+
 ## How interviews ask it
 
 **Common question:** "What is the time and memory complexity of your solution?"
