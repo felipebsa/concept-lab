@@ -1,0 +1,648 @@
+A [API de agendamento](/aprendizado/projetos/agendamento) marca horários, mas só quem sabe usar `curl` consegue chamá-la. Aqui você constrói a tela em React: a pessoa escolhe o barbeiro, o dia e um horário livre, e marca. A parte difícil não é desenhar botões: é o que a tela faz enquanto espera, quando falha e quando outra pessoa leva o horário primeiro.
+
+As saídas vieram da execução deste código, com Node 22, React 19.3, Vite 8, TypeScript 7.1 e Vitest 5. Você precisa do projeto anterior pronto, na pasta `agenda`, e do Node 22.
+
+## Etapa 0: partir do que já existe
+
+Em um terminal, suba a API do projeto anterior e deixe rodando:
+
+```bash
+cd agenda
+source venv/bin/activate   # Git Bash: venv/Scripts/activate
+export DATABASE_URL=postgresql+psycopg://agenda:agenda@localhost/agenda
+alembic upgrade head
+uvicorn app.main:app --reload
+```
+
+Em **outro** terminal, crie a tela dentro da mesma pasta:
+
+```bash
+cd agenda
+npm create vite@latest web -- --template react-ts --no-interactive
+cd web
+npm install react@19.3 react-dom@19.3
+npm install -D vite@8 @vitejs/plugin-react@6 typescript@7.1 \
+  vitest@5 jsdom@31 @testing-library/react@16 \
+  @testing-library/dom@10 @testing-library/user-event@14
+npm pkg set scripts.test="vitest run"
+rm -rf src/App.css src/assets
+```
+
+## Etapa 1: decidir os estados antes do desenho
+
+| A tela precisa mostrar | Quando |
+| --- | --- |
+| Carregando | A lista ainda não chegou, ou é de outro barbeiro |
+| Erro, com "Tentar de novo" | A leitura falhou |
+| Horário ocupado | Já existe marcação que cruza com ele |
+| Marcando... | O pedido está no ar, e o botão não pode ser clicado de novo |
+| Acabou de ser ocupado | A API respondeu `409` |
+
+Outra decisão vem antes do código. A tela roda em `localhost:5173` e a API em `localhost:8000`: para o navegador, são [origens diferentes](https://developer.mozilla.org/pt-BR/docs/Web/HTTP/Guides/CORS). Em vez de liberar CORS na API, o Vite repassa os pedidos.
+
+`web/vite.config.ts`
+
+```ts
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
+
+const api = 'http://127.0.0.1:8000'
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    proxy: { '/bookings': api, '/health': api },
+  },
+  test: { environment: 'jsdom' },
+})
+```
+
+`web/index.html`
+
+```html
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <title>Agenda da barbearia</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+```
+
+| Decisão | Por quê | O que custa |
+| --- | --- | --- |
+| Proxy no desenvolvimento e mesma origem no ar | A tela chama `/bookings` nos dois lugares, sem CORS | Tela e API são publicadas juntas |
+| Liberar CORS (a outra saída) | Deixa publicar a tela em outro endereço | Uma lista de origens para manter certa |
+
+## Etapa 2: os horários e o fuso
+
+A API devolve instantes em UTC. A loja pensa em "09:30 de São Paulo". A conta que junta os dois fica num arquivo sem React, fácil de ler e de testar.
+
+`web/src/slots.ts`
+
+```ts
+export type Booking = {
+  starts_at: string
+  ends_at: string
+}
+
+export type Slot = {
+  time: string
+  startsAt: string
+  endsAt: string
+  taken: boolean
+}
+
+// São Paulo has had no daylight saving since 2019.
+const OFFSET = '-03:00'
+const TIMES = [
+  '09:00', '09:30', '10:00', '10:30',
+  '11:00', '11:30', '12:00',
+]
+
+export function daySlots(
+  day: string,
+  bookings: Booking[],
+): Slot[] {
+  return TIMES.slice(0, -1).map((time, index) => {
+    const startsAt = `${day}T${time}:00${OFFSET}`
+    const endsAt = `${day}T${TIMES[index + 1]}:00${OFFSET}`
+    const taken = bookings.some(
+      (b) =>
+        Date.parse(b.starts_at) < Date.parse(endsAt) &&
+        Date.parse(b.ends_at) > Date.parse(startsAt),
+    )
+    return { time, startsAt, endsAt, taken }
+  })
+}
+```
+
+Comparar os textos das datas daria errado: `"12:30:00Z"` e `"09:30:00-03:00"` são o mesmo instante. `Date.parse` compara o instante.
+
+O `-03:00` fixo é uma simplificação: vale enquanto não houver horário de verão. Uma loja em outro país precisaria de uma biblioteca de fuso.
+
+## Etapa 3: falar com a API
+
+`web/src/api.ts`
+
+```ts
+import type { Booking, Slot } from './slots.ts'
+
+export async function listBookings(
+  barberId: number,
+  signal: AbortSignal,
+): Promise<Booking[]> {
+  const response = await fetch(
+    `/bookings?barber_id=${barberId}`,
+    { signal },
+  )
+  if (!response.ok) throw new Error('list failed')
+  return response.json()
+}
+
+export type Result = 'ok' | 'taken' | 'failed'
+
+export async function book(
+  barberId: number,
+  customer: string,
+  slot: Slot,
+): Promise<Result> {
+  try {
+    const response = await fetch('/bookings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        barber_id: barberId,
+        customer,
+        starts_at: slot.startsAt,
+        ends_at: slot.endsAt,
+      }),
+    })
+    if (response.status === 409) return 'taken'
+    return response.ok ? 'ok' : 'failed'
+  } catch {
+    return 'failed'
+  }
+}
+```
+
+`book` devolve três respostas, porque a tela faz três coisas diferentes. O `catch` cobre a rede caída, em que `fetch` nem chega a ter status.
+
+A leitura é um efeito: ela sincroniza a tela com o servidor. O perigo é a resposta atrasada. Se a pessoa troca de barbeiro antes de a primeira lista chegar, a resposta velha não pode escrever por cima.
+
+`web/src/useBookings.ts`
+
+```ts
+import { useEffect, useState } from 'react'
+import { listBookings } from './api.ts'
+import type { Booking } from './slots.ts'
+
+type Loaded = {
+  barberId: number
+  bookings: Booking[] | 'error'
+}
+
+export function useBookings(barberId: number) {
+  const [loaded, setLoaded] = useState<Loaded>()
+  const [version, setVersion] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    listBookings(barberId, controller.signal)
+      .then((bookings) => {
+        if (controller.signal.aborted) return
+        setLoaded({ barberId, bookings })
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return
+        setLoaded({ barberId, bookings: 'error' })
+      })
+    return () => controller.abort()
+  }, [barberId, version])
+
+  return {
+    // Data from another barber counts as "loading".
+    bookings:
+      loaded?.barberId === barberId
+        ? loaded.bookings
+        : undefined,
+    reload: () => setVersion((v) => v + 1),
+  }
+}
+```
+
+<Palpite pergunta="Por que guardar o barberId junto com a lista, se o efeito já cancela o pedido anterior?">
+
+Entre trocar de barbeiro e o efeito rodar, há uma renderização com o barbeiro novo e a lista antiga. Com o `barberId` guardado, essa renderização mostra "Carregando" em vez dos horários de outra pessoa.
+
+</Palpite>
+
+## Etapa 4: a tela
+
+`web/src/App.tsx`
+
+```tsx
+import { useState, type FormEvent } from 'react'
+import { book, type Result } from './api.ts'
+import { daySlots } from './slots.ts'
+import { useBookings } from './useBookings.ts'
+
+const BARBERS = [
+  { id: 1, name: 'Caio' },
+  { id: 2, name: 'Duda' },
+]
+
+const MESSAGES: Record<Result, string> = {
+  ok: 'Horário marcado.',
+  taken: 'Esse horário acabou de ser ocupado.',
+  failed: 'Não deu para marcar. Tente de novo.',
+}
+
+export default function App() {
+  const [barberId, setBarberId] = useState(1)
+  const [day, setDay] = useState('2027-01-04')
+  const [time, setTime] = useState('')
+  const [customer, setCustomer] = useState('')
+  const [sending, setSending] = useState(false)
+  const [message, setMessage] = useState('')
+  const { bookings, reload } = useBookings(barberId)
+
+  const slots = Array.isArray(bookings)
+    ? daySlots(day, bookings)
+    : []
+  const chosen = slots.find(
+    (s) => s.time === time && !s.taken,
+  )
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    if (!chosen) return
+    setSending(true)
+    const result = await book(barberId, customer, chosen)
+    setSending(false)
+    setMessage(MESSAGES[result])
+    if (result === 'failed') return
+    setTime('')
+    reload()
+  }
+
+  return (
+    <main>
+      <h1>Marcar horário</h1>
+
+      <label>
+        Barbeiro
+        <select
+          value={barberId}
+          onChange={(e) => {
+            setBarberId(Number(e.target.value))
+            setTime('')
+            setMessage('')
+          }}
+        >
+          {BARBERS.map((b) => (
+            <option key={b.id} value={b.id}>
+              {b.name}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label>
+        Dia
+        <input
+          type="date"
+          value={day}
+          onChange={(e) => {
+            setDay(e.target.value)
+            setTime('')
+            setMessage('')
+          }}
+        />
+      </label>
+
+      {bookings === undefined && <p>Carregando...</p>}
+      {bookings === 'error' && (
+        <p role="alert">
+          Não deu para ler a agenda.{' '}
+          <button type="button" onClick={reload}>
+            Tentar de novo
+          </button>
+        </p>
+      )}
+
+      <ul aria-label="Horários">
+        {slots.map((s) => (
+          <li key={s.time}>
+            <button
+              type="button"
+              disabled={s.taken}
+              aria-pressed={chosen?.time === s.time}
+              onClick={() => {
+                setTime(s.time)
+                setMessage('')
+              }}
+            >
+              {s.time}{' '}
+              {s.taken && <small>ocupado</small>}
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <form onSubmit={submit}>
+        <label>
+          Seu nome
+          <input
+            required
+            maxLength={80}
+            value={customer}
+            onChange={(e) => setCustomer(e.target.value)}
+          />
+        </label>
+        <button disabled={!chosen || sending}>
+          {sending
+            ? 'Marcando...'
+            : chosen
+              ? `Marcar às ${chosen.time}`
+              : 'Escolha um horário'}
+        </button>
+      </form>
+
+      <p role="status">{message}</p>
+    </main>
+  )
+}
+```
+
+Três detalhes que passam despercebidos:
+
+- O horário escolhido é **calculado**: se ele for ocupado depois de uma nova leitura, `chosen` fica vazio sozinho, sem efeito para "limpar".
+- `disabled={!chosen || sending}` impede o clique duplo. A garantia continua no banco: a tela só evita o pedido à toa.
+- `role="status"` faz o leitor de tela anunciar a mensagem sem mover o foco.
+
+`web/src/main.tsx`
+
+```tsx
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import App from './App.tsx'
+import './index.css'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
+```
+
+`web/src/index.css`
+
+```css
+:root {
+  font-family: system-ui, sans-serif;
+  color-scheme: light dark;
+}
+
+main {
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+label {
+  display: grid;
+  gap: 0.25rem;
+  margin-block: 0.75rem;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  min-height: 2.75rem;
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(7rem, 100%), 1fr)
+  );
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+li button,
+form > button {
+  width: 100%;
+}
+
+[aria-pressed='true'] {
+  outline: 3px solid;
+  font-weight: 700;
+}
+```
+
+```bash
+npm run dev
+```
+
+Abra `http://localhost:5173` em **duas abas**. Nas duas, escolha 09:30 e escreva um nome. Marque na primeira e depois na segunda, que ainda mostra o horário livre:
+
+```text
+Horário marcado.
+Esse horário acabou de ser ocupado.
+```
+
+A segunda aba recarrega a lista e passa a mostrar "09:30 ocupado". Nenhuma tela consegue saber sozinha que o horário está livre: ela mostra o que era verdade na última leitura.
+
+## Etapa 5: testar a tela
+
+Aqui a API é falsa, para provocar o que é difícil na mão: o `409` e a resposta atrasada.
+
+`web/src/App.test.tsx`
+
+```tsx
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, expect, test, vi } from 'vitest'
+import App from './App.tsx'
+
+const busy = {
+  starts_at: '2027-01-04T13:00:00Z',
+  ends_at: '2027-01-04T13:30:00Z',
+}
+
+function fakeApi(postStatus: number) {
+  const fetchMock = vi.fn(
+    async (_url: string, init?: RequestInit) =>
+      init?.method === 'POST'
+        ? new Response('{}', { status: postStatus })
+        : Response.json([busy]),
+  )
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
+
+async function chooseAndSend(time: string) {
+  const user = userEvent.setup()
+  await user.click(
+    await screen.findByRole('button', { name: time }),
+  )
+  await user.type(
+    screen.getByLabelText('Seu nome'),
+    'Ana',
+  )
+  await user.click(
+    screen.getByRole('button', {
+      name: `Marcar às ${time}`,
+    }),
+  )
+}
+
+test('a taken time cannot be chosen', async () => {
+  fakeApi(201)
+  render(<App />)
+  const slot = await screen.findByRole('button', {
+    name: '10:00 ocupado',
+  })
+  expect(slot.hasAttribute('disabled')).toBe(true)
+})
+
+test('sends the chosen time with its offset', async () => {
+  const fetchMock = fakeApi(201)
+  render(<App />)
+  await chooseAndSend('09:30')
+
+  await screen.findByText('Horário marcado.')
+  const post = fetchMock.mock.calls.find(
+    ([, init]) => init?.method === 'POST',
+  )
+  expect(JSON.parse(String(post![1]!.body))).toEqual({
+    barber_id: 1,
+    customer: 'Ana',
+    starts_at: '2027-01-04T09:30:00-03:00',
+    ends_at: '2027-01-04T10:00:00-03:00',
+  })
+})
+
+test('a 409 tells the person and reloads', async () => {
+  const fetchMock = fakeApi(409)
+  render(<App />)
+  await chooseAndSend('09:30')
+
+  await screen.findByText(
+    'Esse horário acabou de ser ocupado.',
+  )
+  const reads = fetchMock.mock.calls.filter(
+    ([, init]) => init?.method !== 'POST',
+  )
+  expect(reads.length).toBeGreaterThan(1)
+})
+
+test('a late answer from another barber is ignored', async () => {
+  let answerFirst!: (response: Response) => void
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) =>
+      url.endsWith('=1')
+        ? new Promise<Response>((resolve) => {
+            answerFirst = resolve
+          })
+        : Promise.resolve(Response.json([])),
+    ),
+  )
+  const user = userEvent.setup()
+  render(<App />)
+  await user.selectOptions(
+    screen.getByLabelText('Barbeiro'),
+    'Duda',
+  )
+  await screen.findByRole('button', { name: '10:00' })
+
+  await act(async () => answerFirst(Response.json([busy])))
+
+  screen.getByRole('button', { name: '10:00' })
+})
+```
+
+```bash
+npm test
+```
+
+```text
+      Tests  4 passed (4)
+```
+
+Dois defeitos que estes testes pegaram enquanto escrevíamos:
+
+- Com o espaço dentro do `<small>`, o nome do botão não era "09:30 ocupado", e o teste não o achou. Por isso o `{' '}` fica fora.
+- A API falsa responde mesmo depois do cancelamento, e a lista do barbeiro antigo voltava. Por isso o `then` também confere `signal.aborted`. Tirando o `controller.abort()`, o último teste falha.
+
+O limite: a API falsa só sabe o que você escreveu nela. Se a API de verdade mudar um campo, estes testes continuam verdes. Por isso o teste com duas abas continua valendo.
+
+## Etapa 6: colocar no ar
+
+Depois do `npm run build`, a tela são arquivos estáticos em `web/dist`. A própria API pode entregá-los. Em `app/main.py`, acrescente os dois imports:
+
+```python
+from pathlib import Path
+
+from fastapi.staticfiles import StaticFiles
+```
+
+E no **fim** do arquivo:
+
+```python
+# The built screen, served from the same origin.
+# Mounted last, so the routes above win.
+DIST = Path("web/dist")
+if DIST.is_dir():
+    app.mount("/", StaticFiles(directory=DIST, html=True))
+```
+
+A ordem importa: o que é montado em `/` responde por tudo o que as rotas acima não pegaram.
+
+Na pasta `agenda`, o `Dockerfile` passa a ter dois estágios, um para construir a tela e outro para rodar:
+
+```dockerfile
+FROM node:22-slim AS web
+WORKDIR /web
+COPY web/package*.json ./
+RUN npm ci
+COPY web/ .
+RUN npm run build
+
+FROM python:3.13-slim
+WORKDIR /srv
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+COPY --from=web /web/dist web/dist
+USER nobody
+ENV PORT=8000
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port $PORT"]
+```
+
+`.dockerignore`
+
+```text
+__pycache__
+.env
+venv
+.pytest_cache
+web/node_modules
+web/dist
+```
+
+A raiz continua com o `.gitignore` do projeto anterior. Acrescente nele as duas linhas novas, `web/node_modules` e `web/dist`.
+
+Construímos a imagem e subimos o contêiner numa máquina local: a página abriu, `/health` respondeu `200` e a marcação em duas abas se comportou igual. Não publicamos em provedor nenhum.
+
+**Antes de usar com gente de verdade:** `GET /bookings` entrega o nome de todos os clientes a qualquer um, mesmo que a tela não mostre. A lista pública deveria devolver só os intervalos ocupados, e marcar deveria exigir alguma identificação.
+
+## Para praticar
+
+1. Crie `GET /busy`, que devolve só começo e fim, e faça a tela usar essa rota.
+2. Recarregue a lista quando a aba voltar a ficar visível.
+3. Peça os horários de um dia só, em vez de filtrar tudo na tela.
