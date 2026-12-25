@@ -64,6 +64,26 @@ Um envelope lacrado, entregue por um portador que mostra documento. A comparaç�
 
 O TLS protege o caminho. Não protege o que o servidor faz com o dado, nem contra um nome parecido com o verdadeiro. O erro mais comum em desenvolvimento é desligar a verificação (`-k`, `verify=False`) "só para testar" e esquecer.
 
+## Dúvida de fórum: dá para ler a URL no caminho?
+
+[A pergunta](https://www.linuxquestions.org/questions/linux-security-4/can-url-used-inside-an-https-session-be-read-by-http-proxy-659199/) era sobre um endereço com a senha dentro, e a única resposta dizia que o HTTPS não protege a URL. Fomos medir. Pusemos um intermediário entre o `curl` e um servidor com TLS, pedimos `https://loja.exemplo/entrar?senha=abc123` e procuramos cada parte nos bytes que passaram:
+
+```text
+loja.exemplo  aparece
+/entrar       não aparece
+abc123        não aparece
+```
+
+Quem está no caminho vê **com qual site** você fala, e não a página nem os parâmetros. O [guia de HTTPS do governo americano](https://https.cio.gov/faq) diz o mesmo. A exceção é a rede que instalou o próprio certificado na máquina, como a de algumas empresas: ela abre a conexão no meio.
+
+Mesmo assim, não ponha senha na URL. O registro do servidor, no mesmo teste, ficou assim:
+
+```text
+"GET /entrar?senha=abc123 HTTP/1.1" 200
+```
+
+O TLS termina no servidor, e ali a URL vai inteira para o log. Ela também fica no histórico do navegador. Segredo vai no corpo ou num cabeçalho.
+
 ## Como cobram isso
 
 **Pergunta comum:** "O que o HTTPS protege?"

@@ -77,6 +77,33 @@ It is like parcel tracking: the last stamp says where it stopped, the earlier on
 
 A wrong result with no exception leaves no traceback at all. Then you need a [debugging method](/en/aprendizado/conceito/depurar-com-metodo). The most common mistake is reading only the top, or pasting everything into a search without reading the last line.
 
+## From the forums: why are there two errors if I handled the first?
+
+[Someone always got the "double exception"](https://discuss.python.org/t/why-can-i-not-catch-this-urllib-request-urlopen-exception/18100) when opening an address. The sentence in the middle is a different one: `During handling`. The second error was born **inside the `except`**:
+
+```python roda
+prices = {"house": 1500}
+
+def price(kind):
+    try:
+        return prices[kind]
+    except KeyError:
+        return prices["default"]
+
+try:
+    price("flat")
+except KeyError as error:
+    print("surfaced:", error)
+    print("before:", error.__context__)
+```
+
+```text saida
+surfaced: 'default'
+before: 'flat'
+```
+
+The `except` caught the missing `flat`, and plan B failed too. The one that stops the program is the **bottom** one, and that is what an outer `except` has to catch. In the forum case, the library caught a `TimeoutError` and raised a `URLError` in its place. The top one is still useful: it tells you why plan B was called.
+
 ## How interviews ask it
 
 **Common question:** "This error showed up. What do you do?"
