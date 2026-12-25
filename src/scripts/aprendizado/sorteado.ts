@@ -3,6 +3,7 @@ import type { DadosSorteio } from "../../lib/aprendizado/dadosSorteio";
 import { faltouNivel, oQueEstudar, sortear, type Nivel } from "../../lib/aprendizado/sorteio";
 import { praticar } from "./pratica";
 import { progresso, type Tentativa } from "./progresso";
+import { ligarTabelas } from "./tabelas";
 
 type Textos = Record<string, string> & { niveis: Record<number, string>; temas: Record<string, string> };
 type Sorteada = Tentativa & Required<Pick<Tentativa, "perguntas" | "deuConta" | "antes" | "minutos">>;
@@ -205,6 +206,7 @@ function mostrar(foco = false) {
   if (corrigir) corrigindo(corrigir);
   else if (t!.fim) resultado();
   else respondendo();
+  ligarTabelas(tela);
   // Enquanto responde, a ripa acende na pergunta que já ficou para trás. Na correção, na que a pessoa deu conta.
   const atual = t!.perguntas.indexOf(passos[Math.min(t!.passo, passos.length - 1)]!.id);
   ripas.replaceChildren(...t!.perguntas.map((id, i) => {
