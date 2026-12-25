@@ -54,7 +54,7 @@ Picture a shared spreadsheet: by default you see others' saved edits on every gl
 
 Most screens do fine at the default. Raise it when a decision depends on **several consistent reads**, such as a balance and statement report. The common mistake is raising the level and not handling the serialization error: what was a race becomes a failure for the user. And to "read then write" the same row, a [lock](/en/aprendizado/conceito/lock) is usually simpler.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "What are the isolation levels and what is PostgreSQL's default?" A good answer gives the default, an example of each anomaly that matters and says the higher levels require retrying the transaction.
 

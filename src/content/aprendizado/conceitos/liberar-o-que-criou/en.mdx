@@ -74,7 +74,7 @@ On a page that builds the scene once and lives until the person leaves, nothing 
 
 Memory is not only geometry. A `setAnimationLoop` nobody stopped, a `resize` or scroll listener and an old `ScrollTrigger` stay alive after the screen changed, and keep the whole scene in memory.
 
-## How it gets asked
+## How interviews ask it
 
 "Your 3D app grows in memory with every screen change. Where do you start?" A good answer measures with `renderer.info.memory`, looks for creation without `dispose`, forgotten textures, and event listeners and loops left running.
 

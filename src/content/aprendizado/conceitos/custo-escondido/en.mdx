@@ -102,7 +102,7 @@ To find what is really expensive, measure. `python -m cProfile my_script.py` lis
 
 If the list has 10 items and you test once, do not convert to `set`: building it costs more than looking. The most common mistake is creating the set **inside** the loop. Then each turn pays O(n) to build it and you are back where you started.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "This code has a single loop. Is it O(n)?"
 
