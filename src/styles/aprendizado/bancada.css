@@ -31,3 +31,22 @@
 .bancada .cm-editor .cm-scroller { font-family: var(--mono); line-height: 1.75; max-height: 28rem; }
 .bancada .cm-editor .cm-content { padding: 1rem 0; caret-color: var(--ink); }
 .bancada .cm-editor .cm-gutters { background: var(--surface-sunken); color: var(--ink-muted); border: 0; padding-left: .5rem; }
+
+/* Exercício conferido por testes. */
+@layer components {
+  .exercicio { margin: 3rem 0; min-width: 0; }
+  .exercicio-titulo { font-size: 1.35rem; margin-bottom: .75rem; }
+  .exercicio > p { margin-bottom: .75rem; }
+  .exercicio code { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere; }
+  .exercicio pre code { overflow-wrap: normal; }
+  .exercicio .bancada { margin: 1.25rem 0; }
+  .exercicio-feito { color: var(--ink-muted); font-size: .9rem; margin-bottom: .5rem; }
+  .exercicio-dicas { border-top: 1px solid var(--border); }
+  .exercicio-dicas details { border-bottom: 1px solid var(--border); }
+  .exercicio-dicas summary { cursor: pointer; padding: .7rem 0; color: var(--ink-muted); }
+  .exercicio-dicas details > p, .exercicio-dicas pre { margin-bottom: .75rem; }
+  .exercicio-testes { list-style: none; padding: 0; margin: .75rem 0 0; border-top: 1px solid var(--border); }
+  .exercicio-testes li { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); gap: .5rem; padding: .5rem 0; border-bottom: 1px solid var(--border); font-size: .85rem; }
+  .exercicio-testes code { display: block; white-space: pre-wrap; }
+  .exercicio-testes .obtido { color: var(--ink-muted); }
+}

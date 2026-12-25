@@ -1,0 +1,626 @@
+You will build the booking API of an example barbershop. It books a time, lists a barber's bookings and **never accepts two customers for the same time**, even when the requests arrive together.
+
+Every step ends with something you check on screen. The outputs below came from running this code, with Python 3.13, FastAPI 0.168, SQLAlchemy 2.1, Alembic 1.20 and PostgreSQL 16.
+
+Before you start you need Python and PostgreSQL installed, and a terminal. The commands are for Linux, macOS or Git Bash on Windows.
+
+## Step 0: the folder and the database
+
+Create two databases: one to use and one only for the tests, which will erase data.
+
+```bash
+psql -U postgres -c "create user agenda password 'agenda' createdb"
+createdb -U postgres -O agenda agenda
+createdb -U postgres -O agenda agenda_test
+mkdir -p agenda/app agenda/tests && cd agenda
+python -m venv venv
+source venv/bin/activate   # Git Bash: venv/Scripts/activate
+touch app/__init__.py
+```
+
+If `psql` answers `Peer authentication failed`, common on Ubuntu and Debian, run the first three lines as the database user: replace `psql -U postgres` with `sudo -u postgres psql` and `createdb -U postgres` with `sudo -u postgres createdb`.
+
+`requirements.txt`
+
+```text
+fastapi[standard]==0.168.4
+sqlalchemy==2.1.10
+alembic==1.20.1
+psycopg[binary]==3.3.11
+pytest==9.2.0
+```
+
+```bash
+pip install -r requirements.txt
+export DATABASE_URL=postgresql+psycopg://agenda:agenda@localhost/agenda
+```
+
+The password `agenda` is fine on your machine. In production it comes from the provider and never goes into Git.
+
+## Step 1: model
+
+The question that decides the table is: what is a booking? Here it is a barber, a customer, a start and an end.
+
+| Decision | Why | What it costs |
+| --- | --- | --- |
+| Store `starts_at` and `ends_at`, not start and duration | Overlap is compared directly, and the database can guard it | Changing the duration means recomputing the end |
+| `timestamptz` | The instant does not change with the reader's time zone | The screen must convert to the shop's zone |
+| `CHECK (ends_at > starts_at)` | It holds for any program writing to the table | The rule lives in two places, database and API |
+
+`app/db.py`
+
+```python
+import os
+
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
+URL = os.environ["DATABASE_URL"]
+engine = create_engine(URL)
+
+
+def get_session():
+    with Session(engine) as session:
+        yield session
+```
+
+`app/models.py`
+
+```python
+from datetime import datetime
+
+from sqlalchemy import CheckConstraint, DateTime
+from sqlalchemy.orm import (
+    DeclarativeBase,
+    Mapped,
+    mapped_column,
+)
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Booking(Base):
+    __tablename__ = "bookings"
+    __table_args__ = (
+        CheckConstraint(
+            "ends_at > starts_at",
+            name="ends_after_start",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    barber_id: Mapped[int]
+    customer: Mapped[str]
+    starts_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True)
+    )
+    ends_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True)
+    )
+```
+
+## Step 2: migrate
+
+You could create the table by hand, but the next computer would not know what you did. A migration is that step written in a file, with an order.
+
+```bash
+alembic init migrations
+```
+
+In `migrations/env.py`, replace the line `target_metadata = None` with:
+
+```python
+from app.db import URL
+from app.models import Base
+
+# "%" is special in Alembic config files.
+config.set_main_option(
+    "sqlalchemy.url", URL.replace("%", "%%")
+)
+target_metadata = Base.metadata
+```
+
+`migrations/versions/0001_create_bookings.py`
+
+```python
+"""create bookings"""
+
+import sqlalchemy as sa
+from alembic import op
+
+revision = "0001"
+down_revision = None
+
+
+def upgrade() -> None:
+    op.create_table(
+        "bookings",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("barber_id", sa.Integer(), nullable=False),
+        sa.Column("customer", sa.String(), nullable=False),
+        sa.Column(
+            "starts_at",
+            sa.DateTime(timezone=True),
+            nullable=False,
+        ),
+        sa.Column(
+            "ends_at",
+            sa.DateTime(timezone=True),
+            nullable=False,
+        ),
+        sa.CheckConstraint(
+            "ends_at > starts_at",
+            name="ends_after_start",
+        ),
+    )
+
+
+def downgrade() -> None:
+    op.drop_table("bookings")
+```
+
+Alembic can draft this with `alembic revision --autogenerate`. Always read what it generates before applying.
+
+```bash
+alembic upgrade head
+```
+
+```text
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, create bookings
+```
+
+## Step 3: create the route
+
+`app/schemas.py` says what goes in and what comes out. `AwareDatetime` refuses a time without a zone: "09:00" alone does not say which instant it is.
+
+```python
+from typing import Self
+
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    model_validator,
+)
+
+
+class BookingIn(BaseModel):
+    barber_id: int = Field(gt=0)
+    customer: str = Field(min_length=1, max_length=80)
+    starts_at: AwareDatetime
+    ends_at: AwareDatetime
+
+    @model_validator(mode="after")
+    def check_order(self) -> Self:
+        if self.ends_at <= self.starts_at:
+            raise ValueError("ends_at must be after starts_at")
+        return self
+
+
+class BookingOut(BookingIn):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+```
+
+`app/main.py`, first version. It looks for a booking that crosses the new one and only saves if there is none. Two intervals cross when each one starts before the other ends.
+
+```python
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.db import get_session
+from app.models import Booking
+from app.schemas import BookingIn, BookingOut
+
+app = FastAPI()
+Db = Annotated[Session, Depends(get_session)]
+
+
+@app.post(
+    "/bookings",
+    status_code=201,
+    response_model=BookingOut,
+)
+def create_booking(data: BookingIn, db: Db):
+    clash = db.scalar(
+        select(Booking).where(
+            Booking.barber_id == data.barber_id,
+            Booking.starts_at < data.ends_at,
+            Booking.ends_at > data.starts_at,
+        )
+    )
+    if clash:
+        raise HTTPException(409, "time already taken")
+    booking = Booking(**data.model_dump())
+    db.add(booking)
+    db.commit()
+    return booking
+
+
+@app.get("/bookings", response_model=list[BookingOut])
+def list_bookings(barber_id: int, db: Db):
+    query = (
+        select(Booking)
+        .where(Booking.barber_id == barber_id)
+        .order_by(Booking.starts_at, Booking.id)
+    )
+    return db.scalars(query).all()
+```
+
+In one terminal, start the API:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+Open another. A new terminal starts from scratch: enter the folder, activate the `venv` and repeat the `export DATABASE_URL`, which the next steps use. In it, run this block twice, to book the same time:
+
+```bash
+B='{"barber_id":1,"customer":"Ana",
+"starts_at":"2027-01-05T09:00:00-03:00",
+"ends_at":"2027-01-05T09:30:00-03:00"}'
+curl -s -w '  %{http_code}\n' -d "$B" \
+  -H 'Content-Type: application/json' \
+  localhost:8000/bookings
+```
+
+```text
+{"barber_id":1,"customer":"Ana","starts_at":"2027-01-05T12:00:00Z","ends_at":"2027-01-05T12:30:00Z","id":1}  201
+{"detail":"time already taken"}  409
+```
+
+The answer comes in UTC (the `Z`): 9am in São Paulo is the same instant as 12 noon UTC.
+
+<Palpite pergunta="Ten requests for the same time arrive together. How many will be accepted?">
+
+It depends on luck. Between the query and the `commit`, another request can query and also find nothing.
+
+</Palpite>
+
+## Step 4: stop double bookings
+
+Testing by hand, one request after another, never shows the problem. `race.py` sends ten at once:
+
+```python
+from concurrent.futures import ThreadPoolExecutor
+
+import httpx
+
+SLOT = {
+    "barber_id": 1,
+    "customer": "Ana",
+    "starts_at": "2027-01-04T10:00:00-03:00",
+    "ends_at": "2027-01-04T10:30:00-03:00",
+}
+
+
+def book(_):
+    url = "http://127.0.0.1:8000/bookings"
+    response = httpx.post(url, json=SLOT, timeout=30)
+    return response.status_code
+
+
+with ThreadPoolExecutor(10) as pool:
+    codes = list(pool.map(book, range(10)))
+
+print(sorted(codes))
+```
+
+Empty the table and run it a few times:
+
+```bash
+psql postgresql://agenda:agenda@localhost/agenda \
+  -c 'truncate bookings restart identity'
+python race.py
+```
+
+In five runs of ours, three came out right and two did not:
+
+```text
+[201, 409, 409, 409, 409, 409, 409, 409, 409, 409]
+[201, 409, 409, 409, 409, 409, 409, 409, 409, 409]
+[201, 201, 409, 409, 409, 409, 409, 409, 409, 409]
+[201, 201, 201, 201, 201, 409, 409, 409, 409, 409]
+[201, 409, 409, 409, 409, 409, 409, 409, 409, 409]
+```
+
+Five people in one chair. The fix is to let the database decide, with an [exclusion constraint](https://www.postgresql.org/docs/16/rangetypes.html#RANGETYPES-CONSTRAINT): there cannot be two rows with the same barber and crossing intervals.
+
+`migrations/versions/0002_no_overlap.py`
+
+```python
+"""no overlapping bookings per barber"""
+
+from alembic import op
+
+revision = "0002"
+down_revision = "0001"
+
+
+def upgrade() -> None:
+    op.execute("CREATE EXTENSION IF NOT EXISTS btree_gist")
+    op.execute(
+        """
+        ALTER TABLE bookings
+        ADD CONSTRAINT no_overlap EXCLUDE USING gist (
+            barber_id WITH =,
+            tstzrange(starts_at, ends_at) WITH &&
+        )
+        """
+    )
+
+
+def downgrade() -> None:
+    op.execute(
+        "ALTER TABLE bookings DROP CONSTRAINT no_overlap"
+    )
+```
+
+`tstzrange` includes the start and excludes the end, so 10:00 to 10:30 and 10:30 to 11:00 can coexist.
+
+If you apply the migration with the duplicates still in the table, it fails:
+
+```text
+psycopg.errors.ExclusionViolation: could not create exclusion constraint "no_overlap"
+```
+
+That is good: the database will not accept a rule the data already breaks. In a system in use, someone has to decide which customer to reschedule before migrating. Here, empty the table with the `truncate` above and run `alembic upgrade head`.
+
+Now the API just tries to save and turns the refusal into `409`. The `/health` route will be used in step 6. `app/main.py`, second version:
+
+```python
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, HTTPException
+from sqlalchemy import select, text
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.db import get_session
+from app.models import Booking
+from app.schemas import BookingIn, BookingOut
+
+app = FastAPI()
+Db = Annotated[Session, Depends(get_session)]
+
+
+@app.post(
+    "/bookings",
+    status_code=201,
+    response_model=BookingOut,
+)
+def create_booking(data: BookingIn, db: Db):
+    booking = Booking(**data.model_dump())
+    db.add(booking)
+    try:
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+        cause = error.orig.diag.constraint_name
+        if cause != "no_overlap":
+            raise
+        raise HTTPException(409, "time already taken")
+    return booking
+
+
+@app.get("/health")
+def health(db: Db):
+    db.execute(text("SELECT 1"))
+    return {"status": "ok"}
+
+
+@app.get("/bookings", response_model=list[BookingOut])
+def list_bookings(barber_id: int, db: Db):
+    query = (
+        select(Booking)
+        .where(Booking.barber_id == barber_id)
+        .order_by(Booking.starts_at, Booking.id)
+    )
+    return db.scalars(query).all()
+```
+
+Empty the table and run `race.py` again. Almost always you get one `201` and nine `409`. Restarting the API before each run, in 40 runs, 4 gave this:
+
+```text
+[201, 500, 500, 500, 500, 500, 500, 500, 500, 500]
+```
+
+In the API log:
+
+```text
+psycopg.errors.DeadlockDetected: deadlock detected
+```
+
+The rule still held, since only one booking was saved. The problem is the waiting: two `INSERT`s check the constraint at the same time, each waiting for the other to finish, and PostgreSQL ends one with an error. The customer waits a few seconds and gets `500` instead of `409`.
+
+The fix is to queue requests for the same barber with an [advisory lock](https://www.postgresql.org/docs/16/explicit-locking.html#ADVISORY-LOCKS), released by itself when the transaction ends. In `create_booking`, before `booking = Booking(...)`:
+
+```python
+    # One booking at a time per barber.
+    db.execute(
+        select(func.pg_advisory_xact_lock(data.barber_id))
+    )
+```
+
+And change the import `from sqlalchemy import select, text` to `from sqlalchemy import func, select, text`.
+
+After this, 80 runs with the API restarted gave `201` and nine `409`, with no deadlock in the log. The constraint stays: it is the guarantee, and it also covers code that writes without taking the lock.
+
+| Another way out | When to choose it | What it costs |
+| --- | --- | --- |
+| Exclusion constraint (used here) | Intervals of any length in PostgreSQL | Needs the `btree_gist` extension and ties you to PostgreSQL |
+| `UNIQUE (barber_id, starts_at)` | Fixed slots, all the same length | Misses a 45 minute cut running into the next one |
+| Only the lock, querying before saving | Rules the database cannot express | Every path that writes must remember to lock |
+
+## Step 5: test
+
+The tests use a real database, `agenda_test`. A fake one would lack the constraint, which matters most here.
+
+`pytest.ini`
+
+```ini
+[pytest]
+pythonpath = .
+```
+
+`tests/conftest.py`
+
+```python
+import os
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from fastapi.testclient import TestClient
+
+os.environ["DATABASE_URL"] = os.environ["TEST_DATABASE_URL"]
+
+from sqlalchemy import text
+
+from app.db import engine
+from app.main import app
+
+
+@pytest.fixture(scope="session", autouse=True)
+def schema():
+    command.upgrade(Config("alembic.ini"), "head")
+
+
+@pytest.fixture(autouse=True)
+def empty_table():
+    with engine.begin() as connection:
+        connection.execute(
+            text("TRUNCATE bookings RESTART IDENTITY")
+        )
+
+
+@pytest.fixture
+def client():
+    with TestClient(app) as test_client:
+        yield test_client
+```
+
+`tests/test_bookings.py`
+
+```python
+from concurrent.futures import ThreadPoolExecutor
+
+import pytest
+
+
+def booking(start: str, end: str, barber: int = 1):
+    day = "2027-01-04T"
+    return {
+        "barber_id": barber,
+        "customer": "Ana",
+        "starts_at": f"{day}{start}:00-03:00",
+        "ends_at": f"{day}{end}:00-03:00",
+    }
+
+
+@pytest.mark.parametrize(
+    "start, end, barber, expected",
+    [
+        ("10:00", "10:30", 1, 409),
+        ("09:45", "10:15", 1, 409),
+        ("10:30", "11:00", 1, 201),
+        ("09:30", "10:00", 1, 201),
+        ("10:00", "10:30", 2, 201),
+    ],
+)
+def test_second_booking(
+    client, start, end, barber, expected
+):
+    first = booking("10:00", "10:30")
+    client.post("/bookings", json=first)
+
+    second = booking(start, end, barber)
+    response = client.post("/bookings", json=second)
+
+    assert response.status_code == expected
+
+
+def test_ten_at_once_only_one_wins(client):
+    def book(_):
+        data = booking("10:00", "10:30")
+        response = client.post("/bookings", json=data)
+        return response.status_code
+
+    with ThreadPoolExecutor(10) as pool:
+        codes = sorted(pool.map(book, range(10)))
+
+    assert codes == [201] + [409] * 9
+
+
+def test_end_before_start_is_rejected(client):
+    data = booking("11:00", "10:00")
+    response = client.post("/bookings", json=data)
+    assert response.status_code == 422
+```
+
+```bash
+export TEST_DATABASE_URL=postgresql+psycopg://agenda:agenda@localhost/agenda_test
+pytest -q
+```
+
+```text
+.......                                                                  [100%]
+7 passed in 0.26s
+```
+
+A test that never failed has proved nothing. We removed the constraint from the test database and ran again: `3 failed, 4 passed`. The three that fell are the repeated or crossing times.
+
+Mind the limit: the ten-requests test passes even without the lock, because the deadlock only shows now and then. A concurrency test that passed once guarantees nothing.
+
+## Step 6: ship it
+
+`Dockerfile`
+
+```dockerfile
+FROM python:3.13-slim
+WORKDIR /srv
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+USER nobody
+ENV PORT=8000
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port $PORT"]
+```
+
+`.dockerignore`
+
+```text
+__pycache__
+.env
+venv
+.pytest_cache
+```
+
+On whichever provider you pick, the path is the same:
+
+1. Create a PostgreSQL and check that it allows the `btree_gist` extension.
+2. Publish the repository with the `Dockerfile`. Before the first commit, copy `.dockerignore` to `.gitignore`: the list is the same.
+3. Set `DATABASE_URL` in the service variables, starting with `postgresql+psycopg://`.
+4. Point the health check at `/health`.
+
+We built the image and started the container on a local machine with an empty database: both migrations ran and `/health` answered `200`. We did not publish to any provider, so screens and prices are yours to check.
+
+| Decision | What it costs |
+| --- | --- |
+| Migrate when the container starts | Simple with one instance. With several, run the migration once, as a separate step |
+| `USER nobody` | The program cannot write to its own folder, which is what we want here |
+
+**Before real people use it:** this API has no login. Anyone can book and read customers' names. Authentication and rate limiting are the next step, not a detail.
+
+## To practise
+
+1. Add cancellation. A cancelled time must become free again: think about the constraint's `WHERE` clause.
+2. Refuse times in the past and say where the rule should live.
+3. List a single day, in the shop's time zone.

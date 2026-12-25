@@ -15,6 +15,10 @@ const aula = aulas.find((a) => a.id === id)!;
 const dados = traduz(aula.data, lang);
 const trilha = trilhas.find((x) => x.id === id.split("/")[0])!;
 const daAula = aula.data.conceitos.map((c) => conceitos.find((x) => x.id === c)!);
+/** A aula seguinte da trilha ou, no fim dela, a primeira da próxima trilha. */
+const ordem = trilhas.flatMap((x) => x.data.aulas.map((a) => aulas.find((y) => y.id === `${x.id}/${a}`)!));
+const seguinte = ordem[ordem.findIndex((a) => a.id === id) + 1];
+const outraTrilha = seguinte && trilhas.find((x) => seguinte.id.startsWith(`${x.id}/`) && x.id !== trilha.id);
 const irmas = trilha.data.aulas.map((a) => aulas.find((x) => x.id === `${trilha.id}/${a}`)!);
 ---
 <Aprendizado titulo={dados.titulo} descricao={dados.resumo} lang={lang} enderecos={par((l) => rotas.aula(l, id))}>
@@ -45,6 +49,13 @@ const irmas = trilha.data.aulas.map((a) => aulas.find((x) => x.id === `${trilha.
       {aula.data.video && <Video video={aula.data.video} lang={lang} />}
 
       {daAula.map((c) => <div class="na-aula"><Conceito conceito={c} lang={lang} nivel={2} /></div>)}
+      <section class="seguir" aria-labelledby="seguir-titulo">
+        <h2 id="seguir-titulo">{t.seguir.titulo}</h2>
+        <a class="seguir-proximo" href={seguinte ? rotas.aula(lang, seguinte.id) : rotas.revisar(lang)}>
+          <span>{outraTrilha ? `${t.seguir.proximaTrilha}: ${traduz(outraTrilha.data, lang).nome}` : seguinte ? t.seguir.proximaAula : t.seguir.fim}</span>
+          <strong>{seguinte ? traduz(seguinte.data, lang).titulo : t.seguir.revisar}</strong>
+        </a>
+      </section>
     </div>
     <nav class="lateral" aria-label={t.nestaAula}>
       <h2>{t.nestaAula}</h2>

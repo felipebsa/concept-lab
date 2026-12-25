@@ -220,6 +220,18 @@ const simulacao = z
 
 const trechoDoSistema = z.strictObject({ caminho: z.string().min(1), linhas: z.string().regex(/^\d+(-\d+)?$/) });
 
+/** Um projeto guiado: o texto em MDX constrói um sistema pequeno do começo ao fim. */
+export const projeto = z.strictObject({
+  id: slug,
+  ordem: z.number().int(),
+  titulo: bi,
+  resumo: bi,
+  conceitos: z.array(slug).default([]),
+  // Dia em que o código do texto foi executado.
+  verificado_em: z.coerce.date(),
+  revisao,
+});
+
 /** Um sistema de verdade, lido no código em um commit fixo. */
 export const sistema = z.strictObject({
   id: slug,
@@ -248,6 +260,7 @@ export const algoritmo = z.strictObject({
   nome: z.string().min(1),
   resumo: z.string().min(1),
   custo: z.strictObject({ tempo: z.string().min(1), memoria: z.string().min(1) }),
+  conceitos: z.array(slug).default([]),
   praticar: z.array(z.strictObject({ titulo: z.string().min(1), url: z.url() })).min(1),
   fontes,
   revisao,

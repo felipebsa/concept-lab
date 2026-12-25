@@ -1,0 +1,39 @@
+---
+/** Um projeto guiado: o texto por etapas, com o índice delas ao lado e os conceitos no fim. */
+import { getEntry, render } from "astro:content";
+import Aprendizado from "../../../layouts/Aprendizado.astro";
+import AvisoIA from "../AvisoIA.astro";
+import Palpite from "../Palpite.astro";
+import { type Lang } from "../../../i18n/aprendizado";
+import { conteudo } from "../../../lib/aprendizado/conteudo";
+import { rotas, par } from "../../../lib/aprendizado/rotas";
+import { projetos } from "../../../lib/aprendizado/projetos";
+
+const { lang, id } = Astro.props as { lang: Lang; id: string };
+const s = { pt: { titulo: "Projetos guiados", etapas: "Etapas", conceitos: "Conceitos usados aqui" }, en: { titulo: "Guided projects", etapas: "Steps", conceitos: "Concepts used here" } }[lang];
+const d = (await projetos()).find((x) => x.id === id)!.data;
+const { Content, headings } = await render((await getEntry("textosProjetos", `${id}/${lang}`))!);
+const { conceitos } = await conteudo();
+// Conceito citado que ainda não foi escrito não vira link quebrado.
+const ligados = d.conceitos.flatMap((c) => conceitos.filter((x) => x.id === c));
+---
+<Aprendizado titulo={d.titulo[lang]} descricao={d.resumo[lang]} lang={lang} enderecos={par((l) => rotas.projeto(l, id))}>
+  <div class="estudo">
+    <article class="leitura">
+      <div data-pagefind-body data-pagefind-filter="tipo:projeto" data-pagefind-meta="tipo[data-tipo]" data-tipo="projeto">
+        <p class="migalhas"><a href={rotas.projetos(lang)}>{s.titulo}</a></p>
+        <h1 class="titulo-pagina">{d.titulo[lang]}</h1>
+        <p class="resumo">{d.resumo[lang]}</p>
+        {!d.revisao.revisado_por_felipe && <AvisoIA lang={lang} />}
+        <div class="prosa"><Content components={{ Palpite }} /></div>
+      </div>
+      <div class="fim">
+        {ligados.length > 0 && <><h2>{s.conceitos}</h2><ul>{ligados.map((c) => <li><a href={rotas.conceito(lang, c.id)}>{c.data.pergunta[lang]}</a></li>)}</ul></>}
+      </div>
+    </article>
+    <nav class="lateral" aria-label={s.etapas}>
+      <h2>{s.etapas}</h2>
+      <ul>{headings.filter((h) => h.depth === 2).map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+    </nav>
+  </div>
+</Aprendizado>

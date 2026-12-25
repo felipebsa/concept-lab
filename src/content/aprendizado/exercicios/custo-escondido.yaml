@@ -1,0 +1,65 @@
+titulo:
+  pt: "tirar os bloqueados sem travar"
+  en: "remove the blocked ones without stalling"
+enunciado:
+  pt: |
+    Esta função está certa, mas demora demais com listas grandes. Deixe-a rápida sem mudar o resultado: os e-mails que não estão bloqueados, na mesma ordem, com as repetições.
+  en: |
+    This function is correct but far too slow on large lists. Make it fast without changing the result: the emails that are not blocked, in the same order, repeats included.
+dicas:
+  - pt: "Qual linha parece um passo só, mas percorre uma lista inteira?"
+    en: "Which line looks like one step but walks a whole list?"
+  - pt: "O `in` custa diferente conforme o tipo que está à direita."
+    en: "`in` costs differently depending on the type on its right."
+  - pt: "A preparação pode ser feita uma vez, antes do laço. Dentro dele, seria paga a cada volta."
+    en: "The preparation can be done once, before the loop. Inside it, you would pay on every turn."
+pt:
+  preparo: |
+    import time
+
+    def rapido(f):
+        emails = [str(i) for i in range(20000)]
+        inicio = time.perf_counter()
+        f(emails, emails[::2])
+        return time.perf_counter() - inicio < 1
+  inicial: |
+    def liberados(emails, bloqueados):
+        saida = []
+        for email in emails:
+            if email not in bloqueados:
+                saida = saida + [email]
+        return saida
+  solucao: |
+    def liberados(emails, bloqueados):
+        fora = set(bloqueados)
+        return [email for email in emails if email not in fora]
+  testes:
+    - ['liberados([''a'', ''b'', ''a'', ''c''], [''b''])', '[''a'', ''a'', ''c'']']
+    - ['liberados([], [''a''])', '[]']
+    - ['liberados([''a''], [])', '[''a'']']
+    - ['rapido(liberados)', 'True']
+en:
+  preparo: |
+    import time
+
+    def fast(f):
+        emails = [str(i) for i in range(20000)]
+        start = time.perf_counter()
+        f(emails, emails[::2])
+        return time.perf_counter() - start < 1
+  inicial: |
+    def allowed(emails, blocked):
+        out = []
+        for email in emails:
+            if email not in blocked:
+                out = out + [email]
+        return out
+  solucao: |
+    def allowed(emails, blocked):
+        banned = set(blocked)
+        return [email for email in emails if email not in banned]
+  testes:
+    - ['allowed([''a'', ''b'', ''a'', ''c''], [''b''])', '[''a'', ''a'', ''c'']']
+    - ['allowed([], [''a''])', '[]']
+    - ['allowed([''a''], [])', '[''a'']']
+    - ['fast(allowed)', 'True']

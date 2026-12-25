@@ -48,7 +48,7 @@ function item(a: Achado) {
   link.href = a.url.replace(/\/$/, "");
   const tipo = document.createElement("span");
   tipo.className = "busca-tipo";
-  tipo.textContent = [{ aula: textos.tipoAula, pergunta: textos.tipoPergunta, "trade-off": textos.tipoTradeOff, sistema: textos.tipoSistema }[a.meta.tipo ?? ""] ?? textos.tipoConceito, a.meta.trilha].filter(Boolean).join(" · ");
+  tipo.textContent = [{ aula: textos.tipoAula, pergunta: textos.tipoPergunta, "trade-off": textos.tipoTradeOff, sistema: textos.tipoSistema, projeto: textos.tipoProjeto }[a.meta.tipo ?? ""] ?? textos.tipoConceito, a.meta.trilha].filter(Boolean).join(" · ");
   const titulo = document.createElement("b");
   titulo.textContent = a.meta.title ?? link.pathname;
   const trecho = document.createElement("span");

@@ -1,0 +1,63 @@
+titulo:
+  pt: "o maior período que empata"
+  en: "the longest period that breaks even"
+enunciado:
+  pt: |
+    `saldos` tem o resultado de cada dia: positivo, negativo ou zero. Escreva `maior_empate(saldos)`, que devolve o tamanho do maior trecho de dias seguidos cuja soma é zero.
+
+    A lista pode ter 100 mil dias.
+  en: |
+    `balances` holds each day's result: positive, negative or zero. Write `longest_even(balances)`, returning the length of the longest run of consecutive days whose sum is zero.
+
+    The list may hold 100 thousand days.
+dicas:
+  - pt: "Se a soma acumulada vale o mesmo em dois dias, quanto somam os dias entre eles?"
+    en: "If the running sum has the same value on two days, what do the days in between add up to?"
+  - pt: "Aqui o dict não conta quantas vezes: guarda onde cada soma apareceu pela primeira vez."
+    en: "Here the dict does not count how often: it stores where each sum first appeared."
+  - pt: "A soma zero existe antes do primeiro dia. Em que posição?"
+    en: "Sum zero exists before the first day. At which position?"
+pt:
+  inicial: |
+    def maior_empate(saldos):
+        pass
+  solucao: |
+    def maior_empate(saldos):
+        primeira = {0: -1}
+        soma = melhor = 0
+        for i, v in enumerate(saldos):
+            soma += v
+            if soma in primeira:
+                melhor = max(melhor, i - primeira[soma])
+            else:
+                primeira[soma] = i
+        return melhor
+  testes:
+    - ['maior_empate([5, -2, -3, 4])', '3']
+    - ['maior_empate([1, 2, 3])', '0']
+    - ['maior_empate([0])', '1']
+    - ['maior_empate([3, -3, 3, -3])', '4']
+    - ['maior_empate([])', '0']
+    - ['maior_empate([1, -1] * 50000)', '100000']
+en:
+  inicial: |
+    def longest_even(balances):
+        pass
+  solucao: |
+    def longest_even(balances):
+        first = {0: -1}
+        total = best = 0
+        for i, v in enumerate(balances):
+            total += v
+            if total in first:
+                best = max(best, i - first[total])
+            else:
+                first[total] = i
+        return best
+  testes:
+    - ['longest_even([5, -2, -3, 4])', '3']
+    - ['longest_even([1, 2, 3])', '0']
+    - ['longest_even([0])', '1']
+    - ['longest_even([3, -3, 3, -3])', '4']
+    - ['longest_even([])', '0']
+    - ['longest_even([1, -1] * 50000)', '100000']

@@ -2,6 +2,7 @@ id: onde-garantir-uma-regra
 ordem: 20
 tema: dados
 nivel: 2
+conceitos: [condicao-de-corrida, restricoes-no-banco, lock]
 pergunta: { pt: "Duas pessoas ao mesmo tempo: onde garantir a regra?", en: "Two people at once: where do you enforce the rule?" }
 resposta:
   pt: "Conferir no código e depois gravar não garante nada com duas requisições juntas. Se a regra cabe em uma constraint, ponha no banco. Se ela mexe em várias tabelas, trave uma linha. Se não há linha para travar, use SERIALIZABLE e repita."

@@ -21,6 +21,7 @@ O formato exato está em `src/lib/aprendizado/schema.ts`. Copie o conceito `inje
 - Em `{ pt: ..., en: ... }` numa linha só, ponha aspas nos textos: uma vírgula solta quebra o YAML.
 - Se um `.mdx` tiver `import`, deixe uma linha em branco depois dele.
 - Nos textos, use `##` para as seções. A página ajusta o nível do título.
+- `prerequisitos` e `relacionados` viram as listas do fim da página, nos dois sentidos: basta escrever num dos conceitos. `conceitos`, numa pergunta, num trade-off ou num algoritmo, faz ele aparecer em "Pratique" naquele conceito. O próximo passo sai sozinho da ordem das aulas.
 - Prerequisito ou relacionado que ainda não existe dá aviso. Com `APRENDIZADO_ESTRITO=1` vira erro.
 
 ## Exemplos que rodam
@@ -54,7 +55,7 @@ tema: backend          # uma trilha de FILA.md ou comportamental
 nivel: 2               # 1, 2 ou 3
 tipo: trade-off        # conceito, codigo, sql, system-design, trade-off, comportamental
 carreiras: [backend]   # backend, frontend, fullstack, ia, dados, devops
-conceitos: []          # ids de conceitos ligados
+conceitos: []          # ids de conceitos ligados, do principal ao que só aparece
 codigo: []             # igual ao dos conceitos
 titulo: { pt: "...", en: "..." }     # opcional; sem ele, vale a primeira pergunta
 abertura: { pt: "...", en: "..." }   # opcional, Markdown: a situação antes da primeira pergunta
@@ -111,6 +112,10 @@ Uma escolha real por pasta, em `src/content/aprendizado/trade-offs/<id>/`: `dado
 
 `/aprendizado/revisar` usa as perguntas do `quiz` dos conceitos; não há nada extra a escrever. Cada pergunta é reconhecida pelo enunciado em português: mudar a ordem não perde o histórico, mudar o texto faz ela contar como nova.
 
+
+## Projetos guiados
+
+Um projeto é a pasta `src/content/aprendizado/projetos/<id>/` com `dados.yaml`, `pt.mdx` e `en.mdx`. Cada `##` do texto é uma etapa e entra no índice ao lado. O código aparece inteiro, depois de uma linha com o nome do arquivo, e precisa ter sido executado no dia de `verificado_em`: quem segue só o texto tem de chegar ao mesmo resultado. O CI não roda esses blocos, então a revisão reconstrói o projeto à mão.
 
 ## Terminal simulado
 

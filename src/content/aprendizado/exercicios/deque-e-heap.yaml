@@ -1,0 +1,61 @@
+titulo:
+  pt: "os três maiores de uma fila sem fim"
+  en: "the top three of an endless stream"
+enunciado:
+  pt: |
+    Escreva `maiores(valores, k)`, que devolve os `k` maiores valores, do maior para o menor, guardando no máximo `k` deles enquanto lê.
+
+    `valores` pode ser um gerador, que só deixa ler uma vez. `k` é 1 ou mais.
+  en: |
+    Write `largest(values, k)`, returning the `k` largest values, from largest to smallest, while keeping at most `k` of them as it reads.
+
+    `values` may be a generator, which can be read only once. `k` is 1 or more.
+dicas:
+  - pt: "Entre os `k` que você guarda, qual é o que pode sair quando chega um novo?"
+    en: "Among the `k` you keep, which one can leave when a new one arrives?"
+  - pt: "O `heapq` entrega sempre o menor. É justamente o candidato a sair."
+    en: "`heapq` always hands you the smallest. That is exactly the candidate to leave."
+  - pt: "Enquanto há menos de `k`, só inclua. Depois, troque o topo quando o novo for maior. Ordene só no fim."
+    en: "While there are fewer than `k`, just add. After that, replace the top when the new one is larger. Sort only at the end."
+pt:
+  inicial: |
+    def maiores(valores, k):
+        pass
+  solucao: |
+    import heapq
+
+    def maiores(valores, k):
+        topo = []
+        for v in valores:
+            if len(topo) < k:
+                heapq.heappush(topo, v)
+            elif v > topo[0]:
+                heapq.heapreplace(topo, v)
+        return sorted(topo, reverse=True)
+  testes:
+    - ['maiores([5, 1, 9, 3, 7], 3)', '[9, 7, 5]']
+    - ['maiores(iter([2, 2, 1]), 2)', '[2, 2]']
+    - ['maiores([4], 3)', '[4]']
+    - ['maiores([], 1)', '[]']
+    - ['maiores((i % 1000 for i in range(200000)), 2)', '[999, 999]']
+en:
+  inicial: |
+    def largest(values, k):
+        pass
+  solucao: |
+    import heapq
+
+    def largest(values, k):
+        top = []
+        for v in values:
+            if len(top) < k:
+                heapq.heappush(top, v)
+            elif v > top[0]:
+                heapq.heapreplace(top, v)
+        return sorted(top, reverse=True)
+  testes:
+    - ['largest([5, 1, 9, 3, 7], 3)', '[9, 7, 5]']
+    - ['largest(iter([2, 2, 1]), 2)', '[2, 2]']
+    - ['largest([4], 3)', '[4]']
+    - ['largest([], 1)', '[]']
+    - ['largest((i % 1000 for i in range(200000)), 2)', '[999, 999]']

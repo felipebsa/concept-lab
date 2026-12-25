@@ -1,0 +1,55 @@
+titulo:
+  pt: "o que há em cada andar da árvore"
+  en: "what sits on each level of the tree"
+enunciado:
+  pt: |
+    A árvore é um dict de cada valor para `(esquerdo, direito)`, com `None` onde não há filho. Escreva `andares(arvore, raiz)`, que devolve uma lista por andar, de cima para baixo, da esquerda para a direita.
+
+    Se a raiz for `None`, devolva `[]`.
+  en: |
+    The tree is a dict from each value to `(left, right)`, with `None` where there is no child. Write `levels(tree, root)`, returning one list per level, top to bottom, left to right.
+
+    If the root is `None`, return `[]`.
+dicas:
+  - pt: "Aqui a ordem não é pré, em nem pós: é um andar inteiro de cada vez."
+    en: "Here the order is not pre, in or post: it is one whole level at a time."
+  - pt: "Guarde a lista de nós do andar atual e monte com ela a do próximo."
+    en: "Keep the list of nodes on the current level and build the next one from it."
+  - pt: "Só entra no próximo andar o filho que não é `None`."
+    en: "Only children that are not `None` go into the next level."
+pt:
+  preparo: |
+    A = {8: (3, 10), 3: (1, 6), 10: (None, 14), 1: (None, None), 6: (None, None), 14: (None, None)}
+  inicial: |
+    def andares(arvore, raiz):
+        pass
+  solucao: |
+    def andares(arvore, raiz):
+        saida, atual = [], [] if raiz is None else [raiz]
+        while atual:
+            saida.append(atual)
+            atual = [f for no in atual for f in arvore[no] if f is not None]
+        return saida
+  testes:
+    - ['andares(A, 8)', '[[8], [3, 10], [1, 6, 14]]']
+    - ['andares({5: (None, None)}, 5)', '[[5]]']
+    - ['andares({}, None)', '[]']
+    - ['andares({1: (None, 2), 2: (0, None), 0: (None, None)}, 1)', '[[1], [2], [0]]']
+en:
+  preparo: |
+    T = {8: (3, 10), 3: (1, 6), 10: (None, 14), 1: (None, None), 6: (None, None), 14: (None, None)}
+  inicial: |
+    def levels(tree, root):
+        pass
+  solucao: |
+    def levels(tree, root):
+        out, current = [], [] if root is None else [root]
+        while current:
+            out.append(current)
+            current = [c for node in current for c in tree[node] if c is not None]
+        return out
+  testes:
+    - ['levels(T, 8)', '[[8], [3, 10], [1, 6, 14]]']
+    - ['levels({5: (None, None)}, 5)', '[[5]]']
+    - ['levels({}, None)', '[]']
+    - ['levels({1: (None, 2), 2: (0, None), 0: (None, None)}, 1)', '[[1], [2], [0]]']

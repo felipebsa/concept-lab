@@ -13,7 +13,7 @@ const linguagens: Record<string, () => Promise<LanguageSupport>> = {
   },
 };
 
-export async function criarEditor(onde: Element, texto: string, linguagem: string, rotulo: string, rodar: () => void) {
+export async function criarEditor(onde: Element, texto: string, linguagem: string, rotulo: string, rodar: () => void, mudou?: (texto: string) => void) {
   const lingua = await linguagens[linguagem]!();
   return new EditorView({
     parent: onde,
@@ -26,6 +26,9 @@ export async function criarEditor(onde: Element, texto: string, linguagem: strin
         lingua,
         syntaxHighlighting(classHighlighter),
         EditorView.lineWrapping,
+        EditorView.updateListener.of((u) => {
+          if (u.docChanged) mudou?.(u.state.doc.toString());
+        }),
         EditorView.contentAttributes.of({ "aria-label": rotulo, spellcheck: "false", autocapitalize: "off" }),
       ],
     }),
