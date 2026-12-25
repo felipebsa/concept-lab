@@ -1,0 +1,57 @@
+titulo:
+  pt: "o primeiro cliente que veio uma vez só"
+  en: "the first customer who came only once"
+enunciado:
+  pt: |
+    Escreva `primeiro_unico(visitas)`, que devolve o primeiro nome que aparece exatamente uma vez na lista. Se nenhum aparecer só uma vez, devolva `None`.
+
+    A lista pode ter 100 mil visitas.
+  en: |
+    Write `first_single(visits)`, returning the first name that appears exactly once in the list. If none appears only once, return `None`.
+
+    The list may hold 100 thousand visits.
+dicas:
+  - pt: "Dá para saber se um nome é único antes de ler a lista inteira?"
+    en: "Can you know a name is unique before reading the whole list?"
+  - pt: "Duas passadas: uma para contar, outra para escolher."
+    en: "Two passes: one to count, one to choose."
+  - pt: "`count` dentro de um laço relê a lista toda vez. Conte uma vez só, num dict ou `Counter`."
+    en: "`count` inside a loop rereads the list every time. Count once, in a dict or `Counter`."
+pt:
+  inicial: |
+    def primeiro_unico(visitas):
+        pass
+  solucao: |
+    from collections import Counter
+
+    def primeiro_unico(visitas):
+        contagem = Counter(visitas)
+        for nome in visitas:
+            if contagem[nome] == 1:
+                return nome
+        return None
+  testes:
+    - ['primeiro_unico([''ana'', ''bia'', ''ana'', ''caio'', ''bia'', ''duda''])', '''caio''']
+    - ['primeiro_unico([''ana'', ''ana''])', 'None']
+    - ['primeiro_unico([])', 'None']
+    - ['primeiro_unico([''x''])', '''x''']
+    - ['primeiro_unico([str(i // 2) for i in range(100000)] + [''fim''])', '''fim''']
+en:
+  inicial: |
+    def first_single(visits):
+        pass
+  solucao: |
+    from collections import Counter
+
+    def first_single(visits):
+        counts = Counter(visits)
+        for name in visits:
+            if counts[name] == 1:
+                return name
+        return None
+  testes:
+    - ['first_single([''ana'', ''bia'', ''ana'', ''caio'', ''bia'', ''duda''])', '''caio''']
+    - ['first_single([''ana'', ''ana''])', 'None']
+    - ['first_single([])', 'None']
+    - ['first_single([''x''])', '''x''']
+    - ['first_single([str(i // 2) for i in range(100000)] + [''end''])', '''end''']

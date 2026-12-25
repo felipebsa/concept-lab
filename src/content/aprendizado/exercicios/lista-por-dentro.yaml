@@ -1,0 +1,57 @@
+titulo:
+  pt: "apagar os zeros sem criar outra lista"
+  en: "drop the zeros without a second list"
+enunciado:
+  pt: |
+    Escreva `compactar(leituras)`, que tira os zeros mudando a própria lista, mantém a ordem do resto e devolve essa mesma lista.
+
+    Com 200 mil itens, apagar um de cada vez no meio da lista demora demais.
+  en: |
+    Write `compact(readings)`, which removes the zeros by changing the list itself, keeps the order of the rest and returns that same list.
+
+    With 200 thousand items, deleting them one by one from the middle takes too long.
+dicas:
+  - pt: "Quanto custa um `pop(i)` no meio? O que acontece com todos os itens depois dele?"
+    en: "What does a `pop(i)` in the middle cost? What happens to every item after it?"
+  - pt: "Use uma posição de escrita que só avança quando você guarda um item."
+    en: "Use a write position that only advances when you keep an item."
+  - pt: "No fim sobra um rabo velho. Corte-o de uma vez só."
+    en: "A stale tail is left at the end. Cut it off in one go."
+pt:
+  inicial: |
+    def compactar(leituras):
+        pass
+  solucao: |
+    def compactar(leituras):
+        escrever = 0
+        for valor in leituras:
+            if valor != 0:
+                leituras[escrever] = valor
+                escrever += 1
+        del leituras[escrever:]
+        return leituras
+  testes:
+    - ['compactar([0, 3, 0, 0, 5, 1, 0])', '[3, 5, 1]']
+    - ['compactar([0, 0])', '[]']
+    - ['compactar([])', '[]']
+    - ['(lambda x: compactar(x) is x)([1, 0, 2])', 'True']
+    - ['len(compactar([0, 1] * 100000))', '100000']
+en:
+  inicial: |
+    def compact(readings):
+        pass
+  solucao: |
+    def compact(readings):
+        write = 0
+        for value in readings:
+            if value != 0:
+                readings[write] = value
+                write += 1
+        del readings[write:]
+        return readings
+  testes:
+    - ['compact([0, 3, 0, 0, 5, 1, 0])', '[3, 5, 1]']
+    - ['compact([0, 0])', '[]']
+    - ['compact([])', '[]']
+    - ['(lambda x: compact(x) is x)([1, 0, 2])', 'True']
+    - ['len(compact([0, 1] * 100000))', '100000']

@@ -1,0 +1,59 @@
+titulo:
+  pt: "o maior reservatório"
+  en: "the largest reservoir"
+enunciado:
+  pt: |
+    `muros` tem a altura de cada muro, um por metro. Escolhendo dois, a água entre eles sobe até a altura do menor. Escreva `maior_area(muros)`, que devolve o maior valor de distância vezes essa altura.
+
+    A lista pode ter 100 mil muros.
+  en: |
+    `walls` holds the height of each wall, one per metre. Picking two, the water between them rises up to the shorter one. Write `largest_area(walls)`, returning the largest value of distance times that height.
+
+    The list may hold 100 thousand walls.
+dicas:
+  - pt: "Comece com os dois muros mais afastados. Para melhorar andando para dentro, o que precisa crescer?"
+    en: "Start with the two walls farthest apart. To improve by moving inward, what has to grow?"
+  - pt: "Mover o muro mais alto nunca ajuda. Explique a você por quê antes de escrever."
+    en: "Moving the taller wall never helps. Explain to yourself why before writing."
+  - pt: "A cada passo, calcule a área, guarde a melhor e mova só o lado mais baixo."
+    en: "At each step compute the area, keep the best and move only the shorter side."
+pt:
+  inicial: |
+    def maior_area(muros):
+        pass
+  solucao: |
+    def maior_area(muros):
+        e, d, melhor = 0, len(muros) - 1, 0
+        while e < d:
+            melhor = max(melhor, (d - e) * min(muros[e], muros[d]))
+            if muros[e] < muros[d]:
+                e += 1
+            else:
+                d -= 1
+        return melhor
+  testes:
+    - ['maior_area([1, 8, 6, 2, 5, 4, 8, 3, 7])', '49']
+    - ['maior_area([4, 4])', '4']
+    - ['maior_area([5])', '0']
+    - ['maior_area([1, 2, 3, 4, 5])', '6']
+    - ['maior_area([7] * 100000)', '699993']
+en:
+  inicial: |
+    def largest_area(walls):
+        pass
+  solucao: |
+    def largest_area(walls):
+        l, r, best = 0, len(walls) - 1, 0
+        while l < r:
+            best = max(best, (r - l) * min(walls[l], walls[r]))
+            if walls[l] < walls[r]:
+                l += 1
+            else:
+                r -= 1
+        return best
+  testes:
+    - ['largest_area([1, 8, 6, 2, 5, 4, 8, 3, 7])', '49']
+    - ['largest_area([4, 4])', '4']
+    - ['largest_area([5])', '0']
+    - ['largest_area([1, 2, 3, 4, 5])', '6']
+    - ['largest_area([7] * 100000)', '699993']
