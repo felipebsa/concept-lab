@@ -41,8 +41,32 @@ A mesma flag cobre o componente que saiu da tela antes da resposta. Falta tratar
 
 É pedir dois cafés e trocar de ideia: quando o primeiro chega, você recusa. Falha porque o primeiro pode chegar depois do segundo, e é esse o problema.
 
+## Cancelar e conferir o status
+
+```jsx
+useEffect(() => {
+  const c = new AbortController()
+  fetch(url, { signal: c.signal })
+    .then(r => {
+      if (!r.ok) throw new Error(r.status)
+      return r.json()
+    })
+    .then(setRes)
+    .catch(e => {
+      if (e.name !== 'AbortError') setErro(e)
+    })
+  return () => c.abort()
+}, [url])
+```
+
+Testamos as duas armadilhas no Chromium. Um pedido abortado rejeita com o nome `AbortError`, que não é erro para mostrar. E um `fetch` que recebe status 500 **não** rejeita: chega com `ok` falso. Sem o `if`, a tela tentaria ler a página de erro como se fosse a lista.
+
 ## Quando não usar
 
 Uma biblioteca de dados ou o carregamento do framework já resolvem ordem e cache. O erro mais comum é buscar em efeito sem limpeza nem tratamento de erro.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como evitar resultado antigo numa busca?" Limpeza que ignora ou aborta o pedido anterior. Complete com o que a tela mostra enquanto carrega e quando falha; debounce reduz pedidos, mas não resolve a ordem.
 
 <ExpliqueVoce conceito="resposta-atrasada" lang="pt" pergunta="Que telas suas buscam de novo quando o usuário digita?" />

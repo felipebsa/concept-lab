@@ -39,8 +39,31 @@ Todo efeito que abre algo precisa fechar na limpeza. Em desenvolvimento, com `St
 
 Estado derivado é anotar a soma num papel à parte. Falha porque aqui o papel desatualizado pode aparecer na tela antes da correção.
 
+## Ver a limpeza faltando
+
+```jsx
+useEffect(() => {
+  console.log('conecta')
+  return () => console.log('desconecta')
+}, [])
+```
+
+Dentro de `StrictMode`, em desenvolvimento, o React 19.3.1 imprime:
+
+```text
+conecta
+desconecta
+conecta
+```
+
+É um ensaio de sair e voltar para a tela. Se o seu efeito não devolve limpeza, a segunda conexão fica junto da primeira: dois ouvintes, dois temporizadores, mensagem em dobro. O ensaio não acontece no build de produção, mas sair e voltar para a tela acontece.
+
 ## Quando ele é a resposta certa
 
 Use efeito para temporizador, assinatura, mapa de terceiro e log de visita. O erro mais comum é encadear efeitos que atualizam estado uns para os outros.
+
+## Como cobram isso
+
+**Pergunta comum:** "Por que meu efeito roda duas vezes?" `StrictMode` em desenvolvimento, para testar a limpeza. Diga o que a limpeza do seu caso desfaz, e não proponha desligar o modo.
 
 <ExpliqueVoce conceito="quando-usar-efeito" lang="pt" pergunta="Para cada efeito seu, diga qual sistema externo ele sincroniza." />
