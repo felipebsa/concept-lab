@@ -1,0 +1,44 @@
+id: grade-em-colunas
+trilha: design
+nivel: 1
+apelidos: { pt: ["CSS Grid", "fr", "colunas"], en: ["CSS Grid", "fr", "columns"] }
+pergunta: { pt: "Quando usar grid e quando usar flex?", en: "When do you use grid and when flex?" }
+resposta:
+  pt: "Use flex para distribuir itens numa direção, como uma barra de botões. Use grid quando linhas e colunas precisam se alinhar juntas. A unidade fr divide o espaço que sobra em partes."
+  en: "Use flex to distribute items in one direction, like a button bar. Use grid when rows and columns must line up together. The fr unit splits the leftover space into shares."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Grid contra flexbox é pergunta clássica de entrevista de front-end e decisão diária de quem monta telas.", en: "Grid versus flexbox is a classic front-end interview question and a daily decision when building screens." }
+relacionados: [grade-que-se-ajusta]
+codigo:
+  - { repo: felipebsa-site, caminho: src/pages/index.astro, commit: 876fe3d6d4528f19415e563acf4def3e3b7c9fff, linhas: "92-93" }
+fontes:
+  - { titulo: "MDN: Basic concepts of grid layout", url: "https://developer.mozilla.org/docs/Web/CSS/CSS_grid_layout/Basic_concepts_of_grid_layout", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Colunas 1fr 2fr num espaço de 600px sem intervalo. Quanto mede a segunda?", en: "Columns 1fr 2fr in 600px with no gap. How wide is the second?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "400px", en: "400px" }
+        explica: { pt: "São três partes de 200px; a segunda leva duas.", en: "Three shares of 200px; the second takes two." }
+      - texto: { pt: "300px", en: "300px" }
+        explica: { pt: "Isso seria 1fr 1fr.", en: "That would be 1fr 1fr." }
+      - texto: { pt: "200px", en: "200px" }
+        explica: { pt: "Essa é a primeira.", en: "That is the first." }
+  - pergunta: { pt: "Um formulário com rótulos numa coluna e campos na outra, alinhados em todas as linhas. O que usar?", en: "A form with labels in one column and fields in another, aligned on every row. What do you use?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Grid", en: "Grid" }
+        explica: { pt: "Alinha colunas entre linhas diferentes.", en: "It aligns columns across rows." }
+      - texto: { pt: "Um flex por linha", en: "One flex per row" }
+        explica: { pt: "Cada linha decide a largura sozinha e as colunas desalinham.", en: "Each row decides its width alone and columns drift." }
+      - texto: { pt: "Espaços no texto", en: "Spaces in the text" }
+        explica: { pt: "Quebra em qualquer mudança de largura.", en: "It breaks at any width change." }
+  - pergunta: { pt: "O que um 500px fixo faz numa grade 500px 1fr 1fr de 900px?", en: "What does a fixed 500px do in a 900px grid of 500px 1fr 1fr?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Tira 500px primeiro; os fr dividem os 400px que restam", en: "It takes 500px first; the fr split the remaining 400px" }
+        explica: { pt: "Tamanhos fixos vêm antes.", en: "Fixed sizes come first." }
+      - texto: { pt: "Divide os 900px em três iguais", en: "It splits 900px in three" }
+        explica: { pt: "O fixo não é ignorado.", en: "The fixed track is not ignored." }
+      - texto: { pt: "Os fr ficam com 900px cada", en: "Each fr gets 900px" }
+        explica: { pt: "fr divide o que sobra.", en: "fr splits what is left." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

@@ -138,3 +138,18 @@ Notícias: `npm run noticias` cria rascunhos em `noticias/` a partir dos feeds d
 Simulado: um arquivo em `simulados/<id>.yaml` (o conteúdo é JSON, que é YAML válido). Cada item é `{ pergunta: id-do-banco }` ou `{ id, enunciado, pontos }`. Pergunta citada que não existe para o build.
 
 Gráfico de mercado: um arquivo em `mercado/<id>.yaml`. `fonte`, `url`, `licenca`, `acessado`, `amostra` e `nao_diz` são obrigatórios; sem eles o build para. `medida` separa uso de vagas.
+
+## Tela que muda por camadas
+
+`<Camadas lang="pt" html={...} base={...} passos={[{ nome, motivo, css }]} />` mostra uma tela de exemplo e liga uma mudança por vez. O CSS de cada passo se soma aos anteriores e vale só dentro da tela (use classes e `&`). Confira se o nome da classe não existe no CSS do site (`.fim` e `.aviso` já existem). Cores pelos tokens, para os dois temas. Sem JavaScript aparece o resultado final com a lista dos motivos. `html` é texto fixo da aula: não ponha nada digitado por alguém.
+
+## Stacks e linguagens
+
+- `linguagens/<id>.yaml`: a visão geral de uma linguagem, antes das trilhas. `areas` são as raízes da página; `forca` diz a profundidade: 3 é das primeiras escolhas, 2 muita gente usa, 1 dá para fazer. É leitura nossa, e a página diz isso. Toda linguagem tem `limites`: onde ela não é a melhor e quem é.
+- `linguagens/exemplos/<id>.<extensão>`: a mesma tarefa em cada linguagem, com a mesma saída. `tests/linguagens.test.ts` compila e roda todas. Escreva com as palavras de `src/lib/aprendizado/exemplo-linguagem.ts`, que viram inglês sozinhas.
+- `tecnologias.yaml`: a ficha curta de cada ferramenta. `aqui` liga a páginas deste site.
+- `caminhos-stack.yaml`: a ordem de cada carreira. `ou` são trocas possíveis no mesmo passo.
+- `aulas_nela`: trilhas cujos exemplos são escritos na linguagem. A página da trilha passa a apontar para a visão geral.
+- Logo novo: `public/stacks/<id>.svg` (ou `.webp`), com a cor e a forma da marca, sem mudança. Anote a origem em `public/stacks/LICENSE.txt`.
+
+O build para e diz o arquivo quando uma ligação aponta para algo que não existe.

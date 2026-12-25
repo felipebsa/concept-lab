@@ -1,0 +1,6 @@
+---
+import Pagina from "../../../components/aprendizado/PaginaLinguagem.astro";
+import { caminhosLinguagem as getStaticPaths } from "../../../lib/aprendizado/caminhos";
+export { getStaticPaths };
+---
+<Pagina lang="pt" id={Astro.params.id!} />

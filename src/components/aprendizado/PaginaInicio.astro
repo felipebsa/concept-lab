@@ -7,6 +7,10 @@ import { conteudo } from "../../lib/aprendizado/conteudo";
 import { menu } from "../../lib/aprendizado/menu";
 import { rotas, par } from "../../lib/aprendizado/rotas";
 import { traduz } from "../../lib/aprendizado/traduz";
+import "../../styles/aprendizado/stacks.css";
+import { uiStacks } from "../../i18n/aprendizado-stacks";
+import { stacks } from "../../lib/aprendizado/stacks";
+import Placa from "./stacks/Placa.astro";
 
 const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang];
@@ -17,6 +21,7 @@ const comAula = trilhas.filter((x) => x.data.aulas.length > 0);
 const paginas = Object.keys(import.meta.glob("../../pages/aprendizado/*.astro"));
 const atalhos = (["revisar", "cobrados"] as const).filter((p) => paginas.some((arquivo) => arquivo.endsWith(`/${p}.astro`)));
 /** O que existe além das trilhas, nos mesmos grupos do menu. */
+const { linguagens } = await stacks();
 const grupos = menu(lang).map((g) => ({ ...g, itens: g.itens.filter((i) => !i.href.includes("#")) }));
 ---
 <Aprendizado lang={lang} enderecos={par(rotas.inicio)}>
@@ -32,6 +37,14 @@ const grupos = menu(lang).map((g) => ({ ...g, itens: g.itens.filter((i) => !i.hr
     </div>
     <Portas lang={lang} />
   </div>
+
+  <section class="indice inicio-stacks" aria-labelledby="stacks-titulo">
+    <h2 id="stacks-titulo">Stacks</h2>
+    <div class="inicio-stacks-topo"><p>{uiStacks[lang].casa}</p><a class="botao" href={rotas.stacks(lang)}>{uiStacks[lang].menu}</a></div>
+    <ul class="mural">
+      {linguagens.map((l) => <li><a href={rotas.linguagem(lang, l.id)}><Placa id={l.id} tamanho={48} /><strong translate="no">{l.data.nome}</strong></a></li>)}
+    </ul>
+  </section>
 
   <section class="indice" id="trilhas" aria-labelledby="indice-titulo">
     <h2 id="indice-titulo">{t.trilhas}</h2>

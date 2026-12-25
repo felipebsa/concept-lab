@@ -1,0 +1,63 @@
+Uma estética automotiva manda a confirmação do agendamento. Tudo que o cliente precisa está lá, e mesmo assim ele liga para perguntar se o horário é 9h30 e onde fica.
+
+## O problema
+
+Antes de ler qualquer palavra, o olho já separou a tela em blocos. Ele faz isso pela distância: coisas próximas parecem um grupo. A confirmação abaixo tem oito informações com o mesmo intervalo entre elas, então o olho vê um grupo só, de oito itens.
+
+<Palpite pergunta="Sem mudar texto, cor nem tamanho: o que você faria para a tela ter três grupos?">
+
+Mexer só na distância: apertar o que responde à mesma pergunta e afastar o resto. São três perguntas: **quando**, **o quê** e **onde**. Teste nos botões.
+
+</Palpite>
+
+<Camadas lang="pt" base={`
+  & p, & a { display: block; margin-bottom: 14px; }
+  & a { color: var(--primary); }
+`} html={`
+  <p>Agendamento confirmado</p>
+  <p class="quando">Sábado, 26 de dezembro</p>
+  <p class="quando ultimo">09:30</p>
+  <p class="oque">Lavagem detalhada</p>
+  <p class="oque">Civic prata</p>
+  <p class="oque ultimo">R$ 180,00</p>
+  <p class="onde">Rua das Palmeiras, 40</p>
+  <a class="onde" href="#mapa">Ver no mapa</a>
+`} passos={[
+  { nome: "Apertar tudo", motivo: "Primeiro o intervalo cai para 4px. Sozinho isso piora: agora é um bloco maciço. É só o ponto de partida para os grupos.", css: "& p, & a { margin-bottom: 4px; }" },
+  { nome: "Afastar os grupos", motivo: "24px depois de cada grupo, contra 4px dentro dele. Aparecem quatro blocos: o aviso, quando, o quê e onde.", css: "& p:first-child, & .ultimo { margin-bottom: 24px; }" },
+]} legenda="Exemplo didático. O link não leva a lugar nenhum." />
+
+A diferença entre as duas distâncias faz o trabalho. 4px dentro e 24px entre grupos se lê de longe. 14px dentro e 18px entre grupos não se lê, mesmo que a régua mostre que são diferentes.
+
+## O nome disso
+
+É a **lei da proximidade**, um dos princípios da Gestalt, a corrente da psicologia que estudou como a percepção junta partes em formas. O [Nielsen Norman Group](https://www.nngroup.com/articles/gestalt-proximity/) resume o uso em telas: itens próximos são percebidos como parte do mesmo grupo. O exemplo mais comum é o formulário, com o rótulo colado no próprio campo e um intervalo maior antes do próximo.
+
+Pense numa fila de pessoas num ponto de ônibus. Quem conversa fica perto, e você percebe os grupinhos sem ouvir nada. A comparação falha num ponto: na rua você também usa gestos e olhares para saber quem está junto. Na tela, se a distância não disser, quase sempre nada diz.
+
+## No código real
+
+A home do [site do Felipe](https://github.com/felipebsa/felipebsa-site/blob/876fe3d6d4528f19415e563acf4def3e3b7c9fff/src/pages/index.astro#L38-L39) usa a mesma ideia com `gap`, a propriedade que define o intervalo entre os filhos de um layout flex ou grid:
+
+```css
+main { display: flex; flex-direction: column;
+  gap: clamp(1rem, 2.4svh, 1.75rem); }
+header { display: flex; flex-direction: column;
+  gap: 0.7rem; }
+```
+
+Dentro do cabeçalho, o nome e a pergunta ficam a 0,7rem. Entre o cabeçalho e os três quadros o intervalo vai de 1rem a 1,75rem, conforme a altura da tela. O nome e a pergunta são um grupo, e os quadros são outro.
+
+Na prática, escreva o espaço no elemento que contém o grupo (`gap`) em vez de margem em cada filho. Um grupo vira uma `div`, e a distância entre grupos vive na `div` de fora.
+
+## Quando o espaço não basta
+
+O erro comum é responder a toda confusão com borda, fundo e linha. Cada um acrescenta um desenho que o olho precisa processar. Tente a distância primeiro.
+
+Ela perde quando a tela é densa. Numa tabela com 40 linhas, separar grupos com 24px empurra metade para fora da tela. Ali uma linha fina ou um fundo alternado custa menos altura. Em tela pequena vale o mesmo: espaço é rolagem.
+
+<ExpliqueVoce conceito="agrupar-com-espaco" lang="pt" pergunta="Um colega colocou uma borda em volta de cada campo para 'organizar'. Explique o que você tentaria antes e por quê." />
+
+## Para ir além
+
+Sajid, em [The 80% of UI Design: Typography](https://www.youtube.com/watch?v=9-oefwZ6Z74), usa círculos para mostrar que o espaço agrupa melhor que tamanho ou cor.

@@ -1,0 +1,12 @@
+---
+/** Fileira de peças com nome e link. */
+import type { Lang } from "../../../i18n/aprendizado";
+import { stacks } from "../../../lib/aprendizado/stacks";
+import Placa from "./Placa.astro";
+const { lang, ids, mais = [], tamanho = 28 } = Astro.props as { lang: Lang; ids: string[]; mais?: string[]; tamanho?: number };
+const { peca } = await stacks();
+---
+<ul class="pecas">
+  {ids.map((id) => peca(lang, id)).map((p) => <li><a class="peca" href={p.href}><Placa id={p.id} tamanho={tamanho} /><span translate="no">{p.nome}</span></a></li>)}
+  {mais.map((nome) => <li class="peca-texto" translate="no">{nome}</li>)}
+</ul>

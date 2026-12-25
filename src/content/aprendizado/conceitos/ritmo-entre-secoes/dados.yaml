@@ -1,0 +1,44 @@
+id: ritmo-entre-secoes
+trilha: design
+nivel: 1
+apelidos: { pt: ["espaçamento entre seções", "escala de espaço"], en: ["section spacing", "spacing scale"] }
+pergunta: { pt: "Por que uma página longa parece um bloco só, ou uma fila sem fim?", en: "Why does a long page feel like one block, or an endless queue?" }
+resposta:
+  pt: "Porque o espaço entre seções é igual ao de dentro delas, ou todas têm o mesmo formato. Use mais espaço entre seções que dentro, poucos valores de espaço, e alterne o desenho quando o assunto mudar."
+  en: "Because the space between sections equals the space inside them, or all have the same shape. Put more space between sections than within, use few spacing values, and change the layout when the subject changes."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "Aparece em toda landing page e portfólio, onde o leitor decide se continua rolando.", en: "It shows up on every landing page and portfolio, where the reader decides whether to keep scrolling." }
+relacionados: [grade-em-colunas]
+codigo:
+  - { repo: felipebsa-site, caminho: src/pages/index.astro, commit: 876fe3d6d4528f19415e563acf4def3e3b7c9fff, linhas: "38-39" }
+fontes:
+  - { titulo: "Nielsen Norman Group: Proximity Principle in Visual Design", url: "https://www.nngroup.com/articles/gestalt-proximity/", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Título de seção a 40px do texto anterior e a 40px do próprio texto. Problema?", en: "A section title 40px from the previous text and 40px from its own. Problem?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não se sabe a qual bloco o título pertence", en: "You cannot tell which block the title belongs to" }
+        explica: { pt: "Mais espaço antes, menos depois.", en: "More space before, less after." }
+      - texto: { pt: "40px é espaço demais", en: "40px is too much" }
+        explica: { pt: "O problema é o empate.", en: "The problem is the tie." }
+      - texto: { pt: "Falta uma cor no título", en: "The title lacks a color" }
+        explica: { pt: "A cor não resolve o pertencimento.", en: "Color does not settle belonging." }
+  - pergunta: { pt: "Qual conjunto de espaços é mais fácil de manter?", en: "Which spacing set is easiest to maintain?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "4, 8, 16, 32, 64", en: "4, 8, 16, 32, 64" }
+        explica: { pt: "Degraus claros e poucos.", en: "Few, clear steps." }
+      - texto: { pt: "7, 11, 18, 23, 29", en: "7, 11, 18, 23, 29" }
+        explica: { pt: "Sem regra, cada tela inventa um.", en: "With no rule, each screen invents one." }
+      - texto: { pt: "16 para tudo", en: "16 for everything" }
+        explica: { pt: "Um só valor não agrupa.", en: "A single value cannot group." }
+  - pergunta: { pt: "Três seções seguidas com três cartões iguais. O que tentar?", en: "Three sections in a row with three identical cards. What to try?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Dar a cada assunto um formato que combine", en: "Give each subject a shape that suits it" }
+        explica: { pt: "Lista, imagem grande, tabela: a mudança marca a passagem.", en: "List, big image, table: the change marks the turn." }
+      - texto: { pt: "Pintar cada seção de uma cor forte", en: "Paint each section a strong color" }
+        explica: { pt: "Cansa e continua com o mesmo formato.", en: "Tiring, and the shape stays." }
+      - texto: { pt: "Aumentar os cartões", en: "Make the cards bigger" }
+        explica: { pt: "A repetição continua.", en: "The repetition stays." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

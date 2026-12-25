@@ -1,0 +1,31 @@
+---
+/** A mesma tarefa escrita em cada linguagem, uma ao lado da outra. */
+import { Code } from "astro:components";
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import "../../styles/aprendizado/stacks.css";
+import type { Lang } from "../../i18n/aprendizado";
+import { uiStacks } from "../../i18n/aprendizado-stacks";
+import { rotas, par } from "../../lib/aprendizado/rotas";
+import { codigos, stacks } from "../../lib/aprendizado/stacks";
+import { exemploEm, saidaEm } from "../../lib/aprendizado/exemplo-linguagem";
+import Placa from "./stacks/Placa.astro";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = uiStacks[lang];
+const { linguagens } = await stacks();
+---
+<Aprendizado titulo={t.compararTitulo} descricao={t.compararResumo} lang={lang} enderecos={par(rotas.compararLinguagens)}>
+  <div class="stacks linguagem">
+    <p class="migalhas"><a href={rotas.stacks(lang)}>{t.menu}</a></p>
+    <h1 class="titulo-pagina">{t.compararTitulo}</h1>
+    <div class="tarefa-topo"><p class="resumo">{t.compararResumo}</p><div><h2>{t.saida}</h2><pre class="codigo prova">{saidaEm(lang)}</pre></div></div>
+    <div class="tarefas">
+      {linguagens.map((l) => (
+        <section aria-labelledby={`l-${l.id}`}>
+          <h2 id={`l-${l.id}`}><a href={rotas.linguagem(lang, l.id)}><Placa id={l.id} tamanho={36} /><span translate="no">{l.data.nome}</span></a></h2>
+          <Code code={exemploEm(lang, codigos[l.id]!.texto)} lang={codigos[l.id]!.extensao as "py"} theme="css-variables" />
+        </section>
+      ))}
+    </div>
+  </div>
+</Aprendizado>

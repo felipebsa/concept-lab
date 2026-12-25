@@ -1,0 +1,50 @@
+A confirmação tem grupos e um destaque. Alguém resolve "deixar mais bonita": centraliza o alto, encosta o preço à direita, recua o endereço. Nada está errado sozinho, e o conjunto parece bagunçado.
+
+## O problema
+
+O olho procura linhas retas. Quando vários elementos começam no mesmo ponto, ele enxerga uma borda que não foi desenhada e a segue. Quando cada um começa num lugar, não há borda para seguir, e cada item pede uma busca nova.
+
+<Palpite pergunta="Quantos pontos de início diferentes você conta na versão 'Antes'?">
+
+Vários: cada linha centralizada começa conforme o seu comprimento. Depois da correção sobram dois: a borda esquerda dos textos e a borda direita do preço.
+
+</Palpite>
+
+<Camadas lang="pt" base={`
+  text-align: center;
+  & .dia, & .resto { color: var(--ink-muted); }
+  & .hora { font-size: 3.5rem; font-weight: 700; line-height: 1; margin-bottom: 24px; }
+  & .item { display: flex; flex-direction: column; margin-bottom: 4px; }
+  & .total { margin-bottom: 24px; border-top: 1px solid var(--border); padding-top: 8px; font-weight: 700; }
+  & a { color: var(--primary); }
+`} html={`
+  <p class="dia">Sábado, 26 de dezembro</p>
+  <p class="hora">09:30</p>
+  <p class="item"><span>Lavagem detalhada</span><span>R$ 180,00</span></p>
+  <p class="item"><span>Cera de proteção</span><span>R$ 45,50</span></p>
+  <p class="item"><span>Aromatizante</span><span>R$ 8,00</span></p>
+  <p class="item total"><span>Total</span><span>R$ 233,50</span></p>
+  <p class="resto">Rua das Palmeiras, 40</p>
+  <a href="#mapa">Ver no mapa</a>
+`} passos={[
+  { nome: "Uma borda à esquerda", motivo: "Tudo passa a começar no mesmo ponto. O olho desce em linha reta.", css: "text-align: left;" },
+  { nome: "Valores à direita", motivo: "Nome de um lado, valor do outro. Os preços formam a própria coluna e dá para comparar sem procurar.", css: "& .item { flex-direction: row; justify-content: space-between; gap: 1rem; }" },
+  { nome: "Algarismos iguais", motivo: "tabular-nums dá a mesma largura a cada algarismo, e unidade cai sob unidade. O efeito depende de a fonte oferecer esse recurso.", css: "& .item span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }" },
+]} legenda="Exemplo didático, com serviços e preços inventados." />
+
+## A regra por trás
+
+- **Texto corrido à esquerda** (em idiomas lidos da esquerda para a direita). Ao voltar de linha, o olho sempre cai no mesmo lugar.
+- **Números que se comparam à direita**, com [`font-variant-numeric: tabular-nums`](https://developer.mozilla.org/docs/Web/CSS/font-variant-numeric). A propriedade pede à fonte a variante de algarismos com largura igual.
+- **Poucas linhas.** Cada borda nova precisa de motivo.
+- **Alinhe pela letra, e não só pela caixa.** Um ícone ou uma letra redonda pode parecer deslocado mesmo com a caixa no lugar. Aí confie no olho.
+
+É como a margem de um caderno: ninguém repara nela quando está lá. A comparação falha porque a tela muda de largura. A borda que alinha no computador pode sumir no celular, quando duas colunas viram uma. Confira nas duas larguras.
+
+## Quando centralizar
+
+Centralizar funciona em pouca coisa: um título curto, uma tela vazia com uma frase e um botão, um número sozinho. Perde em parágrafo longo, em lista e em formulário.
+
+O erro mais comum é alinhar cada bloco bem por dentro e não entre si: três cartões, cada um com um recuo interno diferente. Defina o recuo uma vez, no contêiner ou numa variável, e reuse.
+
+<ExpliqueVoce conceito="alinhamento" lang="pt" pergunta="Por que o preço vai à direita e o nome do serviço à esquerda? Responda como se fosse para quem montou a tela." />

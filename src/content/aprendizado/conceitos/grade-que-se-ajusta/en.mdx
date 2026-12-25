@@ -1,0 +1,61 @@
+The three cards sit side by side on the computer. On the phone, they become three narrow strips with one word per line.
+
+## The problem
+
+Three fixed columns serve only one width. The usual answer is a `@media` for each size, and a device always turns up in between.
+
+<Palpite pergunta="If each column needs at least 256px and the gap is 16px, how many fit in 700px?">
+
+Two. Three would need 256 × 3 + 32 = 800px.
+
+</Palpite>
+
+<Camadas lang="en" base={`
+  max-width: 40rem;
+  & h3 { font-size: 20px; margin-bottom: 12px; }
+  & .g { display: block; }
+  & .c { background: var(--surface-sunken); padding: 12px; margin-bottom: 8px; }
+`} html={`
+  <h3>Services</h3>
+  <div class="g"><div class="c"><b>Basic</b><p>Exterior wash and wheels. R$ 80.</p></div><div class="c"><b>Detail</b><p>Wash, wax and vacuum. R$ 180.</p></div><div class="c"><b>Coating</b><p>Paint protection. R$ 900.</p></div></div>
+`} passos={[
+  { nome: "Three fixed columns", motivo: "Fine on a computer. Open it on a phone: each card gets a third of the screen.", css: "& .g { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; } & .c { margin: 0; min-width: 0; }" },
+  { nome: "Let the grid decide", motivo: "As many columns of at least 11rem as fit; on a phone it becomes one, with no breakpoint.", css: "& .g { grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); }" }
+]} legenda="Teaching example. Use a narrow window to see the difference." />
+
+## The sum the browser does
+
+```css
+.g { grid-template-columns:
+  repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
+```
+
+`minmax` says each column is at least 16rem and at most one share. `auto-fit` creates as many as fit and collapses empty ones, and `auto-fill` does the same without collapsing, as [MDN](https://developer.mozilla.org/docs/Web/CSS/repeat) explains. The sum for how many fit, gap included:
+
+```python roda
+def columns(width, minimum, gap):
+    return (width + gap) // (minimum + gap)
+
+for width in (320, 700, 1100):
+    print(width, "->", columns(width, 256, 16))
+```
+
+```text saida
+320 -> 1
+700 -> 2
+1100 -> 4
+```
+
+The `min(16rem, 100%)` is the detail that avoids sideways scrolling: if the container is under 16rem, the minimum becomes 100%.
+
+[WCAG criterion 1.4.10](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) (level AA) asks content to reflow at 320 CSS pixels wide, without scrolling in two directions. Exceptions are things like maps and data tables.
+
+Think of books on a shelf: as many as fit go on one, the rest go below. The comparison breaks because books do not fatten to fill the gap, and here the columns stretch.
+
+## When not to use it
+
+If the number of columns means something (seven days of a week, a calendar), do not let the grid decide. In that case, write the breakpoints.
+
+The common mistake is `minmax(300px, 1fr)` without `min()`: it works on your computer and overflows on a 320px phone with padding.
+
+<ExpliqueVoce conceito="grade-que-se-ajusta" lang="en" pergunta="What is the min(16rem, 100%) inside minmax for?" />

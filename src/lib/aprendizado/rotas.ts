@@ -8,6 +8,7 @@ export const rotas = {
   revisar: (lang: Lang) => `${raiz(lang)}/revisar`,
   comecar: (lang: Lang) => `${raiz(lang)}/por-onde-comecar`,
   estudarIA: (lang: Lang) => `${raiz(lang)}/estudar-com-ia`,
+  biblioteca: (lang: Lang) => `${raiz(lang)}/biblioteca`,
   cobrados: (lang: Lang) => `${raiz(lang)}/cobrados`,
   trilha: (lang: Lang, id: string) => `${raiz(lang)}/trilhas/${id}`,
   /** `id` da aula é "<trilha>/<aula>". */
@@ -23,6 +24,11 @@ export const rotas = {
   sistema: (lang: Lang, id: string) => `${raiz(lang)}/sistemas/${id}`,
   perguntas: (lang: Lang) => `${raiz(lang)}/perguntas`,
   pergunta: (lang: Lang, id: string) => `${raiz(lang)}/perguntas/${id}`,
+  stacks: (lang: Lang) => `${raiz(lang)}/stacks`,
+  /** Ferramenta não tem página: o link abre a ficha dela no painel. */
+  tecnologia: (lang: Lang, id: string) => `${raiz(lang)}/stacks#${id}`,
+  linguagem: (lang: Lang, id: string) => `${raiz(lang)}/stacks/${id}`,
+  compararLinguagens: (lang: Lang) => `${raiz(lang)}/stacks/mesma-tarefa`,
   tradeOffs: (lang: Lang) => `${raiz(lang)}/trade-offs`,
   tradeOff: (lang: Lang, id: string) => `${raiz(lang)}/trade-offs/${id}`,
 };
