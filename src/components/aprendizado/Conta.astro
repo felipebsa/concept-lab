@@ -1,0 +1,59 @@
+---
+/** Botão e janela da conta. O layout só importa este arquivo quando PUBLIC_API_URL está definida no build. */
+import type { Lang } from "../../i18n/aprendizado";
+import { textosConta } from "../../i18n/aprendizado-conta";
+const { lang } = Astro.props as { lang: Lang };
+const t = textosConta[lang];
+const { com, ...simples } = t;
+const api = String(import.meta.env.PUBLIC_API_URL).replace(/\/+$/, "");
+---
+<button class="botao-topo botao-conta" type="button" data-abrir-conta hidden aria-haspopup="dialog">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" /></svg>
+  <span>{t.entrar}</span>
+</button>
+<dialog class="busca conta" id="conta" aria-labelledby="conta-titulo" data-textos={JSON.stringify(simples)}>
+  <div class="busca-topo">
+    <h2 id="conta-titulo" tabindex="-1">{t.tituloFora}</h2>
+    <button type="button" class="botao-topo" data-fechar aria-label={t.fechar}>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+  <p class="conta-recado" role="status" data-recado></p>
+  <div data-fora>
+    <p>{t.explica}</p>
+    <div class="conta-acoes">
+      {Object.entries(com).map(([nome, texto]) => <a class="botao" data-provedor={nome} hidden>{texto}</a>)}
+    </div>
+    <p class="conta-nota">{t.guarda}</p>
+  </div>
+  <div data-dentro hidden>
+    <p><b data-nome></b><br /><span class="conta-nota" data-via></span></p>
+    <div class="conta-acoes">
+      <a class="botao" href={`${api}/conta/dados`} download>{t.baixar}</a>
+      <button class="botao" type="button" data-sair>{t.sair}</button>
+    </div>
+    <details>
+      <summary>{t.apagar}</summary>
+      <p>{t.apagarExplica}</p>
+      <button class="botao" type="button" data-apagar>{t.apagarAgora}</button>
+    </details>
+  </div>
+</dialog>
+<style>
+  .botao-conta { display: inline-flex; gap: .5rem; align-items: center; justify-content: center; }
+  .botao-conta[hidden], .conta .botao[hidden] { display: none; }
+  @media (max-width: 639px) { .botao-conta span { position: absolute; left: -9999px; } }
+  .conta { width: min(30rem, calc(100% - 1.5rem)); line-height: 1.6; }
+  .conta h2:focus { outline: none; }
+  .conta-recado:empty { display: none; }
+  .conta-recado { margin: 0 0 1rem; padding: .75rem 1rem; border-radius: 12px; background: var(--surface-sunken); font-size: .95rem; }
+  .conta-acoes { display: grid; gap: .6rem; margin: 1.25rem 0; }
+  .conta-nota { font-size: .9rem; color: var(--ink-muted); }
+  .conta b { font-size: 1.1rem; overflow-wrap: anywhere; }
+  .conta details { border-top: 1px solid var(--border); }
+  .conta summary { min-height: 2.75rem; align-content: center; cursor: pointer; font-weight: 600; font-size: .95rem; }
+  .conta details p { margin: 0 0 1rem; color: var(--ink-muted); font-size: .95rem; }
+</style>
+<script>
+  import "../../scripts/aprendizado/conta";
+</script>

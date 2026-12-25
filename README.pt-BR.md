@@ -23,4 +23,6 @@ npm run dev     # http://localhost:4321/aprendizado
 | `npm test` | Roda os testes |
 | `npm run build` | Gera o site em `dist/` |
 
+As contas estão prontas em [`api/`](api/README.md), mas desligadas por padrão.
+
 Veja [`docs/origem.md`](docs/origem.md) e [`docs/levar-para-o-site.md`](docs/levar-para-o-site.md).
