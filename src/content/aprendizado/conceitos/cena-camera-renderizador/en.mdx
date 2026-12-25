@@ -56,7 +56,7 @@ With an empty or black screen, in this order:
 2. Is anything calling `render`?
 3. Is the canvas on the page, with a size above zero?
 4. Is the camera away from the object and pointing at it? Is the object between `near` and `far`?
-5. It shows, but black? The material lacks light. Swap in `MeshBasicMaterial` to tell the two causes apart.
+5. It shows, but black? The material lacks light. Swap in `MeshBasicMaterial` to tell the two causes apart. The default background is black too, and an unlit object vanishes into it: while testing, give `scene.background` a color.
 
 "Does it fit in the camera?" is simple trigonometry:
 

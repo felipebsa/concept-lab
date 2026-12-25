@@ -56,7 +56,7 @@ Com a tela vazia ou preta, nesta ordem:
 2. Algo chama `render`?
 3. O canvas está na página e tem tamanho maior que zero?
 4. A câmera está afastada do objeto e apontada para ele? Ele está entre `near` e `far`?
-5. Aparece, mas preto? Falta luz para o material. Troque por `MeshBasicMaterial` para separar as duas causas.
+5. Aparece, mas preto? Falta luz para o material. Troque por `MeshBasicMaterial` para separar as duas causas. O fundo padrão também é preto, e um objeto sem luz some nele: durante o teste, dê uma cor ao `scene.background`.
 
 A conta de "cabe na câmera?" é trigonometria simples:
 

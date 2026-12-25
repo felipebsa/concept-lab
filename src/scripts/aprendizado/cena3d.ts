@@ -50,6 +50,7 @@ async function ligar(figura: HTMLElement) {
   const palco = figura.querySelector<HTMLElement>(".cena3d-palco")!;
   const ligarBotao = figura.querySelector<HTMLButtonElement>(".cena3d-ligar")!;
   const aviso = figura.querySelector<HTMLElement>(".cena3d-leitura")!;
+  const veioDoBotao = document.activeElement === ligarBotao;
   ligarBotao.disabled = true;
   ligarBotao.textContent = figura.dataset.carregando!;
   try {
@@ -89,6 +90,8 @@ async function ligar(figura: HTMLElement) {
     caixa.hidden = aviso.hidden = false;
 
     palco.replaceChildren(tela);
+    // O botão some junto com a imagem: sem isto, quem usa teclado volta ao começo da página.
+    if (veioDoBotao) caixa.querySelector<HTMLElement>("input, select, button")?.focus({ preventScroll: true });
     new ResizeObserver(() => {
       const { clientWidth: l, clientHeight: a } = palco;
       if (!l || !a) return;
