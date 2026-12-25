@@ -24,4 +24,9 @@ quiz:
       - {"texto": {"pt": "Sim, o modelo é do próprio sistema", "en": "Yes, the model is part of the system"}, "explica": {"pt": "O texto pode vir de qualquer fonte.", "en": "The text can come from any source."}}
       - {"texto": {"pt": "Sim, se o prompt pedir HTML seguro", "en": "Yes, if the prompt asks for safe HTML"}, "explica": {"pt": "Instrução não é garantia.", "en": "An instruction is not a guarantee."}}
       - {"texto": {"pt": "Não, é entrada não confiável", "en": "No, it is untrusted input"}, "explica": {"pt": "O modelo pode repetir o que leu em uma página ou documento.", "en": "The model may repeat what it read in a page or document."}, "correta": true}
+  - pergunta: {"pt": "Só precisa manter quebras de linha de uma nota. O que usar?", "en": "You only need to keep line breaks in a note. What to use?"}
+    alternativas:
+      - {"texto": {"pt": "dangerouslySetInnerHTML trocando \\n por br", "en": "dangerouslySetInnerHTML replacing \\n with br"}, "explica": {"pt": "Abre a porta para o resto do HTML.", "en": "It opens the door to all other HTML."}}
+      - {"texto": {"pt": "Chaves e white-space: pre-wrap", "en": "Braces and white-space: pre-wrap"}, "explica": {"pt": "Nada é interpretado como HTML.", "en": "Nothing is read as HTML."}, "correta": true}
+      - {"texto": {"pt": "eval", "en": "eval"}, "explica": {"pt": "Executa código.", "en": "It executes code."}}
 revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}

@@ -25,4 +25,9 @@ quiz:
       - {"texto": {"pt": "Sim, recria o elemento", "en": "Yes, it recreates the element"}, "explica": {"pt": "Recriar acontece com key ou tipo diferente.", "en": "Recreation happens with a different key or type."}}
       - {"texto": {"pt": "Não, só onde o resultado mudou", "en": "No, only where the result changed"}, "explica": {"pt": "A fase de commit aplica as diferenças.", "en": "The commit phase applies the differences."}, "correta": true}
       - {"texto": {"pt": "Sim, mas em segundo plano", "en": "Yes, but in the background"}, "explica": {"pt": "Não há cópia em segundo plano.", "en": "There is no background copy."}}
+  - pergunta: {"pt": "Um filho com memo lê um context cujo valor é um objeto novo a cada render do pai. Ele renderiza?", "en": "A memo child reads a context whose value is a new object on each parent render. Does it render?"}
+    alternativas:
+      - {"texto": {"pt": "Sim, o valor mudou por identidade", "en": "Yes, the value changed by identity"}, "explica": {"pt": "memo não bloqueia context.", "en": "memo does not block context."}, "correta": true}
+      - {"texto": {"pt": "Não, memo bloqueia", "en": "No, memo blocks it"}, "explica": {"pt": "memo compara props.", "en": "memo compares props."}}
+      - {"texto": {"pt": "Só se o texto mudar", "en": "Only if the text changes"}, "explica": {"pt": "A comparação não olha dentro do objeto.", "en": "The comparison does not look inside."}}
 revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}

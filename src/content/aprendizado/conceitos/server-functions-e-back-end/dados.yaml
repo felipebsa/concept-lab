@@ -2,7 +2,7 @@ id: server-functions-e-back-end
 trilha: frontend
 nivel: 3
 pergunta: {"pt": "Como o Next.js fala com o back-end, e o que é uma Server Function?", "en": "How does Next.js talk to the back-end, and what is a Server Function?"}
-resposta: {"pt": "O navegador pode chamar a API direto, ou o Next pode chamar no servidor: num componente de servidor, numa rota ou numa Server Function. A Server Function parece uma chamada local, mas é um endpoint: qualquer um pode enviar o POST. Ela precisa conferir quem é, o que pode e o que veio.", "en": "The browser can call the API directly, or Next can call it on the server: in a server component, a route handler or a Server Function. A Server Function looks like a local call but it is an endpoint: anyone can send the POST. It must check who, what they may do and what arrived."}
+resposta: {"pt": "O navegador pode chamar a API direto, ou o Next chama no servidor: num componente, numa rota ou numa Server Function. Ela parece uma chamada local, mas é um endpoint: qualquer um pode enviar o POST. Precisa conferir quem é, o que veio e o que pode.", "en": "The browser can call the API directly, or Next can call it on the server: in a server component, a route handler or a Server Function. A Server Function looks like a local call but it is an endpoint: anyone can send the POST. It must check who, what they may do and what arrived."}
 cobrado: ["dia-a-dia", "entrevista"]
 cobrado_porque: {"pt": "Tratar Server Function como função interna é erro que aparece em revisão de código.", "en": "Treating a Server Function as an internal function is a mistake that shows up in code review."}
 portas: []
@@ -25,4 +25,9 @@ quiz:
       - {"texto": {"pt": "Nada, o JavaScript é confiável", "en": "Nothing, JavaScript is trusted"}, "explica": {"pt": "O navegador bloqueia a leitura da resposta.", "en": "The browser blocks reading the response."}}
       - {"texto": {"pt": "A origem do site, por CORS", "en": "The site origin, via CORS"}, "explica": {"pt": "É o navegador que aplica a regra.", "en": "The browser enforces that rule."}, "correta": true}
       - {"texto": {"pt": "O endereço IP do usuário", "en": "The user IP address"}, "explica": {"pt": "CORS trata de origem.", "en": "CORS is about origin."}}
+  - pergunta: {"pt": "No modelo em que o Next chama a API no servidor, o que ganha?", "en": "When Next calls the API on the server, what do you gain?"}
+    alternativas:
+      - {"texto": {"pt": "Chaves e endereço interno não vão ao navegador", "en": "Keys and internal addresses stay off the browser"}, "explica": {"pt": "E não há CORS entre Next e API.", "en": "And no CORS between Next and API."}, "correta": true}
+      - {"texto": {"pt": "A API não precisa de autorização", "en": "The API needs no authorization"}, "explica": {"pt": "Ainda precisa.", "en": "It still does."}}
+      - {"texto": {"pt": "Menos saltos de rede", "en": "Fewer network hops"}, "explica": {"pt": "Há um a mais.", "en": "There is one more."}}
 revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}

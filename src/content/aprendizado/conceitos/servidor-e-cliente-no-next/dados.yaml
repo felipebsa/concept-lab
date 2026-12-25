@@ -2,7 +2,7 @@ id: servidor-e-cliente-no-next
 trilha: frontend
 nivel: 2
 pergunta: {"pt": "O que é componente de servidor e o que é componente de cliente?", "en": "What are server and client components?"}
-resposta: {"pt": "No App Router, todo componente é de servidor até um arquivo dizer use client. O de servidor roda só no servidor: pode consultar o banco e usar segredo, mas não tem estado nem evento. use client marca a fronteira: aquele arquivo e o que ele importa vão para o navegador, e ainda são pré-renderizados em HTML.", "en": "In the App Router every component is a server component until a file says use client. A server component runs only on the server: it can query the database and use secrets, but has no state or events. use client marks the boundary: that file and what it imports go to the browser, and are still prerendered to HTML."}
+resposta: {"pt": "No App Router todo componente é de servidor até um arquivo dizer use client. O de servidor acessa banco e segredo, mas não tem estado nem evento. use client marca a fronteira: o arquivo e o que ele importa vão para o navegador, e ainda saem pré-renderizados em HTML.", "en": "In the App Router every component is a server one until a file says use client. A server component can reach the database and secrets, but has no state or events. use client marks the boundary: that file and its imports ship to the browser, and are still prerendered."}
 cobrado: ["entrevista", "dia-a-dia"]
 cobrado_porque: {"pt": "É a diferença que mais se pergunta sobre o App Router.", "en": "It is the most asked difference about the App Router."}
 portas: []
@@ -22,4 +22,9 @@ quiz:
       - {"texto": {"pt": "Sim, para o HTML inicial, e hidratado no navegador", "en": "Yes, for the initial HTML, and hydrated in the browser"}, "explica": {"pt": "Por isso window pode não existir na primeira passada.", "en": "That is why window may not exist on the first pass."}, "correta": true}
       - {"texto": {"pt": "Não, nunca", "en": "No, never"}, "explica": {"pt": "O nome engana.", "en": "The name misleads."}}
       - {"texto": {"pt": "Só em desenvolvimento", "en": "Only in development"}, "explica": {"pt": "Vale para o build também.", "en": "It applies to the build too."}}
+  - pergunta: {"pt": "Qual prop não atravessa de servidor para cliente?", "en": "Which prop cannot cross from server to client?"}
+    alternativas:
+      - {"texto": {"pt": "Um texto", "en": "A string"}, "explica": {"pt": "Serializa normalmente.", "en": "Serializes fine."}}
+      - {"texto": {"pt": "Um elemento React", "en": "A React element"}, "explica": {"pt": "Pode ir como children.", "en": "It can go as children."}}
+      - {"texto": {"pt": "Uma função comum", "en": "An ordinary function"}, "explica": {"pt": "Não dá para serializar.", "en": "It cannot be serialized."}, "correta": true}
 revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}

@@ -2,7 +2,7 @@ id: revisar-react-de-ia
 trilha: frontend
 nivel: 3
 pergunta: {"pt": "O que procurar em um componente React escrito por IA?", "en": "What to look for in a React component written by AI?"}
-resposta: {"pt": "Código que funciona na demonstração e falha no uso: efeito que só copia estado, busca sem cancelar a anterior, índice como key, memoização sem motivo, estado que devia estar na URL e API que não existe na sua versão. Revise rodando o caso difícil: lista que muda, digitação rápida, erro e tela vazia.", "en": "Code that works in the demo and fails in use: an effect that only copies state, a fetch that does not drop the previous one, index as key, memoization for no reason, state that belongs in the URL and APIs your version lacks. Review by running the hard case: a changing list, fast typing, errors and empty screens."}
+resposta: {"pt": "Código que passa na demonstração e falha no uso: efeito que só copia estado, busca sem descartar a resposta antiga, índice como key, memoização sem motivo e API que sua versão não tem. Revise rodando o caso difícil: lista que muda, digitação rápida, erro e vazio.", "en": "Code that passes the demo and fails in use: an effect that only copies state, a fetch that keeps stale responses, index as key, memoization for no reason and APIs your version lacks. Review by running the hard case: changing lists, fast typing, errors and empty."}
 cobrado: ["dia-a-dia"]
 cobrado_porque: {"pt": "Revisar código gerado é tarefa diária de quem usa IA para programar.", "en": "Reviewing generated code is a daily task when you code with AI."}
 portas: []
@@ -22,4 +22,9 @@ quiz:
       - {"texto": {"pt": "O React guardou a tela em cache", "en": "React cached the screen"}, "explica": {"pt": "O React não faz isso aqui.", "en": "React does not do that here."}}
       - {"texto": {"pt": "Faltou key na lista", "en": "A missing list key"}, "explica": {"pt": "Key não troca o conteúdo buscado.", "en": "Keys do not change fetched content."}}
       - {"texto": {"pt": "A resposta antiga chegou depois e sobrescreveu", "en": "An older response arrived later and overwrote"}, "explica": {"pt": "A rede não garante ordem.", "en": "The network does not guarantee order."}, "correta": true}
+  - pergunta: {"pt": "Para que serve a função devolvida pelo efeito de busca?", "en": "What is the function returned by a fetch effect for?"}
+    alternativas:
+      - {"texto": {"pt": "Repetir a busca", "en": "To retry the fetch"}, "explica": {"pt": "Não repete nada.", "en": "It retries nothing."}}
+      - {"texto": {"pt": "Ignorar a resposta que já não vale", "en": "To ignore a response that no longer counts"}, "explica": {"pt": "Ela roda antes do próximo efeito.", "en": "It runs before the next effect."}, "correta": true}
+      - {"texto": {"pt": "Guardar o resultado em cache", "en": "To cache the result"}, "explica": {"pt": "Não há cache ali.", "en": "There is no cache there."}}
 revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}
