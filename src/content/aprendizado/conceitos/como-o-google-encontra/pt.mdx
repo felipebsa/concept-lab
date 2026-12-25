@@ -15,7 +15,7 @@ O Google é uma biblioteca: primeiro alguém precisa saber que o livro existe, d
 2. **Indexação.** O conteúdo é analisado: texto, título, imagens. Pode ficar de fora por `noindex` ou por ser cópia de outra página.
 3. **Exibição.** Para cada busca, as páginas do índice que parecem relevantes são ordenadas.
 
-Não há garantia em nenhuma etapa, e o Google diz que não aceita pagamento para rastrear mais ou posicionar melhor ([How Search works](https://developers.google.com/search/docs/fundamentals/how-search-works) (lido em 24/12/2026)). Anúncio é outra coisa, separada e identificada.
+Não há garantia em nenhuma etapa, e o Google diz que não aceita pagamento para rastrear mais ou posicionar melhor ([How Search works](https://developers.google.com/search/docs/fundamentals/how-search-works), lido em 24/12/2026). Anúncio é outra coisa, separada e identificada.
 
 ## Um modelo de brinquedo
 
@@ -55,7 +55,7 @@ print(sorted(set(visto) - noindex))
 
 Faça a busca `site:seudominio` no Google: se aparecer algo, há páginas no índice. No Search Console, a inspeção de URL diz se aquela página foi descoberta, se pôde ser baixada e se está indexada. Procure três esquecimentos comuns do ambiente de teste: `noindex` no HTML, bloqueio no `robots.txt` e senha na frente do site.
 
-Um detalhe que engana: bloquear no `robots.txt` não tira da busca. Se o robô não pode abrir a página, ele não vê o `noindex` dela ([Google](https://developers.google.com/search/docs/crawling-indexing/block-indexing) (lido em 24/12/2026)).
+Um detalhe que engana: bloquear no `robots.txt` não tira da busca. Se o robô não pode abrir a página, ele não vê o `noindex` dela ([Google](https://developers.google.com/search/docs/crawling-indexing/block-indexing), lido em 24/12/2026).
 
 ## Sobre mitos
 

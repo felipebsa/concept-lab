@@ -9,13 +9,13 @@ SEO técnico é a placa e o número da casa: um endereço só, visível, e uma e
 
 ## Um endereço por conteúdo
 
-Há três sinais, do mais forte ao mais fraco: redirecionamento permanente, `<link rel="canonical">` e presença no sitemap ([Google](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) (lido em 24/12/2026)). No salão: redirecione `www` e a barra final, e use `canonical` para o endereço com parâmetro do panfleto, que você quer continuar aceitando.
+Há três sinais, do mais forte ao mais fraco: redirecionamento permanente, `<link rel="canonical">` e presença no sitemap ([Google](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls), lido em 24/12/2026). No salão: redirecione `www` e a barra final, e use `canonical` para o endereço com parâmetro do panfleto, que você quer continuar aceitando.
 
-O sitemap lista endereços completos. Cada arquivo vai até 50.000 URLs ou 50 MB, o Google ignora `priority` e `changefreq`, e enviar é só uma dica, sem garantia ([documentação](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) (lido em 24/12/2026)).
+O sitemap lista endereços completos. Cada arquivo vai até 50.000 URLs ou 50 MB, o Google ignora `priority` e `changefreq`, e enviar é só uma dica, sem garantia ([documentação](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap), lido em 24/12/2026).
 
 ## Dados estruturados
 
-É o que já está na tela, escrito para máquina. O de um negócio local exige `name` e `address`; telefone, horário e coordenadas são recomendados ([LocalBusiness](https://developers.google.com/search/docs/appearance/structured-data/local-business) (lido em 24/12/2026)). Eis o do salão, pronto:
+É o que já está na tela, escrito para máquina. O de um negócio local exige `name` e `address`; telefone, horário e coordenadas são recomendados ([LocalBusiness](https://developers.google.com/search/docs/appearance/structured-data/local-business), lido em 24/12/2026). Eis o do salão, pronto:
 
 ```python roda
 import json

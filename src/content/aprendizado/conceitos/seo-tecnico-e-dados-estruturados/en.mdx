@@ -9,13 +9,13 @@ Technical SEO is the sign and the house number: one address, visible, and a labe
 
 ## One address per content
 
-There are three signals, strongest first: permanent redirect, `<link rel="canonical">` and presence in the sitemap ([Google](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) (read on 2026-12-24)). For the salon: redirect `www` and the trailing slash, and use `canonical` for the flyer address, which you want to keep accepting.
+There are three signals, strongest first: permanent redirect, `<link rel="canonical">` and presence in the sitemap ([Google](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls), read on 2026-12-24). For the salon: redirect `www` and the trailing slash, and use `canonical` for the flyer address, which you want to keep accepting.
 
-The sitemap lists full addresses. Each file holds up to 50,000 URLs or 50 MB, Google ignores `priority` and `changefreq`, and submitting is only a hint, with no guarantee ([docs](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) (read on 2026-12-24)).
+The sitemap lists full addresses. Each file holds up to 50,000 URLs or 50 MB, Google ignores `priority` and `changefreq`, and submitting is only a hint, with no guarantee ([docs](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap), read on 2026-12-24).
 
 ## Structured data
 
-It is what is already on screen, written for a machine. A local business requires `name` and `address`; phone, hours and coordinates are recommended ([LocalBusiness](https://developers.google.com/search/docs/appearance/structured-data/local-business) (read on 2026-12-24)). Here is the salon's, ready:
+It is what is already on screen, written for a machine. A local business requires `name` and `address`; phone, hours and coordinates are recommended ([LocalBusiness](https://developers.google.com/search/docs/appearance/structured-data/local-business), read on 2026-12-24). Here is the salon's, ready:
 
 ```python roda
 import json
