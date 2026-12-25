@@ -64,7 +64,7 @@ number false
 
 Each line catches a case the type let through. `typeof null` is `"object"`, hence the separate test. `NaN` has type `number`, hence `Number.isFinite`. The business rule (no negative price) goes in the same place.
 
-In TypeScript, a function with the signature `(d: unknown): d is Product` makes the compiler accept the type after the `if`. The compiler trusts its body and does not check it, so write tests for it. With many shapes, a schema library produces the check and the type together. On a Python back end, that is the job of [Pydantic](/en/aprendizado/conceito/validacao-com-pydantic).
+In TypeScript, a function with the signature `(d: unknown): d is Product` makes the compiler accept the type after the `if`. The compiler trusts its body and does not check it, so write tests for it. With many shapes, a schema library produces the check and the type together. On a Python back end, that is the job of [Pydantic](/en/conceito/validacao-com-pydantic).
 
 ## Where the doors are
 

@@ -3,7 +3,7 @@
  * entra sozinha e grupo sem nada não aparece.
  */
 import type { Lang } from "../../i18n/aprendizado";
-import { rotas } from "./rotas";
+import { rotas, raiz } from "./rotas";
 
 export const GRUPOS = ["estudar", "praticar", "explorar", "carreira"] as const;
 export type Grupo = (typeof GRUPOS)[number];
@@ -42,27 +42,27 @@ export const NOMES: Record<Lang, Record<Grupo, string>> = {
   en: { estudar: "Study", praticar: "Practise", explorar: "Explore", carreira: "Career" },
 };
 
-const PAGINAS = Object.keys(import.meta.glob("../../pages/aprendizado/**/*.astro"));
+const PAGINAS = Object.keys(import.meta.glob("../../pages/**/*.astro"));
 // Rascunho não vai para o site, então sem notícia revisada a página fica fora do menu.
 const temNoticia = Object.values(import.meta.glob<string>("../../content/aprendizado/noticias/*.yaml", { query: "?raw", import: "default", eager: true })).some((n) => !/revisado_por"?:\s*(null|~)?\s*,?\s*$/m.test(n));
-const existe = (pagina: string) => pagina.startsWith("#") || (pagina === "noticias" && !temNoticia ? false : PAGINAS.some((p) => p.endsWith(`/aprendizado/${pagina}.astro`) || p.endsWith(`/aprendizado/${pagina}/index.astro`)));
+const existe = (pagina: string) => pagina.startsWith("#") || (pagina === "noticias" && !temNoticia ? false : PAGINAS.some((p) => p.endsWith(`/pages/${pagina}.astro`) || p.endsWith(`/pages/${pagina}/index.astro`)));
 
 export function menu(lang: Lang) {
   return GRUPOS.map((grupo) => ({
     grupo,
     nome: NOMES[lang][grupo],
-    href: `${rotas.inicio(lang)}/${grupo}`,
+    href: `${raiz(lang)}/${grupo}`,
     itens: ITENS.filter((i) => i.grupo === grupo && existe(i.pagina)).map((i) => ({
       nome: i[lang][0],
       resumo: i[lang][1],
-      href: i.pagina.startsWith("#") ? `${rotas.inicio(lang)}${i.pagina}` : `${rotas.inicio(lang)}/${i.pagina}`,
+      href: i.pagina.startsWith("#") ? `${rotas.inicio(lang)}${i.pagina}` : `${raiz(lang)}/${i.pagina}`,
     })),
   })).filter((g) => g.itens.length > 0);
 }
 
 /** Grupo da página aberta, para marcar no menu. */
 export function grupoDe(caminho: string): Grupo | undefined {
-  const parte = caminho.replace(/^\/(en\/)?aprendizado\/?/, "").split("/")[0]!.replace(/\.html$/, "");
+  const parte = caminho.replace(/^\/(en(?=\/|$))?\/?/, "").split("/")[0]!.replace(/\.html$/, "");
   if ((GRUPOS as readonly string[]).includes(parte)) return parte as Grupo;
   // Aula, conceito e trilha são estudo, mesmo sem item próprio no menu.
   if (["aula", "conceito", "trilhas"].includes(parte)) return "estudar";

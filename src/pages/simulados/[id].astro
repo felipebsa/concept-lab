@@ -1,0 +1,7 @@
+---
+import PaginaSimulado from "../../components/aprendizado/PaginaSimulado.astro";
+import { simulados } from "../../lib/aprendizado/dadosSimulado";
+
+export const getStaticPaths = async () => (await simulados()).map((s) => ({ params: { id: s.id } }));
+---
+<PaginaSimulado lang="pt" id={Astro.params.id} />

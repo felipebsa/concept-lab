@@ -1,0 +1,5 @@
+---
+import Pagina from "../../../../components/aprendizado/PaginaAula.astro";
+export { caminhosAula as getStaticPaths } from "../../../../lib/aprendizado/caminhos";
+---
+<Pagina lang="en" id={`${Astro.params.trilha}/${Astro.params.aula}`} />

@@ -12,7 +12,7 @@ You need Node.js 22.18 or newer (24 recommended). On Windows, use Git Bash.
 
 ```bash
 npm install
-npm run dev     # http://localhost:4321/aprendizado
+npm run dev     # http://localhost:4321
 ```
 
 ## Other commands

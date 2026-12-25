@@ -2,7 +2,7 @@ One court, Saturday at 10am, two people tapping **Book** in the same second. Onl
 
 ## The problem
 
-The obvious path is to ask "is it free?" and, if so, write. Between the question and the write there is a gap, and another request fits in it. Both hear "free", both write. That is a [race condition](/en/aprendizado/conceito/condicao-de-corrida).
+The obvious path is to ask "is it free?" and, if so, write. Between the question and the write there is a gap, and another request fits in it. Both hear "free", both write. That is a [race condition](/en/conceito/condicao-de-corrida).
 
 ## Four paths
 
@@ -79,7 +79,7 @@ False
 True
 ```
 
-Ana held it for ten minutes. Bia tried at second 30 and failed; at second 600 the hold had expired and she got it. On payment, confirm with another `update` requiring the same owner and a still valid expiry. If the payment arrives late, refund it. And use [idempotency](/en/aprendizado/conceito/idempotencia) so the provider's repeated notice does not confirm twice.
+Ana held it for ten minutes. Bia tried at second 30 and failed; at second 600 the hold had expired and she got it. On payment, confirm with another `update` requiring the same owner and a still valid expiry. If the payment arrives late, refund it. And use [idempotency](/en/conceito/idempotencia) so the provider's repeated notice does not confirm twice.
 
 ## What each level is expected to say
 
@@ -99,6 +99,6 @@ A barbershop system is fine with the constraint and a clear message. Distributed
 
 **Common question:** "Design court booking. How do you avoid selling a slot twice?"
 
-State the race first, choose where the rule lives, then the hold's duration and late payment. The [trade-off on where to enforce a rule](/en/aprendizado/trade-offs/onde-garantir-uma-regra) helps you justify it.
+State the race first, choose where the rule lives, then the hold's duration and late payment. The [trade-off on where to enforce a rule](/en/trade-offs/onde-garantir-uma-regra) helps you justify it.
 
 <ExpliqueVoce conceito="reserva-sem-colisao" lang="en" pergunta="Explain to a colleague why checking before writing is not enough." />

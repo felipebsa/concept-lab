@@ -4,7 +4,7 @@ import { getCollection } from "astro:content";
 import Aprendizado from "../../layouts/Aprendizado.astro";
 import Grafico from "./Grafico.astro";
 import type { Lang } from "../../i18n/aprendizado";
-import { rotas, par } from "../../lib/aprendizado/rotas";
+import { par, raiz } from "../../lib/aprendizado/rotas";
 
 const textos = {
   pt: {
@@ -25,7 +25,7 @@ const textos = {
 const { lang } = Astro.props as { lang: Lang };
 const t = textos[lang];
 const graficos = (await getCollection("mercado")).sort((a, b) => a.data.ordem - b.data.ordem);
-const mercado = (l: Lang) => `${rotas.inicio(l)}/mercado`;
+const mercado = (l: Lang) => `${raiz(l)}/mercado`;
 ---
 <Aprendizado titulo={t.titulo} descricao={t.resumo} lang={lang} enderecos={par(mercado)}>
   <div class="banco">

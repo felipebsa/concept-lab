@@ -67,7 +67,7 @@ passos:
 
         Se os links podem ser privados, o contador está fora. Mesmo o aleatório não é uma senha: quem recebe o link encaminhado também entra.
 
-        Conferir se existe e depois gravar deixa uma brecha entre os dois passos. É o caso de [onde garantir uma regra](/aprendizado/trade-offs/onde-garantir-uma-regra).
+        Conferir se existe e depois gravar deixa uma brecha entre os dois passos. É o caso de [onde garantir uma regra](/trade-offs/onde-garantir-uma-regra).
       en: |
         With 62 symbols, 6 letters give 56.8 billion codes and 7 give 3.5 trillion. It feels like it will never repeat. It does, much sooner than intuition says: each draw can hit **any** of the earlier ones.
 
@@ -79,7 +79,7 @@ passos:
 
         If links may be private, the counter is out. Even random isn't a password: whoever gets the link forwarded gets in too.
 
-        Checking whether it exists and then saving leaves a gap between the two steps. That's the [where to enforce a rule](/en/aprendizado/trade-offs/onde-garantir-uma-regra) case.
+        Checking whether it exists and then saving leaves a gap between the two steps. That's the [where to enforce a rule](/en/trade-offs/onde-garantir-uma-regra) case.
     prova:
       comando: { pt: "Um milhão de códigos aleatórios de 5 letras, de 916 milhões possíveis:", en: "A million random 5-letter codes, out of 916 million possible:" }
       saida: |
@@ -100,7 +100,7 @@ passos:
 
         Para contar, o caminho simples é um `UPDATE cliques = cliques + 1`. Um link famoso faz todo mundo disputar a mesma linha. Gravar uma linha por clique e somar de tempos em tempos tira a disputa, e o número da tela fica alguns minutos atrás.
 
-        Pergunte quem usa o número. "Quantos cliques, mais ou menos" aceita perder alguns em uma queda. Se cada clique vira cobrança, não aceita, e volta a [na hora ou em fila](/aprendizado/trade-offs/na-hora-ou-em-fila).
+        Pergunte quem usa o número. "Quantos cliques, mais ou menos" aceita perder alguns em uma queda. Se cada clique vira cobrança, não aceita, e volta a [na hora ou em fila](/trade-offs/na-hora-ou-em-fila).
 
         Para fechar, lembre do abuso: encurtador esconde o destino, então atrai golpe. Limite por conta e lista de endereços bloqueados entram na primeira versão.
       en: |
@@ -108,7 +108,7 @@ passos:
 
         To count, the simple route is `UPDATE clicks = clicks + 1`. A popular link has everyone fighting over the same row. Saving one row per click and summing from time to time removes the fight, and the number on screen lags a few minutes.
 
-        Ask who uses the number. "Roughly how many clicks" can afford to lose a few in a crash. If each click becomes an invoice, it can't, and you're back to [right away or in a queue](/en/aprendizado/trade-offs/na-hora-ou-em-fila).
+        Ask who uses the number. "Roughly how many clicks" can afford to lose a few in a crash. If each click becomes an invoice, it can't, and you're back to [right away or in a queue](/en/trade-offs/na-hora-ou-em-fila).
 
         To close, remember abuse: a shortener hides the destination, so it attracts scams. Per-account limits and a blocklist belong in the first version.
     erro_comum:

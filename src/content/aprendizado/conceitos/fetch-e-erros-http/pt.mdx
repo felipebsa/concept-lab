@@ -76,7 +76,7 @@ TypeError
 | O que houve | Como aparece | O que dizer |
 | :- | :- | :- |
 | resposta 4xx ou 5xx | `r.ok` é `false` | o que o status significa |
-| sem conexão, ou bloqueio de [CORS](/aprendizado/conceito/cors) | `TypeError` | não deu para falar com o servidor |
+| sem conexão, ou bloqueio de [CORS](/conceito/cors) | `TypeError` | não deu para falar com o servidor |
 | prazo estourado | `TimeoutError` | não sabemos se foi salvo |
 
 A função que cobre os três:
@@ -91,7 +91,7 @@ async function buscar(url) {
 
 O `signal` impõe o prazo. A [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch) (lida em 24/12/2026) mostra a conferência de `response.ok` e lembra que o corpo só se lê uma vez. Quem chama decide a mensagem: "não achamos esse pedido" informa mais que "erro".
 
-Os status estão em [códigos de status](/aprendizado/conceito/codigos-de-status).
+Os status estão em [códigos de status](/conceito/codigos-de-status).
 
 ## Ver antes de supor
 
@@ -99,7 +99,7 @@ Na aba de rede, abra o pedido: status, corpo e tempo. Um `Unexpected token <` co
 
 ## Quando não tentar de novo
 
-Um 400 ou um 404 vai falhar igual: repetir só atrasa a mensagem. Erro de rede e 503 podem passar numa segunda tentativa, com espera crescente. Repetir um POST pode duplicar o pedido: veja [idempotência](/aprendizado/conceito/idempotencia). O erro mais comum é um `catch` vazio, que troca um erro visível por uma tela parada.
+Um 400 ou um 404 vai falhar igual: repetir só atrasa a mensagem. Erro de rede e 503 podem passar numa segunda tentativa, com espera crescente. Repetir um POST pode duplicar o pedido: veja [idempotência](/conceito/idempotencia). O erro mais comum é um `catch` vazio, que troca um erro visível por uma tela parada.
 
 ## Como cobram isso
 

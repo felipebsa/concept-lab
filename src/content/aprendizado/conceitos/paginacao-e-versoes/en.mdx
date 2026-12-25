@@ -42,7 +42,7 @@ print(page_cursor(first[-1], 2))
 [103, 102]
 ```
 
-Insert whatever you like on top: the cursor does not move. In the database this is `where service_id < 104 order by service_id desc limit 2`, which an [index](/en/aprendizado/conceito/indice) serves without reading earlier pages. Offset, on the contrary, has to walk every skipped row. A cursor needs a [unique order](/en/aprendizado/conceito/ordem-do-resultado) and cannot jump to page 30.
+Insert whatever you like on top: the cursor does not move. In the database this is `where service_id < 104 order by service_id desc limit 2`, which an [index](/en/conceito/indice) serves without reading earlier pages. Offset, on the contrary, has to walk every skipped row. A cursor needs a [unique order](/en/conceito/ordem-do-resultado) and cannot jump to page 30.
 
 ## Versions that do not break
 
@@ -65,6 +65,6 @@ A list that always has a few dozen items does not need it. Still, set a maximum 
 
 ## How interviews ask it
 
-**Common question:** "Offset or cursor?" A good answer asks whether the list changes and whether jumping pages is needed, and explains the cost of a large offset. There is a [trade-off](/en/aprendizado/trade-offs/offset-ou-cursor) about it.
+**Common question:** "Offset or cursor?" A good answer asks whether the list changes and whether jumping pages is needed, and explains the cost of a large offset. There is a [trade-off](/en/trade-offs/offset-ou-cursor) about it.
 
 <ExpliqueVoce conceito="paginacao-e-versoes" lang="en" pergunta="Explain why 104 appeared twice and how a cursor solves it." />

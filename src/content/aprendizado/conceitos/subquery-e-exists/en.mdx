@@ -134,7 +134,7 @@ order by c.name;`} />
 
 ## When not to use it
 
-If you need columns from both tables, use `JOIN`: `EXISTS` brings nothing from the inner one. And do not put a single-value subquery where several rows may come: the database stops with an error. What a correlated subquery **seems** to do, running once per row, is not necessarily what happens; the [plan](/en/aprendizado/conceito/explain) answers that, and `EXPLAIN` shows it.
+If you need columns from both tables, use `JOIN`: `EXISTS` brings nothing from the inner one. And do not put a single-value subquery where several rows may come: the database stops with an error. What a correlated subquery **seems** to do, running once per row, is not necessarily what happens; the [plan](/en/conceito/explain) answers that, and `EXPLAIN` shows it.
 
 ## How interviews ask it
 

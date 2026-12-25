@@ -102,7 +102,7 @@ insert into vehicles values ('ABC1D23', 2020);`} codigo={`insert into vehicles v
 
 ## Onde o código ainda é melhor
 
-Mensagens claras para quem usa, regras que dependem de serviços externos e validações que mudam toda semana cabem melhor no código. O erro comum é escolher um só lado. Valide no código para ser gentil e no banco para ser seguro. Veja também o trade-off sobre [onde garantir uma regra](/aprendizado/trade-offs/onde-garantir-uma-regra).
+Mensagens claras para quem usa, regras que dependem de serviços externos e validações que mudam toda semana cabem melhor no código. O erro comum é escolher um só lado. Valide no código para ser gentil e no banco para ser seguro. Veja também o trade-off sobre [onde garantir uma regra](/trade-offs/onde-garantir-uma-regra).
 
 ## Dúvida de fórum: a chave estrangeira já cria um índice?
 
@@ -130,7 +130,7 @@ Na prática, quase sempre vale criar. Sem ele, apagar um cliente obriga o banco 
 create index vehicles_client on vehicles (client_id);
 ```
 
-Dispense se a tabela é pequena, ou se já existe um [índice composto](/aprendizado/conceito/indice-composto) que começa por `client_id`.
+Dispense se a tabela é pequena, ou se já existe um [índice composto](/conceito/indice-composto) que começa por `client_id`.
 
 ## Como cobram isso
 

@@ -57,7 +57,7 @@ If `__exit__` returns something true, the error is swallowed. That is rarely wha
 
 ## A shortcut with a generator
 
-`contextlib.contextmanager` builds the two methods out of a [generator](/en/aprendizado/conceito/geradores-em-python): before the `yield` is the entry, after it is the exit.
+`contextlib.contextmanager` builds the two methods out of a [generator](/en/conceito/geradores-em-python): before the `yield` is the entry, after it is the exit.
 
 ```python roda
 import sqlite3
@@ -103,7 +103,7 @@ refused ['10am', '9am']
 
 ## In SQLAlchemy
 
-The [session](/en/aprendizado/conceito/sessao-sqlalchemy) uses the same shape:
+The [session](/en/conceito/sessao-sqlalchemy) uses the same shape:
 
 ```python
 with (Session(engine) as session,

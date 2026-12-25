@@ -65,11 +65,11 @@ console.log(JSON.stringify(conferir("nome=+++&viagem=on")));
 
 ## Duas validações
 
-`required` e `type="email"` avisam na hora e poupam uma viagem. A [MDN](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_forms) (lida em 24/12/2026) é direta: isso não barra dado malicioso, porque o código do cliente pode ser alterado. Precisa das duas. E o texto aceito continua sendo texto de outra pessoa: ao mostrá-lo de volta, vale o que está em [XSS](/aprendizado/conceito/xss).
+`required` e `type="email"` avisam na hora e poupam uma viagem. A [MDN](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_forms) (lida em 24/12/2026) é direta: isso não barra dado malicioso, porque o código do cliente pode ser alterado. Precisa das duas. E o texto aceito continua sendo texto de outra pessoa: ao mostrá-lo de volta, vale o que está em [XSS](/conceito/xss).
 
 ## Depois de enviar
 
-Se a resposta do POST for a própria página, recarregar repete o envio. O servidor costuma responder com um redirecionamento para uma página de confirmação. Desabilitar o botão durante o envio ajuda contra o clique duplo, mas não substitui a proteção no servidor, explicada em [idempotência](/aprendizado/conceito/idempotencia).
+Se a resposta do POST for a própria página, recarregar repete o envio. O servidor costuma responder com um redirecionamento para uma página de confirmação. Desabilitar o botão durante o envio ajuda contra o clique duplo, mas não substitui a proteção no servidor, explicada em [idempotência](/conceito/idempotencia).
 
 ## Quando não usar o envio nativo
 

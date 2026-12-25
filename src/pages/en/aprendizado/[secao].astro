@@ -1,7 +1,0 @@
----
-import PaginaSecao from "../../../components/aprendizado/PaginaSecao.astro";
-import { menu } from "../../../lib/aprendizado/menu";
-
-export const getStaticPaths = () => menu("en").map((g) => ({ params: { secao: g.grupo } }));
----
-<PaginaSecao lang="en" grupo={menu("en").find((g) => g.grupo === Astro.params.secao)!.grupo} />

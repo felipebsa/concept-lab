@@ -7,7 +7,7 @@
 import { ui, type Lang } from "../../i18n/aprendizado";
 interface Props { pergunta: string; lang?: Lang }
 const { pergunta } = Astro.props;
-const lang: Lang = Astro.props.lang ?? (Astro.url.pathname.startsWith("/en") ? "en" : "pt");
+const lang: Lang = Astro.props.lang ?? (/^\/en(\/|$)/.test(Astro.url.pathname) ? "en" : "pt");
 ---
 <div class="palpite">
   <label>

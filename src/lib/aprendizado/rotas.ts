@@ -1,10 +1,11 @@
 /** Todo endereço da plataforma sai daqui. O inglês ganha o prefixo /en. */
 import type { Lang } from "../../i18n/aprendizado";
 
-const raiz = (lang: Lang) => (lang === "en" ? "/en/aprendizado" : "/aprendizado");
+/** Prefixo do idioma, para juntar com o resto: `${raiz(lang)}/pagina`. A página inicial é `rotas.inicio`. */
+export const raiz = (lang: Lang) => (lang === "en" ? "/en" : "");
 
 export const rotas = {
-  inicio: (lang: Lang) => raiz(lang),
+  inicio: (lang: Lang) => raiz(lang) || "/",
   revisar: (lang: Lang) => `${raiz(lang)}/revisar`,
   comecar: (lang: Lang) => `${raiz(lang)}/por-onde-comecar`,
   estudarIA: (lang: Lang) => `${raiz(lang)}/estudar-com-ia`,

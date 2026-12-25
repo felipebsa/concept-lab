@@ -57,7 +57,7 @@ Se `__exit__` devolver um valor verdadeiro, o erro é engolido. Quase nunca é o
 
 ## Atalho com gerador
 
-`contextlib.contextmanager` monta os dois métodos a partir de um [gerador](/aprendizado/conceito/geradores-em-python): antes do `yield` é a entrada, depois é a saída.
+`contextlib.contextmanager` monta os dois métodos a partir de um [gerador](/conceito/geradores-em-python): antes do `yield` é a entrada, depois é a saída.
 
 ```python roda
 import sqlite3
@@ -103,7 +103,7 @@ O `10h` entrou e saiu junto: a segunda tentativa inteira foi desfeita. Repare no
 
 ## No SQLAlchemy
 
-A [sessão](/aprendizado/conceito/sessao-sqlalchemy) usa o mesmo formato:
+A [sessão](/conceito/sessao-sqlalchemy) usa o mesmo formato:
 
 ```python
 with (Session(engine) as session,

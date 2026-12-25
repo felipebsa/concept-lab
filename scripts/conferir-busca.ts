@@ -43,7 +43,7 @@ const FRASES: Record<"pt" | "en", [frase: string, pagina: string][]> = {
 };
 
 const erros: string[] = [];
-for (const [lang, pasta] of [["pt", "dist/aprendizado"], ["en", "dist/en/aprendizado"]] as const) {
+for (const [lang, pasta] of [["pt", "dist"], ["en", "dist/en"]] as const) {
   const itens = JSON.parse(readFileSync(`${pasta}/por-onde-comecar.json`, "utf8")) as Item[];
   for (const [frase, pagina] of FRASES[lang]) {
     const tres = sugerir(itens, frase, [], 3).map((a) => a.url);

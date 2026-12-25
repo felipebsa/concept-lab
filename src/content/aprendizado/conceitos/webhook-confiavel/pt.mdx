@@ -112,7 +112,7 @@ Os quatro casos: valor errado (R$ 1 no lugar de R$ 20, que fica para revisão hu
 
 A [Stripe](https://docs.stripe.com/webhooks) (lido em 24/12/2026) reenvia por até três dias em produção, pode entregar o mesmo evento mais de uma vez, não garante a ordem e pede 2xx rápido. A assinatura dela é HMAC-SHA256 sobre horário e corpo, com tolerância de 5 minutos nas bibliotecas oficiais. O formato acima é didático: cada provedor tem o seu, e a biblioteca oficial dele é melhor que a sua reimplementação.
 
-Guarde o segredo em variável de ambiente, fora do repositório. Teste o repetido e o falso nos testes automatizados, porque no caminho feliz eles nunca aparecem. Veja também [idempotência](/aprendizado/conceito/idempotencia).
+Guarde o segredo em variável de ambiente, fora do repositório. Teste o repetido e o falso nos testes automatizados, porque no caminho feliz eles nunca aparecem. Veja também [idempotência](/conceito/idempotencia).
 
 ## Quando não usar
 

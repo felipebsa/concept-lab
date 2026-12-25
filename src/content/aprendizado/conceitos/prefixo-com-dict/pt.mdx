@@ -2,11 +2,11 @@ Quantos trechos de um extrato somam exatamente 5? O extrato tem entradas e saíd
 
 ## O problema
 
-A [janela deslizante](/aprendizado/conceito/janela-deslizante) encolhe quando a soma passa. Com negativos, o próximo item pode trazer a soma de volta, e você já jogou fora o começo.
+A [janela deslizante](/conceito/janela-deslizante) encolhe quando a soma passa. Com negativos, o próximo item pode trazer a soma de volta, e você já jogou fora o começo.
 
 ## A ideia
 
-Trecho = acumulado de agora menos acumulado de antes. Queremos que dê `k`. Então procuramos, no passado, o valor `atual - k`. Procurar no passado é trabalho para um [dict](/aprendizado/conceito/guardar-o-que-ja-viu).
+Trecho = acumulado de agora menos acumulado de antes. Queremos que dê `k`. Então procuramos, no passado, o valor `atual - k`. Procurar no passado é trabalho para um [dict](/conceito/guardar-o-que-ja-viu).
 
 ```python roda
 def conta(valores, k):

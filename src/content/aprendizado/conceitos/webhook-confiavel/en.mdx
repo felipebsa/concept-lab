@@ -112,7 +112,7 @@ The four cases: wrong amount (R$ 1 instead of R$ 20, left for a human), correct 
 
 [Stripe](https://docs.stripe.com/webhooks) (read on 2026-12-24) retries for up to three days in live mode, may deliver the same event more than once, does not guarantee order and asks for a fast 2xx. Its signature is HMAC-SHA256 over timestamp and body, with a 5-minute tolerance in the official libraries. The format above is didactic: each provider has its own, and its official library beats your reimplementation.
 
-Keep the secret in an environment variable, out of the repository. Put the repeat and the forgery in your automated tests, because the happy path never shows them. See also [idempotency](/en/aprendizado/conceito/idempotencia).
+Keep the secret in an environment variable, out of the repository. Put the repeat and the forgery in your automated tests, because the happy path never shows them. See also [idempotency](/en/conceito/idempotencia).
 
 ## When not to use it
 

@@ -34,11 +34,11 @@ With 200 requests you do not decide (`esperar` is wait). With 1200, six errors (
 
 ## Canary, flag and swap
 
-A [feature flag](/en/aprendizado/conceito/publicar-nao-e-liberar) picks **who sees** a behaviour inside the same program. A canary picks **which version of the program** answers. In blue-green there are two complete environments and traffic flips at once, with a fast way back.
+A [feature flag](/en/conceito/publicar-nao-e-liberar) picks **who sees** a behaviour inside the same program. A canary picks **which version of the program** answers. In blue-green there are two complete environments and traffic flips at once, with a fast way back.
 
 ## The database does not roll back
 
-Both versions use the same database at the same time. A schema change must serve both: add the column, ship the code that uses it, and only much later remove the old one. It is the same care as [migrating without losing data](/en/aprendizado/conceito/migracao-sem-perder-dados).
+Both versions use the same database at the same time. A schema change must serve both: add the column, ship the code that uses it, and only much later remove the old one. It is the same care as [migrating without losing data](/en/conceito/migracao-sem-perder-dados).
 
 ## Who gets the new version
 

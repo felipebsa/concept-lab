@@ -1,7 +1,0 @@
----
-import { getCollection } from "astro:content";
-import Pagina from "../../../components/aprendizado/PaginaRevisaoCodigo.astro";
-
-export const getStaticPaths = async () => (await getCollection("revisoesCodigo")).map((r) => ({ params: { id: r.id } }));
----
-<Pagina lang="pt" id={Astro.params.id} />

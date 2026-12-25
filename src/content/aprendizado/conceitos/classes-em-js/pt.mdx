@@ -62,7 +62,7 @@ true
 
 ## O this continua o mesmo
 
-Método de classe é função comum. Passado solto, perde o [this](/aprendizado/conceito/this-quem-chamou). Quando for virar callback, use `() => obj.metodo()` ou `bind`.
+Método de classe é função comum. Passado solto, perde o [this](/conceito/this-quem-chamou). Quando for virar callback, use `() => obj.metodo()` ou `bind`.
 
 ## Uma analogia
 
@@ -103,7 +103,7 @@ Uma `function` declarada pode ser chamada antes da linha dela. Uma classe não: 
 
 ## Classe ou closure
 
-Os dois escondem estado. A classe compartilha os métodos entre as instâncias e aceita `instanceof`. A [closure](/aprendizado/conceito/closures) dispensa `this`, então a função pode ser passada adiante sem `bind`.
+Os dois escondem estado. A classe compartilha os métodos entre as instâncias e aceita `instanceof`. A [closure](/conceito/closures) dispensa `this`, então a função pode ser passada adiante sem `bind`.
 
 ## Quando não usar
 
@@ -113,6 +113,6 @@ Para um punhado de dados sem regra, um objeto literal basta. Para uma função s
 
 **Pergunta comum:** "O que `class` muda em relação a protótipos?"
 
-Uma boa resposta: o mecanismo é o mesmo, os métodos ficam em `Classe.prototype`. Muda a escrita, o `new` passa a ser obrigatório, o corpo roda em modo estrito e há campos privados com `#`. Costuma vir junto com [protótipos](/aprendizado/conceito/prototipos) e `this`.
+Uma boa resposta: o mecanismo é o mesmo, os métodos ficam em `Classe.prototype`. Muda a escrita, o `new` passa a ser obrigatório, o corpo roda em modo estrito e há campos privados com `#`. Costuma vir junto com [protótipos](/conceito/prototipos) e `this`.
 
 <ExpliqueVoce conceito="classes-em-js" lang="pt" pergunta="O que class faz que protótipos já não faziam?" />

@@ -76,7 +76,7 @@ TypeError
 | What happened | How it shows | What to say |
 | :- | :- | :- |
 | 4xx or 5xx reply | `r.ok` is `false` | what the status means |
-| no connection, or blocked by [CORS](/en/aprendizado/conceito/cors) | `TypeError` | we could not reach the server |
+| no connection, or blocked by [CORS](/en/conceito/cors) | `TypeError` | we could not reach the server |
 | time ran out | `TimeoutError` | we do not know if it saved |
 
 The function that covers all three:
@@ -91,7 +91,7 @@ async function load(url) {
 
 The `signal` sets the deadline. [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch) (read on 2026-12-24) shows the `response.ok` check and recalls that the body can be read only once. The caller picks the message: "we did not find that order" says more than "error".
 
-The statuses are in [status codes](/en/aprendizado/conceito/codigos-de-status).
+The statuses are in [status codes](/en/conceito/codigos-de-status).
 
 ## Look before guessing
 
@@ -99,7 +99,7 @@ In the network tab, open the request: status, body and time. An `Unexpected toke
 
 ## When not to retry
 
-A 400 or 404 will fail again: retrying only delays the message. Network errors and 503 may pass on a second try, with growing waits. Repeating a POST may duplicate the order: see [idempotency](/en/aprendizado/conceito/idempotencia). The most common mistake is an empty `catch`, which trades a visible error for a frozen screen.
+A 400 or 404 will fail again: retrying only delays the message. Network errors and 503 may pass on a second try, with growing waits. Repeating a POST may duplicate the order: see [idempotency](/en/conceito/idempotencia). The most common mistake is an empty `catch`, which trades a visible error for a frozen screen.
 
 ## How interviews ask it
 

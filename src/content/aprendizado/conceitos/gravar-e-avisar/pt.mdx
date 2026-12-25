@@ -73,9 +73,9 @@ print(enviados)
 ['06']
 ```
 
-Se cair depois de gravar, a linha continua pendente e o próximo ciclo envia. Se cair depois de enviar e antes de marcar, envia duas vezes. Por isso quem recebe precisa ser [idempotente](/aprendizado/conceito/idempotencia). O nome do padrão é *transactional outbox*.
+Se cair depois de gravar, a linha continua pendente e o próximo ciclo envia. Se cair depois de enviar e antes de marcar, envia duas vezes. Por isso quem recebe precisa ser [idempotente](/conceito/idempotencia). O nome do padrão é *transactional outbox*.
 
-Uma [fila no banco](/aprendizado/conceito/fila-no-banco) dá o mesmo efeito: enfileirar a tarefa na transação do pagamento. A documentação do Procrastinate descreve como usar a conexão da sua transação para isso.
+Uma [fila no banco](/conceito/fila-no-banco) dá o mesmo efeito: enfileirar a tarefa na transação do pagamento. A documentação do Procrastinate descreve como usar a conexão da sua transação para isso.
 
 ## Consistência que atrasa
 
@@ -97,7 +97,7 @@ A tabela resolve a queda e cria pequenas obrigações.
 
 **Vigia.** A pergunta útil é qual a idade do aviso pendente mais velho. Se cresce, o despachante parou.
 
-Com vários despachantes, use a mesma reserva da [fila no banco](/aprendizado/conceito/fila-no-banco), para não enviarem a mesma linha ao mesmo tempo.
+Com vários despachantes, use a mesma reserva da [fila no banco](/conceito/fila-no-banco), para não enviarem a mesma linha ao mesmo tempo.
 
 ## Quando não usar
 

@@ -64,7 +64,7 @@ number false
 
 Cada linha pega um caso que o tipo deixava passar. `typeof null` é `"object"`, por isso o teste separado. `NaN` é do tipo `number`, por isso `Number.isFinite`. A regra de negócio (preço não negativo) entra no mesmo lugar.
 
-Em TypeScript, uma função com a assinatura `(d: unknown): d is Produto` faz o compilador aceitar o tipo depois do `if`. O compilador confia no corpo dela, então teste-a. Com muitos formatos, uma biblioteca de esquemas gera a conferência e o tipo juntos. No back-end em Python, é o papel do [Pydantic](/aprendizado/conceito/validacao-com-pydantic).
+Em TypeScript, uma função com a assinatura `(d: unknown): d is Produto` faz o compilador aceitar o tipo depois do `if`. O compilador confia no corpo dela, então teste-a. Com muitos formatos, uma biblioteca de esquemas gera a conferência e o tipo juntos. No back-end em Python, é o papel do [Pydantic](/conceito/validacao-com-pydantic).
 
 ## Onde são as portas
 

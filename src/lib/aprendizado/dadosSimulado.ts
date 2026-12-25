@@ -3,9 +3,9 @@ import { getCollection } from "astro:content";
 import type { Lang } from "../../i18n/aprendizado";
 import { conteudo } from "./conteudo";
 import { linha, markdown } from "./markdown";
-import { rotas } from "./rotas";
+import { raiz } from "./rotas";
 
-export const rotaSimulados = (lang: Lang, id?: string) => `${rotas.inicio(lang)}/simulados${id ? `/${id}` : ""}`;
+export const rotaSimulados = (lang: Lang, id?: string) => `${raiz(lang)}/simulados${id ? `/${id}` : ""}`;
 
 export const simulados = async () => (await getCollection("simulados")).sort((a, b) => a.data.ordem - b.data.ordem);
 

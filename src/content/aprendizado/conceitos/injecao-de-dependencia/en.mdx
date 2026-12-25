@@ -140,7 +140,7 @@ FastAPI automates the delivery, but the technique does not need it. The mailer e
 
 Do not inject what will never be swapped and touches nothing outside the program. A function that formats money can simply be called. Injecting everything has a price: someone reading `mailer.send_link` cannot tell from that line which mailer is running. They have to go and look at the assembly.
 
-The most common mistake is thinking that injecting already decouples. If the rule receives the part ready-made but still builds the fields only Resend understands, it is still tied to Resend. That is what [dependency inversion](/en/aprendizado/conceito/inversao-de-dependencia) deals with.
+The most common mistake is thinking that injecting already decouples. If the rule receives the part ready-made but still builds the fields only Resend understands, it is still tied to Resend. That is what [dependency inversion](/en/conceito/inversao-de-dependencia) deals with.
 
 ## How interviews ask it
 
