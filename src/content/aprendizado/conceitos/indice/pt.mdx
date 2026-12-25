@@ -130,6 +130,51 @@ select * from services where client_id = 42;`} />
 
 Cada índice ocupa espaço e precisa ser atualizado em todo `insert`, `update` e `delete`. Em tabela pequena, ou numa coluna pouco filtrada, ele só custa. O erro comum é criar um índice em cada coluna "por garantia". Crie depois de olhar o plano, e apague o que ninguém usa.
 
+## Dúvida de fórum: por que o LIKE ignora o índice?
+
+Uma pessoa [mostrou na lista do PostgreSQL](https://www.postgresql.org/message-id/20220126121306.k6ilsxl7vy2ppmjn@jrouhaud) uma busca por `like 'Z 9610%'` que lia mais de cinco milhões de linhas para achar uma, com índice na coluna. O motivo é a ordem do texto. Muitos bancos ordenam pelas regras de um idioma, e nelas os textos com o mesmo começo podem não ficar juntos. Aqui, `collate "unicode"` imita esse caso:
+
+```sql roda
+create table clients (
+  client_id int primary key,
+  name text collate "unicode" not null
+);
+insert into clients
+select g, 'Cliente ' || g from generate_series(1, 50000) g;
+create index clients_name on clients (name);
+analyze clients;
+explain (costs off)
+select * from clients where name like 'Cliente 4999%';
+```
+
+```text saida
+QUERY PLAN
+-----------------------------------------
+Seq Scan on clients
+  Filter: (name ~~ 'Cliente 4999%'::text)
+(2 linhas)
+```
+
+`text_pattern_ops` cria um índice que compara letra por letra, sem idioma, e serve para "começa com":
+
+```sql roda
+create index clients_name_prefixo
+  on clients (name text_pattern_ops);
+explain (costs off)
+select * from clients where name like 'Cliente 4999%';
+```
+
+```text saida
+QUERY PLAN
+------------------------------------------------------------------------------------
+Index Scan using clients_name_prefixo on clients
+  Index Cond: ((name ~>=~ 'Cliente 4999'::text) AND (name ~<~ 'Cliente 499:'::text))
+  Filter: (name ~~ 'Cliente 4999%'::text)
+(3 linhas)
+```
+
+Se o banco usa a ordenação `C`, o índice comum já resolve. E para "contém", com `%` no começo, nenhum dos dois ajuda, como um índice de livro não acha palavras pelo meio: aí o caminho é a extensão [pg_trgm](https://www.postgresql.org/docs/current/pgtrgm.html).
+
 ## Como cobram isso
 
 **Pergunta comum:** "Por que o banco não usou o meu índice?" Uma boa resposta considera seletividade, tabela pequena, função ou conta na coluna, tipo diferente e estatística desatualizada, e diz que confirma no `EXPLAIN`.

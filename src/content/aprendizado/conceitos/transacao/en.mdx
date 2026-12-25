@@ -136,6 +136,41 @@ except IntegrityError:
 
 A sent email, a charge on an outside service, a written file: `rollback` reaches nothing outside the database. Do those after `commit`. And do not leave a transaction open while waiting for a person or an API: it holds locks and gets in others' way.
 
+## From the forums: why did the id skip a number?
+
+The insert failed, nothing was saved, and the next id came with a hole before it. "[Is this a bug or no?](https://www.postgresql.org/message-id/VI1PR07MB5792827D83F27490A89F5A7487DF0@VI1PR07MB5792.eurprd07.prod.outlook.com)", someone asked on the PostgreSQL list.
+
+```sql roda
+create table receipts (
+  id int generated always as identity primary key,
+  owner text not null
+);
+insert into receipts (owner) values ('Ana');
+```
+
+```sql roda
+begin;
+insert into receipts (owner) values ('Bruno');
+rollback;
+```
+
+```sql roda
+insert into receipts (owner) values ('Carla');
+select id, owner from receipts order by id;
+```
+
+```text saida
+id | owner
+---+------
+1  | Ana
+3  | Carla
+(2 rows)
+```
+
+It is not a bug. The number comes from a **sequence**, and a sequence does not go back on `rollback`. If it did, every transaction would have to wait for the previous one to end before knowing its number. The same hole shows up when an insert hits a `unique`.
+
+Use the id to identify the row, never to count how many there are. If the law or the accountant demands numbering with no gaps, as with some tax documents, the number has to come from a counter row updated in the same transaction. The price is exactly that queue.
+
 ## How interviews ask it
 
 **Common question:** "What is ACID? Give an example." A good answer uses the transfer, explains atomicity and isolation by what would go wrong without them, and does more than recite four words.

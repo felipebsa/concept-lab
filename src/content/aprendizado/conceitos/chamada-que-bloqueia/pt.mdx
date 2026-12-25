@@ -107,6 +107,18 @@ O grupo de threads tem tamanho finito, e conta pesada em Python continua disputa
 
 O erro mais comum é trocar `def` por `async def` "para ficar mais rápido".
 
+## Dúvida de fórum: abri duas abas e uma esperou a outra
+
+A rota é `def`, deveria rodar em paralelo, e mesmo assim o segundo pedido só anda quando o primeiro acaba. [Quem perguntou no FastAPI](https://github.com/fastapi/fastapi/discussions/6679) descobriu que o culpado era o **navegador**, que não repetia o mesmo endereço antes de a primeira resposta chegar. Medimos com uma rota `def` de 1 s:
+
+| Dois pedidos ao mesmo tempo | Tempo |
+| :- | :- |
+| duas abas do Chromium 159, mesmo endereço | 2,0 s |
+| duas abas, `?a=1` e `?a=2` | 1,0 s |
+| script Python com duas threads | 1,1 s |
+
+O servidor é o mesmo nas três linhas. Antes de mexer no código, teste a concorrência com um script, ou mude um parâmetro em cada aba.
+
 ## Como cobram isso
 
 **Pergunta comum:** "O que acontece se eu chamar uma função lenta e síncrona dentro de uma rota `async`?"

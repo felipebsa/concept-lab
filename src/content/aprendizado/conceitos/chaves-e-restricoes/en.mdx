@@ -104,6 +104,34 @@ insert into vehicles values ('ABC1D23', 2020);`} codigo={`insert into vehicles v
 
 Friendly messages, rules that depend on outside services and validations that change every week fit better in code. The common mistake is picking only one side. Validate in code to be kind and in the database to be safe. See also the trade-off on [where to enforce a rule](/en/aprendizado/trade-offs/onde-garantir-uma-regra).
 
+## From the forums: does a foreign key create an index?
+
+Someone [noticed on the PostgreSQL list](https://www.postgresql.org/message-id/472700FC.7040006@reedyriver.com) that a primary key gets an index by itself and a foreign key does not, and asked whether the database had no need for one. Here are the indexes the cars table has:
+
+```sql roda
+select indexname from pg_indexes
+where tablename = 'vehicles'
+order by indexname;
+```
+
+```text saida
+indexname
+------------------
+vehicles_pkey
+vehicles_plate_key
+(2 rows)
+```
+
+There is one for the primary key and one for the `unique` on the plate. None for `client_id`. The database needs an index on the side being **pointed to**, to check that the customer exists, and that one comes with the primary key of `clients`. On the side that points, [the choice is yours](https://www.postgresql.org/docs/current/ddl-constraints.html).
+
+In practice it is nearly always worth creating. Without it, deleting a customer makes the database read the whole cars table to find out whether anything points to them, and listing one customer's cars does the same read:
+
+```sql roda
+create index vehicles_client on vehicles (client_id);
+```
+
+Skip it if the table is small, or if there is already a [composite index](/en/aprendizado/conceito/indice-composto) that starts with `client_id`.
+
 ## How interviews ask it
 
 **Common question:** "How do you guarantee there will not be two records with the same CPF, the Brazilian tax ID?" A good answer mentions `unique`, explains the race between "check" and "insert" and how to handle the violation error in the API.

@@ -104,6 +104,34 @@ insert into vehicles values ('ABC1D23', 2020);`} codigo={`insert into vehicles v
 
 Mensagens claras para quem usa, regras que dependem de serviços externos e validações que mudam toda semana cabem melhor no código. O erro comum é escolher um só lado. Valide no código para ser gentil e no banco para ser seguro. Veja também o trade-off sobre [onde garantir uma regra](/aprendizado/trade-offs/onde-garantir-uma-regra).
 
+## Dúvida de fórum: a chave estrangeira já cria um índice?
+
+Alguém [reparou na lista do PostgreSQL](https://www.postgresql.org/message-id/472700FC.7040006@reedyriver.com) que a chave primária ganha um índice sozinha e a estrangeira não, e perguntou se o banco não precisava dele. Veja os índices que a tabela de carros tem:
+
+```sql roda
+select indexname from pg_indexes
+where tablename = 'vehicles'
+order by indexname;
+```
+
+```text saida
+indexname
+------------------
+vehicles_pkey
+vehicles_plate_key
+(2 linhas)
+```
+
+Há um para a chave primária e um para o `unique` da placa. Nenhum para `client_id`. O banco precisa de índice do lado **apontado**, para conferir se o cliente existe, e esse já vem com a chave primária de `clients`. Do lado que aponta, [a escolha é sua](https://www.postgresql.org/docs/current/ddl-constraints.html).
+
+Na prática, quase sempre vale criar. Sem ele, apagar um cliente obriga o banco a ler a tabela de carros inteira para saber se alguém aponta para ele, e listar os carros de um cliente faz a mesma leitura:
+
+```sql roda
+create index vehicles_client on vehicles (client_id);
+```
+
+Dispense se a tabela é pequena, ou se já existe um [índice composto](/aprendizado/conceito/indice-composto) que começa por `client_id`.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Como garante que não haverá dois cadastros com o mesmo CPF?" Uma boa resposta fala em `unique`, explica a corrida entre "conferir" e "inserir" e como tratar o erro de violação na API.

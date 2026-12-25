@@ -15,13 +15,21 @@ dicas:
     en: "The preparation can be done once, before the loop. Inside it, you would pay on every turn."
 pt:
   preparo: |
-    import time
+    class Email(str):
+        """Um e-mail que conta quantas vezes o Python precisou olhar para ele."""
+        olhadas = 0
+        def __eq__(self, outro):
+            Email.olhadas += 1
+            return str.__eq__(self, outro)
+        def __hash__(self):
+            Email.olhadas += 1
+            return str.__hash__(self)
 
     def rapido(f):
-        emails = [str(i) for i in range(20000)]
-        inicio = time.perf_counter()
+        emails = [Email(i) for i in range(1000)]
+        Email.olhadas = 0
         f(emails, emails[::2])
-        return time.perf_counter() - inicio < 0.2  # o código lento passa de meio segundo
+        return Email.olhadas < 20000  # o código lento passa de 300 mil
   inicial: |
     def liberados(emails, bloqueados):
         saida = []
@@ -40,13 +48,21 @@ pt:
     - ['rapido(liberados)', 'True']
 en:
   preparo: |
-    import time
+    class Email(str):
+        """An email that counts how many times Python had to look at it."""
+        looks = 0
+        def __eq__(self, other):
+            Email.looks += 1
+            return str.__eq__(self, other)
+        def __hash__(self):
+            Email.looks += 1
+            return str.__hash__(self)
 
     def fast(f):
-        emails = [str(i) for i in range(20000)]
-        start = time.perf_counter()
+        emails = [Email(i) for i in range(1000)]
+        Email.looks = 0
         f(emails, emails[::2])
-        return time.perf_counter() - start < 0.2  # the slow code takes over half a second
+        return Email.looks < 20000  # the slow code goes past 300 thousand
   inicial: |
     def allowed(emails, blocked):
         out = []

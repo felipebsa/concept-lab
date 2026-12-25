@@ -78,6 +78,46 @@ Think of a counter that answers "we do not have that order" without saying wheth
 
 In an internal tool, a detailed message saves hours. The common mistake is returning the database message to the client: it reveals table and column names. Log it and answer with a useful sentence.
 
+## From the forums: the 500 that shows up as a CORS error
+
+The browser console complains about CORS, the configuration is right, and only some calls fail. [Someone in FastAPI](https://github.com/fastapi/fastapi/issues/4071) noticed they were exactly the ones returning 500. With CORS turned on the usual way:
+
+```python
+from fastapi.middleware.cors import CORSMiddleware
+
+screen = "http://localhost:5601"
+
+def see_cors(target):
+    c = TestClient(target, raise_server_exceptions=False)
+    for path in ["/services/9", "/broken"]:
+        r = c.get(path, headers={"Origin": screen})
+        print(r.status_code,
+              r.headers.get("access-control-allow-origin"))
+
+usual = FastAPI()
+usual.include_router(app.router)
+usual.add_middleware(CORSMiddleware, allow_origins=[screen])
+see_cors(usual)
+```
+
+```text
+404 http://localhost:5601
+500 None
+```
+
+The 404 goes through CORS. The unexpected 500 is built by an **outer** layer, which catches what nobody handled, and leaves without the header. The browser then hides the response and shows the wrong error.
+
+Look at the server log first: the defect is there. For the screen to see the 500, the [Starlette documentation](https://www.starlette.dev/middleware/) recommends putting CORS around everything, instead of `add_middleware`:
+
+```python
+see_cors(CORSMiddleware(app=app, allow_origins=[screen]))
+```
+
+```text
+404 http://localhost:5601
+500 http://localhost:5601
+```
+
 ## How interviews ask it
 
 **Common question:** "How do you handle errors in an API?" A good answer separates expected from unexpected, uses coherent statuses, logs the detail on the server and never returns a traceback.
