@@ -90,6 +90,34 @@ Reclama. No `default` só deveria chegar o impossível (`never`), e sobrou um ca
 
 Num script de uso único, modelar estados custa mais do que rende. O erro mais comum é calar o compilador com `as` ou `!` em vez de tratar o caso.
 
+## Dúvida de fórum: já conferi e ele diz "possibly undefined"
+
+[A pergunta](https://github.com/microsoft/TypeScript/issues/49983) chega sempre ao repositório do TypeScript: há um `if` testando o item, e a linha de dentro reclama. O caso exato de lá, com um índice simples, já passa no `tsc` 6.0.3. Este ainda não, com a opção `noUncheckedIndexedAccess` ligada:
+
+```ts
+function proximo(fila: Pedido[], i: number) {
+  if (fila[i + 1]) {
+    return fila[i + 1].status;
+  }
+}
+```
+
+```text
+error TS2532: Object is
+possibly 'undefined'.
+```
+
+O compilador guarda o que aprendeu sobre um **nome**. `fila[i + 1]` é uma conta, feita duas vezes, e ele não presume que as duas deem o mesmo item. Dê um nome ao valor:
+
+```ts
+function proximo(fila: Pedido[], i: number) {
+  const seguinte = fila[i + 1];
+  if (seguinte) return seguinte.status;
+}
+```
+
+Vale também para um campo conferido fora e usado dentro de uma função de retorno: ela pode rodar depois de o campo mudar. Prefira isso ao `!`, que só manda o compilador calar.
+
 ## Como cobram isso
 
 Pergunta típica: "como você impede um estado inválido com tipos?". Uma boa resposta troca booleanos soltos por uma união com um campo que distingue os casos, mostra o estreitamento, usa `never` para pegar caso esquecido e diz que nada disso existe em tempo de execução.

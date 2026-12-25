@@ -75,6 +75,23 @@ Se a resposta do POST for a própria página, recarregar repete o envio. O servi
 
 Se a tela não pode recarregar, intercepte `submit` no formulário com `preventDefault` e use `fetch`. O erro mais comum é ouvir o `click` do botão e perder o envio por Enter.
 
+## Dúvida de fórum: 2 + 3 deu 23
+
+Quem faz a primeira calculadora [esbarra nisto](https://forum.freecodecamp.org/t/i-need-some-help-with-making-a-cauculator/707501): o valor de um campo é sempre texto, até com `type="number"`, e `+` entre textos junta.
+
+```js roda
+const a = "2", b = "3";
+console.log(a + b, a * b, Number(a) + Number(b));
+console.log(Number(""), Number("2,5"), parseInt("12abc", 10));
+```
+
+```text saida
+23 6 5
+0 NaN 12
+```
+
+A multiplicação converte sozinha, e por isso o erro só aparece na soma. Converta com `Number` assim que ler o campo, e confira três casos: campo vazio vira `0`, vírgula decimal vira `NaN`, e `parseInt` aceita o que começa com número. No navegador, `campo.valueAsNumber`, num `type="number"`, dá `NaN` para o campo vazio, que é mais fácil de perceber que um zero.
+
 ## Como cobram isso
 
 Pergunta típica: "o campo aparece na tela e não chega no servidor; por quê?". Uma boa resposta procura `name` ausente, caixa desmarcada ou campo `disabled`, olha o corpo na aba de rede antes de mexer no código e lembra que a validação da tela não protege o servidor.
