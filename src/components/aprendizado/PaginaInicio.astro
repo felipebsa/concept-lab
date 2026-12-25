@@ -16,7 +16,7 @@ import Placa from "./stacks/Placa.astro";
 const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang];
 const s = t.sistema;
-const { trilhas } = await conteudo();
+const { trilhas, aulas } = await conteudo();
 const comAula = trilhas.filter((x) => x.data.aulas.length > 0);
 // Só entra o que já existe: o link aparece sozinho quando a página for criada.
 const paginas = Object.keys(import.meta.glob("../../pages/aprendizado/*.astro"));
@@ -48,7 +48,7 @@ const grupos = menu(lang).map((g) => ({ ...g, itens: g.itens.filter((i) => !i.hr
     </ul>
   </section>
 
-  <section class="indice" id="trilhas" aria-labelledby="indice-titulo">
+  <section class="indice indice-trilhas" id="trilhas" aria-labelledby="indice-titulo">
     <h2 id="indice-titulo">{t.trilhas}</h2>
     <ol>
       {comAula.map((x) => (
@@ -56,7 +56,11 @@ const grupos = menu(lang).map((g) => ({ ...g, itens: g.itens.filter((i) => !i.hr
           <a href={rotas.trilha(lang, x.id)}>
             <strong>{traduz(x.data, lang).nome}</strong>
             <span>{traduz(x.data, lang).resumo}</span>
-            <small>{t.nAulas(x.data.aulas.length)}</small>
+            <small>
+              {/* Uma ripa de vidro por aula. Ela acende quando a pessoa estuda a aula inteira. */}
+              <span class="ripas" aria-hidden="true">{x.data.aulas.map((a) => <i data-conceitos={aulas.find((y) => y.id === `${x.id}/${a}`)!.data.conceitos.join(" ")} />)}</span>
+              <span>{t.nAulas(x.data.aulas.length)}<b data-uma={t.feitas[0]} data-varias={t.feitas[1]} hidden></b></span>
+            </small>
           </a>
         </li>
       ))}
