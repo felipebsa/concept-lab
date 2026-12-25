@@ -1,0 +1,79 @@
+Você digita numa busca e a lista inteira engasga. Antes de otimizar, é preciso saber o que está rodando a cada tecla.
+
+## O problema
+
+Uma tela com um campo de busca e duas linhas. Pusemos um registro em cada componente, mudamos a busca uma vez e anotamos quem rodou (React 19.3, sem o compilador):
+
+```jsx
+const Linha = ({ nome }) => {
+  log.push('Linha ' + nome)
+  return <li>{nome}</li>
+}
+function Tela() {
+  const [busca, setBusca] = useState('')
+  log.push('Tela')
+  return <ul>{['Uno', 'Gol'].map(
+    n => <Linha key={n} nome={n} />)}</ul>
+}
+```
+
+<Palpite pergunta="As linhas não usam a busca. Elas renderizam?">
+
+```text
+sem memo             Tela, Linha Uno, Linha Gol
+memo                 Tela
+```
+
+Renderizam. A segunda linha é o mesmo teste com `const LinhaMemo = memo(Linha)`.
+
+</Palpite>
+
+## Os três gatilhos
+
+1. O **estado** do componente muda.
+2. O **pai** renderiza.
+3. Um **context** que ele lê recebe um valor diferente.
+
+"Props mudaram" não está na lista. Sem `memo`, o React nem compara as props: o pai rodou, o filho roda.
+
+## Render não é DOM
+
+Renderizar é chamar a sua função para saber como a tela deveria ficar. Depois vem o commit, que toca só no que mudou. Duas linhas rodando à toa não são um problema. Duas mil, com cálculo dentro de cada uma, são.
+
+## Context passa por cima do memo
+
+Um componente memoizado que lê um context renderiza quando o valor do context muda, e a comparação é por identidade:
+
+```jsx
+function App() {
+  const [n, set] = useState(0)
+  return <Ctx value={{ tema: 'claro' }}>
+    <UsaTema />  {/* memo */}
+  </Ctx>
+}
+```
+
+```text
+context com objeto novo: UsaTema
+```
+
+O tema não mudou, mas `{ tema: 'claro' }` é um objeto novo a cada renderização do `App`.
+
+No Nidaris, o valor do context do painel é montado com `useMemo`, preso a `data` e `rev`, pelo mesmo motivo:
+
+```jsx
+const painel = useMemo(() => ({
+  data, rev,
+  // ações: abrir, ir, criar
+}), [data, rev])
+```
+
+## Antes de otimizar
+
+Grave uma interação no React DevTools Profiler e veja o que rodou e quanto demorou. Muitas vezes o conserto é de estrutura: descer o estado para o componente que o usa (só a busca renderiza) ou passar o conteúdo pesado como `children`, que já vem pronto de quem não mudou.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que faz um componente renderizar de novo?" Diga os três gatilhos, a diferença entre render e atualizar o DOM, e que props iguais só importam com memoização.
+
+<ExpliqueVoce conceito="quando-renderiza-de-novo" lang="pt" pergunta="Explique por que as linhas rodaram sem usar a busca." />

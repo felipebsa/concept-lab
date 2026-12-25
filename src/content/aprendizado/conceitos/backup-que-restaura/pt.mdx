@@ -48,7 +48,7 @@ Dado que se regenera do zero, como cache, não precisa. O erro mais comum é gua
 
 ## Indo mais fundo
 
-Decida dois números: quanto dado pode perder (define a frequência) e quanto tempo pode ficar fora (define o jeito de restaurar).
+Decida dois números: quanto dado pode perder, o **RPO** (define a frequência), e quanto tempo pode ficar fora, o **RTO** (define o jeito de restaurar). As siglas caem em entrevista.
 
 Para PostgreSQL, `pg_dump -Fc` faz uma cópia lógica e `pg_restore` a recupera. Sem o `-Fc` sai um arquivo de SQL, que volta com `psql`, e não com `pg_restore`. Teste num banco separado, nunca por cima do original.
 

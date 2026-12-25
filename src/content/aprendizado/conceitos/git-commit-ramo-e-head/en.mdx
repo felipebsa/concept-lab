@@ -6,7 +6,7 @@ You ran a command, your work left the screen and you do not know whether it is g
 
 ## How it works
 
-A commit keeps the project state and what came before. A branch only points. A model in a few lines:
+A commit keeps the project state and what came before. A branch only points at a commit. `HEAD` says where you are: it normally points at a branch, which is why a new commit moves that branch. When it points straight at a commit (`detached HEAD`), what you record there has no branch until you create one. A model in a few lines:
 
 ```python roda
 commits = {"c1": None, "c2": "c1",

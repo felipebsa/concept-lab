@@ -1,0 +1,70 @@
+O login mostrava "senha incorreta" e, depois de uma mudança, parou de mostrar. Ninguém percebeu até um cliente reclamar.
+
+## O teste
+
+O componente recebe `entrar` por prop. No teste, ela é falsa e recusa. O resto é o componente de verdade, com Vitest 5.1 e Testing Library:
+
+```jsx
+test('mostra o erro quando a API recusa', async () => {
+  const entrar = vi.fn()
+    .mockRejectedValue(new Error('401'))
+  render(<Login entrar={entrar} />)
+  await userEvent.type(
+    screen.getByLabelText('E-mail'), 'ana@exemplo.com')
+  await userEvent.type(
+    screen.getByLabelText('Senha'), 'errada123')
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Entrar' }))
+  expect((await screen.findByRole('alert')).textContent)
+    .toBe('E-mail ou senha incorretos')
+})
+```
+
+Nenhuma linha fala de estado, classe CSS ou nome de função interna. O teste faz o que a pessoa faz e confere o que ela vê.
+
+## Quando falha
+
+Trocamos o texto do botão de "Entrar" para "Acessar" e rodamos de novo.
+
+<Palpite pergunta="O teste passa? Se falhar, o que a mensagem mostra?">
+
+```text
+TestingLibraryElementError: Unable to find an
+accessible element with the role "button"
+and name "Entrar"
+
+Here are the accessible roles:
+  textbox:  Name "E-mail"
+  button:   Name "Acessar"
+```
+
+Falha, e a mensagem lista o que existe na tela. Se o texto novo está certo, atualize o teste: o botão que a pessoa procura mudou.
+
+</Palpite>
+
+## Que consulta usar
+
+| Consulta | Quando |
+| --- | --- |
+| `getByRole` | botão, link, título, alerta |
+| `getByLabelText` | campos de formulário |
+| `getByText` | conteúdo |
+| `getByTestId` | último recurso |
+
+`get` falha se não achar. `find` devolve uma promessa e espera o elemento aparecer, por até 1 s por padrão. `query` devolve `null`, para conferir que algo **não** está lá.
+
+Um efeito colateral bom: se você não consegue achar o campo pelo rótulo, o leitor de tela também não.
+
+## O que este teste não vê
+
+O jsdom não desenha: não há layout, CSS nem tamanho. Botão escondido por outro elemento passa. E a API é falsa: se o formato mudou no servidor, o teste continua verde.
+
+## O que não testar
+
+Que o React atualiza a tela ao mudar o estado, ou o HTML inteiro em um snapshot que todo mundo atualiza sem ler. Teste o que quebraria o trabalho da pessoa.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você testaria este formulário?" Caminho feliz, erro da API, validação e envio duplo; consultas por papel; só a rede simulada.
+
+<ExpliqueVoce conceito="testar-componentes" lang="pt" pergunta="Explique por que o teste não usa nada interno do componente." />

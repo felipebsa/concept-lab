@@ -1,0 +1,60 @@
+Você salva um carro novo, volta para a lista e ele não está lá. O dado foi gravado. A tela é que veio de um cache.
+
+## Guardar é pedir
+
+```jsx
+import { cacheLife, cacheTag } from 'next/cache'
+
+export async function carros() {
+  'use cache'
+  cacheLife('hours')
+  cacheTag('carros')
+  console.log('consultando o banco')
+  return { lidoEm: new Date().toISOString(),
+           lista: ['Uno', 'Gol'] }
+}
+```
+
+`'use cache'` guarda o retorno. A chave inclui os argumentos. `cacheLife('hours')` dá o prazo e `cacheTag` o nome. Fizemos o build e rodamos com `next start` (Next.js 16.5.3): o `console.log` apareceu uma vez no build, e duas visitas com dois segundos de intervalo mostraram o mesmo horário.
+
+## Invalidar
+
+Uma rota que chama `revalidateTag('carros', 'max')`, e duas visitas depois dela:
+
+<Palpite pergunta="A primeira visita depois de invalidar já mostra o dado novo?">
+
+```text
+antes               lido em 21:34:13
+1a depois do POST   lido em 21:34:13
+2a, 2 s depois      lido em 21:34:22
+```
+
+(Só a hora do registro.) Não. Com `'max'`, o primeiro pedido recebe o antigo na hora e dispara a atualização; o seguinte já vê o novo.
+
+</Palpite>
+
+## Escolher a ferramenta
+
+| Quero | Use |
+| --- | --- |
+| atualizar sozinho de tempos em tempos | `cacheLife` |
+| marcar como velho, sem fazer ninguém esperar | `revalidateTag(tag, 'max')` |
+| quem salvou ver na hora | `updateTag(tag)`, só em Server Action |
+
+A forma `revalidateTag(tag)`, sem o segundo argumento, está marcada como obsoleta na documentação.
+
+## Onde o cache mora
+
+Por padrão, na memória do servidor, e a documentação avisa que em ambiente serverless ela não sobrevive entre pedidos. Com várias instâncias, cada uma tem a sua, a menos que se configure um armazenamento compartilhado. Um deploy novo começa vazio.
+
+## Quando não guardar
+
+Saldo, estoque, qualquer coisa em que mostrar o valor de uma hora atrás causa decisão errada: leia a cada pedido, dentro de `Suspense`. E cuidado com dado por pessoa: tudo que distingue um usuário do outro precisa entrar pelos **argumentos**, senão o resultado de um pode ser servido a outro.
+
+Cache antes de medir é complexidade de graça. Se a consulta leva poucos milissegundos, o ganho não paga a dúvida "por que não atualizou?".
+
+## Como cobram isso
+
+**Pergunta comum:** "O que é stale-while-revalidate?" Servir o que se tem enquanto busca o novo. Diga quem paga (o primeiro vê velho) e quando isso é inaceitável.
+
+<ExpliqueVoce conceito="cache-no-next" lang="pt" pergunta="Explique por que a primeira visita ainda mostrou o dado antigo." />

@@ -1,0 +1,31 @@
+id: teste-de-ponta-a-ponta
+trilha: frontend
+nivel: 2
+pergunta: {"pt": "O que é teste de ponta a ponta e quantos ter?", "en": "What is an end-to-end test and how many to have?"}
+resposta: {"pt": "É um teste que abre um navegador de verdade contra o sistema rodando e percorre uma tarefa inteira. Pega o que os outros não veem: rota, cookie, CORS, build e layout que cobre um botão. É mais lento e mais frágil, então cubra poucas tarefas que não podem quebrar.", "en": "It is a test that opens a real browser against the running system and walks through a whole task. It catches what others miss: routes, cookies, CORS, the build and layout covering a button. It is slower and more fragile, so cover the few tasks that must not break."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "A pirâmide de testes é pergunta frequente.", "en": "The test pyramid is a frequent question."}
+portas: []
+prerequisitos: ["testar-componentes"]
+relacionados: ["o-que-testar", "rotas-e-url"]
+fontes:
+  - {"titulo": "Playwright: Writing tests", "url": "https://playwright.dev/docs/writing-tests", "acessado": "2026-12-24"}
+  - {"titulo": "Playwright: Locators", "url": "https://playwright.dev/docs/locators", "acessado": "2026-12-24"}
+  - {"titulo": "Playwright: Best Practices", "url": "https://playwright.dev/docs/best-practices", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "O botão existe no DOM, mas um aviso o cobre. Qual teste tende a pegar?", "en": "A button exists but a banner covers it. Which test tends to catch it?"}
+    alternativas:
+      - {"texto": {"pt": "Teste de componente no jsdom", "en": "Component test in jsdom"}, "explica": {"pt": "jsdom não tem layout.", "en": "jsdom has no layout."}}
+      - {"texto": {"pt": "Ponta a ponta em navegador real", "en": "End-to-end in a real browser"}, "explica": {"pt": "O clique espera o elemento receber o evento.", "en": "The click waits for the element to receive the event."}, "correta": true}
+      - {"texto": {"pt": "Teste unitário da função", "en": "A unit test of the function"}, "explica": {"pt": "Não vê a tela.", "en": "It never sees the screen."}}
+  - pergunta: {"pt": "Um teste falha às vezes porque usa espera fixa de 1 segundo. O que fazer?", "en": "A test fails sometimes because it sleeps 1 second. What to do?"}
+    alternativas:
+      - {"texto": {"pt": "Aumentar para 10 segundos", "en": "Raise it to 10 seconds"}, "explica": {"pt": "Fica lento e ainda pode falhar.", "en": "Slow and may still fail."}}
+      - {"texto": {"pt": "Repetir até passar", "en": "Retry until it passes"}, "explica": {"pt": "Esconde o problema.", "en": "It hides the problem."}}
+      - {"texto": {"pt": "Esperar pelo que precisa aparecer", "en": "Wait for what must appear"}, "explica": {"pt": "As consultas do Playwright já esperam.", "en": "Playwright locators already wait."}, "correta": true}
+  - pergunta: {"pt": "Por que cada teste cria o próprio dado?", "en": "Why does each test create its own data?"}
+    alternativas:
+      - {"texto": {"pt": "Para ficar mais rápido", "en": "To run faster"}, "explica": {"pt": "Criar dado custa tempo.", "en": "Creating data costs time."}}
+      - {"texto": {"pt": "Para não depender do que outro deixou", "en": "So it does not depend on what another left"}, "explica": {"pt": "Assim a ordem não importa.", "en": "Then order does not matter."}, "correta": true}
+      - {"texto": {"pt": "Porque o navegador exige", "en": "Because the browser requires it"}, "explica": {"pt": "O navegador não exige nada disso.", "en": "The browser requires no such thing."}}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

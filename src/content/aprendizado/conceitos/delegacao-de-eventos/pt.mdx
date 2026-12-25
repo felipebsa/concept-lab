@@ -1,0 +1,108 @@
+A lista de lanternas ganha itens o tempo todo. Cada item novo precisa de um botão que funcione.
+
+## O problema
+
+Uma solução é ligar o ouvinte ao criar cada item, como faz o [exercício](https://github.com/felipebsa/JS-Studies/blob/20f34cdcd0d872cbf01160ddc727e1127a810576/practice/DOM/03/script.js). Funciona. Mas são tantas funções quantos itens, e um item que entre por outro caminho fica sem botão funcionando.
+
+## Um ouvinte no pai
+
+```js
+const lista = document.querySelector("#lista");
+
+lista.addEventListener("click", (e) => {
+  const botao = e.target.closest("button");
+  if (!botao) return;
+  botao.closest("li").remove();
+  console.log("restam", lista.children.length);
+});
+
+const li = document.createElement("li");
+li.innerHTML =
+  "<button><span>x</span></button> B";
+lista.append(li);
+
+li.querySelector("span").click();
+lista.querySelector("button").click();
+```
+
+A lista já começa com um item.
+
+<Palpite pergunta="O item criado depois responde ao clique?">
+
+```text saida
+restam 1
+restam 0
+```
+
+Responde. E o clique no `span` encontrou o botão com `closest`.
+
+</Palpite>
+
+O `innerHTML` aqui usa um texto fixo, escrito por nós. Com texto de usuário, veja [o DOM](/aprendizado/conceito/o-dom).
+
+## Por que closest
+
+`target` é o elemento mais interno sob o ponteiro: o ícone, o `span`, o texto em negrito. `closest` sobe a partir dele até achar o que casa com o seletor, e devolve `null` se não houver.
+
+## Qual item foi
+
+Guarde a identidade no próprio elemento com `data-*`:
+
+```js
+li.dataset.id = "42";
+// no ouvinte:
+const item = e.target.closest("li");
+const id = item.dataset.id; // "42", texto
+```
+
+Com o `id`, você atualiza os dados sem depender da posição na lista.
+
+## Uma analogia
+
+Um porteiro na entrada do prédio, em vez de um em cada porta: ele pergunta para qual apartamento é. A imagem falha porque o porteiro só fica sabendo depois, quando o aviso sobe: se alguém no caminho parar o evento, ele nunca chega.
+
+## O que a delegação troca
+
+Você ganha: um ouvinte, itens futuros cobertos, nada para desligar item a item. Você paga: a função precisa filtrar, e fica mais longe do elemento que a dispara.
+
+## A página do exemplo
+
+```html
+<ul id="lista">
+  <li><button>x</button> A</li>
+</ul>
+```
+
+## Várias ações na mesma lista
+
+Com mais de um botão por linha, marque cada um e decida num lugar só:
+
+```js
+const acoes = {
+  apagar: (li) => li.remove(),
+  destacar: (li) => li.classList.toggle("on"),
+};
+lista.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-acao]");
+  if (!b) return;
+  acoes[b.dataset.acao]?.(b.closest("li"));
+});
+```
+
+Uma ação nova é uma linha no objeto e um `data-acao` no HTML. O ouvinte não muda.
+
+## Confira se é da sua lista
+
+`closest` sobe sem parar no pai. Se a lista estiver dentro de um `li` de outra lista, ele pode achar o elemento de fora. Nesses casos, teste `lista.contains(achado)`.
+
+## Quando não usar
+
+Para um botão só, ligue nele: a delegação só acrescenta um filtro. Ela também não serve direto para eventos que não sobem, como `focus`; use `focusin`. O erro mais comum é testar `e.target.tagName === "BUTTON"`, que falha quando há um ícone dentro do botão.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como tratar cliques em mil itens de uma lista?"
+
+Um ouvinte no pai, `closest`, e o motivo: bubbling.
+
+<ExpliqueVoce conceito="delegacao-de-eventos" lang="pt" pergunta="Por que o ouvinte no pai pega itens que ainda não existiam?" />

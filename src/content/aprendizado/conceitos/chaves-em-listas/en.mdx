@@ -1,0 +1,71 @@
+Three cars in a list, each with a note field. You write in the first and second, delete the first car, and the Uno note shows up next to the Gol. No error in the console.
+
+## The problem
+
+This is the component. The only difference between the two tests is the `key`:
+
+```jsx
+<ul>
+  {itens.map((c, i) => (
+    <li key={i}>{c.nome} <input /></li>
+  ))}
+</ul>
+```
+
+We tested with React 19.3 on a simulated DOM (jsdom): typed in the first two fields, then removed the first item. "nota do Uno" means "Uno's note".
+
+<Palpite pergunta="With key={i}, which text sits next to the Gol?">
+
+```text
+key={i}
+  Gol -> nota do Uno
+  Ka  -> nota do Gol
+key={c.id}
+  Gol -> nota do Gol
+  Ka  -> (vazio)
+```
+
+</Palpite>
+
+## How React decides
+
+On every render React compares the new list with the previous one. The `key` is each item's name in that comparison. With `key={i}`, after deleting the Uno keys 0 and 1 still exist: React keeps the first two `li`, only swaps the name text, and each `input` stays where it was. Key 2 is the one that goes.
+
+With `key={c.id}`, key 7 (the Uno) no longer exists, so its `li` leaves, field included.
+
+Think of a seat number versus the name of who sits there. A note pinned to seat 1 stays when the person leaves. The analogy fails in one place: React does not move people around by itself, it only compares the keys you gave.
+
+## A key also resets state
+
+The same rule applies outside lists. A component that stays in the same place with the same key **keeps its state**, even if props change:
+
+```jsx
+function Ficha({ cliente }) {
+  const [rascunho] = useState(cliente)
+  return <p>editando {rascunho}</p>
+}
+```
+
+```text
+sem key: pedi Bruno, a tela diz "editando Ana"
+com key: pedi Bruno, a tela diz "editando Bruno"
+```
+
+Without a key we asked for Bruno and the screen still said "editing Ana". The keyed version is `<Ficha key={cliente} cliente={cliente} />`: different key, different component, fresh state.
+
+In Nidaris, the management screen uses this to start clean when the page changes:
+
+```jsx
+<ManagementPage key={`${current}-${lugar.tela}`}
+  page={current} />
+```
+
+## When the index is fine
+
+In a list that never reorders, never deletes or inserts in the middle, and whose items hold no state of their own, the index works. Otherwise use an id that comes from the data. Creating the id **during** render (`crypto.randomUUID()` inside `map`) is the opposite mistake: every key is new and React recreates everything, losing focus and text.
+
+## How it is asked
+
+**Common question:** "Why not use the index as key?" A good answer gives a case that breaks (delete or reorder with a text field) and explains that the key identifies an item between two renders.
+
+<ExpliqueVoce conceito="chaves-em-listas" lang="en" pergunta="Explain why the Uno note ended up on the Gol." />

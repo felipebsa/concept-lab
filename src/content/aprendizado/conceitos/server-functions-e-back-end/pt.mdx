@@ -1,0 +1,76 @@
+Você esconde o botão "Apagar" de quem não é dono. Alguém apaga mesmo assim, sem nunca abrir a sua página.
+
+## Dois caminhos até o back-end
+
+```text
+navegador ──────────────► API
+navegador ──► Next ─────► API ou banco
+```
+
+No primeiro, o navegador chama a API direto. Se são origens diferentes, a API precisa liberar por CORS, e a credencial precisa de cuidado, porque é o navegador que a envia. O Nidaris chama a API assim: um `fetch` numa função só, `api()`, que põe o cabeçalho, traduz os erros e trata o 401.
+
+No segundo, o Next chama no servidor. O endereço interno e as chaves não saem dele, e não há CORS entre Next e API. Em troca, é mais um salto e mais um lugar para manter a autorização.
+
+## Server Function parece função
+
+```jsx
+// app/notas/acoes.js
+'use server'
+export async function apagar(dados) {
+  console.log('apagando nota', dados.get('id'))
+}
+```
+
+```jsx
+// app/notas/page.js
+import { apagar } from './acoes'
+export default function Page() {
+  return <form action={apagar}>
+    <input type="hidden" name="id" value="1" />
+    <button>Apagar</button></form>
+}
+```
+
+A página só conhece a nota 1. No app de teste, pegamos do HTML o campo escondido `$ACTION_ID_...` que o Next gera e mandamos um POST com `curl`, com `id=999`:
+
+<Palpite pergunta="O servidor aceita um POST feito fora da página, com outro id?">
+
+```text
+200
+⚠ Missing `origin` header from a forwarded
+  Server Actions request.
+apagando nota 999
+```
+
+Aceita. Há um aviso no log, e a função roda.
+
+</Palpite>
+
+## O que toda Server Function precisa
+
+```jsx
+'use server'
+export async function apagar(dados) {
+  const usuario = await usuarioDaSessao()
+  if (!usuario) throw new Error('sem sessão')
+  const id = Number(dados.get('id'))
+  if (!Number.isInteger(id))
+    throw new Error('id inválido')
+  // apaga SÓ se a nota for do usuário
+  await db.nota.deleteMany(
+    { where: { id, donoId: usuario.id } })
+  updateTag('notas')
+}
+```
+
+Exemplo didático (`usuarioDaSessao` e `db` são seus). Quem é, o que veio e se pode, nessa ordem. A documentação do Next diz o mesmo: trate como um endpoint público.
+
+## Quando não usar
+
+Se já existe uma API que um app de celular ou outro cliente usa, uma Server Function só para repassar cria um segundo caminho com as mesmas regras. Rota em `app/api` serve para quem não é a sua tela: webhook, integração, aplicativo.
+
+## Como cobram isso
+
+**Pergunta comum:** "Server Action é segura por padrão?" Não no sentido de autorização: é alcançável por POST. Há proteções da plataforma, mas quem confere permissão é o seu código.
+
+<ExpliqueVoce conceito="server-functions-e-back-end" lang="pt" pergunta="Explique por que esconder o botão não protege a nota." />

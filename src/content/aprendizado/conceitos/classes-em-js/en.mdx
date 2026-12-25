@@ -1,0 +1,118 @@
+Once you understand prototypes, `class` is a shorter way to write them, with some useful safeguards.
+
+## The problem
+
+Building the constructor, hanging methods on the prototype and remembering `new` by hand is repetitive and easy to get wrong.
+
+## The same thing, shorter
+
+```js roda
+class Lantern {
+  #votes = 0;
+  constructor(title) {
+    this.title = title;
+  }
+  vote() {
+    this.#votes += 1;
+    return this;
+  }
+  get votes() {
+    return this.#votes;
+  }
+}
+const l = new Lantern("My dog").vote();
+console.log(l.title, l.votes);
+console.log(Object.keys(l));
+console.log(Object.hasOwn(l, "vote"));
+```
+
+<Palpite pergunta="Does #votes show up in Object.keys?">
+
+```text saida
+My dog 1
+[ 'title' ]
+false
+```
+
+It does not: the field is private. And `vote` is not on the object, it is in `Lantern.prototype`.
+
+</Palpite>
+
+## Inheritance
+
+```js roda
+class FormError extends Error {
+  constructor(field) {
+    super(`invalid field: ${field}`);
+    this.name = "FormError";
+    this.field = field;
+  }
+}
+const e = new FormError("email");
+console.log(e.message);
+console.log(e instanceof Error);
+```
+
+```text saida
+invalid field: email
+true
+```
+
+`super` calls the parent constructor and must come before using `this`. A custom error is one of the most common uses of `extends`.
+
+## this stays the same
+
+A class method is a regular function. Passed around on its own, it loses [this](/en/aprendizado/conceito/this-quem-chamou). When it becomes a callback, use `() => obj.method()` or `bind`.
+
+## An analogy
+
+A class is a cake mould. It fails because the mould plays no part once the cake is done, while the prototype does: objects keep consulting it on every method call.
+
+## When to use it
+
+When data and rules travel together and there are several instances: a cart, a connection, a kind of error. Private fields guarantee that state only changes through the methods, and the rule lives in one place.
+
+## static
+
+A `static` member belongs to the class, not to instances. It suits factories and constants:
+
+```js roda
+class Money {
+  static fromReais(value) {
+    return new Money(Math.round(value * 100));
+  }
+  constructor(cents) {
+    this.cents = cents;
+  }
+}
+const m = Money.fromReais(19.9);
+console.log(m.cents);
+console.log(typeof m.fromReais);
+```
+
+```text saida
+1990
+undefined
+```
+
+The name `fromReais` states the unit going in, which `new Money(19.9)` would not.
+
+## No hoisting
+
+A declared `function` can be called before its line. A class cannot: using it earlier throws `ReferenceError`, as with `let` and `const`. Declare the base class before the ones that extend it.
+
+## Class or closure
+
+Both hide state. A class shares its methods across instances and works with `instanceof`. A [closure](/en/aprendizado/conceito/closures) needs no `this`, so the function can be passed around without `bind`.
+
+## When not to use it
+
+For a handful of data with no rules, an object literal is enough. For a single function, write a function. A class costs ceremony and, with deep inheritance, reading three files to understand one method. The most common mistake is inheriting just to reuse code, when passing the object as an argument would do.
+
+## How it gets asked
+
+**Common question:** "What does `class` change compared with prototypes?"
+
+A good answer: the mechanism is the same, methods live in `Class.prototype`. The writing changes, `new` becomes mandatory, the body runs in strict mode and there are `#` private fields. It usually comes with [prototypes](/en/aprendizado/conceito/prototipos) and `this`.
+
+<ExpliqueVoce conceito="classes-em-js" lang="en" pergunta="What does class do that prototypes did not already do?" />

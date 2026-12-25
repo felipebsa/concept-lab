@@ -1,0 +1,108 @@
+The lantern list keeps getting items. Each new one needs a button that works.
+
+## The problem
+
+One solution is attaching the listener as each item is created, as the [exercise](https://github.com/felipebsa/JS-Studies/blob/20f34cdcd0d872cbf01160ddc727e1127a810576/practice/DOM/03/script.js) does. It works. But there are as many functions as items, and an item arriving another way gets a dead button.
+
+## One listener on the parent
+
+```js
+const list = document.querySelector("#lista");
+
+list.addEventListener("click", (e) => {
+  const button = e.target.closest("button");
+  if (!button) return;
+  button.closest("li").remove();
+  console.log("left", list.children.length);
+});
+
+const li = document.createElement("li");
+li.innerHTML =
+  "<button><span>x</span></button> B";
+list.append(li);
+
+li.querySelector("span").click();
+list.querySelector("button").click();
+```
+
+The list starts with one item.
+
+<Palpite pergunta="Does the item created later respond to the click?">
+
+```text saida
+left 1
+left 0
+```
+
+It does. And the click on the `span` found the button through `closest`.
+
+</Palpite>
+
+The `innerHTML` here uses fixed text that we wrote. For user text, see [the DOM](/en/aprendizado/conceito/o-dom).
+
+## Why closest
+
+`target` is the innermost element under the pointer: the icon, the `span`, the bold text. `closest` climbs from it until something matches the selector, and returns `null` if nothing does.
+
+## Which item it was
+
+Keep the identity on the element itself with `data-*`:
+
+```js
+li.dataset.id = "42";
+// inside the listener:
+const item = e.target.closest("li");
+const id = item.dataset.id; // "42", a string
+```
+
+With the `id` you update the data without relying on the position in the list.
+
+## An analogy
+
+One doorman at the building entrance instead of one at every door: he asks which flat it is for. The picture fails because he only hears about it afterwards, when the notice travels up: if someone on the way stops the event, it never arrives.
+
+## What delegation trades
+
+You gain: one listener, future items covered, nothing to detach item by item. You pay: the function has to filter, and it sits further from the element that triggers it.
+
+## The page in the example
+
+```html
+<ul id="lista">
+  <li><button>x</button> A</li>
+</ul>
+```
+
+## Several actions on one list
+
+With more than one button per row, mark each one and decide in one place:
+
+```js
+const actions = {
+  remove: (li) => li.remove(),
+  highlight: (li) => li.classList.toggle("on"),
+};
+list.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-action]");
+  if (!b) return;
+  actions[b.dataset.action]?.(b.closest("li"));
+});
+```
+
+A new action is one line in the object and one `data-action` in the HTML. The listener does not change.
+
+## Check it belongs to your list
+
+`closest` keeps climbing past the parent. If your list sits inside an `li` of another list, it may find the outer element. In that case, test `list.contains(found)`.
+
+## When not to use it
+
+For a single button, attach to it: delegation only adds a filter. It also does not work directly with events that do not bubble, such as `focus`; use `focusin`. The most common mistake is testing `e.target.tagName === "BUTTON"`, which fails when there is an icon inside the button.
+
+## How it gets asked
+
+**Common question:** "How do you handle clicks on a thousand list items?"
+
+One listener on the parent, `closest`, and the reason: bubbling.
+
+<ExpliqueVoce conceito="delegacao-de-eventos" lang="en" pergunta="Why does the parent's listener catch items that did not exist yet?" />

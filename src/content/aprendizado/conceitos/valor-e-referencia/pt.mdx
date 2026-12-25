@@ -1,0 +1,127 @@
+Você guarda o placar de hoje, soma um voto e quer comparar com o de antes. Os dois mostram o mesmo número.
+
+## O problema
+
+```js roda
+const original = { titulo: "My dog", votos: 3 };
+const antes = original;
+
+original.votos += 1;
+console.log(antes.votos, original.votos);
+```
+
+<Palpite pergunta="O que aparece: 3 4, ou 4 4?">
+
+```text saida
+4 4
+```
+
+`antes` nunca foi uma cópia. É um segundo nome para o mesmo objeto.
+
+</Palpite>
+
+## Duas espécies de valor
+
+**Primitivos** (número, texto, booleano, `undefined`, `null`, `bigint`, `symbol`) não mudam por dentro. `votos + 1` produz outro número.
+
+**Objetos** (incluindo arrays e funções) podem mudar. A variável guarda uma **referência** para eles. Atribuir ou passar como argumento copia a referência.
+
+```js roda
+function votar(lanterna) {
+  lanterna.votos += 1;
+}
+function trocar(lanterna) {
+  lanterna = { votos: 100 };
+}
+const l = { votos: 3 };
+votar(l);
+trocar(l);
+console.log(l.votos);
+```
+
+```text saida
+4
+```
+
+`votar` mexeu no objeto. `trocar` só apontou o nome local para outro, e quem chamou não vê isso.
+
+## Uma analogia
+
+A variável é um endereço anotado num papel. Copiar o papel não constrói outra casa. A imagem falha num ponto: você não faz contas com o endereço, e o JavaScript nem deixa você ver o número.
+
+## Igualdade é identidade
+
+```js roda
+const a = { id: 1 };
+const lista = [a];
+console.log(lista.indexOf(a));
+console.log(lista.indexOf({ id: 1 }));
+```
+
+```text saida
+0
+-1
+```
+
+É disso que depende o botão de remover num [exercício de lanternas](https://github.com/felipebsa/JS-Studies/blob/20f34cdcd0d872cbf01160ddc727e1127a810576/practice/DOM/03/script.js): ele chama `lanterns.indexOf(l)` com o mesmo objeto que entrou na lista. Se alguém recriar os objetos, o resultado vira `-1`, e `splice(-1, 1)` apaga o **último** item.
+
+```js roda
+const itens = ["a", "b", "c"];
+itens.splice(itens.indexOf("x"), 1);
+console.log(itens);
+```
+
+```text saida
+[ 'a', 'b' ]
+```
+
+## Copiar de verdade
+
+```js roda
+const p = { titulo: "Beach", tags: ["mar"] };
+const rasa = { ...p };
+const funda = structuredClone(p);
+
+p.tags.push("sol");
+console.log(rasa.tags, funda.tags);
+```
+
+```text saida
+[ 'mar', 'sol' ] [ 'mar' ]
+```
+
+O espalhamento `...` copia só o primeiro nível. `structuredClone` copia tudo, mas não aceita funções.
+
+`const` não protege o conteúdo: ele só impede que o nome aponte para outra coisa.
+
+## Onde isso morde no dia a dia
+
+Três situações comuns:
+
+- Uma constante de configuração padrão é passada adiante, alguém altera um campo, e todo mundo passa a ver o valor novo.
+- `sort` e `reverse` mudam o **próprio** array. Quem só queria mostrar em outra ordem acabou de reordenar a lista original.
+- Uma função recebe uma lista, faz `push` para uso interno e devolve. Quem chamou ganhou um item sem pedir.
+
+```js roda
+const votos = [3, 1, 2];
+const ordenados = [...votos].sort();
+console.log(votos, ordenados);
+```
+
+```text saida
+[ 3, 1, 2 ] [ 1, 2, 3 ]
+```
+
+Copiar antes de ordenar resolve. (Sem argumento, `sort` compara como texto, e 10 vem antes de 9. Para números, use `sort((a, b) => a - b)`.) Motores atuais também têm `toSorted`, que devolve um array novo. A regra prática: quem recebe um dado não o altera sem que o nome da função avise.
+
+## Quando não usar
+
+Não clone tudo por precaução. Custa tempo e memória, e esconde quem é o dono do dado. O erro mais comum é achar que `{ ...obj }` protege as listas de dentro.
+
+## Como cobram isso
+
+**Pergunta comum:** "O JavaScript passa objetos por valor ou por referência?"
+
+Uma boa resposta: o argumento é sempre uma cópia, e no caso de objeto o que se copia é a referência. Por isso dá para mudar o objeto, mas não trocar a variável de quem chamou.
+
+<ExpliqueVoce conceito="valor-e-referencia" lang="pt" pergunta="Por que trocar(l) não mudou nada e votar(l) mudou?" />

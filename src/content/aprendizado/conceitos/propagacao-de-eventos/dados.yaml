@@ -1,0 +1,54 @@
+id: propagacao-de-eventos
+trilha: javascript
+nivel: 2
+apelidos: {pt: [bubbling, captura, stopPropagation], en: [bubbling, capture, stopPropagation]}
+pergunta: {pt: 'Cliquei no botão, por que o clique do cartão também disparou?', en: 'I clicked the button, why did the card''s click fire too?'}
+resposta: {pt: 'O evento passa pela árvore: desce da janela até o alvo (captura) e sobe de volta (bubbling). Por padrão os ouvintes rodam na subida. target é onde o evento nasceu; currentTarget é o elemento do ouvinte. stopPropagation interrompe o caminho.', en: 'An event travels the tree: down from the window to the target (capture) and back up (bubbling). By default listeners run on the way up. target is where the event started; currentTarget is the listener''s element. stopPropagation stops the trip.'}
+cobrado:
+- entrevista
+- dia-a-dia
+cobrado_porque: {pt: 'Cartão clicável com botão dentro é um bug comum, e bubbling é pergunta de entrevista muito conhecida.', en: 'A clickable card with a button inside is a common bug, and bubbling is a well-known interview question.'}
+portas: []
+prerequisitos:
+- o-dom
+relacionados:
+- delegacao-de-eventos
+fontes:
+- titulo: 'MDN: Event bubbling'
+  url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling
+  acessado: &id001 2026-12-24
+- titulo: 'MDN: EventTarget.addEventListener()'
+  url: https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
+  acessado: *id001
+quiz:
+- pergunta: {pt: 'Um clique num botão dentro de uma div com ouvinte dispara o da div?', en: 'Does a click on a button inside a div with a listener fire the div''s one?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'Sim, o evento sobe', en: 'Yes, the event bubbles'}
+    explica: {pt: É o comportamento padrão do click., en: That is the default for click.}
+  - texto: {pt: 'Não, só o do botão', en: 'No, only the button''s'}
+    explica: {pt: Seria preciso parar a propagação., en: You would have to stop propagation.}
+  - texto: {pt: Só se a div usar captura, en: Only if the div uses capture}
+    explica: {pt: Na subida ele também passa., en: It passes on the way up too.}
+- pergunta: {pt: 'Qual a diferença entre target e currentTarget?', en: 'What is the difference between target and currentTarget?'}
+  alternativas:
+  - correta: true
+    texto: {pt: target é a origem; currentTarget é quem tem o ouvinte, en: target is the origin; currentTarget owns the listener}
+    explica: {pt: target não muda durante o caminho., en: target does not change along the way.}
+  - texto: {pt: São sempre iguais, en: They are always equal}
+    explica: {pt: Só quando o clique é no próprio elemento., en: Only when the click is on the element itself.}
+  - texto: {pt: currentTarget é o pai do target, en: currentTarget is target's parent}
+    explica: {pt: 'Pode ser qualquer ancestral, ou ele mesmo.', en: 'It may be any ancestor, or itself.'}
+- pergunta: {pt: 'preventDefault faz o quê?', en: 'What does preventDefault do?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Cancela a ação padrão do navegador, en: Cancels the browser's default action}
+    explica: {pt: Como seguir um link ou enviar um formulário., en: Such as following a link or submitting a form.}
+  - texto: {pt: Para a subida do evento, en: Stops the bubbling}
+    explica: {pt: Isso é stopPropagation., en: That is stopPropagation.}
+  - texto: {pt: Remove o ouvinte, en: Removes the listener}
+    explica: {pt: Para isso use removeEventListener., en: Use removeEventListener for that.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

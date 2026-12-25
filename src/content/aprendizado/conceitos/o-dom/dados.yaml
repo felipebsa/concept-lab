@@ -1,0 +1,58 @@
+id: o-dom
+trilha: javascript
+nivel: 1
+apelidos: {pt: [DOM, innerHTML, textContent, XSS], en: [DOM, innerHTML, textContent, XSS]}
+pergunta: {pt: 'O que o JavaScript muda quando muda a página?', en: 'What does JavaScript change when it changes the page?'}
+resposta: {pt: 'O navegador transforma o HTML em uma árvore de objetos na memória, o DOM. O JavaScript lê e altera essa árvore, e a tela acompanha. O arquivo HTML não muda. Para texto, use textContent; innerHTML interpreta o conteúdo como HTML.', en: 'The browser turns HTML into a tree of objects in memory, the DOM. JavaScript reads and changes that tree, and the screen follows. The HTML file does not change. For text use textContent; innerHTML parses the content as HTML.'}
+cobrado:
+- dia-a-dia
+- entrevista
+cobrado_porque: {pt: 'É a base de todo front-end, inclusive do que os frameworks fazem por você.', en: 'It underlies all front-end work, including what frameworks do for you.'}
+portas: []
+prerequisitos: []
+relacionados:
+- propagacao-de-eventos
+fontes:
+- titulo: 'MDN: Node.textContent'
+  url: https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent
+  acessado: &id001 2026-12-24
+- titulo: 'MDN: Element.innerHTML'
+  url: https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML
+  acessado: *id001
+- titulo: 'MDN: Document.querySelectorAll()'
+  url: https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelectorAll
+  acessado: *id001
+codigo:
+- {repo: JS-Studies, caminho: practice/DOM/03/script.js, commit: 20f34cdcd0d872cbf01160ddc727e1127a810576, linhas: 40-48}
+quiz:
+- pergunta: {pt: 'Você quer mostrar o nome digitado por um usuário. O que usar?', en: 'You want to show a name typed by a user. What do you use?'}
+  alternativas:
+  - correta: true
+    texto: {pt: textContent, en: textContent}
+    explica: {pt: O texto não é interpretado como HTML., en: The text is not parsed as HTML.}
+  - texto: {pt: innerHTML, en: innerHTML}
+    explica: {pt: 'Marcação no nome viraria elemento, e pode executar código.', en: Markup in the name would become elements and may run code.}
+  - texto: {pt: Os dois são iguais, en: Both are the same}
+    explica: {pt: Um interpreta HTML e o outro não., en: One parses HTML and the other does not.}
+- pergunta: {pt: 'querySelectorAll devolve uma lista que se atualiza sozinha?', en: 'Does querySelectorAll return a list that updates itself?'}
+  alternativas:
+  - correta: true
+    texto: {pt: 'Não, é uma foto do momento', en: 'No, it is a snapshot'}
+    explica: {pt: É uma NodeList estática., en: It is a static NodeList.}
+  - texto: {pt: 'Sim, sempre', en: 'Yes, always'}
+    explica: {pt: Isso é o que element.children faz., en: That is what element.children does.}
+  - texto: {pt: Só se a página recarregar, en: Only if the page reloads}
+    explica: {pt: 'Ao recarregar, o script roda de novo.', en: On reload the script runs again.}
+- pergunta: {pt: 'Depois de mudar o DOM, o arquivo .html no servidor muda?', en: 'After changing the DOM, does the .html file on the server change?'}
+  alternativas:
+  - correta: true
+    texto: {pt: Não, en: 'No'}
+    explica: {pt: Só a árvore na memória daquela aba., en: Only the tree in that tab's memory.}
+  - texto: {pt: Sim, en: 'Yes'}
+    explica: {pt: O navegador não escreve no servidor., en: The browser does not write to the server.}
+  - texto: {pt: Só com innerHTML, en: Only with innerHTML}
+    explica: {pt: innerHTML também mexe só na memória., en: innerHTML also only changes memory.}
+revisao:
+  escrito_por: ia
+  revisado_por_ia: true
+  revisado_por_felipe: false

@@ -1,0 +1,134 @@
+Três funções criadas num laço, cada uma deveria lembrar o seu número. As três respondem o mesmo.
+
+## O problema
+
+```js roda
+const funcs = [];
+for (var i = 0; i < 3; i++) {
+  funcs.push(() => i);
+}
+console.log(funcs.map((f) => f()));
+```
+
+<Palpite pergunta="O que a lista mostra?">
+
+```text saida
+[ 3, 3, 3 ]
+```
+
+Existe **um** `i` só. Quando as funções rodam, o laço já acabou e ele vale 3.
+
+</Palpite>
+
+## O que é escopo
+
+É o pedaço do código onde um nome existe. Quem decide é o lugar onde você escreveu, e não quem chamou. Chama-se escopo **léxico**.
+
+```js roda
+const nome = "fora";
+function mostrar() {
+  return nome;
+}
+function chamar() {
+  const nome = "dentro";
+  return mostrar();
+}
+console.log(chamar());
+```
+
+```text saida
+fora
+```
+
+`mostrar` foi escrita do lado de fora, então enxerga o `nome` de fora.
+
+## let, const e var
+
+`let` e `const` valem no bloco `{ }`. `var` ignora blocos e vale na função inteira.
+
+```js roda
+if (true) {
+  var a = 1;
+  let b = 2;
+}
+console.log(a, typeof b);
+```
+
+```text saida
+1 undefined
+```
+
+No laço, `let` cria uma variável nova a cada volta:
+
+```js roda
+const certas = [];
+for (let j = 0; j < 3; j++) {
+  certas.push(() => j);
+}
+console.log(certas.map((f) => f()));
+```
+
+```text saida
+[ 0, 1, 2 ]
+```
+
+## A zona morta
+
+```js roda
+try {
+  console.log(total);
+  let total = 10;
+} catch (erro) {
+  console.log(erro.name);
+}
+```
+
+```text saida
+ReferenceError
+```
+
+O nome já pertence ao bloco, mas não pode ser lido antes da linha da declaração. Com `var`, sairia `undefined` sem aviso, e o erro apareceria longe dali.
+
+## Uma analogia
+
+Salas de vidro, uma dentro da outra: de dentro você vê para fora, de fora não vê para dentro. A imagem falha porque a sala de uma função continua existindo depois que ela termina, se alguém ainda olha para lá. Isso é a [closure](/aprendizado/conceito/closures).
+
+## O mesmo laço com um timer
+
+É assim que o problema costuma aparecer de verdade:
+
+```js roda
+for (var k = 0; k < 3; k++) {
+  setTimeout(() => console.log("var", k), 0);
+}
+for (let m = 0; m < 3; m++) {
+  setTimeout(() => console.log("let", m), 0);
+}
+```
+
+```text saida
+var 3
+var 3
+var 3
+let 0
+let 1
+let 2
+```
+
+As funções só rodam depois que o código atual termina, e o porquê é o [event loop](/aprendizado/conceito/event-loop). Quando rodam, cada uma vai buscar a variável: a única do `var`, ou a daquela volta no `let`.
+
+## Preferir const
+
+Comece com `const` e troque para `let` quando precisar reatribuir. Quem lê sabe que aquele nome não vai mudar de alvo, e sobra menos coisa para acompanhar de cabeça. Declare perto de onde usa: quanto menor o escopo, menos lugares podem ter causado um valor errado.
+
+## Quando não usar
+
+Não use `var` em código novo. O custo de trocar é quase zero e o ganho é o erro aparecer no lugar certo. O erro mais comum é declarar tudo no topo do arquivo, o que faz qualquer trecho poder mexer em qualquer coisa.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que este `for` com `setTimeout` imprime?"
+
+Com `var`, o valor final repetido. Explique que há uma variável só, e que `let` cria uma por volta.
+
+<ExpliqueVoce conceito="escopo-em-js" lang="pt" pergunta="Por que trocar var por let conserta o laço?" />

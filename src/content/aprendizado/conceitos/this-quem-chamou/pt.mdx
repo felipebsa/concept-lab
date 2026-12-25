@@ -1,0 +1,147 @@
+`lanterna.votar()` funciona. Você entrega `lanterna.votar` para um timer e ele quebra, com o mesmo código.
+
+## O problema
+
+```js roda
+const lanterna = {
+  votos: 0,
+  votar() {
+    this.votos += 1;
+    return this.votos;
+  },
+};
+console.log(lanterna.votar());
+
+const solta = lanterna.votar;
+try {
+  solta();
+} catch (erro) {
+  console.log(erro.name);
+}
+```
+
+<Palpite pergunta="A segunda chamada devolve 2 ou dá erro?">
+
+```text saida
+1
+TypeError
+```
+
+A função é a mesma. O que mudou foi a chamada: não há objeto antes do ponto, então `this` é `undefined`.
+
+</Palpite>
+
+## A regra
+
+Numa função comum, `this` não é decidido onde você escreve. É decidido **em cada chamada**.
+
+```js roda
+function quem() {
+  return this?.nome;
+}
+const a = { nome: "A", quem };
+const b = { nome: "B", quem };
+console.log(a.quem(), b.quem(), quem());
+```
+
+```text saida
+A B undefined
+```
+
+Os exemplos aqui rodam em modo estrito, como os módulos e o corpo das classes. Fora dele, a chamada solta usa o objeto global, o que esconde o erro.
+
+## Como consertar
+
+```js roda
+const conta = {
+  total: 5,
+  ler() {
+    return this.total;
+  },
+};
+const presa = conta.ler.bind(conta);
+const arrow = () => conta.ler();
+console.log(presa(), arrow());
+```
+
+```text saida
+5 5
+```
+
+`bind` cria uma função com o `this` fixado. A arrow chama pelo objeto, e por isso funciona.
+
+## Arrow dentro de método
+
+```js roda
+const turma = {
+  nome: "3A",
+  alunos: ["Ana", "Bia"],
+  listar() {
+    return this.alunos.map(
+      (a) => `${a} (${this.nome})`
+    );
+  },
+};
+console.log(turma.listar());
+```
+
+```text saida
+[ 'Ana (3A)', 'Bia (3A)' ]
+```
+
+A arrow não tem `this` próprio: usa o de `listar`. Com `function` no lugar, `this` seria `undefined` ali dentro.
+
+## Uma analogia
+
+`this` é a palavra "aqui" num bilhete: significa o lugar onde o bilhete é lido. A imagem falha na arrow, que se comporta como um bilhete com o endereço já escrito.
+
+## Onde aparece na página
+
+Num ouvinte escrito com `function`, `this` é o elemento em que ele foi ligado. Com arrow, não. Por isso o código novo costuma usar `event.currentTarget`, que diz o mesmo sem depender do `this`.
+
+## O caso do timer
+
+```js roda
+const relogio = {
+  nome: "r1",
+  iniciar() {
+    setTimeout(() => console.log(this.nome), 0);
+  },
+};
+relogio.iniciar();
+```
+
+```text saida
+r1
+```
+
+A arrow dentro de `iniciar` guarda o `this` daquela chamada, mesmo rodando depois. Se fosse `setTimeout(function () { ... })`, o timer chamaria a função do jeito dele, e `this.nome` não seria o do relógio.
+
+## call e apply
+
+Além de `bind`, há duas formas de chamar na hora escolhendo o `this`. `call` recebe os argumentos um a um, `apply` recebe uma lista.
+
+```js roda
+function frase(fim) {
+  return this.nome + fim;
+}
+console.log(frase.call({ nome: "Ana" }, "!"));
+console.log(frase.apply({ nome: "Bia" }, ["?"]));
+```
+
+```text saida
+Ana!
+Bia?
+```
+
+## Quando não usar
+
+Se a função não precisa de um objeto, passe os dados como argumento. O custo do `this` é que a função deixa de funcionar fora de quem a chama. O erro mais comum é usar arrow como método de um objeto literal, esperando que `this` seja o objeto.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual o valor de `this` aqui?"
+
+Procure a chamada, não a definição: `new`, `bind`/`call`, objeto antes do ponto, ou nada. Se for arrow, suba para o escopo de fora.
+
+<ExpliqueVoce conceito="this-quem-chamou" lang="pt" pergunta="Por que solta() falha se lanterna.votar() funciona?" />
