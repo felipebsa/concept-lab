@@ -24,11 +24,11 @@ passos:
       - { pt: "Conferindo o código de saída de cada etapa do script.", en: "Checking the exit code of every step of the script." }
     comentada:
       pt: |
-        No GitLab, a cópia diária rodava `pg_dump` 9.2 contra um banco 9.6 e terminava em erro. O bucket estava vazio. Os e-mails de falha do cron eram recusados por falta de assinatura DMARC, então ninguém soube.
+        No GitLab, a cópia diária rodava `pg_dump` 9.2 contra um banco 9.6 e terminava em erro. O bucket estava vazio. Os e-mails de falha do cron eram recusados porque o DMARC não estava configurado para eles, então ninguém soube.
 
         Há uma armadilha parecida no shell: em `pg_dump | gzip`, o código de saída é o do `gzip`. O arquivo existe, o agendador vê sucesso e não há backup. `set -o pipefail` corrige essa parte. Só a restauração prova o resto.
       en: |
-        At GitLab, the daily copy ran `pg_dump` 9.2 against a 9.6 database and ended in error. The bucket was empty. The cron failure emails were rejected for lacking a DMARC signature, so nobody found out.
+        At GitLab, the daily copy ran `pg_dump` 9.2 against a 9.6 database and ended in error. The bucket was empty. The cron failure emails were rejected because DMARC was not set up for them, so nobody found out.
 
         The shell has a similar trap: in `pg_dump | gzip`, the exit code is that of `gzip`. The file exists, the scheduler sees success and there is no backup. `set -o pipefail` fixes that part. Only a restore proves the rest.
     prova:
@@ -81,13 +81,13 @@ passos:
       pt: |
         O engenheiro parou o comando em um ou dois segundos, com cerca de 300 GB já apagados. A cópia escolhida foi um snapshot de disco tirado à mão umas seis horas antes, para um teste em outro ambiente. Os outros caminhos estavam vazios, desligados para o banco ou mais velhos.
 
-        Copiar de volta levou cerca de 18 horas, presas à velocidade do disco. Ficaram perdidos, por estimativa deles, pelo menos 5 mil projetos, 5 mil comentários e uns 700 cadastros. Os repositórios Git não foram afetados.
+        Copiar de volta levou cerca de 18 horas, presas à velocidade do disco. Ficaram perdidos, por estimativa deles, cerca de 5 mil projetos, 5 mil comentários e 700 cadastros novos. Os repositórios Git não foram afetados.
 
         Duas medidas saem daí: quanto dado você aceita perder (RPO) e quanto tempo aceita ficar fora (RTO). Os dois se testam, não se declaram.
       en: |
         The engineer stopped the command within a second or two, with about 300 GB already gone. The copy chosen was a disk snapshot taken by hand some six hours earlier, for a test in another environment. The other routes were empty, not enabled for the database, or older.
 
-        Copying it back took about 18 hours, limited by disk speed. By their estimate at least 5,000 projects, 5,000 comments and some 700 user accounts were lost. The Git repositories were not affected.
+        Copying it back took about 18 hours, limited by disk speed. By their estimate roughly 5,000 projects, 5,000 comments and 700 new user accounts were lost. The Git repositories were not affected.
 
         Two measures come out of this: how much data you accept losing (RPO) and how long you accept being down (RTO). Both are tested, not declared.
     erro_comum:
@@ -122,4 +122,4 @@ passos:
 fontes:
   - { titulo: "GitLab: Postmortem of database outage of January 31", url: "https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/", acessado: 2026-12-25 }
   - { titulo: "PostgreSQL: Continuous Archiving and Point-in-Time Recovery", url: "https://www.postgresql.org/docs/current/continuous-archiving.html", acessado: 2026-12-25 }
-revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
