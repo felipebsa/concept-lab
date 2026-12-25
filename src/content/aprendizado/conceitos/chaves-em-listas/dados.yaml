@@ -18,7 +18,7 @@ quiz:
     alternativas:
       - {"texto": {"pt": "Some junto com o item", "en": "It disappears with the item"}, "explica": {"pt": "Seria assim com uma key do próprio item.", "en": "That is what a key from the item would do."}}
       - {"texto": {"pt": "Passa a aparecer ao lado do segundo item", "en": "It now appears next to the second item"}, "explica": {"pt": "A key 0 continua existindo, então o mesmo campo é reaproveitado.", "en": "Key 0 still exists, so the same field is reused."}, "correta": true}
-      - {"texto": {"pt": "O React percebe a troca de posição e limpa o campo", "en": "React notices the position change and clears the field"}, "explica": {"pt": "Não há aviso nesse caso: a key é única.", "en": "No warning here: the key is unique."}}
+      - {"texto": {"pt": "O React percebe a troca de posição e limpa o campo", "en": "React notices the position change and clears the field"}, "explica": {"pt": "O React só compara as keys, e a key 0 continua existindo.", "en": "React only compares keys, and key 0 still exists."}}
   - pergunta: {"pt": "Qual key serve para uma lista vinda do banco?", "en": "Which key suits a list coming from the database?"}
     alternativas:
       - {"texto": {"pt": "Math.random()", "en": "Math.random()"}, "explica": {"pt": "Muda a cada renderização e recria tudo.", "en": "It changes on every render and recreates everything."}}
