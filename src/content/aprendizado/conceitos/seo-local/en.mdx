@@ -1,0 +1,49 @@
+The site shows one phone, the map another, and the client calls the old one.
+
+## What counts
+
+Relevance (matches the search), distance and prominence (how well known, including reviews and links). [Google's help](https://support.google.com/business/answer/7091?hl=en) (read on 2026-12-24) says you cannot request or pay for local rank. Distance you cannot change; the rest, partly.
+
+## Check the data match
+
+```python roda
+import re
+
+def digits(t):
+    return re.sub(r"\D", "", t)[-11:]
+
+sources = {"site": "(11) 90000-0001",
+           "map": "+55 11 90000-0001",
+           "social": "(11) 90000-0002"}
+```
+
+<Palpite pergunta="How many different numbers are here?">
+
+```python roda
+for name, tel in sources.items():
+    print(name, digits(tel))
+```
+
+```text saida
+site 11900000001
+map 11900000001
+social 11900000002
+```
+
+Two. A different format is not the problem; a different number is.
+
+</Palpite>
+
+## Reviews
+
+Send the link or a QR after the service and answer what arrives. Offering a discount or gift for a review, or to change a bad one, is [forbidden](https://support.google.com/business/answer/3474122?hl=en-GB) (read on 2026-12-24).
+
+## Where the analogy fails
+
+It is neighbourhood word of mouth. It fails because a company sits in the middle, applies rules and can remove what breaks them.
+
+## When not to invest
+
+A business with no premises or service area gains little. The most common mistake is creating the profile and never updating holiday hours.
+
+<ExpliqueVoce conceito="seo-local" lang="en" pergunta="Which piece of your information differs between site, map and social?" />

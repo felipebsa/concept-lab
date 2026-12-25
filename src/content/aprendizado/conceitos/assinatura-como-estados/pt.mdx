@@ -1,0 +1,50 @@
+O cliente cancelou e, na semana seguinte, voltou a ter acesso sozinho.
+
+## Gravar o status não basta
+
+```python roda
+PERMITIDO = {
+    "pendente": {"ativa", "cancelada"},
+    "ativa": {"atrasada", "cancelada"},
+    "atrasada": {"ativa", "cancelada"},
+    "cancelada": set(),
+}
+
+def mudar(atual, novo):
+    return novo if novo in PERMITIDO[atual] else atual
+```
+
+<Palpite pergunta="Chegam ativa, cancelada e um 'ativa' atrasado. Como termina?">
+
+```python roda
+estado = "pendente"
+for aviso in ["ativa", "cancelada", "ativa"]:
+    estado = mudar(estado, aviso)
+    print(aviso, "->", estado)
+```
+
+```text saida
+ativa -> ativa
+cancelada -> cancelada
+ativa -> cancelada
+```
+
+</Palpite>
+
+## As perguntas do cliente
+
+O que cada estado libera? Quantos dias de tolerância no atraso? Quem pode reativar, e por qual ação? Voltar de cancelada é uma assinatura nova, com pagamento novo.
+
+## Ordem
+
+A tabela resolve o caso acima, e não todos: de "atrasada" um "ativa" antigo ainda passaria. Antes de decidir, consulte o estado atual no provedor, como a [documentação da Stripe](https://docs.stripe.com/webhooks) (lida em 24/12/2026) sugere para objetos que faltam.
+
+## Onde a analogia falha
+
+É um semáforo, com sequência fixa. Falha porque o semáforo não recebe ordens atrasadas pelo correio.
+
+## Quando não modelar
+
+Pagamento único sem renovação tem dois estados. O erro mais comum é espalhar `if status ==` pelo código em vez de ter um ponto de mudança.
+
+<ExpliqueVoce conceito="assinatura-como-estados" lang="pt" pergunta="Desenhe os estados da cobrança de um serviço seu." />

@@ -1,0 +1,58 @@
+Quem descobre o endereço do seu webhook pode mandar "pago" sem pagar.
+
+## Assinatura, repetição, idade
+
+```python roda
+import hashlib, hmac
+
+SEGREDO, vistos = b"segredo-de-teste", set()
+
+def assinar(t, corpo):
+    return hmac.new(SEGREDO, f"{t}.{corpo}".encode(),
+                    hashlib.sha256).hexdigest()
+
+def receber(ev, t, corpo, sig, agora):
+    if not hmac.compare_digest(sig, assinar(t, corpo)):
+        return "falso"
+    if agora - t > 300:
+        return "velho"
+    if ev in vistos:
+        return "repetido"
+    vistos.add(ev)
+    return "processar"
+```
+
+<Palpite pergunta="O mesmo aviso duas vezes, depois um com o valor trocado. Três respostas?">
+
+```python roda
+s = assinar(1000, "valor=50")
+print(receber("ev1", 1000, "valor=50", s, 1010))
+print(receber("ev1", 1000, "valor=50", s, 1020))
+print(receber("ev2", 1000, "valor=5000", s, 1020))
+```
+
+```text saida
+processar
+repetido
+falso
+```
+
+</Palpite>
+
+## O que o exemplo não faz
+
+`vistos` vive na memória: em produção é uma coluna única no banco, gravada na mesma transação da mudança. Depois da assinatura, confira a cobrança e o valor no seu registro. Veja [idempotência](/aprendizado/conceito/idempotencia).
+
+## O que a documentação avisa
+
+A [Stripe](https://docs.stripe.com/webhooks) (lida em 24/12/2026) reenvia por até três dias, pode repetir, não garante ordem, pede resposta 2xx rápida e usa HMAC-SHA256 com horário, com tolerância padrão de 5 minutos nas bibliotecas. Outros provedores têm esquemas próprios: siga o do seu e prefira a biblioteca oficial.
+
+## Onde a analogia falha
+
+É uma carta registrada. Falha porque a mesma carta pode chegar duas vezes, ambas autênticas.
+
+## Quando consultar em vez de ouvir
+
+Se o aviso não chegar, pergunte ao provedor periodicamente pelas cobranças abertas. O erro mais comum é confiar na página de "obrigado" do navegador.
+
+<ExpliqueVoce conceito="webhook-confiavel" lang="pt" pergunta="O que acontece no seu sistema se o mesmo aviso chegar duas vezes?" />

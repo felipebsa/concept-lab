@@ -1,0 +1,49 @@
+**This lesson does not replace a lawyer.** It shows what to ask. It is about Brazilian law.
+
+The client stopped paying and says site and domain are theirs. Where is it written?
+
+## The proposal
+
+[Consumer code art. 40](https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm), when it is a consumer relationship, requires a prior estimate with labour, materials, payment terms and dates, valid for ten days unless agreed otherwise. Add: what is excluded, how many revisions, what happens on late payment and at the end.
+
+## Who owns what
+
+[Law 9.609 art. 4](https://www.planalto.gov.br/ccivil_03/leis/l9609.htm) says that, unless agreed otherwise, software made under contract belongs to the contracting party. If you want to reuse your own components, write it. Register the domain in the client's name.
+
+## Personal data
+
+Before creating a field answer: what for, on which [legal basis](https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) (LGPD art. 7) and until when.
+
+```python roda
+fields = {
+    "name": ("booking", 12),
+    "phone": ("confirm time", 12),
+    "tax_id": (None, None),
+}
+```
+
+<Palpite pergunta="Which field should not be on the form?">
+
+```python roda
+for field, (why, months) in fields.items():
+    if not why or not months:
+        print("no reason:", field)
+```
+
+```text saida
+no reason: tax_id
+```
+
+</Palpite>
+
+The person may request access, correction and other art. 18 rights, and a relevant incident must be reported (art. 48). The periods in the example are made up. Laws read on 2026-12-24.
+
+## Where the analogy fails
+
+A contract is a map of the deal. It fails because there are things it cannot change: a clause against the law is not valid just because it is signed.
+
+## When to simplify
+
+A small job fits on one page. The most common mistake is copying a contract from the internet unread.
+
+<ExpliqueVoce conceito="proposta-contrato-e-lgpd" lang="en" pergunta="Which data does your form ask for without needing it?" />

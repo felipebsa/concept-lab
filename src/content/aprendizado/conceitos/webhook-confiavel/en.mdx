@@ -1,0 +1,58 @@
+Whoever finds your webhook address can send "paid" without paying.
+
+## Signature, repeat, age
+
+```python roda
+import hashlib, hmac
+
+SECRET, seen = b"test-secret", set()
+
+def sign(t, body):
+    return hmac.new(SECRET, f"{t}.{body}".encode(),
+                    hashlib.sha256).hexdigest()
+
+def receive(ev, t, body, sig, now):
+    if not hmac.compare_digest(sig, sign(t, body)):
+        return "forged"
+    if now - t > 300:
+        return "stale"
+    if ev in seen:
+        return "repeat"
+    seen.add(ev)
+    return "process"
+```
+
+<Palpite pergunta="The same notice twice, then one with a changed amount. Three answers?">
+
+```python roda
+s = sign(1000, "amount=50")
+print(receive("ev1", 1000, "amount=50", s, 1010))
+print(receive("ev1", 1000, "amount=50", s, 1020))
+print(receive("ev2", 1000, "amount=5000", s, 1020))
+```
+
+```text saida
+process
+repeat
+forged
+```
+
+</Palpite>
+
+## What the example skips
+
+`seen` lives in memory: in production it is a unique column in the database, written in the same transaction as the change. After the signature, check the charge and amount against your record. See [idempotency](/en/aprendizado/conceito/idempotencia).
+
+## What the docs warn
+
+[Stripe](https://docs.stripe.com/webhooks) (read on 2026-12-24) retries for up to three days, may repeat, does not guarantee order, asks for a fast 2xx and uses HMAC-SHA256 with a timestamp, its libraries defaulting to 5 minutes of tolerance. Other providers have their own schemes: follow yours and prefer the official library.
+
+## Where the analogy fails
+
+It is registered mail. It fails because the same letter may arrive twice, both genuine.
+
+## When to ask instead of listen
+
+If a notice never comes, poll the provider for open charges. The most common mistake is trusting the browser's "thank you" page.
+
+<ExpliqueVoce conceito="webhook-confiavel" lang="en" pergunta="What happens in your system if the same notice arrives twice?" />

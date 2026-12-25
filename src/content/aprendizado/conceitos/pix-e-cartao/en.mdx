@@ -1,0 +1,56 @@
+The shop owner checked the "receipt" on the customer's screen, and the money never arrived.
+
+## Two QR codes and a recurrence
+
+The [Central Bank manual](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf) (read on 2026-12-24): a static code holds everything, only the key being mandatory; a dynamic one holds an address from which the app fetches the charge. For monthly fees, [Pix Automático](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/pix-automatico-FAQ-participantes.pdf) debits after the payer authorises it, and that can be cancelled.
+
+## The check code
+
+The "copy and paste" string ends in a CRC16. The standard library computes it:
+
+```python roda
+import binascii
+
+def crc(t):
+    return format(binascii.crc_hqx(t.encode(), 0xFFFF), "04X")
+
+print(crc("123456789"))
+```
+
+```text saida
+29B1
+```
+
+<Palpite pergunta="If someone changes the amount in the text and recomputes the CRC, is the code still valid?">
+
+```python roda
+a = "amount=10.00|6304"
+b = "amount=99.00|6304"
+print(crc(a) != crc(b))
+```
+
+```text saida
+True
+```
+
+The CRC changes, and the forger only has to recompute it. It catches typos and bad scans, not fraud. (The text above is simplified; it is not a full BR Code.)
+
+</Palpite>
+
+## Who confirms
+
+The order turns "paid" when **your** server hears from the bank or provider, amount checked. Never from a screenshot.
+
+## Cards and gateways
+
+For cards use the provider's form: the number does not pass through your server. Fees and payout times vary and change; check the provider's table on the day and put the date in the proposal.
+
+## Where the analogy fails
+
+A static QR is the sign on the counter. It fails because the sign does not say who paid what: two equal payments blur together.
+
+## When not to integrate
+
+Ten sales a month can be checked on the statement. The most common mistake is automating before there is volume.
+
+<ExpliqueVoce conceito="pix-e-cartao" lang="en" pergunta="How would your client know today that a Pix really arrived?" />

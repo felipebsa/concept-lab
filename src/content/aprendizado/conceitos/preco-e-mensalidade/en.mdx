@@ -1,0 +1,52 @@
+You charged a round figure, the client asked for "just one more thing" for three weeks, and your hour came out nearly free.
+
+## The sum
+
+The numbers are **made up**, to show the method. Use yours.
+
+```python roda
+HOUR = 40
+def price(hours, direct, margin):
+    cost = hours * HOUR + direct
+    return round(cost * (1 + margin))
+
+print(price(20, 100, 0.20))
+```
+
+```text saida
+1080
+```
+
+<Palpite pergunta="Charging 1080 and spending 35 hours, what did you earn per hour?">
+
+```python roda
+print(round((1080 - 100) / 35, 2))
+```
+
+```text saida
+28.0
+```
+
+Less than the planned 40, and no margin at all.
+
+</Palpite>
+
+Adding direct costs, indirect costs, taxes and margin follows [Sebrae's guide](https://sebrae.com.br/content/dam/portal-sebrae/na/midias/documentos/pdfs/ebook_precificacao-mei-contrata-brasil.pdf) (read on 2026-12-24). Tax depends on your regime: check the current amount or ask an accountant.
+
+## The monthly fee
+
+List what it pays: hosting, domain, backups, fixes and how many hours of changes. Beyond that there is an hourly price, agreed beforehand.
+
+## The offer
+
+The owner buys a result: being found and getting orders. Say that without inventing how many customers they will gain.
+
+## Where the analogy fails
+
+It is a recipe: add the ingredients. It fails because your biggest ingredient, time, is the one you estimate worst. Log the hours of each project.
+
+## When to discount
+
+First clients may get one, in exchange for something written, like becoming a portfolio case. The most common mistake is a discount with no end date and nothing in return.
+
+<ExpliqueVoce conceito="preco-e-mensalidade" lang="en" pergunta="How many hours did your last project take, talks and tweaks included?" />

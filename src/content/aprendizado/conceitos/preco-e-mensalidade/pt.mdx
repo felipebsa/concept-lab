@@ -1,0 +1,52 @@
+Você cobrou um valor redondo, o cliente pediu "só mais uma coisa" por três semanas, e a hora saiu quase de graça.
+
+## A conta
+
+Os números são **inventados**, para mostrar o método. Use os seus.
+
+```python roda
+HORA = 40
+def preco(horas, diretos, margem):
+    custo = horas * HORA + diretos
+    return round(custo * (1 + margem))
+
+print(preco(20, 100, 0.20))
+```
+
+```text saida
+1080
+```
+
+<Palpite pergunta="Cobrando 1080 e gastando 35 horas, quanto recebeu por hora?">
+
+```python roda
+print(round((1080 - 100) / 35, 2))
+```
+
+```text saida
+28.0
+```
+
+Menos que os 40 planejados, e sem margem nenhuma.
+
+</Palpite>
+
+A ordem de somar custos diretos, indiretos, impostos e margem segue o [guia do Sebrae](https://sebrae.com.br/content/dam/portal-sebrae/na/midias/documentos/pdfs/ebook_precificacao-mei-contrata-brasil.pdf) (lido em 24/12/2026). Imposto depende do seu regime: confira o valor vigente, ou pergunte a um contador.
+
+## Mensalidade
+
+Liste o que ela paga: hospedagem, domínio, cópia de segurança, correções e quantas horas de alteração. O que passar disso tem preço por hora, combinado antes.
+
+## A oferta
+
+O dono do negócio compra resultado: ser achado e receber pedido. Diga isso sem inventar número de clientes que ele vai ganhar.
+
+## Onde a analogia falha
+
+É uma receita: some os ingredientes. Falha porque o seu maior ingrediente, o tempo, é o que você mais erra ao estimar. Anote as horas de cada projeto.
+
+## Quando dar desconto
+
+Os primeiros clientes podem ter, em troca de algo escrito, como virar caso no portfólio. O erro mais comum é desconto sem prazo e sem contrapartida.
+
+<ExpliqueVoce conceito="preco-e-mensalidade" lang="pt" pergunta="Quantas horas levou o seu último projeto, contando conversa e ajuste?" />

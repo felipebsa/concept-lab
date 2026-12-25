@@ -1,0 +1,49 @@
+O telefone do site é um, o do mapa é outro, e o cliente liga para o antigo.
+
+## O que pesa
+
+Relevância (combina com a busca), distância e destaque (o quanto é conhecido, incluindo avaliações e links). A [ajuda do Google](https://support.google.com/business/answer/7091?hl=en) (lida em 24/12/2026) diz que não há como pedir nem pagar posição local. Distância você não muda; o resto, em parte.
+
+## Conferir se os dados batem
+
+```python roda
+import re
+
+def so_digitos(t):
+    return re.sub(r"\D", "", t)[-11:]
+
+fontes = {"site": "(11) 90000-0001",
+          "mapa": "+55 11 90000-0001",
+          "rede": "(11) 90000-0002"}
+```
+
+<Palpite pergunta="Quantos números diferentes há aqui?">
+
+```python roda
+for nome, tel in fontes.items():
+    print(nome, so_digitos(tel))
+```
+
+```text saida
+site 11900000001
+mapa 11900000001
+rede 11900000002
+```
+
+Dois. O formato diferente não é o problema; o número diferente é.
+
+</Palpite>
+
+## Avaliações
+
+Mande o link ou um QR depois do serviço e responda o que chegar. Oferecer desconto ou brinde por avaliação, ou para mudar uma negativa, é [proibido](https://support.google.com/business/answer/3474122?hl=en-GB) (lido em 24/12/2026).
+
+## Onde a analogia falha
+
+É o boca a boca do bairro. Falha porque aqui há uma empresa no meio que aplica regras e pode remover o que violar.
+
+## Quando não investir
+
+Negócio sem atendimento presencial nem área de atuação ganha pouco com isso. O erro mais comum é criar perfil e nunca atualizar o horário de feriado.
+
+<ExpliqueVoce conceito="seo-local" lang="pt" pergunta="Que informação sua está diferente entre site, mapa e rede social?" />

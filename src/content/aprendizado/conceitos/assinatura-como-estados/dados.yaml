@@ -1,0 +1,41 @@
+id: assinatura-como-estados
+trilha: negocio
+nivel: 2
+pergunta: { pt: "Como um aviso atrasado pode reativar uma assinatura cancelada?", en: "How can a late notice revive a cancelled subscription?" }
+resposta:
+  pt: "Se cada aviso apenas grava um status, o último a chegar vence, mesmo sendo antigo. Modele estados e transições permitidas: de cancelada não se volta por um aviso de pagamento."
+  en: "If each notice just writes a status, the last to arrive wins, even if old. Model states and allowed transitions: a payment notice cannot bring back a cancelled one."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "Mensalidade é o centro do modelo de negócio.", en: "Monthly billing is the heart of the business." }
+prerequisitos: [webhook-confiavel]
+fontes:
+  - { titulo: "Stripe: Webhooks", url: "https://docs.stripe.com/webhooks", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Avisos chegam: cancelada, depois um 'pago' antigo. O correto?", en: "Notices: cancelled, then an old 'paid'. Correct?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Continua cancelada", en: "Stays cancelled" }
+        explica: { pt: "A transição não é permitida.", en: "The transition is not allowed." }
+      - texto: { pt: "Volta a ativa", en: "Becomes active" }
+        explica: { pt: "É o defeito.", en: "That is the bug." }
+      - texto: { pt: "Apaga tudo", en: "Delete everything" }
+        explica: { pt: "Não.", en: "No." }
+  - pergunta: { pt: "O provedor garante a ordem?", en: "Does the provider guarantee order?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não", en: "No" }
+        explica: { pt: "A documentação avisa.", en: "The docs warn." }
+      - texto: { pt: "Sim", en: "Yes" }
+        explica: { pt: "Não.", en: "No." }
+      - texto: { pt: "Só no cartão", en: "Only for cards" }
+        explica: { pt: "Não.", en: "No." }
+  - pergunta: { pt: "Pagamento falhou. O acesso deve...", en: "Payment failed. Access should..." }
+    alternativas:
+      - correta: true
+        texto: { pt: "Seguir a regra combinada, como um prazo de tolerância", en: "Follow the agreed rule, such as a grace period" }
+        explica: { pt: "É decisão de negócio escrita.", en: "A written business decision." }
+      - texto: { pt: "Sumir sempre na hora", en: "Always vanish at once" }
+        explica: { pt: "Depende do combinado.", en: "It depends on the agreement." }
+      - texto: { pt: "Nunca mudar", en: "Never change" }
+        explica: { pt: "Também não.", en: "Nor that." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

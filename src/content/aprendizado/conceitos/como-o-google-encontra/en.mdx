@@ -1,0 +1,57 @@
+"I published last week and it does not show up even by name." Before touching the copy, find where it stopped.
+
+## Three stages
+
+1. **Crawl**: a bot downloads the page, running its JavaScript with a recent Chrome.
+2. **Index**: the content is analysed and stored.
+3. **Serve**: for a query, relevant pages are ranked.
+
+## A toy model
+
+This is not Google's algorithm. It shows why links matter.
+
+```python roda
+links = {"/": ["/services"], "/services": ["/"],
+         "/promo": [], "/thanks": []}
+links["/"].append("/thanks")
+noindex = {"/thanks"}
+
+queue, seen = ["/"], []
+while queue:
+    p = queue.pop(0)
+    if p not in seen:
+        seen.append(p)
+        queue += links[p]
+```
+
+<Palpite pergunta="Which pages are discovered, and which get indexed?">
+
+```python roda
+print(sorted(seen))
+print(sorted(set(seen) - noindex))
+```
+
+```text saida
+['/', '/services', '/thanks']
+['/', '/services']
+```
+
+`/promo` has no link: nobody gets there. `/thanks` is visited and left out on purpose.
+
+</Palpite>
+
+## What to check, in order
+
+In Search Console, inspect the URL: was it discovered? could the bot download it? is there a `noindex` left from staging? Only then discuss ranking. Changes take from hours to months, and the client should hear that beforehand.
+
+Google states it takes no payment to crawl more or rank higher ([How Search works](https://developers.google.com/search/docs/fundamentals/how-search-works), read on 2026-12-24).
+
+## Where the analogy fails
+
+It is a library cataloguing books. It fails because the librarian does not chase every book and may choose not to shelve yours.
+
+## When not to worry
+
+An internal system or logged-in area need not be found. The most common mistake is promising page one.
+
+<ExpliqueVoce conceito="como-o-google-encontra" lang="en" pergunta="Explain to a bakery owner why the new site does not show up yet." />

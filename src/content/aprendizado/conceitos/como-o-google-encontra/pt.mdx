@@ -1,0 +1,57 @@
+"Publiquei semana passada e não aparece nem pelo nome." Antes de mexer no texto, descubra onde parou.
+
+## Três etapas
+
+1. **Rastrear**: um robô baixa a página, e executa o JavaScript com uma versão recente do Chrome.
+2. **Indexar**: o conteúdo é analisado e guardado.
+3. **Exibir**: para uma busca, as páginas relevantes são ordenadas.
+
+## Um modelo de brinquedo
+
+Não é o algoritmo do Google. Serve para ver por que links importam.
+
+```python roda
+links = {"/": ["/servicos"], "/servicos": ["/"],
+         "/promocao": [], "/obrigado": []}
+links["/"].append("/obrigado")
+noindex = {"/obrigado"}
+
+fila, visto = ["/"], []
+while fila:
+    p = fila.pop(0)
+    if p not in visto:
+        visto.append(p)
+        fila += links[p]
+```
+
+<Palpite pergunta="Quais páginas são descobertas, e quais entram no índice?">
+
+```python roda
+print(sorted(visto))
+print(sorted(set(visto) - noindex))
+```
+
+```text saida
+['/', '/obrigado', '/servicos']
+['/', '/servicos']
+```
+
+`/promocao` não tem link: ninguém chega. `/obrigado` é visitada e fica fora por escolha.
+
+</Palpite>
+
+## O que conferir, nesta ordem
+
+No Search Console, inspecione a URL: foi descoberta? o robô conseguiu baixar? há `noindex` esquecido do ambiente de teste? Só depois disso vale discutir posição. Mudanças levam de horas a meses, e isso precisa estar dito ao cliente antes.
+
+O Google afirma que não aceita pagamento para rastrear mais ou posicionar melhor ([How Search works](https://developers.google.com/search/docs/fundamentals/how-search-works), lido em 24/12/2026).
+
+## Onde a analogia falha
+
+É uma biblioteca que cataloga livros. Falha porque o bibliotecário não vai atrás de todo livro e pode decidir não pôr o seu na estante.
+
+## Quando não se preocupar
+
+Sistema interno ou área logada não precisa ser achado. O erro mais comum é prometer primeira página.
+
+<ExpliqueVoce conceito="como-o-google-encontra" lang="pt" pergunta="Explique a um dono de padaria por que o site novo ainda não aparece." />

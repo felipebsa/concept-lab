@@ -1,0 +1,56 @@
+"No meu notebook abre na hora." O cliente dele usa um celular de entrada no 4G.
+
+## Três medidas
+
+| Medida | Pergunta | Bom |
+| :- | :- | :- |
+| LCP | o principal apareceu? | ≤ 2,5 s |
+| INP | responde ao toque? | ≤ 200 ms |
+| CLS | o layout pula? | ≤ 0,1 |
+
+## A média engana
+
+```python roda
+def p75(v):
+    v = sorted(v)
+    return v[-(-len(v) * 75 // 100) - 1]
+
+lcp = [1.2, 1.3, 1.4, 1.5, 1.6, 3.8, 4.0, 4.2]
+print(round(sum(lcp) / len(lcp), 2))
+```
+
+```text saida
+2.38
+```
+
+<Palpite pergunta="A média é 2,38 s, abaixo de 2,5. O site passa?">
+
+```python roda
+print(p75(lcp))
+```
+
+```text saida
+3.8
+```
+
+Não. Uma em cada quatro visitas demora 3,8 s ou mais.
+
+</Palpite>
+
+## Campo e laboratório
+
+Dados de campo vêm de visitantes reais (PageSpeed Insights, Search Console). O Lighthouse simula: ajuda a achar a causa, e não mede INP. Site novo pode não ter dados de campo ainda. Critérios na [web.dev](https://web.dev/articles/vitals) (lida em 24/12/2026).
+
+## Causas comuns
+
+LCP: imagem de capa enorme ou carregada tarde. CLS: imagem sem dimensões, aviso que empurra o texto. INP: muito JavaScript na hora do toque.
+
+## Onde a analogia falha
+
+É uma prova com três matérias. Falha porque nota alta numa não compensa a outra.
+
+## Quando parar
+
+Passou nas três no campo: o próximo real gasto rende mais em conteúdo. O erro mais comum é perseguir nota 100 no Lighthouse.
+
+<ExpliqueVoce conceito="core-web-vitals" lang="pt" pergunta="Rode o PageSpeed num site seu: os dados são de campo ou de laboratório?" />

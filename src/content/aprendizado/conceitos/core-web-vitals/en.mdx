@@ -1,0 +1,56 @@
+"On my laptop it opens at once." The client's customer has an entry-level phone on 4G.
+
+## Three measures
+
+| Measure | Question | Good |
+| :- | :- | :- |
+| LCP | did the main thing show? | ≤ 2.5 s |
+| INP | does it answer a tap? | ≤ 200 ms |
+| CLS | does the layout jump? | ≤ 0.1 |
+
+## The average misleads
+
+```python roda
+def p75(v):
+    v = sorted(v)
+    return v[-(-len(v) * 75 // 100) - 1]
+
+lcp = [1.2, 1.3, 1.4, 1.5, 1.6, 3.8, 4.0, 4.2]
+print(round(sum(lcp) / len(lcp), 2))
+```
+
+```text saida
+2.38
+```
+
+<Palpite pergunta="The average is 2.38 s, under 2.5. Does the site pass?">
+
+```python roda
+print(p75(lcp))
+```
+
+```text saida
+3.8
+```
+
+No. One visit in four takes 3.8 s or more.
+
+</Palpite>
+
+## Field and lab
+
+Field data comes from real visitors (PageSpeed Insights, Search Console). Lighthouse simulates: good for finding causes, and it does not measure INP. A new site may have no field data yet. Criteria on [web.dev](https://web.dev/articles/vitals) (read on 2026-12-24).
+
+## Common causes
+
+LCP: a huge or late hero image. CLS: images without dimensions, a banner pushing text. INP: heavy JavaScript at tap time.
+
+## Where the analogy fails
+
+It is an exam with three subjects. It fails because a high mark in one does not offset another.
+
+## When to stop
+
+Passing all three in the field: the next hour pays more in content. The most common mistake is chasing 100 in Lighthouse.
+
+<ExpliqueVoce conceito="core-web-vitals" lang="en" pergunta="Run PageSpeed on a site of yours: is the data field or lab?" />

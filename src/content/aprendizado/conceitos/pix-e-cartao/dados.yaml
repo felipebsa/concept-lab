@@ -1,0 +1,41 @@
+id: pix-e-cartao
+trilha: negocio
+nivel: 2
+pergunta: { pt: "Qual a diferença entre QR Pix estático e dinâmico?", en: "What is the difference between static and dynamic Pix QR codes?" }
+resposta:
+  pt: "O estático carrega os dados dentro dele e pode ser reusado, com ou sem valor. O dinâmico carrega um endereço, e os dados da cobrança vêm do provedor. Em nenhum dos dois o comprovante do cliente confirma pagamento."
+  en: "A static code carries the data inside and can be reused, with or without an amount. A dynamic code carries an address, and the charge data comes from the provider. In neither does the customer's receipt confirm payment."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "Quase todo cliente no Brasil quer Pix.", en: "Nearly every client in Brazil wants Pix." }
+fontes:
+  - { titulo: "Banco Central: Manual de Padrões para Iniciação do Pix", url: "https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf", acessado: 2026-12-24 }
+  - { titulo: "Banco Central: FAQ Pix Automático", url: "https://www.bcb.gov.br/content/estabilidadefinanceira/pix/pix-automatico-FAQ-participantes.pdf", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Onde ficam os dados de um QR dinâmico?", en: "Where is a dynamic QR's data?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Numa URL consultada pelo pagador", en: "At a URL the payer's app fetches" }
+        explica: { pt: "O QR leva o link.", en: "The code carries the link." }
+      - texto: { pt: "Todos no desenho", en: "All in the image" }
+        explica: { pt: "Isso é o estático.", en: "That is static." }
+      - texto: { pt: "No celular do lojista", en: "On the merchant's phone" }
+        explica: { pt: "Não.", en: "No." }
+  - pergunta: { pt: "O CRC do BR Code protege contra fraude?", en: "Does the BR Code CRC protect against fraud?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não; só detecta erro de leitura", en: "No; it only catches read errors" }
+        explica: { pt: "Qualquer um recalcula.", en: "Anyone can recompute it." }
+      - texto: { pt: "Sim", en: "Yes" }
+        explica: { pt: "Não há segredo.", en: "There is no secret." }
+      - texto: { pt: "Só no dinâmico", en: "Only on dynamic" }
+        explica: { pt: "Também não.", en: "Not there either." }
+  - pergunta: { pt: "Pix Automático serve para...", en: "Pix Automático is for..." }
+    alternativas:
+      - correta: true
+        texto: { pt: "Cobranças periódicas autorizadas pelo pagador", en: "Recurring charges the payer authorised" }
+        explica: { pt: "Precisa de autorização prévia.", en: "It needs prior authorisation." }
+      - texto: { pt: "Qualquer compra única", en: "Any one-off purchase" }
+        explica: { pt: "Não se aplica.", en: "It does not apply." }
+      - texto: { pt: "Debitar sem pedir", en: "Debiting without asking" }
+        explica: { pt: "Não.", en: "No." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

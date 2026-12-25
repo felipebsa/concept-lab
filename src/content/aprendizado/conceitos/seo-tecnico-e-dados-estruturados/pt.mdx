@@ -1,0 +1,53 @@
+`site.com/cortes`, `www.site.com/cortes/` e `site.com/cortes?utm=x` mostram a mesma página.
+
+## Um endereço só
+
+Redirecionamento permanente é o sinal mais forte; `<link rel="canonical">` vem depois; estar no sitemap é sinal fraco. Não use `robots.txt` para isso: a URL bloqueada ainda pode ser indexada, sem conteúdo ([Google](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls), lido em 24/12/2026).
+
+## Dados estruturados
+
+É o mesmo que está na tela, num formato que a máquina lê.
+
+```python roda
+import json
+
+negocio = {"@context": "https://schema.org",
+  "@type": "HairSalon", "name": "Salão Exemplo",
+  "telephone": "+55 11 0000-0000"}
+
+def faltam(d):
+    return [c for c in ("name", "address") if c not in d]
+```
+
+<Palpite pergunta="O que falta para o LocalBusiness ser válido?">
+
+```python roda
+print(faltam(negocio))
+negocio["address"] = {"@type": "PostalAddress",
+  "streetAddress": "Rua Exemplo, 1",
+  "addressLocality": "São Paulo"}
+print(faltam(negocio))
+```
+
+```text saida
+['address']
+[]
+```
+
+</Palpite>
+
+O resultado vai na página dentro de `<script type="application/ld+json">`. Teste no Rich Results Test do Google. Essa checagem de duas chaves é só ilustração: o teste oficial olha muito mais.
+
+## O resto da lista
+
+`<title>` e descrição próprios por página, um `h1` que diga o assunto, imagens com `alt`, sitemap enviado no Search Console e `noindex` removido na publicação.
+
+## Onde a analogia falha
+
+É a etiqueta de um produto. Falha porque etiqueta que não bate com o conteúdo, aqui, pode tirar o recurso da busca.
+
+## Quando não marcar
+
+Não marque o que não está na página, nem avaliações que você mesmo escreveu. O erro mais comum é copiar o JSON de outro negócio e esquecer um campo.
+
+<ExpliqueVoce conceito="seo-tecnico-e-dados-estruturados" lang="pt" pergunta="Que três endereços do seu site mostram a mesma coisa?" />

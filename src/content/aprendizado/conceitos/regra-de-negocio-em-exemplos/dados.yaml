@@ -1,0 +1,40 @@
+id: regra-de-negocio-em-exemplos
+trilha: negocio
+nivel: 1
+pergunta: { pt: "Como transformar o que o cliente diz numa regra que se testa?", en: "How do you turn what the client says into a testable rule?" }
+resposta:
+  pt: "Para cada regra, peça exemplos concretos, inclusive no limite, e anote o que ninguém soube responder. Cada exemplo vira um teste. Pergunte sobre o que já aconteceu, não sobre o que a pessoa acha que faria."
+  en: "For each rule ask for concrete examples, including the edge, and note what nobody could answer. Each example becomes a test. Ask about what has happened, not what the person thinks they would do."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "Regra mal entendida é retrabalho de graça.", en: "A misread rule is free rework." }
+fontes:
+  - { titulo: "Cucumber: Example Mapping", url: "https://cucumber.io/docs/bdd/example-mapping/", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "'Cancela até 2 h antes'. Qual pergunta falta?", en: "'Cancel up to 2 h before'. Which question is missing?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "E exatamente 2 h antes?", en: "And exactly 2 h before?" }
+        explica: { pt: "O limite decide o código.", en: "The edge decides the code." }
+      - texto: { pt: "Qual a cor do botão?", en: "What colour is the button?" }
+        explica: { pt: "Não é regra.", en: "Not a rule." }
+      - texto: { pt: "Qual banco usar?", en: "Which database?" }
+        explica: { pt: "Não é do cliente.", en: "Not the client's call." }
+  - pergunta: { pt: "No Example Mapping, o cartão vermelho é...", en: "In Example Mapping, a red card is..." }
+    alternativas:
+      - correta: true
+        texto: { pt: "Uma pergunta sem resposta", en: "An unanswered question" }
+        explica: { pt: "Fica visível.", en: "It stays visible." }
+      - texto: { pt: "Uma regra", en: "A rule" }
+        explica: { pt: "É azul.", en: "That is blue." }
+      - texto: { pt: "Um exemplo", en: "An example" }
+        explica: { pt: "É verde.", en: "That is green." }
+  - pergunta: { pt: "Melhor pergunta?", en: "Best question?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Como foi o último cancelamento?", en: "How did the last cancellation go?" }
+        explica: { pt: "Traz o que acontece de fato.", en: "It brings what really happens." }
+      - texto: { pt: "Você usaria um app?", en: "Would you use an app?" }
+        explica: { pt: "Convida a um sim educado.", en: "It invites a polite yes." }
+      - texto: { pt: "Quer relatórios?", en: "Do you want reports?" }
+        explica: { pt: "Todo mundo quer.", en: "Everyone does." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

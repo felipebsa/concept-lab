@@ -1,0 +1,49 @@
+**Esta aula não substitui um advogado.** Ela mostra o que perguntar.
+
+O cliente parou de pagar e diz que o site e o domínio são dele. Onde está escrito?
+
+## A proposta
+
+O [CDC, art. 40](https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm), quando há relação de consumo, pede orçamento prévio com mão de obra, materiais, condições de pagamento e datas, válido por dez dias salvo combinação. Some: o que não está incluído, quantas revisões, o que acontece no atraso e no fim.
+
+## De quem é o quê
+
+A [Lei 9.609, art. 4](https://www.planalto.gov.br/ccivil_03/leis/l9609.htm) diz que, salvo estipulação em contrário, o software feito sob contrato pertence a quem contratou. Se você quer reaproveitar componentes seus, escreva. Registre o domínio no nome do cliente.
+
+## Dados pessoais
+
+Antes de criar o campo, responda: para quê, com que [base legal](https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) (art. 7 da LGPD) e até quando.
+
+```python roda
+campos = {
+    "nome": ("agendar", 12),
+    "telefone": ("confirmar horario", 12),
+    "cpf": (None, None),
+}
+```
+
+<Palpite pergunta="Qual campo não deveria estar no formulário?">
+
+```python roda
+for campo, (para, meses) in campos.items():
+    if not para or not meses:
+        print("sem motivo:", campo)
+```
+
+```text saida
+sem motivo: cpf
+```
+
+</Palpite>
+
+O titular pode pedir acesso, correção e outros direitos do art. 18, e incidente relevante precisa ser comunicado (art. 48). Os prazos do exemplo são inventados. Leis lidas em 24/12/2026.
+
+## Onde a analogia falha
+
+Contrato é um mapa do combinado. Falha porque há coisas que ele não pode mudar: cláusula contra a lei não vale por estar assinada.
+
+## Quando simplificar
+
+Trabalho pequeno cabe em uma página. O erro mais comum é copiar contrato da internet sem ler.
+
+<ExpliqueVoce conceito="proposta-contrato-e-lgpd" lang="pt" pergunta="Que dado o seu formulário pede sem precisar?" />

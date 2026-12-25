@@ -1,0 +1,50 @@
+"Customers can cancel up to two hours before." You build it, and in week one there is a fight.
+
+## Examples instead of adjectives
+
+[Example Mapping](https://cucumber.io/docs/bdd/example-mapping/) (read on 2026-12-24) uses cards: the story, the rules, an example per rule and open questions.
+
+| Example | Allowed? |
+| :- | :- |
+| 3 h left | yes |
+| 1 h left | no |
+| exactly 2 h | ? |
+
+## The edge becomes a test
+
+```python roda
+def can_cancel(minutes):
+    return minutes > 120
+
+cases = [(180, True), (60, False), (120, True)]
+```
+
+<Palpite pergunta="Which case fails if the owner says exactly 2 h still counts?">
+
+```python roda
+for minutes, expected in cases:
+    if can_cancel(minutes) != expected:
+        print("fails at", minutes)
+```
+
+```text saida
+fails at 120
+```
+
+`>` should be `>=`. The owner decides, not the developer.
+
+</Palpite>
+
+## Questions that pay off
+
+"How did the last case go?" "What do you do when it goes wrong?" "Who may make an exception?" And repeat the rule in their words before closing.
+
+## Where the analogy fails
+
+It is a doctor taking a history. It fails because a patient feels the symptom, while the owner often never had to put the rule into words.
+
+## When not to detail
+
+Page copy and colour need no table. The most common mistake is showing screens before understanding the rule.
+
+<ExpliqueVoce conceito="regra-de-negocio-em-exemplos" lang="en" pergunta="Take a rule of a business you know and write the edge example." />

@@ -1,0 +1,40 @@
+id: core-web-vitals
+trilha: negocio
+nivel: 2
+pergunta: { pt: "O que são LCP, INP e CLS, e quando um site passa?", en: "What are LCP, INP and CLS, and when does a site pass?" }
+resposta:
+  pt: "Carregamento (LCP até 2,5 s), resposta ao toque (INP até 200 ms) e estabilidade visual (CLS até 0,1). Vale o percentil 75 das visitas reais, separado entre celular e computador, nas três."
+  en: "Loading (LCP within 2.5 s), responsiveness (INP within 200 ms) and visual stability (CLS up to 0.1). It is the 75th percentile of real visits, split by mobile and desktop, for all three."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "Aparece em auditoria e em conversa com cliente.", en: "It comes up in audits and client talks." }
+fontes:
+  - { titulo: "web.dev: Web Vitals", url: "https://web.dev/articles/vitals", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Média de LCP 2,0 s. O site passa?", en: "Average LCP 2.0 s. Does it pass?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não dá para saber pela média", en: "The average cannot tell" }
+        explica: { pt: "O critério é o percentil 75.", en: "The criterion is the 75th percentile." }
+      - texto: { pt: "Sim", en: "Yes" }
+        explica: { pt: "A média esconde os lentos.", en: "The average hides slow visits." }
+      - texto: { pt: "Não", en: "No" }
+        explica: { pt: "Também não se conclui.", en: "Nor can you conclude that." }
+  - pergunta: { pt: "Qual o Lighthouse não mede?", en: "Which does Lighthouse not measure?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "INP", en: "INP" }
+        explica: { pt: "Não há usuário interagindo.", en: "No user interacts." }
+      - texto: { pt: "LCP", en: "LCP" }
+        explica: { pt: "Mede.", en: "It does." }
+      - texto: { pt: "CLS", en: "CLS" }
+        explica: { pt: "Mede.", en: "It does." }
+  - pergunta: { pt: "Imagem sem largura e altura piora qual?", en: "An image with no width and height worsens which?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "CLS", en: "CLS" }
+        explica: { pt: "O conteúdo pula quando ela chega.", en: "Content jumps when it arrives." }
+      - texto: { pt: "INP", en: "INP" }
+        explica: { pt: "Não é toque.", en: "Not input." }
+      - texto: { pt: "Nenhum", en: "None" }
+        explica: { pt: "Piora.", en: "It does." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

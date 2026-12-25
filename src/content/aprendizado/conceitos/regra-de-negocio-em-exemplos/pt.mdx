@@ -1,0 +1,50 @@
+"O cliente pode cancelar até duas horas antes." Você programa, e na primeira semana há briga.
+
+## Exemplos no lugar de adjetivos
+
+O [Example Mapping](https://cucumber.io/docs/bdd/example-mapping/) (lido em 24/12/2026) usa cartões: a história, as regras, um exemplo para cada regra e as perguntas em aberto.
+
+| Exemplo | Pode? |
+| :- | :- |
+| faltam 3 h | sim |
+| falta 1 h | não |
+| faltam exatas 2 h | ? |
+
+## O limite vira teste
+
+```python roda
+def pode_cancelar(minutos):
+    return minutos > 120
+
+casos = [(180, True), (60, False), (120, True)]
+```
+
+<Palpite pergunta="Qual caso falha, se o dono disser que com 2 h em ponto ainda pode?">
+
+```python roda
+for minutos, esperado in casos:
+    if pode_cancelar(minutos) != esperado:
+        print("falha em", minutos)
+```
+
+```text saida
+falha em 120
+```
+
+O `>` devia ser `>=`. Quem decide é o dono, não o programador.
+
+</Palpite>
+
+## Perguntas que rendem
+
+"Como foi o último caso?" "O que você faz quando dá errado?" "Quem pode abrir exceção?" E repita a regra com as palavras dele antes de fechar.
+
+## Onde a analogia falha
+
+É um médico fazendo anamnese. Falha porque o paciente sente o sintoma, e o dono muitas vezes nunca precisou pôr a regra em palavras.
+
+## Quando não detalhar
+
+Texto de página e cor não pedem tabela. O erro mais comum é mostrar telas antes de entender a regra.
+
+<ExpliqueVoce conceito="regra-de-negocio-em-exemplos" lang="pt" pergunta="Pegue uma regra de um negócio que você conhece e escreva o exemplo do limite." />

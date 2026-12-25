@@ -1,0 +1,50 @@
+The client cancelled and, a week later, had access again on its own.
+
+## Writing the status is not enough
+
+```python roda
+ALLOWED = {
+    "pending": {"active", "cancelled"},
+    "active": {"late", "cancelled"},
+    "late": {"active", "cancelled"},
+    "cancelled": set(),
+}
+
+def change(current, new):
+    return new if new in ALLOWED[current] else current
+```
+
+<Palpite pergunta="Active, cancelled and a late 'active' arrive. How does it end?">
+
+```python roda
+state = "pending"
+for notice in ["active", "cancelled", "active"]:
+    state = change(state, notice)
+    print(notice, "->", state)
+```
+
+```text saida
+active -> active
+cancelled -> cancelled
+active -> cancelled
+```
+
+</Palpite>
+
+## The client's questions
+
+What does each state unlock? How many grace days when late? Who can reactivate, and how? Coming back from cancelled is a new subscription with a new payment.
+
+## Order
+
+The table solves the case above, not all: from "late" an old "active" would still pass. Before deciding, query the current state at the provider, as [Stripe's docs](https://docs.stripe.com/webhooks) (read on 2026-12-24) suggest for missing objects.
+
+## Where the analogy fails
+
+It is a traffic light with a fixed sequence. It fails because a traffic light gets no late orders by mail.
+
+## When not to model
+
+A one-off payment with no renewal has two states. The most common mistake is scattering `if status ==` instead of one place that changes it.
+
+<ExpliqueVoce conceito="assinatura-como-estados" lang="en" pergunta="Draw the billing states of a service of yours." />
