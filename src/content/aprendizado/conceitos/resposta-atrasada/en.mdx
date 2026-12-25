@@ -65,7 +65,7 @@ We tested both traps in Chromium. An aborted request rejects with the name `Abor
 
 A data library or the framework's loading already handles order and cache. The most common mistake is fetching in an effect with no cleanup or error handling.
 
-## How it is asked
+## How it gets asked
 
 **Common question:** "How do you avoid stale results in a search?" A cleanup that ignores or aborts the previous request. Add what the screen shows while loading and on failure; debounce cuts requests but does not fix ordering.
 

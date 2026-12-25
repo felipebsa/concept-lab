@@ -25,7 +25,7 @@ Many projects apply `box-sizing: border-box` to everything at the top of the she
 
 ## Where it shows up
 
-A block with `width: 100%`, `padding: 12px` and a 1px border exceeds its parent: we measured 326px inside 300px. Chromium's `input` already comes with `border-box` and stayed at 300px. A horizontal scrollbar appears on phones, and the instinct is to hide it with `overflow: hidden`, which cuts content instead of fixing it.
+A field with `width: 100%`, `padding: 12px` and a 1px border exceeds the form: we measured 326px inside 300px, for a text `input` and for a `div` alike. `button` and `select` stayed at 300px, because Chromium already treats them as `border-box`. One detail fools people who test this: in a file without `<!DOCTYPE html>` the browser enters an old mode, and there the `input` stayed at 300px too. A horizontal scrollbar appears on phones, and the instinct is to hide it with `overflow: hidden`, which cuts content instead of fixing it.
 
 To find the culprit, open the inspector and look at the box diagram: content, padding, border and margin come in layers, each with its number. In flex and grid there is a second suspect: an item does not shrink below its content by default, and a long word widens the column. `min-width: 0` on the item lets it shrink.
 
@@ -48,7 +48,7 @@ In normal flow the two vertical margins collapse and the larger one wins. Inside
 
 Leave third-party components that rely on the default alone. The most common mistake is compensating with `calc` instead of changing `box-sizing`.
 
-## How it is asked
+## How it gets asked
 
 **Common question:** "What is the box model?" Content, padding, border and margin; `box-sizing` decides whether `width` includes padding and border. A case where you debugged an overflow beats the definition.
 

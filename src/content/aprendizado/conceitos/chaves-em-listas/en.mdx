@@ -64,7 +64,7 @@ In Nidaris, the management screen uses this to start clean when the page changes
 
 In a list that never reorders, never deletes or inserts in the middle, and whose items hold no state of their own, the index works. Otherwise use an id that comes from the data. Creating the id **during** render (`crypto.randomUUID()` inside `map`) is the opposite mistake: every key is new and React recreates everything, losing focus and text.
 
-## How it is asked
+## How it gets asked
 
 **Common question:** "Why not use the index as key?" A good answer gives a case that breaks (delete or reorder with a text field) and explains that the key identifies an item between two renders.
 

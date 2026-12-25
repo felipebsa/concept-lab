@@ -25,7 +25,7 @@ Muitos projetos aplicam `box-sizing: border-box` a tudo no começo da folha, e o
 
 ## Onde isso aparece
 
-Um bloco com `width: 100%`, `padding: 12px` e borda de 1px passa da largura do pai: medimos 326px dentro de 300px. O `input` do Chromium já vem com `border-box` e ficou em 300px. Aparece uma barra de rolagem horizontal no celular, e o instinto é esconder com `overflow: hidden`, que corta conteúdo em vez de consertar.
+Um campo com `width: 100%`, `padding: 12px` e borda de 1px passa da largura do formulário: medimos 326px dentro de 300px, tanto num `input` de texto quanto num `div`. O `button` e o `select` ficaram em 300px, porque o Chromium já os trata como `border-box`. E um detalhe que engana quem testa: num arquivo sem `<!DOCTYPE html>` o navegador entra num modo antigo, e ali o `input` também ficou em 300px. Aparece uma barra de rolagem horizontal no celular, e o instinto é esconder com `overflow: hidden`, que corta conteúdo em vez de consertar.
 
 Para achar o culpado, abra o inspetor e olhe o desenho da caixa: conteúdo, padding, borda e margem vêm em camadas, cada uma com o seu número. Em flex e grid há um segundo suspeito: um item não encolhe abaixo do conteúdo por padrão, e uma palavra longa alarga a coluna. `min-width: 0` no item libera o encolhimento.
 
