@@ -30,6 +30,34 @@ Não. A versão antiga continua alcançável por quem clonar.
 
 </Palpite>
 
+## O que uma varredura vê e não vê
+
+Ferramentas de varredura procuram formatos. Uma versão mínima:
+
+```python roda
+import re
+
+padrao = re.compile(
+    r"(senha|token|chave)\s*=\s*['\"]\w{6,}",
+    re.I)
+
+linhas = [
+    'TOKEN = "abc123def"',
+    'token = os.environ["TOKEN"]',
+    'x = "abc123def"',
+]
+for linha in linhas:
+    print(bool(padrao.search(linha)), linha)
+```
+
+```text saida
+True TOKEN = "abc123def"
+False token = os.environ["TOKEN"]
+False x = "abc123def"
+```
+
+A primeira é pega e a segunda, que lê do ambiente, passa. A terceira é a mesma chave com um nome que não diz nada, e **escapa**. Ferramentas de verdade também reconhecem o formato das chaves de cada provedor e medem o quanto o texto parece aleatório, mas continuam sendo uma rede com furos. Varredura limpa não prova que não há segredo, e não substitui olhar o diff.
+
 ## Uma analogia
 
 Uma foto já compartilhada: apagar do seu celular não apaga do dos outros. A comparação falha porque aqui dá para tornar a chave inútil, trocando-a.

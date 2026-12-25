@@ -35,6 +35,32 @@ Sumiu do ramo, mas o commit continua guardado. É o que o reflog permite achar.
 
 </Palpite>
 
+## O nome vem do conteúdo
+
+O Git dá a cada coisa um identificador calculado do que ela contém. Para o conteúdo de um arquivo (o `blob`), num repositório que usa SHA-1:
+
+```python roda
+import hashlib
+
+def id_do_blob(texto):
+    dados = texto.encode()
+    cab = f"blob {len(dados)}\0".encode()
+    h = hashlib.sha1(cab + dados)
+    return h.hexdigest()
+
+print(id_do_blob("oi\n")[:10])
+print(id_do_blob("oi\n")[:10])
+print(id_do_blob("Oi\n")[:10])
+```
+
+```text saida
+c09fc3cf1b
+c09fc3cf1b
+122f337741
+```
+
+O mesmo texto dá o mesmo nome, então arquivo que não mudou não é guardado de novo. Uma letra diferente dá outro. O commit segue a mesma ideia e inclui o identificador do pai, e por isso reescrever um commit antigo muda o nome de todos os que vêm depois.
+
 ## Uma analogia
 
 Commits são páginas de um caderno e o ramo é o marcador. Mover o marcador não arranca página. A comparação falha porque páginas sem marcador nenhum acabam sendo recolhidas com o tempo.
