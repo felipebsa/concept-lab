@@ -10,7 +10,7 @@ import { exercicio } from "./lib/aprendizado/schema-exercicio";
 import { noticia } from "./lib/aprendizado/schema-noticia";
 import { grafico } from "./lib/aprendizado/schema-mercado";
 import { linguagem, tecnologia, caminhoStack } from "./lib/aprendizado/schema-stack";
-import { algoritmo, aula, conceito, pergunta_banco, simulado, sistema, terminal, tradeOff, trilha } from "./lib/aprendizado/schema";
+import { algoritmo, aula, conceito, pergunta_banco, projeto, simulado, sistema, terminal, tradeOff, trilha } from "./lib/aprendizado/schema";
 
 const base = "src/content/aprendizado";
 const semExtensao = (arquivo: string) => arquivo.replace(/\.(yaml|mdx)$/, "");
@@ -75,6 +75,14 @@ export const collections = {
   // id: "<sistema>/pt" ou "<sistema>/en"
   textosSistemas: defineCollection({
     loader: glob({ pattern: "*/{pt,en}.mdx", base: `${base}/sistemas`, generateId: ({ entry }) => semExtensao(entry) }),
+  }),
+  projetos: defineCollection({
+    loader: glob({ pattern: "*/dados.yaml", base: `${base}/projetos`, generateId: ({ entry }) => entry.split("/")[0]! }),
+    schema: projeto,
+  }),
+  // id: "<projeto>/pt" ou "<projeto>/en"
+  textosProjetos: defineCollection({
+    loader: glob({ pattern: "*/{pt,en}.mdx", base: `${base}/projetos`, generateId: ({ entry }) => semExtensao(entry) }),
   }),
   // id: nome da pasta, igual ao `id` da peça em lib/aprendizado/algoritmos/
   algoritmos: defineCollection({

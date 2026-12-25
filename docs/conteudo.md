@@ -113,6 +113,10 @@ Uma escolha real por pasta, em `src/content/aprendizado/trade-offs/<id>/`: `dado
 `/aprendizado/revisar` usa as perguntas do `quiz` dos conceitos; não há nada extra a escrever. Cada pergunta é reconhecida pelo enunciado em português: mudar a ordem não perde o histórico, mudar o texto faz ela contar como nova.
 
 
+## Projetos guiados
+
+Um projeto é a pasta `src/content/aprendizado/projetos/<id>/` com `dados.yaml`, `pt.mdx` e `en.mdx`. Cada `##` do texto é uma etapa e entra no índice ao lado. O código aparece inteiro, depois de uma linha com o nome do arquivo, e precisa ter sido executado no dia de `verificado_em`: quem segue só o texto tem de chegar ao mesmo resultado. O CI não roda esses blocos, então a revisão reconstrói o projeto à mão.
+
 ## Terminal simulado
 
 Um arquivo por sequência em `src/content/aprendizado/terminais/<id>.yaml` e, no `.mdx`, `<Terminal lang="pt" id="<id>" />`. A `saida` vem de uma execução real: rode os comandos numa pasta temporária, cole o que saiu e anote em `gravado` a data, o ambiente e qualquer troca feita (como o caminho da pasta). Em cada passo, `pede` diz o objetivo sem dar o comando, e `aceita` lista outros comandos com a mesma saída.
