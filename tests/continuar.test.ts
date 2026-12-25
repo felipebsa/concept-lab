@@ -8,7 +8,7 @@ const mapa = [aula("sql/joins", "a", "b"), aula("sql/indices", "c", "d"), aula("
 const reg = (atualizado: number, estudado = true) => ({ estudado, acertos: estudado ? 0 : 1, erros: 0, ultimaCerta: null, atualizado });
 const resumo = (...p: Parameters<typeof ondeParou>) => {
   const r = ondeParou(...p);
-  return r && [r.aula.id, r.conceito, r.mesma, r.estudados, r.minutos];
+  return r && [r.aula.id, r.conceito, r.mesma, r.vistos, r.minutos];
 };
 
 test("quem é novo não tem de onde continuar", () => {
@@ -29,7 +29,7 @@ test("aula terminada leva à próxima, e no fim da trilha ao que ficou para trá
 });
 
 test("responder o quiz sem marcar também conta como visto", () => {
-  assert.deepEqual(resumo(mapa, { c: reg(5, false) }), ["sql/indices", "d", true, 0, 3]);
+  assert.deepEqual(resumo(mapa, { c: reg(5, false) }), ["sql/indices", "d", true, 1, 3]);
 });
 
 test("vale o mais recente entre a aula aberta e o último conceito", () => {

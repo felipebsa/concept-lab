@@ -20,7 +20,7 @@ function mostrar(mapa: AulaDoMapa[]) {
     parte("titulo").textContent = parada.aula.titulo;
     parte("detalhe").textContent = [
       parada.aula.trilha,
-      preencher(textos.estudados!, { a: parada.estudados, n: parada.aula.conceitos.length }),
+      preencher(textos.vistos!, { a: parada.vistos, n: parada.aula.conceitos.length }),
       preencher(textos.minutos!, { n: parada.minutos }),
     ].join(" · ");
   }

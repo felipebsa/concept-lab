@@ -17,7 +17,8 @@ export interface Parada {
   conceito: string;
   /** Falso quando a aula em que a pessoa estava terminou e esta é a seguinte. */
   mesma: boolean;
-  estudados: number;
+  /** Quantos conceitos da aula já foram vistos, pela mesma regra que escolhe o que falta. */
+  vistos: number;
   minutos: number;
 }
 
@@ -51,7 +52,7 @@ export function ondeParou(mapa: AulaDoMapa[], registros: Registros, visita?: Vis
     aula,
     conceito: faltam[0]!.id,
     mesma: aula === atual,
-    estudados: aula.conceitos.filter((c) => registros[c.id]?.estudado).length,
+    vistos: aula.conceitos.length - faltam.length,
     minutos: faltam.reduce((soma, c) => soma + c.minutos, 0),
   };
 }
