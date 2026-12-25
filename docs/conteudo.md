@@ -153,3 +153,5 @@ Gráfico de mercado: um arquivo em `mercado/<id>.yaml`. `fonte`, `url`, `licenca
 - Logo novo: `public/stacks/<id>.svg` (ou `.webp`), com a cor e a forma da marca, sem mudança. Anote a origem em `public/stacks/LICENSE.txt`.
 
 O build para e diz o arquivo quando uma ligação aponta para algo que não existe.
+
+`npm run build && npm run conferir` faz a conferência geral: ids e referências, paridade entre PT e EN, links internos no site gerado, conceitos fora de 500 a 1.200 palavras e sem a parte "Como cobram isso". Sai com erro enquanto houver algum item.
