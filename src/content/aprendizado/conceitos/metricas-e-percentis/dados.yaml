@@ -15,17 +15,17 @@ fontes:
 quiz:
   - pergunta: {"pt": "Média de 140 ms e p99 de 3 s. O que isso diz?", "en": "Average 140 ms and p99 3 s. What does that say?"}
     alternativas:
-      - {"correta": true, "texto": {"pt": "Há uma cauda lenta", "en": "There is a slow tail"}, "explica": {"pt": "1 em 100 espera 3 s ou mais.", "en": "1 in 100 waits 3 s or more."}}
-      - {"texto": {"pt": "Todos os pedidos levam perto de 140 milissegundos", "en": "Every request takes about 140 milliseconds"}, "explica": {"pt": "O p99 desmente.", "en": "p99 disproves it."}}
-      - {"texto": {"pt": "A medição está errada, pois os números não batem", "en": "The measurement is wrong since numbers disagree"}, "explica": {"pt": "Podem ser os dois verdadeiros.", "en": "Both can be true."}}
+      - {"correta": true, "texto": {"pt": "Há uma cauda lenta: 1 em 100 espera 3 s ou mais", "en": "There is a slow tail: 1 in 100 waits 3 s or more"}, "explica": {"pt": "A média esconde esses poucos.", "en": "The average hides those few."}}
+      - {"texto": {"pt": "Todos os pedidos levam perto de 140 ms", "en": "Every request takes about 140 ms"}, "explica": {"pt": "O p99 desmente.", "en": "p99 disproves it."}}
+      - {"texto": {"pt": "A medição está errada", "en": "The measurement is wrong"}, "explica": {"pt": "Podem ser os dois verdadeiros.", "en": "Both can be true."}}
   - pergunta: {"pt": "Qual destes é o melhor motivo para um alarme acordar alguém?", "en": "Which is the best reason for an alert to wake someone?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Usuários recebendo erro", "en": "Users getting errors"}, "explica": {"pt": "Há dano agora e algo a fazer.", "en": "There is harm now and something to do."}}
-      - {"texto": {"pt": "O processador passou de 70% por um minuto", "en": "The processor went above 70% for a minute"}, "explica": {"pt": "Pode não afetar ninguém.", "en": "It may affect nobody."}}
-      - {"texto": {"pt": "Um deploy acabou de terminar com sucesso", "en": "A deploy has just finished successfully"}, "explica": {"pt": "Não pede ação.", "en": "No action needed."}}
+      - {"texto": {"pt": "O processador passou de 70% durante um minuto inteiro", "en": "The processor stayed above 70% for a whole minute"}, "explica": {"pt": "Pode não afetar ninguém.", "en": "It may affect nobody."}}
+      - {"texto": {"pt": "Um deploy acabou de terminar bem", "en": "A deploy has just finished fine"}, "explica": {"pt": "Não pede ação.", "en": "No action needed."}}
   - pergunta: {"pt": "Por que separar o tempo dos pedidos que deram erro?", "en": "Why separate the latency of failed requests?"}
     alternativas:
-      - {"correta": true, "texto": {"pt": "Erro rápido mascara", "en": "Fast errors mask it"}, "explica": {"pt": "Falhar em 2 ms derruba a média.", "en": "Failing in 2 ms lowers the average."}}
-      - {"texto": {"pt": "O banco não consegue somar tempos de erros", "en": "The database cannot add up error times"}, "explica": {"pt": "Consegue.", "en": "It can."}}
-      - {"texto": {"pt": "Porque erros nunca deveriam ser medidos", "en": "Because errors should never be measured"}, "explica": {"pt": "Meça, à parte.", "en": "Measure them, apart."}}
+      - {"correta": true, "texto": {"pt": "Falhar depressa puxa a média para baixo", "en": "Failing fast drags the average down"}, "explica": {"pt": "Um erro em 2 ms parece ótimo no gráfico.", "en": "A 2 ms error looks great on a chart."}}
+      - {"texto": {"pt": "O banco não consegue somar os tempos dos pedidos com erro", "en": "The database cannot add up the times of failed requests"}, "explica": {"pt": "Consegue.", "en": "It can."}}
+      - {"texto": {"pt": "Erro não se mede", "en": "Errors are not measured"}, "explica": {"pt": "Meça, à parte.", "en": "Measure them, apart."}}
 revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

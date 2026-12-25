@@ -15,17 +15,17 @@ fontes:
 quiz:
   - pergunta: {"pt": "Que senha o site recebe no \"Entrar com Google\"?", "en": "Which password does the site receive in \"Sign in with Google\"?"}
     alternativas:
-      - {"correta": true, "texto": {"pt": "Nenhuma", "en": "None"}, "explica": {"pt": "Ela fica só no provedor.", "en": "It stays with the provider."}}
-      - {"texto": {"pt": "A do Google, cifrada, para conferir depois quando precisar", "en": "The Google one, encrypted, to check later when needed"}, "explica": {"pt": "O site nunca a vê.", "en": "The site never sees it."}}
-      - {"texto": {"pt": "Uma cópia da senha do Google com validade curta", "en": "A copy of the Google password with a short lifetime"}, "explica": {"pt": "Isso não existe.", "en": "There is no such thing."}}
+      - {"correta": true, "texto": {"pt": "Nenhuma, ela fica só no provedor", "en": "None, it stays with the provider"}, "explica": {"pt": "O site recebe um código, depois tokens.", "en": "The site receives a code, then tokens."}}
+      - {"texto": {"pt": "A do Google, cifrada, para conferir depois", "en": "The Google one, encrypted, to check later"}, "explica": {"pt": "O site nunca a vê.", "en": "The site never sees it."}}
+      - {"texto": {"pt": "Uma cópia temporária", "en": "A temporary copy"}, "explica": {"pt": "Isso não existe.", "en": "There is no such thing."}}
   - pergunta: {"pt": "Para que serve o PKCE?", "en": "What is PKCE for?"}
     alternativas:
-      - {"correta": true, "texto": {"pt": "Código roubado não basta", "en": "A stolen code is useless"}, "explica": {"pt": "Falta o segredo de quem pediu.", "en": "The requester's secret is missing."}}
-      - {"texto": {"pt": "Cifrar o banco de dados onde os tokens ficam guardados", "en": "To encrypt the database where tokens are stored"}, "explica": {"pt": "Não é sobre o banco.", "en": "It is not about storage."}}
-      - {"texto": {"pt": "Dispensar o HTTPS na volta do provedor para o site", "en": "To drop HTTPS on the way back from the provider"}, "explica": {"pt": "HTTPS continua obrigatório.", "en": "HTTPS stays required."}}
+      - {"correta": true, "texto": {"pt": "Código roubado não basta", "en": "A stolen code is not enough"}, "explica": {"pt": "Falta o segredo de quem pediu.", "en": "The requester's secret is missing."}}
+      - {"texto": {"pt": "Cifrar o banco de dados em que os tokens ficam guardados", "en": "To encrypt the database where the tokens are stored"}, "explica": {"pt": "Não é sobre o banco.", "en": "It is not about storage."}}
+      - {"texto": {"pt": "Dispensar o HTTPS", "en": "To drop HTTPS"}, "explica": {"pt": "HTTPS continua obrigatório.", "en": "HTTPS stays required."}}
   - pergunta: {"pt": "Como o provedor deve conferir o endereço de retorno?", "en": "How should the provider check the redirect address?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Texto exatamente igual", "en": "Exact string match"}, "explica": {"pt": "Padrão com curinga já causou roubo.", "en": "Wildcards have caused theft."}}
-      - {"texto": {"pt": "Qualquer endereço que termine com o domínio do site", "en": "Any address that ends with the site's domain"}, "explica": {"pt": "Curinga abre brecha.", "en": "Wildcards open a hole."}}
-      - {"texto": {"pt": "Não precisa conferir, pois o código já é secreto", "en": "No need to check, since the code is already secret"}, "explica": {"pt": "O código iria para o atacante.", "en": "The code would go to the attacker."}}
+      - {"texto": {"pt": "Qualquer endereço que termine com o domínio do site", "en": "Any address ending with the site's domain"}, "explica": {"pt": "Curinga abre brecha.", "en": "Wildcards open a hole."}}
+      - {"texto": {"pt": "Não precisa", "en": "No need to"}, "explica": {"pt": "O código iria para o atacante.", "en": "The code would go to the attacker."}}
 revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

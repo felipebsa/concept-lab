@@ -16,17 +16,17 @@ fontes:
 quiz:
   - pergunta: {"pt": "Dois pedidos ao mesmo tempo, logs misturados. O que separa as linhas?", "en": "Two requests at once, logs interleaved. What separates the lines?"}
     alternativas:
-      - {"correta": true, "texto": {"pt": "Um id por pedido", "en": "An id per request"}, "explica": {"pt": "Basta filtrar por ele.", "en": "Just filter by it."}}
-      - {"texto": {"pt": "O horário exato em que cada linha foi escrita", "en": "The exact time each line was written"}, "explica": {"pt": "Horários se intercalam.", "en": "Times interleave."}}
-      - {"texto": {"pt": "O nome da função que escreveu a linha no log", "en": "The name of the function that wrote the log line"}, "explica": {"pt": "Os dois passam por ela.", "en": "Both go through it."}}
+      - {"correta": true, "texto": {"pt": "Um id criado na entrada e repetido em todo log", "en": "An id created on entry and repeated in every log"}, "explica": {"pt": "Filtrando por ele, sobra a história de um pedido.", "en": "Filtering by it leaves one request's story."}}
+      - {"texto": {"pt": "O horário exato em que cada linha saiu", "en": "The exact time each line came out"}, "explica": {"pt": "Horários se intercalam.", "en": "Times interleave."}}
+      - {"texto": {"pt": "O nome da função", "en": "The function name"}, "explica": {"pt": "Os dois passam por ela.", "en": "Both go through it."}}
   - pergunta: {"pt": "No traceparent, o que muda quando um serviço chama o próximo?", "en": "In traceparent, what changes when a service calls the next?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "O id do pai", "en": "The parent id"}, "explica": {"pt": "O trace-id segue igual.", "en": "The trace id stays."}}
-      - {"texto": {"pt": "O identificador do rastro inteiro, a cada salto", "en": "The whole trace identifier, on every hop"}, "explica": {"pt": "Ele liga tudo.", "en": "It ties everything."}}
-      - {"texto": {"pt": "A versão do formato, que aumenta a cada salto", "en": "The format version, which grows each hop"}, "explica": {"pt": "A versão é do padrão.", "en": "It is the standard's version."}}
+      - {"texto": {"pt": "O identificador do rastro inteiro, que é trocado a cada salto", "en": "The whole trace identifier, replaced on every hop"}, "explica": {"pt": "Ele liga tudo.", "en": "It ties everything."}}
+      - {"texto": {"pt": "A versão do formato do cabeçalho", "en": "The header format version"}, "explica": {"pt": "A versão é do padrão.", "en": "It is the standard's version."}}
   - pergunta: {"pt": "Trecho de 900 ms com um filho de 850 ms. Onde olhar primeiro?", "en": "A 900 ms span with an 850 ms child. Where to look first?"}
     alternativas:
-      - {"correta": true, "texto": {"pt": "No filho", "en": "At the child"}, "explica": {"pt": "Quase todo o tempo está lá.", "en": "Nearly all the time is there."}}
-      - {"texto": {"pt": "No pai, porque é o maior número que aparece", "en": "At the parent since it shows the biggest number"}, "explica": {"pt": "O pai inclui o filho.", "en": "The parent includes the child."}}
-      - {"texto": {"pt": "Em nenhum, 900 milissegundos é sempre aceitável", "en": "At neither, 900 milliseconds is always fine"}, "explica": {"pt": "Depende da rota.", "en": "Depends on the route."}}
+      - {"correta": true, "texto": {"pt": "No filho, onde está quase todo o tempo", "en": "At the child, where nearly all the time is"}, "explica": {"pt": "O tempo do pai já inclui o dele.", "en": "The parent's time already includes it."}}
+      - {"texto": {"pt": "No pai, porque é o maior número que aparece", "en": "At the parent, since it shows the biggest number"}, "explica": {"pt": "O pai inclui o filho.", "en": "The parent includes the child."}}
+      - {"texto": {"pt": "Em nenhum dos dois", "en": "At neither"}, "explica": {"pt": "Depende da rota.", "en": "Depends on the route."}}
 revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
