@@ -6,11 +6,11 @@ Legibility depends on the difference in lightness between letter and background.
 
 <Palpite pergunta="White on amber, or near black on amber: what does each measure?">
 
-The sum below shows: white stays at 1.9 and dark passes 8.
+The calculation below shows: white stays at 1.9 and dark passes 8.
 
 </Palpite>
 
-## The sum
+## The calculation
 
 WCAG defines a color's relative luminance (how much light it sends back, with each channel corrected) and the ratio between two colors. The formula is on the [page for criterion 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html):
 
@@ -80,7 +80,7 @@ On [Felipe's site](https://github.com/felipebsa/felipebsa-site/blob/876fe3d6d452
 
 Running the numbers: light brown `#5e4731` on the light background measures 7.48:1. The dark theme's brown, `#7a5d41`, on the dark background `#232a14`, measures 2.46:1 and would fail.
 
-## When the sum is not enough
+## When the calculation is not enough
 
 - **Photo or gradient.** The background changes letter by letter. Measure at the worst spot: the lightest one behind light text, the darkest one behind dark text. A flat layer between photo and text fixes it.
 - **Transparency.** Text with `opacity` mixes with the background. Measure the resulting color, not the one in the CSS.

@@ -16,7 +16,7 @@ Prefer what does not touch layout:
 .panel { transition: transform .3s; }
 ```
 
-We tested in Chromium with a half-second animation: animating `width` we counted 30 layout passes, and with `transform`, 2. Numbers vary by machine. The sum behind it is the budget of one frame:
+We tested in Chromium with a half-second animation: animating `width` we counted 30 layout passes, and with `transform`, 2. Numbers vary by machine. The arithmetic behind it is the budget of one frame:
 
 ```python roda
 for hz in (60, 120):

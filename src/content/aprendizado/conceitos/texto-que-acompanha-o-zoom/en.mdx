@@ -6,7 +6,7 @@ There are two ways to ask for bigger text: the browser's default size and zoom. 
 
 <Palpite pergunta="A 1200px window, a 2vw font. At 200% zoom, how big does the text look on screen?">
 
-The same as before. The sum below shows why.
+The same as before. The calculation below shows why.
 
 </Palpite>
 
@@ -47,7 +47,7 @@ With `2vw` alone the text does not grow at all. With `clamp` it grows by only a 
 h1 { font-size: clamp(2rem, 1.5rem + 2.5vw, 4rem); }
 ```
 
-That range joins two pieces of advice that pull in opposite directions. [MDN](https://developer.mozilla.org/docs/Web/CSS/clamp%28%29) asks for a ceiling at least twice the floor. [Maxwell Barvian](https://www.smashingmagazine.com/2023/11/addressing-accessibility-concerns-fluid-type/) did the sum at maximum zoom, 500%, and arrived at a ceiling of at most 2.5 times the floor. The model above shows why: under zoom the window shrinks and the text drops from ceiling to floor. The further apart they are, the more zoom is spent just getting back to the original size.
+That range joins two pieces of advice that pull in opposite directions. [MDN](https://developer.mozilla.org/docs/Web/CSS/clamp%28%29) asks for a ceiling at least twice the floor. [Maxwell Barvian](https://www.smashingmagazine.com/2023/11/addressing-accessibility-concerns-fluid-type/) worked it out at maximum zoom, 500%, and arrived at a ceiling of at most 2.5 times the floor. The model above shows why: under zoom the window shrinks and the text drops from ceiling to floor. The further apart they are, the more zoom is spent just getting back to the original size.
 
 [WCAG criterion 1.4.4](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) (level AA) asks that text can grow to 200% without losing content or function. [Adrian Roselli](https://adrianroselli.com/2019/12/responsive-type-and-zoom.html) is more cautious: he prefers no ceiling at all, and says no fluid type technique is guaranteed to pass. Some browsers stop before 500%. So test with zoom.
 
