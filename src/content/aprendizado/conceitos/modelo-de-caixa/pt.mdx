@@ -25,7 +25,7 @@ Muitos projetos aplicam `box-sizing: border-box` a tudo no começo da folha, e o
 
 ## Onde isso aparece
 
-Um campo com `width: 100%` e `padding: 12px` passa da largura do formulário: são 100% mais 24px. Aparece uma barra de rolagem horizontal no celular, e o instinto é esconder com `overflow: hidden`, que corta conteúdo em vez de consertar.
+Um bloco com `width: 100%`, `padding: 12px` e borda de 1px passa da largura do pai: medimos 326px dentro de 300px. O `input` do Chromium já vem com `border-box` e ficou em 300px. Aparece uma barra de rolagem horizontal no celular, e o instinto é esconder com `overflow: hidden`, que corta conteúdo em vez de consertar.
 
 Para achar o culpado, abra o inspetor e olhe o desenho da caixa: conteúdo, padding, borda e margem vêm em camadas, cada uma com o seu número. Em flex e grid há um segundo suspeito: um item não encolhe abaixo do conteúdo por padrão, e uma palavra longa alarga a coluna. `min-width: 0` no item libera o encolhimento.
 
@@ -33,8 +33,23 @@ Para achar o culpado, abra o inspetor e olhe o desenho da caixa: conteúdo, padd
 
 É uma caixa de presente com enchimento. Falha porque a margem não é parte da caixa: é o espaço que ela exige das vizinhas, e margens verticais podem se fundir.
 
+## A margem que some
+
+Dois blocos empilhados, o de cima com `margin-bottom: 20px` e o de baixo com `margin-top: 30px`. Medimos o espaço entre eles:
+
+```text
+em bloco comum:          30px
+em coluna com flex:      50px
+```
+
+Em fluxo comum as duas margens verticais se fundem e vale a maior. Dentro de um container flex ou grid elas se somam. É por isso que o espaçamento "muda sozinho" quando alguém troca um `div` por um flex. Usar `gap` no pai, com margens zeradas, evita a conta.
+
 ## Quando não usar
 
 Não há o que trocar em componentes de terceiros que contam com o padrão. O erro mais comum é compensar com `calc` em vez de mudar o `box-sizing`.
+
+## Como cobram isso
+
+**Pergunta comum:** "O que é o box model?" Conteúdo, padding, borda e margem; `box-sizing` decide se `width` inclui padding e borda. Um caso em que você depurou um estouro vale mais que a definição.
 
 <ExpliqueVoce conceito="modelo-de-caixa" lang="pt" pergunta="Ache um elemento seu que estoura e some as quatro partes." />

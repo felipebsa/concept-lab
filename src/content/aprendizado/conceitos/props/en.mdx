@@ -40,8 +40,33 @@ Before `useMemo` and `useCallback`, measure: the Profiler tab in React's tools s
 
 Props are function arguments. It fails because an argument does not tell you it changed; in React a new prop always comes from the parent rendering again.
 
+## The object written in JSX
+
+```jsx
+const FIXO = { cor: 'azul' }   // outside
+
+<Filho estilo={{ cor: 'azul' }} />
+<Filho estilo={FIXO} />
+```
+
+`Filho` is memoized. We changed only the parent's state:
+
+```text
+-- objeto no JSX
+render Pai 1
+  render Filho
+-- objeto fora do componente
+render Pai 1
+```
+
+(First: object written in JSX. Second: object outside the component.) Same content, different result. `{ cor: 'azul' }` inside JSX creates an object on every render, and the comparison is by reference. A value that depends on nothing can live outside the component, with no `useMemo`.
+
 ## When not to use it
 
 Do not sprinkle `memo` just in case. Often it is enough to move state down next to where it is used.
+
+## How it is asked
+
+**Common question:** "Why does a `memo` component still render?" Look for the prop that is new each time: object, array, function or `children`. Or a context it reads.
 
 <ExpliqueVoce conceito="props" lang="en" pergunta="Find a piece of state of yours that could live lower." />

@@ -42,8 +42,38 @@ For objects and lists, create a new one: `setItems([...items, next])`. React com
 
 Each render is a photograph. It fails because the photo includes the functions created in it: a timer keeps the old one.
 
+## Mutating the array does not redraw
+
+```jsx
+const [itens, set] = useState(['a'])
+// version 1
+itens.push('b'); set(itens)
+// version 2
+set([...itens, 'b'])
+```
+
+<Palpite pergunta="In version 1, what shows on screen?">
+
+```text
+-- itens.push(b)
+render a
+tela: a
+-- [...itens, b]
+render a
+render a,b
+tela: a,b
+```
+
+Only `a` ("tela" means screen). The array holds two items in memory, but it is the same array: React compares, sees no change and does not render. The item "appears" later, when something else redraws the screen, and the bug looks random.
+
+</Palpite>
+
 ## When not to use it
 
 What never shows on screen can live in `useRef`, and what can be computed needs no state. The most common mistake is mutating the state array instead of making a new one.
+
+## How it is asked
+
+**Common question:** "Why does the log after `setState` show the old value?" Because the variable is this render's snapshot. Show you know the difference between requesting a change and the next render, and when to use the function form.
 
 <ExpliqueVoce conceito="estado-e-render" lang="en" pergunta="Explain to a colleague why the click log shows the old value." />

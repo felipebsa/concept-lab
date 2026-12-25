@@ -41,8 +41,32 @@ The same flag covers a component that left the screen before the response. The r
 
 It is ordering two coffees and changing your mind. It fails because the first may arrive after the second, which is the whole problem.
 
+## Cancel and check the status
+
+```jsx
+useEffect(() => {
+  const c = new AbortController()
+  fetch(url, { signal: c.signal })
+    .then(r => {
+      if (!r.ok) throw new Error(r.status)
+      return r.json()
+    })
+    .then(setRes)
+    .catch(e => {
+      if (e.name !== 'AbortError') setErro(e)
+    })
+  return () => c.abort()
+}, [url])
+```
+
+We tested both traps in Chromium. An aborted request rejects with the name `AbortError`, which is not an error to show. And a `fetch` that gets status 500 does **not** reject: it arrives with `ok` false. Without the `if`, the screen would try to read the error page as the list.
+
 ## When not to use it
 
 A data library or the framework's loading already handles order and cache. The most common mistake is fetching in an effect with no cleanup or error handling.
+
+## How it is asked
+
+**Common question:** "How do you avoid stale results in a search?" A cleanup that ignores or aborts the previous request. Add what the screen shows while loading and on failure; debounce cuts requests but does not fix ordering.
 
 <ExpliqueVoce conceito="resposta-atrasada" lang="en" pergunta="Which of your screens refetch as the user types?" />

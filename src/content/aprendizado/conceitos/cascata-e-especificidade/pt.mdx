@@ -31,8 +31,23 @@ Isso explica por que uma biblioteca de componentes às vezes "não obedece": o s
 
 É um desempate por categorias, como quadro de medalhas: um ouro vale mais que onze pratas. Falha porque antes dele vêm origem, `!important` e camadas (`@layer`).
 
+## Camada vence especificidade
+
+```css
+@layer base {
+  #t { color: red; }
+}
+p { color: green; }
+```
+
+Medimos verde no Chromium: `rgb(0, 128, 0)`. O seletor de id perde para um seletor de elemento, porque está numa camada e o outro está fora. E `p { color: green !important }` também vence um `#t` normal. Antes de contar colunas, pergunte se as duas regras estão na mesma camada e com a mesma importância.
+
 ## Quando não usar
 
 Evite ids e seletores longos para estilo: depois só algo mais forte os vence. O erro mais comum é empilhar `!important`.
+
+## Como cobram isso
+
+**Pergunta comum:** "Duas regras mudam a mesma cor. Qual vale?" Responda na ordem do navegador: importância, camada, especificidade, ordem. E diga como descobriria: o inspetor risca a regra que perdeu.
 
 <ExpliqueVoce conceito="cascata-e-especificidade" lang="pt" pergunta="Pegue uma regra riscada no inspetor e diga por que perdeu." />

@@ -38,6 +38,22 @@ It does ("did onerror run?"). The image fails to load, `onerror` fires, and the 
 
 Writing your own regex filter is the classic mistake: there are many ways to write the same thing in HTML.
 
+## What the sanitizer does
+
+We ran an input with both traps through DOMPurify 3.5.2, in Chromium:
+
+```js
+DOMPurify.sanitize(
+  '<b>oi</b> <img src=x onerror="window.roubado=1">' +
+  ' <a href="javascript:alert(1)">x</a>')
+```
+
+```text
+<b>oi</b> <img src="x"> <a>x</a>
+```
+
+The bold stays. `onerror` and the `javascript:` address go, but the image and the link remain. A sanitizer removes what executes; it does not decide what you want shown: an external image still tells its server that someone opened the note. If you only want bold and lists, say so in the configuration, with a list of allowed tags.
+
 ## Other doors
 
 React 19.3 blocks an `href` with `javascript:`: we tested it, and the address becomes code that only throws a warning. Still, for user-supplied addresses allow only `http:`, `https:` and `mailto:`, since they may be used outside React. A server CSP limits damage when something slips through, but it is the second barrier, not the first. Nidaris sends one from `next.config.mjs`.

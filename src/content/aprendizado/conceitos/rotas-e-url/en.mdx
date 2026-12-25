@@ -41,6 +41,21 @@ There are two halves, and forgetting one is the usual mistake. `pushState` chang
 
 In Nidaris the same place also stores each screen's scroll position, to put the list back where the person was.
 
+## Reading and writing filters
+
+```js
+const u = new URLSearchParams(
+  'status=vencido&q=ana+maria')
+u.get('status')          // 'vencido'
+u.get('q')               // 'ana maria'
+u.get('pagina')          // null
+Number(u.get('pagina') ?? '1')  // 1
+u.set('q', 'a&b')
+u.toString()             // 'status=vencido&q=a%26b'
+```
+
+Three details that turn into bugs. Whatever comes from the URL is text. What is not there comes back `null`, so give a default. And build the address with `URLSearchParams`, not by adding strings: an `&` typed in the search would create a new parameter. People can also edit the URL by hand, so treat `pagina=abc` like any input.
+
 ## When not to hand-roll it
 
 Your own router gives control (in Nidaris, Back first closes an open form) and charges you for everything the framework would give: direct addresses, per-route loading, server rendering, focus and scroll. For a site with public pages, use the framework routes.

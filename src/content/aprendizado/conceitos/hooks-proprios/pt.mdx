@@ -36,8 +36,31 @@ Ele serve para esconder um como e expor um o quê: `useBusca(q)` devolve resulta
 
 Um hook é uma receita: duas pessoas seguem a mesma e cada uma tem o seu bolo. Falha porque a receita não muda enquanto se cozinha, e o hook roda de novo a cada render.
 
+## A regra que quebra em produção
+
+```jsx
+if (logado) { useState('x') }
+const [n] = useState(1)
+```
+
+Enquanto `logado` é falso, funciona. Quando vira verdadeiro, o React 19.3.1 avisa no console:
+
+```text
+React has detected a change in the order of
+Hooks called by Hook.
+...
+Rendered more hooks than during the previous
+render.
+```
+
+E a tela quebra. O React não guarda os estados por nome, só pela posição na lista de chamadas. Por isso um hook próprio também não pode ser chamado dentro de `if`: ele carrega outros hooks dentro.
+
 ## Quando não usar
 
 Função sem hooks dentro não precisa de `use`: é uma função comum. O erro mais comum é criar `useMount` e esconder as dependências.
+
+## Como cobram isso
+
+**Pergunta comum:** "Um hook próprio compartilha estado entre componentes?" Não: compartilha a lógica, e cada chamada tem o seu estado. Para compartilhar, suba o estado e passe por props ou context.
 
 <ExpliqueVoce conceito="hooks-proprios" lang="pt" pergunta="Que lógica sua se repete em duas telas, e o estado delas deveria ser um só?" />

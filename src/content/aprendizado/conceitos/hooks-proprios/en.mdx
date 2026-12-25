@@ -36,8 +36,31 @@ It is for hiding a how and exposing a what: `useSearch(q)` returns results, load
 
 A hook is a recipe: two people follow it and each has a cake. It fails because a recipe does not rerun, and a hook runs on every render.
 
+## The rule that breaks in production
+
+```jsx
+if (logado) { useState('x') }
+const [n] = useState(1)
+```
+
+While `logado` (signed in) is false, it works. When it turns true, React 19.3.1 warns in the console:
+
+```text
+React has detected a change in the order of
+Hooks called by Hook.
+...
+Rendered more hooks than during the previous
+render.
+```
+
+And the screen breaks. React does not store states by name, only by position in the list of calls. So a custom hook cannot be called inside `if` either: it carries other hooks inside.
+
 ## When not to use it
 
 A function with no hooks inside needs no `use`: it is a plain function. The most common mistake is writing `useMount` and hiding the dependencies.
+
+## How it is asked
+
+**Common question:** "Does a custom hook share state between components?" No: it shares logic, and each call has its own state. To share, lift the state and pass it by props or context.
 
 <ExpliqueVoce conceito="hooks-proprios" lang="en" pergunta="Which logic of yours repeats on two screens, and should their state be one?" />

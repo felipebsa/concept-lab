@@ -44,8 +44,31 @@ Check both modes with measured contrast, not by eye: a grey that reads well in l
 
 A token is a paint name in a catalogue: swap the tin and the whole house changes. It fails because naming by look (`green`) ages badly when the brand changes.
 
+## A value that changes in dark mode
+
+```css
+@theme inline {
+  --color-fundo: var(--fundo);
+}
+:root { --fundo: #ffffff; }
+.dark { --fundo: #111111; }
+```
+
+We compiled and measured the background of a `div` with `bg-fundo`:
+
+```text
+sem .dark:  rgb(255, 255, 255)
+com .dark:  rgb(17, 17, 17)
+```
+
+("sem" is without, "com" is with.) The HTML does not change and has no `dark:`. The word `inline` makes the utility use `var(--fundo)` directly, so it follows the variable in any element under `.dark`.
+
 ## When not to use it
 
 A value used once can stay in brackets. The most common mistake is `dark:` on every element instead of switching variable values.
+
+## How it is asked
+
+**Common question:** "How would you build a dark theme?" Colours named by role, values swapped in one place, the person's choice stored and applied before first paint, and contrast checked in both.
 
 <ExpliqueVoce conceito="tokens-e-temas" lang="en" pergunta="List the three values that repeat most in your CSS." />
