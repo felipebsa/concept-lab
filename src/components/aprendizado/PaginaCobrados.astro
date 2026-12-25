@@ -6,6 +6,7 @@ import { ui, type Lang } from "../../i18n/aprendizado";
 import { conteudo } from "../../lib/aprendizado/conteudo";
 import { rotas, par } from "../../lib/aprendizado/rotas";
 import { traduz } from "../../lib/aprendizado/traduz";
+import { essenciais } from "../../lib/aprendizado/essenciais";
 
 const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang];
@@ -17,6 +18,7 @@ const lista = trilhas.flatMap((tr) =>
     .sort((a, b) => a.data.nivel - b.data.nivel || a.id.localeCompare(b.id))
     .map((c) => ({ id: c.id, c: c.data, trilha: traduz(tr.data, lang).nome })),
 );
+const primeiros = essenciais.flatMap((id) => lista.filter((x) => x.id === id));
 const onde = (["entrevista", "dia-a-dia", "prova"] as const).map((v) => ({ v, nome: t.cobrado[v], n: lista.filter((x) => x.c.cobrado.includes(v)).length })).filter((o) => o.n > 0);
 ---
 <Aprendizado titulo={k.titulo} descricao={k.resumo} lang={lang} enderecos={par(rotas.cobrados)}>
@@ -28,6 +30,16 @@ const onde = (["entrevista", "dia-a-dia", "prova"] as const).map((v) => ({ v, no
       <Vazio titulo={k.titulo} texto={k.vazio} href={rotas.inicio(lang)} acao={t.verTrilhas} />
     ) : (
       <>
+        <section class="essenciais" aria-labelledby="essenciais-titulo">
+          <h2 id="essenciais-titulo">{k.primeiros.replace("{n}", String(primeiros.length))}</h2>
+          <p>{k.criterio}</p>
+          <ol>
+            {primeiros.map(({ id, c, trilha }) => (
+              <li><a href={rotas.conceito(lang, id)}>{c.pergunta[lang]}</a> <span>{trilha}</span></li>
+            ))}
+          </ol>
+        </section>
+        <h2 class="essenciais-resto">{k.todos}</h2>
         <form class="chips" hidden aria-label={k.filtro}>
           <label><input type="radio" name="onde" value="" checked /><span>{t.banco.todos} ({lista.length})</span></label>
           {onde.map((o) => <label><input type="radio" name="onde" value={o.v} /><span>{o.nome} ({o.n})</span></label>)}
