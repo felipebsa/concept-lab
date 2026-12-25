@@ -65,11 +65,11 @@ console.log(JSON.stringify(check("name=+++&takeaway=on")));
 
 ## Two validations
 
-`required` and `type="email"` warn at once and save a trip. [MDN](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_forms) (read on 2026-12-24) is direct: this does not stop malicious data, because client code can be changed. You need both. And accepted text is still someone else's text: when showing it back, what [XSS](/en/aprendizado/conceito/xss) says applies.
+`required` and `type="email"` warn at once and save a trip. [MDN](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_forms) (read on 2026-12-24) is direct: this does not stop malicious data, because client code can be changed. You need both. And accepted text is still someone else's text: when showing it back, what [XSS](/en/conceito/xss) says applies.
 
 ## After sending
 
-If the POST answers with the page itself, reloading repeats the submission. Servers usually answer with a redirect to a confirmation page. Disabling the button while sending helps against double clicks but does not replace server protection, explained in [idempotency](/en/aprendizado/conceito/idempotencia).
+If the POST answers with the page itself, reloading repeats the submission. Servers usually answer with a redirect to a confirmation page. Disabling the button while sending helps against double clicks but does not replace server protection, explained in [idempotency](/en/conceito/idempotencia).
 
 ## When not to use native submission
 

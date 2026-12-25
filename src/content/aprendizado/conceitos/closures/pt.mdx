@@ -95,7 +95,7 @@ pago 30
 ignorado
 ```
 
-`feito` e `fn` vivem enquanto `pagar` existir. Isso só protege a tela: o servidor continua precisando tratar [pedido repetido](/aprendizado/conceito/idempotencia).
+`feito` e `fn` vivem enquanto `pagar` existir. Isso só protege a tela: o servidor continua precisando tratar [pedido repetido](/conceito/idempotencia).
 
 ## O erro comum do valor velho
 
@@ -117,7 +117,7 @@ console.log(contar(), antiga.length);
 
 ## Quando não usar
 
-Se muitos objetos precisam do mesmo comportamento, um método de [classe](/aprendizado/conceito/classes-em-js) é criado uma vez só, e a closure cria uma função por objeto. O erro mais comum é deixar um ouvinte ou um `setInterval` ligado para sempre, segurando na memória tudo que ele enxerga.
+Se muitos objetos precisam do mesmo comportamento, um método de [classe](/conceito/classes-em-js) é criado uma vez só, e a closure cria uma função por objeto. O erro mais comum é deixar um ouvinte ou um `setInterval` ligado para sempre, segurando na memória tudo que ele enxerga.
 
 ## Como cobram isso
 

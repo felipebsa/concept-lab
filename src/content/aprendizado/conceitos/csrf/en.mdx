@@ -68,7 +68,7 @@ print(route("POST", "delete"))
 
 The POST still needs the token: changing the method alone is not enough.
 
-Practise with the [CSRF question](/en/aprendizado/perguntas/be-csrf).
+Practise with the [CSRF question](/en/perguntas/be-csrf).
 
 **Where the token comes from.** It must be unpredictable and tied to the session. In Python use `secrets`, never `random`, and compare with `compare_digest`, which does not reveal through timing where the texts differ:
 

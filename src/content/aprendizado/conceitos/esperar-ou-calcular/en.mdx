@@ -52,7 +52,7 @@ One cook with four pans. Waiting for water to boil works on all four at once. Ch
 
 ## In a real system
 
-An API spends much of its time waiting for the database, so threads help. FastAPI runs `def` routes on a thread pool and `async def` ones on an event loop. The trap is calling something blocking inside `async def`: it stalls everyone. See the [question about def and async def](/en/aprendizado/perguntas/be-def-async).
+An API spends much of its time waiting for the database, so threads help. FastAPI runs `def` routes on a thread pool and `async def` ones on an event loop. The trap is calling something blocking inside `async def`: it stalls everyone. See the [question about def and async def](/en/perguntas/be-def-async).
 
 ## When not to use threads
 

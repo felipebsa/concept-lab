@@ -12,7 +12,7 @@ Precisa do Node.js 22.18 ou mais novo (recomendado: 24). No Windows, use o Git B
 
 ```bash
 npm install
-npm run dev     # http://localhost:4321/aprendizado
+npm run dev     # http://localhost:4321
 ```
 
 ## Outros comandos

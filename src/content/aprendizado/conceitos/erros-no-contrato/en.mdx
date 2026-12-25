@@ -74,7 +74,7 @@ Resend: 202
 SMTP: 500
 ```
 
-With Resend, that worked. SMTP came in and the leak came back, because it fails under another name. And look at `except ResendError`: the rule knows Resend again. The arrow that [dependency inversion](/en/aprendizado/conceito/inversao-de-dependencia) had flipped came back in through the `except`.
+With Resend, that worked. SMTP came in and the leak came back, because it fails under another name. And look at `except ResendError`: the rule knows Resend again. The arrow that [dependency inversion](/en/conceito/inversao-de-dependencia) had flipped came back in through the `except`.
 
 ## Put the error in the contract
 

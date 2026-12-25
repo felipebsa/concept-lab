@@ -54,7 +54,7 @@ For the last one: 5, 5 and 3.
 
 Choose by the question. "What is the third row?" is `row_number`. "What place did they finish in, as in a race?" is `rank`: two in 2nd, and the next is 4th. "What is the second highest price?" is `dense_rank`, because it counts **values**, not rows.
 
-Note `service_id` in the `order by` of `row_number`. Without it, which of the three 450s comes 2nd is the database's call, as in the [concept on result order](/en/aprendizado/conceito/ordem-do-resultado). In `rank` and `dense_rank` a tie breaker would spoil the tie, so it stays out.
+Note `service_id` in the `order by` of `row_number`. Without it, which of the three 450s comes 2nd is the database's call, as in the [concept on result order](/en/conceito/ordem-do-resultado). In `rank` and `dense_rank` a tie breaker would spoil the tie, so it stays out.
 
 Think of a race podium. If two finish second together, the next gets fourth: that is `rank`. The analogy fails for `dense_rank`, which would hand bronze to the fourth to arrive.
 

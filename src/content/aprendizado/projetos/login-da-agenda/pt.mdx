@@ -1,4 +1,4 @@
-No fim da [tela de agendamento](/aprendizado/projetos/tela-de-agendamento) ficou um problema: `GET /bookings` entrega o nome de todos os clientes a qualquer pessoa. Aqui o sistema ganha login. O cliente continua marcando sem conta e vê só o que está ocupado; o barbeiro entra com senha e vê os nomes, **apenas os da própria agenda**.
+No fim da [tela de agendamento](/projetos/tela-de-agendamento) ficou um problema: `GET /bookings` entrega o nome de todos os clientes a qualquer pessoa. Aqui o sistema ganha login. O cliente continua marcando sem conta e vê só o que está ocupado; o barbeiro entra com senha e vê os nomes, **apenas os da própria agenda**.
 
 As saídas vieram da execução deste código, com Python 3.13, FastAPI 0.168, SQLAlchemy 2.1, pwdlib 0.4.2, PostgreSQL 16 e Node 22. Você precisa dos dois projetos anteriores prontos, na pasta `agenda`.
 
@@ -34,11 +34,11 @@ Duas perguntas diferentes: **quem é você** (autenticação) e **o que você po
 
 | Decisão | Por quê | O que custa |
 | --- | --- | --- |
-| [Sessão no banco](/aprendizado/conceito/sessao-e-token), não token assinado | Sair da conta apaga uma linha e vale na hora | Uma consulta a mais por pedido |
-| Cookie `HttpOnly`, não `localStorage` | O JavaScript da página não consegue ler o identificador | Precisa pensar em [CSRF](/aprendizado/conceito/csrf) |
+| [Sessão no banco](/conceito/sessao-e-token), não token assinado | Sair da conta apaga uma linha e vale na hora | Uma consulta a mais por pedido |
+| Cookie `HttpOnly`, não `localStorage` | O JavaScript da página não consegue ler o identificador | Precisa pensar em [CSRF](/conceito/csrf) |
 | Sem cadastro público | Quem cria barbeiro é o dono, por um comando | Alguém precisa rodar o comando |
 
-"Entrar com Google" é a outra saída e tira de você a guarda da senha. O preço é depender do provedor e tratar o retorno direito: veja [login com terceiro](/aprendizado/conceito/oauth-login-com-terceiro).
+"Entrar com Google" é a outra saída e tira de você a guarda da senha. O preço é depender do provedor e tratar o retorno direito: veja [login com terceiro](/conceito/oauth-login-com-terceiro).
 
 ## Etapa 2: tabelas
 
@@ -178,7 +178,7 @@ def downgrade() -> None:
     op.drop_table("users")
 ```
 
-A tabela `sessions` guarda o **hash** do identificador. Quem copiar o banco não consegue entrar com o que leu. Para isso um SHA-256 basta, porque o identificador é sorteado e longo. A senha é outra história: é curta e escolhida por gente, então pede um [algoritmo lento](/aprendizado/conceito/guardar-senha).
+A tabela `sessions` guarda o **hash** do identificador. Quem copiar o banco não consegue entrar com o que leu. Para isso um SHA-256 basta, porque o identificador é sorteado e longo. A senha é outra história: é curta e escolhida por gente, então pede um [algoritmo lento](/conceito/guardar-senha).
 
 ```bash
 alembic upgrade head
@@ -526,7 +526,7 @@ if DIST.is_dir():
     app.mount("/", StaticFiles(directory=DIST, html=True))
 ```
 
-A rota `/bookings` **não recebe mais** `barber_id`. Se recebesse, o barbeiro 1 trocaria o número na URL e leria a agenda do 2: estaria autenticado e sem [autorização](/aprendizado/conceito/autorizacao-por-dono). O número agora vem da sessão. `/busy` é pública e devolve só começo e fim.
+A rota `/bookings` **não recebe mais** `barber_id`. Se recebesse, o barbeiro 1 trocaria o número na URL e leria a agenda do 2: estaria autenticado e sem [autorização](/conceito/autorizacao-por-dono). O número agora vem da sessão. `/busy` é pública e devolve só começo e fim.
 
 ## Etapa 5: a tela do barbeiro
 

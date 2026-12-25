@@ -46,12 +46,12 @@ RETURNING id;
 
 `FOR UPDATE` tranca a linha. `SKIP LOCKED` faz o segundo trabalhador pegar a próxima em vez de esperar. A documentação avisa que essa leitura é incompleta de propósito e serve para casos como filas.
 
-A biblioteca [Procrastinate](https://github.com/procrastinate-org/procrastinate/blob/de0a2c0d270a0005d03161094267216fb41600fd/procrastinate/sql/schema.sql#L274-L284) faz exatamente isso. Veja os quatro trabalhadores andando na [página do sistema](/aprendizado/sistemas/procrastinate).
+A biblioteca [Procrastinate](https://github.com/procrastinate-org/procrastinate/blob/de0a2c0d270a0005d03161094267216fb41600fd/procrastinate/sql/schema.sql#L274-L284) faz exatamente isso. Veja os quatro trabalhadores andando na [página do sistema](/sistemas/procrastinate).
 
 ## O que a fila cobra
 
 - Um processo a mais para manter vivo. Parado, a fila cresce e a tela continua dizendo que deu certo.
-- A tarefa pode rodar duas vezes. Veja [idempotência](/aprendizado/conceito/idempotencia).
+- A tarefa pode rodar duas vezes. Veja [idempotência](/conceito/idempotencia).
 - Alguém precisa olhar o tamanho da fila e a idade da tarefa mais antiga.
 
 ## No banco ou num serviço próprio

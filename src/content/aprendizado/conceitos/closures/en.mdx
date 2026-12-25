@@ -95,7 +95,7 @@ paid 30
 ignored
 ```
 
-`done` and `fn` live as long as `pay` exists. This only protects the screen: the server still has to handle a [repeated request](/en/aprendizado/conceito/idempotencia).
+`done` and `fn` live as long as `pay` exists. This only protects the screen: the server still has to handle a [repeated request](/en/conceito/idempotencia).
 
 ## A common mistake: the stale value
 
@@ -117,7 +117,7 @@ console.log(count(), old.length);
 
 ## When not to use it
 
-If many objects need the same behaviour, a [class](/en/aprendizado/conceito/classes-em-js) method is created once, while a closure creates one function per object. The most common mistake is leaving a listener or a `setInterval` on forever, holding in memory everything it sees.
+If many objects need the same behaviour, a [class](/en/conceito/classes-em-js) method is created once, while a closure creates one function per object. The most common mistake is leaving a listener or a `setInterval` on forever, holding in memory everything it sees.
 
 ## How interviews ask it
 

@@ -73,9 +73,9 @@ print(sent)
 ['06']
 ```
 
-If it dies after storing, the row stays pending and the next cycle sends it. If it dies after sending and before marking, it sends twice. So the receiver must be [idempotent](/en/aprendizado/conceito/idempotencia). The pattern is called *transactional outbox*.
+If it dies after storing, the row stays pending and the next cycle sends it. If it dies after sending and before marking, it sends twice. So the receiver must be [idempotent](/en/conceito/idempotencia). The pattern is called *transactional outbox*.
 
-A [queue in the database](/en/aprendizado/conceito/fila-no-banco) gives the same effect: enqueue the task inside the payment's transaction. Procrastinate's docs describe how to use your transaction's connection for it.
+A [queue in the database](/en/conceito/fila-no-banco) gives the same effect: enqueue the task inside the payment's transaction. Procrastinate's docs describe how to use your transaction's connection for it.
 
 ## Consistency that lags
 
@@ -97,7 +97,7 @@ The table solves the crash and brings small duties.
 
 **Watching.** The useful question is how old the oldest pending notice is. If it grows, the dispatcher stopped.
 
-With several dispatchers, use the same reservation as the [queue in the database](/en/aprendizado/conceito/fila-no-banco), so they do not send the same row at once.
+With several dispatchers, use the same reservation as the [queue in the database](/en/conceito/fila-no-banco), so they do not send the same row at once.
 
 ## When not to use it
 

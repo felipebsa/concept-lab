@@ -1,12 +1,12 @@
 ---
 /** "Continuar": a primeira coisa da abertura para quem já estudou. Escondido para quem é novo ou não tem JavaScript. */
 import { ui, type Lang } from "../../i18n/aprendizado";
-import { rotas } from "../../lib/aprendizado/rotas";
+import { rotas, raiz } from "../../lib/aprendizado/rotas";
 import { CHAVE, CHAVE_AGENDA, CHAVE_VISITA } from "../../scripts/aprendizado/progresso";
 const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang].continuar;
 ---
-<section class="continuar" data-continuar data-mapa={`${rotas.inicio(lang)}/continuar.json`} data-textos={JSON.stringify(t)} aria-labelledby="continuar-titulo">
+<section class="continuar" data-continuar data-mapa={`${raiz(lang)}/continuar.json`} data-textos={JSON.stringify(t)} aria-labelledby="continuar-titulo">
   <h2 id="continuar-titulo" class="so-leitor">{t.titulo}</h2>
   <a class="continuar-aula" data-aula>
     <span data-rotulo></span>

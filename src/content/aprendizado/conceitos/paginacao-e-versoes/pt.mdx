@@ -42,7 +42,7 @@ print(pagina_cursor(primeira[-1], 2))
 [103, 102]
 ```
 
-Insira o que quiser no topo: o cursor não se move. No banco isso é `where service_id < 104 order by service_id desc limit 2`, que um [índice](/aprendizado/conceito/indice) atende sem ler as páginas anteriores. O offset, ao contrário, precisa passar por todas as linhas puladas. O cursor exige [ordem única](/aprendizado/conceito/ordem-do-resultado) e não salta para a página 30.
+Insira o que quiser no topo: o cursor não se move. No banco isso é `where service_id < 104 order by service_id desc limit 2`, que um [índice](/conceito/indice) atende sem ler as páginas anteriores. O offset, ao contrário, precisa passar por todas as linhas puladas. O cursor exige [ordem única](/conceito/ordem-do-resultado) e não salta para a página 30.
 
 ## Versões sem quebrar
 
@@ -65,6 +65,6 @@ Uma lista que tem sempre poucas dezenas de itens não precisa. Mas coloque um li
 
 ## Como cobram isso
 
-**Pergunta comum:** "Offset ou cursor?" Uma boa resposta pergunta se a lista muda e se é preciso pular páginas, e explica o custo do offset alto. Há um [trade-off](/aprendizado/trade-offs/offset-ou-cursor) sobre isso.
+**Pergunta comum:** "Offset ou cursor?" Uma boa resposta pergunta se a lista muda e se é preciso pular páginas, e explica o custo do offset alto. Há um [trade-off](/trade-offs/offset-ou-cursor) sobre isso.
 
 <ExpliqueVoce conceito="paginacao-e-versoes" lang="pt" pergunta="Explique por que o 104 apareceu duas vezes e como o cursor resolve." />

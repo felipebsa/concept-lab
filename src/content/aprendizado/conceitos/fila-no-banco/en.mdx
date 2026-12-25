@@ -46,12 +46,12 @@ RETURNING id;
 
 `FOR UPDATE` locks the row. `SKIP LOCKED` makes the second worker take the next one instead of waiting. The docs warn that this read is deliberately incomplete and suits cases such as queues.
 
-The [Procrastinate](https://github.com/procrastinate-org/procrastinate/blob/de0a2c0d270a0005d03161094267216fb41600fd/procrastinate/sql/schema.sql#L274-L284) library does exactly this. Watch the four workers move on the [system page](/en/aprendizado/sistemas/procrastinate).
+The [Procrastinate](https://github.com/procrastinate-org/procrastinate/blob/de0a2c0d270a0005d03161094267216fb41600fd/procrastinate/sql/schema.sql#L274-L284) library does exactly this. Watch the four workers move on the [system page](/en/sistemas/procrastinate).
 
 ## What a queue charges
 
 - One more process to keep alive. If it stops, the queue grows while the screen keeps saying it worked.
-- A task may run twice. See [idempotency](/en/aprendizado/conceito/idempotencia).
+- A task may run twice. See [idempotency](/en/conceito/idempotencia).
 - Someone must watch the queue size and the age of the oldest job.
 
 ## In the database or in its own service

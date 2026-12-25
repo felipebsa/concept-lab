@@ -51,7 +51,7 @@ if len(path) < 2:
 go(i + 1)
 ```
 
-A branch cut high up takes all its children with it. That is how the [8 queens](/en/aprendizado/algoritmos/rainhas) problem becomes workable: an attacked queen ends the branch at once.
+A branch cut high up takes all its children with it. That is how the [8 queens](/en/algoritmos/rainhas) problem becomes workable: an attacked queen ends the branch at once.
 
 ## An analogy
 
@@ -69,7 +69,7 @@ The rule for getting the undo right: everything you changed before descending, c
 
 ## When not to use it
 
-In Python, for all permutations or combinations with no pruning, `itertools` already does it. If `n` is large, no pruning is guaranteed to help: look for [dynamic programming](/en/aprendizado/conceito/estado-transicao-e-caso-base). The most common mistake is forgetting to undo.
+In Python, for all permutations or combinations with no pruning, `itertools` already does it. If `n` is large, no pruning is guaranteed to help: look for [dynamic programming](/en/conceito/estado-transicao-e-caso-base). The most common mistake is forgetting to undo.
 
 ## From the forums: why store a copy of the path?
 

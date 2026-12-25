@@ -106,7 +106,7 @@ Pense num rascunho de e-mail: `add` é escrever, `flush` é salvar no servidor, 
 
 ## Cuidados
 
-Uma sessão por pedido, fechada no fim: compartilhar entre pedidos mistura transações. O erro comum é chamar `commit` no meio de uma operação em várias etapas e perder a atomicidade da [transação](/aprendizado/conceito/transacao).
+Uma sessão por pedido, fechada no fim: compartilhar entre pedidos mistura transações. O erro comum é chamar `commit` no meio de uma operação em várias etapas e perder a atomicidade da [transação](/conceito/transacao).
 
 ## Dúvida de fórum: "is not bound to a Session"
 
@@ -134,7 +134,7 @@ DetachedInstanceError
 
 São duas regras juntas. O `commit` deixou os atributos vencidos, então ler o `id` pede uma consulta; e a sessão que faria a consulta já fechou. Com um relacionamento ainda não carregado, como `c.carros`, acontece o mesmo, até sem `commit`.
 
-A melhor saída é ler tudo de que precisa **com a sessão aberta**: deixe a rota inteira dentro de uma sessão e monte a resposta ali. Se o objeto precisa mesmo sair, `Session(engine, expire_on_commit=False)` mantém os valores do último commit, que podem ficar velhos, e o relacionamento tem de vir carregado, como em [N+1](/aprendizado/conceito/n-mais-um).
+A melhor saída é ler tudo de que precisa **com a sessão aberta**: deixe a rota inteira dentro de uma sessão e monte a resposta ali. Se o objeto precisa mesmo sair, `Session(engine, expire_on_commit=False)` mantém os valores do último commit, que podem ficar velhos, e o relacionamento tem de vir carregado, como em [N+1](/conceito/n-mais-um).
 
 ## Como cobram isso
 

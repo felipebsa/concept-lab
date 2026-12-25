@@ -4,7 +4,7 @@ import { getCollection } from "astro:content";
 import Aprendizado from "../../layouts/Aprendizado.astro";
 import { ui, type Lang } from "../../i18n/aprendizado";
 import { conteudo } from "../../lib/aprendizado/conteudo";
-import { rotas, par } from "../../lib/aprendizado/rotas";
+import { rotas, par, raiz } from "../../lib/aprendizado/rotas";
 
 const textos = {
   pt: { titulo: "Notícias", resumo: "Poucas, conferidas por uma pessoa, com link para quem publicou.", vazio: "Ainda não há notícia revisada.", importa: "Por que importa:", estudar: "Para entender:", fonte: "Ler na fonte" },
@@ -21,7 +21,7 @@ const ligados = (id: string, ids: string[]) =>
     if (!x) throw new Error(`noticias/${id}: o conceito "${c}" não existe`);
     return x;
   });
-const noticias = (l: Lang) => `${rotas.inicio(l)}/noticias`;
+const noticias = (l: Lang) => `${raiz(l)}/noticias`;
 ---
 <Aprendizado titulo={t.titulo} descricao={t.resumo} lang={lang} enderecos={par(noticias)} indexar={lista.length > 0}>
   <div class="banco">

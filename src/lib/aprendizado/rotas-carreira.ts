@@ -1,9 +1,9 @@
 import type { Lang } from "../../i18n/aprendizado";
-import { rotas } from "./rotas";
+import { raiz } from "./rotas";
 
 export const rotasCarreira = {
-  entrevistas: (lang: Lang) => `${rotas.inicio(lang)}/entrevistas`,
-  empresas: (lang: Lang) => `${rotas.inicio(lang)}/entrevistas/empresas`,
-  carreiras: (lang: Lang) => `${rotas.inicio(lang)}/carreiras`,
-  carreira: (lang: Lang, id: string) => `${rotas.inicio(lang)}/carreiras/${id}`,
+  entrevistas: (lang: Lang) => `${raiz(lang)}/entrevistas`,
+  empresas: (lang: Lang) => `${raiz(lang)}/entrevistas/empresas`,
+  carreiras: (lang: Lang) => `${raiz(lang)}/carreiras`,
+  carreira: (lang: Lang, id: string) => `${raiz(lang)}/carreiras/${id}`,
 };

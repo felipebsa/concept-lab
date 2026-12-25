@@ -62,7 +62,7 @@ true
 
 ## this stays the same
 
-A class method is a regular function. Passed around on its own, it loses [this](/en/aprendizado/conceito/this-quem-chamou). When it becomes a callback, use `() => obj.method()` or `bind`.
+A class method is a regular function. Passed around on its own, it loses [this](/en/conceito/this-quem-chamou). When it becomes a callback, use `() => obj.method()` or `bind`.
 
 ## An analogy
 
@@ -103,7 +103,7 @@ A declared `function` can be called before its line. A class cannot: using it ea
 
 ## Class or closure
 
-Both hide state. A class shares its methods across instances and works with `instanceof`. A [closure](/en/aprendizado/conceito/closures) needs no `this`, so the function can be passed around without `bind`.
+Both hide state. A class shares its methods across instances and works with `instanceof`. A [closure](/en/conceito/closures) needs no `this`, so the function can be passed around without `bind`.
 
 ## When not to use it
 
@@ -113,6 +113,6 @@ For a handful of data with no rules, an object literal is enough. For a single f
 
 **Common question:** "What does `class` change compared with prototypes?"
 
-A good answer: the mechanism is the same, methods live in `Class.prototype`. The writing changes, `new` becomes mandatory, the body runs in strict mode and there are `#` private fields. It usually comes with [prototypes](/en/aprendizado/conceito/prototipos) and `this`.
+A good answer: the mechanism is the same, methods live in `Class.prototype`. The writing changes, `new` becomes mandatory, the body runs in strict mode and there are `#` private fields. It usually comes with [prototypes](/en/conceito/prototipos) and `this`.
 
 <ExpliqueVoce conceito="classes-em-js" lang="en" pergunta="What does class do that prototypes did not already do?" />

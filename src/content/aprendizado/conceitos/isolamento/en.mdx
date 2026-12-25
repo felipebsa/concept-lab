@@ -52,7 +52,7 @@ Picture a shared spreadsheet: by default you see others' saved edits on every gl
 
 ## When to raise the level
 
-Most screens do fine at the default. Raise it when a decision depends on **several consistent reads**, such as a balance and statement report. The common mistake is raising the level and not handling the serialization error: what was a race becomes a failure for the user. And to "read then write" the same row, a [lock](/en/aprendizado/conceito/lock) is usually simpler.
+Most screens do fine at the default. Raise it when a decision depends on **several consistent reads**, such as a balance and statement report. The common mistake is raising the level and not handling the serialization error: what was a race becomes a failure for the user. And to "read then write" the same row, a [lock](/en/conceito/lock) is usually simpler.
 
 ## How interviews ask it
 

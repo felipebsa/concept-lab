@@ -30,10 +30,10 @@ Logada, deslogada, logada.
 
 | O quê | Para onde vai |
 | --- | --- |
-| sessão | banco, ou token assinado ([comparação](/aprendizado/trade-offs/sessao-ou-jwt)) |
+| sessão | banco, ou token assinado ([comparação](/trade-offs/sessao-ou-jwt)) |
 | contador de tentativas | banco ou serviço comum |
 | arquivo enviado | armazenamento de arquivos |
-| tarefa em segundo plano | [fila](/aprendizado/conceito/fila-no-banco) |
+| tarefa em segundo plano | [fila](/conceito/fila-no-banco) |
 | cache | cada um com o seu, ou um comum |
 
 A "sessão presa", em que o balanceador manda a pessoa sempre à mesma cópia, esconde o problema até essa cópia cair.
@@ -50,7 +50,7 @@ Dois atendentes no mesmo balcão, cada um com o próprio caderno. O cliente volt
 
 Com duas instâncias dá para trocar a versão uma de cada vez. Enquanto isso, **a velha e a nova rodam juntas**, sobre o mesmo banco. Isso pede um cuidado que uma instância só não pedia.
 
-Renomear uma coluna de uma vez quebra a versão velha, que ainda a procura pelo nome antigo. O [caminho seguro](/aprendizado/conceito/migracao-sem-perder-dados) tem passos: criar a coluna nova, gravar nas duas, copiar o que já existia, passar a ler da nova e só em outra publicação apagar a antiga.
+Renomear uma coluna de uma vez quebra a versão velha, que ainda a procura pelo nome antigo. O [caminho seguro](/conceito/migracao-sem-perder-dados) tem passos: criar a coluna nova, gravar nas duas, copiar o que já existia, passar a ler da nova e só em outra publicação apagar a antiga.
 
 Duas coisas ajudam o balanceador: uma rota de saúde, que diz se a instância está pronta, e um desligamento que termina os pedidos em andamento antes de sair.
 

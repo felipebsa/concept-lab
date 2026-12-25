@@ -21,7 +21,7 @@ const s = t.sistema;
 const { trilhas, aulas } = await conteudo();
 const comAula = trilhas.filter((x) => x.data.aulas.length > 0);
 // Só entra o que já existe: o link aparece sozinho quando a página for criada.
-const paginas = Object.keys(import.meta.glob("../../pages/aprendizado/*.astro"));
+const paginas = Object.keys(import.meta.glob("../../pages/*.astro"));
 const atalhos = (["revisar", "cobrados"] as const).filter((p) => paginas.some((arquivo) => arquivo.endsWith(`/${p}.astro`)));
 /** O que existe além das trilhas, nos mesmos grupos do menu. */
 const { linguagens } = await stacks();

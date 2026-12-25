@@ -102,7 +102,7 @@ insert into vehicles values ('ABC1D23', 2020);`} codigo={`insert into vehicles v
 
 ## Where code is still better
 
-Friendly messages, rules that depend on outside services and validations that change every week fit better in code. The common mistake is picking only one side. Validate in code to be kind and in the database to be safe. See also the trade-off on [where to enforce a rule](/en/aprendizado/trade-offs/onde-garantir-uma-regra).
+Friendly messages, rules that depend on outside services and validations that change every week fit better in code. The common mistake is picking only one side. Validate in code to be kind and in the database to be safe. See also the trade-off on [where to enforce a rule](/en/trade-offs/onde-garantir-uma-regra).
 
 ## From the forums: does a foreign key create an index?
 
@@ -130,7 +130,7 @@ In practice it is nearly always worth creating. Without it, deleting a customer 
 create index vehicles_client on vehicles (client_id);
 ```
 
-Skip it if the table is small, or if there is already a [composite index](/en/aprendizado/conceito/indice-composto) that starts with `client_id`.
+Skip it if the table is small, or if there is already a [composite index](/en/conceito/indice-composto) that starts with `client_id`.
 
 ## How interviews ask it
 

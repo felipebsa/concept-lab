@@ -46,7 +46,7 @@ In a small project, conversions between layers become most of the code. The most
 
 ## Going deeper
 
-The dependency rule is about **source code**: who writes `import` of whom. At run time the use case may well call the database. What it does not do is import the database module. It declares what it needs, and whoever wires the program hands it over. That is dependency inversion from the [dependency flow lesson](/en/aprendizado/aula/arquitetura/fluxo-de-dependencia) applied to the whole project.
+The dependency rule is about **source code**: who writes `import` of whom. At run time the use case may well call the database. What it does not do is import the database module. It declares what it needs, and whoever wires the program hands it over. That is dependency inversion from the [dependency flow lesson](/en/aula/arquitetura/fluxo-de-dependencia) applied to the whole project.
 
 The price shows in conversions. Data arrives as a request body, becomes a centre type, becomes a database model. Three similar shapes and code that only copies fields. In return, renaming a column does not change the rule, and changing the API response does not change the table.
 

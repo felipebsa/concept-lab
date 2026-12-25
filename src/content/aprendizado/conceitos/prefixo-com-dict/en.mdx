@@ -2,11 +2,11 @@ How many stretches of a bank statement add up to exactly 5? The statement has de
 
 ## The problem
 
-A [sliding window](/en/aprendizado/conceito/janela-deslizante) shrinks when the sum goes over. With negatives, the next item may bring the sum back, and you already threw the start away.
+A [sliding window](/en/conceito/janela-deslizante) shrinks when the sum goes over. With negatives, the next item may bring the sum back, and you already threw the start away.
 
 ## The idea
 
-Segment = total now minus total before. We want it to be `k`. So we look in the past for the value `current - k`. Looking into the past is a job for a [dict](/en/aprendizado/conceito/guardar-o-que-ja-viu).
+Segment = total now minus total before. We want it to be `k`. So we look in the past for the value `current - k`. Looking into the past is a job for a [dict](/en/conceito/guardar-o-que-ja-viu).
 
 ```python roda
 def count(values, k):

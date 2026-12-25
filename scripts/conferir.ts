@@ -58,8 +58,8 @@ for (const c of conceitos) {
     const explique = [...texto.matchAll(/<ExpliqueVoce\s+conceito="([^"]+)"\s+lang="([^"]+)"/g)];
     if (explique.length !== 1) falhas.push(`${arquivo}: esperava um <ExpliqueVoce>, achei ${explique.length}`);
     for (const [, id, l] of explique) if (id !== c.pasta || l !== lang) falhas.push(`${arquivo}: <ExpliqueVoce> aponta para "${id}" em "${l}"`);
-    if (lang === "pt" && /\]\(\/en\//.test(texto)) falhas.push(`${arquivo}: link para a página em inglês`);
-    if (lang === "en" && /\]\(\/aprendizado/.test(texto)) falhas.push(`${arquivo}: link para a página em português`);
+    if (lang === "pt" && /\]\(\/en[\/#?)]/.test(texto)) falhas.push(`${arquivo}: link para a página em inglês`);
+    if (lang === "en" && /\]\(\/(?!en[\/#?)])/.test(texto)) falhas.push(`${arquivo}: link para a página em português`);
     const palavras = texto.split(/\s+/).filter(Boolean).length;
     if (palavras < MIN || palavras > MAX) pendencias.push(`${arquivo} (${c.trilha}): ${palavras} palavras`);
     const secao = lang === "pt" ? /^## .*(cobra|pergunt|entrevista|prova)/im : /^## .*(ask|interview|exam)/im;

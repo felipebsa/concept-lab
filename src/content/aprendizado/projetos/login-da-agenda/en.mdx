@@ -1,4 +1,4 @@
-The [booking screen](/en/aprendizado/projetos/tela-de-agendamento) left a problem: `GET /bookings` hands every customer's name to anyone. Here the system gets a login. The customer still books without an account and sees only what is taken; the barber signs in with a password and sees the names, **only those of their own schedule**.
+The [booking screen](/en/projetos/tela-de-agendamento) left a problem: `GET /bookings` hands every customer's name to anyone. Here the system gets a login. The customer still books without an account and sees only what is taken; the barber signs in with a password and sees the names, **only those of their own schedule**.
 
 The outputs came from running this code, with Python 3.13, FastAPI 0.168, SQLAlchemy 2.1, pwdlib 0.4.2, PostgreSQL 16 and Node 22. You need the two previous projects finished, in the `agenda` folder. The screen's texts stay in Portuguese, the language of this example shop.
 
@@ -34,11 +34,11 @@ Two different questions: **who are you** (authentication) and **what may you see
 
 | Decision | Why | What it costs |
 | --- | --- | --- |
-| [Session in the database](/en/aprendizado/conceito/sessao-e-token), not a signed token | Signing out deletes a row and holds at once | One more query per request |
-| `HttpOnly` cookie, not `localStorage` | The page's JavaScript cannot read the identifier | You have to think about [CSRF](/en/aprendizado/conceito/csrf) |
+| [Session in the database](/en/conceito/sessao-e-token), not a signed token | Signing out deletes a row and holds at once | One more query per request |
+| `HttpOnly` cookie, not `localStorage` | The page's JavaScript cannot read the identifier | You have to think about [CSRF](/en/conceito/csrf) |
 | No public sign-up | The owner creates barbers, with a command | Someone has to run the command |
 
-"Sign in with Google" is the other way out and takes password storage off your hands. The price is depending on the provider and handling the return properly: see [third-party login](/en/aprendizado/conceito/oauth-login-com-terceiro).
+"Sign in with Google" is the other way out and takes password storage off your hands. The price is depending on the provider and handling the return properly: see [third-party login](/en/conceito/oauth-login-com-terceiro).
 
 ## Step 2: tables
 
@@ -178,7 +178,7 @@ def downgrade() -> None:
     op.drop_table("users")
 ```
 
-The `sessions` table stores the **hash** of the identifier. Whoever copies the database cannot sign in with what they read. SHA-256 is enough for that, because the identifier is random and long. A password is another matter: it is short and chosen by people, so it asks for a [slow algorithm](/en/aprendizado/conceito/guardar-senha).
+The `sessions` table stores the **hash** of the identifier. Whoever copies the database cannot sign in with what they read. SHA-256 is enough for that, because the identifier is random and long. A password is another matter: it is short and chosen by people, so it asks for a [slow algorithm](/en/conceito/guardar-senha).
 
 ```bash
 alembic upgrade head
@@ -526,7 +526,7 @@ if DIST.is_dir():
     app.mount("/", StaticFiles(directory=DIST, html=True))
 ```
 
-The `/bookings` route **no longer takes** `barber_id`. If it did, barber 1 would change the number in the URL and read barber 2's schedule: authenticated and without [authorisation](/en/aprendizado/conceito/autorizacao-por-dono). The number now comes from the session. `/busy` is public and returns only start and end.
+The `/bookings` route **no longer takes** `barber_id`. If it did, barber 1 would change the number in the URL and read barber 2's schedule: authenticated and without [authorisation](/en/conceito/autorizacao-por-dono). The number now comes from the session. `/busy` is public and returns only start and end.
 
 ## Step 5: the barber's screen
 

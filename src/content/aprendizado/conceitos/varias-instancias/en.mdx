@@ -30,10 +30,10 @@ Logged in, logged out, logged in.
 
 | What | Where it goes |
 | --- | --- |
-| session | database, or a signed token ([comparison](/en/aprendizado/trade-offs/sessao-ou-jwt)) |
+| session | database, or a signed token ([comparison](/en/trade-offs/sessao-ou-jwt)) |
 | attempt counter | database or shared service |
 | uploaded file | file storage |
-| background task | [queue](/en/aprendizado/conceito/fila-no-banco) |
+| background task | [queue](/en/conceito/fila-no-banco) |
 | cache | one each, or a shared one |
 
 "Sticky sessions", where the balancer always sends a person to the same copy, hide the problem until that copy falls.
@@ -50,7 +50,7 @@ Two clerks at one counter, each with their own notebook. The customer comes back
 
 With two instances you can swap versions one at a time. Meanwhile **old and new run together** on the same database. That calls for care a single instance did not.
 
-Renaming a column in one go breaks the old version, which still looks for the old name. The [safe path](/en/aprendizado/conceito/migracao-sem-perder-dados) has steps: create the new column, write to both, copy what already existed, start reading the new one, and only in a later release drop the old one.
+Renaming a column in one go breaks the old version, which still looks for the old name. The [safe path](/en/conceito/migracao-sem-perder-dados) has steps: create the new column, write to both, copy what already existed, start reading the new one, and only in a later release drop the old one.
 
 Two things help the balancer: a health route saying whether the instance is ready, and a shutdown that finishes in-flight requests before leaving.
 

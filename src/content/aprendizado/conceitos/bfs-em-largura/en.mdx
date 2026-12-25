@@ -6,7 +6,7 @@ Each square is a node. Each possible step is an edge. Nothing needs building: ne
 
 ## Layers
 
-Visit everyone 1 step away, then everyone 2 away, and so on. A [queue](/en/aprendizado/conceito/pilha-e-fila) does this by itself.
+Visit everyone 1 step away, then everyone 2 away, and so on. A [queue](/en/conceito/pilha-e-fila) does this by itself.
 
 ```python roda
 from collections import deque
@@ -44,11 +44,11 @@ Seven is the minimum possible: 3 down and 4 right. BFS guarantees there is no sh
 
 </Palpite>
 
-Each square enters the queue once: O(rows × columns). Compare with depth-first in the [grid animation](/en/aprendizado/algoritmos/grade-bfs-dfs).
+Each square enters the queue once: O(rows × columns). Compare with depth-first in the [grid animation](/en/algoritmos/grade-bfs-dfs).
 
 ## An analogy
 
-An idea from the Reducible channel: balls tied by strings. Lift one and the others hang at heights given by the number of strings to it. It fails when strings have different lengths, which is where [Dijkstra](/en/aprendizado/conceito/dijkstra-e-pesos) comes in.
+An idea from the Reducible channel: balls tied by strings. Lift one and the others hang at heights given by the number of strings to it. It fails when strings have different lengths, which is where [Dijkstra](/en/conceito/dijkstra-e-pesos) comes in.
 
 ## Showing the path, not just its length
 
