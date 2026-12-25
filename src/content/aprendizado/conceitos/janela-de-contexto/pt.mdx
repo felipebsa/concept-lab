@@ -60,7 +60,7 @@ A comparação falha num ponto: um atendente percebe que falta algo e pergunta. 
 
 Antes de mandar, faça o inventário do pedido: instruções do sistema, documentos, resultados de ferramentas, histórico e a pergunta. A resposta também precisa de espaço. Um pedido que enche a janela deixa pouco para o que o modelo vai escrever.
 
-Quando o limite é passado, a API recusa o pedido com erro, e um programa que não trata isso quebra justamente nas conversas mais longas, que costumam ser as dos clientes mais enrolados. Vale testar o seu programa com um histórico artificialmente grande.
+Há dois jeitos de bater no limite. Se o pedido sozinho já não cabe, a API responde com erro. Se cabe, mas a janela acaba no meio da resposta, os modelos Claude a partir da geração 4.5 param ali e avisam em `stop_reason`, sem erro: o texto chega cortado. Um programa que não trata os dois casos quebra justamente nas conversas mais longas, que costumam ser as dos clientes mais enrolados. Vale testar o seu programa com um histórico artificialmente grande.
 
 Há três estratégias comuns e cada uma perde algo. **Cortar o começo** perde fatos antigos. **Resumir** perde detalhes. **Guardar fatos à parte** exige decidir o que é fato, e essa decisão pode errar. Dá para combinar: fatos fixos, um resumo do meio e as últimas mensagens inteiras.
 
