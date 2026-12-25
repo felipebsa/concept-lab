@@ -1,0 +1,105 @@
+`def total(price: int)` looks like a rule. To Python it is a note.
+
+## The problem
+
+The barbershop adds up the price of two services. The value comes from a form, as text:
+
+```python roda
+def total(price: int, tip: int) -> int:
+    return price + tip
+
+print(total(40, 5))
+print(total("40", "5"))
+print(total.__annotations__["price"].__name__)
+```
+
+<Palpite pergunta="What happens on the second call?">
+
+```text saida
+45
+405
+int
+```
+
+No error. The `+` joined the strings, and the customer would be charged 405. The annotation was stored on the function and nobody consulted it.
+
+</Palpite>
+
+## Who reads the note
+
+**The checker, before running.** mypy 2.3 on the same kind of mistake:
+
+```text
+t.py:4: error: Argument 1 to "f" has incompatible
+type "str"; expected "int"  [arg-type]
+```
+
+It reads the code without running it. It only protects what is annotated and what goes through it: run it in your editor and in CI.
+
+**Libraries, while running.** FastAPI and Pydantic read `__annotations__` to convert and validate what arrives. In a few lines, the idea is this:
+
+```python roda
+def validated(fn):
+    def wrapper(**data):
+        for name, kind in fn.__annotations__.items():
+            if name != "return":
+                data[name] = kind(data[name])
+        return fn(**data)
+    return wrapper
+
+@validated
+def total(price: int, tip: int) -> int:
+    return price + tip
+
+print(total(price="40", tip="5"))
+try:
+    total(price="forty", tip="5")
+except ValueError:
+    print("refused")
+```
+
+```text saida
+45
+refused
+```
+
+It is a [decorator](/en/aprendizado/conceito/decorators-em-python) that uses the type as a conversion function. The real one handles lists, models, optionals and answers 422 naming the field: see [validation with Pydantic](/en/aprendizado/conceito/validacao-com-pydantic).
+
+## The type that warns about None
+
+`str | None` means "text or nothing":
+
+```python roda
+CALENDAR = {"9am": "Ana"}
+
+def customer(time: str) -> str | None:
+    return CALENDAR.get(time)
+
+name = customer("10am")
+if name is None:
+    print("free")
+else:
+    print(name.upper())
+```
+
+```text saida
+free
+```
+
+Without the `if`, the checker points at `name.upper()` before the `None` shows up in production.
+
+Don't confuse it with an optional parameter. `note: str | None` with no default **must** be passed, it just accepts `None`. Optional is `note: str | None = None`.
+
+## An analogy
+
+A label on a jar: whoever reads it won't swap salt for sugar, but the label stops nobody filling it wrong. It fails with FastAPI, where someone does read the label and refuses the contents.
+
+## When not to use it
+
+In a ten-line script you will throw away, annotating doesn't pay off. The most common mistake is trusting annotations for outside data (form, file, another API) in code nobody validates. Another is spreading `Any`, which switches checking off along that path.
+
+## How it gets asked
+
+"Is Python typed? What do annotations do?" A good answer: dynamic and strong typing, annotations aren't checked at run time, mypy checks beforehand, Pydantic uses them to validate.
+
+<ExpliqueVoce conceito="anotacoes-de-tipo-em-python" lang="en" pergunta="Explain why the total came out as 405 and what would prevent it." />

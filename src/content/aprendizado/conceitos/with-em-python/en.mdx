@@ -1,0 +1,126 @@
+`with` is how you say "clean up even if it goes wrong" without repeating `try` and `finally` everywhere.
+
+## The problem
+
+Booking a slot at the barbershop opens a connection, writes and closes:
+
+```python
+connection = open_db()
+connection.save("9am")
+connection.close()
+```
+
+If `save` fails, `close` never runs. After a few failures there is no free connection left and the whole system stops, far from the line that caused it.
+
+## How it works
+
+A context manager is an object with two methods: `__enter__` going in and `__exit__` going out.
+
+```python roda
+class Connection:
+    def __enter__(self):
+        print("open")
+        return self
+
+    def __exit__(self, kind, error, trace):
+        print("close", kind and kind.__name__)
+
+    def save(self, time):
+        if time == "9am":
+            raise ValueError("taken")
+        print("saved", time)
+
+try:
+    with Connection() as c:
+        c.save("10am")
+        c.save("9am")
+        c.save("11am")
+except ValueError as e:
+    print("error:", e)
+```
+
+<Palpite pergunta="In which order do 'close' and 'error:' come out?">
+
+```text saida
+open
+saved 10am
+close ValueError
+error: taken
+```
+
+`__exit__` runs first, receiving the error, and the error keeps rising. `11am` never ran.
+
+</Palpite>
+
+If `__exit__` returns something true, the error is swallowed. That is rarely what you want.
+
+## A shortcut with a generator
+
+`contextlib.contextmanager` builds the two methods out of a [generator](/en/aprendizado/conceito/geradores-em-python): before the `yield` is the entry, after it is the exit.
+
+```python roda
+import sqlite3
+from contextlib import contextmanager
+
+@contextmanager
+def transaction(db):
+    try:
+        yield db
+        db.commit()
+        print("commit")
+    except Exception:
+        db.rollback()
+        print("rollback")
+        raise
+
+db = sqlite3.connect(":memory:")
+db.execute("create table a(time unique)")
+db.commit()
+
+for times in (["9am"], ["10am", "9am"]):
+    try:
+        with transaction(db) as d:
+            for t in times:
+                d.execute(
+                    "insert into a values (?)", (t,))
+    except sqlite3.IntegrityError:
+        print("refused", times)
+
+print(db.execute("select * from a").fetchall())
+```
+
+```text saida
+commit
+rollback
+refused ['10am', '9am']
+[('9am',)]
+```
+
+`10am` went in and came out again: the whole second attempt was undone. Note the `raise`. Without it, `with` would treat the error as handled and the caller would think it was saved.
+
+## In SQLAlchemy
+
+The [session](/en/aprendizado/conceito/sessao-sqlalchemy) uses the same shape:
+
+```python
+with Session(engine) as session, session.begin():
+    session.add(booking)
+```
+
+Leaving without an error commits; with an error it rolls back; either way the session is closed. We tested it with SQLite and SQLAlchemy 2.1: a batch with a repeated time left no rows behind.
+
+Careful: `with sqlite3.connect(...)`, from the standard library, commits or rolls back the transaction but **does not close** the connection. Each object defines what its own `with` does.
+
+## An analogy
+
+A door with a spring: you walk in, and it shuts by itself however you leave. The comparison fails in a power cut: if the process is killed, no `__exit__` runs.
+
+## When not to use it
+
+If the resource lives longer than the block, such as a connection pool for the whole system, `with` would close it too soon. The most common mistake is a `@contextmanager` with no `try`, which only cleans up on success.
+
+## How it gets asked
+
+"Write a context manager for a transaction." A good answer commits on success, rolls back on error and **re-raises** the error.
+
+<ExpliqueVoce conceito="with-em-python" lang="en" pergunta="Explain what raise changes in the transaction example." />

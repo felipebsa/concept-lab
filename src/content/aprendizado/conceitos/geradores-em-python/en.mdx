@@ -1,0 +1,125 @@
+A function with `yield` does nothing when you call it. Understanding that "nothing" explains memory that doesn't blow up and FastAPI's `get_db`.
+
+## The problem
+
+The barbershop wants to export every booking since it opened. The direct way builds the whole list before writing the first line:
+
+```python
+def bookings(total):
+    items = []
+    for i in range(total):
+        items.append(f"booking {i}")
+    return items
+```
+
+With a thousand lines that's fine. With ten million, the program holds ten million strings to write one at a time.
+
+## How it works
+
+Swap `append` for `yield`:
+
+```python roda
+def bookings(total):
+    print("started")
+    for i in range(total):
+        print("making", i)
+        yield f"booking {i}"
+
+g = bookings(3)
+print("called")
+print(next(g))
+print("something else")
+print(next(g))
+```
+
+<Palpite pergunta="Does 'started' show before or after 'called'?">
+
+```text saida
+called
+started
+making 0
+booking 0
+something else
+making 1
+booking 1
+```
+
+After. Calling only creates the generator. The body starts on the first `next` and stops at `yield`.
+
+</Palpite>
+
+The pause keeps the exact spot and the variables. The next `next` continues from there. A `for` calls `next` for you and stops when the function ends.
+
+## Memory
+
+```python roda
+import sys
+
+items = [f"booking {i}" for i in range(100_000)]
+gen = (f"booking {i}" for i in range(100_000))
+
+print(sys.getsizeof(items) > 500_000)
+print(sys.getsizeof(gen) < 500)
+print(sum(1 for _ in gen))
+print(sum(1 for _ in gen))
+```
+
+```text saida
+True
+True
+100000
+0
+```
+
+The list pays for 100,000 items. The generator only keeps where it stopped. The last line shows the price: once looped, it is finished. The second pass gives no error, just nothing.
+
+## Before and after
+
+Because a generator pauses halfway, it separates what comes before using something from what comes after:
+
+```python roda
+def connection():
+    print("open")
+    try:
+        yield "connection"
+    finally:
+        print("close")
+
+g = connection()
+c = next(g)
+print("using", c)
+g.close()
+```
+
+```text saida
+open
+using connection
+close
+```
+
+That is the shape of a FastAPI dependency that hands out a database session:
+
+```python
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+```
+
+FastAPI advances to the `yield`, hands `db` to the route and later resumes to close. By default the code after `yield` runs **after the response is sent**. There is an option to run it before, `scope="function"` ([documentation](https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/), read on 25 December 2026). So don't leave the `commit` that decides success for after the `yield`: the client would already have been told it worked.
+
+## An analogy
+
+A bookmark: you close the book and come back to the same spot. The comparison fails because a book can be reread, and a generator only moves forward.
+
+## When not to use it
+
+If you will loop more than once, sort, count first or index, build a list. The most common mistake is passing the same generator to two functions and the second one getting nothing.
+
+## How it gets asked
+
+"What is the difference between returning a list and using `yield`?" A good answer covers on-demand execution, memory, single use and a real case.
+
+<ExpliqueVoce conceito="geradores-em-python" lang="en" pergunta="Explain why calling bookings(3) printed nothing." />

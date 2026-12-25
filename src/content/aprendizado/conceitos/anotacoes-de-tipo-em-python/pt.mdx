@@ -1,0 +1,105 @@
+`def total(preco: int)` parece uma regra. Para o Python, é um bilhete.
+
+## O problema
+
+A barbearia soma o preço de dois serviços. O valor vem de um formulário, como texto:
+
+```python roda
+def total(preco: int, gorjeta: int) -> int:
+    return preco + gorjeta
+
+print(total(40, 5))
+print(total("40", "5"))
+print(total.__annotations__["preco"].__name__)
+```
+
+<Palpite pergunta="O que acontece na segunda chamada?">
+
+```text saida
+45
+405
+int
+```
+
+Nenhum erro. O `+` juntou os textos, e o cliente seria cobrado em R$ 405. A anotação ficou guardada na função e ninguém a consultou.
+
+</Palpite>
+
+## Quem lê o bilhete
+
+**O verificador, antes de rodar.** O mypy 2.3 sobre o mesmo erro:
+
+```text
+t.py:4: error: Argument 1 to "f" has incompatible
+type "str"; expected "int"  [arg-type]
+```
+
+Ele lê o código sem executar. Só protege o que está anotado e o que passa por ele: rode no editor e no CI.
+
+**Bibliotecas, enquanto roda.** O FastAPI e o Pydantic leem `__annotations__` para converter e validar o que chega. Em poucas linhas, a ideia é esta:
+
+```python roda
+def validado(fn):
+    def embrulho(**dados):
+        for nome, tipo in fn.__annotations__.items():
+            if nome != "return":
+                dados[nome] = tipo(dados[nome])
+        return fn(**dados)
+    return embrulho
+
+@validado
+def total(preco: int, gorjeta: int) -> int:
+    return preco + gorjeta
+
+print(total(preco="40", gorjeta="5"))
+try:
+    total(preco="quarenta", gorjeta="5")
+except ValueError:
+    print("recusado")
+```
+
+```text saida
+45
+recusado
+```
+
+É um [decorator](/aprendizado/conceito/decorators-em-python) que usa o tipo como função de conversão. O de verdade trata listas, modelos, opcionais e devolve 422 dizendo o campo: veja [validação com Pydantic](/aprendizado/conceito/validacao-com-pydantic).
+
+## O tipo que avisa do None
+
+`str | None` quer dizer "texto ou nada":
+
+```python roda
+AGENDA = {"9h": "Ana"}
+
+def cliente(hora: str) -> str | None:
+    return AGENDA.get(hora)
+
+nome = cliente("10h")
+if nome is None:
+    print("livre")
+else:
+    print(nome.upper())
+```
+
+```text saida
+livre
+```
+
+Sem o `if`, o verificador aponta `nome.upper()` antes de o `None` aparecer em produção.
+
+Não confunda com parâmetro opcional. `obs: str | None` sem valor padrão **precisa** ser passado, só aceita `None`. Opcional é `obs: str | None = None`.
+
+## Uma analogia
+
+A etiqueta de um pote: quem lê evita trocar sal por açúcar, mas a etiqueta não impede ninguém de encher errado. Falha no FastAPI, onde alguém lê a etiqueta e recusa o conteúdo.
+
+## Quando não usar
+
+Em um script de dez linhas que você joga fora, anotar não paga. O erro mais comum é confiar na anotação para dados de fora (formulário, arquivo, outra API) em código que ninguém valida. Outro é espalhar `Any`, que desliga a conferência naquele caminho.
+
+## Como cobram isso
+
+"Python é tipado? O que as anotações fazem?" Uma boa resposta: tipagem dinâmica e forte, anotação não é conferida ao rodar, mypy confere antes, Pydantic usa para validar.
+
+<ExpliqueVoce conceito="anotacoes-de-tipo-em-python" lang="pt" pergunta="Explique por que o total deu 405 e o que impediria isso." />

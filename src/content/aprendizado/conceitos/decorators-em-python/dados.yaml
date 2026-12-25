@@ -1,0 +1,19 @@
+id: decorators-em-python
+trilha: backend
+nivel: 2
+apelidos: {"pt": ["decorator", "decorador", "wraps", "@app.get"], "en": ["decorator", "decorador", "wraps", "@app.get"]}
+pergunta: {"pt": "O que o @ faz em cima de uma função?", "en": "What does the @ above a function do?"}
+resposta: {"pt": "`@marca` antes de `def f` é o mesmo que `f = marca(f)`, feito uma vez, quando o arquivo é lido. O decorator recebe a função e devolve algo no lugar dela: a própria, só registrada, ou outra que a embrulha.", "en": "`@mark` before `def f` is the same as `f = mark(f)`, done once, when the file is read. The decorator receives the function and returns something in its place: the same one, just registered, or another that wraps it."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Toda rota do FastAPI usa um, e entrevistas de Python pedem para escrever um.", "en": "Every FastAPI route uses one, and Python interviews ask you to write one."}
+portas: []
+prerequisitos: []
+relacionados: ["validacao-com-pydantic"]
+fontes:
+  - {"titulo": "Python: decorator (glossary)", "url": "https://docs.python.org/3/glossary.html", "acessado": "2026-12-25"}
+  - {"titulo": "Python: functools.wraps", "url": "https://docs.python.org/3/library/functools.html", "acessado": "2026-12-25"}
+quiz:
+  - {"pergunta": {"pt": "Quando o corpo do decorator roda?", "en": "When does the decorator's body run?"}, "alternativas": [{"texto": {"pt": "Na definição da função", "en": "When the function is defined"}, "explica": {"pt": "Uma vez, quando o módulo é carregado.", "en": "Once, when the module is loaded."}, "correta": true}, {"texto": {"pt": "A cada chamada da função", "en": "On every call of the function"}, "explica": {"pt": "A cada chamada roda só o embrulho que ele devolveu.", "en": "On each call only the wrapper it returned runs."}}, {"texto": {"pt": "Na primeira chamada apenas", "en": "Only on the first call"}, "explica": {"pt": "Não espera ninguém chamar.", "en": "It doesn't wait for anyone to call."}}]}
+  - {"pergunta": {"pt": "O embrulho esqueceu o return. O que a chamada devolve?", "en": "The wrapper forgot the return. What does the call give back?"}, "alternativas": [{"texto": {"pt": "None, mesmo que a função devolva algo", "en": "None, even if the function returns something"}, "explica": {"pt": "O valor se perde dentro do embrulho.", "en": "The value is lost inside the wrapper."}, "correta": true}, {"texto": {"pt": "O valor da função original, como antes", "en": "The original function's value, as before"}, "explica": {"pt": "Só se o embrulho repassar com return.", "en": "Only if the wrapper passes it on with return."}}, {"texto": {"pt": "Um SyntaxError ao carregar o arquivo", "en": "A SyntaxError when loading the file"}, "explica": {"pt": "O código é válido, só está errado.", "en": "The code is valid, just wrong."}}]}
+  - {"pergunta": {"pt": "Para que serve functools.wraps?", "en": "What is functools.wraps for?"}, "alternativas": [{"texto": {"pt": "Manter nome e docstring da função original", "en": "To keep the original name and docstring"}, "explica": {"pt": "Ferramentas e logs leem esses dados.", "en": "Tools and logs read those."}, "correta": true}, {"texto": {"pt": "Fazer o embrulho rodar mais rápido que antes", "en": "To make the wrapper run faster than before"}, "explica": {"pt": "Não muda desempenho.", "en": "It doesn't change performance."}}, {"texto": {"pt": "Repassar os argumentos sem precisar do *args", "en": "To pass arguments without needing *args"}, "explica": {"pt": "Os argumentos continuam por sua conta.", "en": "Arguments are still up to you."}}]}
+revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}

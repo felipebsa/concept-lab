@@ -1,0 +1,125 @@
+Uma função com `yield` não faz nada quando você a chama. Entender esse "nada" explica a memória que não estoura e o `get_db` do FastAPI.
+
+## O problema
+
+A barbearia quer exportar todos os horários marcados desde que abriu. O jeito direto monta a lista inteira antes de escrever a primeira linha:
+
+```python
+def horarios(total):
+    lista = []
+    for i in range(total):
+        lista.append(f"horario {i}")
+    return lista
+```
+
+Com mil linhas, tudo bem. Com dez milhões, o programa guarda dez milhões de textos para escrever um de cada vez.
+
+## Como funciona
+
+Troque `append` por `yield`:
+
+```python roda
+def horarios(total):
+    print("comecei")
+    for i in range(total):
+        print("gerando", i)
+        yield f"horario {i}"
+
+g = horarios(3)
+print("chamei")
+print(next(g))
+print("outra coisa no meio")
+print(next(g))
+```
+
+<Palpite pergunta="'comecei' aparece antes ou depois de 'chamei'?">
+
+```text saida
+chamei
+comecei
+gerando 0
+horario 0
+outra coisa no meio
+gerando 1
+horario 1
+```
+
+Depois. Chamar só cria o gerador. O corpo começa no primeiro `next` e para no `yield`.
+
+</Palpite>
+
+A pausa guarda o ponto exato e as variáveis. O próximo `next` continua dali. O `for` faz os `next` para você e para quando a função termina.
+
+## A memória
+
+```python roda
+import sys
+
+lista = [f"horario {i}" for i in range(100_000)]
+ger = (f"horario {i}" for i in range(100_000))
+
+print(sys.getsizeof(lista) > 500_000)
+print(sys.getsizeof(ger) < 500)
+print(sum(1 for _ in ger))
+print(sum(1 for _ in ger))
+```
+
+```text saida
+True
+True
+100000
+0
+```
+
+A lista paga por 100 mil itens. O gerador guarda só onde parou. A última linha mostra o preço: depois de percorrido, ele acabou. A segunda volta não dá erro, dá vazio.
+
+## O antes e o depois
+
+Como o gerador pausa no meio, ele separa o que vem antes de usar algo e o que vem depois:
+
+```python roda
+def conexao():
+    print("abre")
+    try:
+        yield "conexao"
+    finally:
+        print("fecha")
+
+g = conexao()
+c = next(g)
+print("usando", c)
+g.close()
+```
+
+```text saida
+abre
+usando conexao
+fecha
+```
+
+É o formato de uma dependência do FastAPI que entrega uma sessão do banco:
+
+```python
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+```
+
+O FastAPI avança até o `yield`, entrega `db` à rota e depois retoma para fechar. Por padrão, o trecho depois do `yield` roda **depois que a resposta é enviada**. Há opção para rodar antes, `scope="function"` ([documentação](https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/), lida em 25/12/2026). Então não deixe o `commit` que decide o sucesso para depois do `yield`: o cliente já teria recebido "deu certo".
+
+## Uma analogia
+
+Um marcador de página: você fecha o livro e volta no mesmo ponto. A comparação falha porque o livro pode ser relido, e o gerador só anda para a frente.
+
+## Quando não usar
+
+Se você vai percorrer mais de uma vez, ordenar, contar antes ou pegar pelo índice, faça uma lista. O erro mais comum é passar o mesmo gerador a duas funções e a segunda receber vazio.
+
+## Como cobram isso
+
+"Qual a diferença entre devolver uma lista e usar `yield`?" Uma boa resposta fala em execução sob demanda, memória, uso único e dá um caso real.
+
+<ExpliqueVoce conceito="geradores-em-python" lang="pt" pergunta="Explique por que a chamada horarios(3) não imprimiu nada." />

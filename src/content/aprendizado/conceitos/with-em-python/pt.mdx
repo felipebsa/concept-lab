@@ -1,0 +1,126 @@
+`with` é o jeito de dizer "faça a limpeza mesmo se der errado", sem repetir `try` e `finally` em todo lugar.
+
+## O problema
+
+Marcar um horário na barbearia abre uma conexão, grava e fecha:
+
+```python
+conexao = abrir()
+conexao.gravar("9h")
+conexao.fechar()
+```
+
+Se `gravar` falhar, `fechar` nunca roda. Depois de algumas falhas, não sobra conexão livre e o sistema inteiro para, longe da linha que causou.
+
+## Como funciona
+
+Um gerenciador de contexto é um objeto com dois métodos: `__enter__` na entrada e `__exit__` na saída.
+
+```python roda
+class Conexao:
+    def __enter__(self):
+        print("abre")
+        return self
+
+    def __exit__(self, tipo, erro, rastro):
+        print("fecha", tipo and tipo.__name__)
+
+    def gravar(self, hora):
+        if hora == "9h":
+            raise ValueError("ocupado")
+        print("gravou", hora)
+
+try:
+    with Conexao() as c:
+        c.gravar("10h")
+        c.gravar("9h")
+        c.gravar("11h")
+except ValueError as e:
+    print("erro:", e)
+```
+
+<Palpite pergunta="Em que ordem saem 'fecha' e 'erro:'?">
+
+```text saida
+abre
+gravou 10h
+fecha ValueError
+erro: ocupado
+```
+
+O `__exit__` roda primeiro, recebendo o erro, e o erro continua subindo. O `11h` nunca rodou.
+
+</Palpite>
+
+Se `__exit__` devolver um valor verdadeiro, o erro é engolido. Quase nunca é o que você quer.
+
+## Atalho com gerador
+
+`contextlib.contextmanager` monta os dois métodos a partir de um [gerador](/aprendizado/conceito/geradores-em-python): antes do `yield` é a entrada, depois é a saída.
+
+```python roda
+import sqlite3
+from contextlib import contextmanager
+
+@contextmanager
+def transacao(banco):
+    try:
+        yield banco
+        banco.commit()
+        print("commit")
+    except Exception:
+        banco.rollback()
+        print("rollback")
+        raise
+
+banco = sqlite3.connect(":memory:")
+banco.execute("create table a(hora unique)")
+banco.commit()
+
+for horas in (["9h"], ["10h", "9h"]):
+    try:
+        with transacao(banco) as b:
+            for h in horas:
+                b.execute(
+                    "insert into a values (?)", (h,))
+    except sqlite3.IntegrityError:
+        print("recusado", horas)
+
+print(banco.execute("select * from a").fetchall())
+```
+
+```text saida
+commit
+rollback
+recusado ['10h', '9h']
+[('9h',)]
+```
+
+O `10h` entrou e saiu junto: a segunda tentativa inteira foi desfeita. Repare no `raise`. Sem ele, o `with` trataria o erro como resolvido e quem chamou acharia que gravou.
+
+## No SQLAlchemy
+
+A [sessão](/aprendizado/conceito/sessao-sqlalchemy) usa o mesmo formato:
+
+```python
+with Session(engine) as session, session.begin():
+    session.add(horario)
+```
+
+Ao sair sem erro há `commit`; com erro, `rollback`; nos dois casos a sessão é fechada. Testamos com SQLite e SQLAlchemy 2.1: um lote com um horário repetido não deixou nenhuma linha.
+
+Atenção: `with sqlite3.connect(...)`, da biblioteca padrão, confirma ou desfaz a transação, mas **não fecha** a conexão. Cada objeto define o que o `with` dele faz.
+
+## Uma analogia
+
+A porta com mola: você entra, e ela fecha sozinha por onde quer que você saia. A comparação falha se a energia cair: se o processo for morto, nenhum `__exit__` roda.
+
+## Quando não usar
+
+Se o recurso vive mais que o bloco, como um pool de conexões do sistema todo, o `with` fecharia cedo demais. O erro mais comum é `@contextmanager` sem `try`, que só limpa quando dá certo.
+
+## Como cobram isso
+
+"Escreva um gerenciador de contexto para uma transação." Uma boa resposta confirma no sucesso, desfaz no erro e **relança** o erro.
+
+<ExpliqueVoce conceito="with-em-python" lang="pt" pergunta="Explique o que o raise muda no exemplo da transação." />

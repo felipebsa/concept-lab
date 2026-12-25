@@ -1,0 +1,19 @@
+id: geradores-em-python
+trilha: backend
+nivel: 2
+apelidos: {"pt": ["yield", "generator", "gerador"], "en": ["yield", "generator", "gerador"]}
+pergunta: {"pt": "O que o yield muda em uma função?", "en": "What does yield change in a function?"}
+resposta: {"pt": "A função vira um gerador: chamar não executa nada, só cria o objeto. Cada `next` roda até o próximo `yield`, entrega o valor e pausa ali, com as variáveis vivas. Serve para produzir aos poucos e para separar o antes do depois.", "en": "The function becomes a generator: calling it runs nothing, it only creates the object. Each `next` runs up to the following `yield`, hands over the value and pauses there, with variables alive. It serves to produce bit by bit and to split before from after."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "As dependências com yield do FastAPI são geradores.", "en": "FastAPI's yield dependencies are generators."}
+portas: []
+prerequisitos: ["decorators-em-python"]
+relacionados: ["sessao-sqlalchemy"]
+fontes:
+  - {"titulo": "Python: generator (glossary)", "url": "https://docs.python.org/3/glossary.html", "acessado": "2026-12-25"}
+  - {"titulo": "FastAPI: Dependencies with yield", "url": "https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/", "acessado": "2026-12-25"}
+quiz:
+  - {"pergunta": {"pt": "O que acontece ao chamar uma função que tem yield?", "en": "What happens when you call a function with yield?"}, "alternativas": [{"texto": {"pt": "Nada roda; volta um objeto gerador", "en": "Nothing runs; a generator object comes back"}, "explica": {"pt": "O corpo começa no primeiro next.", "en": "The body starts on the first next."}, "correta": true}, {"texto": {"pt": "Roda até o fim e devolve uma lista", "en": "It runs to the end and returns a list"}, "explica": {"pt": "Ninguém monta lista sozinho.", "en": "Nobody builds a list for you."}}, {"texto": {"pt": "Roda até o primeiro yield e já devolve", "en": "It runs to the first yield and returns"}, "explica": {"pt": "Isso é o primeiro next, não a chamada.", "en": "That is the first next, not the call."}}]}
+  - {"pergunta": {"pt": "Percorrer o mesmo gerador uma segunda vez dá o quê?", "en": "What does looping the same generator a second time give?"}, "alternativas": [{"texto": {"pt": "Nada, porque ele já se esgotou", "en": "Nothing, because it is already exhausted"}, "explica": {"pt": "Para repetir, chame a função de novo.", "en": "To repeat, call the function again."}, "correta": true}, {"texto": {"pt": "Os mesmos valores, na mesma ordem", "en": "The same values, in the same order"}, "explica": {"pt": "É o que uma lista faria.", "en": "That is what a list would do."}}, {"texto": {"pt": "Um erro avisando que já foi usado", "en": "An error saying it was already used"}, "explica": {"pt": "Ele só termina, em silêncio.", "en": "It just ends, silently."}}]}
+  - {"pergunta": {"pt": "Quando um gerador vale mais que uma lista?", "en": "When is a generator better than a list?"}, "alternativas": [{"texto": {"pt": "Muitos itens, lidos uma vez, um por vez", "en": "Many items, read once, one at a time"}, "explica": {"pt": "A memória não cresce com o total.", "en": "Memory doesn't grow with the total."}, "correta": true}, {"texto": {"pt": "Quando se precisa do tamanho antes de ler", "en": "When you need the size before reading"}, "explica": {"pt": "Gerador não sabe o próprio tamanho.", "en": "A generator doesn't know its size."}}, {"texto": {"pt": "Quando se acessa pelo índice muitas vezes", "en": "When you index into it many times"}, "explica": {"pt": "Gerador não tem índice.", "en": "A generator has no index."}}]}
+revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}

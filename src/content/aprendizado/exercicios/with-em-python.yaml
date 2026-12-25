@@ -1,0 +1,89 @@
+titulo:
+  pt: "tudo ou nada"
+  en: "all or nothing"
+enunciado:
+  pt: |
+    A agenda é uma lista. Escreva o gerenciador de contexto `tudo_ou_nada(agenda)`: se o bloco terminar bem, as mudanças ficam; se levantar um erro, a lista volta a ser como era e o erro continua subindo.
+
+    Altere a própria lista, sem trocar por outra.
+  en: |
+    The calendar is a list. Write the context manager `all_or_nothing(calendar)`: if the block ends well, changes stay; if it raises, the list goes back to how it was and the error keeps rising.
+
+    Change the list itself, don't replace it with another.
+dicas:
+  - pt: "Antes do `yield`, tire uma cópia."
+    en: "Before the `yield`, take a copy."
+  - pt: "`agenda[:] = copia` restaura a mesma lista."
+    en: "`calendar[:] = copy` restores the same list."
+  - pt: "Quem chamou precisa saber que falhou: `raise`."
+    en: "The caller needs to know it failed: `raise`."
+pt:
+  preparo: |
+    def tentar(novos, falha=None):
+        agenda = ["9h"]
+        try:
+            with tudo_ou_nada(agenda):
+                for h in novos:
+                    agenda.append(h)
+                if falha:
+                    raise falha("parou")
+        except BaseException as e:
+            return agenda, type(e).__name__
+        return agenda, "ok"
+  inicial: |
+    from contextlib import contextmanager
+
+    @contextmanager
+    def tudo_ou_nada(agenda):
+        yield agenda
+  solucao: |
+    from contextlib import contextmanager
+
+    @contextmanager
+    def tudo_ou_nada(agenda):
+        antes = list(agenda)
+        try:
+            yield agenda
+        except BaseException:
+            agenda[:] = antes
+            raise
+  testes:
+    - ['tentar([''10h''])', '([''9h'', ''10h''], ''ok'')']
+    - ['tentar([''10h'', ''11h''], ValueError)', '([''9h''], ''ValueError'')']
+    - ['tentar([], KeyError)', '([''9h''], ''KeyError'')']
+    - ['tentar([''10h''], KeyboardInterrupt)', '([''9h''], ''KeyboardInterrupt'')']
+en:
+  preparo: |
+    def attempt(new, failure=None):
+        calendar = ["9am"]
+        try:
+            with all_or_nothing(calendar):
+                for t in new:
+                    calendar.append(t)
+                if failure:
+                    raise failure("stopped")
+        except BaseException as e:
+            return calendar, type(e).__name__
+        return calendar, "ok"
+  inicial: |
+    from contextlib import contextmanager
+
+    @contextmanager
+    def all_or_nothing(calendar):
+        yield calendar
+  solucao: |
+    from contextlib import contextmanager
+
+    @contextmanager
+    def all_or_nothing(calendar):
+        before = list(calendar)
+        try:
+            yield calendar
+        except BaseException:
+            calendar[:] = before
+            raise
+  testes:
+    - ['attempt([''10am''])', '([''9am'', ''10am''], ''ok'')']
+    - ['attempt([''10am'', ''11am''], ValueError)', '([''9am''], ''ValueError'')']
+    - ['attempt([], KeyError)', '([''9am''], ''KeyError'')']
+    - ['attempt([''10am''], KeyboardInterrupt)', '([''9am''], ''KeyboardInterrupt'')']
