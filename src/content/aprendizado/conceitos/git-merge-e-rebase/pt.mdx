@@ -44,7 +44,7 @@ Se o time já usa merge e o histórico não incomoda, não há o que ganhar. O e
 
 Num teste nosso, com um commit em cada lado, o merge deixou o desenho em losango no `git log --graph`. O rebase deixou uma linha só, com o hash do commit do ramo trocado.
 
-A regra do Pro Git: não faça rebase de commits que existem fora do seu repositório e nos quais alguém possa ter baseado trabalho. Se precisar reenviar um ramo só seu, `git push --force-with-lease` recusa o envio quando o remoto tem algo que você ainda não viu, o que é mais seguro que `--force`.
+A regra do Pro Git: não faça rebase de commits que existem fora do seu repositório e nos quais alguém possa ter baseado trabalho. Se precisar reenviar um ramo só seu, `git push --force-with-lease` recusa o envio quando o remoto tem algo que você ainda não viu, o que é mais seguro que `--force`. Um cuidado: um `git fetch` já conta como ter visto, mesmo que você não tenha olhado. Somar `--force-if-includes` cobre esse caso.
 
 Num conflito, abra o arquivo, decida o resultado olhando a intenção dos dois lados, rode os testes e só então continue (`git merge --continue` ou `git rebase --continue`). Para desistir, há `--abort`.
 

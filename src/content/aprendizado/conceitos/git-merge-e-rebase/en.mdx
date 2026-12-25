@@ -44,7 +44,7 @@ If the team merges and history bothers nobody, there is nothing to gain. The mos
 
 In our test, with one commit on each side, merge left a diamond in `git log --graph`. Rebase left a single line, with the branch commit's hash replaced.
 
-Pro Git's rule: do not rebase commits that exist outside your repository and that people may have based work on. If you must resend a branch of your own, `git push --force-with-lease` refuses when the remote has something you have not seen, which is safer than `--force`.
+Pro Git's rule: do not rebase commits that exist outside your repository and that people may have based work on. If you must resend a branch of your own, `git push --force-with-lease` refuses when the remote has something you have not seen, which is safer than `--force`. One catch: a `git fetch` already counts as having seen it, even if you did not look. Adding `--force-if-includes` covers that case.
 
 On a conflict, open the file, decide the result by looking at both intentions, run the tests and only then continue (`git merge --continue` or `git rebase --continue`). To give up, there is `--abort`.
 

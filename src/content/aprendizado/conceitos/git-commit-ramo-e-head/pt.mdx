@@ -47,7 +47,7 @@ Não há como evitar esses três. O erro mais comum é apagar a pasta e clonar d
 
 Num teste nosso, depois de `git reset --hard HEAD~1`, o commit saiu do `git log`, apareceu no `git reflog`, e `git reset --hard 'HEAD@{1}'` o trouxe de volta.
 
-Três cuidados. O reflog é **local**: não vai no clone de outra pessoa. As entradas expiram: pelo padrão, 90 dias, ou 30 para o que nenhum ramo alcança. E `reset --hard` apaga o que estava na pasta sem commit, e isso o reflog não devolve. Antes de um comando que assusta, faça um commit ou crie um ramo de segurança com `git branch antes-disso`.
+Três cuidados. O reflog é **local**: não vai no clone de outra pessoa. As entradas expiram: pelo padrão, 90 dias, ou 30 para o que nenhum ramo alcança. E `reset --hard` desfaz as mudanças sem commit nos arquivos que o Git acompanha, e isso o reflog não devolve. Arquivo novo, nunca adicionado, fica na pasta. Antes de um comando que assusta, faça um commit ou crie um ramo de segurança com `git branch antes-disso`.
 
 Para ver o Git por dentro, com hashes calculados à mão, abra a [página do Git](/aprendizado/sistemas/git) e a [sequência sobre ponteiros](/aprendizado/perguntas/git-ponteiros).
 

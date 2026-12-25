@@ -55,7 +55,7 @@ A `.dockerignore` leaves out what should not go in. Start with `.git`, `.env`, d
 
 **Secrets do not go into the image.** In our test, a variable set with `ENV` showed up in `docker history`. Whoever has the image reads it. Pass secrets at run time, or use the build secrets mechanism.
 
-Pin versions: `python:3.12-slim` beats `latest`, which changes without notice. Smaller images start faster and have less to attack.
+Pin versions: `python:3.12-slim` beats `latest`, which changes version without notice. That tag still gets fixes; to always have the same image, pin the *digest* (`@sha256:...`). Smaller images start faster and have less to attack.
 
 A **multi-stage** build compiles in a stage with tools and copies only the result into a clean image.
 

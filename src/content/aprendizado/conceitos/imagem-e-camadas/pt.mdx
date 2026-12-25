@@ -55,7 +55,7 @@ Um `.dockerignore` deixa de fora o que não deve entrar. Comece com `.git`, `.en
 
 **Segredo não vai na imagem.** Num teste nosso, uma variável definida com `ENV` apareceu em `docker history`. Quem tiver a imagem lê. Passe segredos ao rodar, ou use o mecanismo de segredos de build.
 
-Fixe versões: `python:3.12-slim` é melhor que `latest`, que muda sem aviso. Imagens menores sobem mais rápido e têm menos coisa para atacar.
+Fixe versões: `python:3.12-slim` é melhor que `latest`, que muda de versão sem aviso. Essa etiqueta ainda recebe correções; para ter sempre a mesma imagem, fixe o *digest* (`@sha256:...`). Imagens menores sobem mais rápido e têm menos coisa para atacar.
 
 Um build em **vários estágios** compila num estágio com ferramentas e copia só o resultado para uma imagem limpa.
 

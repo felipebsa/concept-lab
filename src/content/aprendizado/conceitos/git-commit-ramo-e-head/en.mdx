@@ -47,7 +47,7 @@ These three cannot be avoided. The most common mistake is deleting the folder an
 
 In our test, after `git reset --hard HEAD~1` the commit left `git log`, showed up in `git reflog`, and `git reset --hard 'HEAD@{1}'` brought it back.
 
-Three cautions. The reflog is **local**: it does not travel in someone else's clone. Entries expire: by default 90 days, or 30 for what no branch reaches. And `reset --hard` erases uncommitted work, which reflog cannot return. Before a scary command, commit or make a safety branch with `git branch before-this`.
+Three cautions. The reflog is **local**: it does not travel in someone else's clone. Entries expire: by default 90 days, or 30 for what no branch reaches. And `reset --hard` undoes uncommitted changes in files Git tracks, which reflog cannot return. A new file, never added, stays in the folder. Before a scary command, commit or make a safety branch with `git branch before-this`.
 
 To see Git inside, with hashes computed by hand, open the [Git page](/en/aprendizado/sistemas/git) and the [sequence about pointers](/en/aprendizado/perguntas/git-ponteiros).
 

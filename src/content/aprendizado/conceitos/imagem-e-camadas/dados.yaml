@@ -18,7 +18,7 @@ quiz:
       - {"correta": true, "texto": {"pt": "A cópia do código e o que vem depois", "en": "The code copy and what follows"}, "explica": {"pt": "As dependências vieram do cache.", "en": "Dependencies came from cache."}}
       - {"texto": {"pt": "Tudo", "en": "Everything"}, "explica": {"pt": "Só a partir da camada mudada.", "en": "Only from the changed layer."}}
       - {"texto": {"pt": "Nada", "en": "Nothing"}, "explica": {"pt": "O código mudou.", "en": "The code changed."}}
-  - pergunta: {"pt": "Um segredo criado num RUN e apagado no mesmo RUN, mas passado por ENV. Some?", "en": "A secret passed via ENV and removed in a RUN. Is it gone?"}
+  - pergunta: {"pt": "Um segredo entrou por ENV e um RUN depois o apagou. Ele sumiu da imagem?", "en": "A secret passed via ENV and removed in a RUN. Is it gone?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Não, o ENV fica na imagem", "en": "No, ENV stays in the image"}, "explica": {"pt": "Testamos com docker history.", "en": "We tested with docker history."}}
       - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "O histórico mostra.", "en": "History shows it."}}
@@ -28,4 +28,4 @@ quiz:
       - {"correta": true, "texto": {"pt": "Para não reinstalar a cada mudança de código", "en": "To avoid reinstalling on every code change"}, "explica": {"pt": "A camada de instalação fica em cache.", "en": "The install layer stays cached."}}
       - {"texto": {"pt": "É obrigatório", "en": "It is mandatory"}, "explica": {"pt": "Funciona sem, só mais lento.", "en": "It works without, just slower."}}
       - {"texto": {"pt": "Deixa a imagem segura", "en": "It makes the image secure"}, "explica": {"pt": "É sobre tempo.", "en": "It is about time."}}
-revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
