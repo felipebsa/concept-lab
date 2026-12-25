@@ -3,9 +3,13 @@
   .biblioteca { max-width: 46rem; }
   .biblioteca ul { list-style: none; margin: 0; padding: 0; }
   .biblioteca li { padding: 1.25rem 0; border-bottom: 1px solid var(--border); }
-  .biblioteca > p a { color: var(--primary); text-decoration: underline; text-underline-offset: .2em; }
+  .biblioteca-indice { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin: 1.5rem 0; }
+  .biblioteca-indice a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--primary); text-decoration: underline; text-underline-offset: .2em; }
+  .biblioteca section > h2 { scroll-margin-top: 7rem; }
+  .biblioteca > p a, .biblioteca section > p a { color: var(--primary); text-decoration: underline; text-underline-offset: .2em; }
   .biblioteca h3 { font-size: 1.25rem; margin: 0 0 .5rem; }
-  .biblioteca h3 a { color: var(--primary); overflow-wrap: anywhere; }
+  .biblioteca h3 a, .biblioteca li a { color: var(--primary); overflow-wrap: anywhere; }
+  .biblioteca li p a { text-decoration: underline; text-underline-offset: .2em; }
   .biblioteca li p { margin: .25rem 0; line-height: 1.55; }
   .biblioteca-deixar { color: var(--ink-muted); }
 }
