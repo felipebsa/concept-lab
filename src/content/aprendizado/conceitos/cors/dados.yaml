@@ -20,7 +20,7 @@ quiz:
         explica: { pt: "Por isso CORS não protege contra CSRF.", en: "So CORS is no CSRF defence." }
       - texto: { pt: "Não", en: "No" }
         explica: { pt: "O pedido chega.", en: "The request arrives." }
-      - texto: { pt: "Só com cookie", en: "Only with a cookie" }
+      - texto: { pt: "Só quando o pedido leva um cookie", en: "Only when the request carries a cookie" }
         explica: { pt: "Chega de todo jeito.", en: "It arrives anyway." }
   - pergunta: { pt: "localhost:3000 e localhost:8000 são a mesma origem?", en: "Are localhost:3000 and localhost:8000 the same origin?" }
     alternativas:
@@ -38,6 +38,6 @@ quiz:
         explica: { pt: "O navegador recusa o curinga.", en: "The browser rejects the wildcard." }
       - texto: { pt: "Sim", en: "Yes" }
         explica: { pt: "Com credenciais, a resposta precisa nomear a origem exata.", en: "With credentials the response must name the exact origin." }
-      - texto: { pt: "Sim, com HTTPS", en: "Yes, with HTTPS" }
+      - texto: { pt: "Sim, desde que a API use HTTPS", en: "Yes, as long as the API uses HTTPS" }
         explica: { pt: "Com cookie o curinga é recusado; sem cookie ele é aceito.", en: "With cookies the wildcard is rejected; without them it is accepted." }
 revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
