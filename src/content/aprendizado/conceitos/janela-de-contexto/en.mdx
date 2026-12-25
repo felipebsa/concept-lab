@@ -60,7 +60,7 @@ The comparison breaks at one point: a clerk notices something is missing and ask
 
 Before sending, take stock of the request: system instructions, documents, tool results, history and the question. The reply needs room too. A request that fills the window leaves little for what the model will write.
 
-When the limit is passed, the API rejects the request with an error, and a program that does not handle it breaks precisely in the longest conversations, often those of the most tangled customers. It is worth testing your program with an artificially large history.
+There are two ways to hit the limit. If the request alone does not fit, the API answers with an error. If it fits but the window runs out halfway through the reply, Claude models from the 4.5 generation on stop there and say so in `stop_reason`, with no error: the text arrives cut short. A program that does not handle both cases breaks precisely in the longest conversations, often those of the most tangled customers. It is worth testing your program with an artificially large history.
 
 There are three common strategies and each loses something. **Cutting the start** loses old facts. **Summarising** loses detail. **Keeping facts aside** requires deciding what a fact is, and that decision can be wrong. They combine: fixed facts, a summary of the middle and the latest messages in full.
 
