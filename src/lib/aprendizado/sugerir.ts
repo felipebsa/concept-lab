@@ -59,6 +59,7 @@ const SINONIMOS = [
   "teste testes testar test tests testing",
   "entrevista entrevistas interview interviews",
   "banco database bd db",
+  "pagamento pagamentos cobranca pagar payment payments charge",
   "celular mobile app aplicativo",
   "nuvem cloud",
   "seguranca security",

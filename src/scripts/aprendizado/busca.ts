@@ -112,7 +112,7 @@ async function buscar() {
     });
     if (minha !== vez || !outros) return;
     const ja = new Set(primeiros.map((a) => a.url));
-    mostrar([...primeiros, ...outros.filter((a) => !ja.has(a.url))], q);
+    mostrar([...primeiros, ...outros.filter((a) => !ja.has(a.url))], q, primeiros.length > 0);
   } catch {
     if (minha !== vez) return;
     lista.replaceChildren();
@@ -152,9 +152,12 @@ async function buscarNoTexto(q: string, tipo: string): Promise<Resultado[] | nul
     });
 }
 
-function mostrar(achados: Resultado[], q: string) {
+function mostrar(achados: Resultado[], q: string, acrescenta = false) {
   const n = achados.length;
-  lista.replaceChildren(...achados.slice(0, MAXIMO).map((a) => a.no()));
+  const nos = achados.slice(0, MAXIMO).map((a) => a.no());
+  // A segunda leva começa pelos mesmos: eles ficam como estão, para quem já desceu com a seta não perder o foco.
+  if (acrescenta) lista.append(...nos.slice(lista.children.length));
+  else lista.replaceChildren(...nos);
   mostrada = pedida();
   if (abrirPrimeiro) lista.querySelector("a")?.click();
   abrirPrimeiro = false;

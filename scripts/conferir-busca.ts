@@ -24,6 +24,9 @@ const FRASES: Record<"pt" | "en", [frase: string, pagina: string][]> = {
     ["quero trabalhar com dados", "carreiras/dados"],
     ["meu join está duplicando linhas", "conceito/join-que-multiplica"],
     ["quero fazer um projeto", "projetos/agendamento"],
+    ["como evitar pagamento duplicado", "conceito/idempotencia"],
+    ["como evitar pagamento duplicado", "perguntas/be-webhook-pagamento"],
+    ["como funciona o chatgpt", "aula/ia/tokens-contexto-e-previsao"],
     ["app de celular", "carreiras/mobile"],
   ],
   en: [
@@ -33,6 +36,8 @@ const FRASES: Record<"pt" | "en", [frase: string, pagina: string][]> = {
     ["learn to code from scratch", "stacks/python"],
     ["how do I store passwords", "conceito/guardar-senha"],
     ["build a website for my store", "trilhas/frontend"],
+    ["avoid duplicate payments", "conceito/idempotencia"],
+    ["how does chatgpt work", "conceito/prever-a-proxima"],
     ["rest or graphql", "trade-offs/rest-ou-graphql"],
   ],
 };

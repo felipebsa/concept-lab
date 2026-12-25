@@ -31,8 +31,15 @@ const DE: Record<string, Stack[]> = {
   "estudar-com-ia": ["ia"],
 };
 
+const CHAT = "chatgpt gpt claude gemini copilot";
+const PAGAR_DUAS_VEZES = "pagamento cobranca duplicado payment charge duplicate";
 /** Nomes que a pessoa usaria e que não estão no texto do item. INICIO marca o que serve para quem nunca programou. */
 const TAMBEM: Record<string, string> = {
+  "aula/ia/tokens-contexto-e-previsao": CHAT,
+  "conceito/prever-a-proxima": CHAT,
+  "conceito/idempotencia": PAGAR_DUAS_VEZES,
+  "pergunta/be-idempotencia-cobranca": PAGAR_DUAS_VEZES,
+  "pergunta/be-webhook-pagamento": PAGAR_DUAS_VEZES,
   "linguagem/python": INICIO,
   "ferramenta/html": `${INICIO} site loja store`,
   "aula/fundamentos/cliente-e-servidor": INICIO,
@@ -78,7 +85,7 @@ export async function dadosComecar(lang: Lang): Promise<Item[]> {
       tipo: "conceito" as const,
       titulo: c.pergunta[lang],
       resumo: c.resposta[lang],
-      termos: c.apelidos[lang].join(" "),
+      termos: `${c.apelidos[lang].join(" ")} ${tambem(`conceito/${id}`)}`,
       stacks: DE[c.trilha] ?? [],
       nivel: c.nivel,
     })),
