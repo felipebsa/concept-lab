@@ -49,6 +49,17 @@ auto-fit:  155 155
 
 `auto-fill` keeps the third, empty column, and both cards stay the size they would have in a full list. `auto-fit` collapses the empty column and stretches the two. In a product list that a filter can cut to one item, `auto-fit` makes that item fill the whole row, which is usually not what you want.
 
+## The item that stretches the row
+
+A long file name in a 240px row, next to a button. The text has `text-overflow: ellipsis` and still doesn't get cut:
+
+```text
+nothing:       text 447px, button 44px
+min-width: 0:  text 196px, button 44px
+```
+
+By default, a flex item doesn't shrink below content that can't wrap. `min-width: 0` on the item allows the cut. Grid does the same with `1fr 1fr`: we measured columns of 447px and 17px inside 240px, and with `minmax(0, 1fr)` both got 120px.
+
 ## When not to use it
 
 Running text needs neither. The most common mistake is a 12-column grid out of habit where flex would do.

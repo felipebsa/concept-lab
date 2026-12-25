@@ -33,6 +33,17 @@ The click does not fail at once: Playwright waits for the button to appear, up t
 
 This automatic waiting is what lets you write the test without `sleep`. If you need a fixed pause, you are probably not waiting for something visible.
 
+## Reading once or waiting
+
+The automatic wait covers actions like the click, not a loose read. On a page that shows `saving…` and half a second later `saved`, `textContent()` returns whatever is there right now:
+
+```text
+direct read:       saving…
+waiting for text:  saved
+```
+
+Comparing the result of a direct read gives a test that passes or fails with the speed of the machine. In `@playwright/test`, `await expect(locator).toHaveText('saved')` repeats the check until the text shows up or time runs out.
+
 ## The three floors
 
 | Test | Sees | Cost |

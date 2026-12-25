@@ -42,6 +42,17 @@ p { color: green; }
 
 We measured green in Chromium: `rgb(0, 128, 0)`. The id selector loses to an element selector, because it sits in a layer and the other one does not. And `p { color: green !important }` also beats a normal `#t`. Before counting columns, ask whether both rules share a layer and importance.
 
+## `:is()` and `:where()`
+
+Both group selectors, and they count differently.
+
+```css
+:is(#menu, .a) { color: red; }
+.a.b { color: green; }
+```
+
+On an element with classes `a` and `b`, and without that id, we measured red in Chromium. `:is()` counts as the strongest selector in its list, even when `.a` is the one that matched. `:where()` always counts as zero: `:where(#t)` loses to a plain `p`. That makes it good for base styles that any class should be able to override.
+
 ## When not to use it
 
 Avoid ids and long selectors for styling: only something stronger beats them later. The most common mistake is stacking `!important`.

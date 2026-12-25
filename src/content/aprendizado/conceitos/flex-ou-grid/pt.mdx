@@ -49,6 +49,17 @@ auto-fit:  155 155
 
 `auto-fill` mantém a terceira coluna, vazia, e os dois cartões ficam do tamanho que teriam com a lista cheia. `auto-fit` fecha a coluna vazia e estica os dois. Numa lista de produtos que um filtro pode reduzir a um item, `auto-fit` faz esse item ocupar a linha inteira, o que costuma não ser o que se quer.
 
+## O item que estica a linha
+
+Um nome de arquivo comprido, numa linha de 240px, ao lado de um botão. O texto tem `text-overflow: ellipsis` e mesmo assim não corta:
+
+```text
+sem nada:      texto 447px, botão 44px
+min-width: 0:  texto 196px, botão 44px
+```
+
+Um item flex não encolhe, por padrão, abaixo do conteúdo que não quebra linha. `min-width: 0` no item libera o corte. No grid acontece o mesmo com `1fr 1fr`: medimos colunas de 447px e 17px dentro de 240px, e com `minmax(0, 1fr)` as duas ficaram com 120px.
+
 ## Quando não usar
 
 Texto corrido não precisa de nenhum. O erro mais comum é usar grid de 12 colunas por hábito onde um flex bastava.
