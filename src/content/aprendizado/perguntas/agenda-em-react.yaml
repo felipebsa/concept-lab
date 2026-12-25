@@ -1,0 +1,155 @@
+id: agenda-em-react
+tema: frontend
+nivel: 2
+tipo: codigo
+conceitos: [chaves-em-listas, estado-e-render, quando-usar-efeito, quando-renderiza-de-novo, memo-e-compilador]
+carreiras: [frontend, fullstack]
+titulo: { pt: "Quatro defeitos de uma agenda em React", en: "Four bugs in a React booking screen" }
+abertura:
+  pt: |
+    A tela do barbeiro lista os horários do dia, cada um com um campo de anotação, um botão para empurrar o horário e uma busca. Todos os defeitos abaixo passam sem erro no console.
+
+    As saídas são do React 19.3.1 em um DOM simulado (jsdom).
+  en: |
+    The barber's screen lists the day's bookings, each with a note field, a button to push the time back and a search box. None of the bugs below raises a console error.
+
+    The output comes from React 19.3.1 on a simulated DOM (jsdom).
+passos:
+  - id: anotacao-muda-de-linha
+    pergunta: { pt: "A pessoa anota na linha da Ana e cancela o horário dela. A anotação aparece na linha da Bia. Por quê?", en: "Someone types a note on Ana's row and cancels her booking. The note shows up on Bia's row. Why?" }
+    trecho:
+      linguagem: jsx
+      codigo: |
+        {horarios.map((h, i) => (
+          <li key={i}>
+            {h.nome} <input />
+          </li>
+        ))}
+      legenda: { pt: "A lista como está.", en: "The list as it is." }
+    boa_resposta:
+      - { pt: "A `key` é o nome do item entre uma renderização e outra, e o índice nomeia a posição.", en: "The `key` is the item's name from one render to the next, and the index names the position." }
+      - { pt: "Ao sair a Ana, o React mantém o primeiro `li` com o campo e só troca o texto.", en: "When Ana leaves, React keeps the first `li` with its field and only changes the text." }
+      - { pt: "A correção é `key={h.id}`, um identificador que acompanha o dado.", en: "The fix is `key={h.id}`, an identifier that travels with the data." }
+    comentada:
+      pt: |
+        O React compara a lista nova com a anterior pela `key`. Com o índice, apagar o primeiro item faz sumir a **última** key. Os `li` restantes são reaproveitados, e o que o React não controla, como o texto de um campo, fica onde estava.
+
+        O aviso de key ausente some quando você usa o índice, mas o problema continua. Índice serve para lista que nunca reordena, não perde item e não guarda estado na linha.
+      en: |
+        React compares the new list with the previous one by `key`. With the index, deleting the first item makes the **last** key disappear. The remaining `li` elements are reused, and whatever React doesn't control, such as the text in a field, stays put.
+
+        The missing-key warning goes away when you use the index, but the problem stays. An index is fine for a list that never reorders, never loses items and keeps no state in the row.
+    prova:
+      comando: { pt: "Digitar \"alergia\" na primeira linha e cancelar essa linha:", en: "Type \"alergia\" (allergy) on the first row and cancel that row:" }
+      saida: |
+        key={i}     Bia: "alergia" | Caio: ""
+        key={a.id}  Bia: ""        | Caio: ""
+      legenda: { pt: "Com o índice, a anotação passou para outra pessoa.", en: "With the index, the note moved to another person." }
+    erro_comum:
+      pt: "Gerar a key com `Math.random()` no render. Toda linha vira nova a cada vez e perde o que foi digitado."
+      en: "Making the key with `Math.random()` during render. Every row becomes new each time and loses what was typed."
+
+  - id: empurrar-tres-vezes
+    pergunta: { pt: "O botão chama `adiar()` três vezes, para empurrar 90 minutos. A tela anda só 30. Por quê?", en: "The button calls `adiar()` (postpone) three times, to push the booking 90 minutes. The screen only moves 30. Why?" }
+    trecho:
+      linguagem: jsx
+      codigo: |
+        const [min, setMin] = useState(30);
+        const adiar = () => setMin(min + 30);
+
+        adiar(); adiar(); adiar();
+      legenda: { pt: "Dentro do clique.", en: "Inside the click." }
+    boa_resposta:
+      - { pt: "`min` é o valor daquela renderização e não muda durante o clique.", en: "`min` is the value of that render and doesn't change during the click." }
+      - { pt: "As três chamadas pedem a mesma coisa: 30 + 30.", en: "All three calls ask for the same thing: 30 + 30." }
+      - { pt: "`setMin(x => x + 30)` calcula sobre o pedido anterior da fila.", en: "`setMin(x => x + 30)` computes on top of the previous request in the queue." }
+    comentada:
+      pt: |
+        `setMin` não altera a variável: agenda uma renderização. Cada renderização tira uma foto do estado, e as funções criadas nela enxergam aquela foto.
+
+        Quando o próximo valor depende do anterior, passe uma função. O React aplica as três em sequência antes de desenhar. A mesma foto explica o temporizador que mostra um valor velho.
+      en: |
+        `setMin` doesn't change the variable: it schedules a render. Each render takes a snapshot of the state, and the functions created in it see that snapshot.
+
+        When the next value depends on the previous one, pass a function. React applies the three in order before drawing. The same snapshot explains a timer that shows an old value.
+    prova:
+      comando: { pt: "Um clique em cada versão, começando em 30:", en: "One click on each version, starting at 30:" }
+      saida: |
+        setMin(min + 30)     no clique 30, tela 60
+        setMin(x => x + 30)  no clique 30, tela 120
+      legenda: { pt: "Nas duas, a variável ainda vale 30 logo depois de chamar.", en: "\"No clique\" is the value during the click, \"tela\" what the screen shows. In both, the variable is still 30 right after the calls." }
+    erro_comum:
+      pt: "Colocar um `await` ou um `setTimeout` esperando a variável mudar. Ela não muda naquela função."
+      en: "Adding an `await` or `setTimeout` to wait for the variable to change. It never changes in that function."
+
+  - id: total-pisca-zero
+    pergunta: { pt: "O total do dia aparece como 0 por um instante. O código calcula o total em um `useEffect`. O que você muda?", en: "The day's total flashes 0 for an instant. The code computes it in a `useEffect`. What do you change?" }
+    trecho:
+      linguagem: jsx
+      codigo: |
+        const [total, setTotal] = useState(0);
+        useEffect(() => {
+          setTotal(somar(precos));
+        }, [precos]);
+      legenda: { pt: "O total como está.", en: "The total as it is." }
+    boa_resposta:
+      - { pt: "O total é derivado dos preços, então se calcula no próprio render.", en: "The total is derived from the prices, so compute it during render." }
+      - { pt: "O efeito roda depois do render, que já saiu com o valor antigo.", en: "The effect runs after the render, which already went out with the old value." }
+      - { pt: "Efeito serve para sincronizar com algo de fora do React.", en: "Effects are for syncing with something outside React." }
+    comentada:
+      pt: |
+        `const total = somar(precos)` resolve: um estado a menos, uma renderização a menos e nenhum valor intermediário errado. Se a conta for pesada e a medição mostrar isso, `useMemo` guarda o resultado sem criar estado.
+
+        A pergunta que decide é por que o código precisa rodar. Porque a tela apareceu e precisa conectar em algo: efeito. Porque a pessoa clicou: no tratador. Porque um dado depende de outro: no render.
+      en: |
+        `const total = somar(precos)` is enough: one less state, one less render and no wrong intermediate value. If the sum is heavy and measuring shows it, `useMemo` keeps the result without creating state.
+
+        The deciding question is why the code needs to run. Because the screen appeared and must connect to something: effect. Because the person clicked: in the handler. Because one value depends on another: during render.
+    prova:
+      comando: { pt: "Cada renderização das duas versões, com preços 40 e 25:", en: "Every render of both versions, with prices 40 and 25:" }
+      saida: |
+        com efeito, render: total 0
+        com efeito, render: total 65
+        no render, render: total 65
+      legenda: { pt: "Com efeito são duas renderizações, a primeira errada.", en: "\"Com efeito\" means with the effect, \"no render\" means computed during render. The effect takes two renders, the first one wrong." }
+    erro_comum:
+      pt: "Trocar por `useLayoutEffect` para o zero não aparecer. O estado redundante continua lá."
+      en: "Switching to `useLayoutEffect` so the zero isn't seen. The redundant state is still there."
+
+  - id: busca-redesenha-tudo
+    pergunta: { pt: "Com 500 linhas, digitar na busca renderiza as 500 a cada letra, mesmo sem filtro ligado. Que saídas você tem, e quando uma delas falha?", en: "With 500 rows, typing in the search box renders all 500 on every letter, even with no filtering. What are your options, and when does one of them fail?" }
+    boa_resposta:
+      - { pt: "Antes de mexer, medir com o Profiler se isso é lento para quem usa.", en: "Before touching it, measure with the Profiler whether it is slow for the user." }
+      - { pt: "Descer o estado para o campo de busca, se a lista não depende dele.", en: "Move the state down into the search field, if the list doesn't depend on it." }
+      - { pt: "`memo` na linha pula as que têm as mesmas props.", en: "`memo` on the row skips the ones with the same props." }
+      - { pt: "Uma função ou um objeto novo a cada render anula o `memo`.", en: "A new function or object on every render defeats `memo`." }
+    comentada:
+      pt: |
+        Quando o estado de um componente muda, ele renderiza de novo e leva os filhos junto. Há duas saídas baratas: pôr o estado mais perto de quem o usa, ou marcar a linha com `memo`.
+
+        O `memo` compara as props por identidade. `aoCancelar={() => cancelar(h.id)}` cria uma função a cada render, e a comparação nunca bate. O `useCallback` ou o React Compiler estabilizam a função.
+
+        Se a lista precisa mesmo mudar a cada letra, o caminho é outro: paginar, desenhar só o que está visível ou usar `useDeferredValue` para o campo não travar.
+      en: |
+        When a component's state changes it renders again and takes its children with it. There are two cheap ways out: keep the state closer to whoever uses it, or wrap the row in `memo`.
+
+        `memo` compares props by identity. `onCancel={() => cancel(h.id)}` creates a function on each render, so the comparison never matches. `useCallback` or the React Compiler keep the function stable.
+
+        If the list really must change on every letter, the route is different: paginate, draw only what is visible, or use `useDeferredValue` so the field doesn't stutter.
+    prova:
+      comando: { pt: "Linhas renderizadas depois de digitar uma letra:", en: "Rows rendered after typing one letter:" }
+      saida: |
+        estado no pai            500
+        memo                       0
+        memo + função nova       500
+        estado dentro do campo     0
+      legenda: { pt: "Uma prop nova por linha desfaz o ganho do memo.", en: "Top to bottom: state in the parent, memo, memo plus a new function, state inside the field. One new prop per row undoes what memo gained." }
+    erro_comum:
+      pt: "Espalhar `memo` e `useMemo` por tudo sem medir nem conferir se as props ficam estáveis."
+      en: "Sprinkling `memo` and `useMemo` everywhere without measuring or checking that props stay stable."
+fontes:
+  - { titulo: "React: Rendering Lists", url: "https://react.dev/learn/rendering-lists", acessado: 2026-12-25 }
+  - { titulo: "React: State as a Snapshot", url: "https://react.dev/learn/state-as-a-snapshot", acessado: 2026-12-25 }
+  - { titulo: "React: You Might Not Need an Effect", url: "https://react.dev/learn/you-might-not-need-an-effect", acessado: 2026-12-25 }
+  - { titulo: "React: memo", url: "https://react.dev/reference/react/memo", acessado: 2026-12-25 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

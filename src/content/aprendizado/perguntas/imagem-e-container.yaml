@@ -1,0 +1,104 @@
+id: imagem-e-container
+tema: entrega
+nivel: 2
+tipo: conceito
+conceitos: [imagem-e-camadas, container-e-volume]
+carreiras: [backend, fullstack, devops, ia]
+sistema: Docker
+titulo: { pt: "Três sustos com imagem e contêiner", en: "Three surprises with images and containers" }
+abertura:
+  pt: |
+    Uma API em Python já roda em contêiner. Três coisas incomodam: o build é lento, um segredo entrou na imagem e um arquivo sumiu depois da publicação. As saídas vieram de testes nossos com o Docker e a imagem `python:3.13-slim`.
+  en: |
+    A Python API already runs in a container. Three things hurt: the build is slow, a secret got into the image and a file vanished after a release. The output comes from our own tests with Docker and the `python:3.13-slim` image.
+passos:
+  - id: build-reinstala-tudo
+    pergunta: { pt: "Mudar uma linha do código reinstala todas as dependências. Por quê?", en: "Changing one line of code reinstalls every dependency. Why?" }
+    trecho:
+      linguagem: dockerfile
+      codigo: |
+        FROM python:3.13-slim
+        WORKDIR /app
+        COPY . .
+        RUN pip install -r requirements.txt
+      legenda: { pt: "O Dockerfile como está.", en: "The Dockerfile as it is." }
+    boa_resposta:
+      - { pt: "Cada instrução vira uma camada reaproveitada enquanto a entrada dela não muda.", en: "Each instruction becomes a layer, reused while its input doesn't change." }
+      - { pt: "`COPY . .` muda a cada edição, e tudo que vem depois é refeito.", en: "`COPY . .` changes on every edit, and everything after it is rebuilt." }
+      - { pt: "Copiar antes só o `requirements.txt`, instalar e depois copiar o resto.", en: "Copy only `requirements.txt` first, install, then copy the rest." }
+    comentada:
+      pt: |
+        O cache vale até a primeira camada que mudou. A ordem boa vai do que muda pouco para o que muda muito.
+
+        Junte um `.dockerignore` para `.git`, `.env` e ambientes locais: eles deixam de invalidar o cache e de ir parar dentro da imagem.
+      en: |
+        The cache holds up to the first layer that changed. A good order goes from what changes rarely to what changes often.
+
+        Add a `.dockerignore` for `.git`, `.env` and local environments: they stop invalidating the cache and stop ending up inside the image.
+    prova:
+      comando: { pt: "Segundo build, depois de mudar só o app.py, com a ordem trocada:", en: "Second build, after changing only app.py, with the order swapped:" }
+      saida: |
+        [2/5] WORKDIR /app            CACHED
+        [3/5] COPY requirements.txt   CACHED
+        [4/5] RUN pip install         CACHED
+        [5/5] COPY . .                DONE
+      legenda: { pt: "Só a última camada foi refeita.", en: "Only the last layer was rebuilt. The third line also copied a certificate our network needs, left out here." }
+    erro_comum:
+      pt: "Desligar o cache ou culpar a máquina, sem olhar a ordem das instruções."
+      en: "Turning the cache off or blaming the machine, without looking at the order of instructions."
+
+  - id: segredo-apagado
+    pergunta: { pt: "Um `COPY chave.txt` entrou na imagem e a linha seguinte faz `RUN rm`. O segredo saiu?", en: "A `COPY chave.txt` put a key in the image and the next line does `RUN rm`. Is the secret gone?" }
+    boa_resposta:
+      - { pt: "Não. Ele continua na camada em que entrou.", en: "No. It is still in the layer where it came in." }
+      - { pt: "Quem baixa a imagem consegue ler a camada.", en: "Anyone who pulls the image can read the layer." }
+      - { pt: "Trocar a chave, e passar segredo na execução ou por segredo de build.", en: "Rotate the key, and pass secrets at run time or as build secrets." }
+    comentada:
+      pt: |
+        Camadas só se acrescentam. O `rm` cria uma camada que **esconde** o arquivo, como um commit que apaga algo no Git.
+
+        Se a imagem já foi enviada a um registro, trate a chave como vazada. Para o que o build precisa, há `RUN --mount=type=secret`, que não grava o valor em camada.
+      en: |
+        Layers are only added. The `rm` creates a layer that **hides** the file, like a commit that deletes something in Git.
+
+        If the image was already pushed to a registry, treat the key as leaked. For what the build needs there is `RUN --mount=type=secret`, which writes the value into no layer.
+    prova:
+      comando: { pt: "Procurar o arquivo no contêiner e depois nas camadas salvas com docker save:", en: "Look for the file in the container, then in the layers saved with docker save:" }
+      saida: |
+        ls: cannot access '/tmp/chave.txt': No such file or directory
+        senha-de-exemplo
+      legenda: { pt: "Sumiu do sistema de arquivos e continua dentro da imagem.", en: "Gone from the file system and still inside the image (\"senha-de-exemplo\" is our sample password)." }
+    erro_comum:
+      pt: "Confiar no `ls` dentro do contêiner para concluir que a imagem está limpa."
+      en: "Trusting `ls` inside the container to conclude the image is clean."
+
+  - id: arquivo-sumiu
+    pergunta: { pt: "Os anexos sobreviviam a reinícios, mas sumiram na publicação de uma versão nova. Por quê?", en: "Attachments survived restarts but disappeared when a new version was released. Why?" }
+    boa_resposta:
+      - { pt: "Reiniciar mantém o mesmo contêiner; publicar cria outro, a partir da imagem.", en: "A restart keeps the same container; a release creates another one from the image." }
+      - { pt: "O que foi escrito no contêiner morre com ele.", en: "What was written in the container dies with it." }
+      - { pt: "Dado que precisa durar vai para volume, banco ou armazenamento de objetos.", en: "Data that must last goes to a volume, a database or object storage." }
+    comentada:
+      pt: |
+        O contêiner tem uma camada de escrita própria. `docker restart` a preserva, e isso engana: parece que o disco é permanente. `docker rm` seguido de `run`, que é o que uma publicação faz, começa do zero.
+
+        Um volume resolve em uma máquina. Com várias instâncias, cada uma teria o seu, e o lugar comum passa a ser um armazenamento de objetos.
+      en: |
+        A container has its own writable layer. `docker restart` keeps it, which is misleading: the disk seems permanent. `docker rm` followed by `run`, which is what a release does, starts from zero.
+
+        A volume solves it on one machine. With several instances each would have its own, and the shared place becomes object storage.
+    prova:
+      comando: { pt: "Gravar um arquivo, reiniciar, recriar o contêiner, e repetir com volume:", en: "Write a file, restart, recreate the container, then repeat with a volume:" }
+      saida: |
+        depois do restart:  pedido-1
+        depois de recriar:  cat: /tmp/p: No such file or directory
+        com volume:         pedido-1
+      legenda: { pt: "Só o volume atravessa a troca de contêiner.", en: "After restart, after recreating, and with a volume. Only the volume survives a new container." }
+    erro_comum:
+      pt: "Testar a persistência só com reinício e concluir que está tudo salvo."
+      en: "Testing persistence only with a restart and concluding everything is saved."
+fontes:
+  - { titulo: "Docker docs: Build cache", url: "https://docs.docker.com/build/cache/", acessado: 2026-12-25 }
+  - { titulo: "Docker docs: Build secrets", url: "https://docs.docker.com/build/building/secrets/", acessado: 2026-12-25 }
+  - { titulo: "Docker docs: Volumes", url: "https://docs.docker.com/engine/storage/volumes/", acessado: 2026-12-25 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
