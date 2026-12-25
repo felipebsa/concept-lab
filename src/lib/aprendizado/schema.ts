@@ -248,6 +248,7 @@ export const algoritmo = z.strictObject({
   nome: z.string().min(1),
   resumo: z.string().min(1),
   custo: z.strictObject({ tempo: z.string().min(1), memoria: z.string().min(1) }),
+  conceitos: z.array(slug).default([]),
   praticar: z.array(z.strictObject({ titulo: z.string().min(1), url: z.url() })).min(1),
   fontes,
   revisao,
