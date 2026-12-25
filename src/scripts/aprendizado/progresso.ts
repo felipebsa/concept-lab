@@ -39,6 +39,10 @@ export interface Tentativa {
   respostas: string[];
   /** Nota de 0 a 2 por critério, dada pela própria pessoa. */
   notas: Record<string, number>;
+  /** Simulado sorteado: os ids das perguntas que saíram. */
+  perguntas?: string[];
+  /** "Dei conta" (true) ou "Preciso estudar" (false), pela posição da pergunta. */
+  deuConta?: Record<string, boolean>;
 }
 
 export function criarProgresso(obterArmazem: () => Armazem, agora: () => number = Date.now) {
@@ -134,6 +138,7 @@ export function criarProgresso(obterArmazem: () => Armazem, agora: () => number 
       return cartao;
     },
     lista,
+    respostas,
     simulado: (id: string): Tentativa | undefined => {
       const t = simulados()[id];
       return t && Array.isArray(t.respostas) ? t : undefined;

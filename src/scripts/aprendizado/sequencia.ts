@@ -1,4 +1,5 @@
 /** Página de uma pergunta: um passo por vez, resposta salva e pedido pronto para a IA. */
+import { ligarDeuConta, ligarMarcas } from "./pratica";
 import { progresso } from "./progresso";
 import { montarPedido } from "./pedido";
 import { ligarBotoesDeLista } from "./lista";
@@ -22,6 +23,10 @@ passos.forEach((_, i) => {
 
 passos.forEach((passo, i) => {
   passo.hidden = i > aberto;
+  ligarMarcas([...passo.querySelectorAll<HTMLInputElement>(".pontos input")], chave(i));
+  const conta = passo.querySelector<HTMLElement>(".deu-conta");
+  const escolha = () => progresso.resposta(`deuconta:${chave(i)}`);
+  if (conta) ligarDeuConta(conta, () => (escolha() ? escolha() === "1" : undefined), (v) => progresso.salvarResposta(`deuconta:${chave(i)}`, v ? "1" : "0"));
   const caixa = passo.querySelector<HTMLTextAreaElement>(".passo-resposta textarea")!;
   caixa.value = progresso.resposta(chave(i));
   caixa.addEventListener("input", () => progresso.salvarResposta(chave(i), caixa.value));

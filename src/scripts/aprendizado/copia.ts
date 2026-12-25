@@ -36,6 +36,8 @@ function tentativa(v: unknown): Tentativa | undefined {
     relogio: t.relogio === true,
     ia: textual(t.ia) ? t.ia : "",
     respostas: t.respostas.map((r) => (textual(r) ? r : "")),
+    ...(Array.isArray(t.perguntas) ? { perguntas: t.perguntas.filter(textual).filter(chaveBoa) } : {}),
+    ...(t.deuConta ? { deuConta: Object.fromEntries(Object.entries(objeto(t.deuConta)).filter((d): d is [string, boolean] => chaveBoa(d[0]) && typeof d[1] === "boolean")) } : {}),
     notas: Object.fromEntries(Object.entries(objeto(t.notas)).filter((n): n is [string, number] => chaveBoa(n[0]) && numero(n[1]) && n[1] <= 2)),
   };
 }
