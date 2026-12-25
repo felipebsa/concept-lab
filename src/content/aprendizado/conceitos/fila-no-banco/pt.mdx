@@ -66,6 +66,36 @@ Senhas de padaria: cada atendente puxa uma ficha, e ninguém pega a mesma. Falha
 
 Poucas tarefas que podem se perder não pedem fila. O erro mais comum é não limitar tentativas, e uma tarefa quebrada rodar para sempre.
 
+## Dúvida de fórum: marcar como feita antes ou depois?
+
+Alguém na [lista do RabbitMQ](https://groups.google.com/g/rabbitmq-users/c/BuSLtQIit4c) via a mesma mensagem processada duas vezes, com dinheiro envolvido, e já confirmava **antes** de trabalhar. A resposta de lá: aí você troca a repetição pela perda. Veja o que sobra quando o processo cai no meio:
+
+```python roda
+def trabalhar(ordem, cai_na_primeira):
+    feita, enviados = False, 0
+    for vez in (1, 2):              # 2 = depois do reinício
+        if feita:
+            break
+        for passo in ordem:
+            if passo == "marcar":
+                feita = True
+            else:
+                enviados += 1
+            if vez == 1 and cai_na_primeira:
+                break               # caiu entre os passos
+    return enviados
+
+for ordem in (["marcar", "enviar"], ["enviar", "marcar"]):
+    print(ordem, trabalhar(ordem, cai_na_primeira=True))
+```
+
+```text saida
+['marcar', 'enviar'] 0
+['enviar', 'marcar'] 2
+```
+
+Marcar antes: o recibo nunca sai. Marcar depois: sai duas vezes. Nenhuma ordem dá exatamente um, porque o envio e a marca são dois passos e a queda cabe entre eles. O costume é marcar depois e fazer a repetição não ter efeito, com uma chave por recibo.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Como garante que duas instâncias não processem o mesmo item?"

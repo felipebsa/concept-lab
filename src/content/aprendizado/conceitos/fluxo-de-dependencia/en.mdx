@@ -77,6 +77,40 @@ Every program has arrows, and pointing at something stable does no harm. Dependi
 
 The most common mistake is the **cycle**: A imports B and B imports A. Neither can change alone, and in Python it can even stop the program from starting.
 
+## From the forums: "partially initialized module"
+
+This is how the cycle shows up in Python, and [a Django beginner](https://discuss.python.org/t/importerror-cannot-import-name-room-from-partially-initialized-module/16376) asked about it. In the rental system, the balance needs the payments, and paying needs the balance:
+
+```python
+# app/contracts.py
+from app.payments import total_paid
+
+def balance(contract):
+    return contract["value"] - total_paid(contract)
+
+# app/payments.py
+from app.contracts import balance
+
+def total_paid(contract):
+    return sum(contract["paid"])
+
+def pay(contract, value):
+    if value > balance(contract):
+        raise ValueError("over the balance")
+    contract["paid"].append(value)
+```
+
+```text
+ImportError: cannot import name 'balance'
+from partially initialized module
+'app.contracts' (most likely due to
+a circular import)
+```
+
+Python started reading `contracts`, stopped at the first line to read `payments`, and that one asked for a `balance` that had not been defined yet.
+
+Moving the `import` inside the function makes the error go away, and the cycle stays. Look at the arrows: `total_paid` needs nobody, and `pay` needs both. Those are two things in one file. Move `pay` to `app/register.py`, which imports `balance`, and the arrows go one way only: register, contracts, payments.
+
 ## How interviews ask it
 
 At work it shows up as "if I touch this, what breaks?". Someone who can read the arrows answers by looking at who points to the file, before the deploy instead of after it.

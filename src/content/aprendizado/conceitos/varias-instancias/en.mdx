@@ -60,6 +60,17 @@ Then there is scheduled work. If each instance has its own clock for "send charg
 
 One well kept instance serves many small systems. Two cost money, more careful deployment and all of the above. The most common mistake is starting the second without hunting for what was global.
 
+## From the forums: one server, and memory changes on every request
+
+[The question](https://eu.pythonanywhere.com/forums/topic/12/) came from a Flask app: a global dictionary sometimes had the new value and sometimes the old one. There was no second machine. There was more than one **process**, because a web server usually starts several (the workers), and each has its own memory. We repeated it with a route that adds 1 to a global variable and eight requests in a row, on Uvicorn 0.58:
+
+```text
+--workers 1:  1 2 3 4 5 6 7 8
+--workers 2:  1 2 3 1 2 4 3 5
+```
+
+Those are two counters taking turns. So "I only have one server" is not enough to keep state in a global variable: count the processes. On your computer there is one, and the error only appears after you deploy. Going down to one worker hides the problem until the next restart, which wipes everything.
+
 ## How interviews ask it
 
 **Common question:** "What must change to run three instances?"

@@ -87,6 +87,28 @@ E meça a taxa de acerto. Um cache que quase nunca acerta só acrescenta um luga
 
 Saldo que autoriza uma compra, permissão de acesso, estoque do último item: decisão tomada sobre dado velho custa caro. Antes do cache, veja se a consulta só precisa de um índice; o [trade-off](/aprendizado/trade-offs/cache-ou-consulta-melhor) compara os dois. O erro mais comum é montar a chave sem o dono, e mostrar a um cliente o total de outro.
 
+## Dúvida de fórum: mexi no resultado e o cache mudou
+
+[Quem relatou ao Python](https://bugs.python.org/issue35300) achou que o `lru_cache` estava com defeito. O mesmo caso, com uma lista de meses:
+
+```python roda
+from functools import lru_cache
+
+@lru_cache
+def meses_abertos(contrato):
+    return ["jan", "fev"]
+
+lista = meses_abertos(7)
+lista.remove("jan")            # só para esta tela
+print(meses_abertos(7))
+```
+
+```text saida
+['fev']
+```
+
+O cache guarda **o próprio objeto**, e não uma cópia. Quem recebeu a lista e mexeu nela mexeu no que todos vão receber depois. Os mantenedores recusaram copiar sempre, porque isso anularia o ganho, e puseram um aviso na documentação. Devolva algo que não muda, como uma tupla, ou copie antes de alterar. Um cache em outro serviço não tem esse problema, porque o valor vira texto na ida e objeto novo na volta.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Como você invalidaria esse cache?"

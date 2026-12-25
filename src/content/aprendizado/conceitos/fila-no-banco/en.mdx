@@ -66,6 +66,36 @@ Bakery number tickets: each attendant pulls one and nobody gets the same. It fai
 
 A few tasks that may be lost do not call for a queue. The most common mistake is not limiting retries, so a broken task runs forever.
 
+## From the forums: mark it done before or after?
+
+Someone on the [RabbitMQ list](https://groups.google.com/g/rabbitmq-users/c/BuSLtQIit4c) saw the same message processed twice, with money involved, and was confirming it **before** doing the work. The answer there: that trades repetition for loss. See what is left when the process dies halfway:
+
+```python roda
+def work(order, dies_first_time):
+    done, sent = False, 0
+    for attempt in (1, 2):          # 2 = after the restart
+        if done:
+            break
+        for step in order:
+            if step == "mark":
+                done = True
+            else:
+                sent += 1
+            if attempt == 1 and dies_first_time:
+                break               # died between the steps
+    return sent
+
+for order in (["mark", "send"], ["send", "mark"]):
+    print(order, work(order, dies_first_time=True))
+```
+
+```text saida
+['mark', 'send'] 0
+['send', 'mark'] 2
+```
+
+Marking first: the receipt never goes out. Marking last: it goes out twice. No order gives exactly one, because sending and marking are two steps and the crash fits between them. The usual choice is to mark last and make the repeat harmless, with one key per receipt.
+
 ## How interviews ask it
 
 **Common question:** "How do you stop two instances processing the same item?"
