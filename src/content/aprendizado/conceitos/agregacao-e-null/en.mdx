@@ -112,7 +112,7 @@ from services;`} />
 
 Do not turn `NULL` into zero to make the query "look nicer". A temperature nobody measured is not zero degrees, and a grade not entered is not a zero. The common mistake is putting `coalesce` inside an average without agreeing on the meaning with whoever asked for the number.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "What is the difference between `COUNT(*)` and `COUNT(column)`?" A good answer mentions `NULL`, gives the `LEFT JOIN` case (a customer with no service counts 1 in `count(*)` and 0 in `count(s.service_id)`) and goes on: `AVG` skips them too.
 

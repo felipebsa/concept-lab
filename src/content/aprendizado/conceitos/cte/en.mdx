@@ -99,7 +99,7 @@ select * from totals order by total desc;`} />
 
 A CTE for a one-line filter makes the query longer for nothing. And do not use it as a performance patch without measuring: compare with `EXPLAIN`. The common mistake is chaining many CTEs nobody can test alone; if a step grew big, run its `select` on its own while writing.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "What is the difference between a CTE and a subquery?" A good answer says both can give the same result, that a CTE adds naming and reuse, allows recursion with `WITH RECURSIVE`, and that performance depends on the plan.
 

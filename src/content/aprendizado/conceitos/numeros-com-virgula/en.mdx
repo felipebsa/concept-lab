@@ -89,7 +89,7 @@ The database column is `Numeric(12, 2)`: twelve digits, two after the point. In 
 
 For measurements, charts and statistics, `float` is faster and enough: the data is already approximate. Counting cents with integers also solves money, at the cost of remembering to divide when showing it. The most common mistake is building the `Decimal` from a `float`, which carries the error along. For rounding, decide the rule: `round(2.675, 2)` gives `2.67`, because the stored number is slightly below 2.675.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "How would you store a price?"
 

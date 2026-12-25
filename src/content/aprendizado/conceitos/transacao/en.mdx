@@ -136,7 +136,7 @@ except IntegrityError:
 
 A sent email, a charge on an outside service, a written file: `rollback` reaches nothing outside the database. Do those after `commit`. And do not leave a transaction open while waiting for a person or an API: it holds locks and gets in others' way.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "What is ACID? Give an example." A good answer uses the transfer, explains atomicity and isolation by what would go wrong without them, and does more than recite four words.
 

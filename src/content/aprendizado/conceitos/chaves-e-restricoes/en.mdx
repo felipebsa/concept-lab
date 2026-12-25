@@ -104,7 +104,7 @@ insert into vehicles values ('ABC1D23', 2020);`} codigo={`insert into vehicles v
 
 Friendly messages, rules that depend on outside services and validations that change every week fit better in code. The common mistake is picking only one side. Validate in code to be kind and in the database to be safe. See also the trade-off on [where to enforce a rule](/en/aprendizado/trade-offs/onde-garantir-uma-regra).
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "How do you guarantee there will not be two records with the same CPF, the Brazilian tax ID?" A good answer mentions `unique`, explains the race between "check" and "insert" and how to handle the violation error in the API.
 

@@ -130,7 +130,7 @@ select * from services where client_id = 42;`} />
 
 Each index takes space and has to be updated on every `insert`, `update` and `delete`. On a small table, or a rarely filtered column, it only costs. The common mistake is indexing every column "just in case". Create after reading the plan, and drop what nobody uses.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "Why did the database not use my index?" A good answer considers selectivity, a small table, a function or arithmetic on the column, a mismatched type and stale statistics, and says it would confirm with `EXPLAIN`.
 

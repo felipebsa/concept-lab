@@ -136,7 +136,7 @@ order by c.name;`} />
 
 If you need columns from both tables, use `JOIN`: `EXISTS` brings nothing from the inner one. And do not put a single-value subquery where several rows may come: the database stops with an error. What a correlated subquery **seems** to do, running once per row, is not necessarily what happens; the [plan](/en/aprendizado/conceito/explain) answers that, and `EXPLAIN` shows it.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "List the customers who never had a service." A good answer uses `NOT EXISTS` or `LEFT JOIN ... IS NULL`, and knows why `NOT IN` can fail.
 

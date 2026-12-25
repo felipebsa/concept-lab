@@ -104,7 +104,7 @@ order by v.model, s.title;`} />
 
 If you really want only the cars with an expensive service, `WHERE` is correct, but write `JOIN` instead of `LEFT JOIN`: the reader gets your intent. The most common mistake is filtering the right table in `WHERE` by accident, copying a filter from another screen. `WHERE s.vehicle_id is null` is the deliberate exception, to find who has no match.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "This `LEFT JOIN` returns fewer rows than the left table. Why?" A good answer points at the filter in `WHERE`, explains the `NULL` and moves the condition into `ON`, warning that this changes the meaning.
 
