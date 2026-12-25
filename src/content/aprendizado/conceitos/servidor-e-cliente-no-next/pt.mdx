@@ -56,6 +56,36 @@ A página do Nidaris começa com `'use client'`: é um painel todo interativo, c
 
 Passar um objeto inteiro do banco como prop manda **todos** os campos para o navegador, inclusive os que a tela não mostra. Passe só o necessário. O mesmo vale para [segredo no navegador](/conceito/segredo-no-navegador).
 
+## Dúvida de fórum: e se só o navegador sabe o valor?
+
+[Uma pessoa perguntou no fórum da Vercel](https://community.vercel.com/t/solving-expected-hydration-errors-without-flickering/1738) como mostrar um valor que só existe no cliente sem erro de hidratação e sem a tela piscar. O caso comum é o `localStorage`:
+
+```jsx
+const nome = typeof window === 'undefined'
+  ? 'visitante' : localStorage.getItem('nome')
+return <p>Olá, {nome}</p>
+```
+
+O servidor escreveu `visitante`, e o navegador quer `Ana`. O React 19.3.1 reclama e refaz esse trecho no cliente:
+
+```text
+Hydration failed because the server rendered text
+didn't match the client.
++     Ana
+-     visitante
+```
+
+A primeira renderização no navegador precisa repetir a do servidor. Leia o valor depois, num efeito:
+
+```jsx
+const [nome, set] = useState('visitante')
+useEffect(() => {
+  set(localStorage.getItem('nome') ?? 'visitante')
+}, [])
+```
+
+O erro some, e o navegador renderiza duas vezes: `visitante`, depois `Ana`. Essa troca é o piscar da pergunta. Para diminuí-la, a resposta de lá sugere um `Suspense` com um substituto parecido e do mesmo tamanho. Se o valor puder ir num cookie, o servidor já o conhece e acerta na primeira vez.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Quando usar `'use client'`?" Para estado, evento, efeito ou API do navegador; o mais baixo possível na árvore.

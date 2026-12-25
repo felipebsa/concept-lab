@@ -71,6 +71,25 @@ There the form changes with what you pick (extra fields per property type), so k
 
 Validating in the browser helps the person and protects nothing: the API must validate again. Disabling the button while sending prevents double clicks, but does not replace [idempotency](/en/conceito/idempotencia) on the server.
 
+## From the forums: "changing an uncontrolled input to be controlled"
+
+[Someone upgraded React](https://github.com/react/react/issues/6222) and the search field started giving this warning. The value came from data that was still `undefined` on the first render:
+
+```jsx
+const [c, set] = useState({})
+<input value={c.name}
+  onChange={e => set({ name: e.target.value })} />
+```
+
+To React, `value={undefined}` means "I do not control this field". When the name arrives, it takes control, and warns. It looks like mere noise, until someone clears the form with `set({})`:
+
+```text
+name = 'Ana'       field: "Ana"
+name = undefined   field: "Ana"
+```
+
+The state is empty and the screen still says Ana, because the field went back to the DOM. Use `value={c.name ?? ''}` or start with `{ name: '' }`. An empty field is empty text, and that is what the [documentation](https://react.dev/reference/react-dom/components/input) asks for.
+
 ## How interviews ask it
 
 **Common question:** "Controlled versus uncontrolled components?" A good answer says who holds the value (state or DOM), what each makes easy and one case for each.

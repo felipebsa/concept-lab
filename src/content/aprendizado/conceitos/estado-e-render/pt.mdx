@@ -72,6 +72,28 @@ Só `a`. O array tem dois itens na memória, mas é o mesmo array: o React compa
 
 O que não aparece na tela pode ficar em `useRef`, e o que dá para calcular não precisa de estado. O erro mais comum é alterar o array do estado em vez de criar outro.
 
+## Dúvida de fórum: o contador do setInterval parou no 1
+
+[Alguém abriu isso no repositório do React](https://github.com/react/react/issues/14373): dentro de um intervalo, o estado aparecia sempre como 0, mesmo depois de clicar. Somando, o sintoma é um contador que trava:
+
+```jsx
+useEffect(() => {
+  const t = setInterval(() => setN(n + 1), 1000)
+  return () => clearInterval(t)
+}, [])
+```
+
+Deixamos bater três vezes, com cada forma:
+
+```text
+setN(n + 1):      1
+setN(x => x + 1): 3
+```
+
+O `[]` faz o efeito rodar uma vez só, e a função do intervalo ficou com a foto daquela vez, em que `n` é 0. Toda batida pede 0 + 1. A forma de função não olha a foto: recebe o valor atual da fila.
+
+Pôr `n` nas dependências também corrige, mas desfaz e recria o intervalo a cada mudança.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Por que o log depois do `setState` mostra o valor antigo?" Porque a variável é a foto desta renderização. Mostre que sabe a diferença entre pedir a mudança e a próxima renderização, e quando usar a forma de função.

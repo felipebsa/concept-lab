@@ -56,6 +56,36 @@ The Nidaris page starts with `'use client'`: a fully interactive panel with data
 
 Passing a whole database row as a prop sends **every** field to the browser, including those the screen never shows. Pass only what is needed. The same goes for [secrets in the browser](/en/conceito/segredo-no-navegador).
 
+## From the forums: what if only the browser knows the value?
+
+[Someone asked on the Vercel forum](https://community.vercel.com/t/solving-expected-hydration-errors-without-flickering/1738) how to show a value that only exists on the client with no hydration error and no flicker. The common case is `localStorage`:
+
+```jsx
+const name = typeof window === 'undefined'
+  ? 'guest' : localStorage.getItem('name')
+return <p>Hello, {name}</p>
+```
+
+The server wrote `guest`, and the browser wants `Ana`. React 19.3.1 complains and rebuilds that part on the client:
+
+```text
+Hydration failed because the server rendered text
+didn't match the client.
++     Ana
+-     guest
+```
+
+The first render in the browser has to repeat the server's. Read the value afterwards, in an effect:
+
+```jsx
+const [name, set] = useState('guest')
+useEffect(() => {
+  set(localStorage.getItem('name') ?? 'guest')
+}, [])
+```
+
+The error goes away, and the browser renders twice: `guest`, then `Ana`. That swap is the flicker in the question. To soften it, the answer there suggests a `Suspense` with a similar fallback of the same size. If the value can travel in a cookie, the server already knows it and gets it right the first time.
+
 ## How interviews ask it
 
 **Common question:** "When do you use `'use client'`?" For state, events, effects or browser APIs; as low in the tree as possible.

@@ -80,6 +80,21 @@ While the item's `overflow` is `visible`, by default it doesn't shrink below con
 
 Running text needs neither. The most common mistake is a 12-column grid out of habit where flex would do.
 
+## From the forums: align-items: center does not center vertically
+
+[The image went to the middle horizontally and stuck to the top](https://teamtreehouse.com/community/why-is-this-image-not-centering-vertically-using-flex), with both properties written correctly. In an 800 by 600 window, with no margin on `body` and a 100px image, we measured:
+
+```text
+container            height  top of the image
+no height            100px   0px
+height: 100%         100px   0px
+min-height: 100vh    600px   250px
+```
+
+`align-items` worked in all three. A block already takes the full width, so there is room at the sides, but its height is the height of its content. With no room left, there is nothing to center.
+
+`height: 100%` does not help because it is 100% of the parent's height, and `body` is also as tall as its content. When something will not center, paint the container's background: its size usually gives the answer.
+
 ## How interviews ask it
 
 **Common question:** "When flex and when grid?" One direction, with content setting sizes: flex. Rows and columns that must line up: grid. Give one example of each from a screen you built.

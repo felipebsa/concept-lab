@@ -62,6 +62,32 @@ conecta
 
 Use efeito para temporizador, assinatura, mapa de terceiro e log de visita. O erro mais comum é encadear efeitos que atualizam estado uns para os outros.
 
+## Dúvida de fórum: o linter pede uma dependência que causa laço infinito
+
+[A pergunta](https://forum.freecodecamp.org/t/fix-linter-error-in-useeffect-without-causing-infinite-loop/521772) era sobre uma lista que cresce a cada página buscada. O aviso manda incluir `usuarios`, e aí a tela não para de buscar:
+
+```jsx
+useEffect(() => {
+  buscar(pagina).then(u =>
+    setUsuarios([...usuarios, u]))
+}, [pagina, usuarios])
+```
+
+Contamos os pedidos, com um freio no quinto:
+
+```text
+[pagina, usuarios]: 5 pedidos, parou no freio
+[pagina]:           1 pedido
+```
+
+Cada resposta cria uma lista nova, a dependência mudou, e o efeito roda outra vez. Calar o linter esconderia o problema. A saída é o efeito **não precisar** da lista:
+
+```jsx
+setUsuarios(atual => [...atual, u])
+```
+
+Agora `[pagina]` está completo, e o aviso some. O mesmo laço aparece com um objeto ou array criado no corpo do componente e posto nas dependências, se o efeito muda o estado: ele é novo a cada render.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Por que meu efeito roda duas vezes?" `StrictMode` em desenvolvimento, para testar a limpeza. Diga o que a limpeza do seu caso desfaz, e não proponha desligar o modo.
