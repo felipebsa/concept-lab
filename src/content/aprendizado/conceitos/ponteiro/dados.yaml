@@ -16,16 +16,16 @@ quiz:
   - pergunta: {"pt": "Em int *a, b; o que é b?", "en": "In int *a, b; what is b?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Um int comum", "en": "A plain int"}, "explica": {"pt": "O asterisco pertence a cada nome.", "en": "The star belongs to each name."}}
-      - {"texto": {"pt": "Um ponteiro", "en": "A pointer"}, "explica": {"pt": "Seria preciso *b.", "en": "It would need *b."}}
+      - {"texto": {"pt": "Um ponteiro para int", "en": "A pointer to int"}, "explica": {"pt": "Seria preciso *b.", "en": "It would need *b."}}
       - {"texto": {"pt": "Um erro", "en": "An error"}, "explica": {"pt": "É válido.", "en": "It is valid."}}
   - pergunta: {"pt": "Por que troca(x, y) com int não troca nada?", "en": "Why does swapping two int arguments change nothing?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "A função recebe cópias", "en": "The function gets copies"}, "explica": {"pt": "C passa tudo por valor.", "en": "C passes everything by value."}}
-      - {"texto": {"pt": "Falta return", "en": "A return is missing"}, "explica": {"pt": "O problema é a cópia.", "en": "The problem is the copy."}}
+      - {"texto": {"pt": "Porque falta um return na função", "en": "Because the function lacks a return"}, "explica": {"pt": "O problema é a cópia.", "en": "The problem is the copy."}}
       - {"texto": {"pt": "int é constante", "en": "int is constant"}, "explica": {"pt": "Não é.", "en": "It is not."}}
   - pergunta: {"pt": "O que *p = 5 faz?", "en": "What does *p = 5 do?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Escreve 5 onde p aponta", "en": "Writes 5 where p points"}, "explica": {"pt": "É a variável apontada que muda.", "en": "The pointed variable changes."}}
-      - {"texto": {"pt": "Muda o endereço em p", "en": "Changes the address in p"}, "explica": {"pt": "Isso seria p = ...", "en": "That would be p = ..."}}
+      - {"texto": {"pt": "Muda o endereço que p guarda para 5", "en": "Changes the address stored in p to 5"}, "explica": {"pt": "Isso seria p = ...", "en": "That would be p = ..."}}
       - {"texto": {"pt": "Declara um ponteiro", "en": "Declares a pointer"}, "explica": {"pt": "Na declaração há um tipo antes.", "en": "A declaration has a type first."}}
 revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

@@ -16,16 +16,16 @@ quiz:
   - pergunta: {"pt": "Como o CI decide que um passo falhou?", "en": "How does CI decide a step failed?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Pelo código de saída diferente de zero", "en": "By a non zero exit code"}, "explica": {"pt": "É a mesma regra do terminal.", "en": "The same rule as the terminal."}}
-      - {"texto": {"pt": "Lendo o texto do log", "en": "Reading the log text"}, "explica": {"pt": "O código é o que vale.", "en": "The code is what counts."}}
+      - {"texto": {"pt": "Procurando a palavra erro no texto do log", "en": "By searching the log text for the word error"}, "explica": {"pt": "O código é o que vale.", "en": "The code is what counts."}}
       - {"texto": {"pt": "Pelo tempo", "en": "By duration"}, "explica": {"pt": "Tempo só conta se houver limite.", "en": "Time matters only with a limit."}}
   - pergunta: {"pt": "Passou na sua máquina e falhou no CI. Causa comum?", "en": "Passes locally, fails in CI. Common cause?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Algo instalado ou configurado só no seu computador", "en": "Something installed or set only on your machine"}, "explica": {"pt": "A máquina do CI começa limpa.", "en": "The CI machine starts clean."}}
-      - {"texto": {"pt": "O CI está sempre errado", "en": "CI is always wrong"}, "explica": {"pt": "Em geral ele revela dependência escondida.", "en": "It usually reveals a hidden dependency."}}
+      - {"texto": {"pt": "O servidor de CI quase sempre erra ao rodar os testes", "en": "The CI server almost always gets it wrong when running tests"}, "explica": {"pt": "Em geral ele revela dependência escondida.", "en": "It usually reveals a hidden dependency."}}
       - {"texto": {"pt": "O Git", "en": "Git"}, "explica": {"pt": "Não muda o ambiente.", "en": "It does not change the environment."}}
   - pergunta: {"pt": "O que jobs.needs faz no GitHub Actions?", "en": "What does jobs.needs do in GitHub Actions?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Faz um job esperar outro terminar com sucesso", "en": "Makes a job wait for another to succeed"}, "explica": {"pt": "Sem ele, rodam em paralelo.", "en": "Without it they run in parallel."}}
-      - {"texto": {"pt": "Instala pacotes", "en": "Installs packages"}, "explica": {"pt": "Isso é um passo.", "en": "That is a step."}}
+      - {"texto": {"pt": "Instala os pacotes de que o job precisa para rodar", "en": "Installs the packages the job needs in order to run"}, "explica": {"pt": "Isso é um passo.", "en": "That is a step."}}
       - {"texto": {"pt": "Guarda segredos", "en": "Stores secrets"}, "explica": {"pt": "Não é o papel.", "en": "Not its role."}}
 revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

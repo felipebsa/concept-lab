@@ -16,16 +16,16 @@ quiz:
   - pergunta: {"pt": "O que torna um monólito modular?", "en": "What makes a monolith modular?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Partes com fronteira clara, usadas pela porta de entrada", "en": "Parts with clear boundaries, used through their front door"}, "explica": {"pt": "Ninguém lê tabela ou função interna do vizinho.", "en": "Nobody reads a neighbour's internal table or function."}}
-      - {"texto": {"pt": "Muitas pastas", "en": "Many folders"}, "explica": {"pt": "Pasta não impede o acesso.", "en": "Folders do not stop access."}}
+      - {"texto": {"pt": "Ter o código dividido em muitas pastas, uma por tipo de arquivo", "en": "Having the code split into many folders, one per kind of file"}, "explica": {"pt": "Pasta não impede o acesso.", "en": "Folders do not stop access."}}
       - {"texto": {"pt": "Vários processos", "en": "Several processes"}, "explica": {"pt": "Aí já não é um monólito.", "en": "That is no longer a monolith."}}
   - pergunta: {"pt": "Como saber se a fronteira está sendo respeitada?", "en": "How do you know the boundary is respected?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Com uma verificação automática de quem importa quem", "en": "With an automatic check of who imports whom"}, "explica": {"pt": "Regra escrita só em documento se perde.", "en": "A rule only in a document gets lost."}}
-      - {"texto": {"pt": "Confiando no combinado", "en": "By trusting the agreement"}, "explica": {"pt": "Funciona até o primeiro prazo apertado.", "en": "It works until the first tight deadline."}}
+      - {"texto": {"pt": "Confiando no que o time combinou sobre quem pode importar", "en": "Trusting what the team agreed about who may import what"}, "explica": {"pt": "Funciona até o primeiro prazo apertado.", "en": "It works until the first tight deadline."}}
       - {"texto": {"pt": "Olhando o diagrama", "en": "By looking at the diagram"}, "explica": {"pt": "O diagrama não acompanha o código.", "en": "The diagram does not follow the code."}}
   - pergunta: {"pt": "Quando separar um módulo em serviço?", "en": "When do you split a module into a service?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Quando ele precisa escalar ou publicar sozinho", "en": "When it needs to scale or release on its own"}, "explica": {"pt": "É um motivo medido.", "en": "That is a measured reason."}}
-      - {"texto": {"pt": "Quando passar de mil linhas", "en": "When it passes a thousand lines"}, "explica": {"pt": "Tamanho sozinho não é motivo.", "en": "Size alone is no reason."}}
+      - {"texto": {"pt": "Quando o módulo passar de mil linhas de código", "en": "When the module goes past a thousand lines of code"}, "explica": {"pt": "Tamanho sozinho não é motivo.", "en": "Size alone is no reason."}}
       - {"texto": {"pt": "No começo do projeto", "en": "At the start of the project"}, "explica": {"pt": "Ainda não se sabe onde cortar.", "en": "You do not yet know where to cut."}}
 revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

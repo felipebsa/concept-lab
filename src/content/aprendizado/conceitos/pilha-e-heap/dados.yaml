@@ -16,16 +16,16 @@ quiz:
   - pergunta: {"pt": "Quando a variável local deixa de existir?", "en": "When does a local variable cease to exist?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Quando a função retorna", "en": "When the function returns"}, "explica": {"pt": "O espaço é reaproveitado.", "en": "The space is reused."}}
-      - {"texto": {"pt": "No fim do programa", "en": "At program end"}, "explica": {"pt": "Isso é global.", "en": "That is a global."}}
+      - {"texto": {"pt": "Só quando o programa inteiro termina", "en": "Only when the whole program ends"}, "explica": {"pt": "Isso é global.", "en": "That is a global."}}
       - {"texto": {"pt": "Depois do free", "en": "After free"}, "explica": {"pt": "free é do heap.", "en": "free is for the heap."}}
   - pergunta: {"pt": "Quem libera memória de malloc em C?", "en": "Who releases malloc memory in C?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Você, com free", "en": "You, with free"}, "explica": {"pt": "Não há coletor de lixo.", "en": "There is no garbage collector."}}
-      - {"texto": {"pt": "A linguagem", "en": "The language"}, "explica": {"pt": "Não em C.", "en": "Not in C."}}
+      - {"texto": {"pt": "A linguagem, sozinha", "en": "The language, on its own"}, "explica": {"pt": "Não em C.", "en": "Not in C."}}
       - {"texto": {"pt": "O compilador", "en": "The compiler"}, "explica": {"pt": "Ele não sabe quando.", "en": "It cannot know when."}}
   - pergunta: {"pt": "Ler depois de free é o quê?", "en": "Reading after free is what?"}
     alternativas:
       - {"correta": true, "texto": {"pt": "Comportamento indefinido", "en": "Undefined behaviour"}, "explica": {"pt": "Pode parecer funcionar e falhar depois.", "en": "It may seem to work and fail later."}}
-      - {"texto": {"pt": "Sempre zero", "en": "Always zero"}, "explica": {"pt": "Não há garantia.", "en": "No guarantee."}}
+      - {"texto": {"pt": "A leitura devolve sempre zero", "en": "The read always returns zero"}, "explica": {"pt": "Não há garantia.", "en": "No guarantee."}}
       - {"texto": {"pt": "Erro de compilação", "en": "A compile error"}, "explica": {"pt": "Pode haver só aviso.", "en": "There may be only a warning."}}
 revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
