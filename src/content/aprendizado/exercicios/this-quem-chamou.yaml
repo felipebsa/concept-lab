@@ -1,0 +1,84 @@
+linguagem: js
+titulo:
+  pt: "consertar o carrinho"
+  en: "fix the cart"
+enunciado:
+  pt: |
+    O método `resumo` funciona quando chamado como `carrinho.resumo()`, mas a tela o recebe solto, como em um `onClick`, e ele quebra. Além disso, a função passada para `map` perde o `this`.
+
+    Conserte `criarCarrinho` para que `resumo` funcione das duas formas.
+  en: |
+    The `summary` method works when called as `cart.summary()`, but the screen receives it detached, as in an `onClick`, and it breaks. Also, the function passed to `map` loses `this`.
+
+    Fix `createCart` so that `summary` works both ways.
+dicas:
+  - pt: "Numa `function`, o `this` é decidido por quem chama, não por onde ela foi escrita. Quem chama a função passada ao `map`?"
+    en: "In a `function`, `this` is set by the caller, not by where it was written. Who calls the function passed to `map`?"
+  - pt: "Arrow functions não têm `this` próprio: usam o de fora."
+    en: "Arrow functions have no `this` of their own: they use the outer one."
+  - pt: "Para o método solto, há duas saídas: prender com `bind` ou não depender de `this`."
+    en: "For the detached method there are two ways out: bind it, or do not depend on `this`."
+pt:
+  inicial: |
+    function criarCarrinho(dono) {
+      return {
+        dono,
+        itens: [],
+        por(item) {
+          this.itens.push(item);
+        },
+        resumo() {
+          return this.itens.map(function (item) {
+            return this.dono + ": " + item;
+          });
+        },
+      };
+    }
+  solucao: |
+    function criarCarrinho(dono) {
+      const carrinho = {
+        dono,
+        itens: [],
+        por(item) {
+          this.itens.push(item);
+        },
+        resumo: () => carrinho.itens.map((item) => carrinho.dono + ": " + item),
+      };
+      return carrinho;
+    }
+  testes:
+    - ['(() => { const c = criarCarrinho("Ana"); c.por("pão"); return c.resumo(); })()', '["Ana: pão"]']
+    - ['(() => { const c = criarCarrinho("Bia"); c.por("café"); const solto = c.resumo; return solto(); })()', '["Bia: café"]']
+    - ['(() => { const a = criarCarrinho("A"), b = criarCarrinho("B"); a.por("x"); return [a.resumo(), b.resumo()]; })()', '[["A: x"], []]']
+en:
+  inicial: |
+    function createCart(owner) {
+      return {
+        owner,
+        items: [],
+        add(item) {
+          this.items.push(item);
+        },
+        summary() {
+          return this.items.map(function (item) {
+            return this.owner + ": " + item;
+          });
+        },
+      };
+    }
+  solucao: |
+    function createCart(owner) {
+      const cart = {
+        owner,
+        items: [],
+        add(item) {
+          this.items.push(item);
+        },
+        summary: () => cart.items.map((item) => cart.owner + ": " + item),
+      };
+      return cart;
+    }
+  testes:
+    - ['(() => { const c = createCart("Ana"); c.add("bread"); return c.summary(); })()', '["Ana: bread"]']
+    - ['(() => { const c = createCart("Bia"); c.add("coffee"); const loose = c.summary; return loose(); })()', '["Bia: coffee"]']
+    - ['(() => { const a = createCart("A"), b = createCart("B"); a.add("x"); return [a.summary(), b.summary()]; })()', '[["A: x"], []]']

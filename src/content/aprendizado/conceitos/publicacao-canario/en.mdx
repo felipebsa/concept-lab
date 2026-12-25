@@ -1,0 +1,88 @@
+Swapping everything at once turns any mistake into an incident for everyone.
+
+## The problem
+
+Tests passed and the new version still fails on real data.
+
+## How it works
+
+Both versions run, and the load balancer sends a slice to the new one: 1%, then 10%, 50% and 100%. At each step, wait to gather requests and compare with the old one **over the same period** (`decidir` is decide, `voltar` roll back, `avançar` go on):
+
+```python roda
+def decidir(velha, nova, minimo=1000):
+    erros_v, total_v = velha
+    erros_n, total_n = nova
+    if total_n < minimo:
+        return "esperar"
+    piora = (erros_n / total_n
+             - erros_v / total_v)
+    return "voltar" if piora > 0.005 \
+        else "avançar"
+
+print(decidir((90, 19000), (2, 200)))
+print(decidir((90, 19000), (6, 1200)))
+print(decidir((90, 19000), (40, 1200)))
+```
+
+```text saida
+esperar
+avançar
+voltar
+```
+
+With 200 requests you do not decide (`esperar` is wait). With 1200, six errors (0.5%, like the old one) let you advance, and forty send you back. The threshold numbers are an example; what matters is writing them beforehand, so nobody negotiates with the chart in the moment.
+
+## Canary, flag and swap
+
+A [feature flag](/en/aprendizado/conceito/publicar-nao-e-liberar) picks **who sees** a behaviour inside the same program. A canary picks **which version of the program** answers. In blue-green there are two complete environments and traffic flips at once, with a fast way back.
+
+## The database does not roll back
+
+Both versions use the same database at the same time. A schema change must serve both: add the column, ship the code that uses it, and only much later remove the old one. It is the same care as [migrating without losing data](/en/aprendizado/conceito/migracao-sem-perder-dados).
+
+## Who gets the new version
+
+If the choice is drawn on each request, the same person jumps between the two, and a form started on one may finish on the other. Choosing by a stable number of the user keeps each person on one side, and growing the slice only **adds** people (`versao` is version, `antes` before, `depois` after):
+
+```python roda
+from hashlib import sha256
+
+def versao(usuario, porcento):
+    h = sha256(str(usuario).encode())
+    n = int(h.hexdigest(), 16) % 100
+    if n < porcento:
+        return "nova"
+    return "velha"
+
+antes = {u for u in range(1000)
+         if versao(u, 5) == "nova"}
+depois = {u for u in range(1000)
+          if versao(u, 20) == "nova"}
+print(antes <= depois)
+```
+
+```text saida
+True
+```
+
+Everyone who saw the new one at 5% still sees it at 20%. Even so, a request in flight or a queued message may be created by one version and read by the other. Both must understand the data format, in both directions, while the rollout lasts. And going back to the old one does not erase what the new one already wrote.
+
+## What to watch at each step
+
+Errors and latency are not enough. Also watch the number that pays the bills: completed payments, finished sign ups. A version can answer 200 quickly and hide the buy button.
+
+## An analogy
+
+Tasting a spoonful before serving the pot. The comparison breaks because the spoon represents the pot, and 1% of traffic may not include the customer with the odd case.
+
+## When not to use it
+
+A low traffic system does not gather a sample in useful time. There, ship at a quiet hour, watch the errors and keep the rollback one command away. The most common mistake is running a canary and looking at nothing.
+
+## How it gets asked
+
+**Common question:** "How do you ship a risky change?"
+
+A small slice, comparison with the current version, a limit set beforehand, automatic rollback and a database compatible with both.
+
+<ExpliqueVoce conceito="publicacao-canario" lang="en" pergunta="What number would make you turn off a new version of your system?" />

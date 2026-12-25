@@ -154,6 +154,12 @@ aoTocar("apagar", async () => {
   }
 });
 
+// O que veio de uma cópia pode ser mais antigo que o último envio: o próximo confere tudo de novo.
+document.addEventListener("copia-trazida", () => {
+  const marca = lerMarca();
+  if (marca) localStorage.setItem(CHAVE, JSON.stringify({ ...marca, ultima: 0 }));
+});
+
 abrir.addEventListener("click", () => janela.showModal());
 janela.querySelector("[data-fechar]")!.addEventListener("click", () => janela.close());
 janela.addEventListener("click", (e) => {

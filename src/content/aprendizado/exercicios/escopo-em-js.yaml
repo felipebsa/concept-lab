@@ -1,0 +1,58 @@
+linguagem: js
+titulo:
+  pt: "botões que respondem o número errado"
+  en: "buttons that answer the wrong number"
+enunciado:
+  pt: |
+    `criarBotoes(nomes)` devolve uma função por nome, e cada uma deveria responder `"1: Ana"`, `"2: Bia"` e assim por diante. Hoje todas respondem a mesma coisa. Conserte.
+  en: |
+    `makeButtons(names)` returns one function per name, and each should answer `"1: Ana"`, `"2: Bia"` and so on. Today they all answer the same thing. Fix it.
+dicas:
+  - pt: "Quando as funções são chamadas, o laço já acabou. Quanto vale `i` nessa hora?"
+    en: "By the time the functions are called the loop is over. What is `i` then?"
+  - pt: "Com `var` existe uma variável só para o laço inteiro."
+    en: "With `var` there is a single variable for the whole loop."
+  - pt: "Há uma palavra que cria uma variável nova a cada volta."
+    en: "There is a keyword that creates a new variable on every turn."
+pt:
+  inicial: |
+    function criarBotoes(nomes) {
+      var botoes = [];
+      for (var i = 0; i < nomes.length; i++) {
+        botoes.push(() => i + 1 + ": " + nomes[i]);
+      }
+      return botoes;
+    }
+  solucao: |
+    function criarBotoes(nomes) {
+      const botoes = [];
+      for (let i = 0; i < nomes.length; i++) {
+        botoes.push(() => i + 1 + ": " + nomes[i]);
+      }
+      return botoes;
+    }
+  testes:
+    - ['criarBotoes(["Ana", "Bia"]).map((b) => b())', '["1: Ana", "2: Bia"]']
+    - ['criarBotoes(["Caio", "Duda", "Edu"])[0]()', '"1: Caio"']
+    - ['criarBotoes([])', '[]']
+en:
+  inicial: |
+    function makeButtons(names) {
+      var buttons = [];
+      for (var i = 0; i < names.length; i++) {
+        buttons.push(() => i + 1 + ": " + names[i]);
+      }
+      return buttons;
+    }
+  solucao: |
+    function makeButtons(names) {
+      const buttons = [];
+      for (let i = 0; i < names.length; i++) {
+        buttons.push(() => i + 1 + ": " + names[i]);
+      }
+      return buttons;
+    }
+  testes:
+    - ['makeButtons(["Ana", "Bia"]).map((b) => b())', '["1: Ana", "2: Bia"]']
+    - ['makeButtons(["Caio", "Duda", "Edu"])[0]()', '"1: Caio"']
+    - ['makeButtons([])', '[]']

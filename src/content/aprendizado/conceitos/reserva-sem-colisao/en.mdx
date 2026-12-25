@@ -1,0 +1,104 @@
+One court, Saturday at 10am, two people tapping **Book** in the same second. Only one can have it.
+
+## The problem
+
+The obvious path is to ask "is it free?" and, if so, write. Between the question and the write there is a gap, and another request fits in it. Both hear "free", both write. That is a [race condition](/en/aprendizado/conceito/condicao-de-corrida).
+
+## Four paths
+
+| Path | How it works | Price |
+| --- | --- | --- |
+| Check then write | `select`, then `insert` | Prevents nothing |
+| Lock the resource | `select ... for update` on the court's row | Requests for that court queue up |
+| Rule in the database | unique or exclusion | You handle the error |
+| Hold with expiry | an `update` that only matches if free | You must pick the duration |
+
+## Locking the resource
+
+We tested on PostgreSQL 16 with two connections. The first locked court 1 and was slow to finish. The second, with a 500 ms `lock_timeout`, got court 2 at once and, for court 1, received:
+
+```text
+ERROR:  canceling statement due to lock timeout
+CONTEXT:  while locking tuple (0,1) in relation "quadra"
+```
+
+Only those competing for the same resource wait. The lock must be on a row that **already exists** (the court, `quadra`), because you cannot lock a booking that has not been created. And every path that books must lock the same way.
+
+## A rule in the database
+
+Overlapping times are not equal, so `unique` is not enough. PostgreSQL has the **exclusion** constraint (`reserva` is booking, `periodo` period):
+
+```sql
+create extension btree_gist;
+create table reserva (
+  quadra int,
+  periodo tstzrange,
+  exclude using gist
+    (quadra with =, periodo with &&));
+```
+
+It reads: there cannot be two rows with the same court **and** overlapping periods (`&&`). We inserted 10 to 11 and then 10:30 to 11:30:
+
+```text
+ERROR:  conflicting key value violates exclusion
+constraint "reserva_quadra_periodo_excl"
+```
+
+The 11 to 12 one went in, because the `[)` range includes the start and not the end. The API turns this error into `409 Conflict`.
+
+## A hold that expires
+
+Payment takes a while, and you do not keep a transaction open waiting for a person. Store who is holding and **until when**. The condition goes inside the `update` itself, so only one request wins. Time here is a number of seconds, so the example always gives the same result (`vaga` is slot, `segurar` hold, `dono` owner, `vence` expires):
+
+```python roda
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("""create table vaga (
+    id int primary key,
+    dono text, vence int)""")
+db.execute(
+    "insert into vaga (id) values (1)")
+
+def segurar(quem, agora):
+    r = db.execute("""update vaga
+        set dono = ?, vence = ?
+        where id = 1 and
+          (dono is null or vence <= ?)""",
+        (quem, agora + 600, agora))
+    return r.rowcount == 1
+
+print(segurar("ana", 0))
+print(segurar("bia", 30))
+print(segurar("bia", 600))
+```
+
+```text saida
+True
+False
+True
+```
+
+Ana held it for ten minutes. Bia tried at second 30 and failed; at second 600 the hold had expired and she got it. On payment, confirm with another `update` requiring the same owner and a still valid expiry. If the payment arrives late, refund it. And use [idempotency](/en/aprendizado/conceito/idempotencia) so the provider's repeated notice does not confirm twice.
+
+## What each level is expected to say
+
+- **Junior:** spots the race and proposes a database constraint or a lock.
+- **Mid:** picks between them with a reason, handles the error in the API and raises the hold's duration.
+- **Senior:** covers what happens when thousands fight for one show (a waiting room, cached reads that may be stale, payment landing after expiry) and how they would know it oversold.
+
+## An analogy
+
+A table with a "reserved until 8pm" sign. The comparison breaks because the waiter sees the whole room, and two servers cannot see each other without the database.
+
+## When not to overbuild
+
+A barbershop system is fine with the constraint and a clear message. Distributed locks and waiting rooms are only justified when the database cannot cope, and you measure that.
+
+## How it gets asked
+
+**Common question:** "Design court booking. How do you avoid selling a slot twice?"
+
+State the race first, choose where the rule lives, then the hold's duration and late payment. The [trade-off on where to enforce a rule](/en/aprendizado/trade-offs/onde-garantir-uma-regra) helps you justify it.
+
+<ExpliqueVoce conceito="reserva-sem-colisao" lang="en" pergunta="Explain to a colleague why checking before writing is not enough." />

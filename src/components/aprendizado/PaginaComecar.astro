@@ -1,6 +1,7 @@
 ---
 /** Por onde começar: stacks e texto livre. A busca roda no navegador, sobre o índice do próprio site. */
 import Aprendizado from "../../layouts/Aprendizado.astro";
+import Base from "./Base.astro"; // depois do layout: a ordem das camadas de CSS nasce nele
 import { ui, type Lang } from "../../i18n/aprendizado";
 import { rotas, par } from "../../lib/aprendizado/rotas";
 import { dadosComecar } from "../../lib/aprendizado/dadosComecar";
@@ -33,6 +34,7 @@ const stacks = STACKS.filter((s) => itens.some((i) => i.stacks.includes(s)));
       <pre class="codigo pedido" id="comecar-pedido" tabindex="0" aria-label={t.estudarIA.pedidos}></pre>
       <p class="estudar-copiar"><button type="button" class="botao" hidden data-copia="comecar-pedido" data-copiado={t.estudarIA.copiado} data-copiar-manual={t.estudarIA.naoCopiou}>{t.estudarIA.copiar}</button> <span role="status"></span></p>
     </section>
+    <Base lang={lang} />
   </article>
 </Aprendizado>
 <script>

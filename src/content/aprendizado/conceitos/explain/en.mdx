@@ -42,7 +42,7 @@ Each line is a step, and indented ones feed the one above. Read **from the insid
 The numbers in parentheses are estimates:
 
 - `cost=4.68..139.18`: cost to start returning rows and total cost. It is an internal unit, not milliseconds. It serves to compare plans.
-- `rows=50`: how many rows the planner **thinks** will come out.
+- `rows=50`: how many rows the planner **thinks** will come out. The figure comes from a random sample taken by `ANALYZE`, so your run may show a little more or less.
 - `width=18`: average row size, in bytes.
 
 `EXPLAIN` alone **does not run** the query. `EXPLAIN ANALYZE` runs it and adds what really happened: actual rows, times and, in current versions, memory reads. It is the difference between the forecast and looking out of the window.
