@@ -37,10 +37,10 @@ Every effect that opens something must close it in the cleanup. In development, 
 
 ## Where the analogy fails
 
-Derived state is writing the sum on a separate slip. It fails because here the stale slip is actually drawn before the fix.
+Derived state is writing the sum on a separate slip. It fails because here the stale slip may show on screen before the fix.
 
-## When not to use it
+## When it is the right answer
 
-You do need one for timers, subscriptions, third-party maps and visit logging. The most common mistake is chains of effects setting state for each other.
+Use one for timers, subscriptions, third-party maps and visit logging. The most common mistake is chains of effects setting state for each other.
 
 <ExpliqueVoce conceito="quando-usar-efeito" lang="en" pergunta="For each effect of yours, name the external system it syncs." />
