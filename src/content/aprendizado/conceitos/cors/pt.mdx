@@ -98,6 +98,22 @@ Abra a aba de rede. Há um `OPTIONS`? Que status? Se deu 404 ou 401, a pergunta 
 
 Front e API na mesma origem, por exemplo atrás de um proxy, não passam por isso. O erro mais comum é devolver qualquer origem recebida e ainda aceitar credenciais, o que libera qualquer site a ler dados de quem está logado.
 
+## Dúvida de fórum: usei no-cors e a resposta veio vazia
+
+O erro de CORS some com `mode: "no-cors"`, e aí o [status vem 0](https://forum.freecodecamp.org/t/node-api-returns-status-0-when-i-try-it-from-the-browser-everything-fine-with-postman/373810) ou o [`json()` falha](https://forum.freecodecamp.org/t/need-help-json-method-not-working-on-fetch/163688). Repetimos em Chromium, com página e API em portas diferentes e a API sem cabeçalho CORS:
+
+```js
+const r = await fetch("http://localhost:5702/pedidos",
+                      { mode: "no-cors" });
+console.log(r.type, r.status, r.ok);
+```
+
+```text
+opaque 0 false
+```
+
+A API recebeu o pedido e respondeu. O `no-cors` não libera a leitura: ele **aceita ficar sem ler**, e a [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Request/mode) chama essa resposta de opaca. Serve para mandar algo sem olhar o retorno, como um aviso de estatística. Se você precisa dos dados, tire a opção e libere a origem no servidor. Se a API é de outra pessoa, chame-a a partir do seu servidor.
+
 ## Como cobram isso
 
 Pergunta típica: "funciona no Postman e falha no navegador; por quê?". Uma boa resposta explica origem, diz que quem bloqueia é o navegador, descreve o preflight, conserta no servidor com uma lista e avisa que isso não substitui autenticação.

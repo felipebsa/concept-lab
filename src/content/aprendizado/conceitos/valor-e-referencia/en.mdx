@@ -118,6 +118,27 @@ Copying before sorting fixes it. (With no argument, `sort` compares as text, so 
 
 Do not clone everything just in case. It costs time and memory, and hides who owns the data. The most common mistake is believing `{ ...obj }` protects the lists inside.
 
+## From the forums: I changed one row and they all changed
+
+[Someone on freeCodeCamp](https://forum.freecodecamp.org/t/can-somebody-explain-this-array-behaviour-to-me/386594) built a table of zeros and saw every row end up equal to the last. Here is the short version of the same slip:
+
+```js roda
+const grid = Array(2).fill([0, 0]);
+grid[0][0] = 9;
+console.log(grid);
+
+const right = Array.from({ length: 2 }, () => [0, 0]);
+right[0][0] = 9;
+console.log(right);
+```
+
+```text saida
+[ [ 9, 0 ], [ 9, 0 ] ]
+[ [ 9, 0 ], [ 0, 0 ] ]
+```
+
+`fill` was given **one** array and put the same reference in both positions. `Array.from` calls the function once per position, and each call creates a new array. In a loop, the equivalent is creating the row **inside** it. With numbers or strings, `fill` has no such problem.
+
 ## How interviews ask it
 
 **Common question:** "Does JavaScript pass objects by value or by reference?"
