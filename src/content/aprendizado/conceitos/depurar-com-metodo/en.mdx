@@ -44,6 +44,29 @@ Seven, not 100. `git bisect` uses the same idea on commits: you name a good vers
 
 Halving assumes a single culprit. If the error needs two items together, it can lose the pair.
 
+## One case from start to finish
+
+The complaint: "the discount is wrong on some purchases". Reproduce with the smallest case, then the next one (`precos` are prices, `desconto` discount):
+
+```python roda
+def total(precos, desconto=0):
+    soma = 0
+    for p in precos:
+        soma += p
+        soma -= desconto
+    return soma
+
+for caso in ([100], [100, 100]):
+    print(len(caso), total(caso, 10))
+```
+
+```text saida
+1 90
+2 180
+```
+
+One item gives 90, correct. Two give 180, and 190 was expected. The hypothesis is now precise: the discount is being taken **once per item**. Looking at the loop, the subtraction is indented inside it. The fix is removing one level of indentation, and the test to keep is the two item one, because the single item test would never have caught it.
+
 ## An analogy
 
 Finding the dead bulb in a string of lights by testing half at a time. The comparison breaks when there are two causes, or when the error only shows sometimes.

@@ -64,6 +64,31 @@ contract without value | KeyError('valor')
 
 The message now speaks the language of the problem and the original cause is kept.
 
+## Carry on without hiding
+
+Sometimes one bad line should not stop the others, in an import for example. Then catching is right, as long as the failure **shows** (`linhas` are lines, `falhas` failures):
+
+```python roda
+linhas = ["1500", "900", "novecentos", "200"]
+
+total, falhas = 0, []
+for n, texto in enumerate(linhas, start=1):
+    try:
+        total += int(texto)
+    except ValueError:
+        falhas.append((n, texto))
+
+print("total:", total)
+print("falhas:", falhas)
+```
+
+```text saida
+total: 2600
+falhas: [(3, 'novecentos')]
+```
+
+The total comes with what was left out, with the line number. Whoever imported can fix line 3 and run again. The difference from the `except` that returns zero is not the catching, it is reporting what happened. If half the lines fail, better reject the whole file: the format is probably wrong.
+
 ## An analogy
 
 Taping over the oil light on a dashboard. The light goes out and the engine still has no oil. The comparison breaks in one place: in the car you remember taping it, and nobody remembers last year's `except`.
