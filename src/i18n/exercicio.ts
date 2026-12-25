@@ -1,0 +1,38 @@
+import type { Lang } from "./aprendizado";
+
+export const exercicio: Record<Lang, Record<"titulo" | "comecar" | "conferir" | "preparo" | "dica" | "solucao" | "avisoSolucao" | "todos" | "alguns" | "passou" | "falhou" | "esperado" | "veio" | "feito" | "deuErro", string>> = {
+  pt: {
+    titulo: "Pratique",
+    comecar: "Escrever minha solução",
+    conferir: "Conferir",
+    preparo: "Ver o que já vem pronto",
+    dica: "Dica {n}",
+    solucao: "Ver uma solução",
+    avisoSolucao: "Tente as dicas antes. Depois de ler, volte ao original e escreva sem olhar.",
+    todos: "Passou em todos os {n} testes.",
+    alguns: "Passou em {m} de {n} testes.",
+    passou: "Passou",
+    falhou: "Falhou",
+    esperado: "esperado",
+    veio: "veio",
+    feito: "Você já resolveu este.",
+    deuErro: "O código parou antes dos testes. A mensagem abaixo é do próprio programa.",
+  },
+  en: {
+    titulo: "Practice",
+    comecar: "Write my solution",
+    conferir: "Check",
+    preparo: "See what is already provided",
+    dica: "Hint {n}",
+    solucao: "See a solution",
+    avisoSolucao: "Try the hints first. After reading, restore the original and write it without looking.",
+    todos: "All {n} tests passed.",
+    alguns: "{m} of {n} tests passed.",
+    passou: "Passed",
+    falhou: "Failed",
+    esperado: "expected",
+    veio: "got",
+    feito: "You have solved this one.",
+    deuErro: "The code stopped before the tests. The message below comes from the program itself.",
+  },
+};

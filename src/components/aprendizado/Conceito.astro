@@ -19,11 +19,13 @@ import H3 from "./H3.astro";
 import Bancada from "./Bancada.astro";
 import Terminal from "./Terminal.astro";
 import Referencias from "./Referencias.astro";
+import Exercicio from "./Exercicio.astro";
 
 interface Props { conceito: CollectionEntry<"conceitos">; lang: Lang; nivel: 1 | 2 }
 const { conceito, lang, nivel } = Astro.props;
 const t = ui[lang];
 const c = conceito.data;
+const exercicio = await getEntry("exercicios", conceito.id);
 const texto = (await getEntry("textos", `${conceito.id}/${lang}`))!;
 const { Content } = await render(texto);
 // Na aula o título do conceito é h2, então as seções do texto descem para h3.
@@ -42,6 +44,8 @@ const Titulo = `h${nivel}` as "h1" | "h2";
   {!c.revisao.revisado_por_felipe && <AvisoIA lang={lang} />}
 
   <div class="prosa"><Content components={componentes} /></div>
+
+  {exercicio && <Exercicio exercicio={exercicio} lang={lang} nivel={nivel === 1 ? 2 : 3} />}
 
   {c.cobrado.length > 0 && (
     <div class="onde-cobram">
