@@ -73,8 +73,8 @@ export function criarProgresso(obterArmazem: () => Armazem, agora: () => number 
     ...(todos()[id] as Partial<Registro> | undefined),
   });
 
-  function gravar(id: string, mudanca: Partial<Registro>) {
-    const registro = { ...ler(id), ...mudanca, atualizado: agora() };
+  function gravar(id: string, mudanca: Partial<Registro>, atualizado = agora()) {
+    const registro = { ...ler(id), ...mudanca, atualizado };
     const tudo = { ...todos(), [id]: registro };
     memoria[id] = registro;
     if (!semArmazem) {
@@ -163,6 +163,11 @@ export function criarProgresso(obterArmazem: () => Armazem, agora: () => number 
     resposta: (chave: string) => respostas()[chave] ?? "",
     salvarResposta: (chave: string, texto: string) => guardar(CHAVE_RESPOSTAS, { ...respostas(), [chave]: texto }),
     marcarEstudado: (id: string, estudado: boolean) => gravar(id, { estudado }),
+    /** Soma um acerto de data desconhecida, sem mudar a data nem a última resposta. */
+    acertoAntigo(id: string) {
+      const r = ler(id);
+      return gravar(id, { acertos: r.acertos + 1, ultimaCerta: r.ultimaCerta ?? true }, r.atualizado);
+    },
     responder(id: string, certo: boolean) {
       const r = ler(id);
       return gravar(id, { acertos: r.acertos + (certo ? 1 : 0), erros: r.erros + (certo ? 0 : 1), ultimaCerta: certo });

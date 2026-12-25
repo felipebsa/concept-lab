@@ -11,11 +11,20 @@ export function praticar(conceito: string, certo: boolean, p: Progresso = progre
   p.responder(conceito, certo);
 }
 
-/** Quem resolveu um exercício antes de ele contar não perde: entra na primeira vez que o site olhar. */
+/** Valor de `exercicio-feito:` quando o exercício já entrou no progresso. Os antigos guardam "1". */
+export const FEITO_E_CONTADO = "2";
+
+/**
+ * Quem resolveu um exercício antes de ele contar não perde: entra uma vez, na primeira que o site olhar.
+ * Não sabemos quando foi resolvido, então a data e a última resposta do quiz ficam como estavam:
+ * com a data de hoje, "Continuar" mandaria a pessoa para o exercício antigo.
+ */
 export function contarExerciciosFeitos(p: Progresso = progresso) {
-  for (const chave of Object.keys(p.respostas())) {
-    const id = chave.startsWith("exercicio-feito:") ? chave.split(":")[1] : undefined;
-    if (id && !p.ler(id).acertos) praticar(id, true, p);
+  for (const [chave, valor] of Object.entries(p.respostas())) {
+    if (!chave.startsWith("exercicio-feito:") || valor === FEITO_E_CONTADO) continue;
+    const id = chave.split(":")[1]!;
+    if (!p.ler(id).acertos) p.acertoAntigo(id);
+    p.salvarResposta(chave, FEITO_E_CONTADO);
   }
 }
 

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ler, escrever, lerDaqui } from "../src/scripts/aprendizado/copia.ts";
 import { contarExerciciosFeitos, ligarDeuConta, ligarMarcas, praticar } from "../src/scripts/aprendizado/pratica.ts";
+import { ondeParou } from "../src/scripts/aprendizado/continuar.ts";
 import { criarProgresso } from "../src/scripts/aprendizado/progresso.ts";
 
 function novo() {
@@ -32,6 +33,20 @@ test("exercício resolvido antes entra uma vez só", () => {
   contarExerciciosFeitos(p);
   contarExerciciosFeitos(p);
   assert.equal(p.ler("closures").acertos, 1);
+});
+
+test("contar o exercício antigo não muda a data, a última resposta nem o Continuar", () => {
+  const { p } = novo();
+  p.marcarEstudado("mvcc", true);
+  p.responder("closures", false);
+  const antes = p.ler("closures");
+  p.salvarResposta("exercicio-feito:closures:pt", "1");
+  p.salvarResposta("exercicio-feito:promises:pt", "1");
+  contarExerciciosFeitos(p);
+  assert.deepEqual(p.ler("closures"), { ...antes, acertos: 1 });
+  const aula = (id: string, conceito: string) => ({ id, trilha: id.split("/")[0]!, titulo: id, url: id, conceitos: [{ id: conceito, minutos: 5 }] });
+  const mapa = [aula("js/promises", "promises"), aula("js/fim", "outro"), aula("bd/mvcc", "mvcc"), aula("bd/lock", "lock")];
+  assert.equal(ondeParou(mapa, p.todos())!.aula.id, "bd/lock");
 });
 
 function botao(conta: string) {
