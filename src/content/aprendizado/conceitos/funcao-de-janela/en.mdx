@@ -106,7 +106,7 @@ order by client, day;`} />
 
 If you only want the total per customer, `GROUP BY` is clearer and the result already has the right size. The common mistake is using a window and then `distinct` to "remove repeats", which is a `GROUP BY` in disguise. And windows on big tables need sorting, which costs memory.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "Show each sale and its share of the customer's total." A good answer uses `value / sum(value) over (partition by client)` and explains why `GROUP BY` does not fit.
 

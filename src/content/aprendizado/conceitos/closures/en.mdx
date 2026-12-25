@@ -97,7 +97,7 @@ ignored
 
 `done` and `fn` live as long as `pay` exists. This only protects the screen: the server still has to handle a [repeated request](/en/aprendizado/conceito/idempotencia).
 
-## The common stale value mistake
+## A common mistake: the stale value
 
 A closure reads the variable it captured, not a similar one created later:
 
@@ -119,7 +119,7 @@ console.log(count(), old.length);
 
 If many objects need the same behaviour, a [class](/en/aprendizado/conceito/classes-em-js) method is created once, while a closure creates one function per object. The most common mistake is leaving a listener or a `setInterval` on forever, holding in memory everything it sees.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "What is a closure? Give a real use."
 

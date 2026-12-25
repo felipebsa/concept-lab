@@ -124,7 +124,7 @@ order by c.name, v.model;`} />
 
 Turning every `JOIN` into `LEFT JOIN` "so nothing gets lost" looks safe and is not. If a service with no car is a data error, `INNER` tells the reader so; `LEFT` hides it, and the `NULL` travels on into sums and screens. A [foreign key](https://www.postgresql.org/docs/current/ddl-constraints.html) with `not null` guarantees the match, and then `INNER` is the honest choice.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "What is the difference between `INNER JOIN` and `LEFT JOIN`? How do you list customers with no orders?" A good answer uses an example with someone unmatched, shows `is null` and warns that the row count grows when there are several matches.
 

@@ -114,7 +114,7 @@ select * from services where client_id = 42;`} />
 
 `ANALYZE` timings on your machine, warm cache and no concurrency, are not production's. Measuring once and concluding is the most common mistake: run it more than once, with data like the real one. And estimated cost only compares plans of the same query on the same database.
 
-## How it gets asked
+## How interviews ask it
 
 **Common question:** "A query got slow. What do you do?" A good answer starts with `EXPLAIN ANALYZE` (inside a transaction if it writes), compares estimate and reality, and only then proposes an index or rewrite, measuring again.
 
