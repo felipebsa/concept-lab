@@ -1,0 +1,63 @@
+A torre está bonita de um ângulo. O pedido é: conforme a pessoa rola, a câmera sai de longe, dá a volta e para na porta. Sua primeira versão soma um pouco à posição a cada evento de rolagem, e a câmera se perde.
+
+## O problema
+
+Somar incrementos guarda o passado dentro da posição. Um evento perdido, uma rolagem rápida ou um arredondamento, e o caminho de volta não bate com o de ida.
+
+<Palpite pergunta="Se a posição vem só do progresso, o que acontece ao pular direto de 0 para 1?">
+
+A câmera aparece no ponto final, certa. Não precisa passar pelo meio para chegar.
+
+</Palpite>
+
+<Cena3D lang="pt" nome="camera-trilho" alt="Uma torre com uma porta laranja vista por uma câmera que se move." legenda="Arraste o progresso. Depois desligue o lookAt e refaça o caminho." />
+
+## Como funciona
+
+**Dois pontos.** `camera.position.lerpVectors(inicio, fim, p)` põe a câmera a uma fração `p` do caminho.
+
+**Vários pontos.** Uma `CatmullRomCurve3` passa suavemente por eles, e `curva.getPoint(p, camera.position)` lê um ponto.
+
+**Olhar.** `camera.lookAt(alvo)` depois de posicionar. O alvo também pode andar: do meio da torre até a porta.
+
+```python roda
+def lerp(a, b, p):
+    return tuple(round(x + (y - x) * p, 2) for x, y in zip(a, b))
+
+inicio, fim = (8.0, 6.0, 14.0), (0.0, 1.2, 3.5)
+for p in (0, 0.5, 1):
+    print(p, lerp(inicio, fim, p))
+```
+
+```text saida
+0 (8.0, 6.0, 14.0)
+0.5 (4.0, 3.6, 8.75)
+1 (0.0, 1.2, 3.5)
+```
+
+É como um trem no trilho: o marcador de quilômetro diz onde ele está. A comparação falha porque a câmera também precisa olhar para algum lado, e isso o trilho não decide.
+
+## No código real
+
+No lab do meteoro quem segue o progresso é a pedra, e a câmera é fixa:
+
+```js
+meteoro.position.lerpVectors(
+  POSICAO_INICIAL, POSICAO_FINAL, p);
+```
+
+[Ver `meteoro.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-04-meteoro-torre/meteoro.js#L79-L83). Para a câmera, o exemplo é o tremor, que parte sempre da posição base: [`cena.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-04-meteoro-torre/cena.js#L44-L55). A mesma regra do caminho: nada se acumula.
+
+## Celular em pé
+
+Um enquadramento largo corta os lados numa tela estreita. Afaste a câmera ou aumente o `fov` quando `aspect < 1`, e teste com o celular na mão.
+
+## Quando não mover a câmera
+
+Se só um objeto precisa ser visto, girar o objeto é mais fácil de controlar que orbitar. Movimento de câmera em tela cheia pode causar enjoo em quem é sensível: com movimento reduzido, troque por cortes entre posições paradas. O erro comum é um caminho longo que passa por dentro de paredes porque a curva faz a volta mais do que se esperava.
+
+## Como cobram isso
+
+"Faça a câmera percorrer três pontos conforme a rolagem." Uma boa resposta usa progresso como única entrada, curva ou interpolação, alvo do olhar separado, ajuste para tela em pé e alternativa sem movimento.
+
+<ExpliqueVoce conceito="camera-em-um-caminho" lang="pt" pergunta="Por que calcular a posição a partir do progresso é melhor que somar a cada quadro?" />

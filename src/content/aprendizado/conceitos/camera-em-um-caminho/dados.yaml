@@ -1,0 +1,49 @@
+id: camera-em-um-caminho
+trilha: web3d
+nivel: 1
+pergunta:
+  pt: "Como mover a câmera por um caminho com a rolagem?"
+  en: "How do you move the camera along a path with scrolling?"
+resposta:
+  pt: "Faça a posição da câmera ser função do progresso: entre dois pontos com lerp, ou por vários com uma curva. Defina também para onde ela olha, com lookAt. Calculando sempre a partir do progresso, voltar a rolagem desfaz o caminho sem sobrar desvio."
+  en: "Make camera position a function of progress: between two points with lerp, or through several with a curve. Also set where it looks, with lookAt. Computed from progress every time, scrolling back retraces the path with no leftover drift."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "Passeio de câmera é o que os sites 3D de apresentação mais fazem."
+  en: "Camera tours are what 3D showcase sites do most."
+prerequisitos: [prender-a-cena]
+codigo:
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: lab-04-meteoro-torre/cena.js, linhas: "44-55" }
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: lab-04-meteoro-torre/meteoro.js, linhas: "79-83" }
+fontes:
+  - { titulo: "three.js r187: Vector3.lerpVectors", url: "https://github.com/mrdoob/three.js/blob/r187/src/math/Vector3.js", acessado: 2026-12-24 }
+  - { titulo: "three.js r187: CatmullRomCurve3", url: "https://github.com/mrdoob/three.js/blob/r187/src/extras/curves/CatmullRomCurve3.js", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "A cada quadro o código faz camera.position.x += delta_do_scroll. Depois de ir e voltar várias vezes, a câmera não está onde começou. Por quê?", en: "Each frame the code does camera.position.x += scroll_delta. After going back and forth the camera is not where it started. Why?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Erros e passos perdidos se acumulam; calcule a partir do progresso", en: "Errors and missed steps accumulate; compute from progress" }
+        explica: { pt: "posição = função(progresso) não tem memória.", en: "position = function(progress) has no memory." }
+      - texto: { pt: "O three.js arredonda a posição", en: "three.js rounds positions" }
+        explica: { pt: "O problema é o acúmulo no seu código.", en: "The problem is accumulation in your code." }
+      - texto: { pt: "Falta updateProjectionMatrix", en: "updateProjectionMatrix is missing" }
+        explica: { pt: "Isso é para fov e aspect.", en: "That is for fov and aspect." }
+  - pergunta: { pt: "A câmera anda certo mas passa a olhar para o nada. O que falta?", en: "The camera moves right but ends up looking at nothing. What is missing?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Chamar lookAt depois de mover", en: "Call lookAt after moving" }
+        explica: { pt: "Mudar a posição não muda a direção do olhar.", en: "Changing position does not change view direction." }
+      - texto: { pt: "Aumentar o far", en: "Raise far" }
+        explica: { pt: "Ajuda só se o objeto está longe demais.", en: "Only helps if the object is too far." }
+      - texto: { pt: "Uma segunda câmera", en: "A second camera" }
+        explica: { pt: "Uma basta.", en: "One is enough." }
+  - pergunta: { pt: "No impacto a câmera treme. Como garantir que ela volta ao lugar?", en: "On impact the camera shakes. How to make sure it returns?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Somar o desvio a uma posição base a cada quadro", en: "Add the offset to a base position each frame" }
+        explica: { pt: "Com amplitude zero, o resultado é exatamente a base.", en: "With zero amplitude, the result is exactly the base." }
+      - texto: { pt: "Somar o desvio à posição do quadro anterior", en: "Add the offset to last frame's position" }
+        explica: { pt: "Os sorteios não se cancelam e a câmera deriva.", en: "Random offsets do not cancel and the camera drifts." }
+      - texto: { pt: "Parar o loop", en: "Stop the loop" }
+        explica: { pt: "Para tudo, não só o tremor.", en: "That stops everything, not just the shake." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

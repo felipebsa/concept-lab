@@ -1,0 +1,68 @@
+Você pede um rastro de brasas. O código cria uma esfera nova a cada quadro e remove as antigas. Em um segundo há dezenas de objetos, em um minuto a página engasga.
+
+## O problema
+
+Criar e destruir objetos 60 vezes por segundo dá trabalho ao coletor de lixo, que para tudo de vez em quando, e cada malha é uma chamada de desenho separada.
+
+<Palpite pergunta="180 brasas nascem por segundo e cada uma dura 0,8 s. Quantas existem ao mesmo tempo?">
+
+144. O número para de crescer: quando uma nasce, outra já morreu.
+
+</Palpite>
+
+<Cena3D lang="pt" nome="particulas" alt="Um rastro de brasas laranja que faz uma curva no escuro." legenda="Suba o ritmo e a vida até a conta passar do pool: o rastro encurta, porque as mais velhas são recicladas antes da hora." />
+
+## Como funciona
+
+1. Um array de posições e um de cores, com tamanho fixo (o **pool**).
+2. Um `THREE.Points` desenha todos de uma vez.
+3. Um índice gira em círculo e aponta a próxima a renascer.
+4. A cada quadro: envelhecer, mover, escurecer.
+5. Marcar `needsUpdate = true`.
+
+Com mistura aditiva, preto não soma luz: apagar uma partícula é zerar a cor. As sobrepostas ficam mais claras, como brasa.
+
+```python roda
+POOL, RITMO, VIDA, DT = 200, 180, 0.8, 1 / 60
+idades = [VIDA] * POOL
+proxima, sobra = 0, 0.0
+for quadro in range(180):
+    sobra += RITMO * DT
+    while sobra >= 1:
+        idades[proxima] = 0.0
+        proxima = (proxima + 1) % POOL
+        sobra -= 1
+    idades = [i + DT for i in idades]
+    if quadro in (29, 59, 179):
+        print(quadro + 1, sum(i < VIDA for i in idades))
+```
+
+```text saida
+30 90
+60 141
+180 141
+```
+
+A conta dá 144; a simulação estabiliza em 141 porque idade e nascimento andam em passos de um quadro.
+
+## No código real
+
+```js
+const TAMANHO_POOL = 200;
+const PARTICULAS_POR_SEGUNDO = 180;
+const posicoes =
+  new Float32Array(TAMANHO_POOL * 3);
+rastro.frustumCulled = false;
+```
+
+[Ver `rastro.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-04-meteoro-torre/rastro.js#L10-L60). O arquivo também espalha as partículas novas entre a posição anterior e a atual, para uma rolagem rápida não deixar o rastro em bolos.
+
+## Quando não usar partículas feitas na CPU
+
+Poucas centenas ou milhares vão bem assim. Para dezenas de milhares, o cálculo vai para o shader, na placa de vídeo, o que custa escrever GLSL. Para um brilho parado, uma imagem transparente basta. O erro comum é ritmo por quadro, que dobra o rastro numa tela de 120 Hz.
+
+## Como cobram isso
+
+"Como você faria muitas partículas sem perder quadros?" Uma boa resposta fala em pool, um único objeto, atualização de arrays sem alocar, tempo em segundos e quando ir para o shader.
+
+<ExpliqueVoce conceito="pool-de-particulas" lang="pt" pergunta="Explique o pool com a conta de ritmo vezes vida." />

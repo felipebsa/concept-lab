@@ -1,0 +1,63 @@
+O meteoro chega ao chão e simplesmente para. Você acrescenta uma esfera laranja que aparece, e parece um balão.
+
+## O problema
+
+Um choque real muda várias coisas de uma vez: a luz do lugar, o ar em volta, o chão, o olhar de quem vê. Um efeito só, por maior que seja, é lido como um objeto novo.
+
+<Palpite pergunta="O que deve durar menos: o clarão ou as faíscas?">
+
+O clarão. No laboratório ele chega ao pico em 0,05 s e cai; as faíscas vivem de 1 a 2,6 s.
+
+</Palpite>
+
+<Cena3D lang="pt" nome="impacto" alt="Um anel laranja se abre no chão ao lado de uma torre, iluminada por um clarão." legenda="Dispare com uma camada de cada vez e depois com todas. Com movimento pausado nada treme." />
+
+## Como funciona
+
+1. **Disparo.** Uma vez, quando o progresso cruza o limiar. Uma flag impede repetir.
+2. **Clarão.** Sobe em linha reta até o pico e cai em curva exponencial.
+3. **Onda.** Um anel que cresce com saída suave e perde opacidade.
+4. **Faíscas.** Partículas do pool, com gravidade.
+5. **Tremor.** Força que cai ao quadrado até zero, sempre em torno da posição base.
+
+```python roda
+import math
+
+def flash(t, ataque=0.05, queda=0.35):
+    return t / ataque if t < ataque else math.exp(-(t - ataque) / queda)
+
+for t in (0.025, 0.05, 0.4, 1.0):
+    print(f"{t:>5} s: {flash(t):.2f}")
+```
+
+```text saida
+0.025 s: 0.50
+ 0.05 s: 1.00
+  0.4 s: 0.37
+  1.0 s: 0.07
+```
+
+## No código real
+
+```js
+efeitos.flash = tempo < ATAQUE_FLASH
+  ? tempo / ATAQUE_FLASH
+  : Math.exp(
+      -(tempo - ATAQUE_FLASH) / DECAIMENTO_FLASH);
+```
+
+[Ver `impacto.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-04-meteoro-torre/impacto.js#L86-L120) e a [flag no `scroll.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-04-meteoro-torre/scroll.js#L13-L27). O `impacto.js` só calcula números; quem os aplica são os arquivos da luz, da câmera e do céu.
+
+## Acessibilidade
+
+A regra WCAG 2.3.1 é não ter mais de três clarões por segundo, a menos que sejam pequenos ou fracos o bastante. Com movimento reduzido, mostre o resultado (o céu vermelho, a pedra no chão) sem clarão nem tremor.
+
+## Quando não exagerar
+
+Num site de produto, um tremor de tela ou um clarão atrapalham a leitura do que se quer vender. Guarde o impacto para um momento só. O erro comum é cada camada durar o mesmo tempo: tudo começa e termina junto, e perde peso.
+
+## Como cobram isso
+
+"Como você dispara um efeito uma vez só a partir da rolagem?" Uma boa resposta usa limiar, flag que rearma, animação por tempo separada da posição por rolagem, e menciona movimento reduzido.
+
+<ExpliqueVoce conceito="impacto-em-camadas" lang="pt" pergunta="Descreva as camadas do impacto e por que cada uma tem sua própria duração." />

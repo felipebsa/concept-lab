@@ -1,0 +1,47 @@
+id: tempo-real-ou-quadros
+trilha: web3d
+nivel: 1
+pergunta:
+  pt: "Preciso de 3D em tempo real ou bastam imagens renderizadas?"
+  en: "Do I need real-time 3D, or are rendered images enough?"
+resposta:
+  pt: "Se o caminho é fixo e a pessoa só vai e volta nele, renderizar os quadros antes e trocar conforme a rolagem dá qualidade de estúdio em qualquer aparelho, ao custo de mais download. Tempo real vale quando a pessoa escolhe o ângulo, a cor ou algo que não dá para prever."
+  en: "If the path is fixed and the person only goes back and forth, rendering the frames beforehand and swapping them with scroll gives studio quality on any device, at the cost of more download. Real time pays when the person chooses angle, color or anything you cannot foresee."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "É a primeira decisão de um projeto de rolagem com 3D, e errar custa o projeto inteiro."
+  en: "It is the first decision in a 3D scroll project, and getting it wrong costs the whole project."
+prerequisitos: [camera-em-um-caminho]
+codigo:
+  - { repo: woodshop-lsa, commit: f2bd104d9dc6e9780bd2676c23a235cc0e536519, caminho: src/scripts/chapa.js, linhas: "15-31" }
+fontes:
+  - { titulo: "woodshop-lsa: README", url: "https://github.com/felipebsa/woodshop-lsa/blob/f2bd104d9dc6e9780bd2676c23a235cc0e536519/README.pt-BR.md", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "O cliente quer que o visitante escolha entre 40 acabamentos e gire o móvel. O que usar?", en: "The client wants visitors to pick among 40 finishes and rotate the furniture. What to use?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Tempo real", en: "Real time" }
+        explica: { pt: "As combinações de cor e ângulo são demais para renderizar antes.", en: "Color and angle combinations are too many to render in advance." }
+      - texto: { pt: "Quadros prontos", en: "Ready frames" }
+        explica: { pt: "Seriam 40 sequências para cada eixo de giro.", en: "It would take 40 sequences per rotation axis." }
+      - texto: { pt: "Um GIF", en: "A GIF" }
+        explica: { pt: "Não responde à pessoa.", en: "It does not respond to the person." }
+  - pergunta: { pt: "A animação da chapa baixa 190 quadros. Como a página responde antes de todos chegarem?", en: "The board animation downloads 190 frames. How does the page respond before all arrive?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Baixa primeiro os espaçados e depois preenche, usando o vizinho mais próximo", en: "Download spaced ones first, then fill in, using the nearest neighbor" }
+        explica: { pt: "Com 1 a cada 16 já dá para rolar, um pouco aos saltos.", en: "With 1 in 16 you can already scroll, a bit choppy." }
+      - texto: { pt: "Baixa em ordem do primeiro ao último", en: "Download in order first to last" }
+        explica: { pt: "Quem rola rápido cai num trecho vazio.", en: "A fast scroller lands in an empty stretch." }
+      - texto: { pt: "Bloqueia a página até terminar", en: "Block the page until done" }
+        explica: { pt: "Várias megas de espera antes de ver algo.", en: "Several megabytes of waiting before seeing anything." }
+  - pergunta: { pt: "Qual o preço típico dos quadros prontos?", en: "What is the typical price of ready frames?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Muitos bytes e memória das imagens abertas", en: "Many bytes and memory for decoded images" }
+        explica: { pt: "Por isso o projeto mantém abertos só os quadros em volta do atual.", en: "So the project keeps only frames around the current one decoded." }
+      - texto: { pt: "Exige placa de vídeo forte", en: "Needs a strong graphics card" }
+        explica: { pt: "É desenho 2D de imagens.", en: "It is 2D image drawing." }
+      - texto: { pt: "Não funciona no celular", en: "Does not work on phones" }
+        explica: { pt: "O projeto tem um conjunto só para celular.", en: "The project has a phone set." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
