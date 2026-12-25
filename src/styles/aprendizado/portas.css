@@ -49,6 +49,8 @@
   .js .painel > div { opacity: 0; }
   .js .porta[data-aberta] .painel > div { opacity: 1; transition: opacity .4s .25s; }
 
+  /* Tablet: a frase e os botões não cabem na mesma linha. */
+  @media (min-width: 768px) and (max-width: 1023px) { .abre-linha { flex-wrap: wrap; } }
   @media (max-width: 767px) {
     .abre { min-height: 0; }
     .abre-linha { flex-direction: column; align-items: stretch; }
