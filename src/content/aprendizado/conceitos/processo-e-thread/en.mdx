@@ -67,7 +67,7 @@ engine = create_engine(
     pool_size=MAX_CONNECTIONS, max_overflow=0)
 ```
 
-That pool lives in the memory of one process. With four processes there would be four pools, up to 60 connections to the same database. Do that sum before adding processes.
+That pool lives in the memory of one process. With four processes there would be four pools, up to 60 connections to the same database. Do that math before adding processes.
 
 In a local test with FastAPI 0.138.0, a `def` route ran on a thread called `AnyIO worker thread`, and an `async def` route on `MainThread`. Both in one process.
 

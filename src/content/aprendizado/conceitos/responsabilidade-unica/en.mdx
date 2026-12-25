@@ -59,7 +59,7 @@ If two things always change together, splitting only adds jumps in reading. The 
 
 "Reason to change" gets concrete when you ask **who would request it**. In the rental system: whoever collects asks for another fine; whoever serves tenants asks for another sentence; whoever runs infrastructure asks for another email provider. Three reasons, and a function holding all three changes for any of them.
 
-Tests expose the mix. If checking a sum requires building an email, or intercepting a network call, responsibilities are tangled. After splitting, the rule's test compares numbers and the text's test compares sentences.
+Tests expose the mix. If checking a calculation requires building an email, or intercepting a network call, responsibilities are tangled. After splitting, the rule's test compares numbers and the text's test compares sentences.
 
 A weak but useful signal is the name. `calculate_and_send` warns there are two things. `process` warns of nothing, and usually hides more.
 
