@@ -1,0 +1,82 @@
+id: sd-fotos-de-produto
+tema: arquitetura
+nivel: 2
+tipo: system-design
+carreiras: [backend, fullstack, frontend]
+conceitos: [permissao-minima, gravar-e-avisar, varias-instancias]
+titulo: { pt: "Projete o envio de fotos dos clientes", en: "Design customer photo uploads" }
+abertura:
+  pt: |
+    Clientes mandam fotos de 8 MB pelo celular. O sistema precisa guardar, mostrar em três tamanhos e recusar o que não for imagem.
+  en: |
+    Customers send 8 MB photos from their phones. The system must store them, show them in three sizes and refuse anything that isn't an image.
+passos:
+  - id: por-onde-passa
+    pergunta: { pt: "O arquivo passa pelo seu servidor ou vai direto para o armazenamento?", en: "Does the file go through your server or straight to storage?" }
+    boa_resposta:
+      - { pt: "Direto: o servidor confere quem é e entrega um endereço assinado, com prazo curto.", en: "Straight: the server checks who it is and hands over a signed address with a short lifetime." }
+      - { pt: "Pelo servidor: mais simples, e cada envio lento ocupa uma conexão e memória.", en: "Through the server: simpler, and each slow upload occupies a connection and memory." }
+      - { pt: "Com poucos envios por dia, passar pelo servidor é uma boa escolha.", en: "With a few uploads a day, going through the server is a good choice." }
+      - { pt: "Guardar no disco da própria máquina quebra quando houver duas, ou quando ela for recriada.", en: "Storing on the machine's own disk breaks when there are two, or when it's recreated." }
+    comentada:
+      pt: |
+        Em uma rede de 5 megabits por segundo, 8 MB levam uns 13 segundos. Com 50 pessoas enviando, são 50 pedidos abertos só esperando bytes.
+
+        O endereço assinado funciona como um crachá de visitante: vale para um arquivo, por um tempo. A documentação do S3 é direta: **quem tem o endereço pode usar**, e mais de uma vez até vencer. Então:
+
+        - quem escolhe o nome do arquivo é o servidor, e nunca o celular, porque enviar com um nome que já existe substitui o que estava lá;
+        - prazo de minutos;
+        - o arquivo cai em uma área de espera, que não é pública.
+
+        O preço do caminho direto é uma etapa a mais: o servidor não vê o arquivo chegar. Ele precisa ser avisado, e precisa limpar o que foi prometido e nunca chegou.
+      en: |
+        On a 5 megabit per second network, 8 MB takes about 13 seconds. With 50 people uploading, that's 50 open requests just waiting for bytes.
+
+        The signed address works like a visitor badge: valid for one file, for a while. The S3 documentation is blunt: **whoever has the address can use it**, and more than once until it expires. So:
+
+        - the server chooses the filename, never the phone, because uploading to an existing name replaces what was there;
+        - a lifetime of minutes;
+        - the file lands in a waiting area that isn't public.
+
+        The price of the direct path is an extra step: the server doesn't see the file arrive. It has to be told, and has to clean up what was promised and never came.
+    erro_comum:
+      pt: "Guardar a foto dentro da tabela do produto. Funciona, e cada backup do banco passa a carregar todas as fotos."
+      en: "Storing the photo inside the product table. It works, and every database backup now carries all the photos."
+  - id: depois-que-chegou
+    pergunta: { pt: "O arquivo chegou. O que acontece antes de ele aparecer para os outros?", en: "The file has arrived. What happens before others can see it?" }
+    boa_resposta:
+      - { pt: "Confere o conteúdo, e não a extensão nem o tipo que o celular declarou.", en: "Check the content, not the extension or the type the phone declared." }
+      - { pt: "Uma tarefa em segundo plano gera os tamanhos e remove dados escondidos, como a localização.", en: "A background job generates the sizes and removes hidden data, such as location." }
+      - { pt: "Enquanto isso, quem enviou vê a própria foto como \"processando\".", en: "Meanwhile, the sender sees their own photo as \"processing\"." }
+      - { pt: "Limita tamanho do arquivo e também a quantidade de pixels.", en: "Limit the file size and also the number of pixels." }
+    comentada:
+      pt: |
+        Gerar os tamanhos no envio ou quando alguém pedir?
+
+        | | No envio | Quando pedirem |
+        | --- | --- | --- |
+        | A favor | a primeira visita já é rápida | só gasta com o que é visto |
+        | Contra | refazer todas se surgir um tamanho novo | a primeira pessoa espera |
+        | Bom para | loja, tudo é visto | acervo grande, pouco visitado |
+
+        Reabrir a imagem e salvar de novo ajuda na segurança: o que não era foto falha ali, e os dados de localização vão embora. A foto tirada na casa do cliente pode levar o endereço dele junto.
+
+        O limite de pixels protege de um arquivo pequeno que abre enorme na memória. Processe em um lugar separado, com pouca permissão, para que um arquivo malicioso não alcance o resto.
+      en: |
+        Generate the sizes on upload, or when someone asks?
+
+        | | On upload | On demand |
+        | --- | --- | --- |
+        | For | the first visit is already fast | only spends on what gets seen |
+        | Against | redo them all if a new size appears | the first person waits |
+        | Good for | a shop, everything is seen | a large archive, rarely visited |
+
+        Reopening the image and saving it again helps with safety: whatever wasn't a photo fails there, and the location data goes away. A photo taken at a customer's home may carry their address with it.
+
+        The pixel limit protects against a small file that opens huge in memory. Process it somewhere separate, with few permissions, so a malicious file can't reach the rest.
+    erro_comum:
+      pt: "Aceitar porque o nome termina em `.jpg`. O nome é só um texto que quem envia escolheu."
+      en: "Accepting it because the name ends in `.jpg`. The name is just text the sender chose."
+fontes:
+  - { titulo: "Amazon S3: presigned URLs", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html", acessado: 2026-12-25 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

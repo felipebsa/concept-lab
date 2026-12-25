@@ -44,6 +44,41 @@ The old one. In real DNS the answer expires after a time limit (the TTL) set by 
 
 `localhost` is a special name pointing to the machine itself, `127.0.0.1`.
 
+## With a deadline
+
+Now the same model with a 300 second TTL. The address changes right after the first lookup (`zona` is the zone, `agora` now):
+
+```python roda
+guardado = {}
+zona = {"loja.exemplo": "10.0.0.1"}
+
+def resolver(nome, agora, ttl=300):
+    if nome in guardado:
+        ip, vence = guardado[nome]
+        if agora < vence:
+            return ip
+    ip = zona[nome]
+    guardado[nome] = (ip, agora + ttl)
+    return ip
+
+print(resolver("loja.exemplo", 0))
+zona["loja.exemplo"] = "10.0.0.2"
+for agora in (60, 299, 300):
+    ip = resolver("loja.exemplo", agora)
+    print(agora, ip)
+```
+
+```text saida
+10.0.0.1
+60 10.0.0.1
+299 10.0.0.1
+300 10.0.0.2
+```
+
+For up to five minutes, whoever had already asked goes to the old server, and first time askers go to the new one. In a hosting move, that means keeping **both** servers up until the old deadline passes.
+
+The records you will see most: `A` points a name to an IPv4, `AAAA` to an IPv6, `CNAME` says the name is an alias of another, and `MX` says who receives e-mail. Changing the site's `A` does not change `MX`, but switching DNS providers without copying the records takes e-mail down.
+
 ## An analogy
 
 Your contact list: you look up a name and out comes the number. The comparison breaks because your list is yours, while DNS asks several owners, with copies that grow stale.

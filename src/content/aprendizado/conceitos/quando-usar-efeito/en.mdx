@@ -39,8 +39,31 @@ Every effect that opens something must close it in the cleanup. In development, 
 
 Derived state is writing the sum on a separate slip. It fails because here the stale slip may show on screen before the fix.
 
+## Seeing the missing cleanup
+
+```jsx
+useEffect(() => {
+  console.log('conecta')
+  return () => console.log('desconecta')
+}, [])
+```
+
+Inside `StrictMode`, in development, React 19.3.1 prints:
+
+```text
+conecta
+desconecta
+conecta
+```
+
+(connect, disconnect, connect.) It rehearses leaving the screen and coming back. If your effect returns no cleanup, the second connection stays alongside the first: two listeners, two timers, doubled messages. The rehearsal does not happen in a production build, but leaving and returning does.
+
 ## When it is the right answer
 
 Use one for timers, subscriptions, third-party maps and visit logging. The most common mistake is chains of effects setting state for each other.
+
+## How it gets asked
+
+**Common question:** "Why does my effect run twice?" `StrictMode` in development, to test cleanup. Say what your cleanup undoes, and do not suggest turning the mode off.
 
 <ExpliqueVoce conceito="quando-usar-efeito" lang="en" pergunta="For each effect of yours, name the external system it syncs." />

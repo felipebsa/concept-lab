@@ -69,6 +69,32 @@ A tradução de erro da regra para status HTTP é trabalho dela. `Depends` entre
 
 A [documentação do FastAPI](https://fastapi.tiangolo.com/tutorial/bigger-applications/) (lida em 24/12/2026) mostra um pacote `app` com `main.py`, `dependencies.py` e `routers/`, cada roteador um `APIRouter` incluído com `app.include_router`. `services/` e `repositories/` são um acréscimo comum, que a página não exige.
 
+## A segunda porta de entrada
+
+Chega uma importação de planilha. Se a regra estivesse na rota, seria copiada ou esquecida. No serviço, é chamada:
+
+```python roda
+def importar(repo, linhas):
+    recusadas = []
+    for cliente, total in linhas:
+        try:
+            criar(repo, cliente, total)
+        except PedidoGrande:
+            recusadas.append(cliente)
+    return recusadas
+
+repo = RepoFalso()
+print(importar(repo, [("bia", 90), ("caio", 5000)]))
+print(repo.salvos)
+```
+
+```text saida
+['caio']
+[('bia', 90)]
+```
+
+A rota responde 409 e a importação monta uma lista de recusados: cada entrada traduz o erro do seu jeito, e a regra é uma só.
+
 ## Onde a analogia falha
 
 É uma cozinha com garçom, cozinheiro e estoquista. Falha porque num projeto pequeno a mesma pessoa faz tudo melhor sem passar bilhetes.
@@ -76,5 +102,11 @@ A [documentação do FastAPI](https://fastapi.tiangolo.com/tutorial/bigger-appli
 ## Quando não separar
 
 Um CRUD sem regra ganha três arquivos que só repassam a chamada. O erro mais comum é criar as camadas e deixar a regra na rota assim mesmo.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você organiza um projeto de API?"
+
+Uma boa resposta diz o que cada parte sabe e não sabe, dá o ganho concreto (testar a regra sem banco, reusar em outra entrada) e admite quando não vale a pena.
 
 <ExpliqueVoce conceito="rota-servico-repositorio" lang="pt" pergunta="Pegue a maior rota sua e diga qual linha é HTTP, qual é regra e qual é banco." />

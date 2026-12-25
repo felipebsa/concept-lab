@@ -41,6 +41,43 @@ Only the first. Piece 3 is already there but waits for 2.
 
 The example numbers pieces. Real TCP numbers bytes and does more, such as pacing.
 
+## TCP does not keep where a message ends
+
+This is the mistake of people programming directly with sockets. Two sends, and a single run of bytes arrives on the other side. The example uses a local socket pair, which delivers a stream like TCP does (`ler_tudo` means read all):
+
+```python roda
+import socket
+
+def ler_tudo(s):
+    partes = []
+    while pedaco := s.recv(1024):
+        partes.append(pedaco)
+    return b"".join(partes)
+
+a, b = socket.socketpair()
+a.sendall(b"oi")
+a.sendall(b"tchau")
+a.close()
+print(ler_tudo(b))
+```
+
+```text saida
+b'oitchau'
+```
+
+Order was kept, the split was not. The reverse also happens: a large send may arrive in several reads, which is why there is a loop. To separate messages you agree on a format, such as one per line:
+
+```python roda
+linhas = b"oi\ntchau\n".split(b"\n")[:-1]
+print(linhas)
+```
+
+```text saida
+[b'oi', b'tchau']
+```
+
+HTTP does this with the `Content-Length` header or with chunks that announce their own size.
+
 ## An analogy
 
 A book sent in numbered envelopes: the receiver puts them in order and asks for the missing one. The comparison breaks because the post hands over each envelope, and TCP only shows content when there is no gap before it.

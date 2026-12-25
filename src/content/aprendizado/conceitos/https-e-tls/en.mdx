@@ -30,6 +30,32 @@ Then we told `curl` to trust that certificate (`--cacert`):
 
 (Output trimmed.) The cipher was the same. What changed is whom `curl` trusts.
 
+## What `verify=False` switches off
+
+In Python, the default context makes two checks. The unverified one, which is the effect of `verify=False` in many libraries, makes none (`certo` is right, `errado` wrong):
+
+```python roda
+import ssl
+
+certo = ssl.create_default_context()
+errado = ssl._create_unverified_context()
+
+for c in (certo, errado):
+    print(c.check_hostname,
+          c.verify_mode.name)
+```
+
+```text saida
+True CERT_REQUIRED
+False CERT_NONE
+```
+
+The first column is "is the name on the certificate the site I asked for?". The second is "did someone I trust sign it?". Without both, the connection is still encrypted, possibly with a man in the middle.
+
+## Day to day
+
+Certificates expire. When one does, the browser blocks the whole site even though no code changed. That is why renewal is usually automatic, with an alert in case it fails. If the error shows on one machine only, check its clock: validity is a date.
+
 ## An analogy
 
 A sealed envelope carried by a courier who shows ID. The comparison breaks because outsiders still see which server you talk to and how much travels.

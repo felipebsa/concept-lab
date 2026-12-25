@@ -55,6 +55,35 @@ UNIQUE constraint failed: u.email
 
 Now neither the path nor the order matters. Other constraints: `not null`, `check (value > 0)` and foreign keys, which stop you pointing at something that does not exist.
 
+## `check` and `not null` at work
+
+The other constraints behave the same way, and the message says which rule stopped it (`aluguel` is rent, `valor` value):
+
+```python roda
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("""create table aluguel (
+    valor int not null check (valor > 0))""")
+
+for v in (1500, -5, None):
+    try:
+        db.execute(
+            "insert into aluguel "
+            "values (?)", (v,))
+        print(v, "ok")
+    except sqlite3.IntegrityError as erro:
+        print(v, erro)
+```
+
+```text saida
+1500 ok
+-5 CHECK constraint failed: valor > 0
+None NOT NULL constraint failed: aluguel.valor
+```
+
+Note one detail: `check (valor > 0)` alone would let `NULL` through, because a comparison with null is not false, it is unknown. That is why `not null` goes with it. On a database already in use, look for rows that break the rule **before** creating the constraint, with a `select` using the opposite condition, and decide what to do with them.
+
 ## An analogy
 
 A turnstile, not a "pay before entering" sign. The comparison breaks because people can jump a turnstile and not a database.

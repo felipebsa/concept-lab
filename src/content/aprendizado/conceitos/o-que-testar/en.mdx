@@ -49,6 +49,30 @@ The name states the rule. When it fails you know what broke without opening it.
 
 Change the code, run, and watch the test turn red. If it stays green it guards nothing.
 
+## The exact boundary
+
+"Orders above 1000 need approval." The real mistake here is swapping `>` for `>=`:
+
+```python roda
+right = lambda v: v > 1000
+wrong = lambda v: v >= 1000
+
+far = [((500,), False), ((5000,), True)]
+edge = [((1000,), False), ((1001,), True)]
+
+print(check(wrong, far))
+print(check(wrong, edge))
+print(check(right, edge))
+```
+
+```text saida
+[]
+[(1000,)]
+[]
+```
+
+Values far from the limit pass with the defect inside. The two neighbours of the boundary, 1000 and 1001, catch it.
+
 ## Where the analogy fails
 
 A test is like a fire alarm. It fails because an alarm covers the whole house; a test only hears the room you put it in.
@@ -56,5 +80,11 @@ A test is like a fire alarm. It fails because an alarm covers the whole house; a
 ## When not to test
 
 Code that only passes data to the framework pays little. The most common mistake is measuring covered lines instead of protected rules: the first function above has 100% of its lines executed.
+
+## How it gets asked
+
+**Common question:** "Write the test cases for this function."
+
+A good answer starts from the rule, lists the normal path, the limits, the empty case and the failure, and says which defect each case would catch.
 
 <ExpliqueVoce conceito="o-que-testar" lang="en" pergunta="Pick a rule in a system of yours and list five cases, one of which would break the naive code." />

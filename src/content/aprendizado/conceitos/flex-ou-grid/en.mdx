@@ -38,8 +38,23 @@ In flex each row shares out its own leftover.
 
 Flex is a queue that squeezes; grid is assigned seating. It fails because they combine: grid for the page, flex inside the card.
 
+## With few items: auto-fill or auto-fit
+
+The same 320px container, now with two items:
+
+```text
+auto-fill: 100 100
+auto-fit:  155 155
+```
+
+`auto-fill` keeps the third, empty column, and both cards stay the size they would have in a full list. `auto-fit` collapses the empty column and stretches the two. In a product list that a filter can cut to one item, `auto-fit` makes that item fill the whole row, which is usually not what you want.
+
 ## When not to use it
 
 Running text needs neither. The most common mistake is a 12-column grid out of habit where flex would do.
+
+## How it gets asked
+
+**Common question:** "When flex and when grid?" One direction, with content setting sizes: flex. Rows and columns that must line up: grid. Give one example of each from a screen you built.
 
 <ExpliqueVoce conceito="flex-ou-grid" lang="en" pergunta="Sketch a layout of yours and mark what is one direction and what is two." />

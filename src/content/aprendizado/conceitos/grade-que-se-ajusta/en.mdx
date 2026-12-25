@@ -58,4 +58,10 @@ If the number of columns means something (seven days of a week, a calendar), do 
 
 The common mistake is `minmax(300px, 1fr)` without `min()`: it works on your computer and overflows on a 320px phone with padding.
 
+## How it gets asked
+
+**Common question:** "How do you make cards fit the width without a media query?"
+
+`repeat(auto-fit, minmax(min(16rem, 100%), 1fr))`, explaining each part and why `min()` avoids overflow on narrow screens. Say when you prefer breakpoints: column counts that mean something.
+
 <ExpliqueVoce conceito="grade-que-se-ajusta" lang="en" pergunta="What is the min(16rem, 100%) inside minmax for?" />

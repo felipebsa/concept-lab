@@ -68,4 +68,10 @@ O primeiro tem o teto um pouco acima do dobro do piso e cabe na faixa. No segund
 
 Em texto de leitura, o ganho é pequeno: `1rem` ou `1.125rem` servem em qualquer tela. O tamanho fluido paga a complexidade em títulos grandes, que no celular estourariam.
 
+## Como cobram isso
+
+**Pergunta comum:** "Qual o problema de usar `font-size` só em `vw`?"
+
+A letra segue a janela e ignora o zoom. Proponha `clamp` com `rem` no piso, no teto e somado ao `vw`, e diga que confere com zoom de 200%.
+
 <ExpliqueVoce conceito="texto-que-acompanha-o-zoom" lang="pt" pergunta="Explique por que o zoom não aumenta um texto em vw, usando os números da saída." />

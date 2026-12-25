@@ -49,6 +49,30 @@ O nome diz a regra. Quando falhar, você sabe o que quebrou sem abrir o teste.
 
 Mude o código, rode e veja o teste ficar vermelho. Se continuar verde, ele não guarda nada.
 
+## O limite exato
+
+"Pedido acima de 1000 pede aprovação." O erro real aqui é trocar `>` por `>=`:
+
+```python roda
+certo = lambda v: v > 1000
+errado = lambda v: v >= 1000
+
+longe = [((500,), False), ((5000,), True)]
+borda = [((1000,), False), ((1001,), True)]
+
+print(testa(errado, longe))
+print(testa(errado, borda))
+print(testa(certo, borda))
+```
+
+```text saida
+[]
+[(1000,)]
+[]
+```
+
+Valores longe do limite passam com o defeito dentro. Os dois vizinhos da fronteira, 1000 e 1001, pegam.
+
 ## Onde a analogia falha
 
 Teste é como alarme de incêndio. Falha porque o alarme cobre a casa toda; o teste só ouve o cômodo onde você o pôs.
@@ -56,5 +80,11 @@ Teste é como alarme de incêndio. Falha porque o alarme cobre a casa toda; o te
 ## Quando não testar
 
 Código que só repassa dados para o framework rende pouco. O erro mais comum é medir linhas cobertas e não regras protegidas: a primeira função acima tem 100% das linhas executadas.
+
+## Como cobram isso
+
+**Pergunta comum:** "Escreva os casos de teste para esta função."
+
+Uma boa resposta começa pela regra, lista o caminho normal, os limites, o vazio e a falha, e diz qual defeito cada caso pegaria.
 
 <ExpliqueVoce conceito="o-que-testar" lang="pt" pergunta="Escolha uma regra de um sistema seu e liste cinco casos, um deles que quebraria o código ingênuo." />

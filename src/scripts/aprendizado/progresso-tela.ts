@@ -10,6 +10,8 @@ document.querySelectorAll<HTMLButtonElement>("[data-estudado]").forEach((botao) 
   mostrar(progresso.ler(id).estudado);
   botao.hidden = false;
   botao.addEventListener("click", () => mostrar(progresso.marcarEstudado(id, !progresso.ler(id).estudado).estudado));
+  // Sem conta no build, esta linha nem vai para o site.
+  if (import.meta.env.PUBLIC_API_URL) document.addEventListener("progresso-juntado", () => mostrar(progresso.ler(id).estudado));
 });
 
 document.addEventListener("resposta", (e) => {

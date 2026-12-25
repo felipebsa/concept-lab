@@ -1,0 +1,94 @@
+id: arq-trocar-sistema-antigo
+tema: arquitetura
+nivel: 3
+tipo: trade-off
+carreiras: [backend, fullstack]
+conceitos: [decisao-dificil-de-desfazer, padrao-adapter, migracao-sem-perder-dados, observar-e-voltar-atras]
+titulo: { pt: "Trocar um sistema antigo que ainda funciona", en: "Replacing an old system that still works" }
+abertura:
+  pt: |
+    A loja roda há doze anos em um sistema que ninguém quer mexer. Ele fatura todo dia. Pedem um novo.
+  en: |
+    The shop has run for twelve years on a system nobody wants to touch. It brings in money every day. You're asked for a new one.
+passos:
+  - id: de-uma-vez-ou-aos-poucos
+    pergunta: { pt: "Reescrever e trocar de uma vez, ou substituir aos poucos?", en: "Rewrite and switch at once, or replace it bit by bit?" }
+    boa_resposta:
+      - { pt: "Aos poucos, na maioria dos casos: cada parte nova já recebe uso real e dá para voltar atrás.", en: "Bit by bit, in most cases: each new part gets real use right away and can be rolled back." }
+      - { pt: "De uma vez serve se for pequeno, bem conhecido e puder parar um fim de semana.", en: "At once works if it's small, well understood and can stop for a weekend." }
+      - { pt: "Uma terceira saída: não trocar. Melhorar só o que dói.", en: "A third way: don't replace it. Improve only what hurts." }
+    comentada:
+      pt: |
+        | | De uma vez | Aos poucos |
+        | --- | --- | --- |
+        | Primeiro valor | no fim | em semanas |
+        | Risco | todo no mesmo dia | uma fatia por vez |
+        | Custo escondido | o antigo muda enquanto você copia | dois sistemas conversando por meses |
+        | Jeito de falhar | nunca termina, ou troca e volta | para na metade |
+
+        As duas falham, só que de formas diferentes. Na reescrita, o antigo ganha funções novas durante o ano, e o alvo se move. Na troca gradual, a empolgação acaba nos 60%, e agora há **dois** sistemas para manter.
+
+        A gradual tem nome: *strangler fig*, a figueira que cresce em volta de outra árvore até ficar no lugar dela. O que faz funcionar é a parte menos bonita: **apagar o pedaço antigo** é parte da entrega.
+      en: |
+        | | At once | Bit by bit |
+        | --- | --- | --- |
+        | First value | at the end | within weeks |
+        | Risk | all on one day | one slice at a time |
+        | Hidden cost | the old one changes while you copy | two systems talking for months |
+        | How it fails | never finishes, or switches and goes back | stops halfway |
+
+        Both fail, just differently. In a rewrite, the old system gains features over the year, and the target moves. In a gradual swap, the enthusiasm runs out at 60%, and now there are **two** systems to maintain.
+
+        The gradual one has a name: *strangler fig*, the tree that grows around another until it takes its place. What makes it work is the least glamorous part: **deleting the old piece** is part of the delivery.
+    erro_comum:
+      pt: "Dizer que o código antigo é ruim. Parte da feiura são doze anos de casos especiais que o novo ainda não conhece."
+      en: "Saying the old code is bad. Some of the ugliness is twelve years of special cases the new one hasn't met yet."
+  - id: primeira-fatia
+    pergunta: { pt: "Qual é a primeira fatia, e como os dois convivem?", en: "What's the first slice, and how do the two live together?" }
+    boa_resposta:
+      - { pt: "Uma que se lê mais do que se grava, como a consulta de pedidos. Se errar, o dado continua certo.", en: "One that is read more than written, such as order lookup. If it goes wrong, the data is still right." }
+      - { pt: "Uma porta na frente decide para onde cada pedido vai, e volta em segundos.", en: "A door in front decides where each request goes, and can switch back in seconds." }
+      - { pt: "Cada dado tem um dono só. O outro lê ou recebe cópia.", en: "Each piece of data has a single owner. The other reads it or gets a copy." }
+      - { pt: "Uma camada de tradução impede que os nomes antigos entrem no código novo.", en: "A translation layer keeps the old names out of the new code." }
+    comentada:
+      pt: |
+        A regra do dono único evita o pior cenário: os dois gravam no mesmo cadastro, cada um com as suas regras, e ninguém sabe qual está certo.
+
+        Antes de virar a chave, rode **em paralelo**: a pessoa recebe a resposta do antigo, o novo calcula a mesma coisa em silêncio, e você compara. As diferenças são a documentação que nunca existiu. Algumas serão erros do novo. Outras serão erros do antigo com os quais todos já contam, e aí alguém do negócio decide.
+
+        Cuidado com o que não pode ser repetido. Comparar cálculo de frete é livre. Rodar a cobrança em paralelo cobra duas vezes.
+      en: |
+        The single-owner rule avoids the worst scenario: both write to the same records, each with its own rules, and nobody knows which is right.
+
+        Before flipping the switch, run **in parallel**: the person gets the old system's answer, the new one calculates the same thing silently, and you compare. The differences are the documentation that never existed. Some will be bugs in the new one. Others will be bugs in the old one that everyone already relies on, and then someone from the business decides.
+
+        Beware of what can't be repeated. Comparing shipping calculations is free. Running billing in parallel charges twice.
+    erro_comum:
+      pt: "Começar pelo login. Todo mundo passa por ele, então qualquer erro atinge todos no primeiro dia."
+      en: "Starting with the login. Everyone goes through it, so any mistake hits everyone on day one."
+  - id: convencer
+    pergunta: { pt: "O dono pergunta: \"funciona, por que gastar?\" O que você responde?", en: "The owner asks: \"it works, why spend money?\" What do you answer?" }
+    boa_resposta:
+      - { pt: "Fala do que ele sente: tempo para mudar um preço, vendas perdidas, risco de só uma pessoa saber mexer.", en: "Talk about what they feel: time to change a price, lost sales, the risk of only one person knowing how it works." }
+      - { pt: "Traz o custo de não fazer nada, sem exagerar.", en: "Bring the cost of doing nothing, without exaggerating." }
+      - { pt: "Propõe um primeiro passo pequeno, com valor próprio, e um ponto para decidir se continua.", en: "Propose a small first step that is worth something by itself, and a point to decide whether to continue." }
+      - { pt: "Aceita que a resposta pode ser não.", en: "Accept that the answer may be no." }
+    comentada:
+      pt: |
+        "A versão está velha" não diz nada a quem paga. "Se o servidor queimar, ninguém sabe instalar de novo" diz.
+
+        Repare que esse segundo problema pode ser resolvido **sem trocar nada**: escreva o passo a passo, teste a restauração do backup. Uma pessoa honesta oferece primeiro o conserto barato. Se depois dele a dor continuar, o pedido maior tem outro peso.
+
+        Pense também em quem vai cuidar do novo. Um sistema moderno que só você entende recria a situação original com um código mais bonito.
+      en: |
+        "The version is old" means nothing to whoever pays. "If the server burns out, nobody knows how to install it again" does.
+
+        Notice that this second problem can be solved **without replacing anything**: write down the steps, test restoring the backup. An honest person offers the cheap fix first. If the pain is still there afterwards, the bigger request carries different weight.
+
+        Also consider who will look after the new one. A modern system only you understand recreates the original situation with prettier code.
+    erro_comum:
+      pt: "Prometer que o novo não terá erros. Ele terá outros, e a confiança acaba no primeiro."
+      en: "Promising the new one won't have bugs. It will have different ones, and the trust ends at the first."
+fontes:
+  - { titulo: "Using the Strangler Fig with Mobile Apps (martinfowler.com)", url: "https://martinfowler.com/articles/strangler-fig-mobile-apps.html", acessado: 2026-12-25 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

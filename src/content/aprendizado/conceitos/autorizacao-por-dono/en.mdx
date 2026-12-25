@@ -70,6 +70,35 @@ print(may_delete({"role": "admin"},
 
 The test that matters is not "ana sees hers" but "ana does **not** see bia's", for reading, changing and deleting. That needs a test database holding two people's data.
 
+## The real mistake: protecting reads and forgetting writes
+
+The view route checks the owner. The update route, written later, does not. On writes, put the owner in the `WHERE` and look at how many rows changed:
+
+```python roda
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE o (id INT, owner TEXT, total INT)")
+db.execute("INSERT INTO o VALUES (42, 'bia', 80)")
+
+def update(user, id, total):
+    c = db.execute(
+        "UPDATE o SET total = ? "
+        "WHERE id = ? AND owner = ?",
+        (total, id, user))
+    return 200 if c.rowcount else 404
+
+print(update("ana", 42, 0))
+print(update("bia", 42, 90))
+```
+
+```text saida
+404
+200
+```
+
+One query decides and writes, with no gap between checking and changing. The 404 does not tell Ana that order 42 exists. A 403 says "it exists but is not yours": use it when that is no secret, such as a document the person knows was shared with the team.
+
 ## Where the analogy fails
 
 It is the doorman who checks the badge but lets you open any locker. It fails because a locker is visible; a new route without the check goes unnoticed.
@@ -79,5 +108,11 @@ It is the doorman who checks the badge but lets you open any locker. It fails be
 Public data, such as the catalogue, has no owner. The most common mistake is protecting the list and forgetting the detail route, or the reverse.
 
 Practise with the questions on [401 and 403](/en/aprendizado/perguntas/be-401-403) and on [object access](/en/aprendizado/perguntas/be-acesso-objeto).
+
+## How it gets asked
+
+**Common question:** "A user changes the id in the URL and sees someone else's order. How do you fix it?"
+
+A good answer separates authentication from authorization, filters by owner in the query itself, covers reading, updating and deleting, and proposes a test with two people.
 
 <ExpliqueVoce conceito="autorizacao-por-dono" lang="en" pergunta="List the routes of a system of yours that take an id and say which check the owner." />

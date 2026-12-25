@@ -42,8 +42,38 @@ Para objetos e listas, a regra é criar outro: `setItens([...itens, novo])`. O R
 
 Cada renderização é uma fotografia. Falha porque a foto é de todos os valores daquela vez, inclusive das funções criadas nela: um temporizador guarda a foto antiga.
 
+## Alterar o array não redesenha
+
+```jsx
+const [itens, set] = useState(['a'])
+// versão 1
+itens.push('b'); set(itens)
+// versão 2
+set([...itens, 'b'])
+```
+
+<Palpite pergunta="Na versão 1, o que aparece na tela?">
+
+```text
+-- itens.push(b)
+render a
+tela: a
+-- [...itens, b]
+render a
+render a,b
+tela: a,b
+```
+
+Só `a`. O array tem dois itens na memória, mas é o mesmo array: o React compara, vê que nada mudou e não renderiza. O item "aparece" mais tarde, quando outra coisa redesenhar a tela, e o defeito parece aleatório.
+
+</Palpite>
+
 ## Quando não usar
 
 O que não aparece na tela pode ficar em `useRef`, e o que dá para calcular não precisa de estado. O erro mais comum é alterar o array do estado em vez de criar outro.
+
+## Como cobram isso
+
+**Pergunta comum:** "Por que o log depois do `setState` mostra o valor antigo?" Porque a variável é a foto desta renderização. Mostre que sabe a diferença entre pedir a mudança e a próxima renderização, e quando usar a forma de função.
 
 <ExpliqueVoce conceito="estado-e-render" lang="pt" pergunta="Explique a um colega por que o log do clique mostra o valor velho." />
