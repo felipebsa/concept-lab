@@ -1,0 +1,36 @@
+ordem: 1
+linguagem: python
+conceitos: ["injecao-de-sql", "autorizacao-por-dono"]
+titulo: {"pt": "Busca de inquilinos", "en": "Tenant search"}
+pedido: {"pt": "Crie a busca de inquilinos por parte do nome. Cada conta só vê os seus.", "en": "Add a tenant search by part of the name. Each account only sees its own."}
+codigo: |
+  def search_tenants(db, account_id, term):
+      sql = (
+          "SELECT name FROM tenants "
+          f"WHERE account_id = {int(account_id)} "
+          f"AND name LIKE '%{term}%' "
+          "ORDER BY name"
+      )
+      return [row[0] for row in db.execute(sql)]
+defeitos:
+  - {"linhas": [5], "titulo": {"pt": "Injeção de SQL pelo termo da busca", "en": "SQL injection through the search term"}, "explica": {"pt": "O texto digitado entra dentro do comando. Com `x' OR 1=1 --`, a aspa fecha o texto, o `OR` anula o filtro da conta e o `--` comenta o resto. A correção passa o termo como parâmetro, que o banco nunca lê como comando.", "en": "The typed text goes inside the statement. With `x' OR 1=1 --`, the quote closes the string, the `OR` defeats the account filter and `--` comments out the rest. The fix passes the term as a parameter, which the database never reads as part of the command."}}
+fecho: {"pt": "A linha do `account_id` também monta texto, mas o `int()` só deixa passar número. O hábito certo ainda é usar parâmetro nas duas.", "en": "The `account_id` line also builds text, but `int()` only lets a number through. The right habit is still to use a parameter in both."}
+correcao: |
+  def search_tenants(db, account_id, term):
+      sql = "SELECT name FROM tenants WHERE account_id = ? AND name LIKE ? ORDER BY name"
+      return [row[0] for row in db.execute(sql, (account_id, f"%{term}%"))]
+prova:
+  codigo: |
+    import sqlite3
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE tenants (account_id INTEGER, name TEXT)")
+    db.executemany("INSERT INTO tenants VALUES (?, ?)", [(1, "Ana"), (2, "Bruno"), (2, "Carla")])
+    print(search_tenants(db, 1, "a"))
+    print(search_tenants(db, 1, "x' OR 1=1 --"))
+  legenda: {"pt": "A conta 1 tem só a Ana. A segunda busca é a de um atacante.", "en": "Account 1 only has Ana. The second search is an attacker's."}
+  saida: |
+    ['Ana']
+    ['Ana', 'Bruno', 'Carla']
+  saida_corrigida: |
+    ['Ana']
+    []

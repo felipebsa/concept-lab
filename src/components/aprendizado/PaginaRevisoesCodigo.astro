@@ -1,0 +1,25 @@
+---
+/** A lista dos casos. Os títulos não contam qual é o defeito. */
+import { getCollection } from "astro:content";
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import type { Lang } from "../../i18n/aprendizado";
+import { uiRevisaoCodigo } from "../../i18n/aprendizado-revisao-codigo";
+import { par, rotas } from "../../lib/aprendizado/rotas";
+
+const { lang } = Astro.props as { lang: Lang };
+const s = uiRevisaoCodigo[lang];
+const casos = (await getCollection("revisoesCodigo")).sort((a, b) => a.data.ordem - b.data.ordem);
+---
+<Aprendizado titulo={s.titulo} descricao={s.resumo} lang={lang} enderecos={par(rotas.revisoesCodigo)}>
+  <div class="secao-menu">
+    <h1 class="titulo-pagina">{s.titulo}</h1>
+    <p>{s.resumo} {s.aviso}</p>
+    <section class="indice" aria-label={s.titulo}>
+      <ul>
+        {casos.map((c) => (
+          <li><a href={rotas.revisaoCodigo(lang, c.id)}><strong>{c.data.titulo[lang]}</strong><span>{c.data.pedido[lang]}</span></a></li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Aprendizado>

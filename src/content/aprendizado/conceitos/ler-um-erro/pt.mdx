@@ -77,6 +77,33 @@ tipo TypeError
 
 Resultado errado sem exceção não gera traceback nenhum. Aí é preciso o [método de depuração](/aprendizado/conceito/depurar-com-metodo). O erro mais comum é ler só o começo, ou colar tudo numa busca sem ler a última linha.
 
+## Dúvida de fórum: por que aparecem dois erros, se eu tratei o primeiro?
+
+[Uma pessoa sempre recebia a "exceção dupla"](https://discuss.python.org/t/why-can-i-not-catch-this-urllib-request-urlopen-exception/18100) ao abrir um endereço. A frase do meio é outra: `During handling`, "enquanto tratava". O segundo erro nasceu **dentro do `except`**:
+
+```python roda
+precos = {"casa": 1500}
+
+def preco(tipo):
+    try:
+        return precos[tipo]
+    except KeyError:
+        return precos["padrao"]
+
+try:
+    preco("apto")
+except KeyError as erro:
+    print("subiu:", erro)
+    print("antes:", erro.__context__)
+```
+
+```text saida
+subiu: 'padrao'
+antes: 'apto'
+```
+
+O `except` pegou a falta de `apto`, e o plano B também falhou. Quem derruba o programa é o **de baixo**, e é ele que um `except` de fora precisa pegar. No caso do fórum, a biblioteca pegou um `TimeoutError` e lançou um `URLError` no lugar. O de cima continua útil: conta por que o plano B foi chamado.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Esse erro apareceu. O que você faz?"

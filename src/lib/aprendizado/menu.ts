@@ -20,6 +20,7 @@ export const ITENS: Item[] = [
   { grupo: "estudar", pagina: "cobrados", pt: ["O que sempre cobram", "Entrevista, dia a dia e prova, com o motivo."], en: ["What always comes up", "Interviews, daily work and exams, and why."] },
   { grupo: "estudar", pagina: "estudar-com-ia", pt: ["Estudar com IA", "O método e os pedidos prontos."], en: ["Studying with AI", "The method and ready prompts."] },
   { grupo: "praticar", pagina: "perguntas", pt: ["Banco de perguntas", "Responder com as suas palavras e conferir."], en: ["Question bank", "Answer in your own words and check."] },
+  { grupo: "praticar", pagina: "revisar-codigo", pt: ["Revisar código de IA", "Achar o defeito antes de ver a resposta."], en: ["Review AI code", "Find the defect before seeing the answer."] },
   { grupo: "praticar", pagina: "algoritmos", pt: ["Algoritmos animados", "Prever cada passo e mudar os números."], en: ["Animated algorithms", "Predict each step and change the numbers."] },
   { grupo: "praticar", pagina: "trade-offs", pt: ["Trade-offs", "Escolher entre opções conforme a situação."], en: ["Trade-offs", "Choose between options for each situation."] },
   { grupo: "praticar", pagina: "projetos", pt: ["Projetos guiados", "Construir um sistema pequeno, do banco até o ar."], en: ["Guided projects", "Build a small system, from database to production."] },

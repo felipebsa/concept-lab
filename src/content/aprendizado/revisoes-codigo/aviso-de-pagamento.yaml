@@ -1,0 +1,46 @@
+ordem: 6
+linguagem: python
+conceitos: ["webhook-confiavel", "idempotencia"]
+titulo: {"pt": "Aviso de pagamento", "en": "Payment notification"}
+pedido: {"pt": "Receba o aviso do provedor de pagamento e some o valor ao saldo da conta. A assinatura do aviso já foi conferida antes.", "en": "Receive the payment provider's notification and add the amount to the account balance. The signature has already been verified."}
+codigo: |
+  def handle_payment_webhook(db, event):
+      if event["type"] != "payment.paid":
+          return 200
+      db.execute(
+          "UPDATE accounts SET balance = balance + ? WHERE id = ?",
+          (event["amount"], event["account_id"]),
+      )
+      db.commit()
+      return 200
+defeitos:
+  - {"linhas": [5, 6, 8], "titulo": {"pt": "O mesmo aviso credita duas vezes", "en": "The same notification credits twice"}, "explica": {"pt": "Provedores de pagamento reenviam o aviso quando não recebem a resposta a tempo. Nada aqui reconhece um aviso repetido. Grave o id dele numa tabela com chave única, na mesma transação do crédito, e só credite se a gravação for nova.", "en": "Payment providers resend a notification when they do not get the response in time. Nothing here recognises a repeat. Store its id in a table with a unique key, in the same transaction as the credit, and only credit if the insert is new."}}
+fecho: {"pt": "Guardar o id e só depois somar, em duas transações, trocaria o crédito em dobro por crédito perdido quando o processo cai no meio.", "en": "Storing the id and then crediting in two separate transactions would trade a double credit for a lost one when the process dies in between."}
+correcao: |
+  def handle_payment_webhook(db, event):
+      if event["type"] != "payment.paid":
+          return 200
+      with db:
+          first = db.execute("INSERT OR IGNORE INTO processed_events (id) VALUES (?)", (event["id"],))
+          if first.rowcount == 1:
+              db.execute(
+                  "UPDATE accounts SET balance = balance + ? WHERE id = ?",
+                  (event["amount"], event["account_id"]),
+              )
+      return 200
+prova:
+  codigo: |
+    import sqlite3
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE accounts (id INTEGER PRIMARY KEY, balance INTEGER)")
+    db.execute("CREATE TABLE processed_events (id TEXT PRIMARY KEY)")
+    db.execute("INSERT INTO accounts VALUES (1, 0)")
+    event = {"id": "evt_1", "type": "payment.paid", "account_id": 1, "amount": 150}
+    handle_payment_webhook(db, event)
+    handle_payment_webhook(db, event)
+    print(db.execute("SELECT balance FROM accounts").fetchone()[0])
+  legenda: {"pt": "O provedor entrega o mesmo aviso duas vezes. O pagamento foi de 150.", "en": "The provider delivers the same notification twice. The payment was 150."}
+  saida: |
+    300
+  saida_corrigida: |
+    150

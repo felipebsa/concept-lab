@@ -87,6 +87,21 @@ The comment says a `Decimal` would become text. It is a choice with a cost: the 
 
 For large files, images or huge volumes of numbers, binary formats or file uploads cost less. For the rest, JSON wins because anyone can read it. The most common mistake is trusting that the type survives the trip.
 
+## From the forums: the id arrived with a different ending
+
+The API sent `3820228000000079015` and the screen [ended up with another number](https://forum.freecodecamp.org/t/how-to-get-correct-integer-while-using-json-parse/316487), ending in three zeros. You can repeat it in Node:
+
+```text
+> JSON.parse('{"id": 3820228000000079015}').id
+3820228000000079000
+> JSON.parse('{"id": "3820228000000079015"}').id
+'3820228000000079015'
+```
+
+The JSON was right. JavaScript lost the digits, because it only guarantees exact integers up to `9007199254740991`. There is no error: the screen starts asking for a record that does not exist, or for someone else's.
+
+The fix belongs in the API: send the id as **text**. Nobody adds ids up, so nothing is lost. Converting after `JSON.parse` does not help, because by then the right number is gone.
+
 ## How interviews ask it
 
 **Common question:** "How do you send dates and money through an API?"

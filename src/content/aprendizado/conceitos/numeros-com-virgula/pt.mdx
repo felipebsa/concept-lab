@@ -89,6 +89,26 @@ E a coluna do banco é `Numeric(12, 2)`: doze dígitos, dois depois da vírgula.
 
 Para medidas, gráficos e estatística, `float` é mais rápido e basta: o dado já é aproximado. Contar em centavos com inteiros também resolve dinheiro, com o custo de lembrar de dividir na hora de mostrar. O erro mais comum é criar o `Decimal` a partir de um `float`, que leva o erro junto. Para arredondar, decida a regra: `round(2.675, 2)` dá `2.67`, porque o número guardado é um pouco menor que 2,675.
 
+## Dúvida de fórum: por que round(2.5) dá 2?
+
+[Alguém abriu isso como defeito do Python](https://bugs.python.org/issue36082), e a resposta foi que é assim de propósito:
+
+```python roda
+from decimal import Decimal, ROUND_HALF_UP
+
+print([round(v) for v in (0.5, 1.5, 2.5, 3.5)])
+print([str(Decimal(v).quantize(
+    Decimal("1"), rounding=ROUND_HALF_UP))
+    for v in ("0.5", "1.5", "2.5", "3.5")])
+```
+
+```text saida
+[0, 2, 2, 4]
+['1', '2', '3', '4']
+```
+
+Aqui a base 2 não tem culpa: 2,5 é guardado exato. Quando o valor cai bem no meio, o `round` vai para o vizinho **par**. Sempre subir empurraria a soma de muitos valores para cima, e assim uns sobem e outros descem. Se o contrato ou a lei pedem a regra da escola, diga isso no código com `ROUND_HALF_UP`.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Como você guardaria um preço?"
