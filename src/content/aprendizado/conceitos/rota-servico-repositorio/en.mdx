@@ -69,6 +69,32 @@ Translating a rule error into an HTTP status is its job. `Depends` hands over th
 
 The [FastAPI documentation](https://fastapi.tiangolo.com/tutorial/bigger-applications/) (read on 2026-12-24) shows an `app` package with `main.py`, `dependencies.py` and `routers/`, each router an `APIRouter` included with `app.include_router`. `services/` and `repositories/` are a common addition the page does not require.
 
+## The second way in
+
+A spreadsheet import arrives. With the rule in the route, it would be copied or forgotten. In the service, it is called:
+
+```python roda
+def import_rows(repo, rows):
+    refused = []
+    for customer, total in rows:
+        try:
+            create(repo, customer, total)
+        except LargeOrder:
+            refused.append(customer)
+    return refused
+
+repo = FakeRepo()
+print(import_rows(repo, [("bia", 90), ("caio", 5000)]))
+print(repo.saved)
+```
+
+```text saida
+['caio']
+[('bia', 90)]
+```
+
+The route answers 409 and the import builds a list of refusals: each entry point translates the error its own way, and there is a single rule.
+
 ## Where the analogy fails
 
 It is a kitchen with waiter, cook and stock keeper. It fails because in a small project one person does it all better without passing notes.
@@ -76,5 +102,11 @@ It is a kitchen with waiter, cook and stock keeper. It fails because in a small 
 ## When not to separate
 
 A CRUD with no rule gains three files that only forward the call. The most common mistake is creating the layers and leaving the rule in the route anyway.
+
+## How it gets asked
+
+**Common question:** "How do you organize an API project?"
+
+A good answer says what each part knows and does not know, gives the concrete gain (testing the rule without a database, reusing it from another entry point) and admits when it is not worth it.
 
 <ExpliqueVoce conceito="rota-servico-repositorio" lang="en" pergunta="Take your biggest route and say which line is HTTP, which is rule and which is database." />

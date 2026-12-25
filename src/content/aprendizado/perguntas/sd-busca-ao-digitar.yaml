@@ -1,0 +1,129 @@
+id: sd-busca-ao-digitar
+tema: arquitetura
+nivel: 3
+tipo: system-design
+carreiras: [backend, fullstack, dados]
+conceitos: [indice, explain, achar-o-gargalo]
+titulo: { pt: "Projete a busca que sugere enquanto a pessoa digita", en: "Design search that suggests as people type" }
+abertura:
+  pt: |
+    Uma loja com um milhão de produtos quer sugestões a cada letra. O time já fala em instalar um servidor de busca.
+  en: |
+    A shop with a million products wants suggestions on every letter. The team is already talking about installing a search server.
+passos:
+  - id: antes-do-servidor
+    pergunta: { pt: "Dá para fazer com o banco que já existe? Até onde?", en: "Can the database you already have do it? How far?" }
+    boa_resposta:
+      - { pt: "Sugestão pelo começo do nome usa um índice comum, em ordem alfabética.", en: "Suggesting by the start of the name uses an ordinary index, in alphabetical order." }
+      - { pt: "Pedaço no meio do nome precisa de outro índice, de trigramas.", en: "A piece in the middle of the name needs another index, a trigram one." }
+      - { pt: "Erro de digitação, sinônimo e ordem por relevância são o que justifica uma ferramenta própria.", en: "Typos, synonyms and ranking by relevance are what justify a dedicated tool." }
+    comentada:
+      pt: |
+        Pergunte o que a pessoa digita. Quem procura `cam` quer *camiseta*, que começa com cam. Começo do nome resolve boa parte, e custa um índice.
+
+        | | Índice no banco | Servidor de busca |
+        | --- | --- | --- |
+        | A favor | nada novo, sempre atualizado | relevância, sinônimos, erros |
+        | Contra | relevância é trabalhosa | uma cópia para sincronizar e vigiar |
+        | O dado novo aparece | na hora | depois da sincronização |
+
+        O preço escondido do servidor é a cópia. Produto fora de estoque que continua aparecendo, produto apagado que abre um erro. Você passa a ter dois lugares que podem discordar.
+
+        O que me faria mudar: pessoas buscando e não achando o que existe. Dá para medir hoje, guardando as buscas com zero resultado.
+      en: |
+        Ask what people type. Someone looking for `shi` wants *shirt*, which starts with shi. The start of the name covers a good part, and costs one index.
+
+        | | Index in the database | Search server |
+        | --- | --- | --- |
+        | For | nothing new, always current | relevance, synonyms, typos |
+        | Against | relevance takes work | a copy to sync and watch |
+        | New data shows up | right away | after the sync |
+
+        The server's hidden price is the copy. An out-of-stock product that keeps appearing, a deleted product that opens an error. You now have two places that can disagree.
+
+        What would change my mind: people searching and not finding things that exist. You can measure it today, by storing searches with zero results.
+    prova:
+      comando: { pt: "PostgreSQL 16, um milhão de nomes, 10 sugestões pelo começo do nome:", en: "PostgreSQL 16, a million names, 10 suggestions by the start of the name:" }
+      saida: |
+        sem índice       27.2 ms
+        com índice        0.4 ms
+
+        tabela   60 MB
+        índice   41 MB
+      legenda: { pt: "O índice ocupou dois terços do tamanho da tabela. É o preço.", en: "Without index, with index; table and index sizes. The index took two thirds of the table's size. That's the price." }
+    erro_comum:
+      pt: "Usar `LIKE '%termo%'` e concluir que o banco não presta para busca. O índice comum não ajuda quando o começo é desconhecido."
+      en: "Using `LIKE '%term%'` and concluding the database is no good for search. An ordinary index can't help when the start is unknown."
+  - id: na-tela
+    pergunta: { pt: "A cada letra sai um pedido? O que pode dar errado na tela?", en: "Does every letter send a request? What can go wrong on the screen?" }
+    boa_resposta:
+      - { pt: "Espera uma pausa curta na digitação antes de pedir, e começa na segunda ou terceira letra.", en: "Wait for a short pause in typing before asking, and start at the second or third letter." }
+      - { pt: "Uma resposta velha pode chegar depois da nova. Cancele a anterior ou ignore a que não combina com o texto atual.", en: "An old response can arrive after the new one. Cancel the previous one, or ignore any that doesn't match the current text." }
+      - { pt: "Funciona com o teclado, e a busca completa continua no Enter.", en: "It works with the keyboard, and full search is still there on Enter." }
+    comentada:
+      pt: |
+        A pausa é uma troca que se sente na mão: 50 ms quase não economiza, 500 ms parece travado. Entre 150 e 300 ms é um começo comum. Teste com alguém digitando no celular.
+
+        O segundo ponto é o que mais separa respostas. A pessoa digita `ca` e depois `cam`. O pedido de `ca` demora mais e chega por último. A lista mostra resultados de `ca` com `cam` escrito no campo. Há uma [pergunta só sobre isso](/aprendizado/perguntas/fe-busca-fora-de-ordem).
+
+        Sugestões populares são iguais para muita gente, então cache curto rende bem aqui. Um minuto de atraso em sugestão não faz mal a ninguém.
+      en: |
+        The pause is a trade you can feel: 50 ms saves almost nothing, 500 ms feels stuck. Between 150 and 300 ms is a common start. Test with someone typing on a phone.
+
+        The second point is what most separates answers. The person types `sh` and then `shi`. The `sh` request takes longer and arrives last. The list shows results for `sh` with `shi` written in the box. There's a [question just about that](/en/aprendizado/perguntas/fe-busca-fora-de-ordem).
+
+        Popular suggestions are the same for many people, so a short cache pays off here. A suggestion one minute old hurts nobody.
+    erro_comum:
+      pt: "Mandar um pedido por letra e limitar no servidor. A pessoa digita rápido e recebe erro por usar o campo do jeito certo."
+      en: "Sending one request per letter and rate-limiting on the server. The person types fast and gets an error for using the field properly."
+  - id: rapido-no-terminal
+    pergunta: { pt: "A busca leva 15 ms no terminal e 400 ms no sistema. O SQL é o mesmo. O que você investiga?", en: "The search takes 15 ms in the terminal and 400 ms in the system. The SQL is the same. What do you investigate?" }
+    boa_resposta:
+      - { pt: "Se é o mesmo plano de execução, e não só o mesmo texto.", en: "Whether it's the same execution plan, not just the same text." }
+      - { pt: "Consulta preparada pode usar um plano genérico, feito sem conhecer o valor procurado.", en: "A prepared query may use a generic plan, made without knowing the value searched for." }
+      - { pt: "Mede dentro da aplicação, na mesma conexão, várias vezes.", en: "Measure inside the application, on the same connection, several times." }
+      - { pt: "Também confere espera por conexão, rede e quantidade de linhas lidas.", en: "Also check waiting for a connection, the network and the number of rows read." }
+    comentada:
+      pt: |
+        Este caso apareceu enquanto preparávamos a pergunta. As dez primeiras buscas levaram 15 ms, e **da décima primeira em diante, mais de 330**.
+
+        A explicação vem de duas regras somadas. O driver psycopg passa a preparar a consulta depois de cinco usos na mesma conexão. E o PostgreSQL faz cinco execuções com um plano para cada valor. Depois compara e pode adotar um plano genérico. Sem saber o termo, ele supôs que acharia dez resultados logo e resolveu ler a tabela em sequência. O termo era raro, e ele leu tudo.
+
+        Saídas, cada uma com seu preço:
+
+        - não preparar **esta** consulta: planeja a cada vez, o que custa pouco aqui;
+        - `plan_cache_mode = force_custom_plan` na conexão: vale para todas;
+        - desligar no driver inteiro: simples, e abre mão do ganho onde ele existe.
+
+        Você não precisa decorar isso. Precisa de um método que chegue lá: **reproduza no mesmo caminho, depois mude uma coisa por vez**.
+      en: |
+        This case came up while we were preparing the question. The first ten searches took 15 ms, and **from the eleventh on, over 330**.
+
+        The explanation comes from two rules added together. The psycopg driver starts preparing a query after five uses on the same connection. And PostgreSQL runs five executions with a plan for each value. Then it compares and may adopt a generic plan. Not knowing the term, it assumed it would find ten results quickly and decided to read the table in sequence. The term was rare, and it read everything.
+
+        Ways out, each with its price:
+
+        - don't prepare **this** query: it plans every time, which costs little here;
+        - `plan_cache_mode = force_custom_plan` on the connection: applies to all queries;
+        - switch it off across the driver: simple, and gives up the gain where there is one.
+
+        You don't need to memorise this. You need a method that gets there: **reproduce it on the same path, then change one thing at a time**.
+    prova:
+      comando: { pt: "A mesma busca por trecho raro, 14 vezes na mesma conexão, com índice de trigramas. Tempos em ms:", en: "The same rare-piece search, 14 times on one connection, with a trigram index. Times in ms:" }
+      saida: |
+        padrão
+          14  16  15  12  13
+          15  10  17  14  11
+          429 383 337 455
+        sem preparar
+          12  16  19  13  14
+          16  10  18  15  10
+          15  13   8  12
+      legenda: { pt: "psycopg 3 e PostgreSQL 16. O registro do banco mostrou 5 planos por valor e, depois, 4 genéricos.", en: "Default; without preparing. psycopg 3 and PostgreSQL 16. The database's records showed 5 per-value plans and then 4 generic ones." }
+    erro_comum:
+      pt: "Testar uma vez no terminal, ver 15 ms e culpar a rede."
+      en: "Testing once in the terminal, seeing 15 ms and blaming the network."
+fontes:
+  - { titulo: "PostgreSQL 16: PREPARE", url: "https://www.postgresql.org/docs/16/sql-prepare.html", acessado: 2026-12-25 }
+  - { titulo: "Psycopg 3: Prepared statements", url: "https://www.psycopg.org/psycopg3/docs/advanced/prepare.html", acessado: 2026-12-25 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

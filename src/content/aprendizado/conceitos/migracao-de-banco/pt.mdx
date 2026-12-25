@@ -48,6 +48,18 @@ op.alter_column(table, 'value', type_=sa.Numeric(12, 2),
 
 Pense numa receita de obra com as etapas numeradas: qualquer prédio segue a mesma ordem. A analogia falha porque o "voltar" nem sempre reconstrói: apagar uma coluna e voltar não traz o conteúdo.
 
+## Um erro que aparece em equipe
+
+Duas pessoas criam uma migração a partir da mesma versão. Cada uma funciona sozinha; juntas no mesmo ramo, a fila se divide. Reproduzimos com Alembic 1.20.1, com `b1` e `b2` apontando para `a1`:
+
+```text
+$ alembic upgrade head
+FAILED: Multiple head revisions are present
+for given argument 'head'
+```
+
+A correção é `alembic merge heads`, que cria uma revisão unindo as duas, ou refazer a sua em cima da outra antes de juntar o código. Vale pôr `alembic heads` na conferência do CI: se sair mais de uma linha, falha ali e não no deploy.
+
 ## Cuidados
 
 Não edite uma migração que já rodou em algum ambiente; crie outra. O erro comum é confiar no `downgrade` para desfazer perda de dados: ele recria a coluna, vazia. Para isso existe backup.

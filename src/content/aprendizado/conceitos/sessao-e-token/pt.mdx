@@ -77,6 +77,31 @@ Ler é livre. Alterar quebra a assinatura.
 
 Este código omite `exp` e a conferência de `alg`. Em produção use uma biblioteca e passe a lista de algoritmos aceitos, como recomenda a [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html) (lida em 24/12/2026).
 
+## O prazo dentro do token
+
+Uma assinatura válida não diz se o token ainda vale. Isso é a data em `exp`, e alguém precisa conferir:
+
+```python roda
+def aceita(t, agora):
+    if not valido(t):
+        return False
+    dados = json.loads(ler(t.split(".")[1]))
+    return agora < dados.get("exp", 0)
+
+t = assinar({"sub": "ana", "exp": 1000})
+print(aceita(t, agora=999))
+print(aceita(t, agora=1000))
+print(valido(t))
+```
+
+```text saida
+True
+False
+True
+```
+
+A última linha é o erro real: conferir só a assinatura aceita um token vencido para sempre. No navegador, guarde o identificador ou o token num cookie. `HttpOnly` impede o JavaScript da página de lê-lo, `Secure` só o envia por HTTPS e `SameSite` limita o envio a partir de outros sites.
+
 ## Escolher
 
 A mesma página lembra que sessões sem estado tornam difícil revogar, sair e mudar permissão. Token curto e lista de bloqueio ajudam, e a lista devolve a consulta que você queria evitar. A comparação completa está em [sessão ou JWT](/aprendizado/trade-offs/sessao-ou-jwt).
@@ -86,5 +111,11 @@ A mesma página lembra que sessões sem estado tornam difícil revogar, sair e m
 O JWT lembra um crachá com carimbo. Falha porque um crachá é olhado por uma pessoa que pode desconfiar; o servidor aceita qualquer cópia válida.
 
 O erro mais comum é pôr dado sensível no conteúdo achando que está cifrado.
+
+## Como cobram isso
+
+**Pergunta comum:** "Sessão ou JWT? Como você faz logout?"
+
+Uma boa resposta compara revogação e consulta ao armazenamento, explica que JWT é assinado e não cifrado, e diz o que acontece com um token roubado até ele expirar.
 
 <ExpliqueVoce conceito="sessao-e-token" lang="pt" pergunta="Para um painel interno com dez usuários, qual você usaria e por quê?" />

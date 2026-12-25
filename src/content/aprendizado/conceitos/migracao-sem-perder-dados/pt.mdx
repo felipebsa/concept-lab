@@ -45,6 +45,38 @@ Durante um deploy, **código antigo e novo rodam ao mesmo tempo**. Cada passo pr
 
 Pense em trocar o piso de uma loja sem fechar: você faz um pedaço, as pessoas continuam passando, depois o outro. A analogia falha porque na loja o cliente vê a obra; no banco, o erro aparece só para quem tenta gravar.
 
+## O preenchimento em lotes
+
+O passo 3 é um laço que pega poucas linhas, grava e confirma. Aqui com SQLite e lotes de 2, só para ver o ritmo:
+
+```python roda
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE c (id INTEGER PRIMARY KEY,"
+           " phone TEXT)")
+db.executemany("INSERT INTO c (phone) VALUES (?)",
+               [(None,)] * 5)
+
+while True:
+    n = db.execute(
+        "UPDATE c SET phone = '' WHERE id IN "
+        "(SELECT id FROM c WHERE phone IS NULL LIMIT 2)"
+    ).rowcount
+    db.commit()
+    if n == 0:
+        break
+    print("lote:", n)
+```
+
+```text saida
+lote: 2
+lote: 2
+lote: 1
+```
+
+Como o filtro é `phone IS NULL`, o script pode parar no meio e ser rodado de novo sem estragar nada. O valor de preenchimento é uma decisão de negócio: `''` satisfaz o banco, mas não é um telefone. Às vezes o certo é pedir o dado à pessoa e adiar o passo 4.
+
 ## Cuidado com tabelas grandes
 
 Um `update` de milhões de linhas numa transação trava e incha a tabela; preencha em lotes. E `ALTER TABLE` pede travas: rode fora do pico e teste numa cópia com volume parecido.
