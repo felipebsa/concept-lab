@@ -1,0 +1,105 @@
+id: endereco-no-nginx
+tema: fundamentos
+nivel: 1
+tipo: conceito
+conceitos: [do-endereco-a-tela, https-e-tls, ip-e-dns, pedido-http]
+carreiras: [backend, frontend, fullstack, devops]
+sistema: nginx
+titulo: { pt: "Do endereço à página, olhando a conversa", en: "From address to page, watching the conversation" }
+abertura:
+  pt: |
+    Subimos um nginx local com o nome inventado `agenda.teste` e um certificado assinado por nós. O `curl -v` mostra cada etapa. O nome foi apontado para a própria máquina com `--resolve`, no lugar do DNS.
+  en: |
+    We started a local nginx under the made-up name `agenda.teste` with a certificate we signed ourselves. `curl -v` shows every stage. The name was pointed at our own machine with `--resolve`, standing in for DNS.
+passos:
+  - id: o-que-acontece
+    pergunta: { pt: "Você digita um endereço `https` e dá Enter. O que acontece até a página chegar?", en: "You type an `https` address and press Enter. What happens until the page arrives?" }
+    boa_resposta:
+      - { pt: "O nome vira um IP (DNS, com o que já estiver guardado).", en: "The name becomes an IP (DNS, using whatever is cached)." }
+      - { pt: "Abre-se a conexão e, no HTTPS, a negociação TLS confere o certificado.", en: "A connection opens and, with HTTPS, the TLS handshake checks the certificate." }
+      - { pt: "Vai o pedido HTTP e volta a resposta com status, cabeçalhos e corpo.", en: "The HTTP request goes out and the response comes back with status, headers and body." }
+      - { pt: "O navegador monta a página e busca o que ela cita.", en: "The browser builds the page and fetches what it references." }
+    comentada:
+      pt: |
+        A ordem explica os diagnósticos. `Could not resolve host` é nome. `Connection refused` é ninguém ouvindo na porta. Erro de certificado é TLS, antes de qualquer pedido. Só depois disso existe um 404 ou um 500.
+
+        Vale aprofundar onde a pessoa perguntar. No HTTP/3, a conexão usa QUIC sobre UDP no lugar de TCP.
+      en: |
+        The order explains the diagnoses. `Could not resolve host` is the name. `Connection refused` is nobody listening on the port. A certificate error is TLS, before any request. Only after that can there be a 404 or a 500.
+
+        Go deeper wherever you are asked. With HTTP/3 the connection uses QUIC over UDP instead of TCP.
+    prova:
+      comando: { pt: "curl -v confiando no nosso certificado, só com as linhas principais:", en: "curl -v trusting our certificate, main lines only:" }
+      saida: |
+        * Added agenda.teste:8443:127.0.0.1 to DNS cache
+        * Connected to agenda.teste (127.0.0.1) port 8443
+        * TLSv1.3 (OUT), TLS handshake, Client hello (1):
+        * TLSv1.3 (IN), TLS handshake, Certificate (11):
+        *  SSL certificate verify ok.
+        > GET / HTTP/1.1
+        < HTTP/1.1 200 OK
+      legenda: { pt: "Nome, conexão, TLS e só então o pedido.", en: "Name, connection, TLS, and only then the request." }
+    erro_comum:
+      pt: "Começar em \"o servidor manda o HTML\" e pular nome, conexão e certificado."
+      en: "Starting at \"the server sends the HTML\" and skipping name, connection and certificate."
+
+  - id: certificado-recusado
+    pergunta: { pt: "Sem indicar o certificado, o `curl` para. A conexão era cifrada? O que ele recusou?", en: "Without pointing to the certificate, `curl` stops. Was the connection going to be encrypted? What did it refuse?" }
+    boa_resposta:
+      - { pt: "Cifrar era possível; o que faltou foi saber com quem.", en: "Encryption was possible; what was missing was knowing with whom." }
+      - { pt: "Ninguém em quem o cliente confia assinou aquele certificado.", en: "Nobody the client trusts had signed that certificate." }
+      - { pt: "Desligar a verificação deixa um intermediário se passar pelo servidor.", en: "Turning verification off lets a man in the middle pose as the server." }
+    comentada:
+      pt: |
+        O certificado liga um nome a uma chave, e a assinatura de uma autoridade é o que dá valor a essa ligação. Autoassinado, ele só diz "confie em mim".
+
+        Em produção, o certificado vem de uma autoridade reconhecida, como a Let's Encrypt. Em teste, informe o certificado ao cliente (`--cacert`) em vez de usar `-k`.
+      en: |
+        A certificate ties a name to a key, and an authority's signature is what makes that tie worth something. Self-signed, it only says "trust me".
+
+        In production the certificate comes from a recognised authority, such as Let's Encrypt. In tests, give the certificate to the client (`--cacert`) instead of using `-k`.
+    prova:
+      comando: { pt: "O mesmo pedido sem --cacert:", en: "The same request without --cacert:" }
+      saida: |
+        * TLSv1.3 (IN), TLS handshake, Certificate (11):
+        * TLSv1.3 (OUT), TLS alert, unknown CA (560):
+        * SSL certificate problem: self-signed certificate
+      legenda: { pt: "Parou antes de enviar o pedido.", en: "It stopped before sending the request." }
+    erro_comum:
+      pt: "Pôr `-k` ou `verify=False` e deixar assim no código."
+      en: "Adding `-k` or `verify=False` and leaving it in the code."
+
+  - id: cache-e-304
+    pergunta: { pt: "O servidor manda `Cache-Control: no-cache`. O navegador baixa a página inteira a cada visita?", en: "The server sends `Cache-Control: no-cache`. Does the browser download the whole page on every visit?" }
+    boa_resposta:
+      - { pt: "Não. Ele pode guardar, mas precisa perguntar antes de usar.", en: "No. It may store it, but must ask before using it." }
+      - { pt: "Pergunta com `If-None-Match` e o `ETag`; sem mudança, vem 304 sem corpo.", en: "It asks with `If-None-Match` and the `ETag`; if unchanged, a 304 with no body comes back." }
+      - { pt: "Para proibir guardar, o cabeçalho é `no-store`.", en: "To forbid storing, the header is `no-store`." }
+    comentada:
+      pt: |
+        O nome engana: `no-cache` quer dizer "revalide sempre". A visita ainda custa uma ida ao servidor, mas não o download.
+
+        Para arquivos com hash no nome, como `app.4f3a.js`, dá para evitar até a ida: `max-age` longo. A página HTML que aponta para eles fica com `no-cache`, e assim uma publicação nova é vista na hora.
+      en: |
+        The name misleads: `no-cache` means "always revalidate". The visit still costs a trip to the server, but not the download.
+
+        For files with a hash in the name, such as `app.4f3a.js`, even the trip can go: a long `max-age`. The HTML page that points to them stays `no-cache`, so a new release is seen at once.
+    prova:
+      comando: { pt: "Pedir de novo com o ETag recebido, antes e depois de mudar o arquivo:", en: "Ask again with the received ETag, before and after changing the file:" }
+      saida: |
+        If-None-Match: "6b2e5ebf-10"
+        HTTP/1.1 304 Not Modified
+
+        (arquivo mudou)
+        HTTP/1.1 200 OK
+        Content-Length: 21
+        ETag: "6b2e5ec1-15"
+      legenda: { pt: "Igual: 304 sem corpo. Mudou: 200 com a página nova.", en: "\"Arquivo mudou\" means the file changed. Same: 304 with no body. Changed: 200 with the new page." }
+    erro_comum:
+      pt: "Achar que `no-cache` impede o navegador de guardar a resposta."
+      en: "Thinking `no-cache` stops the browser from storing the response."
+fontes:
+  - { titulo: "MDN: How browsers work", url: "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work", acessado: 2026-12-25 }
+  - { titulo: "MDN: Transport Layer Security", url: "https://developer.mozilla.org/en-US/docs/Web/Security/Transport_Layer_Security", acessado: 2026-12-25 }
+  - { titulo: "MDN: Cache-Control", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control", acessado: 2026-12-25 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
