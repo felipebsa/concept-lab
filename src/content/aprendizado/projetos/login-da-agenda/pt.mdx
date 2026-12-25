@@ -193,6 +193,7 @@ import hashlib
 import os
 import secrets
 from datetime import UTC, datetime, timedelta
+from threading import BoundedSemaphore
 from typing import Annotated
 
 from fastapi import (
@@ -213,6 +214,10 @@ from app.models import LoginFailure, LoginSession, User
 LIFETIME = timedelta(hours=8)
 MAX_FAILURES = 5
 WINDOW = timedelta(minutes=15)
+# One limit for both creating and checking.
+MAX_PASSWORD = 128
+# Each Argon2 check takes about 64 MiB of memory.
+HASHING = BoundedSemaphore(4)
 SECURE = os.environ.get("COOKIE_SECURE") != "false"
 
 hasher = PasswordHash.recommended()
@@ -225,8 +230,11 @@ Db = Annotated[Session, Depends(get_session)]
 
 
 class Credentials(BaseModel):
-    email: str = Field(max_length=254)
-    password: str = Field(max_length=128)
+    # PostgreSQL text cannot hold the NUL character.
+    email: str = Field(
+        max_length=254, pattern=r"^[^\x00]*$"
+    )
+    password: str = Field(max_length=MAX_PASSWORD)
 
 
 def digest(token: str) -> str:
@@ -260,7 +268,14 @@ def login(data: Credentials, response: Response, db: Db):
         select(User).where(User.email == email)
     )
     stored = user.password_hash if user else DUMMY
-    right = hasher.verify(data.password, stored)
+    # Refuse instead of queueing: made-up e-mails
+    # get past the limit above, one hash each.
+    if not HASHING.acquire(blocking=False):
+        raise HTTPException(503, "busy, try again")
+    try:
+        right = hasher.verify(data.password, stored)
+    finally:
+        HASHING.release()
     if not (user and right):
         db.add(LoginFailure(email=email, at=now))
         db.commit()
@@ -330,12 +345,13 @@ def me(user: Logged):
     return {"email": user.email}
 ```
 
-Quatro linhas que parecem detalhe:
+Cinco trechos que parecem detalhe:
 
 - `DUMMY`: sem ela, e-mail que não existe responde mais rápido que senha errada, e dá para descobrir quem tem conta medindo o tempo.
 - A mesma mensagem nos dois casos, pelo mesmo motivo.
 - `samesite="lax"`: o navegador não manda o cookie num `POST` vindo de outro site.
 - `pg_advisory_xact_lock`: um palpite por vez para cada e-mail.
+- `HASHING`: no máximo quatro verificações ao mesmo tempo. O limite por e-mail não segura quem inventa um e-mail por pedido, e cada um paga um Argon2. Sem esse teto, 400 pedidos levaram o processo a cerca de 1 GB. O preço: sob ataque, o barbeiro também pode receber `503`.
 
 <Palpite pergunta="O código conta as falhas e recusa depois de 5. Sem a linha da trava, quantos de 20 palpites simultâneos são testados?">
 
@@ -358,7 +374,7 @@ from getpass import getpass
 
 from sqlalchemy.orm import Session
 
-from app.auth import hasher
+from app.auth import MAX_PASSWORD, hasher
 from app.db import engine
 from app.models import User
 
@@ -366,8 +382,8 @@ from app.models import User
 def main() -> None:
     email, barber_id = sys.argv[1], int(sys.argv[2])
     password = getpass("Senha: ")
-    if len(password) < 15:
-        sys.exit("use at least 15 characters")
+    if not 15 <= len(password) <= MAX_PASSWORD:
+        sys.exit(f"use 15 to {MAX_PASSWORD} characters")
 
     with Session(engine) as db:
         db.add(
@@ -385,7 +401,7 @@ if __name__ == "__main__":
     main()
 ```
 
-O mínimo de 15 caracteres é o que o [NIST](https://pages.nist.gov/800-63-4/sp800-63b.html) exige quando a senha é o único fator. Uma frase é mais fácil de lembrar do que símbolos.
+O mínimo de 15 caracteres é o que o [NIST](https://pages.nist.gov/800-63-4/sp800-63b.html) exige quando a senha é o único fator. A mesma página também exige recusar senhas que estão em listas de comuns ou vazadas, e **este comando não faz isso**. O máximo vem de `MAX_PASSWORD`, o mesmo do login: com limites diferentes, dá para criar uma conta em que ninguém entra.
 
 ## Etapa 4: cada um vê o seu
 
@@ -570,6 +586,7 @@ async function read(): Promise<Booking[] | 'login'> {
 const ERRORS: Record<number, string> = {
   401: 'E-mail ou senha incorretos.',
   429: 'Muitas tentativas. Espere 15 minutos.',
+  503: 'Servidor ocupado. Tente de novo.',
 }
 
 export default function Staff() {
@@ -606,8 +623,13 @@ export default function Staff() {
   }
 
   async function logout() {
-    await fetch('/logout', { method: 'POST' })
-    setRows('login')
+    setError('')
+    // Only show the form if the server really did it.
+    const done = await fetch('/logout', { method: 'POST' })
+      .then((response) => response.ok)
+      .catch(() => false)
+    if (done) return setRows('login')
+    setError('Não deu para sair. A conta continua aberta.')
   }
 
   return (
@@ -680,6 +702,8 @@ createRoot(document.getElementById('root')!).render(
 )
 ```
 
+Ao sair, a tela só volta ao formulário se o servidor confirmar. Se mostrasse o formulário depois de uma falha, a sessão continuaria viva num computador de balcão.
+
 A tela não "sabe" se está logada: o cookie é invisível para o JavaScript. Ela pede a agenda e, se vier `401`, mostra o formulário. Os atributos `autoComplete` deixam o gerenciador de senhas preencher.
 
 ## Etapa 6: criar o barbeiro e conferir
@@ -744,7 +768,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text, update
 from sqlalchemy.orm import Session
 
-from app.auth import hasher
+from app import create_user
+from app.auth import HASHING, MAX_PASSWORD, hasher
 from app.db import engine
 from app.main import app
 from app.models import LoginSession, User
@@ -847,6 +872,33 @@ def test_twenty_guesses_at_once_get_five_tries(web):
 
     assert codes == [401] * 5 + [429] * 15
     assert login(web).status_code == 429
+
+
+def test_nul_in_email_is_refused(web):
+    response = login(web, email="a\x00@example.com")
+    assert response.status_code == 422
+
+
+def test_busy_server_refuses_before_hashing(web):
+    taken = 0
+    while HASHING.acquire(blocking=False):
+        taken += 1
+    try:
+        assert login(web).status_code == 503
+    finally:
+        for _ in range(taken):
+            HASHING.release()
+
+
+def test_no_account_that_cannot_log_in(monkeypatch):
+    long = "a" * (MAX_PASSWORD + 1)
+    args = ["create_user", "duda@example.com", "2"]
+    monkeypatch.setattr("sys.argv", args)
+    monkeypatch.setattr(
+        create_user, "getpass", lambda _: long
+    )
+    with pytest.raises(SystemExit):
+        create_user.main()
 ```
 
 ```bash
@@ -854,8 +906,8 @@ pytest -q
 ```
 
 ```text
-.............                                                            [100%]
-13 passed in 1.30s
+................                                                         [100%]
+16 passed in 1.45s
 ```
 
 Note que os testes usam `https://test`: com `http`, o cliente de teste guardaria o cookie `Secure` e não o mandaria de volta.
@@ -869,6 +921,7 @@ O `Dockerfile` continua o mesmo. No provedor: HTTPS obrigatório, `COOKIE_SECURE
 | Trocar e recuperar senha | Sem isso, senha esquecida vira mexida no banco |
 | Segundo fator | Senha vazada em outro site entra aqui |
 | Apagar sessões e falhas vencidas | As duas tabelas só crescem, e qualquer e-mail inventado grava uma falha |
+| Limite de pedidos por IP no login | O teto de `HASHING` protege a memória, mas não impede o ataque de ocupar as quatro vagas |
 | Limite para marcar horário | Um script ainda lota a agenda sem ter conta |
 
 ## Para praticar
