@@ -4,6 +4,16 @@ nivel: 2
 tipo: system-design
 conceitos: [idempotencia]
 carreiras: [backend, fullstack]
+esperado:
+  junior:
+    pt: "percebe que a repetição é normal e não erro do cliente, e propõe guardar um identificador da operação."
+    en: "sees that a retry is normal rather than a client mistake, and proposes storing an identifier for the operation."
+  pleno:
+    pt: "põe a restrição única no banco, grava a chave e o efeito na mesma transação e devolve a resposta da primeira vez."
+    en: "puts the unique constraint in the database, writes the key and the effect in one transaction and returns the first response."
+  senior:
+    pt: "trata o que fica no meio: a primeira tentativa ainda em andamento, o gateway que cobrou e não respondeu, por quanto tempo a chave vale e como conferir depois se alguém foi cobrado duas vezes."
+    en: "handles what falls in between: a first attempt still running, a gateway that charged and never answered, how long the key lasts and how to check later whether anyone was charged twice."
 passos:
   - id: principal
     pergunta: { pt: "O app do cliente manda uma cobrança, a internet cai e ele manda de novo. Como você evita cobrar duas vezes?", en: "The client app sends a charge, the connection drops and it sends it again. How do you avoid charging twice?" }

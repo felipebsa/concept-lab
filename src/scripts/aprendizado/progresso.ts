@@ -39,10 +39,13 @@ export interface Tentativa {
   respostas: string[];
   /** Nota de 0 a 2 por critério, dada pela própria pessoa. */
   notas: Record<string, number>;
-  /** Simulado sorteado: os ids das perguntas que saíram. */
-  perguntas?: string[];
-  /** "Dei conta" (true) ou "Preciso estudar" (false), pela posição da pergunta. */
+  /** "Dei conta" (true) ou "Preciso estudar" (false), pela posição da pergunta. No sorteado, pelo id dela. */
   deuConta?: Record<string, boolean>;
+  /** Só no simulado sorteado: as perguntas que saíram, na ordem, e o tempo escolhido. */
+  perguntas?: string[];
+  minutos?: number;
+  /** Perguntas de sorteios anteriores, para não repetir antes da hora. */
+  antes?: string[];
 }
 
 export function criarProgresso(obterArmazem: () => Armazem, agora: () => number = Date.now) {

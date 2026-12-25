@@ -1,0 +1,67 @@
+---
+/**
+ * Simulado sorteado do banco: escolher, responder tudo, corrigir uma por uma e ver o que estudar.
+ * As telas são montadas por scripts/aprendizado/sorteado.ts, que busca o texto na página de cada pergunta.
+ */
+import Aprendizado from "../../layouts/Aprendizado.astro";
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { uiSimulado } from "../../i18n/aprendizado-simulado";
+import { uiSorteado } from "../../i18n/aprendizado-sorteado";
+import { rotaSimulados } from "../../lib/aprendizado/dadosSimulado";
+import { dadosSorteio } from "../../lib/aprendizado/dadosSorteio";
+import { par } from "../../lib/aprendizado/rotas";
+import { CARREIRAS } from "../../lib/aprendizado/schema";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const s = uiSorteado[lang];
+const m = uiSimulado[lang];
+const { regras, ...falas } = s;
+const textos = {
+  ...falas, niveis: t.niveis, temas: t.banco.temas, tipos: t.banco.tipos, anterior: m.anterior, proxima: m.proxima, resposta: m.resposta,
+  restam: m.restam, passou: m.passou, semResposta: m.semResposta, deveTer: t.banco.deveTer,
+};
+const dados = { ...(await dadosSorteio(lang)), textos };
+---
+<Aprendizado titulo={s.titulo} descricao={s.resumo} lang={lang} enderecos={par((l) => rotaSimulados(l, "sorteado"))}>
+  <div class="banco sorteado" data-sorteado>
+    <p class="migalhas"><a href={rotaSimulados(lang)}>{m.voltar}</a></p>
+    <h1 class="titulo-pagina">{s.titulo}</h1>
+    <p class="sorteado-resumo">{s.resumo}</p>
+    <noscript><p class="banco-vazio">{s.semJs}</p></noscript>
+
+    <form class="sorteado-inicio" hidden>
+      <fieldset>
+        <legend>{s.nivel}</legend>
+        <div class="chips">{([1, 2, 3] as const).map((n) => <label><input type="radio" name="nivel" value={n} checked={n === 1} /><span>{t.niveis[n]}</span></label>)}</div>
+      </fieldset>
+      <fieldset>
+        <legend>{s.tempo}</legend>
+        <div class="chips">{[15, 30, 45].map((n) => <label><input type="radio" name="minutos" value={n} checked={n === 30} /><span>{s.minutos.replace("{n}", String(n))}</span></label>)}</div>
+      </fieldset>
+      <label class="sorteado-area">{s.area}
+        <select name="area">
+          <option value="">{s.qualquerArea}</option>
+          {CARREIRAS.map((c) => <option value={c}>{t.banco.carreiras[c]}</option>)}
+        </select>
+      </label>
+      <label class="sim-marca"><input type="checkbox" name="relogio" checked /> {m.relogio}</label>
+      <ul>{regras.map((r) => <li>{r}</li>)}</ul>
+      <div class="passo-botoes">
+        <button type="submit" class="botao botao-forte">{s.comecar}</button>
+        <button type="button" class="botao" data-ficar hidden>{s.ficar}</button>
+      </div>
+    </form>
+    <p class="passo-aviso" role="status"></p>
+
+    <div class="sorteado-topo" hidden>
+      <span class="ripas" aria-hidden="true"></span>
+      <p class="sim-tempo"></p>
+    </div>
+    <div class="sorteado-tela" hidden></div>
+    <script type="application/json" data-dados set:html={JSON.stringify(dados).replaceAll("<", "\\u003c")} />
+  </div>
+  <script>
+    import "../../scripts/aprendizado/sorteado";
+  </script>
+</Aprendizado>

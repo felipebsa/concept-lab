@@ -15,6 +15,16 @@ abertura:
     Procrastinate is an open Python library that runs a job queue using only PostgreSQL. A job is a row. Workers are programs that take the next free row.
 
     It looks simple until two workers look at the same row, one of them dies halfway and someone leaves a transaction open on a Friday night. The measurements below use a minimal table we built on the same idea.
+esperado:
+  junior:
+    pt: "percebe que dois trabalhadores podem pegar a mesma tarefa e propõe uma trava."
+    en: "sees that two workers can pick the same task and proposes a lock."
+  pleno:
+    pt: "usa `FOR UPDATE SKIP LOCKED`, grava o pedido e a tarefa juntos e faz a tarefa aguentar repetição."
+    en: "uses `FOR UPDATE SKIP LOCKED`, writes the order and the task together and makes the task survive a repeat."
+  senior:
+    pt: "explica por que \"exatamente uma vez\" não existe aqui, encontra a transação antiga que deixa a fila lenta e diz quando sairia do banco."
+    en: "explains why \"exactly once\" doesn't exist here, finds the old transaction slowing the queue down and says when they would leave the database."
 passos:
   - id: dois-na-mesma-linha
     pergunta: { pt: "Quatro trabalhadores fazem `SELECT` da próxima tarefa e depois `UPDATE`. O que dá errado?", en: "Four workers `SELECT` the next job and then `UPDATE` it. What goes wrong?" }

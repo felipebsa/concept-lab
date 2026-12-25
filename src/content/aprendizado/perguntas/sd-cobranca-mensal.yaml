@@ -10,6 +10,16 @@ abertura:
     Todo dia 1º o sistema cria a cobrança de 50 mil contratos e avisa cada cliente. Ninguém pode ser cobrado duas vezes, e ninguém pode ficar de fora.
   en: |
     On the 1st of each month the system creates the charge for 50,000 contracts and notifies each customer. Nobody may be charged twice, and nobody may be left out.
+esperado:
+  junior:
+    pt: "cria uma tarefa agendada e evita a cobrança repetida com uma conferência."
+    en: "creates a scheduled job and avoids duplicate charges with a check."
+  pleno:
+    pt: "usa restrição única por contrato e mês, então rodar de novo completa o que faltou."
+    en: "uses a unique constraint per contract and month, so running again fills in what was missing."
+  senior:
+    pt: "cria o alerta para quando nada acontece, confere o total de contratos contra o de cobranças e leva as regras do dia 31 e do preço para quem decide."
+    en: "creates the alert for when nothing happens, checks contracts against charges and takes the day-31 and price rules to whoever decides."
 passos:
   - id: rodou-duas-vezes
     pergunta: { pt: "A tarefa rodou duas vezes no mesmo dia. O que impede a cobrança dobrada?", en: "The job ran twice on the same day. What prevents double charging?" }

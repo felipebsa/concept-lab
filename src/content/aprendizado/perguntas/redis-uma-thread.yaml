@@ -15,6 +15,16 @@ abertura:
     Redis executes commands in a single thread. That sounds like a flaw, and it's why Redis is simple, fast and predictable.
 
     It's also why a single badly chosen command can stall every client. The measurements use Redis 7.0.15 on a test machine.
+esperado:
+  junior:
+    pt: "sabe que um comando roda por vez e que ler e depois gravar são dois comandos."
+    en: "knows commands run one at a time and that reading then writing is two commands."
+  pleno:
+    pt: "troca por um comando único, evita `KEYS` em produção e define vencimento e limite de memória."
+    en: "switches to a single command, avoids `KEYS` in production and sets expiry and a memory limit."
+  senior:
+    pt: "escolhe a política de descarte e a de gravação em disco pelo que o dado vale, separa cache de fila e espalha os vencimentos."
+    en: "picks the eviction and persistence policies by what the data is worth, keeps cache and queue apart and spreads expiry times."
 passos:
   - id: uma-thread
     pergunta: { pt: "Como uma thread só atende centenas de conexões sem deixar ninguém esperando muito?", en: "How does a single thread serve hundreds of connections without making anyone wait long?" }

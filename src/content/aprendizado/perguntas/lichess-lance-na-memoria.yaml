@@ -15,6 +15,16 @@ abertura:
     Lichess, an open chess site, keeps games in progress in the program's memory. A move counts right away, and saving it to the database is scheduled for later.
 
     In a rental system, that would be a serious mistake. In a fast game, it's a good trade. This sequence is about seeing the difference. Lichess code is under the AGPL licence, so the examples and simulations here are ours.
+esperado:
+  junior:
+    pt: "explica que gravar cada lance custa caro e que a memória some se o programa cair."
+    en: "explains that saving every move is costly and that memory is lost if the program dies."
+  pleno:
+    pt: "diz quanto se pode perder, escolhe uma espera com teto e garante a ordem com uma fila por partida."
+    en: "states how much may be lost, picks a delay with a ceiling and keeps order with one queue per game."
+  senior:
+    pt: "mostra o que a escolha tranca: uma segunda cópia do programa, a publicação sem queda e a volta depois de uma falha. E diz em que sistema não faria isso."
+    en: "shows what the choice locks in: a second copy of the program, deploying without an outage and recovering from a crash. And says in which system they would not do this."
 passos:
   - id: por-que-adiar
     pergunta: { pt: "Por que não gravar cada lance no banco assim que ele chega?", en: "Why not save each move to the database as soon as it arrives?" }

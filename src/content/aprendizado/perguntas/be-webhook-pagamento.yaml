@@ -4,6 +4,16 @@ nivel: 2
 tipo: system-design
 conceitos: [idempotencia, gravar-e-avisar]
 carreiras: [backend, fullstack]
+esperado:
+  junior:
+    pt: "recebe o aviso, confere se veio mesmo do gateway e atualiza o pedido."
+    en: "receives the notice, checks it really came from the gateway and updates the order."
+  pleno:
+    pt: "guarda o evento antes de responder, processa em fila e ignora o que já foi processado."
+    en: "stores the event before responding, processes it in a queue and skips what was already processed."
+  senior:
+    pt: "prevê aviso fora de ordem e aviso que nunca chega: consulta o estado no gateway e compara os dois lados de tempos em tempos."
+    en: "plans for notices out of order and notices that never arrive: asks the gateway for the current state and compares both sides from time to time."
 passos:
   - id: principal
     pergunta: { pt: "Desenhe a rota que recebe o aviso de pagamento de um gateway. O que pode dar errado?", en: "Design the route that receives a payment notification from a gateway. What can go wrong?" }
