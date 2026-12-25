@@ -17,6 +17,23 @@ Google is a library: someone must learn the book exists, then it is catalogued, 
 
 No stage is guaranteed, and Google says it takes no payment to crawl more or rank higher ([How Search works](https://developers.google.com/search/docs/fundamentals/how-search-works), read on 2026-12-24). Ads are a separate, labelled thing.
 
+## Where each page stops
+
+<Camadas lang="en" base={`
+  & .pg { display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem; align-items: center; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; }
+  & .pg code { overflow-wrap: anywhere; }
+  & .st { display: none; font-size: .85rem; grid-column: 1 / -1; color: var(--ink-muted); }
+`} html={`
+  <div class="pg d"><b>Home</b><code>/</code><span class="st tres">✓ Can show up in search</span></div>
+  <div class="pg d"><b>Services</b><code>/services</code><span class="st tres">✓ Can show up in search</span></div>
+  <div class="pg o"><b>Thank you</b><code>/thanks</code><span class="st dois">✕ Out of the index (noindex)</span></div>
+  <div class="pg p"><b>Promotion</b><code>/promo</code><span class="st um">✕ Not discovered</span></div>
+`} passos={[
+  { nome: "Discovery", motivo: "No link or sitemap leads to the promotion. The robot does not even know it exists.", css: "& .p { border-style: dashed; } & .p .st.um { display: block; }" },
+  { nome: "Indexing", motivo: "The thank-you page was fetched, but asks for noindex. It stays out of the index, on purpose.", css: "& .o { border-style: dashed; } & .o .st.dois { display: block; }" },
+  { nome: "Serving", motivo: "Only what reached the index competes for a search, and the order depends on what the person types.", css: "& .d { border-color: var(--primary); } & .d .st.tres { display: block; }" },
+]} legenda="A made-up salon with four pages. The drawing shows the three stages, not Google's algorithm." />
+
 ## A toy model
 
 This is not Google's algorithm. It is enough to see why a forgotten link hides a page.

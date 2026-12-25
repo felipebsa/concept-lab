@@ -1,0 +1,77 @@
+titulo:
+  pt: "em que etapa a página parou"
+  en: "at which stage the page stopped"
+enunciado:
+  pt: |
+    Escreva `onde_parou(pagina, links, bloqueadas, noindex)`, num modelo simples em que o robô só conhece a página `/` no começo.
+
+    `links` diz para onde cada página aponta. O robô não abre as páginas de `bloqueadas` (robots.txt), então também não vê os links delas. Devolva `"descoberta"` se ele nunca fica sabendo da página, `"rastreamento"` se sabe mas está bloqueada, `"indexação"` se a baixou e há noindex, e `"pode aparecer"` no resto.
+  en: |
+    Write `where_stopped(page, links, blocked, noindex)`, in a simple model where the robot only knows the page `/` at the start.
+
+    `links` says where each page points. The robot does not open pages in `blocked` (robots.txt), so it does not see their links either. Return `"discovery"` if it never learns about the page, `"crawling"` if it knows it but the page is blocked, `"indexing"` if it fetched it and there is a noindex, and `"can show up"` otherwise.
+dicas:
+  - pt: "Primeiro descubra quais páginas o robô conhece, partindo de /."
+    en: "First find which pages the robot knows, starting at /."
+  - pt: "É uma busca em largura ou profundidade. Página bloqueada entra na lista de conhecidas, mas seus links não são seguidos."
+    en: "It is a breadth or depth search. A blocked page is known, but its links are not followed."
+  - pt: "Depois teste na ordem das etapas: desconhecida, bloqueada, noindex."
+    en: "Then test in stage order: unknown, blocked, noindex."
+pt:
+  inicial: |
+    def onde_parou(pagina, links, bloqueadas, noindex):
+        pass
+  solucao: |
+    def onde_parou(pagina, links, bloqueadas, noindex):
+        conhecidas, fila = {"/"}, ["/"]
+        while fila:
+            atual = fila.pop()
+            if atual in bloqueadas:
+                continue
+            for destino in links.get(atual, []):
+                if destino not in conhecidas:
+                    conhecidas.add(destino)
+                    fila.append(destino)
+        if pagina not in conhecidas:
+            return "descoberta"
+        if pagina in bloqueadas:
+            return "rastreamento"
+        if pagina in noindex:
+            return "indexação"
+        return "pode aparecer"
+  testes:
+    - ['onde_parou(''/servicos'', {''/'': [''/servicos'', ''/obrigado''], ''/servicos'': [''/preco'']}, set(), set())', '''pode aparecer''']
+    - ['onde_parou(''/promocao'', {''/'': [''/servicos'', ''/obrigado''], ''/servicos'': [''/preco'']}, set(), set())', '''descoberta''']
+    - ['onde_parou(''/obrigado'', {''/'': [''/servicos'', ''/obrigado''], ''/servicos'': [''/preco'']}, {''/obrigado''}, set())', '''rastreamento''']
+    - ['onde_parou(''/obrigado'', {''/'': [''/servicos'', ''/obrigado''], ''/servicos'': [''/preco'']}, set(), {''/obrigado''})', '''indexação''']
+    - ['onde_parou(''/preco'', {''/'': [''/servicos'', ''/obrigado''], ''/servicos'': [''/preco'']}, {''/servicos''}, set())', '''descoberta''']
+    - ['onde_parou(''/obrigado'', {''/'': [''/servicos'', ''/obrigado''], ''/servicos'': [''/preco'']}, {''/obrigado''}, {''/obrigado''})', '''rastreamento''']
+en:
+  inicial: |
+    def where_stopped(page, links, blocked, noindex):
+        pass
+  solucao: |
+    def where_stopped(page, links, blocked, noindex):
+        known, fila = {"/"}, ["/"]
+        while fila:
+            atual = fila.pop()
+            if atual in blocked:
+                continue
+            for destino in links.get(atual, []):
+                if destino not in known:
+                    known.add(destino)
+                    fila.append(destino)
+        if page not in known:
+            return "discovery"
+        if page in blocked:
+            return "crawling"
+        if page in noindex:
+            return "indexing"
+        return "can show up"
+  testes:
+    - ['where_stopped(''/services'', {''/'': [''/services'', ''/thanks''], ''/services'': [''/prices'']}, set(), set())', '''can show up''']
+    - ['where_stopped(''/promo'', {''/'': [''/services'', ''/thanks''], ''/services'': [''/prices'']}, set(), set())', '''discovery''']
+    - ['where_stopped(''/thanks'', {''/'': [''/services'', ''/thanks''], ''/services'': [''/prices'']}, {''/thanks''}, set())', '''crawling''']
+    - ['where_stopped(''/thanks'', {''/'': [''/services'', ''/thanks''], ''/services'': [''/prices'']}, set(), {''/thanks''})', '''indexing''']
+    - ['where_stopped(''/prices'', {''/'': [''/services'', ''/thanks''], ''/services'': [''/prices'']}, {''/services''}, set())', '''discovery''']
+    - ['where_stopped(''/thanks'', {''/'': [''/services'', ''/thanks''], ''/services'': [''/prices'']}, {''/thanks''}, {''/thanks''})', '''crawling''']

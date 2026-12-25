@@ -7,6 +7,23 @@ The Salão Exemplo site has been found. Now there is another problem: the haircu
 
 Technical SEO is the sign and the house number: one address, visible, and a label saying what is inside. It fails because a nice sign brings no traffic by itself. If the content does not answer what people search, a perfect address changes nothing.
 
+## The same salon in a search result
+
+<Camadas lang="en" base={`
+  & .res { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 8px; overflow-wrap: anywhere; }
+  & .url { font-size: .85rem; color: var(--ink-muted); }
+  & .tit { display: block; font-size: 1.15rem; font-weight: 600; color: var(--primary); }
+  & .bom, & .extra { display: none; }
+`} html={`
+  <div class="res"><span class="url">salao.example › cortes</span><span class="tit"><span class="ruim">Home</span><span class="bom">Haircut and beard in Moema | Salão Exemplo</span></span><span class="extra">Tue to Sat, 9am to 7pm · (11) 90000-0001</span></div>
+  <div class="res copia"><span class="url">www.salao.example › cortes/</span><span class="tit"><span class="ruim">Home</span><span class="bom">Haircut and beard in Moema | Salão Exemplo</span></span></div>
+  <div class="res copia"><span class="url">salao.example › cortes?origem=panfleto</span><span class="tit"><span class="ruim">Home</span><span class="bom">Haircut and beard in Moema | Salão Exemplo</span></span></div>
+`} passos={[
+  { nome: "One address", motivo: "A redirect and canonical join the three addresses into one, and they stop competing.", css: "& .copia { display: none; }" },
+  { nome: "A title that says something", motivo: "The page title gives the service, the neighbourhood and the name. Home says nothing.", css: "& .ruim { display: none; } & .bom { display: inline; }" },
+  { nome: "Structured data", motivo: "Hours and phone written for machines may show in the result. Google decides whether to show them.", css: "& .extra { display: block; }" },
+]} legenda="A teaching drawing. Google may rewrite titles and guarantees none of these features." />
+
 ## One address per content
 
 There are three signals, strongest first: permanent redirect, `<link rel="canonical">` and presence in the sitemap ([Google](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls), read on 2026-12-24). For the salon: redirect `www` and the trailing slash, and use `canonical` for the flyer address, which you want to keep accepting.

@@ -17,6 +17,27 @@ The map profile is the salon's shopfront on a busy street: name, hours and a win
 
 The same page says you cannot request or pay for local rank. What it advises: verify the business, keep information complete (including holiday hours), reply to reviews and add photos.
 
+## The profile the customer sees
+
+<Camadas lang="en" base={`
+  & .perfil { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  & .perfil b { display: block; font-size: 1.15rem; }
+  & .perfil span { display: block; margin-top: 6px; }
+  & .novo { display: none; }
+`} html={`
+  <div class="perfil"><b>Salão Exemplo</b>
+    <span class="cat velho">Business</span><span class="cat novo">Hairdresser</span>
+    <span class="tel velho">(11) 3000-0002</span><span class="tel novo">(11) 90000-0001</span>
+    <span class="hor velho">Hours: not given</span><span class="hor novo">25 December holiday: closed</span>
+    <span class="av velho">3 reviews with no reply</span><span class="av novo">3 reviews answered</span>
+    <span class="foto velho">No photos</span><span class="foto novo">Storefront, chairs and three haircuts</span>
+  </div>
+`} passos={[
+  { nome: "The right category", motivo: "The category tells Google which searches the profile suits. That is the relevance part.", css: "& .cat.velho { display: none; } & .cat.novo { display: block; }" },
+  { nome: "Phone and hours", motivo: "The number matches the site, and the holiday shows before someone finds the door closed.", css: "& .tel.velho, & .hor.velho { display: none; } & .tel.novo, & .hor.novo { display: block; }" },
+  { nome: "Photos and replies", motivo: "Someone comparing three salons looks at photos and at how the shop replies. None of this buys position.", css: "& .av.velho, & .foto.velho { display: none; } & .av.novo, & .foto.novo { display: block; }" },
+]} legenda="A made-up profile. Distance to the searcher also counts, and that one you cannot change." />
+
 ## Check that the data match
 
 Before any strategy, name, address and phone must be the same on the site, the map and social media. Different formats muddy the comparison, so normalise:

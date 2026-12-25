@@ -1,0 +1,63 @@
+titulo:
+  pt: "onde o telefone está diferente"
+  en: "where the phone differs"
+enunciado:
+  pt: |
+    Escreva `divergentes(fontes)`. O dicionário traz o telefone publicado em cada lugar, e a chave `"site"` é a referência.
+
+    Devolva, em ordem alfabética, os nomes dos lugares com número diferente do site. Parênteses, espaços, traços e o `+55` não contam como diferença. Lembre que existe o DDD 55.
+  en: |
+    Write `mismatched(sources)`. The dictionary holds the phone published in each place, and the key `"site"` is the reference.
+
+    Return, in alphabetical order, the names of the places whose number differs from the site. Brackets, spaces, dashes and `+55` do not count as a difference. Remember that area code 55 exists.
+dicas:
+  - pt: "Compare só os dígitos."
+    en: "Compare digits only."
+  - pt: "O código do país só sobra quando o número fica com mais de 11 dígitos."
+    en: "The country code is only extra when the number ends up with more than 11 digits."
+  - pt: "Uma função que normaliza, depois um filtro com `sorted`."
+    en: "One function to normalise, then a filter with `sorted`."
+pt:
+  inicial: |
+    def divergentes(fontes):
+        pass
+  solucao: |
+    import re
+
+    def numero(texto):
+        d = re.sub(r"\D", "", texto)
+        if d.startswith("55") and len(d) > 11:
+            d = d[2:]
+        return d
+
+    def divergentes(fontes):
+        certo = numero(fontes["site"])
+        return sorted(k for k, v in fontes.items() if numero(v) != certo)
+  testes:
+    - ['divergentes({''site'': ''(11) 90000-0001'', ''mapa'': ''+55 11 90000-0001'', ''rede'': ''(11) 3000-0002''})', '[''rede'']']
+    - ['divergentes({''site'': ''11 90000-0001'', ''mapa'': ''11900000001''})', '[]']
+    - ['divergentes({''site'': ''(11) 3000-0002'', ''mapa'': ''+55 (11) 3000-0002''})', '[]']
+    - ['divergentes({''site'': ''(55) 3222-0000'', ''mapa'': ''+55 55 3222-0000''})', '[]']
+    - ['divergentes({''rede'': ''(21) 90000-0001'', ''site'': ''(11) 90000-0001'', ''mapa'': ''''})', 'sorted([''mapa'', ''rede''])']
+en:
+  inicial: |
+    def mismatched(sources):
+        pass
+  solucao: |
+    import re
+
+    def number(texto):
+        d = re.sub(r"\D", "", texto)
+        if d.startswith("55") and len(d) > 11:
+            d = d[2:]
+        return d
+
+    def mismatched(sources):
+        certo = number(sources["site"])
+        return sorted(k for k, v in sources.items() if number(v) != certo)
+  testes:
+    - ['mismatched({''site'': ''(11) 90000-0001'', ''map'': ''+55 11 90000-0001'', ''social'': ''(11) 3000-0002''})', '[''social'']']
+    - ['mismatched({''site'': ''11 90000-0001'', ''map'': ''11900000001''})', '[]']
+    - ['mismatched({''site'': ''(11) 3000-0002'', ''map'': ''+55 (11) 3000-0002''})', '[]']
+    - ['mismatched({''site'': ''(55) 3222-0000'', ''map'': ''+55 55 3222-0000''})', '[]']
+    - ['mismatched({''social'': ''(21) 90000-0001'', ''site'': ''(11) 90000-0001'', ''map'': ''''})', 'sorted([''map'', ''social''])']
