@@ -1,0 +1,45 @@
+Os dois últimos cartões da lista ficam mais largos que os outros.
+
+## Mesmo container, cinco itens
+
+Largura 320px, `gap: 10px`.
+
+```css
+.flex { display: flex; flex-wrap: wrap; }
+.flex > i { flex: 1 1 100px; }
+
+.grid { display: grid;
+  grid-template-columns:
+    repeat(auto-fill, minmax(100px, 1fr)); }
+```
+
+<Palpite pergunta="Que largura têm o 4º e o 5º item em cada um?">
+
+Medido no Chromium:
+
+```text
+flex: 100 100 100 / 155 155
+grid: 100 100 100 / 100 100
+```
+
+No flex, cada linha reparte a própria sobra.
+
+</Palpite>
+
+[MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Relationship_with_other_layout_methods) (lida em 24/12/2026).
+
+## Lendo as três propriedades
+
+`flex: 1 1 100px` diz: pode crescer, pode encolher, parte de 100px. Na primeira linha cabem três (300px mais 20px de intervalo). Na segunda sobram dois, que dividem os 310px livres: 155 cada.
+
+`repeat(auto-fill, minmax(100px, 1fr))` diz: crie quantas colunas de pelo menos 100px couberem e reparta a sobra entre elas. Cabem três, e a segunda linha usa as mesmas colunas, deixando uma vazia. É uma grade responsiva sem media query. Trocando `auto-fill` por `auto-fit`, colunas vazias se fecham, o que muda o resultado quando há poucos itens.
+
+## Onde a analogia falha
+
+Flex é gente numa fila que se aperta; grid é assento marcado. Falha porque os dois se combinam: grid na página, flex dentro do cartão.
+
+## Quando não usar
+
+Texto corrido não precisa de nenhum. O erro mais comum é usar grid de 12 colunas por hábito onde um flex bastava.
+
+<ExpliqueVoce conceito="flex-ou-grid" lang="pt" pergunta="Desenhe um layout seu e marque o que é uma direção e o que são duas." />

@@ -1,0 +1,44 @@
+O nome do usuário desce por cinco componentes que não o usam.
+
+## Quem renderiza
+
+```jsx
+<Ctx.Provider value={{ nome, carrinho: n }}>
+  <Nome />   {/* memo; lê nome */}
+  <Solto />  {/* memo; não lê */}
+</Ctx.Provider>
+```
+
+<Palpite pergunta="Só o carrinho muda. Nome renderiza de novo?">
+
+React 19.3.1:
+
+```text
+render App 0
+  render Nome ana
+  render Solto
+render App 1
+  render Nome ana
+```
+
+Sim, embora o nome seja o mesmo e haja `memo`.
+
+</Palpite>
+
+Separar em dois contexts, um para o que muda muito, evita isso. [React](https://react.dev/learn/passing-data-deeply-with-context) (lida em 24/12/2026).
+
+## As três peças
+
+`createContext` cria o canal, o `Provider` publica um valor para tudo o que está abaixo, e `useContext` lê o valor do provedor mais próximo. Sem provedor acima, o leitor recebe o valor padrão passado a `createContext`, o que costuma esconder o esquecimento; um hook próprio que lança erro nesse caso avisa cedo.
+
+Bons candidatos: usuário logado, tema, idioma. Mau candidato: o texto de um campo, que muda a cada tecla. Para estado com muitas regras, combine com `useReducer` e publique o estado num context e o `dispatch` em outro: quem só dispara ações não renderiza quando o estado muda.
+
+## Onde a analogia falha
+
+É o rádio do prédio: quem sintoniza ouve. Falha porque aqui não dá para sintonizar só uma notícia: qualquer mudança no valor acorda todos.
+
+## Quando não usar
+
+Para dois níveis, props são mais claras. O erro mais comum é um context único com tudo do app.
+
+<ExpliqueVoce conceito="context" lang="pt" pergunta="Liste o que no seu app muda pouco e é lido em muitos lugares." />

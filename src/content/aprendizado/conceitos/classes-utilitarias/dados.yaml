@@ -1,0 +1,40 @@
+id: classes-utilitarias
+trilha: frontend
+nivel: 1
+pergunta: { pt: "Como o Tailwind decide que CSS gerar?", en: "How does Tailwind decide which CSS to generate?" }
+resposta:
+  pt: "Ele lê seus arquivos como texto puro e gera regra para cada classe escrita por inteiro. Nome montado em tempo de execução, como text-${cor}-500, não existe no texto e não vira CSS."
+  en: "It reads your files as plain text and generates a rule for each class written in full. A name built at run time, like text-${color}-500, is not in the text and produces no CSS."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "É o erro de Tailwind mais comum em código gerado por IA.", en: "The most common Tailwind slip in AI-written code." }
+fontes:
+  - { titulo: "Tailwind CSS: Detecting classes in source files", url: "https://tailwindcss.com/docs/detecting-classes-in-source-files", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "bg-${cor}-600 gera CSS?", en: "Does bg-${color}-600 generate CSS?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não", en: "No" }
+        explica: { pt: "O nome completo não está escrito.", en: "The full name is not written." }
+      - texto: { pt: "Sim, para todas as cores", en: "Yes, for every colour" }
+        explica: { pt: "Ele não executa o código.", en: "It does not run code." }
+      - texto: { pt: "Só em produção", en: "Only in production" }
+        explica: { pt: "Não.", en: "No." }
+  - pergunta: { pt: "Como variar a cor por uma prop?", en: "How to vary colour by a prop?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Um objeto com as classes inteiras", en: "An object with the full class names" }
+        explica: { pt: "Todas aparecem no texto.", en: "All appear in the text." }
+      - texto: { pt: "Concatenar", en: "Concatenate" }
+        explica: { pt: "Some no build.", en: "Vanishes in the build." }
+      - texto: { pt: "Usar !important", en: "Use !important" }
+        explica: { pt: "Sem relação.", en: "Unrelated." }
+  - pergunta: { pt: "O que md:flex faz?", en: "What does md:flex do?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "flex a partir de 48rem", en: "flex from 48rem up" }
+        explica: { pt: "Mobile first.", en: "Mobile first." }
+      - texto: { pt: "flex só abaixo de 48rem", en: "flex only below 48rem" }
+        explica: { pt: "É o contrário.", en: "The opposite." }
+      - texto: { pt: "flex em tablets apenas", en: "flex on tablets only" }
+        explica: { pt: "Vale daí para cima.", en: "It applies upward." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
