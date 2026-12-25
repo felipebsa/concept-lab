@@ -1,0 +1,68 @@
+You export, load it on the site and the model is gray, without the bevel, with a Blender light that came along uninvited.
+
+## The problem
+
+A `.glb` is not a photo of the Blender viewport. It carries only what the format can describe and only what you told it to include.
+
+<Palpite pergunta="Does a glow made with the render's Bloom effect appear in the file?">
+
+No. A render effect is not part of the model. On the site it would be another effect, made there.
+
+</Palpite>
+
+## Checklist before exporting
+
+| What | Why |
+| --- | --- |
+| **glTF Binary (.glb)** format | one file |
+| **+Y Up** on | converts the up axis |
+| **Apply Modifiers** | exports the modified mesh |
+| Selected only | leaves out camera, light and drafts |
+| **Principled BSDF** materials | become glTF PBR |
+| Textures already as images | procedural nodes do not travel |
+| Compression (Draco) | only if the site has the decoder |
+
+The Blender manual describes these options and lists what is exported: metallic-roughness PBR material, and the unlit one.
+
+## After exporting
+
+Measure the file before publishing. A short check that runs anywhere reads the `.glb` header:
+
+```python roda
+import struct
+
+def header(data):
+    magic, version, size = struct.unpack("<4sII", data[:12])
+    return magic.decode(), version, size
+
+sample = struct.pack("<4sII", b"glTF", 2, 312800)
+print(header(sample))
+print(round(header(sample)[2] / 1024), "KB")
+```
+
+```text saida
+('glTF', 2, 312800)
+305 KB
+```
+
+The sample builds a header with the size of the project's optimized meteor. To see the content (nodes, materials, triangles), use a glTF viewer or glTF Transform's `inspect`.
+
+Felipe's note marked [the +Y Up option as something to confirm](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/notes/threejs/01-scene-camera-renderer-loop/notes.en.md). Confirm it in your version's export panel.
+
+## When not to export the model
+
+If the scene is a fixed render, export frames, not the model. If the shape is simple, build it with geometry in code. The common mistake is exporting the whole work file, with hidden old versions adding weight.
+
+## What looks different even when correct
+
+Blender and the browser do not light alike. Your file's lights, the environment (HDRI) and the viewport color handling are not the material. A correct model can look darker or dull in the scene because the light there is different, and metal with nothing to reflect looks almost black.
+
+Before blaming the exporter, open the `.glb` in a neutral viewer. If it looks right there, the problem is your scene's lighting. If it is wrong there too, the problem is in the file: go back to Blender.
+
+Always compare one thing at a time, noting which option changed between one file and the next, so you know what fixed it.
+
+## How it gets asked
+
+"The model arrived different from Blender. Where do you start?" A good answer separates orientation and scale, modifiers, materials and textures, opens the file in a viewer to learn whether the problem is in the file or in the code, and exports again changing one thing.
+
+<ExpliqueVoce conceito="exportar-para-glb" lang="en" pergunta="Why does a procedural material not reach the site? What do you do?" />

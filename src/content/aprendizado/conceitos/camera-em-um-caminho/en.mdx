@@ -56,6 +56,12 @@ A wide framing cuts the sides on a narrow screen. Pull the camera back or raise 
 
 If only one object needs to be seen, turning the object is easier to control than orbiting. Full-screen camera motion can cause nausea in sensitive people: under reduced motion, swap it for cuts between still positions. The common mistake is a long path that goes through walls because the curve swings wider than expected.
 
+## A bug that shows up late
+
+The camera moves but `near` and `far` stay as before. Along one stretch the floor vanishes or the tower is cut in half, only there. Check the extremes: the shortest distance to an object must exceed `near` and the longest must stay below `far`. Do not fix it with a tiny `near` and a huge `far`: depth precision is shared between them, and nearby surfaces start flickering over each other.
+
+Test the whole path in ten percent steps, stopped at each, before wiring the scroll.
+
 ## How it gets asked
 
 "Make the camera go through three points with scroll." A good answer uses progress as the only input, a curve or interpolation, a separate look target, a portrait adjustment and a motionless alternative.

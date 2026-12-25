@@ -1,0 +1,48 @@
+id: plano-b-da-cena
+trilha: web3d
+nivel: 1
+pergunta:
+  pt: "O que mostrar quando o 3D não deve ou não pode rodar?"
+  en: "What do you show when 3D should not or cannot run?"
+resposta:
+  pt: "Uma imagem parada com o mesmo conteúdo, o texto completo e, se fizer sentido, um botão para ligar a cena. Vale para movimento reduzido, economia de dados, aparelho fraco, WebGL ausente ou script que falhou. O plano B se desenha junto, não depois."
+  en: "A still image with the same content, the full text and, if it makes sense, a button to start the scene. It covers reduced motion, data saver, weak devices, missing WebGL or failed scripts. Plan B is designed alongside, not after."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "Acessibilidade e celular fraco são cobrados em qualquer entrega de site, e a tela vazia é o pior resultado."
+  en: "Accessibility and weak phones are demanded in any site delivery, and an empty screen is the worst outcome."
+prerequisitos: [orcamento-de-quadro]
+codigo:
+  - { repo: woodshop-lsa, commit: f2bd104d9dc6e9780bd2676c23a235cc0e536519, caminho: src/scripts/chapa.js, linhas: "90-91" }
+fontes:
+  - { titulo: "MDN: prefers-reduced-motion", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion", acessado: 2026-12-24 }
+  - { titulo: "W3C: Pause, Stop, Hide", url: "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Com movimento reduzido, qual opção é melhor?", en: "With reduced motion, which is best?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Mostrar o conteúdo parado no estado final, sem nada escondido", en: "Show content still in its final state, nothing hidden" }
+        explica: { pt: "A pessoa pediu menos movimento, não menos informação.", en: "The person asked for less motion, not less information." }
+      - texto: { pt: "Esconder a seção", en: "Hide the section" }
+        explica: { pt: "Ela perde o conteúdo.", en: "They lose the content." }
+      - texto: { pt: "Deixar a animação mais lenta", en: "Slow the animation down" }
+        explica: { pt: "Continua sendo movimento.", en: "It is still motion." }
+  - pergunta: { pt: "O WebGL não está disponível e new WebGLRenderer lança erro. Sem tratar, o que acontece?", en: "WebGL is unavailable and new WebGLRenderer throws. Untreated, what happens?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "O script para ali e o resto que dependia dele não roda", en: "The script stops there and whatever depended on it does not run" }
+        explica: { pt: "Por isso a criação fica dentro de try/catch, com a imagem no lugar.", en: "So creation sits inside try/catch, with the image in place." }
+      - texto: { pt: "O navegador desenha em CPU automaticamente", en: "The browser draws on the CPU automatically" }
+        explica: { pt: "Não conte com isso.", en: "Do not count on it." }
+      - texto: { pt: "A página recarrega", en: "The page reloads" }
+        explica: { pt: "Não recarrega.", en: "It does not." }
+  - pergunta: { pt: "Uma cena gira sozinha sem parar ao lado de um texto. O que a WCAG pede?", en: "A scene spins forever beside text. What does WCAG ask?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Um jeito de pausar, parar ou esconder", en: "A way to pause, stop or hide it" }
+        explica: { pt: "Movimento automático de mais de 5 segundos junto a outro conteúdo precisa de controle.", en: "Auto motion over 5 seconds beside other content needs a control." }
+      - texto: { pt: "Nada, é decorativo", en: "Nothing, it is decorative" }
+        explica: { pt: "Se é essencial ou não muda o caso, mas decoração distrai e conta.", en: "Unless essential, decoration still distracts and counts." }
+      - texto: { pt: "Um texto alternativo basta", en: "Alt text is enough" }
+        explica: { pt: "Ajuda quem não vê, não quem se distrai.", en: "Helps those who cannot see, not those distracted." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

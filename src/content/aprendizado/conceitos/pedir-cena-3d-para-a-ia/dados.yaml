@@ -1,0 +1,47 @@
+id: pedir-cena-3d-para-a-ia
+trilha: web3d
+nivel: 1
+pergunta:
+  pt: "Como pedir uma cena 3D para a IA sem retrabalho?"
+  en: "How do you ask an AI for a 3D scene without rework?"
+resposta:
+  pt: "Diga o que ela não vê: versões, estrutura de arquivos, unidades e posições, aparelho alvo, limites e o que acontece sem movimento. Peça um passo por vez e devolva foto da tela e texto do console a cada passo."
+  en: "Say what it cannot see: versions, file structure, units and positions, target device, limits and what happens without motion. Ask one step at a time and send back a screenshot and console text each step."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "Saber pedir e conferir é a habilidade que o projeto do Felipe busca: usar IA para o código sem deixar de entender."
+  en: "Knowing how to ask and check is the skill this project is after: using AI for code without losing understanding."
+prerequisitos: [revisar-cena-da-ia]
+codigo:
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: notes/threejs/06-efeitos-lab-04/notes.pt-BR.md, linhas: "58-75" }
+fontes:
+  - { titulo: "three.js r187: package.json", url: "https://github.com/mrdoob/three.js/blob/r187/package.json", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Qual pedido tende a dar menos retrabalho?", en: "Which request tends to cause less rework?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Uma fase por vez, com versão, limites e o que conferir", en: "One phase at a time, with version, limits and what to check" }
+        explica: { pt: "Cada passo pode ser visto e corrigido antes do próximo.", en: "Each step can be seen and fixed before the next." }
+      - texto: { pt: "Faça um site 3D incrível com meteoro", en: "Make an amazing 3D site with a meteor" }
+        explica: { pt: "Tudo que importa fica para ela adivinhar.", en: "Everything that matters is left to guess." }
+      - texto: { pt: "O código inteiro de uma vez, sem limites", en: "All code at once, no limits" }
+        explica: { pt: "Um erro no começo se espalha.", en: "An early error spreads." }
+  - pergunta: { pt: "O meteoro não aparece. O que mandar de volta?", en: "The meteor does not show. What to send back?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Print, console e posições e tamanho dos objetos", en: "Screenshot, console, object positions and sizes" }
+        explica: { pt: "São os olhos que ela não tem.", en: "They are the eyes it lacks." }
+      - texto: { pt: "'Não funcionou'", en: "'It did not work'" }
+        explica: { pt: "Não há o que diagnosticar.", en: "Nothing to diagnose." }
+      - texto: { pt: "O mesmo pedido em maiúsculas", en: "The same request in capitals" }
+        explica: { pt: "Não acrescenta informação.", en: "Adds no information." }
+  - pergunta: { pt: "Por que dizer a versão do three.js?", en: "Why state the three.js version?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "A biblioteca muda entre versões e há exemplos antigos por aí", en: "The library changes between versions and old examples abound" }
+        explica: { pt: "Por exemplo, o Clock ficou obsoleto na r183.", en: "For example, Clock was deprecated in r183." }
+      - texto: { pt: "Para a IA ficar mais rápida", en: "To make the AI faster" }
+        explica: { pt: "Não muda a velocidade.", en: "Does not change speed." }
+      - texto: { pt: "Não precisa", en: "It is unnecessary" }
+        explica: { pt: "Precisa: nomes e padrões mudam.", en: "It is needed: names and defaults change." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

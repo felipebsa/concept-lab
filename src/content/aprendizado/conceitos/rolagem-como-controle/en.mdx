@@ -67,6 +67,10 @@ In the meteor, the impact threshold is `0.995` and a flag stops it from repeatin
 
 Text the person must read should not depend on a scrub: if they stop halfway, it stays half visible. On phones, a scene pinned for many screens tires. If the animation is an entrance ornament, firing once is simpler and cheaper. The common mistake is hijacking the scroll by changing page speed: here the page scrolls normally, only the scene follows.
 
+## Test the way back
+
+Scroll to the end, come back slowly, jump to the middle with the scrollbar and reload the page halfway. In every case the scene must show the frame matching that position. If it does not, some value is being accumulated instead of computed.
+
 ## How it gets asked
 
 "How would you sync a 3D scene with scrolling?" A good answer separates the parts: the scroll library writes a number, the loop draws from it, smoothing has a limit, and event triggers use a threshold and a flag.

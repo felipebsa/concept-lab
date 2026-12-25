@@ -56,6 +56,10 @@ A anotação do Felipe deixou em aberto a licença para site de cliente. A [lice
 
 Um botão que muda de cor ou um cartão que sobe ao passar o mouse sai com `transition` do CSS, sem baixar nada, e respeita `prefers-reduced-motion` com três linhas. O GSAP paga o peso quando há sequência, rolagem, valores que não são CSS (como os de uma cena 3D) ou controle no meio do caminho. O erro comum é curva demais: cada elemento com um efeito diferente.
 
+## Duração também é parte da curva
+
+A mesma curva parece outra em 0,2 s e em 1,2 s. Como ponto de partida: resposta a clique ou toque entre 150 e 250 ms, entrada de um bloco entre 400 e 700 ms. Movimento maior na tela pede um pouco mais de tempo. São faixas para começar, não lei: assista no aparelho, e se você percebe que está esperando, está longo.
+
 ## Como cobram isso
 
 "Essa animação parece estranha. O que você mudaria?" Uma boa resposta fala em curva e duração separadamente, escolhe `out` para o que responde à pessoa, `inOut` para o que atravessa a tela e `none` para o que segue rolagem ou dedo.

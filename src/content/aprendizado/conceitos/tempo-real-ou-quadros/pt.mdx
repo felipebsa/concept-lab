@@ -57,6 +57,16 @@ Abrir os 190 de uma vez passaria de 1 GB. Por isso só os vizinhos do quadro atu
 
 Quando há escolha da pessoa (cor, ângulo livre, abrir portas em qualquer ordem) ou dados ao vivo. E se a arte muda toda semana, cada mudança pede renderizar tudo de novo. O erro comum é o inverso: levar para o tempo real uma animação fixa e gastar semanas brigando com luz e desempenho.
 
+## Um meio termo
+
+Há duas opções entre os extremos. Um **vídeo** pesa menos que centenas de imagens, mas pular para um instante exato pela rolagem pode engasgar, dependendo de como o arquivo foi codificado. E uma cena em tempo real simples com texturas que já trazem a luz pintada (baked) deixa a câmera livre por um custo baixo, desde que nada precise mudar de iluminação.
+
+Escolha pelo que a pessoa controla, depois teste a opção mais barata com três segundos de conteúdo no aparelho alvo, antes de produzir tudo.
+
+## Manutenção
+
+Com quadros, quem muda a arte precisa do arquivo do Blender, do tempo de render e de um passo que converte e nomeia as imagens. Deixe esse passo escrito. Com tempo real, a mudança é código ou modelo, e o risco é outro: funcionar na sua máquina e não na do cliente. O orçamento do projeto precisa incluir a manutenção que a escolha pede.
+
 ## Como cobram isso
 
 "Como você faria este efeito de rolagem?" Uma boa resposta pergunta o que a pessoa controla, compara as duas saídas em qualidade, peso, memória e manutenção, e propõe o que mostrar sem movimento.

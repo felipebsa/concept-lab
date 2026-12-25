@@ -56,6 +56,14 @@ A regra WCAG 2.3.1 é não ter mais de três clarões por segundo, a menos que s
 
 Num site de produto, um tremor de tela ou um clarão atrapalham a leitura do que se quer vender. Guarde o impacto para um momento só. O erro comum é cada camada durar o mesmo tempo: tudo começa e termina junto, e perde peso.
 
+## Voltar atrás
+
+A rolagem permite voltar, então o impacto precisa saber se desfazer. No laboratório, quando o progresso cai abaixo do limiar a flag é rearmada, a pedra reaparece e o céu vermelho desce mais depressa do que subiu. As faíscas que já saíram terminam de cair. Decida para cada camada: ela é um evento, que segue até o fim, ou um estado, que acompanha a posição? Misturar os dois sem decidir deixa um céu vermelho sobre um meteoro que ainda está no ar.
+
+## Afinar os números
+
+Ponha cada duração e força numa constante no topo do arquivo, como o `impacto.js` faz, e crie uma tecla ou botão que dispara o efeito sem precisar rolar. Você vai repeti-lo dezenas de vezes até acertar, e rolar a página a cada tentativa cansa.
+
 ## Como cobram isso
 
 "Como você dispara um efeito uma vez só a partir da rolagem?" Uma boa resposta usa limiar, flag que rearma, animação por tempo separada da posição por rolagem, e menciona movimento reduzido.

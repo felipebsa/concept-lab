@@ -47,6 +47,10 @@ Abra o modelo otimizado na cena, na menor e na maior distância em que aparece. 
 
 Se o modelo tem poucos milhares de triângulos, uma textura pequena e carrega rápido no celular que você testou, comprimir adiciona um decodificador para baixar e um passo no processo sem ganho que se note. Meça antes de mexer. O erro comum é otimizar o que não era o gargalo: a cena lenta por causa de sombra ou pixel ratio continua lenta com o modelo menor.
 
+## Guarde o original
+
+A otimização destrói informação. Mantenha o arquivo de origem e um script que gera o otimizado, em vez de salvar por cima. Quando o cliente pedir um enquadramento mais perto, você muda um número no script e gera de novo, sem refazer o modelo. No projeto, o script faz esse papel para o meteoro e a torre.
+
 ## Como cobram isso
 
 "Este site 3D demora 8 segundos para aparecer no celular. O que você faz?" Uma boa resposta mede o peso de cada arquivo, separa download de tempo de desenho, ataca o maior primeiro e diz como confere que a aparência se manteve.

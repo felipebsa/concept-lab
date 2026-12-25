@@ -69,6 +69,14 @@ With reduced motion, show the end: `tl.progress(1)`. All content appears, withou
 
 For one element, a tween is enough. If each part reacts to something different (a click here, the scroll there), putting it all in one timeline ties what is independent, and reversing one reverses all. The common mistake is a long intro that makes people wait to read.
 
+## Labels instead of counting seconds
+
+When the sequence grows, name the moments with `tl.addLabel('intro')` and position by it: `'intro+=0.2'`. Readers get the intent, and moving the label moves everything that depends on it.
+
+## How to debug
+
+A wrong sequence goes by too fast for the eye. Slow the clock with `tl.timeScale(0.2)` and watch in slow motion, or stop at a point with `tl.pause(1.2)` and inspect the values. If an element jumps at the start, two tweens are probably fighting over the same property: the single-writer rule applies here too.
+
 ## How it gets asked
 
 "How would you build this intro with three elements?" A good answer uses a timeline with relative positions, notes the content must be readable early, and handles reduced motion without hiding anything.

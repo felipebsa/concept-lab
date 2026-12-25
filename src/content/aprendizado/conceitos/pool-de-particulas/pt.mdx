@@ -61,6 +61,16 @@ rastro.frustumCulled = false;
 
 Poucas centenas ou milhares vão bem assim. Para dezenas de milhares, o cálculo vai para o shader, na placa de vídeo, o que custa escrever GLSL. Para um brilho parado, uma imagem transparente basta. O erro comum é ritmo por quadro, que dobra o rastro numa tela de 120 Hz.
 
+## O sprite e a ordem de desenho
+
+Sem textura, cada ponto é um quadrado. O laboratório desenha um círculo com borda suave num canvas, uma vez, e os dois sistemas de partículas usam a mesma textura.
+
+Dois ajustes andam juntos com a transparência. `depthWrite: false` impede que uma partícula esconda as de trás e apareçam quadrados recortados. E a névoa deve ficar desligada no material: o comentário no código conta que, quando a névoa ficou vermelha no impacto, as partículas mortas, que deviam ser invisíveis, viraram uma mancha no céu.
+
+## Esconder quando vazio
+
+Quando nenhuma está viva, o laboratório marca o objeto como invisível e não envia os arrays. É uma chamada de desenho e um envio a menos durante a maior parte do tempo.
+
 ## Como cobram isso
 
 "Como você faria muitas partículas sem perder quadros?" Uma boa resposta fala em pool, um único objeto, atualização de arrays sem alocar, tempo em segundos e quando ir para o shader.

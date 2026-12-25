@@ -56,6 +56,12 @@ Um enquadramento largo corta os lados numa tela estreita. Afaste a câmera ou au
 
 Se só um objeto precisa ser visto, girar o objeto é mais fácil de controlar que orbitar. Movimento de câmera em tela cheia pode causar enjoo em quem é sensível: com movimento reduzido, troque por cortes entre posições paradas. O erro comum é um caminho longo que passa por dentro de paredes porque a curva faz a volta mais do que se esperava.
 
+## Um erro que aparece tarde
+
+A câmera se move, mas o `near` e o `far` continuam os de antes. Numa parte do caminho o chão some ou a torre é cortada ao meio, e só ali. Confira os extremos: a menor distância até um objeto precisa ser maior que `near`, e a maior, menor que `far`. Não resolva com `near` minúsculo e `far` gigante: a precisão de profundidade é dividida entre os dois, e superfícies próximas começam a piscar uma sobre a outra.
+
+Teste o caminho inteiro em passos de dez por cento, parado em cada um, antes de ligar a rolagem.
+
 ## Como cobram isso
 
 "Faça a câmera percorrer três pontos conforme a rolagem." Uma boa resposta usa progresso como única entrada, curva ou interpolação, alvo do olhar separado, ajuste para tela em pé e alternativa sem movimento.

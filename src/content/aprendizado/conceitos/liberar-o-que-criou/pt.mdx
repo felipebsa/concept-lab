@@ -70,6 +70,10 @@ Os mipmaps são cópias menores usadas ao longe e somam cerca de um terço.
 
 Numa página que monta a cena uma vez e vive até a pessoa sair, nada é criado nem jogado fora durante o uso, e o navegador limpa tudo ao fechar. Escrever uma rotina de limpeza ali é código sem uso. O erro comum é o oposto: criar geometria ou material dentro do loop, um por quadro. Crie fora e reaproveite.
 
+## O que também fica ligado
+
+Memória não é só geometria. Um `setAnimationLoop` que ninguém parou, um ouvinte de `resize` ou de rolagem e um `ScrollTrigger` antigo continuam vivos depois que a tela mudou, e seguram a cena inteira na memória.
+
 ## Como cobram isso
 
 "Sua aplicação 3D cresce em memória a cada troca de tela. Por onde começa?" Uma boa resposta mede com `renderer.info.memory`, procura criação sem `dispose`, textura esquecida, ouvinte de evento e loop que ficaram ligados.

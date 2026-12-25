@@ -47,6 +47,10 @@ Open the optimized model in the scene at the closest and farthest distance it ap
 
 If the model has a few thousand triangles, a small texture and loads fast on the phone you tested, compressing adds a decoder to download and a step to the process with no noticeable gain. Measure before touching. The common mistake is optimizing what was not the bottleneck: a scene slow from shadows or pixel ratio stays slow with a smaller model.
 
+## Keep the original
+
+Optimization destroys information. Keep the source file and a script that produces the optimized one, instead of saving over it. When the client asks for a closer framing, you change a number in the script and generate again, without remodeling. In the project, a script plays that role for the meteor and the tower.
+
 ## How it gets asked
 
 "This 3D site takes 8 seconds to show on a phone. What do you do?" A good answer measures each file, separates download from draw time, attacks the largest first and says how it checks the look survived.

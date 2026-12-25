@@ -69,6 +69,14 @@ Com movimento reduzido, mostre o fim: `tl.progress(1)`. O conteúdo aparece todo
 
 Para um elemento só, um tween basta. Se cada parte reage a uma coisa diferente (um clique aqui, a rolagem ali), juntar tudo numa timeline amarra o que é independente, e reverter uma reverte todas. O erro comum é uma abertura longa que obriga a pessoa a esperar para ler.
 
+## Rótulos para não contar segundos
+
+Quando a sequência cresce, dê nome aos momentos com `tl.addLabel('entrada')` e posicione por ele: `'entrada+=0.2'`. Quem lê entende a intenção, e mover o rótulo move tudo que depende dele.
+
+## Como depurar
+
+Uma sequência errada passa depressa demais para o olho. Diminua o relógio com `tl.timeScale(0.2)` e assista em câmera lenta, ou pare num ponto com `tl.pause(1.2)` e inspecione os valores. Se um elemento pula no começo, é provável que dois tweens disputem a mesma propriedade: a mesma regra do escritor único vale aqui.
+
 ## Como cobram isso
 
 "Como você faria esta abertura com três elementos?" Uma boa resposta usa timeline com posições relativas, comenta que o conteúdo precisa ser legível cedo, e trata movimento reduzido sem esconder nada.

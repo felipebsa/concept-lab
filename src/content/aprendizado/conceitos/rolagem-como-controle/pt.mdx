@@ -67,6 +67,10 @@ No meteoro, o limiar do impacto é `0.995` e uma flag impede que ele repita enqu
 
 Texto que a pessoa precisa ler não deve depender de um scrub: se ela parar no meio, fica meio visível. Em celular, uma cena presa por muitas telas cansa. Se a animação é um enfeite de entrada, disparar uma vez é mais simples e mais barato. O erro comum é sequestrar a rolagem, mudando a velocidade da página: aqui a página rola normal, só a cena segue.
 
+## Testar o caminho de volta
+
+Role até o fim, volte devagar, pule para o meio com a barra de rolagem e recarregue a página no meio. Em todos os casos a cena precisa mostrar o quadro que corresponde àquela posição. Se não mostrar, algum valor está sendo acumulado em vez de calculado.
+
 ## Como cobram isso
 
 "Como você sincronizaria uma cena 3D com a rolagem?" Uma boa resposta separa as peças: a biblioteca de rolagem escreve um número, o loop desenha a partir dele, há suavização com limite, e gatilhos de evento usam limiar e flag.

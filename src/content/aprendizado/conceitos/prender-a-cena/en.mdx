@@ -57,6 +57,12 @@ With `prefers-reduced-motion`, do not pin: show the scene still at its final sta
 
 If content reads better top to bottom, pinning only delays. On short screens (a phone in landscape) the pinned element can cover everything. And `sticky` is enough when there is no animation sync. The common mistake is pinning and animating the same element, then watching the markers drift.
 
+## How long pinned
+
+Each extra screen of height is one more gesture before reaching content. Start with one or two, watch someone scroll on a phone and cut if they speed up to get past. A progress indicator helps people know the page is not stuck.
+
+Check the keyboard too: with Page Down and Tab, the person must be able to cross the pinned stretch and reach what comes after.
+
 ## How it gets asked
 
 "The section must stay while the animation runs. How?" A good answer compares `sticky` and `pin`, covers reserved space, not animating the pinned element, recalculating on layout changes (`ScrollTrigger.refresh()` when something changes the height) and the reduced-motion alternative.

@@ -1,0 +1,58 @@
+The cabinet came out lovely in Blender. On the site it lies on its side, fills the world and the door opens through its own middle.
+
+## The problem
+
+The file carries the model as it is, with transforms, origins and names. Code can only move well what was prepared for it.
+
+<Palpite pergunta="A door with its origin at the center turns 90 degrees. Where does the hinge edge end up?">
+
+Out of place: it draws an arc around the middle of the door.
+
+</Palpite>
+
+<Cena3D lang="en" nome="pivo" alt="A green door in a frame, half open." legenda="Change the origin and open. The orange ball marks the rotation axis." />
+
+## What to fix before exporting
+
+1. **Origin** where the motion happens: hinge on a door, base for what stands on the floor, center for what rolls.
+2. **Apply** rotation and scale (Ctrl+A in Blender), so values become 0 and 1.
+3. **Real size**: one Blender unit as one meter, if the scene follows that measure.
+4. Clear **names** on every animated part: `left_door`, not `Cube.004`.
+5. **Hierarchy**: what moves together is a child of the same parent.
+
+In Blender the up axis is Z; in glTF and Three.js it is Y. The exporter has the "+Y Up" option to convert.
+
+## In code
+
+```js
+gltf.scene.traverse((part) => {
+  console.log(part.type, part.name);
+});
+const door =
+  gltf.scene.getObjectByName('left_door');
+door.rotation.y = -Math.PI / 2;
+```
+
+[Felipe's note](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/notes/threejs/05-carregar-glb/notes.en.md) sums up what breaks: wrong scale makes the model huge or invisible, wrong origin makes it turn around the wrong point, like the meteor that spun around its base. In the project this was fixed in the optimization script.
+
+## If you cannot change the file
+
+Create a `Group` at the hinge position and put the part inside, offset. The group turns, the door follows. That is what the demo does. It works, and the cost is a position number written in code.
+
+## When not to worry
+
+A model only shown still, with no animation or interaction, can keep origin and names as they came, as long as size and position are right. The common mistake is fixing it in code with numbers that only hold for that file and break on the next export.
+
+## An agreement before the model
+
+If another person, or an AI tool, will produce the model, write the agreement first: list of named parts, where each origin sits, size in meters and what opens or turns. Asking afterwards costs another round.
+
+On receiving it, check in five minutes: list names with `traverse`, load it next to a 1-unit box to see the size, and turn each moving part 45 degrees. What is wrong shows before you write animation on top.
+
+AI-generated models often arrive as a single mesh. In that case there is no door to open until someone separates the parts in Blender.
+
+## How it gets asked
+
+"We got a model and the door must open. What do you ask for or do?" A good answer covers a separate named part, origin at the hinge, applied transforms, how to list names and the parent-group alternative.
+
+<ExpliqueVoce conceito="nomes-origem-e-escala" lang="en" pergunta="Explain origin with the door example, to someone in design." />
