@@ -33,6 +33,17 @@ O clique não falha na hora: o Playwright espera o botão aparecer, até o limit
 
 Essa espera automática é o que permite escrever o teste sem `sleep`. Se você precisa de uma pausa fixa, provavelmente falta esperar por algo visível.
 
+## Ler uma vez ou esperar
+
+A espera automática do clique não se repete numa leitura: `textContent()` espera o elemento existir, mas não espera o texto mudar. Numa página que mostra `salvando…` e meio segundo depois `salvo`, `textContent()` devolve o que há no momento:
+
+```text
+leitura direta:       salvando…
+esperando o texto:    salvo
+```
+
+Comparar o resultado da leitura direta dá um teste que passa ou falha conforme a velocidade da máquina. No `@playwright/test`, `await expect(locator).toHaveText('salvo')` repete a conferência até o texto aparecer ou o tempo acabar.
+
 ## Os três andares
 
 | Teste | Vê | Custo |

@@ -42,6 +42,17 @@ p { color: green; }
 
 Medimos verde no Chromium: `rgb(0, 128, 0)`. O seletor de id perde para um seletor de elemento, porque está numa camada e o outro está fora. E `p { color: green !important }` também vence um `#t` normal. Antes de contar colunas, pergunte se as duas regras estão na mesma camada e com a mesma importância.
 
+## `:is()` e `:where()`
+
+Os dois agrupam seletores, e contam diferente.
+
+```css
+:is(#menu, .a) { color: red; }
+.a.b { color: green; }
+```
+
+Num elemento com as classes `a` e `b`, e sem o id, medimos vermelho no Chromium. `:is()` vale o seletor mais forte da lista, mesmo que quem casou tenha sido `.a`. `:where()` vale sempre zero: `:where(#t)` perde para um simples `p`. Por isso ele serve para estilo de base que qualquer classe deve conseguir trocar.
+
 ## Quando não usar
 
 Evite ids e seletores longos para estilo: depois só algo mais forte os vence. O erro mais comum é empilhar `!important`.
