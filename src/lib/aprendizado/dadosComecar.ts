@@ -1,6 +1,7 @@
 /** Índice de "Por onde começar" e da busca: um arquivo por idioma, baixado só quando alguém procura. */
 import { getCollection } from "astro:content";
 import type { Lang } from "../../i18n/aprendizado";
+import { base } from "../../i18n/aprendizado-base";
 import { conteudo } from "./conteudo";
 import { rotas } from "./rotas";
 import { tradeOffs } from "./trade-offs";
@@ -50,6 +51,7 @@ export async function dadosComecar(lang: Lang): Promise<Item[]> {
   const { linguagens, tecnologias, carreiras } = await stacks();
   const semCrase = (t: string) => t.replaceAll("`", "");
   const itens: Item[] = [
+    { url: `${rotas.comecar(lang)}#base`, tipo: "base", titulo: base[lang].titulo, resumo: base[lang].pede, termos: INICIO, stacks: [], nivel: 1 },
     ...trilhas
       .filter((x) => x.data.aulas.length)
       .map((x) => ({

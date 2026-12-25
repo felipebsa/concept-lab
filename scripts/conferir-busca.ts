@@ -11,6 +11,7 @@ const FRASES: Record<"pt" | "en", [frase: string, pagina: string][]> = {
     ["minha consulta está lenta", "perguntas/sql-consulta-lenta"],
     ["rate limit", "perguntas/be-limite-de-pedidos"],
     ["pydantic v2", "conceito/validacao-com-pydantic"],
+    ["nunca programei", "por-onde-comecar#base"],
     ["nunca programei", "stacks/python"],
     ["quero aprender do zero", "stacks/python"],
     ["o que é programação", "stacks/python"],
@@ -26,6 +27,7 @@ const FRASES: Record<"pt" | "en", [frase: string, pagina: string][]> = {
   ],
   en: [
     ["my query is slow", "perguntas/sql-consulta-lenta"],
+    ["I have never coded", "por-onde-comecar#base"],
     ["I have never coded", "stacks/python"],
     ["learn to code from scratch", "stacks/python"],
     ["how do I store passwords", "conceito/guardar-senha"],

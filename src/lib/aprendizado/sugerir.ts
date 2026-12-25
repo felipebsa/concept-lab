@@ -12,7 +12,7 @@ const NOMES: Record<string, Stack> = {
   algoritmo: "logica", algoritmos: "logica", algorithm: "logica", algorithms: "logica", ia: "ia", ai: "ia",
 };
 
-export const TIPOS_DE_ITEM = ["trilha", "aula", "conceito", "pergunta", "trade-off", "algoritmo", "sistema", "linguagem", "ferramenta", "carreira"] as const;
+export const TIPOS_DE_ITEM = ["trilha", "aula", "conceito", "pergunta", "trade-off", "algoritmo", "sistema", "linguagem", "ferramenta", "carreira", "base"] as const;
 
 export interface Item {
   url: string;
@@ -119,7 +119,7 @@ function preparar(itens: Item[]) {
 }
 
 /** Em pedido de uma palavra só ("python"), e para quem está começando, a visão geral vem antes do detalhe. */
-const GERAIS: Item["tipo"][] = ["linguagem", "trilha", "ferramenta"];
+const GERAIS: Item["tipo"][] = ["base", "linguagem", "trilha", "ferramenta"];
 
 export function sugerir(itens: Item[], texto: string, stacks: Stack[] = [], maximo = 6): Sugestao[] {
   const termos = termosDoPedido(texto);
