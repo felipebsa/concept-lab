@@ -77,6 +77,40 @@ Seta existe em todo programa, e apontar para algo estável não faz mal. Depende
 
 O erro mais comum é o **ciclo**: A importa B e B importa A. Nenhum dos dois muda sozinho, e em Python isso pode até impedir o programa de abrir.
 
+## Dúvida de fórum: "partially initialized module"
+
+É assim que o ciclo aparece em Python, e [quem aprende Django](https://discuss.python.org/t/importerror-cannot-import-name-room-from-partially-initialized-module/16376) costuma encontrá-lo cedo. No sistema de aluguel, o saldo precisa dos pagamentos, e pagar precisa do saldo:
+
+```python
+# app/contratos.py
+from app.pagamentos import total_pago
+
+def saldo(contrato):
+    return contrato["valor"] - total_pago(contrato)
+
+# app/pagamentos.py
+from app.contratos import saldo
+
+def total_pago(contrato):
+    return sum(contrato["pagos"])
+
+def pagar(contrato, valor):
+    if valor > saldo(contrato):
+        raise ValueError("passa do saldo")
+    contrato["pagos"].append(valor)
+```
+
+```text
+ImportError: cannot import name 'saldo'
+from partially initialized module
+'app.contratos' (most likely due to
+a circular import)
+```
+
+O Python começou a ler `contratos`, parou na primeira linha para ler `pagamentos`, e este pediu um `saldo` que ainda não tinha sido definido.
+
+Pôr o `import` dentro da função faz o erro sumir, e o ciclo continua. Olhe as setas: `total_pago` não precisa de ninguém, e `pagar` precisa dos dois. São duas coisas no mesmo arquivo. Leve `pagar` para `app/registrar.py`, que importa `saldo`, e as setas passam a ir num sentido só: registrar, contratos, pagamentos.
+
 ## Como cobram isso
 
 No trabalho, aparece como "se eu mexer aqui, o que quebra?". Quem sabe ler as setas responde olhando quem aponta para o arquivo, e não procurando no susto depois do deploy.

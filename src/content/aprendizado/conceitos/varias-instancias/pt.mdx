@@ -60,6 +60,17 @@ Há ainda o trabalho agendado. Se cada instância tem o seu relógio para "manda
 
 Uma instância bem cuidada atende muito sistema pequeno. Duas custam dinheiro, publicação mais cuidadosa e esses cuidados todos. O erro mais comum é subir a segunda sem procurar o que era global.
 
+## Dúvida de fórum: um servidor só, e a memória muda a cada pedido
+
+[A pergunta](https://eu.pythonanywhere.com/forums/topic/12/) veio de um app Flask: um dicionário global ora tinha o valor novo, ora o velho. Não havia segunda máquina. Havia mais de um **processo**, porque o servidor web costuma subir vários (os *workers*), e cada um tem a sua memória. Repetimos com uma rota que soma 1 numa variável global e oito pedidos seguidos, no Uvicorn 0.58:
+
+```text
+--workers 1:  1 2 3 4 5 6 7 8
+--workers 2:  1 2 3 1 2 4 3 5
+```
+
+São dois contadores se revezando. Por isso "tenho um servidor só" não basta para guardar estado em variável global: conte os processos. No seu computador aparece um, e o erro só surge depois da publicação. Baixar para um worker esconde o problema até o próximo reinício, que zera tudo.
+
 ## Como cobram isso
 
 **Pergunta comum:** "O que precisa mudar para rodar três instâncias?"
