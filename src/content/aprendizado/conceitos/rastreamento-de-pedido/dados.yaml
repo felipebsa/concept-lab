@@ -1,0 +1,32 @@
+id: rastreamento-de-pedido
+trilha: entrega
+nivel: 2
+apelidos: {"pt": ["tracing", "OpenTelemetry", "traceparent", "correlação"], "en": ["tracing", "OpenTelemetry", "traceparent", "correlation id"]}
+pergunta: {"pt": "Como seguir um pedido que passa por vários serviços?", "en": "How do you follow a request across services?"}
+resposta: {"pt": "Cada pedido ganha um identificador que vai junto em toda chamada e aparece em todo log. No rastreamento, cada etapa vira um trecho (span) com duração e o pai, e a árvore mostra onde o tempo foi gasto.", "en": "Each request gets an identifier that travels with every call and appears in every log. In tracing, each step becomes a span with a duration and a parent, and the tree shows where the time went."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Pergunta comum quando há mais de um serviço ou fila.", "en": "A common question once there is more than one service or a queue."}
+portas: []
+prerequisitos: ["log-util"]
+relacionados: ["metricas-e-percentis", "investigar-um-incidente"]
+codigo: []
+fontes:
+  - {"titulo": "W3C: Trace Context", "url": "https://www.w3.org/TR/trace-context/", "acessado": "2026-12-25"}
+  - {"titulo": "OpenTelemetry: Context propagation", "url": "https://opentelemetry.io/docs/concepts/context-propagation/", "acessado": "2026-12-25"}
+quiz:
+  - pergunta: {"pt": "Dois pedidos ao mesmo tempo, logs misturados. O que separa as linhas?", "en": "Two requests at once, logs interleaved. What separates the lines?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Um id criado na entrada e repetido em todo log", "en": "An id created on entry and repeated in every log"}, "explica": {"pt": "Filtrando por ele, sobra a história de um pedido.", "en": "Filtering by it leaves one request's story."}}
+      - {"texto": {"pt": "O horário exato em que cada linha saiu", "en": "The exact time each line came out"}, "explica": {"pt": "Horários se intercalam.", "en": "Times interleave."}}
+      - {"texto": {"pt": "O nome da função", "en": "The function name"}, "explica": {"pt": "Os dois passam por ela.", "en": "Both go through it."}}
+  - pergunta: {"pt": "No traceparent, o que muda quando um serviço chama o próximo?", "en": "In traceparent, what changes when a service calls the next?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "O id do pai", "en": "The parent id"}, "explica": {"pt": "O trace-id segue igual.", "en": "The trace id stays."}}
+      - {"texto": {"pt": "O identificador do rastro inteiro, que é trocado a cada salto", "en": "The whole trace identifier, replaced on every hop"}, "explica": {"pt": "Ele liga tudo.", "en": "It ties everything."}}
+      - {"texto": {"pt": "A versão do formato do cabeçalho", "en": "The header format version"}, "explica": {"pt": "A versão é do padrão.", "en": "It is the standard's version."}}
+  - pergunta: {"pt": "Trecho de 900 ms com um filho de 850 ms. Onde olhar primeiro?", "en": "A 900 ms span with an 850 ms child. Where to look first?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "No filho, onde está quase todo o tempo", "en": "At the child, where nearly all the time is"}, "explica": {"pt": "O tempo do pai já inclui o dele.", "en": "The parent's time already includes it."}}
+      - {"texto": {"pt": "No pai, porque é o maior número que aparece", "en": "At the parent, since it shows the biggest number"}, "explica": {"pt": "O pai inclui o filho.", "en": "The parent includes the child."}}
+      - {"texto": {"pt": "Em nenhum dos dois", "en": "At neither"}, "explica": {"pt": "Depende da rota.", "en": "Depends on the route."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

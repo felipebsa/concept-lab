@@ -1,0 +1,88 @@
+Trocar tudo de uma vez transforma qualquer erro em incidente para todo mundo.
+
+## O problema
+
+Os testes passaram e a versão nova mesmo assim falha com dados de verdade.
+
+## Como funciona
+
+As duas versões ficam no ar, e o balanceador manda uma fatia para a nova: 1%, depois 10%, 50% e 100%. Em cada degrau, espere juntar pedidos e compare com a antiga **no mesmo período**:
+
+```python roda
+def decidir(velha, nova, minimo=1000):
+    erros_v, total_v = velha
+    erros_n, total_n = nova
+    if total_n < minimo:
+        return "esperar"
+    piora = (erros_n / total_n
+             - erros_v / total_v)
+    return "voltar" if piora > 0.005 \
+        else "avançar"
+
+print(decidir((90, 19000), (2, 200)))
+print(decidir((90, 19000), (6, 1200)))
+print(decidir((90, 19000), (40, 1200)))
+```
+
+```text saida
+esperar
+avançar
+voltar
+```
+
+Com 200 pedidos não se decide. Com 1200, seis erros (0,5%, igual à antiga) deixam avançar, e quarenta mandam voltar. Os números do limite são exemplo; o que importa é escrevê-los antes, para ninguém negociar com o gráfico na hora.
+
+## Canário, chave e troca
+
+[Chave de funcionalidade](/aprendizado/conceito/publicar-nao-e-liberar) escolhe **quem vê** um comportamento dentro do mesmo programa. Canário escolhe **qual versão do programa** atende. Na troca azul e verde, há dois ambientes completos e o tráfego vira de uma vez, com volta rápida.
+
+## O banco não volta
+
+As duas versões usam o mesmo banco ao mesmo tempo. Mudança de esquema precisa servir às duas: acrescente a coluna, publique o código que a usa e só muito depois remova a antiga. É o mesmo cuidado de [migrar sem perder dados](/aprendizado/conceito/migracao-sem-perder-dados).
+
+## Quem vai para a versão nova
+
+Se a escolha for sorteada a cada pedido, a mesma pessoa pula entre as duas, e um formulário começado numa pode terminar na outra. Escolhendo por um número estável do usuário, cada um fica de um lado, e aumentar a fatia só **acrescenta** gente:
+
+```python roda
+from hashlib import sha256
+
+def versao(usuario, porcento):
+    h = sha256(str(usuario).encode())
+    n = int(h.hexdigest(), 16) % 100
+    if n < porcento:
+        return "nova"
+    return "velha"
+
+antes = {u for u in range(1000)
+         if versao(u, 5) == "nova"}
+depois = {u for u in range(1000)
+          if versao(u, 20) == "nova"}
+print(antes <= depois)
+```
+
+```text saida
+True
+```
+
+Todos os que viam a nova com 5% continuam vendo com 20%. Ainda assim, um pedido em andamento ou uma mensagem na fila pode ser criado por uma versão e lido pela outra. O formato dos dados precisa ser entendido pelas duas, nos dois sentidos, enquanto durar a publicação. E voltar para a antiga não apaga o que a nova já gravou.
+
+## O que olhar em cada degrau
+
+Erros e tempo não bastam. Olhe também o número que paga a conta: pagamentos concluídos, cadastros finalizados. Uma versão pode responder 200 rápido e esconder o botão de comprar.
+
+## Uma analogia
+
+Provar uma colher antes de servir a panela. A comparação falha porque a colher representa a panela, e 1% do tráfego pode não ter o cliente com o caso estranho.
+
+## Quando não usar
+
+Sistema com pouco tráfego não junta amostra em tempo útil. Ali vale publicar em horário calmo, olhar os erros e ter a volta a um comando de distância. O erro mais comum é fazer canário sem olhar nada.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como publicar uma mudança arriscada?"
+
+Fatia pequena, comparação com a versão atual, limite definido antes, volta automática e banco compatível com as duas.
+
+<ExpliqueVoce conceito="publicacao-canario" lang="pt" pergunta="Que número faria você desligar uma versão nova do seu sistema?" />

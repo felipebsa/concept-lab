@@ -1,0 +1,107 @@
+Payment is slow. There are three services and a queue. Which one is it?
+
+## The problem
+
+Each service has its own log, and nothing says one's line belongs to the same request as another's.
+
+## The identifier that travels
+
+The first service creates an id and passes it on in a header. The W3C standardised `traceparent`: version, trace id, current span id and flags (`cabecalho` is header, `rastro` trace, `trecho` span):
+
+```python roda
+def cabecalho(rastro, trecho):
+    return f"00-{rastro}-{trecho}-01"
+
+def seguinte(cab, novo_trecho):
+    rastro = cab.split("-")[1]
+    return cabecalho(rastro, novo_trecho)
+
+a = cabecalho("4bf92f3577b34da6"
+              "a3ce929d0e0e4736",
+              "00f067aa0ba902b7")
+b = seguinte(a, "b7ad6b7169203331")
+print(a)
+print(b)
+```
+
+```text saida
+00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+00-4bf92f3577b34da6a3ce929d0e0e4736-b7ad6b7169203331-01
+```
+
+The trace id (the long block) is the same on both lines. The span id changes at each step. Put the trace id in **every** log, and searching for it brings the whole story. In a queue, store it with the message, or the trace dies there.
+
+## Spans
+
+Each step records name, start, duration and who called it. Drawn as a tree (`pagar` is pay, `fora dos filhos` outside the children):
+
+```python roda
+trechos = [
+    ("POST /pagar", None, 940),
+    ("consulta pedido", "POST /pagar", 12),
+    ("chamada ao banco", "POST /pagar", 880),
+    ("grava recibo", "POST /pagar", 18),
+]
+for nome, pai, ms in trechos:
+    print(("- " if pai else "") + nome, ms)
+filhos = sum(m for _, p, m in trechos if p)
+print("fora dos filhos:", 940 - filhos)
+```
+
+```text saida
+POST /pagar 940
+- consulta pedido 12
+- chamada ao banco 880
+- grava recibo 18
+fora dos filhos: 30
+```
+
+880 of the 940 ms are in the call to the partner bank (`chamada ao banco`). Without this, someone would spend the day optimising the 12 ms query.
+
+## In practice
+
+**OpenTelemetry** is an open set of libraries that creates spans and propagates the header in many languages, and ships them to the tool you choose. In high traffic systems only a **sample** of traces is kept, and it is worth making sure the failed ones stay.
+
+## Without handing the id around
+
+Nobody wants one more parameter on every function. In Python, `contextvars` keeps the value for the current request, async code included, and the log function fetches it on its own (`pedido` is request, `cobrar` charge):
+
+```python roda
+import contextvars, json
+
+pedido = contextvars.ContextVar("pedido")
+
+def log(evento, **campos):
+    print(json.dumps({"pedido": pedido.get(),
+        "evento": evento, **campos}))
+
+def cobrar():
+    log("cobranca", ms=880)
+
+pedido.set("a1f3")
+log("entrada", rota="/pagar")
+cobrar()
+```
+
+```text saida
+{"pedido": "a1f3", "evento": "entrada", "rota": "/pagar"}
+{"pedido": "a1f3", "evento": "cobranca", "ms": 880}
+```
+
+`cobrar` received nothing and its line carried the id. In a server, a middleware sets the value on entry. One JSON line per event lets the tool filter by field instead of hunting for bits of text.
+
+## An analogy
+
+A parcel's tracking code: the same number at every depot. The comparison breaks because a request can split into several paths at once.
+
+## When not to use it
+
+With one service and one database, a per request id in the log plus the duration is enough. The most common mistake is instrumenting everything and never looking, or leaving personal data in span attributes.
+
+## How it gets asked
+
+**Common question:** "A request is slow and crosses several services. How do you find where?"
+
+Propagated id, spans with durations, a tree. Start with the largest child and say how you would carry it through a queue.
+
+<ExpliqueVoce conceito="rastreamento-de-pedido" lang="en" pergunta="Explain what a trace id solves that the log timestamp does not." />
