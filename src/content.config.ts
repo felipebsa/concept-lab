@@ -10,7 +10,7 @@ import { exercicio } from "./lib/aprendizado/schema-exercicio";
 import { noticia } from "./lib/aprendizado/schema-noticia";
 import { grafico } from "./lib/aprendizado/schema-mercado";
 import { linguagem, tecnologia, caminhoStack } from "./lib/aprendizado/schema-stack";
-import { algoritmo, aula, conceito, pergunta_banco, projeto, simulado, sistema, terminal, tradeOff, trilha } from "./lib/aprendizado/schema";
+import { algoritmo, aula, simulacao, conceito, pergunta_banco, projeto, simulado, sistema, terminal, tradeOff, trilha } from "./lib/aprendizado/schema";
 
 const base = "src/content/aprendizado";
 const semExtensao = (arquivo: string) => arquivo.replace(/\.(yaml|mdx)$/, "");
@@ -23,6 +23,8 @@ export const collections = {
   empresas: lista("entrevistas/empresas", empresa),
   carreiras: lista("carreiras", carreira),
   exercicios: lista("exercicios", exercicio),
+  // Simulação de um conceito: o nome do arquivo é o id dele.
+  simulacoes: lista("simulacoes", simulacao),
   linguagens: lista("linguagens", linguagem),
   // Um arquivo só, com o id como chave.
   tecnologias: defineCollection({ loader: file(`${base}/tecnologias.yaml`), schema: tecnologia }),

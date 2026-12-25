@@ -1,0 +1,45 @@
+titulo: { pt: "Um pagamento entra bem na hora da leitura", en: "A payment lands right in the middle of a read" }
+grupo: { pt: "Como a cópia é protegida", en: "How the copy is protected" }
+lugares:
+  - { id: banco, nome: { pt: "Banco", en: "Database" } }
+  - { id: cache, nome: { pt: "Cache", en: "Cache" } }
+  - { id: painel, nome: { pt: "Pedido do painel", en: "Dashboard request" } }
+  - { id: pagamento, nome: { pt: "Pedido do pagamento", en: "Payment request" } }
+pecas:
+  b1000: { pt: "total 1000", en: "total 1000" }
+  b1500: { pt: "total 1500", en: "total 1500" }
+  c1000: { pt: "cópia 1000", en: "copy 1000" }
+  c1500: { pt: "cópia 1500", en: "copy 1500" }
+  l1000: { pt: "leu 1000", en: "read 1000" }
+  apagar: { pt: "apagar cópia", en: "delete copy" }
+modos:
+  - id: so-apaga
+    nome: { pt: "Só apaga ao gravar", en: "Delete on write only" }
+    falhou: true
+    fim: { pt: "Apagar ao gravar não bastou: a cópia velha foi guardada depois do apagamento e fica até alguém gravar de novo.", en: "Deleting on write was not enough: the old copy was stored after the delete and stays until someone writes again." }
+    quadros:
+      - diz: { pt: "O cache está vazio. O painel pede o total.", en: "The cache is empty. The dashboard asks for the total." }
+        em: { banco: [b1000] }
+      - diz: { pt: "Não há cópia, então o painel lê o banco. A conta é demorada.", en: "There is no copy, so the dashboard reads the database. The sum takes a while." }
+        em: { painel: ["l1000!agora"] }
+      - diz: { pt: "Antes de o painel guardar a cópia, entra um pagamento. Quem grava apaga o cache.", en: "Before the dashboard stores its copy, a payment arrives. The writer deletes the cache." }
+        em: { banco: ["b1500!agora"], painel: [l1000], pagamento: ["apagar!agora"] }
+        notas: { cache: { pt: "já estava vazio", en: "it was already empty" } }
+        pergunta: { pt: "Agora o painel termina e guarda o que leu. O que os próximos pedidos vão receber?", en: "Now the dashboard finishes and stores what it read. What will the next requests get?" }
+      - diz: { pt: "1000. A cópia velha entrou depois do apagamento, e só o próximo pagamento vai apagá-la.", en: "1000. The old copy went in after the delete, and only the next payment will remove it." }
+        em: { cache: ["c1000!erro"], painel: [], pagamento: [] }
+        pergunta: { pt: "Passa uma hora sem pagamentos. O que o painel mostra?", en: "An hour goes by with no payments. What does the dashboard show?" }
+      - diz: { pt: "Ainda 1000, com 1500 no banco.", en: "Still 1000, with 1500 in the database." }
+        em: { painel: ["c1000#2!erro"] }
+  - id: com-prazo
+    nome: { pt: "Apaga e também vence", en: "Delete and also expire" }
+    fim: { pt: "A corrida ainda acontece, mas o erro dura no máximo o prazo. Por isso os dois juntos.", en: "The race still happens, but the error lasts at most as long as the expiry. Hence both together." }
+    quadros:
+      - diz: { pt: "A mesma corrida já aconteceu: o banco tem 1500 e o cache guardou 1000, agora com prazo de 60 segundos.", en: "The same race has happened: the database has 1500 and the cache stored 1000, now with a 60 second expiry." }
+        em: { banco: [b1500], cache: ["c1000!erro"] }
+      - diz: { pt: "Trinta segundos depois, o painel pede o total.", en: "Thirty seconds later, the dashboard asks for the total." }
+        em: { painel: ["c1000#2!erro"] }
+        notas: { cache: { pt: "30 s de 60", en: "30 s of 60" } }
+        pergunta: { pt: "Aos 61 segundos, de onde vem a resposta?", en: "At 61 seconds, where does the answer come from?" }
+      - diz: { pt: "Do banco. A cópia venceu, o painel lê 1500 e guarda de novo.", en: "From the database. The copy expired, so the dashboard reads 1500 and stores it again." }
+        em: { cache: ["c1500!feito"], painel: ["c1500#2!agora"] }
