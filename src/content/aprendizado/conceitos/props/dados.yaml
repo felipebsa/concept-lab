@@ -1,0 +1,42 @@
+id: props
+trilha: frontend
+nivel: 1
+pergunta: { pt: "Quando um componente filho renderiza de novo?", en: "When does a child component render again?" }
+resposta:
+  pt: "Quando o pai renderiza, o filho também renderiza, mesmo com as mesmas props. Props são a entrada, só de leitura. memo pula o filho se elas não mudarem, e só vale quando a renderização pesa."
+  en: "When the parent renders, the child renders too, even with the same props. Props are read-only input. memo skips the child if they are unchanged, and is only worth it when rendering is costly."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "Base para entender desempenho em React.", en: "The base for React performance." }
+prerequisitos: [estado-e-render]
+fontes:
+  - { titulo: "React: State as a Snapshot", url: "https://react.dev/learn/state-as-a-snapshot", acessado: 2026-12-24 }
+  - { titulo: "React: memo", url: "https://react.dev/reference/react/memo", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Pai muda o estado; Filho recebe nome=\"x\" fixo. Filho renderiza?", en: "Parent state changes; Child gets fixed name=\"x\". Does Child render?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Sim", en: "Yes" }
+        explica: { pt: "Sem memo, segue o pai.", en: "Without memo it follows the parent." }
+      - texto: { pt: "Não", en: "No" }
+        explica: { pt: "Precisaria de memo.", en: "That needs memo." }
+      - texto: { pt: "Só a primeira vez", en: "Only the first time" }
+        explica: { pt: "Não.", en: "No." }
+  - pergunta: { pt: "O filho pode alterar uma prop?", en: "May a child change a prop?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não; chama uma função recebida", en: "No; it calls a function it was given" }
+        explica: { pt: "Quem tem o estado muda.", en: "The owner changes it." }
+      - texto: { pt: "Sim", en: "Yes" }
+        explica: { pt: "Props são só leitura.", en: "Props are read-only." }
+      - texto: { pt: "Só objetos", en: "Only objects" }
+        explica: { pt: "Também não.", en: "Not those either." }
+  - pergunta: { pt: "memo com onClick={() => x()} no pai...", en: "memo with onClick={() => x()} in the parent..." }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não pula: a função é nova a cada vez", en: "Does not skip: the function is new each time" }
+        explica: { pt: "A comparação é por referência.", en: "Comparison is by reference." }
+      - texto: { pt: "Pula sempre", en: "Always skips" }
+        explica: { pt: "Não.", en: "No." }
+      - texto: { pt: "Dá erro", en: "Errors" }
+        explica: { pt: "Funciona, sem ganho.", en: "Works, no gain." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

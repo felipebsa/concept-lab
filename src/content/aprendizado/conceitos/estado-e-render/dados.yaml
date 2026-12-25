@@ -1,0 +1,40 @@
+id: estado-e-render
+trilha: frontend
+nivel: 2
+pergunta: { pt: "Por que três setN(n + 1) seguidos somam só um?", en: "Why do three setN(n + 1) in a row add only one?" }
+resposta:
+  pt: "Cada renderização vê uma foto do estado. No clique, n continua o mesmo nas três chamadas. Para acumular, passe uma função: setN(x => x + 1), que recebe o valor da fila."
+  en: "Each render sees a snapshot of state. During the click n stays the same in all three calls. To accumulate, pass a function: setN(x => x + 1), which receives the queued value."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Pergunta quase certa em entrevista de React.", en: "A near-certain React interview question." }
+fontes:
+  - { titulo: "React: State as a Snapshot", url: "https://react.dev/learn/state-as-a-snapshot", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Logo após setN(5), quanto vale n na mesma função?", en: "Right after setN(5), what is n in the same function?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "O valor antigo", en: "The old value" }
+        explica: { pt: "A foto não muda.", en: "The snapshot does not change." }
+      - texto: { pt: "5", en: "5" }
+        explica: { pt: "Só na próxima renderização.", en: "Only next render." }
+      - texto: { pt: "undefined", en: "undefined" }
+        explica: { pt: "Não.", en: "No." }
+  - pergunta: { pt: "Com n = 0, três setN(x => x + 1) resultam em?", en: "With n = 0, three setN(x => x + 1) give?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "3", en: "3" }
+        explica: { pt: "Cada uma recebe a anterior.", en: "Each gets the previous." }
+      - texto: { pt: "1", en: "1" }
+        explica: { pt: "Seria com n + 1.", en: "That is with n + 1." }
+      - texto: { pt: "0", en: "0" }
+        explica: { pt: "Atualiza.", en: "It updates." }
+  - pergunta: { pt: "O que dispara nova renderização?", en: "What triggers a new render?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Uma atualização de estado", en: "A state update" }
+        explica: { pt: "Ou o pai renderizar.", en: "Or the parent rendering." }
+      - texto: { pt: "Mudar uma variável comum", en: "Changing a plain variable" }
+        explica: { pt: "O React não vê.", en: "React does not see it." }
+      - texto: { pt: "console.log", en: "console.log" }
+        explica: { pt: "Não.", en: "No." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

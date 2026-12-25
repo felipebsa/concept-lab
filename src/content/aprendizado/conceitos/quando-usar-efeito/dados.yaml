@@ -1,0 +1,41 @@
+id: quando-usar-efeito
+trilha: frontend
+nivel: 2
+pergunta: { pt: "Quando um useEffect é desnecessário?", en: "When is a useEffect unnecessary?" }
+resposta:
+  pt: "Quando o valor se calcula a partir de props e estado, calcule no render. Quando é resposta a um clique, faça no tratador. Efeito é para sincronizar com algo fora do React."
+  en: "When the value can be computed from props and state, compute it during render. When it answers a click, do it in the handler. Effects are for syncing with something outside React."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Separa quem decorou de quem entendeu hooks.", en: "It separates memorizing hooks from understanding them." }
+prerequisitos: [estado-e-render]
+fontes:
+  - { titulo: "React: You Might Not Need an Effect", url: "https://react.dev/learn/you-might-not-need-an-effect", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "nomeCompleto a partir de nome e sobrenome. Onde?", en: "fullName from first and last. Where?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "No corpo do componente", en: "In the component body" }
+        explica: { pt: "Sempre em dia.", en: "Always up to date." }
+      - texto: { pt: "useEffect e setState", en: "useEffect and setState" }
+        explica: { pt: "Renderiza duas vezes.", en: "Renders twice." }
+      - texto: { pt: "useRef", en: "useRef" }
+        explica: { pt: "Não redesenha.", en: "It does not redraw." }
+  - pergunta: { pt: "Enviar o pedido ao clicar em Comprar. Onde?", en: "Send the order on clicking Buy. Where?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "No onClick", en: "In onClick" }
+        explica: { pt: "É resposta a um evento.", en: "It answers an event." }
+      - texto: { pt: "Num efeito que observa o estado", en: "In an effect watching state" }
+        explica: { pt: "Pode repetir.", en: "It may repeat." }
+      - texto: { pt: "No render", en: "In render" }
+        explica: { pt: "Repetiria sempre.", en: "It would repeat forever." }
+  - pergunta: { pt: "Qual caso pede efeito?", en: "Which case needs an effect?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Conectar a um websocket", en: "Connecting to a websocket" }
+        explica: { pt: "Sistema externo.", en: "External system." }
+      - texto: { pt: "Filtrar uma lista", en: "Filtering a list" }
+        explica: { pt: "Calcule no render.", en: "Compute in render." }
+      - texto: { pt: "Somar um total", en: "Summing a total" }
+        explica: { pt: "Idem.", en: "Same." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

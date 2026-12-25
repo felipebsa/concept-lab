@@ -1,0 +1,40 @@
+id: cascata-e-especificidade
+trilha: frontend
+nivel: 2
+pergunta: { pt: "Duas regras brigam pela mesma cor. Quem ganha?", en: "Two rules fight over the same colour. Who wins?" }
+resposta:
+  pt: "Na mesma origem e camada, a mais específica: id vence qualquer quantidade de classes, e classe vence elemento. No empate, vale a que vem depois na folha, não a ordem das classes no HTML."
+  en: "Within the same origin and layer, the more specific one: an id beats any number of classes, and a class beats an element. On a tie the later rule in the sheet wins, not the class order in the HTML."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Perguntam como o navegador decide conflitos.", en: "People ask how the browser resolves conflicts." }
+fontes:
+  - { titulo: "MDN: Specificity", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Specificity", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "#t contra onze classes encadeadas. Quem ganha?", en: "#t against eleven chained classes. Who wins?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "#t", en: "#t" }
+        explica: { pt: "A coluna do id decide primeiro.", en: "The id column decides first." }
+      - texto: { pt: "As classes", en: "The classes" }
+        explica: { pt: "Não somam até virar id.", en: "They never add up to an id." }
+      - texto: { pt: "A última", en: "The last" }
+        explica: { pt: "Só no empate.", en: "Only on a tie." }
+  - pergunta: { pt: "class=\"y x\", e na folha .x vem antes de .y. Cor?", en: "class=\"y x\", and in the sheet .x comes before .y. Colour?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "A de .y", en: "The .y one" }
+        explica: { pt: "Vale a ordem da folha.", en: "Sheet order counts." }
+      - texto: { pt: "A de .x", en: "The .x one" }
+        explica: { pt: "A ordem no atributo não conta.", en: "Attribute order does not count." }
+      - texto: { pt: "Nenhuma", en: "Neither" }
+        explica: { pt: "Uma vence.", en: "One wins." }
+  - pergunta: { pt: "Primeira reação a uma regra que não pega?", en: "First move when a rule does not apply?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Ver no inspetor qual venceu", en: "See in the inspector which one won" }
+        explica: { pt: "Mostra a regra riscada.", en: "It shows the struck rule." }
+      - texto: { pt: "Pôr !important", en: "Add !important" }
+        explica: { pt: "Só empurra o problema.", en: "It only pushes the problem." }
+      - texto: { pt: "Trocar o navegador", en: "Change browser" }
+        explica: { pt: "Não é isso.", en: "Not that." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
