@@ -109,7 +109,7 @@ The most common mistake is switching `def` to `async def` "to make it faster".
 
 ## From the forums: I opened two tabs and one waited for the other
 
-The route is `def`, it should run in parallel, and still the second request only moves when the first one ends. [The person who asked in FastAPI](https://github.com/fastapi/fastapi/discussions/6679) found that the culprit was the **browser**, which would not repeat the same address before the first response arrived. We measured it with a 1 s `def` route:
+The route is `def`, it should run in parallel, and still the second request only moves when the first one ends. [The person who asked in FastAPI](https://github.com/fastapi/fastapi/discussions/6679) confirmed, after a reply, that the culprit was the **browser**, which would not repeat the same address before the first response arrived. We measured it with a 1 s `def` route:
 
 | Two requests at once | Time |
 | :- | :- |

@@ -109,7 +109,7 @@ O erro mais comum é trocar `def` por `async def` "para ficar mais rápido".
 
 ## Dúvida de fórum: abri duas abas e uma esperou a outra
 
-A rota é `def`, deveria rodar em paralelo, e mesmo assim o segundo pedido só anda quando o primeiro acaba. [Quem perguntou no FastAPI](https://github.com/fastapi/fastapi/discussions/6679) descobriu que o culpado era o **navegador**, que não repetia o mesmo endereço antes de a primeira resposta chegar. Medimos com uma rota `def` de 1 s:
+A rota é `def`, deveria rodar em paralelo, e mesmo assim o segundo pedido só anda quando o primeiro acaba. [Quem perguntou no FastAPI](https://github.com/fastapi/fastapi/discussions/6679) confirmou, depois de uma resposta, que o culpado era o **navegador**, que não repetia o mesmo endereço antes de a primeira resposta chegar. Medimos com uma rota `def` de 1 s:
 
 | Dois pedidos ao mesmo tempo | Tempo |
 | :- | :- |

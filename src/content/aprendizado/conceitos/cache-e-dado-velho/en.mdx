@@ -87,6 +87,28 @@ And measure the hit rate. A cache that hardly ever hits only adds one more place
 
 A balance that authorizes a purchase, an access permission, the stock of the last item: deciding on stale data is expensive. Before caching, check whether the query just needs an index; the [trade-off](/en/aprendizado/trade-offs/cache-ou-consulta-melhor) compares both. The most common mistake is building the key without the owner, and showing one customer another's total.
 
+## From the forums: I changed the result and the cache changed
+
+[The person who reported it to Python](https://bugs.python.org/issue35300) thought `lru_cache` was broken. The same case, with a list of months:
+
+```python roda
+from functools import lru_cache
+
+@lru_cache
+def open_months(contract):
+    return ["jan", "feb"]
+
+months = open_months(7)
+months.remove("jan")           # just for this screen
+print(open_months(7))
+```
+
+```text saida
+['feb']
+```
+
+The cache keeps **the object itself**, not a copy. Whoever received the list and changed it changed what everyone gets next. The maintainers declined to copy every time, because that would cancel the gain, and added a note to the documentation. Return something that cannot change, such as a tuple, or copy before altering. A cache in another service does not have this problem, because the value becomes text on the way in and a new object on the way out.
+
 ## How interviews ask it
 
 **Common question:** "How would you invalidate this cache?"
