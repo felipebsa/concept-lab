@@ -6,6 +6,7 @@
 import { Code } from "astro:components";
 import Aprendizado from "../../layouts/Aprendizado.astro";
 import AvisoIA from "./AvisoIA.astro";
+import DeuConta from "./DeuConta.astro";
 import type { Lang } from "../../i18n/aprendizado";
 import { uiSimulado } from "../../i18n/aprendizado-simulado";
 import { itensDoSimulado, rotaSimulados } from "../../lib/aprendizado/dadosSimulado";
@@ -57,6 +58,7 @@ const textos = { posicao: s.posicao, restam: s.restam, passou: s.passou, levou: 
               <p>{s.deveTer}</p>
               <ul class="pontos">{item.pontos.map((x) => <li><label><input type="checkbox" /><span set:html={x} /></label></li>)}</ul>
               {item.comentada && <div class="rico" set:html={item.comentada} />}
+              <DeuConta conceitos={item.conceitos} lang={lang} />
             </div>
           </details>
         </li>

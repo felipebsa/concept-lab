@@ -1,6 +1,7 @@
 /** Liga cada bancada da página. Nada pesado é baixado antes do primeiro "Testar". */
 import type { EditorView } from "@codemirror/view";
 import type { Caso, Conferencia } from "../../../lib/aprendizado/arnes";
+import { FEITO_E_CONTADO, praticar } from "../pratica";
 import { progresso } from "../progresso";
 import type { Resposta, Saida } from "./tipos";
 
@@ -182,7 +183,8 @@ document.querySelectorAll<HTMLElement>("[data-bancada]").forEach((bancada) => {
         estado.textContent = preencher(textos[todos ? "todos" : "alguns"]!, { n: casos.length, m: certos });
         saida.prepend(listar(casos, data.testes, textos));
         if (todos) {
-          progresso.salvarResposta(`exercicio-feito:${exercicio}`, "1");
+          if (!progresso.resposta(`exercicio-feito:${exercicio}`)) praticar(exercicio!.split(":")[0]!, true);
+          progresso.salvarResposta(`exercicio-feito:${exercicio}`, FEITO_E_CONTADO);
           if (feito) feito.hidden = false;
         }
       }

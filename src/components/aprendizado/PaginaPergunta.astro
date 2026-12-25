@@ -3,6 +3,7 @@
  * Uma pergunta e as que o entrevistador faz em seguida. Com JavaScript, aparece um passo por vez;
  * sem ele, todos ficam na página e cada resposta abre ao tocar.
  */
+import DeuConta from "./DeuConta.astro";
 import Aprendizado from "../../layouts/Aprendizado.astro";
 import AvisoIA from "./AvisoIA.astro";
 import DuasTransacoes from "./DuasTransacoes.astro";
@@ -85,6 +86,7 @@ const passos = await Promise.all(
               )}
               <h3>{b.erroComum}</h3>
               <div class="rico" set:html={s.erro} />
+              <DeuConta conceitos={p.conceitos} lang={lang} />
             </div>
           </details>
           <div class="passo-botoes">

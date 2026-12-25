@@ -39,6 +39,10 @@ export interface Tentativa {
   respostas: string[];
   /** Nota de 0 a 2 por critério, dada pela própria pessoa. */
   notas: Record<string, number>;
+  /** Simulado sorteado: os ids das perguntas que saíram. */
+  perguntas?: string[];
+  /** "Dei conta" (true) ou "Preciso estudar" (false), pela posição da pergunta. */
+  deuConta?: Record<string, boolean>;
 }
 
 export function criarProgresso(obterArmazem: () => Armazem, agora: () => number = Date.now) {
@@ -69,8 +73,8 @@ export function criarProgresso(obterArmazem: () => Armazem, agora: () => number 
     ...(todos()[id] as Partial<Registro> | undefined),
   });
 
-  function gravar(id: string, mudanca: Partial<Registro>) {
-    const registro = { ...ler(id), ...mudanca, atualizado: agora() };
+  function gravar(id: string, mudanca: Partial<Registro>, atualizado = agora()) {
+    const registro = { ...ler(id), ...mudanca, atualizado };
     const tudo = { ...todos(), [id]: registro };
     memoria[id] = registro;
     if (!semArmazem) {
@@ -134,6 +138,7 @@ export function criarProgresso(obterArmazem: () => Armazem, agora: () => number 
       return cartao;
     },
     lista,
+    respostas,
     simulado: (id: string): Tentativa | undefined => {
       const t = simulados()[id];
       return t && Array.isArray(t.respostas) ? t : undefined;
@@ -158,6 +163,11 @@ export function criarProgresso(obterArmazem: () => Armazem, agora: () => number 
     resposta: (chave: string) => respostas()[chave] ?? "",
     salvarResposta: (chave: string, texto: string) => guardar(CHAVE_RESPOSTAS, { ...respostas(), [chave]: texto }),
     marcarEstudado: (id: string, estudado: boolean) => gravar(id, { estudado }),
+    /** Soma um acerto de data desconhecida, sem mudar a data nem a última resposta. */
+    acertoAntigo(id: string) {
+      const r = ler(id);
+      return gravar(id, { acertos: r.acertos + 1, ultimaCerta: r.ultimaCerta ?? true }, r.atualizado);
+    },
     responder(id: string, certo: boolean) {
       const r = ler(id);
       return gravar(id, { acertos: r.acertos + (certo ? 1 : 0), erros: r.erros + (certo ? 0 : 1), ultimaCerta: certo });

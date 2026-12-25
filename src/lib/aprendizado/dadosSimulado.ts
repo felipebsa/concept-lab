@@ -16,7 +16,7 @@ export async function itensDoSimulado(id: string, lang: Lang) {
     s.partes.flatMap((parte) =>
       parte.itens.map(async (item) => {
         if (!("pergunta" in item)) {
-          return [{ parte: parte.nome[lang], texto: item.enunciado[lang], html: await linha(item.enunciado[lang]), trecho: undefined, pontos: await Promise.all(item.pontos.map((p) => linha(p[lang]))), comentada: "" }];
+          return [{ parte: parte.nome[lang], texto: item.enunciado[lang], html: await linha(item.enunciado[lang]), trecho: undefined, conceitos: [] as string[], pontos: await Promise.all(item.pontos.map((p) => linha(p[lang]))), comentada: "" }];
         }
         const p = perguntas.find((x) => x.id === item.pergunta);
         if (!p) throw new Error(`simulados/${id}: a pergunta "${item.pergunta}" não existe no banco`);
@@ -30,6 +30,7 @@ export async function itensDoSimulado(id: string, lang: Lang) {
               texto,
               html: await linha(texto),
               trecho: passo.trecho,
+              conceitos: p.data.conceitos,
               pontos: await Promise.all(passo.boa_resposta.map((x) => linha(x[lang]))),
               comentada: await markdown(passo.comentada[lang]),
             };

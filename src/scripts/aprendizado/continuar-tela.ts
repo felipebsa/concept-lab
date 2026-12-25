@@ -1,4 +1,5 @@
 /** Preenche "Continuar" na abertura. Quem é novo não baixa nada e vê a abertura de sempre. */
+import { contarExerciciosFeitos } from "./pratica";
 import { progresso } from "./progresso";
 import { ondeParou, revisoesDeHoje, type AulaDoMapa } from "./continuar";
 
@@ -8,6 +9,7 @@ const parte = (nome: string) => bloco.querySelector<HTMLElement>(`[data-${nome}]
 const preencher = (m: string, v: Record<string, string | number>) => m.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k]));
 
 function mostrar(mapa: AulaDoMapa[]) {
+  contarExerciciosFeitos();
   const parada = ondeParou(mapa, progresso.todos(), progresso.visita());
   const { quantas, minutos } = revisoesDeHoje(progresso.agenda(), Date.now());
   if (!parada && !quantas) return esconder();

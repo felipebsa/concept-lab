@@ -1,0 +1,24 @@
+---
+/** Os dois botões que contam uma pergunta aberta na revisão. Sem conceito ligado, não há o que contar. */
+import type { Lang } from "../../i18n/aprendizado";
+import { pratica } from "../../i18n/pratica";
+
+interface Props { conceitos: string[]; lang: Lang }
+const { conceitos, lang } = Astro.props;
+const t = pratica[lang];
+---
+{conceitos.length > 0 && (
+  <div class="deu-conta" data-liga={conceitos.join(" ")} role="group" aria-label={t.pergunta} hidden>
+    <p>{t.pergunta} <span>{t.dica}</span></p>
+    <button type="button" class="botao" data-conta="1" aria-pressed="false">{t.sim}</button>
+    <button type="button" class="botao" data-conta="0" aria-pressed="false">{t.nao}</button>
+  </div>
+)}
+<style is:global>
+  .deu-conta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .deu-conta[hidden] { display: none; }
+  .deu-conta p { flex-basis: 100%; margin: 0; }
+  .deu-conta p span { color: var(--ink-muted); font-size: .9rem; }
+  .deu-conta .botao[aria-pressed="true"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--surface-sunken); }
+  .deu-conta .botao[aria-disabled="true"] { opacity: .5; cursor: default; }
+</style>

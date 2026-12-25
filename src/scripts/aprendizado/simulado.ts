@@ -1,4 +1,5 @@
 /** Anda pelo simulado e guarda tudo a cada tecla, para recarregar sem perder. */
+import { ligarDeuConta, ligarMarcas } from "./pratica";
 import { progresso, type Tentativa } from "./progresso";
 
 const pagina = document.querySelector<HTMLElement>("[data-simulado]")!;
@@ -18,6 +19,15 @@ const material = pagina.querySelector<HTMLElement>(".sim-material");
 
 let t: Tentativa | undefined = progresso.simulado(id);
 const salvar = () => progresso.salvarSimulado(id, t);
+const esquecer = itens.map((li, i) => ligarMarcas([...li.querySelectorAll<HTMLInputElement>(".pontos input")], `simulado:${id}:${i}`));
+const contas = itens.flatMap((li, i) => {
+  const grupo = li.querySelector<HTMLElement>(".deu-conta");
+  if (!grupo) return [];
+  return ligarDeuConta(grupo, () => t?.deuConta?.[i], (v) => {
+    (t!.deuConta ??= {})[i] = v;
+    salvar();
+  });
+});
 const minutos = (ate: number) => Math.round((ate - t!.inicio) / 60_000);
 
 function relogio() {
@@ -47,6 +57,7 @@ function mostrar(foco = false) {
   tituloFim.hidden = !t?.fim;
   relogio();
   if (!t) return;
+  contas.forEach((pintar) => pintar());
   const atual = Math.min(t.passo, itens.length - 1);
   itens.forEach((li, i) => {
     li.hidden = !t!.fim && i !== atual;
@@ -127,6 +138,7 @@ recomecar.addEventListener("click", () => {
   recomecar.textContent = textos.recomecar!;
   t = undefined;
   salvar();
+  esquecer.forEach((f) => f());
   mostrar();
   window.scrollTo(0, 0);
 });

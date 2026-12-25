@@ -1,4 +1,5 @@
 /** A tela de revisão. A ordem e os intervalos estão em revisao.ts; o que fica guardado, em progresso.ts. */
+import { contarExerciciosFeitos } from "./pratica";
 import { progresso } from "./progresso";
 import { montarFila, proximaData } from "./revisao";
 import type { PerguntaRevisao } from "../../lib/aprendizado/dadosRevisao";
@@ -130,6 +131,7 @@ function fim(todas: PerguntaRevisao[], acertos: number, total: number, erradas: 
   if (total) titulo.focus();
 }
 
+contarExerciciosFeitos();
 if (!vistos().size) pagina.querySelector(".resumo")!.textContent = textos.resumoNovo!;
 estado.textContent = textos.carregando!;
 fetch(pagina.dataset.dados!)
