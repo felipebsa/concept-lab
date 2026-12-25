@@ -38,10 +38,10 @@ en:
         pass
   solucao: |
     def input_per_version(log):
-        somas = {}
+        sums = {}
         for r in log:
-            somas.setdefault(r["version"], []).append(r["input"])
-        return {v: round(sum(x) / len(x)) for v, x in somas.items()}
+            sums.setdefault(r["version"], []).append(r["input"])
+        return {v: round(sum(x) / len(x)) for v, x in sums.items()}
   testes:
     - ['input_per_version([{''version'': ''v1'', ''input'': 2000}, {''version'': ''v2'', ''input'': 9000}, {''version'': ''v2'', ''input'': 9100}])', '{''v1'': 2000, ''v2'': 9050}']
     - ['input_per_version([])', '{}']

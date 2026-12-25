@@ -39,10 +39,10 @@ en:
         pass
   solucao: |
     def to_delete(customers, today, months):
-        def meses_desde(data):
-            ano, mes = data
-            return (today[0] - ano) * 12 + (today[1] - mes)
-        return [c["name"] for c in customers if meses_desde(c["last"]) > months]
+        def months_since(date):
+            year, month = date
+            return (today[0] - year) * 12 + (today[1] - month)
+        return [c["name"] for c in customers if months_since(c["last"]) > months]
   testes:
     - ['to_delete([{''name'': ''ana'', ''last'': (2025, 11)}, {''name'': ''bia'', ''last'': (2026, 11)}], (2026, 12), 12)', '[''ana'']']
     - ['to_delete([{''name'': ''ana'', ''last'': (2025, 12)}], (2026, 12), 12)', '[]']

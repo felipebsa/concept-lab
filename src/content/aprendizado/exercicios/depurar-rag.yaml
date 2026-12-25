@@ -41,8 +41,8 @@ en:
     def retrieval_hit_rate(cases, k):
         if not cases:
             return 0.0
-        achou = sum(1 for c in cases if c["expected"] in c["sent"][:k])
-        return round(achou / len(cases), 2)
+        hits = sum(1 for c in cases if c["expected"] in c["sent"][:k])
+        return round(hits / len(cases), 2)
   testes:
     - ['retrieval_hit_rate([{''expected'': ''p1'', ''sent'': [''p1'', ''p2'', ''p3'']}, {''expected'': ''p4'', ''sent'': [''p2'', ''p3'', ''p4'']}, {''expected'': ''p9'', ''sent'': [''p1'', ''p2'', ''p3'']}], 3)', '0.67']
     - ['retrieval_hit_rate([{''expected'': ''p1'', ''sent'': [''p1'', ''p2'', ''p3'']}, {''expected'': ''p4'', ''sent'': [''p2'', ''p3'', ''p4'']}, {''expected'': ''p9'', ''sent'': [''p1'', ''p2'', ''p3'']}], 1)', '0.33']

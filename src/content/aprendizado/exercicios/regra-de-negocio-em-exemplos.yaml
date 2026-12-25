@@ -45,8 +45,8 @@ en:
     def refunds_deposit(who, notice, slot):
         if who == "salon":
             return True
-        falta = datetime.fromisoformat(slot) - datetime.fromisoformat(notice)
-        return falta.total_seconds() >= 2 * 60 * 60
+        remaining = datetime.fromisoformat(slot) - datetime.fromisoformat(notice)
+        return remaining.total_seconds() >= 2 * 60 * 60
   testes:
     - ['refunds_deposit(''customer'', ''2026-03-10T07:00'', ''2026-03-10T09:00'')', 'True']
     - ['refunds_deposit(''customer'', ''2026-03-10T07:01'', ''2026-03-10T09:00'')', 'False']
