@@ -71,6 +71,33 @@ A regra para não errar o desfazer: tudo o que você mudou antes de descer, mude
 
 Em Python, para todas as permutações ou combinações sem poda, `itertools` já faz. Se `n` é grande, nenhuma poda garante: procure [programação dinâmica](/aprendizado/conceito/estado-transicao-e-caso-base). O erro mais comum é esquecer de desfazer.
 
+## Dúvida de fórum: por que guardar uma cópia do caminho?
+
+Quem [põe a mesma lista várias vezes dentro de outra](https://discuss.python.org/t/appending-changed-list-to-list/22006) e depois a altera vê todas as entradas mudarem juntas. Aqui, tirar o `[:]` produz o caso extremo:
+
+```python roda
+def sem_copia(itens):
+    achados, caminho = [], []
+    def desce(i):
+        if i == len(itens):
+            achados.append(caminho)     # sem [:]
+            return
+        caminho.append(itens[i])
+        desce(i + 1)
+        caminho.pop()
+        desce(i + 1)
+    desce(0)
+    return achados
+
+print(sem_copia(["a", "b"]))
+```
+
+```text saida
+[[], [], [], []]
+```
+
+A quantidade está certa e o conteúdo sumiu. Existe **um** `caminho` só, e `achados` guardou quatro vezes a mesma lista. No fim, todos os `pop()` já rodaram, e ela está vazia. `caminho[:]` tira uma cópia do momento. Se os itens forem listas que também mudam, a cópia rasa não basta.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Gere todos os subconjuntos. Qual o custo?"

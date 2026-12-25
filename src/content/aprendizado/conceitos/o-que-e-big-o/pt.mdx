@@ -53,6 +53,29 @@ Procurar um nome numa sala. Perguntar a cada pessoa é O(n). Todo mundo apertar 
 
 Big-O não diz qual código é mais rápido com 20 itens. Com entrada pequena, a solução simples e legível ganha. Ele também não vê onde o tempo está de verdade: uma consulta ao banco dentro de um laço O(n) pesa muito mais que mil somas. O erro mais comum é chamar de "O(n)" uma linha como `if x in lista`, dentro de um laço. A linha tem um laço escondido.
 
+## Dúvida de fórum: tem dois laços, então é O(n²)?
+
+[A pergunta no freeCodeCamp](https://forum.freecodecamp.org/t/time-complexity-of-return-largest-numbers-in-arrays-from-basic-algorithm-scripting/465803) era sobre achar o maior número de cada lista dentro de uma lista. Conte os passos em vez dos laços:
+
+```python roda
+def passos(turmas):
+    total = 0
+    for turma in turmas:
+        for nota in turma:
+            total += 1
+    return total
+
+print(passos([[7, 9], [5, 8]]))
+print(passos([[7, 9], [5, 8], [6, 4], [3, 10]]))
+```
+
+```text saida
+4
+8
+```
+
+O dobro de notas, o dobro de passos: é O(n), se `n` é o **total de notas**. O laço de dentro não percorre tudo de novo a cada volta. Ele só pega o pedaço daquela turma. Dá n² quando cada item volta a passar por todos os outros, como nos e-mails do começo. Por isso, diga o que é `n` antes de dizer o custo.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Qual é a complexidade da sua solução, em tempo e em memória?"
