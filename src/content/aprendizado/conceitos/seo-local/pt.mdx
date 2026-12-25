@@ -17,6 +17,27 @@ A [ajuda do Google](https://support.google.com/business/answer/7091?hl=en) (lido
 
 A mesma página diz que não há como pedir nem pagar posição local. O que ela recomenda: verificar o negócio, manter informações completas (inclusive horário especial de feriado), responder avaliações e pôr fotos.
 
+## O perfil que o cliente vê
+
+<Camadas lang="pt" base={`
+  & .perfil { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  & .perfil b { display: block; font-size: 1.15rem; }
+  & .perfil span { display: block; margin-top: 6px; }
+  & .novo { display: none; }
+`} html={`
+  <div class="perfil"><b>Salão Exemplo</b>
+    <span class="cat velho">Estabelecimento</span><span class="cat novo">Cabeleireiro</span>
+    <span class="tel velho">(11) 3000-0002</span><span class="tel novo">(11) 90000-0001</span>
+    <span class="hor velho">Horário: não informado</span><span class="hor novo">Feriado de 25/12: fechado</span>
+    <span class="av velho">3 avaliações sem resposta</span><span class="av novo">3 avaliações respondidas</span>
+    <span class="foto velho">Sem fotos</span><span class="foto novo">Fachada, cadeiras e três cortes</span>
+  </div>
+`} passos={[
+  { nome: "Categoria certa", motivo: "A categoria diz ao Google para quais buscas o perfil serve. É a parte de relevância.", css: "& .cat.velho { display: none; } & .cat.novo { display: block; }" },
+  { nome: "Telefone e horário", motivo: "O número é o mesmo do site, e o feriado aparece antes de alguém dar com a porta fechada.", css: "& .tel.velho, & .hor.velho { display: none; } & .tel.novo, & .hor.novo { display: block; }" },
+  { nome: "Fotos e respostas", motivo: "Quem compara três salões olha as fotos e como a casa responde. Nada disso compra posição.", css: "& .av.velho, & .foto.velho { display: none; } & .av.novo, & .foto.novo { display: block; }" },
+]} legenda="Perfil inventado. A distância até quem procura também pesa, e essa você não muda." />
+
 ## Conferir se os dados batem
 
 Antes de qualquer estratégia, o nome, o endereço e o telefone precisam ser os mesmos no site, no mapa e na rede social. Formatos diferentes confundem a comparação, então normalize:
