@@ -69,3 +69,7 @@ Os tamanhos estão em `src/styles/aprendizado/estudo.css`. Não crie outro sem p
 - [ ] Só com teclado; conteúdo fechado não é lido pelo leitor de tela
 - [ ] Sem JavaScript, o texto aparece
 - [ ] Uma pessoa de fora diz, pela primeira tela, o que é e o que fazer
+
+## Mapa da trilha
+
+No fim de cada trilha, um vidro por conceito. Aceso continua sendo só o que a pessoa estudou. O escolhido ganha contorno, os ligados a ele ficam nítidos e os outros recuam. Fio cheio é o que vem antes; fio pontilhado é o que ele abre. As ligações saem de `prerequisitos` nos dados do conceito, e um teste recusa conceito solto ou ligação que dá volta.

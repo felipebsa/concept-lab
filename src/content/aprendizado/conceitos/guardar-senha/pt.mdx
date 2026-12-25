@@ -118,7 +118,7 @@ print(len(frase), len(frase.encode()))
 63 81
 ```
 
-Uma frase de 63 letras já passa do limite. Cortar em 72 repete o comportamento antigo e serve para conferir hashes que já existem, mas duas senhas iguais nos primeiros 72 bytes continuam valendo uma pela outra. Em sistema novo, Argon2id não tem esse limite. Quem usava `passlib`, parado há anos, encontra na documentação do FastAPI o `pwdlib` no lugar dele. Ponha também um tamanho máximo na rota, bem acima de qualquer frase, para ninguém mandar uma senha de megabytes.
+Uma frase de 63 letras já passa do limite. Cortar em 72 repete o comportamento antigo e serve para conferir hashes que já existem, mas duas senhas iguais nos primeiros 72 bytes continuam valendo uma pela outra. Em sistema novo, Argon2id não tem esse limite. E se a senha é curta e o erro aparece igual? Aí é o `passlib` 1.7.4, de 2020: ao começar, ele testa a biblioteca com uma senha longa de mentira, e o bcrypt 5 recusa. Repetimos com uma senha de 5 letras e deu o mesmo erro. O `passlib` voltou a ter versões no fim de 2026, e a 1.9.6 já não tem esse problema. A documentação do FastAPI hoje usa o `pwdlib`. Ponha também um tamanho máximo na rota, bem acima de qualquer frase, para ninguém mandar uma senha de megabytes.
 
 ## Como cobram isso
 

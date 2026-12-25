@@ -1,0 +1,64 @@
+---
+/** O mapa no fim da trilha: um vidro por conceito. Escolher um mostra o que vem antes e o que ele abre. */
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { conteudo } from "../../lib/aprendizado/conteudo";
+import { mapaDaTrilha } from "../../lib/aprendizado/mapa-trilha";
+import { rotas } from "../../lib/aprendizado/rotas";
+import { traduz } from "../../lib/aprendizado/traduz";
+
+const { lang, id } = Astro.props as { lang: Lang; id: string };
+const t = ui[lang];
+const { trilhas, aulas, conceitos } = await conteudo();
+const daTrilha = trilhas.find((x) => x.id === id)!.data.aulas.map((a) => aulas.find((x) => x.id === `${id}/${a}`)!);
+const linhas = mapaDaTrilha({
+  aulas: daTrilha.map((a) => ({ id: a.id, conceitos: a.data.conceitos })),
+  conceitos: conceitos.map((c) => ({ id: c.id, prerequisitos: c.data.prerequisitos, relacionados: c.data.relacionados })),
+});
+const nos = linhas.flatMap((l) => l.nos);
+const aqui = new Set(nos.map((n) => n.id));
+const nome = (c: string) => conceitos.find((x) => x.id === c)!.data.pergunta[lang];
+/** De que trilha vem o que não está nesta. */
+const deOnde = (c: string) => aqui.has(c) ? undefined : traduz(trilhas.find((x) => x.id === conceitos.find((y) => y.id === c)!.data.trilha)!.data, lang).nome;
+// Começa pelo conceito que mais abre caminho dentro da trilha.
+const peso = (n: (typeof nos)[number]) => n.depois.filter((c) => aqui.has(c)).length;
+const primeiro = nos.reduce((a, b) => (peso(b) > peso(a) ? b : a)).id;
+---
+<section class="mapa" data-mapa data-primeiro={primeiro} aria-labelledby="mapa-titulo" hidden>
+  <h2 id="mapa-titulo">{t.mapa.titulo}</h2>
+  <p>{t.mapa.dica}</p>
+  <div class="mapa-corpo">
+    <div class="mapa-vidros">
+      <svg aria-hidden="true"></svg>
+      <ol>
+        {linhas.map((l) => (
+          <li>
+            <span>{traduz(daTrilha.find((a) => a.id === l.aula)!.data, lang).titulo}</span>
+            <div>
+              {l.nos.map((n) => (
+                <button type="button" aria-pressed="false" aria-label={nome(n.id)} data-no={n.id} data-conceitos={n.id} data-antes={n.antes.join(" ")} data-depois={n.depois.join(" ")}></button>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="mapa-painel" aria-live="polite">
+      {nos.map((n) => (
+        <div data-painel={n.id} hidden>
+          <h3><a href={rotas.conceito(lang, n.id)}>{nome(n.id)}</a></h3>
+          {(["antes", "depois"] as const).map((g) => (
+            <>
+              <h4>{t.seguir[g]}</h4>
+              {n[g].length === 0 ? <p>{t.mapa[g]}</p> : (
+                <ul>{n[g].map((c) => <li><a href={rotas.conceito(lang, c)}>{nome(c)}</a>{deOnde(c) && <small> {t.mapa.emOutra(deOnde(c)!)}</small>}</li>)}</ul>
+              )}
+            </>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+<script>
+  import "../../scripts/aprendizado/mapa";
+</script>

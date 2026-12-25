@@ -28,6 +28,13 @@ export const ui = {
       umaRevisao: "1 pergunta",
       revisoes: "{n} perguntas",
     },
+    mapa: {
+      titulo: "Como os conceitos se ligam",
+      dica: "Cada vidro é um conceito e acende depois que você estuda. Escolha um para ver o que vem antes e o que ele abre.",
+      antes: "Dá para começar por aqui.",
+      depois: "Nenhum outro depende deste.",
+      emOutra: (trilha: string) => `em ${trilha}`,
+    },
     seguir: {
       titulo: "Próximo passo",
       mesmaAula: "Nesta aula",
@@ -399,6 +406,13 @@ Meu sistema: [o que faz, quantas pessoas usam, com o que foi feito]`,
       revisar: "Review today",
       umaRevisao: "1 question",
       revisoes: "{n} questions",
+    },
+    mapa: {
+      titulo: "How the concepts connect",
+      dica: "Each pane is a concept, and it lights up once you have studied it. Pick one to see what comes before it and what it opens.",
+      antes: "You can start here.",
+      depois: "Nothing depends on this one.",
+      emOutra: (trilha: string) => `in ${trilha}`,
     },
     seguir: {
       titulo: "Next step",
