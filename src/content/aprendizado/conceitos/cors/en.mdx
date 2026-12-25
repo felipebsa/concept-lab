@@ -98,6 +98,22 @@ Open the network tab. Is there an `OPTIONS`? What status? A 404 or 401 means the
 
 Front end and API on the same origin, behind a proxy for instance, never meet this. The most common mistake is echoing any origin received and still accepting credentials, which lets any site read a logged-in person's data.
 
+## From the forums: I used no-cors and the response came empty
+
+The CORS error goes away with `mode: "no-cors"`, and then the [status is 0](https://forum.freecodecamp.org/t/node-api-returns-status-0-when-i-try-it-from-the-browser-everything-fine-with-postman/373810) or [`json()` fails](https://forum.freecodecamp.org/t/need-help-json-method-not-working-on-fetch/163688). We repeated it in Chromium, with page and API on different ports and no CORS header on the API:
+
+```js
+const r = await fetch("http://localhost:5702/orders",
+                      { mode: "no-cors" });
+console.log(r.type, r.status, r.ok);
+```
+
+```text
+opaque 0 false
+```
+
+The API received the request and answered. `no-cors` does not unlock reading: it **agrees not to read**, and [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Request/mode) calls that response opaque. It serves to send something without looking at the reply, such as an analytics ping. If you need the data, remove the option and allow the origin on the server. If the API belongs to someone else, call it from your own server.
+
 ## How interviews ask it
 
 A typical question: "it works in Postman and fails in the browser; why?". A good answer explains origin, says the browser is what blocks, describes the preflight, fixes it on the server with a list and warns this does not replace authentication.
