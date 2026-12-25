@@ -41,7 +41,7 @@ export const SKILLS: Skill[] = [
     faz: { pt: "Guia para escrever um servidor MCP, em TypeScript ou Python, e avaliar se o modelo consegue usá-lo.", en: "A guide to writing an MCP server, in TypeScript or Python, and checking that a model can use it." },
     licenca: APACHE,
     executa: { pt: "Scripts de avaliação que sobem ou acessam o servidor MCP e chamam a API da Anthropic com a sua chave.", en: "Evaluation scripts that start or reach the MCP server and call the Anthropic API with your key." },
-    aviso: { pt: "A avaliação gasta crédito de API e manda respostas das ferramentas para o modelo. Use só dados de teste. A guia manda buscar páginas na internet durante o trabalho.", en: "Evaluation spends API credit and sends tool output to the model. Use test data only. The guide tells the model to fetch web pages while working." },
+    aviso: { pt: "A avaliação gasta crédito de API e manda respostas das ferramentas para o modelo. Use só dados de teste. O guia manda buscar páginas na internet durante o trabalho.", en: "Evaluation spends API credit and sends tool output to the model. Use test data only. The guide tells the model to fetch web pages while working." },
     lido: { pt: "SKILL.md, o começo de evaluation.py e a parte de conexão de connections.py.", en: "SKILL.md, the start of evaluation.py and the connection part of connections.py." } },
   { nome: "skill-creator",
     faz: { pt: "Ajuda a escrever uma skill, testar com e sem ela e ajustar a descrição que decide quando é acionada.", en: "Helps write a skill, test with and without it and tune the description that decides when it triggers." },

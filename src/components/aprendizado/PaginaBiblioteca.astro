@@ -9,8 +9,8 @@ import "../../styles/aprendizado/biblioteca.css";
 
 const { lang } = Astro.props as { lang: Lang };
 const s = lang === "pt"
-  ? { titulo: "Skills para IA", resumo: "Uma skill é uma pasta de instruções, às vezes com scripts, que o agente carrega quando precisa. Instalar uma é deixar outra pessoa instruir o seu agente, e rodar o código dela. Leia antes.", origem: "Fonte", licenca: "Licença", executa: "O que executa", aviso: "Cuidado", lido: "O que foi lido", nota: `Lidas em ${SKILLS_LIDO_EM.split("-").reverse().join("/")}, no commit ${SKILLS_COMMIT.slice(0, 7)}. Nenhum script foi rodado. O repositório avisa que elas servem de demonstração e estudo.` }
-  : { titulo: "Skills for AI", resumo: "A skill is a folder of instructions, sometimes with scripts, that the agent loads when needed. Installing one lets someone else instruct your agent, and run their code. Read first.", origem: "Source", licenca: "License", executa: "What it runs", aviso: "Careful", lido: "What was read", nota: `Read on ${SKILLS_LIDO_EM}, at commit ${SKILLS_COMMIT.slice(0, 7)}. No script was run. The repository says they are for demonstration and study.` };
+  ? { titulo: "Skills para IA", aula: "O que é uma skill e quando ela ajuda", resumo: "Uma skill é uma pasta de instruções, às vezes com scripts, que o agente carrega quando precisa. Instalar uma é deixar outra pessoa instruir o seu agente, e rodar o código dela. Leia antes.", origem: "Fonte", licenca: "Licença", executa: "O que executa", aviso: "Cuidado", lido: "O que foi lido", nota: `Lidas em ${SKILLS_LIDO_EM.split("-").reverse().join("/")}, no commit ${SKILLS_COMMIT.slice(0, 7)}. Nenhum script foi rodado. O repositório avisa que elas servem de demonstração e estudo.` }
+  : { titulo: "Skills for AI", aula: "What a skill is and when it helps", resumo: "A skill is a folder of instructions, sometimes with scripts, that the agent loads when needed. Installing one lets someone else instruct your agent, and run their code. Read first.", origem: "Source", licenca: "License", executa: "What it runs", aviso: "Careful", lido: "What was read", nota: `Read on ${SKILLS_LIDO_EM}, at commit ${SKILLS_COMMIT.slice(0, 7)}. No script was run. The repository says they are for demonstration and study.` };
 const t = lang === "pt"
   ? { titulo: "Biblioteca", resumo: "Referências de design e de layout, e skills de IA lidas antes de entrar. Pegue a ideia, nunca o desenho.", pegar: "Pegue", deixar: "Deixe", aviso: `Links abertos em ${VISTO_EM.split("-").reverse().join("/")}. Sites mudam: abra e confira antes de se apoiar numa nota.`, aula: "Como usar uma referência sem copiar" }
   : { titulo: "Library", resumo: "Design and layout references, and AI skills read before listing. Take the idea, never the drawing.", pegar: "Take", deixar: "Leave", aviso: `Links opened on ${VISTO_EM}. Sites change: open and check before relying on a note.`, aula: "How to use a reference without copying" };
@@ -20,6 +20,10 @@ const t = lang === "pt"
     <h1 class="titulo-pagina">{t.titulo}</h1>
     <p>{t.resumo}</p>
     <p><a href={rotas.conceito(lang, "referencia-sem-copia")}>{t.aula}</a></p>
+    <nav class="biblioteca-indice" aria-label={lang === "pt" ? "Partes da biblioteca" : "Library sections"}>
+      {BIBLIOTECA.map((secao) => <a href={`#bib-${secao.id}`}>{secao.nome[lang]}</a>)}
+      <a href="#bib-skills">{s.titulo}</a>
+    </nav>
     {BIBLIOTECA.map((secao) => (
       <section aria-labelledby={`bib-${secao.id}`}>
         <h2 class="to-secao" id={`bib-${secao.id}`}>{secao.nome[lang]}</h2>
@@ -38,6 +42,7 @@ const t = lang === "pt"
     <section aria-labelledby="bib-skills">
       <h2 class="to-secao" id="bib-skills">{s.titulo}</h2>
       <p>{s.resumo}</p>
+      <p><a href={rotas.conceito(lang, "o-que-e-uma-skill")}>{s.aula}</a></p>
       <ul>
         {SKILLS.map((k) => (
           <li>
