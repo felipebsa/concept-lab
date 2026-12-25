@@ -1,0 +1,49 @@
+The detailing shop builds a plans screen. Each plan got a color, so did each button, and "sold out" is red. The customer looks and does not know where to tap.
+
+## The problem
+
+Color draws attention. When everything has color, nothing does. And when the only difference between "available" and "sold out" is color, some people see no difference at all.
+
+<Palpite pergunta="Picture the screen in black and white. What information disappears?">
+
+The states and the difference between buttons go: "sold out" becomes a button like the others.
+
+</Palpite>
+
+<Camadas lang="en" base={`
+  & .plano { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  & .b { border: 0; border-radius: 99px; padding: 6px 14px; font-weight: 600; background: var(--peach); color: var(--on-peach); }
+  & .plano:nth-child(1) b { color: var(--brown); }
+  & .plano:nth-child(2) b { color: var(--primary); }
+  & .b.ouro { background: var(--amber); color: var(--on-amber); }
+  & .b.sem { background: var(--sage); color: var(--on-amber); }
+  & .estado { display: none; }
+`} html={`
+  <div class="plano"><b>Basic R$ 80</b><span><span class="estado">✕ Sold out today </span><button class="b sem" type="button" tabindex="-1">Book</button></span></div>
+  <div class="plano"><b>Detail R$ 180</b><span><button class="b ouro" type="button" tabindex="-1">Book</button></span></div>
+  <div class="plano"><b>Coating R$ 900</b><span><button class="b" type="button" tabindex="-1">Book</button></span></div>
+`} passos={[
+  { nome: "Remove the colors", motivo: "Names and buttons go neutral. Now you can see what is actually written.", css: "& .plano:nth-child(n) b { color: var(--ink); } & .b, & .b.ouro, & .b.sem { background: transparent; color: var(--ink); border: 1px solid var(--border-strong); }" },
+  { nome: "Accent on one action", motivo: "Only the plan the shop sells most gets the full color. It is a decision, and the screen owns it.", css: "& .plano:nth-child(2) .b { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }" },
+  { nome: "State with words", motivo: "The unavailable plan gets a symbol and text, and its button fades. Nothing depends on color alone.", css: "& .estado { display: block; font-size: .85rem; color: var(--ink-muted); } & .b.sem { border-style: dashed; color: var(--ink-muted); }" },
+]} legenda="Teaching example. Made-up prices and buttons that do nothing." />
+
+## Each color has a job
+
+- **Neutrals** (background, surface, text, soft text) take up almost everything.
+- **One accent** says "here is the main action".
+- **State colors** (error, warning, success) appear only when there is a state, always with text or a symbol.
+
+A common tip is 60% neutral, 30% secondary and 10% accent. Use it as a starting point, not a law.
+
+[WCAG criterion 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html), level A, says color must not be the only way to convey information, indicate an action or distinguish an element. The page's own example is a required field marked in red and also with an icon.
+
+It is like a traffic light: color has a fixed meaning and position repeats it (red on top). Whoever cannot see the color uses the position. The comparison breaks because nobody has learned the positions on your screen: you need to write the word.
+
+## When to use more color
+
+Charts with several series need several colors, alongside direct labels and not only a colored legend. Illustration and brand are another matter: there color is content.
+
+The most common mistake is inventing a new color for each new highlight. If two things do the same job, they use the same color.
+
+<ExpliqueVoce conceito="cor-com-funcao" lang="en" pergunta="Describe the job of each color on a screen you use every day. Does any have two?" />

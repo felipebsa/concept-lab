@@ -1,0 +1,43 @@
+The shop wants a new page. The first version has a car photo, the title "Quality and trust" and three cards. It would serve a clinic, an accounting firm or a school just as well.
+
+## The problem
+
+When nothing on screen comes from the business, visitors keep nothing and the owner does not recognize it. Changing color or font does not fix that.
+
+<Palpite pergunta="What does the shop do that no clinic does? How could it show on screen?">
+
+It turns scratched paint into paint that reflects. A strip showing before and after, on the same panel, says it without words.
+
+</Palpite>
+
+<Camadas lang="en" base={`
+  & .h { display: grid; gap: 10px; }
+  & h3 { font-size: 26px; line-height: 1.15; }
+  & .nova { display: none; }
+  & .pintura { height: 90px; display: none; }
+  & .b { justify-self: start; border-radius: 99px; padding: 8px 16px; font-weight: 600; background: var(--primary); color: var(--on-primary); }
+`} html={`
+  <div class="h"><h3><span class="antiga">Quality and trust</span><span class="nova">Your car reflects again</span></h3><p>We take care of your car with dedication.</p><div class="pintura"><span></span></div><span class="b">Learn more</span></div>
+`} passos={[
+  { nome: "A title that fits only here", motivo: "The generic sentence goes. The result the customer wants to see comes in. This is only text, so the next steps give it a drawing.", css: "& .antiga { display: none; } & .nova { display: inline; }" },
+  { nome: "The scratched paint", motivo: "A dull panel appears. It is the problem, visible.", css: "& .pintura { display: flex; background: repeating-linear-gradient(115deg, var(--surface-sunken) 0 6px, var(--border) 6px 7px); }" },
+  { nome: "Half polished", motivo: "The other half reflects. The picture already explains the service.", css: "& .pintura span { flex: 0 0 55%; background: linear-gradient(100deg, var(--brown), var(--primary) 45%, var(--sage) 52%, var(--primary) 60%, var(--brown)); }" }
+]} legenda="Teaching example drawn in CSS. A real site would use photos of the shop's own work." />
+
+## The sentence before the drawing
+
+A **central idea** is a sentence saying which object or image explains the product. With it you can judge each choice: does this help tell it, or just decorate?
+
+Three places to look: what the service **transforms** (the paint), what the customer **sees at the end** (the reflection) and the name or tool of the trade (the polisher). Pick only one.
+
+On concept-lab itself the sentence is ["open the system"](https://github.com/felipebsa/concept-lab/blob/427a0f3f25186cc08b6bc0cf5e3579b401fe8d30/docs/direcao-visual.md): ribbed glass doors that open only when there is something to see. The document also says glass over something that does not open is a mistake. The idea becomes a rule.
+
+It is like the main ingredient of a recipe: it decides the others. The comparison breaks because a page has readers in different hurries, and the idea cannot delay someone who only came for the price.
+
+## When not to use it
+
+A form, an internal dashboard and an error page need clarity before metaphor. And if you cannot find an honest idea, a simple, well organized page beats a forced ornament.
+
+The common mistake is picking the obvious industry symbol (a car, a shield) and calling it an idea.
+
+<ExpliqueVoce conceito="ideia-central" lang="en" pergunta="Pick a business you know and write its central idea sentence. Why would it not fit the shop next door?" />

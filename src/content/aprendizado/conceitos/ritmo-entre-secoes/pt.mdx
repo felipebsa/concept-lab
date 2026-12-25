@@ -1,0 +1,49 @@
+A página da estética cresceu: como funciona, preços, endereço. Cada parte está certa, e o cliente não percebe onde uma acaba e a outra começa.
+
+## O problema
+
+Quando todo espaço é igual, não há hierarquia entre assuntos: o título fica tão perto do texto anterior quanto do próprio. E quando todas as seções têm o mesmo desenho, a rolagem vira um papel de parede.
+
+<Palpite pergunta="Onde você poria mais espaço: antes ou depois de um título de seção?">
+
+Antes. O título pertence ao que vem depois, então o espaço maior fica do lado de cima.
+
+</Palpite>
+
+<Camadas lang="pt" base={`
+  & h3 { font-size: 20px; margin-bottom: 16px; }
+  & p { margin-bottom: 16px; }
+`} html={`
+  <h3>Como funciona</h3><p>Você escolhe o horário.</p><p>A gente confirma por mensagem.</p>
+  <h3>Preços</h3><p>Simples: R$ 80</p><p>Detalhado: R$ 180</p>
+  <h3>Onde estamos</h3><p>Rua das Palmeiras, 40.</p><p>Aberto de terça a sábado.</p>
+`} passos={[
+  { nome: "Uma escala só", motivo: "Dentro da seção, 8px. São valores de uma escala: 8, 16, 32, 64.", css: "& p { margin-bottom: 8px; } & h3 { margin-bottom: 8px; }" },
+  { nome: "Ar entre as seções", motivo: "32px antes de cada novo título. Agora dá para ver onde começa outro assunto.", css: "& h3:not(:first-child) { margin-top: 32px; }" },
+  { nome: "Mudar o formato", motivo: "Preços viram linhas com borda. A troca de desenho avisa que o assunto mudou.", css: "& h3:nth-of-type(2) ~ p { padding: 8px 0; border-bottom: 1px solid var(--border); margin: 0; } & h3:nth-of-type(3) ~ p { border: 0; padding: 0; margin-bottom: 8px; }" }
+]} legenda="Exemplo didático." />
+
+## Ritmo
+
+**Ritmo** aqui é a repetição de poucas distâncias e a variação proposital do desenho. É a [lei da proximidade](https://www.nngroup.com/articles/gestalt-proximity/) em escala de página: pouco dentro, muito entre.
+
+Na prática: escolha quatro ou cinco valores (8, 16, 32, 64), use só eles, e ponha a distância entre seções no contêiner, não em cada elemento. Quando o assunto mudar, o formato pode mudar: texto, depois linhas de preço, depois mapa.
+
+É como música com pausas: sem pausa, as frases se emendam. A comparação falha porque o leitor controla a velocidade e pode pular seções inteiras, então cada uma precisa fazer sentido sozinha.
+
+## No código real
+
+Na [home do Felipe](https://github.com/felipebsa/felipebsa-site/blob/876fe3d6d4528f19415e563acf4def3e3b7c9fff/src/pages/index.astro#L38-L39), o espaço entre os blocos cresce com a altura da tela, e o de dentro do cabeçalho fica fixo:
+
+```css
+main { gap: clamp(1rem, 2.4svh, 1.75rem); }
+header { gap: 0.7rem; }
+```
+
+## Quando não variar
+
+Numa lista de produtos ou num painel, variar o desenho a cada bloco atrapalha a comparação. Ali, a repetição é o que ajuda.
+
+O erro comum é variar por variar: três estilos diferentes para o mesmo tipo de conteúdo.
+
+<ExpliqueVoce conceito="ritmo-entre-secoes" lang="pt" pergunta="Por que o espaço antes de um título deve ser maior que o depois?" />

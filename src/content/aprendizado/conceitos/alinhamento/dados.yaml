@@ -1,0 +1,46 @@
+id: alinhamento
+trilha: design
+nivel: 1
+pergunta:
+  pt: "Por que uma tela parece torta mesmo sem nada torto?"
+  en: "Why does a screen look crooked when nothing is tilted?"
+resposta:
+  pt: "Porque cada elemento começa num ponto diferente. Escolha poucas linhas verticais e encoste tudo nelas. Texto corrido alinha à esquerda; números que se comparam alinham à direita, com algarismos de mesma largura."
+  en: "Because every element starts at a different point. Pick few vertical lines and snap everything to them. Running text aligns left; numbers you compare align right, with equal-width digits."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "É o ajuste mais pedido em revisão de interface e aparece em qualquer tabela de preços."
+  en: "It is the most requested fix in interface reviews and shows up in any price table."
+prerequisitos: [agrupar-com-espaco]
+relacionados: [hierarquia-visual]
+fontes:
+  - { titulo: "MDN: font-variant-numeric", url: "https://developer.mozilla.org/docs/Web/CSS/font-variant-numeric", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Um recibo lista R$ 8,00, R$ 1.200,00 e R$ 45,50. Como alinhar os valores?", en: "A receipt lists R$ 8.00, R$ 1,200.00 and R$ 45.50. How should the values align?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "À direita, com tabular-nums", en: "Right, with tabular-nums" }
+        explica: { pt: "Unidade fica sob unidade e o tamanho do número passa a ser visível.", en: "Units line up under units and the size of each number becomes visible." }
+      - texto: { pt: "Centralizados", en: "Centered" }
+        explica: { pt: "As casas decimais ficam espalhadas e comparar exige ler um por um.", en: "Decimals scatter and comparing means reading one at a time." }
+      - texto: { pt: "À esquerda, como o resto do texto", en: "Left, like the rest of the text" }
+        explica: { pt: "O começo alinha, mas 8 e 1.200 parecem ter o mesmo porte.", en: "The starts line up, but 8 and 1,200 look the same size." }
+  - pergunta: { pt: "Centralizar um parágrafo de cinco linhas traz qual problema?", en: "What is wrong with centering a five-line paragraph?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Cada linha começa num lugar e o olho precisa procurar", en: "Each line starts elsewhere and the eye has to search" }
+        explica: { pt: "Na volta de linha, o olho vai para um ponto fixo. Centralizado, ele muda.", en: "On each return the eye goes to a fixed spot. Centered, it moves." }
+      - texto: { pt: "O navegador não quebra linhas centralizadas", en: "The browser does not wrap centered text" }
+        explica: { pt: "Quebra normalmente.", en: "It wraps normally." }
+      - texto: { pt: "Leitores de tela leem fora de ordem", en: "Screen readers read it out of order" }
+        explica: { pt: "O alinhamento é visual e não muda a ordem da leitura.", en: "Alignment is visual and does not change reading order." }
+  - pergunta: { pt: "Uma tela tem blocos começando em 16, 20, 24 e 31px. Qual a melhor correção?", en: "A screen has blocks starting at 16, 20, 24 and 31px. Best fix?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Um recuo só, dado pelo contêiner", en: "A single indent, given by the container" }
+        explica: { pt: "Se o contêiner dá o recuo, os filhos não têm como divergir.", en: "If the container sets the indent, children cannot drift." }
+      - texto: { pt: "Ajustar margem por margem até parecer certo", en: "Nudge margins one by one until it looks right" }
+        explica: { pt: "Volta a sair do lugar no próximo componente.", en: "It drifts again with the next component." }
+      - texto: { pt: "Centralizar todos os blocos", en: "Center every block" }
+        explica: { pt: "Larguras diferentes centralizadas começam em pontos diferentes.", en: "Centered blocks of different widths start at different points." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

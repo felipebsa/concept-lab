@@ -1,0 +1,43 @@
+A estética quer uma página nova. A primeira versão tem uma foto de carro, o título "Qualidade e confiança" e três cartões. Serve também para uma clínica, uma contabilidade ou uma escola.
+
+## O problema
+
+Quando nada na tela vem do negócio, o visitante não guarda nada e o dono não se reconhece. Trocar a cor ou a fonte não muda isso.
+
+<Palpite pergunta="O que a estética faz que nenhuma clínica faz? Como isso poderia aparecer na tela?">
+
+Ela transforma pintura riscada em pintura que reflete. Uma faixa que mostra o antes e o depois, com o mesmo pedaço de lataria, diz isso sem texto.
+
+</Palpite>
+
+<Camadas lang="pt" base={`
+  & .h { display: grid; gap: 10px; }
+  & h3 { font-size: 26px; line-height: 1.15; }
+  & .nova { display: none; }
+  & .pintura { height: 90px; display: none; }
+  & .b { justify-self: start; border-radius: 99px; padding: 8px 16px; font-weight: 600; background: var(--primary); color: var(--on-primary); }
+`} html={`
+  <div class="h"><h3><span class="antiga">Qualidade e confiança</span><span class="nova">Seu carro volta a refletir</span></h3><p>Cuidamos do seu carro com dedicação.</p><div class="pintura"><span></span></div><span class="b">Saiba mais</span></div>
+`} passos={[
+  { nome: "Um título que só serve aqui", motivo: "Sai a frase genérica. Entra o resultado que o cliente quer ver. A troca é só de texto, por isso os passos seguintes dão o desenho.", css: "& .antiga { display: none; } & .nova { display: inline; }" },
+  { nome: "A pintura riscada", motivo: "Aparece um pedaço de lataria fosca. É o problema, visível.", css: "& .pintura { display: flex; background: repeating-linear-gradient(115deg, var(--surface-sunken) 0 6px, var(--border) 6px 7px); }" },
+  { nome: "Metade polida", motivo: "A outra metade reflete. A imagem já explica o serviço.", css: "& .pintura span { flex: 0 0 55%; background: linear-gradient(100deg, var(--brown), var(--primary) 45%, var(--sage) 52%, var(--primary) 60%, var(--brown)); }" }
+]} legenda="Exemplo didático desenhado em CSS. Um site real usaria foto do próprio trabalho." />
+
+## A frase antes do desenho
+
+A **ideia central** é uma frase que diz qual objeto ou imagem explica o produto. Com ela, cada escolha se julga: isso ajuda a contar, ou só enfeita?
+
+Três lugares para procurar: o que o serviço **transforma** (a pintura), o que o cliente **vê no fim** (o reflexo) e o nome ou a ferramenta do ofício (a politriz). Escolha uma só.
+
+No próprio concept-lab a frase é ["abra o sistema"](https://github.com/felipebsa/concept-lab/blob/427a0f3f25186cc08b6bc0cf5e3579b401fe8d30/docs/direcao-visual.md): portas de vidro canelado que só se abrem quando há o que ver. O documento ainda diz que vidro sobre algo que não abre é erro. A ideia vira regra.
+
+É como o fio condutor de uma receita: o ingrediente principal decide os outros. A comparação falha porque uma página pode ter leitores com pressas diferentes, e a ideia não pode atrasar quem veio só pelo preço.
+
+## Quando não usar
+
+Um formulário, um painel interno e uma página de erro pedem clareza antes de metáfora. E se você não achar uma ideia honesta, prefira uma página simples e bem organizada a um enfeite forçado.
+
+O erro comum é escolher o símbolo óbvio do setor (um carro, um escudo) e achar que isso é uma ideia.
+
+<ExpliqueVoce conceito="ideia-central" lang="pt" pergunta="Escolha um negócio que você conhece e escreva a frase da ideia central. Por que ela não serve a um vizinho dele?" />

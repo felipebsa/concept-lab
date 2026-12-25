@@ -1,0 +1,46 @@
+id: contraste-de-texto
+trilha: design
+nivel: 2
+apelidos: { pt: ["WCAG 4.5:1", "luminância relativa", "cinza claro"], en: ["WCAG 4.5:1", "relative luminance", "light gray"] }
+pergunta: { pt: "Como saber se o texto dá para ler sobre aquele fundo?", en: "How do you know the text is readable on that background?" }
+resposta:
+  pt: "Meça a razão de contraste. O mínimo AA é 4,5:1 para texto normal e 3:1 para texto grande, sem arredondar. Cinza claro em branco costuma reprovar. Calcule, ou use a ferramenta do navegador."
+  en: "Measure the contrast ratio. The AA minimum is 4.5:1 for normal text and 3:1 for large text, without rounding. Light gray on white usually fails. Compute it or use the browser tool."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Contraste é o item de acessibilidade mais verificado, e o número 4,5:1 aparece em entrevista de front-end.", en: "Contrast is the most checked accessibility item, and 4.5:1 comes up in front-end interviews." }
+prerequisitos: [hierarquia-visual]
+relacionados: [cor-com-funcao]
+codigo:
+  - { repo: felipebsa-site, caminho: src/styles/base.css, commit: 876fe3d6d4528f19415e563acf4def3e3b7c9fff, linhas: "13-19" }
+fontes:
+  - { titulo: "W3C: Understanding SC 1.4.3 Contrast (Minimum)", url: "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html", acessado: 2026-12-24 }
+  - { titulo: "W3C: Understanding SC 1.4.11 Non-text Contrast", url: "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Um texto normal mede 4,48:1. Passa no AA?", en: "Normal text measures 4.48:1. Does it pass AA?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não, o limite não se arredonda", en: "No, the threshold is not rounded" }
+        explica: { pt: "Abaixo de 4,5 reprova, mesmo por pouco.", en: "Below 4.5 fails, however slightly." }
+      - texto: { pt: "Sim, 4,48 arredonda para 4,5", en: "Yes, 4.48 rounds to 4.5" }
+        explica: { pt: "A norma diz que não se arredonda.", en: "The standard says no rounding." }
+      - texto: { pt: "Sim, 3:1 é o mínimo de texto", en: "Yes, 3:1 is the text minimum" }
+        explica: { pt: "3:1 vale para texto grande e componentes.", en: "3:1 is for large text and components." }
+  - pergunta: { pt: "Qual texto pode usar 3:1?", en: "Which text may use 3:1?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Um título de 32px", en: "A 32px heading" }
+        explica: { pt: "Conta como grande: a partir de cerca de 24px, ou 18,5px em negrito.", en: "It counts as large: from about 24px, or 18.5px bold." }
+      - texto: { pt: "A legenda de 12px", en: "The 12px caption" }
+        explica: { pt: "Texto pequeno precisa de 4,5.", en: "Small text needs 4.5." }
+      - texto: { pt: "Um parágrafo em negrito de 14px", en: "A bold 14px paragraph" }
+        explica: { pt: "O negrito só conta como grande a partir de cerca de 18,5px.", en: "Bold only counts as large from about 18.5px." }
+  - pergunta: { pt: "Texto branco sobre o âmbar #dfb764 mede 1,9:1. O que fazer?", en: "White text on amber #dfb764 measures 1.9:1. What to do?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Usar texto escuro sobre o âmbar", en: "Use dark text on the amber" }
+        explica: { pt: "O par com #22241a mede 8,3:1.", en: "The pair with #22241a measures 8.3:1." }
+      - texto: { pt: "Aumentar o texto branco até ficar grande", en: "Enlarge the white text until it counts as large" }
+        explica: { pt: "1,9 reprova até o limite de 3:1.", en: "1.9 fails even the 3:1 limit." }
+      - texto: { pt: "Colocar uma sombra no texto", en: "Add a text shadow" }
+        explica: { pt: "Não muda a razão entre texto e fundo de forma confiável.", en: "It does not reliably change the text to background ratio." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

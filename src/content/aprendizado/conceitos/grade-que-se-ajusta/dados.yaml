@@ -1,0 +1,43 @@
+id: grade-que-se-ajusta
+trilha: design
+nivel: 2
+apelidos: { pt: ["auto-fit", "minmax", "responsivo", "reflow"], en: ["auto-fit", "minmax", "responsive", "reflow"] }
+pergunta: { pt: "Como fazer a grade se ajustar sem escrever um breakpoint por tela?", en: "How does a grid adapt without a breakpoint per screen?" }
+resposta:
+  pt: "Com repeat(auto-fit, minmax(min(16rem, 100%), 1fr)): cabem quantas colunas de pelo menos 16rem houver, e elas esticam para preencher. O min(..., 100%) evita estouro em telas estreitas."
+  en: "With repeat(auto-fit, minmax(min(16rem, 100%), 1fr)): as many columns of at least 16rem as fit, stretched to fill. The min(..., 100%) prevents overflow on narrow screens."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Aparece em desafios de layout e resolve a maior parte das listas de cartões do dia a dia.", en: "It shows up in layout challenges and solves most everyday card lists." }
+relacionados: [grade-em-colunas]
+fontes:
+  - { titulo: "MDN: repeat()", url: "https://developer.mozilla.org/docs/Web/CSS/repeat", acessado: 2026-12-24 }
+  - { titulo: "W3C: Understanding SC 1.4.10 Reflow", url: "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Contêiner de 700px, colunas de no mínimo 200px, intervalo de 16px. Quantas cabem?", en: "700px container, 200px minimum columns, 16px gap. How many fit?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "3", en: "3" }
+        explica: { pt: "3 × 200 + 2 × 16 = 632. Quatro pediriam 848.", en: "3 × 200 + 2 × 16 = 632. Four would need 848." }
+      - texto: { pt: "2", en: "2" }
+        explica: { pt: "Sobra espaço para mais uma.", en: "There is room for one more." }
+      - texto: { pt: "4", en: "4" }
+        explica: { pt: "848px não cabe em 700.", en: "848px does not fit in 700." }
+  - pergunta: { pt: "Há só 2 cartões numa grade larga. auto-fit ou auto-fill para eles esticarem?", en: "Only 2 cards in a wide grid. auto-fit or auto-fill to stretch them?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "auto-fit", en: "auto-fit" }
+        explica: { pt: "Colapsa as colunas vazias e as cheias esticam.", en: "It collapses empty tracks so filled ones stretch." }
+      - texto: { pt: "auto-fill", en: "auto-fill" }
+        explica: { pt: "Mantém as colunas vazias, e os cartões ficam estreitos.", en: "It keeps empty tracks, so cards stay narrow." }
+      - texto: { pt: "Nenhum dos dois muda nada", en: "Neither changes anything" }
+        explica: { pt: "Com colunas vazias, há diferença.", en: "With empty tracks, there is a difference." }
+  - pergunta: { pt: "minmax(20rem, 1fr) numa tela de 320px com margem. O que acontece?", en: "minmax(20rem, 1fr) on a 320px screen with padding. What happens?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "A coluna estoura e a página rola de lado", en: "The column overflows and the page scrolls sideways" }
+        explica: { pt: "20rem são 320px, mais que o espaço dentro da margem. Use min(20rem, 100%).", en: "20rem is 320px, more than the space inside the padding. Use min(20rem, 100%)." }
+      - texto: { pt: "A coluna encolhe sozinha", en: "The column shrinks on its own" }
+        explica: { pt: "O mínimo do minmax é respeitado.", en: "The minmax minimum is honored." }
+      - texto: { pt: "A grade some", en: "The grid disappears" }
+        explica: { pt: "Ela aparece, só não cabe.", en: "It shows, it just does not fit." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

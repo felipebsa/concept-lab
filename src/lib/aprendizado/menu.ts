@@ -28,7 +28,7 @@ export const ITENS: Item[] = [
   { grupo: "explorar", pagina: "sistemas/caminho-de-uma-lista", pt: ["O caminho de uma lista", "Sessenta linhas do banco viram uma página na ordem certa."], en: ["The path of a list", "Sixty database rows become one page in the right order."] },
   { grupo: "explorar", pagina: "sistemas/caminho-de-uma-migracao", pt: ["O caminho de uma migração", "Mudar um banco em uso e ver onde a receita quebra."], en: ["The path of a migration", "Change a database in use and see where the recipe breaks."] },
   { grupo: "explorar", pagina: "sistemas", pt: ["Sistemas reais", "Como sistemas que existem resolvem cada problema."], en: ["Real systems", "How existing systems solve each problem."] },
-  { grupo: "explorar", pagina: "biblioteca", pt: ["Biblioteca", "Design, layouts e skills."], en: ["Library", "Design, layouts and skills."] },
+  { grupo: "explorar", pagina: "biblioteca", pt: ["Biblioteca", "Referências de design e de layout."], en: ["Library", "Design and layout references."] },
   { grupo: "carreira", pagina: "entrevistas", pt: ["Entrevistas", "Etapas, dicas e o que as empresas publicam."], en: ["Interviews", "Stages, tips and what companies publish."] },
   { grupo: "carreira", pagina: "carreiras", pt: ["Carreiras", "Stacks principais e a trilha de cada uma."], en: ["Careers", "Main stacks and the track for each."] },
   { grupo: "carreira", pagina: "mercado", pt: ["Mercado", "Gráficos com fonte."], en: ["Job market", "Charts with sources."] },
