@@ -23,7 +23,8 @@ class Conexao:
         return self
 
     def __exit__(self, tipo, erro, rastro):
-        print("fecha", tipo and tipo.__name__)
+        nome = tipo and tipo.__name__
+        print("fecha", nome)
 
     def gravar(self, hora):
         if hora == "9h":
@@ -82,11 +83,13 @@ for horas in (["9h"], ["10h", "9h"]):
         with transacao(banco) as b:
             for h in horas:
                 b.execute(
-                    "insert into a values (?)", (h,))
+                  "insert into a values (?)",
+                  (h,))
     except sqlite3.IntegrityError:
         print("recusado", horas)
 
-print(banco.execute("select * from a").fetchall())
+fim = banco.execute("select * from a")
+print(fim.fetchall())
 ```
 
 ```text saida
@@ -103,13 +106,18 @@ O `10h` entrou e saiu junto: a segunda tentativa inteira foi desfeita. Repare no
 A [sessão](/aprendizado/conceito/sessao-sqlalchemy) usa o mesmo formato:
 
 ```python
-with Session(engine) as session, session.begin():
+with (Session(engine) as session,
+      session.begin()):
     session.add(horario)
 ```
 
 Ao sair sem erro há `commit`; com erro, `rollback`; nos dois casos a sessão é fechada. Testamos com SQLite e SQLAlchemy 2.1: um lote com um horário repetido não deixou nenhuma linha.
 
 Atenção: `with sqlite3.connect(...)`, da biblioteca padrão, confirma ou desfaz a transação, mas **não fecha** a conexão. Cada objeto define o que o `with` dele faz.
+
+## Dois recursos de uma vez
+
+Dá para abrir mais de um no mesmo `with`, separados por vírgula. Eles entram na ordem escrita e saem na ordem contrária: o último a abrir é o primeiro a fechar. No exemplo da sessão, a transação termina antes de a sessão fechar, que é o que se quer. Se o segundo falhar já na entrada, o primeiro ainda é fechado.
 
 ## Uma analogia
 

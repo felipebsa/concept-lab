@@ -119,6 +119,10 @@ slots
 
 That is the idea behind a FastAPI route: reading the file, it builds the list of paths; when a request arrives, it looks up the function. The real FastAPI also reads the [parameter types](/en/aprendizado/conceito/anotacoes-de-tipo-em-python).
 
+## In the back end
+
+In a [FastAPI route](/en/aprendizado/conceito/validacao-com-pydantic), `@app.post("/services", status_code=201)` does what the `get` example did: it records the path and options. That is why order matters when you have another decorator of your own on the same function. If yours sits below `@app.post`, FastAPI registers the already wrapped function. If it sits above, it registers the original, and your wrapper never runs on a request. Nothing warns you: the log just doesn't appear. With `wraps`, the wrapper still shows FastAPI the original signature, so parameters are still read.
+
 ## An analogy
 
 A doorman in front of a room: notes who goes in and lets them through. The comparison fails because there may be no doorman at all: in route registration, nobody stands in front of the function.

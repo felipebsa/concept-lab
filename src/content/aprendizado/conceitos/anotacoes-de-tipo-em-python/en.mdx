@@ -10,7 +10,8 @@ def total(price: int, tip: int) -> int:
 
 print(total(40, 5))
 print(total("40", "5"))
-print(total.__annotations__["price"].__name__)
+notes = total.__annotations__
+print(notes["price"].__name__)
 ```
 
 <Palpite pergunta="What happens on the second call?">
@@ -30,8 +31,9 @@ No error. The `+` joined the strings, and the customer would be charged 405. The
 **The checker, before running.** mypy 2.3 on the same kind of mistake:
 
 ```text
-t.py:4: error: Argument 1 to "f" has incompatible
-type "str"; expected "int"  [arg-type]
+t.py:4: error: Argument 1 to "f" has
+incompatible type "str"; expected "int"
+[arg-type]
 ```
 
 It reads the code without running it. It only protects what is annotated and what goes through it: run it in your editor and in CI.
@@ -41,7 +43,8 @@ It reads the code without running it. It only protects what is annotated and wha
 ```python roda
 def validated(fn):
     def wrapper(**data):
-        for name, kind in fn.__annotations__.items():
+        notes = fn.__annotations__
+        for name, kind in notes.items():
             if name != "return":
                 data[name] = kind(data[name])
         return fn(**data)
@@ -89,6 +92,10 @@ free
 Without the `if`, the checker points at `name.upper()` before the `None` shows up in production.
 
 Don't confuse it with an optional parameter. `note: str | None` with no default **must** be passed, it just accepts `None`. Optional is `note: str | None = None`.
+
+## In the back end
+
+In a route, the annotation decides what FastAPI does. `def slot(id: int)` makes a request to `/slots/abc` get a 422 without your function running. Without the annotation, `id` would arrive as the text `"abc"` all the way to the database query. The same goes for the request body: the annotated model is the contract, and the API's automatic documentation comes from it. Inside your own code, though, between one function and another, nothing converts anything: there the checker and tests are what protect you.
 
 ## An analogy
 

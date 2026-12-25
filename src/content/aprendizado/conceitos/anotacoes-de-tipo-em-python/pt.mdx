@@ -10,7 +10,8 @@ def total(preco: int, gorjeta: int) -> int:
 
 print(total(40, 5))
 print(total("40", "5"))
-print(total.__annotations__["preco"].__name__)
+notas = total.__annotations__
+print(notas["preco"].__name__)
 ```
 
 <Palpite pergunta="O que acontece na segunda chamada?">
@@ -30,8 +31,9 @@ Nenhum erro. O `+` juntou os textos, e o cliente seria cobrado em R$ 405. A anot
 **O verificador, antes de rodar.** O mypy 2.3 sobre o mesmo erro:
 
 ```text
-t.py:4: error: Argument 1 to "f" has incompatible
-type "str"; expected "int"  [arg-type]
+t.py:4: error: Argument 1 to "f" has
+incompatible type "str"; expected "int"
+[arg-type]
 ```
 
 Ele lê o código sem executar. Só protege o que está anotado e o que passa por ele: rode no editor e no CI.
@@ -41,7 +43,8 @@ Ele lê o código sem executar. Só protege o que está anotado e o que passa po
 ```python roda
 def validado(fn):
     def embrulho(**dados):
-        for nome, tipo in fn.__annotations__.items():
+        notas = fn.__annotations__
+        for nome, tipo in notas.items():
             if nome != "return":
                 dados[nome] = tipo(dados[nome])
         return fn(**dados)
@@ -89,6 +92,10 @@ livre
 Sem o `if`, o verificador aponta `nome.upper()` antes de o `None` aparecer em produção.
 
 Não confunda com parâmetro opcional. `obs: str | None` sem valor padrão **precisa** ser passado, só aceita `None`. Opcional é `obs: str | None = None`.
+
+## No Back-end
+
+Numa rota, a anotação decide o que o FastAPI faz. `def horario(id: int)` faz um pedido para `/horarios/abc` receber 422 sem a sua função rodar. Sem a anotação, `id` chegaria como o texto `"abc"` até a consulta ao banco. O mesmo vale para o corpo do pedido: o modelo anotado é o contrato, e a documentação automática da API sai dele. Já dentro do seu código, entre uma função e outra, ninguém converte nada: ali quem protege é o verificador e o teste.
 
 ## Uma analogia
 

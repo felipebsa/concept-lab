@@ -55,8 +55,9 @@ A pausa guarda o ponto exato e as variáveis. O próximo `next` continua dali. O
 ```python roda
 import sys
 
-lista = [f"horario {i}" for i in range(100_000)]
-ger = (f"horario {i}" for i in range(100_000))
+N = 100_000
+lista = [f"horario {i}" for i in range(N)]
+ger = (f"horario {i}" for i in range(N))
 
 print(sys.getsizeof(lista) > 500_000)
 print(sys.getsizeof(ger) < 500)
@@ -109,6 +110,10 @@ def get_db():
 ```
 
 O FastAPI avança até o `yield`, entrega `db` à rota e depois retoma para fechar. Por padrão, o trecho depois do `yield` roda **depois que a resposta é enviada**. Há opção para rodar antes, `scope="function"` ([documentação](https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/), lida em 25/12/2026). Então não deixe o `commit` que decide o sucesso para depois do `yield`: o cliente já teria recebido "deu certo".
+
+## Quando a rota falha
+
+Se a rota levanta um erro, o FastAPI devolve esse erro **para dentro** do gerador, na linha do `yield`. Por isso o `finally` roda. Um `except` em volta do `yield` também o recebe, e precisa relançar com `raise`: a documentação avisa que, sem isso, o erro vira um 500 sem registro no servidor. Vale para a sessão: se você quer desfazer a transação, faça `rollback` no `except` e relance.
 
 ## Uma analogia
 

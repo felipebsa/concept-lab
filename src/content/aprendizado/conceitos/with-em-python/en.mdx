@@ -23,7 +23,8 @@ class Connection:
         return self
 
     def __exit__(self, kind, error, trace):
-        print("close", kind and kind.__name__)
+        name = kind and kind.__name__
+        print("close", name)
 
     def save(self, time):
         if time == "9am":
@@ -82,11 +83,13 @@ for times in (["9am"], ["10am", "9am"]):
         with transaction(db) as d:
             for t in times:
                 d.execute(
-                    "insert into a values (?)", (t,))
+                  "insert into a values (?)",
+                  (t,))
     except sqlite3.IntegrityError:
         print("refused", times)
 
-print(db.execute("select * from a").fetchall())
+end = db.execute("select * from a")
+print(end.fetchall())
 ```
 
 ```text saida
@@ -103,13 +106,18 @@ refused ['10am', '9am']
 The [session](/en/aprendizado/conceito/sessao-sqlalchemy) uses the same shape:
 
 ```python
-with Session(engine) as session, session.begin():
+with (Session(engine) as session,
+      session.begin()):
     session.add(booking)
 ```
 
 Leaving without an error commits; with an error it rolls back; either way the session is closed. We tested it with SQLite and SQLAlchemy 2.1: a batch with a repeated time left no rows behind.
 
 Careful: `with sqlite3.connect(...)`, from the standard library, commits or rolls back the transaction but **does not close** the connection. Each object defines what its own `with` does.
+
+## Two resources at once
+
+You can open more than one in the same `with`, separated by commas. They enter in the order written and leave in reverse: the last one opened is the first closed. In the session example, the transaction ends before the session closes, which is what you want. If the second one fails while entering, the first is still closed.
 
 ## An analogy
 

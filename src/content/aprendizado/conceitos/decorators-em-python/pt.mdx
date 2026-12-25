@@ -119,6 +119,10 @@ listar
 
 É a ideia por trás da rota do FastAPI: ao ler o arquivo, ele monta a lista de caminhos; quando o pedido chega, procura a função. O FastAPI de verdade também lê os [tipos dos parâmetros](/aprendizado/conceito/anotacoes-de-tipo-em-python).
 
+## No Back-end
+
+Na [rota do FastAPI](/aprendizado/conceito/validacao-com-pydantic), `@app.post("/servicos", status_code=201)` faz o que o exemplo `get` fez: registra o caminho e as opções. Por isso a ordem importa quando há outro decorator seu na mesma função. Se o seu fica embaixo do `@app.post`, o FastAPI registra a função já embrulhada. Se fica em cima, ele registra a original, e o seu embrulho nunca roda em um pedido. Nenhum erro avisa: o log simplesmente não aparece. Com o `wraps`, o embrulho ainda mostra ao FastAPI a assinatura original, e os parâmetros continuam sendo lidos.
+
 ## Uma analogia
 
 Um porteiro na frente de uma sala: anota quem entra e deixa passar. A comparação falha porque o porteiro pode nem existir: no registro de rotas, ninguém fica na frente da função.

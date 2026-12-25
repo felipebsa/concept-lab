@@ -55,8 +55,9 @@ The pause keeps the exact spot and the variables. The next `next` continues from
 ```python roda
 import sys
 
-items = [f"booking {i}" for i in range(100_000)]
-gen = (f"booking {i}" for i in range(100_000))
+N = 100_000
+items = [f"booking {i}" for i in range(N)]
+gen = (f"booking {i}" for i in range(N))
 
 print(sys.getsizeof(items) > 500_000)
 print(sys.getsizeof(gen) < 500)
@@ -109,6 +110,10 @@ def get_db():
 ```
 
 FastAPI advances to the `yield`, hands `db` to the route and later resumes to close. By default the code after `yield` runs **after the response is sent**. There is an option to run it before, `scope="function"` ([documentation](https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/), read on 25 December 2026). So don't leave the `commit` that decides success for after the `yield`: the client would already have been told it worked.
+
+## When the route fails
+
+If the route raises, FastAPI throws that error **into** the generator, at the `yield` line. That is why `finally` runs. An `except` around the `yield` receives it too, and must re-raise with `raise`: the documentation warns that otherwise the error becomes a 500 with nothing logged on the server. It applies to the session: to undo the transaction, `rollback` in the `except` and re-raise.
 
 ## An analogy
 
