@@ -1,0 +1,63 @@
+titulo:
+  pt: "exportar em lotes"
+  en: "export in batches"
+enunciado:
+  pt: |
+    A exportação grava os horários de `n` em `n`. Escreva o gerador `em_lotes(itens, n)`, que entrega listas com até `n` itens, na ordem.
+
+    `itens` pode ser um gerador enorme, ou sem fim: não transforme tudo em lista.
+  en: |
+    The export writes bookings `n` at a time. Write the generator `batches(items, n)`, which yields lists of up to `n` items, in order.
+
+    `items` may be a huge generator, or an endless one: don't turn it all into a list.
+dicas:
+  - pt: "Guarde um lote, vá juntando e entregue quando encher."
+    en: "Keep one batch, add to it and yield when full."
+  - pt: "Depois do `for`, pode sobrar um lote pela metade."
+    en: "After the `for`, a half-full batch may remain."
+  - pt: "Depois de entregar, comece uma lista nova em vez de limpar a mesma."
+    en: "After yielding, start a new list instead of clearing the same one."
+pt:
+  preparo: |
+    from itertools import count
+  inicial: |
+    def em_lotes(itens, n):
+        # entregue com yield
+        yield from ()
+  solucao: |
+    def em_lotes(itens, n):
+        lote = []
+        for item in itens:
+            lote.append(item)
+            if len(lote) == n:
+                yield lote
+                lote = []
+        if lote:
+            yield lote
+  testes:
+    - ['list(em_lotes([1, 2, 3, 4, 5], 2))', '[[1, 2], [3, 4], [5]]']
+    - ['list(em_lotes([], 3))', '[]']
+    - ['list(em_lotes(''abcd'', 2))', '[[''a'', ''b''], [''c'', ''d'']]']
+    - ['next(em_lotes(count(), 3))', '[0, 1, 2]']
+en:
+  preparo: |
+    from itertools import count
+  inicial: |
+    def batches(items, n):
+        # hand out with yield
+        yield from ()
+  solucao: |
+    def batches(items, n):
+        batch = []
+        for item in items:
+            batch.append(item)
+            if len(batch) == n:
+                yield batch
+                batch = []
+        if batch:
+            yield batch
+  testes:
+    - ['list(batches([1, 2, 3, 4, 5], 2))', '[[1, 2], [3, 4], [5]]']
+    - ['list(batches([], 3))', '[]']
+    - ['list(batches(''abcd'', 2))', '[[''a'', ''b''], [''c'', ''d'']]']
+    - ['next(batches(count(), 3))', '[0, 1, 2]']

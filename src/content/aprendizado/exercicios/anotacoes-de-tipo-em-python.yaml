@@ -1,0 +1,67 @@
+titulo:
+  pt: "ler o formulário"
+  en: "read the form"
+enunciado:
+  pt: |
+    O formulário manda tudo como texto. Escreva `ler_servico(dados: dict[str, str]) -> tuple[str, int, str | None]`, que devolve `(nome, preco, obs)`.
+
+    `nome` sem espaços nas pontas e não vazio; `preco` inteiro maior que zero; `obs` é opcional e vira `None` se faltar ou estiver em branco. Dado inválido levanta `ValueError`.
+  en: |
+    The form sends everything as text. Write `read_service(data: dict[str, str]) -> tuple[str, int, str | None]`, returning `(name, price, note)`.
+
+    `name` trimmed and not empty; `price` an integer above zero; `note` is optional and becomes `None` if missing or blank. Invalid data raises `ValueError`.
+dicas:
+  - pt: "A anotação não converte nada: chame `int()` você mesmo."
+    en: "The annotation converts nothing: call `int()` yourself."
+  - pt: "`dados.get(\"obs\", \"\").strip() or None` resolve a observação."
+    en: "`data.get(\"note\", \"\").strip() or None` handles the note."
+  - pt: "`int(\"abc\")` já levanta `ValueError`."
+    en: "`int(\"abc\")` already raises `ValueError`."
+pt:
+  preparo: |
+    def ler(dados):
+        try:
+            return ler_servico(dados)
+        except ValueError:
+            return "invalido"
+  inicial: |
+    def ler_servico(dados: dict[str, str]) -> tuple[str, int, str | None]:
+        return dados["nome"], dados["preco"], dados.get("obs")
+  solucao: |
+    def ler_servico(dados: dict[str, str]) -> tuple[str, int, str | None]:
+        nome = dados.get("nome", "").strip()
+        preco = int(dados.get("preco", ""))
+        if not nome or preco <= 0:
+            raise ValueError("dado inválido")
+        return nome, preco, dados.get("obs", "").strip() or None
+  testes:
+    - ['ler({''nome'': '' Corte '', ''preco'': ''40''})', '(''Corte'', 40, None)']
+    - ['ler({''nome'': ''Barba'', ''preco'': ''30'', ''obs'': ''  ''})', '(''Barba'', 30, None)']
+    - ['ler({''nome'': ''Barba'', ''preco'': ''30'', ''obs'': ''quente''})', '(''Barba'', 30, ''quente'')']
+    - ['ler({''nome'': ''Corte'', ''preco'': ''quarenta''})', '''invalido''']
+    - ['ler({''nome'': ''  '', ''preco'': ''40''})', '''invalido''']
+    - ['ler({''nome'': ''Corte'', ''preco'': ''0''})', '''invalido''']
+en:
+  preparo: |
+    def read(data):
+        try:
+            return read_service(data)
+        except ValueError:
+            return "invalid"
+  inicial: |
+    def read_service(data: dict[str, str]) -> tuple[str, int, str | None]:
+        return data["name"], data["price"], data.get("note")
+  solucao: |
+    def read_service(data: dict[str, str]) -> tuple[str, int, str | None]:
+        name = data.get("name", "").strip()
+        price = int(data.get("price", ""))
+        if not name or price <= 0:
+            raise ValueError("invalid data")
+        return name, price, data.get("note", "").strip() or None
+  testes:
+    - ['read({''name'': '' Cut '', ''price'': ''40''})', '(''Cut'', 40, None)']
+    - ['read({''name'': ''Beard'', ''price'': ''30'', ''note'': ''  ''})', '(''Beard'', 30, None)']
+    - ['read({''name'': ''Beard'', ''price'': ''30'', ''note'': ''hot''})', '(''Beard'', 30, ''hot'')']
+    - ['read({''name'': ''Cut'', ''price'': ''forty''})', '''invalid''']
+    - ['read({''name'': ''  '', ''price'': ''40''})', '''invalid''']
+    - ['read({''name'': ''Cut'', ''price'': ''0''})', '''invalid''']

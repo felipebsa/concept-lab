@@ -1,0 +1,138 @@
+You write `@app.get("/slots")` above a function and it becomes a route. You never call that function. The `@` is what connected the two.
+
+## The problem
+
+A barber's calendar has `book`, `cancel` and `move`. You want each operation logged. The direct way is to write the same thing inside each one:
+
+```python
+def book(time):
+    print("-> book")
+    calendar.append(time)
+    print("<- book")
+```
+
+Three functions, six repeated lines. On the fourth, someone forgets.
+
+## How it works
+
+In Python a function is a value: you can pass it in and return it. A decorator is a function that takes another and returns something to stand in its place.
+
+```python roda
+def logged(fn):
+    print("decorating", fn.__name__)
+
+    def wrapper(*args, **kwargs):
+        print("->", fn.__name__, args)
+        result = fn(*args, **kwargs)
+        print("<-", result)
+        return result
+
+    return wrapper
+
+@logged
+def book(time):
+    return f"booked {time}"
+
+print("file read")
+book("9am")
+```
+
+<Palpite pergunta="Which line comes first: decorating or file read?">
+
+```text saida
+decorating book
+file read
+-> book ('9am',)
+<- booked 9am
+```
+
+`decorating` comes first: the `@` runs when Python passes the definition, with nobody calling `book`.
+
+</Palpite>
+
+`@logged` is just a short form of `book = logged(book)`. The name `book` now points to `wrapper`, which keeps the original function in `fn`.
+
+## The name that disappears
+
+Since the name now points to the wrapper, the function loses its identity:
+
+```python roda
+from functools import wraps
+
+def bare(fn):
+    def wrapper(*a):
+        return fn(*a)
+    return wrapper
+
+def kept(fn):
+    @wraps(fn)
+    def wrapper(*a):
+        return fn(*a)
+    return wrapper
+
+@bare
+def cancel(time):
+    pass
+
+@kept
+def move(time):
+    pass
+
+print(cancel.__name__)
+print(move.__name__)
+```
+
+```text saida
+wrapper
+move
+```
+
+Use `functools.wraps` whenever you wrap. Logs, debuggers and documentation read those names.
+
+## With an argument
+
+`@app.get("/slots")` has parentheses: first `app.get("/slots")` runs and **returns** the decorator, which then receives the function. That makes three levels when you write your own.
+
+And a decorator doesn't have to wrap. It can just note the function in a table and return the same one:
+
+```python roda
+routes = {}
+
+def get(path):
+    def register(fn):
+        routes[path] = fn
+        return fn
+    return register
+
+@get("/slots")
+def slots():
+    return ["9am", "10am"]
+
+print(routes["/slots"]())
+print(slots.__name__)
+```
+
+```text saida
+['9am', '10am']
+slots
+```
+
+That is the idea behind a FastAPI route: reading the file, it builds the list of paths; when a request arrives, it looks up the function. The real FastAPI also reads the [parameter types](/en/aprendizado/conceito/anotacoes-de-tipo-em-python).
+
+## In the back end
+
+In a [FastAPI route](/en/aprendizado/conceito/validacao-com-pydantic), `@app.post("/services", status_code=201)` does what the `get` example did: it records the path and options. That is why order matters when you have another decorator of your own on the same function. If yours sits below `@app.post`, FastAPI registers the already wrapped function. If it sits above, it registers the original, and your wrapper never runs on a request. Nothing warns you: the log just doesn't appear. With `wraps`, the wrapper still shows FastAPI the original signature, so parameters are still read.
+
+## An analogy
+
+A doorman in front of a room: notes who goes in and lets them through. The comparison fails because there may be no doorman at all: in route registration, nobody stands in front of the function.
+
+## When not to use it
+
+When only one function needs the behaviour, write it inside. And stacked decorators hide the order: the lower one wraps first, the upper one wraps the result. The most common mistake is a wrapper that forgets `return`, so the function starts returning `None`.
+
+## How it gets asked
+
+"Write a decorator that times a function." A good answer uses `*args` and `**kwargs`, returns the result, uses `wraps` and says when each part runs.
+
+<ExpliqueVoce conceito="decorators-em-python" lang="en" pergunta="Explain what changes if you swap @logged for book = logged(book)." />

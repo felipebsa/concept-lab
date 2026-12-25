@@ -1,0 +1,19 @@
+id: with-em-python
+trilha: backend
+nivel: 2
+apelidos: {"pt": ["with", "context manager", "gerenciador de contexto", "__enter__", "contextmanager"], "en": ["with", "context manager", "gerenciador de contexto", "__enter__", "contextmanager"]}
+pergunta: {"pt": "O que o with garante?", "en": "What does with guarantee?"}
+resposta: {"pt": "Que a saída roda, dê certo ou erro. `with x as y` chama `__enter__` na entrada e `__exit__` ao sair do bloco, por qualquer caminho em que o Python continue rodando. É onde se fecha arquivo, devolve conexão e confirma ou desfaz transação.", "en": "That the exit code runs, on success or error. `with x as y` calls `__enter__` going in and `__exit__` leaving the block, by any path where Python keeps running. It's where you close files, return connections and commit or roll back."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Sessão do banco, arquivo e trava usam with no dia a dia.", "en": "Database sessions, files and locks use with every day."}
+portas: []
+prerequisitos: ["geradores-em-python", "decorators-em-python"]
+relacionados: ["sessao-sqlalchemy", "transacao"]
+fontes:
+  - {"titulo": "Python: contextlib", "url": "https://docs.python.org/3/library/contextlib.html", "acessado": "2026-12-25"}
+  - {"titulo": "Python: context manager (glossary)", "url": "https://docs.python.org/3/glossary.html", "acessado": "2026-12-25"}
+quiz:
+  - {"pergunta": {"pt": "Um erro sobe dentro do with. O __exit__ roda?", "en": "An error is raised inside the with. Does __exit__ run?"}, "alternativas": [{"texto": {"pt": "Sim, e o erro continua subindo depois", "en": "Yes, and the error keeps rising afterwards"}, "explica": {"pt": "A menos que ele devolva verdadeiro.", "en": "Unless it returns something true."}, "correta": true}, {"texto": {"pt": "Não, o erro pula direto para fora do bloco", "en": "No, the error jumps straight out of the block"}, "explica": {"pt": "É justamente o que o with evita.", "en": "That is what with prevents."}}, {"texto": {"pt": "Sim, e o erro é descartado sempre ali", "en": "Yes, and the error is always discarded there"}, "explica": {"pt": "Só se o __exit__ pedir.", "en": "Only if __exit__ asks."}}]}
+  - {"pergunta": {"pt": "Em um @contextmanager, onde fica a limpeza?", "en": "In a @contextmanager, where does cleanup go?"}, "alternativas": [{"texto": {"pt": "No finally em volta do yield", "en": "In a finally around the yield"}, "explica": {"pt": "Roda mesmo quando o bloco falha.", "en": "It runs even when the block fails."}, "correta": true}, {"texto": {"pt": "Na linha seguinte ao yield, sem try", "en": "On the line after yield, with no try"}, "explica": {"pt": "Com erro, essa linha nunca roda.", "en": "On error that line never runs."}}, {"texto": {"pt": "Antes do yield, junto da abertura", "en": "Before the yield, next to the opening"}, "explica": {"pt": "Fecharia antes de usar.", "en": "It would close before use."}}]}
+  - {"pergunta": {"pt": "with open(...) as f: o que vale para f depois do bloco?", "en": "with open(...) as f: what holds for f after the block?"}, "alternativas": [{"texto": {"pt": "O nome existe, o arquivo está fechado", "en": "The name exists, the file is closed"}, "explica": {"pt": "with não cria escopo novo.", "en": "with creates no new scope."}, "correta": true}, {"texto": {"pt": "O nome deixa de existir ao sair", "en": "The name stops existing on exit"}, "explica": {"pt": "A variável continua.", "en": "The variable remains."}}, {"texto": {"pt": "O arquivo fica aberto até o fim do programa", "en": "The file stays open until the program ends"}, "explica": {"pt": "O __exit__ fechou.", "en": "__exit__ closed it."}}]}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

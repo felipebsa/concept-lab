@@ -1,0 +1,138 @@
+Você escreve `@app.get("/horarios")` em cima de uma função e ela vira uma rota. Você nunca chama essa função. Quem ligou uma coisa à outra foi o `@`.
+
+## O problema
+
+A agenda de um barbeiro tem `marcar`, `cancelar` e `remarcar`. Você quer registrar no log cada operação. O jeito direto é escrever a mesma coisa dentro de cada uma:
+
+```python
+def marcar(hora):
+    print("-> marcar")
+    agenda.append(hora)
+    print("<- marcar")
+```
+
+Três funções, seis linhas repetidas. Na quarta, alguém esquece.
+
+## Como funciona
+
+Em Python, função é um valor: dá para passar como argumento e devolver. Um decorator é uma função que recebe outra e devolve algo para ficar no lugar.
+
+```python roda
+def registrado(fn):
+    print("decorando", fn.__name__)
+
+    def embrulho(*args, **kwargs):
+        print("->", fn.__name__, args)
+        resultado = fn(*args, **kwargs)
+        print("<-", resultado)
+        return resultado
+
+    return embrulho
+
+@registrado
+def marcar(hora):
+    return f"marcado {hora}"
+
+print("arquivo lido")
+marcar("9h")
+```
+
+<Palpite pergunta="Qual linha aparece primeiro: decorando ou arquivo lido?">
+
+```text saida
+decorando marcar
+arquivo lido
+-> marcar ('9h',)
+<- marcado 9h
+```
+
+`decorando` sai antes: o `@` roda quando o Python passa pela definição, sem ninguém chamar `marcar`.
+
+</Palpite>
+
+`@registrado` é só uma forma curta de `marcar = registrado(marcar)`. O nome `marcar` passa a apontar para `embrulho`, que guarda a função original em `fn`.
+
+## O nome que some
+
+Como o nome agora aponta para o embrulho, a função perde a identidade:
+
+```python roda
+from functools import wraps
+
+def sem(fn):
+    def embrulho(*a):
+        return fn(*a)
+    return embrulho
+
+def com(fn):
+    @wraps(fn)
+    def embrulho(*a):
+        return fn(*a)
+    return embrulho
+
+@sem
+def cancelar(hora):
+    pass
+
+@com
+def remarcar(hora):
+    pass
+
+print(cancelar.__name__)
+print(remarcar.__name__)
+```
+
+```text saida
+embrulho
+remarcar
+```
+
+Use `functools.wraps` sempre que embrulhar. Log, depurador e documentação leem esses nomes.
+
+## Com argumento
+
+`@app.get("/horarios")` tem parênteses: primeiro `app.get("/horarios")` roda e **devolve** o decorator, que então recebe a função. São três níveis quando você escreve o seu.
+
+E um decorator não precisa embrulhar. Ele pode só anotar a função em uma tabela e devolver a mesma:
+
+```python roda
+rotas = {}
+
+def get(caminho):
+    def registrar(fn):
+        rotas[caminho] = fn
+        return fn
+    return registrar
+
+@get("/horarios")
+def listar():
+    return ["9h", "10h"]
+
+print(rotas["/horarios"]())
+print(listar.__name__)
+```
+
+```text saida
+['9h', '10h']
+listar
+```
+
+É a ideia por trás da rota do FastAPI: ao ler o arquivo, ele monta a lista de caminhos; quando o pedido chega, procura a função. O FastAPI de verdade também lê os [tipos dos parâmetros](/aprendizado/conceito/anotacoes-de-tipo-em-python).
+
+## No Back-end
+
+Na [rota do FastAPI](/aprendizado/conceito/validacao-com-pydantic), `@app.post("/servicos", status_code=201)` faz o que o exemplo `get` fez: registra o caminho e as opções. Por isso a ordem importa quando há outro decorator seu na mesma função. Se o seu fica embaixo do `@app.post`, o FastAPI registra a função já embrulhada. Se fica em cima, ele registra a original, e o seu embrulho nunca roda em um pedido. Nenhum erro avisa: o log simplesmente não aparece. Com o `wraps`, o embrulho ainda mostra ao FastAPI a assinatura original, e os parâmetros continuam sendo lidos.
+
+## Uma analogia
+
+Um porteiro na frente de uma sala: anota quem entra e deixa passar. A comparação falha porque o porteiro pode nem existir: no registro de rotas, ninguém fica na frente da função.
+
+## Quando não usar
+
+Quando só uma função precisa do comportamento, escreva dentro dela. E decorators empilhados escondem a ordem: o de baixo embrulha primeiro, o de cima embrulha o resultado. O erro mais comum é o embrulho esquecer o `return`, e a função passar a devolver `None`.
+
+## Como cobram isso
+
+"Escreva um decorator que meça o tempo de uma função." Uma boa resposta usa `*args` e `**kwargs`, devolve o resultado, usa `wraps` e diz quando cada parte roda.
+
+<ExpliqueVoce conceito="decorators-em-python" lang="pt" pergunta="Explique o que muda se você trocar @registrado por marcar = registrado(marcar)." />

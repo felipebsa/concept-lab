@@ -1,0 +1,103 @@
+titulo:
+  pt: "tentar de novo"
+  en: "try again"
+enunciado:
+  pt: |
+    A API de avisos da barbearia falha às vezes. Escreva o decorator `repetir(vezes)`, que chama a função até ela não levantar `ConnectionError`, no máximo `vezes` vezes.
+
+    Devolva o resultado da primeira que der certo. Se todas falharem, deixe o último erro subir. Outros erros sobem na hora. Mantenha o nome da função.
+  en: |
+    The barbershop's notification API fails now and then. Write the decorator `retry(times)`, which calls the function until it doesn't raise `ConnectionError`, at most `times` times.
+
+    Return the result of the first success. If all fail, let the last error rise. Other errors rise at once. Keep the function's name.
+dicas:
+  - pt: "São três níveis: quem recebe `vezes`, quem recebe a função e o embrulho."
+    en: "Three levels: one takes `times`, one takes the function, and the wrapper."
+  - pt: "Um `for` com `try`, `return` no sucesso e `raise` na última volta."
+    en: "A `for` with `try`, `return` on success and `raise` on the last pass."
+  - pt: "`functools.wraps(fn)` em cima do embrulho."
+    en: "`functools.wraps(fn)` above the wrapper."
+pt:
+  preparo: |
+    def instavel(falhas, erro=ConnectionError):
+        n = [0]
+        def avisar():
+            n[0] += 1
+            if n[0] <= falhas:
+                raise erro("fora do ar")
+            return "enviado na " + str(n[0])
+        return avisar
+
+    def rodar(vezes, fn):
+        try:
+            return repetir(vezes)(fn)()
+        except Exception as e:
+            return type(e).__name__
+  inicial: |
+    def repetir(vezes):
+        def decorar(fn):
+            return fn
+        return decorar
+  solucao: |
+    from functools import wraps
+
+    def repetir(vezes):
+        def decorar(fn):
+            @wraps(fn)
+            def embrulho(*args, **kwargs):
+                for tentativa in range(vezes):
+                    try:
+                        return fn(*args, **kwargs)
+                    except ConnectionError:
+                        if tentativa == vezes - 1:
+                            raise
+            return embrulho
+        return decorar
+  testes:
+    - ['rodar(3, instavel(2))', '''enviado na 3''']
+    - ['rodar(2, instavel(5))', '''ConnectionError''']
+    - ['rodar(3, instavel(1, ValueError))', '''ValueError''']
+    - ['repetir(2)(instavel(0)).__name__', '''avisar''']
+    - ['repetir(1)(lambda a, b=0: a + b)(2, b=3)', '5']
+en:
+  preparo: |
+    def flaky(failures, error=ConnectionError):
+        n = [0]
+        def notify():
+            n[0] += 1
+            if n[0] <= failures:
+                raise error("down")
+            return "sent on " + str(n[0])
+        return notify
+
+    def run(times, fn):
+        try:
+            return retry(times)(fn)()
+        except Exception as e:
+            return type(e).__name__
+  inicial: |
+    def retry(times):
+        def decorate(fn):
+            return fn
+        return decorate
+  solucao: |
+    from functools import wraps
+
+    def retry(times):
+        def decorate(fn):
+            @wraps(fn)
+            def wrapper(*args, **kwargs):
+                for attempt in range(times):
+                    try:
+                        return fn(*args, **kwargs)
+                    except ConnectionError:
+                        if attempt == times - 1:
+                            raise
+            return wrapper
+        return decorate
+  testes:
+    - ['run(3, flaky(2))', '''sent on 3''']
+    - ['run(2, flaky(5))', '''ConnectionError''']
+    - ['run(3, flaky(1, ValueError))', '''ValueError''']
+    - ['retry(2)(flaky(0)).__name__', '''notify''']
+    - ['retry(1)(lambda a, b=0: a + b)(2, b=3)', '5']
