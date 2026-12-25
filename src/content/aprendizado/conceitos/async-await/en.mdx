@@ -144,6 +144,32 @@ false
 
 Inside `forEach`, the caller does not wait for `await`. Use `for...of` for series, or `map` with `Promise.all` to gather. Firing thousands of requests at once can take a server down: send them in batches. The most common mistake is forgetting `await` and testing the promise in an `if`, which is always true.
 
+## From the forums: why does forEach not wait?
+
+"[Why is my forEach() loop not waiting for async functions?](https://forum.freecodecamp.org/t/why-is-my-foreach-loop-not-waiting-for-async-functions/746203)", someone asked on freeCodeCamp. The usual symptom is an empty list:
+
+```js roda
+const load = async (id) => `order ${id}`;
+const list = [];
+
+[1, 2].forEach(async (id) => {
+  list.push(await load(id));
+});
+console.log("after forEach:", list);
+
+for (const id of [3, 4]) {
+  list.push(await load(id));
+}
+console.log("after for...of:", list);
+```
+
+```text saida
+after forEach: []
+after for...of: [ 'order 1', 'order 2', 'order 3', 'order 4' ]
+```
+
+`forEach` calls the function for each item and **throws away what it returns**. Each call returned a promise, and nobody kept it to wait on. An error in there also escapes the outer `try`. Orders 1 and 2 did get in, only later, when the `for...of` paused.
+
 ## How interviews ask it
 
 **Common question:** "How is it different from `then`?"

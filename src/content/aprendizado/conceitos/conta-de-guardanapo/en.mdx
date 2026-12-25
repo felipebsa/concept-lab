@@ -51,7 +51,7 @@ Systems with several steps split the total time among them. The Pix timing manua
 
 Budgeting a party: guests times consumption, with slack. It fails because a system's peak may be a hundred times its average, and a party's is not.
 
-## Reads and writes are separate sums
+## Reads and writes are separate calculations
 
 After the payments, estimate reads. If each agency opens the dashboard 50 times a day, that is 50 thousand openings a day. Spread over 8 working hours it is under 2 per second. If each opening runs 5 queries, the database sees close to 9 per second.
 
@@ -61,7 +61,7 @@ Three habits avoid thousandfold mistakes:
 
 - Write units on every line: per day, per second, bytes, gigabytes.
 - Do not forget indexes and copies: real storage is often a few times that of the raw data.
-- Files dominate the sum. A 100 KB PDF per receipt weighs far more than a 500 byte row, and belongs in file storage.
+- Files dominate the total. A 100 KB PDF per receipt weighs far more than a 500 byte row, and belongs in file storage.
 
 Close with one sentence: "it fits in one machine; what I would watch is the 5th".
 

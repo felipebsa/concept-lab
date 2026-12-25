@@ -144,6 +144,32 @@ false
 
 Dentro de `forEach`, `await` não é esperado por quem chamou. Use `for...of` para série, ou `map` com `Promise.all` para juntar. Disparar milhares de pedidos de uma vez derruba o servidor: faça em lotes. O erro mais comum é esquecer o `await` e testar a promise num `if`, que sempre dá verdadeiro.
 
+## Dúvida de fórum: por que o forEach não espera?
+
+"[Por que o meu forEach não espera as funções async?](https://forum.freecodecamp.org/t/why-is-my-foreach-loop-not-waiting-for-async-functions/746203)", perguntou alguém no freeCodeCamp. O sintoma costuma ser uma lista vazia:
+
+```js roda
+const buscar = async (id) => `pedido ${id}`;
+const lista = [];
+
+[1, 2].forEach(async (id) => {
+  lista.push(await buscar(id));
+});
+console.log("depois do forEach:", lista);
+
+for (const id of [3, 4]) {
+  lista.push(await buscar(id));
+}
+console.log("depois do for...of:", lista);
+```
+
+```text saida
+depois do forEach: []
+depois do for...of: [ 'pedido 1', 'pedido 2', 'pedido 3', 'pedido 4' ]
+```
+
+O `forEach` chama a função para cada item e **joga fora o que ela devolve**. Cada chamada devolveu uma promise, e ninguém ficou com ela para esperar. Um erro ali dentro também escapa do `try` de fora. Os pedidos 1 e 2 acabaram entrando, só que mais tarde, quando o `for...of` pausou.
+
 ## Como cobram isso
 
 **Pergunta comum:** "Qual a diferença para `then`?"

@@ -75,6 +75,23 @@ If the POST answers with the page itself, reloading repeats the submission. Serv
 
 If the screen must not reload, intercept `submit` on the form with `preventDefault` and use `fetch`. The most common mistake is listening to the button `click` and losing submission by Enter.
 
+## From the forums: 2 + 3 gave 23
+
+Anyone building a first calculator [runs into this](https://forum.freecodecamp.org/t/i-need-some-help-with-making-a-cauculator/707501): the value of a field is always text, even with `type="number"`, and `+` between texts joins them.
+
+```js roda
+const a = "2", b = "3";
+console.log(a + b, a * b, Number(a) + Number(b));
+console.log(Number(""), Number("2,5"), parseInt("12abc", 10));
+```
+
+```text saida
+23 6 5
+0 NaN 12
+```
+
+Multiplication converts by itself, which is why the mistake only shows up in the sum. Convert with `Number` as soon as you read the field, and check three cases: an empty field becomes `0`, a decimal comma becomes `NaN`, and `parseInt` accepts anything that starts with a number. In the browser, `field.valueAsNumber`, on a `type="number"`, gives `NaN` for an empty field, which is easier to notice than a zero.
+
 ## How interviews ask it
 
 A typical question: "the field shows on screen and does not reach the server; why?". A good answer looks for a missing `name`, an unchecked box or a `disabled` field, reads the body in the network tab before touching code and recalls that screen validation does not protect the server.
