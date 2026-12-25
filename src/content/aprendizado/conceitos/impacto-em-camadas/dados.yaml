@@ -1,0 +1,48 @@
+id: impacto-em-camadas
+trilha: web3d
+nivel: 1
+pergunta:
+  pt: "O que faz um impacto na tela parecer um impacto?"
+  en: "What makes an on-screen impact feel like an impact?"
+resposta:
+  pt: "Várias respostas curtas ao mesmo tempo, cada uma com sua curva: um clarão que sobe quase na hora e cai devagar, um anel que cresce e some, faíscas e um tremor que morre em cerca de um segundo. Dispare uma vez, com uma flag, e anime pelo tempo."
+  en: "Several short responses at once, each with its own curve: a flash that rises almost instantly and falls slowly, a ring that grows and fades, sparks and a shake that dies in about a second. Fire once, with a flag, and animate by time."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "Saber separar disparo de animação evita o defeito mais comum em efeito ligado à rolagem: repetir sem parar."
+  en: "Separating trigger from animation avoids the most common bug in scroll effects: endless repeating."
+prerequisitos: [pool-de-particulas, rolagem-como-controle]
+codigo:
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: lab-04-meteoro-torre/impacto.js, linhas: "86-120" }
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: lab-04-meteoro-torre/scroll.js, linhas: "13-27" }
+fontes:
+  - { titulo: "W3C: Three Flashes or Below Threshold", url: "https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "A rolagem para no fim e a explosão recomeça a cada quadro. O que falta?", en: "Scroll rests at the end and the explosion restarts every frame. What is missing?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Uma flag que marca que já disparou e rearma ao voltar", en: "A flag marking it fired, re-armed on scrolling back" }
+        explica: { pt: "O evento é a passagem pelo limiar, não estar além dele.", en: "The event is crossing the threshold, not being past it." }
+      - texto: { pt: "Um scrub maior, para o progresso demorar mais a chegar ao fim", en: "A larger scrub, so progress takes longer to reach the end" }
+        explica: { pt: "A condição continuaria verdadeira.", en: "The condition would stay true." }
+      - texto: { pt: "Menos partículas", en: "Fewer particles" }
+        explica: { pt: "Reiniciaria do mesmo jeito.", en: "It would restart just the same." }
+  - pergunta: { pt: "Por que o impacto anda pelo tempo, e o meteoro pela rolagem?", en: "Why does the impact run on time while the meteor runs on scroll?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "A pessoa para de rolar no fim, e a explosão precisa acontecer mesmo assim", en: "The person stops scrolling at the end, and the explosion must still happen" }
+        explica: { pt: "Se dependesse da rolagem, ela ficaria congelada no meio.", en: "If tied to scroll, it would freeze midway." }
+      - texto: { pt: "Porque a rolagem não aceita números decimais", en: "Because scroll rejects decimals" }
+        explica: { pt: "Aceita.", en: "It accepts them." }
+      - texto: { pt: "Para gastar menos memória", en: "To use less memory" }
+        explica: { pt: "Não muda a memória.", en: "Memory is unaffected." }
+  - pergunta: { pt: "Que cuidado o clarão pede?", en: "What care does a flash require?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não piscar mais de três vezes por segundo, e suavizar com movimento reduzido", en: "Not flashing more than three times a second, and soften under reduced motion" }
+        explica: { pt: "Clarões repetidos podem causar convulsão em pessoas sensíveis.", en: "Repeated flashes can cause seizures in sensitive people." }
+      - texto: { pt: "Ser sempre branco", en: "Always be white" }
+        explica: { pt: "A cor não resolve.", en: "Color does not solve it." }
+      - texto: { pt: "Durar pelo menos cinco segundos, para os olhos terem tempo de se acostumar", en: "Last at least five seconds, so the eyes have time to adjust to it" }
+        explica: { pt: "Um clarão longo cansa.", en: "A long flash tires." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

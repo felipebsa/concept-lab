@@ -1,0 +1,87 @@
+The AI delivered the scene in a minute. It runs on your computer, looks good and the code seems tidy. That is the most dangerous moment: everything that fails, fails quietly.
+
+## The problem
+
+A code generator does not see the screen, does not hold the phone and learned from examples of many versions. [Felipe's note on the difficulties](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/notes/threejs/06-efeitos-lab-04/notes.en.md) lists: no visual feedback, changing versions, spatial numbers, model axis and scale, phone performance, shaders and black screens with no error.
+
+<Palpite pergunta="Which kind of error does the console not show in a 3D scene?">
+
+Nearly all that matter: leaks, speed tied to the screen, no fallback, poor performance, an object outside the camera.
+
+</Palpite>
+
+## The list
+
+**Run it.** Clean console, warnings included. Resize. Rotate the phone. Switch tabs and return. Scroll fast and back.
+
+**Read, looking for:**
+
+1. `new` inside the loop.
+2. Speed added per frame, without delta.
+3. `scene.remove` without `dispose`.
+4. No resize handling.
+5. `setPixelRatio(devicePixelRatio)` with no cap.
+6. Several lights with `castShadow`.
+7. Loading without error handling.
+8. No `prefers-reduced-motion` and no image in place.
+9. Old API such as `THREE.Clock` or `PCFSoftShadowMap` (which r187 swaps for another type with a warning).
+
+**Measure.** `renderer.info` for calls, triangles and geometries.
+
+## A snippet to practice
+
+```js
+renderer.setPixelRatio(window.devicePixelRatio);
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const geo = new THREE.SphereGeometry(1);
+  ball.geometry = geo;
+  ball.rotation.y += 0.01;
+  renderer.render(scene, camera);
+});
+```
+
+There are four problems: uncapped pixel ratio, deprecated and unused `Clock`, a new geometry every frame without releasing the last, and per-frame rotation.
+
+A simple search already finds some:
+
+```python roda
+import re
+
+code = '''renderer.setPixelRatio(window.devicePixelRatio);
+const clock = new THREE.Clock();
+ball.rotation.y += 0.01;'''
+
+rules = {
+    "uncapped pixel ratio": r"setPixelRatio\(window\.devicePixelRatio\)",
+    "deprecated Clock": r"THREE\.Clock",
+    "fixed step": r"\+= 0\.\d+;",
+}
+for name, rule in rules.items():
+    if re.search(rule, code):
+        print("check:", name)
+```
+
+```text saida
+check: uncapped pixel ratio
+check: deprecated Clock
+check: fixed step
+```
+
+The search points where to look and does not replace reading.
+
+## When not to review everything
+
+A learning experiment nobody will use can stay imperfect. What goes to a client goes through the whole list. The common mistake is reviewing only the looks.
+
+## Handing back the review
+
+Write findings as a short list: file and line, effect on the user and proposed fix. "Geometry created every frame in `loop.js`: memory grows until the phone reloads; create it once outside the loop." That serves you, the client and asking the AI for the fix without it rewriting what was fine.
+
+After the fix, rerun only the items that failed and read the whole diff.
+
+## How it gets asked
+
+"This scene was AI generated. What do you check before publishing?" A good answer separates what you see (running) from what you do not (reading and measuring), cites three or four concrete failures with their effect and says how it was tested on a phone.
+
+<ExpliqueVoce conceito="revisar-cena-da-ia" lang="en" pergunta="Review the sphere snippet aloud: what is wrong and what does each error cause?" />

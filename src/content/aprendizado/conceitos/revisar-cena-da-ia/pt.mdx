@@ -1,0 +1,87 @@
+A IA entregou a cena em um minuto. Roda no seu computador, está bonita e o código parece organizado. É o momento mais perigoso: tudo que falha, falha calado.
+
+## O problema
+
+Quem gera código não vê a tela, não segura o celular e aprendeu com exemplos de várias versões. A [anotação do Felipe sobre as dificuldades](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/notes/threejs/06-efeitos-lab-04/notes.pt-BR.md#L58-L75) lista: sem retorno visual, versões que mudam, números de espaço, eixo e escala de modelos, desempenho no celular, shaders e tela preta sem erro.
+
+<Palpite pergunta="Que tipo de erro o console não mostra numa cena 3D?">
+
+Quase todos os que importam: vazamento, velocidade ligada à tela, falta de plano B, desempenho ruim, objeto fora da câmera.
+
+</Palpite>
+
+## A lista
+
+**Rodar.** Console limpo, avisos incluídos. Redimensionar. Girar o celular. Trocar de aba e voltar. Rolar rápido e voltar.
+
+**Ler, procurando:**
+
+1. `new` dentro do loop.
+2. Velocidade somada por quadro, sem delta.
+3. `scene.remove` sem `dispose`.
+4. Sem tratamento para resize.
+5. `setPixelRatio(devicePixelRatio)` sem teto.
+6. Várias luzes com `castShadow`.
+7. Carregamento sem tratar erro.
+8. Sem `prefers-reduced-motion` e sem imagem no lugar.
+9. API antiga, como `THREE.Clock` ou `PCFSoftShadowMap` (que a r187 troca por outro tipo com um aviso).
+
+**Medir.** `renderer.info` para chamadas, triângulos e geometrias.
+
+## Um trecho para treinar
+
+```js
+renderer.setPixelRatio(window.devicePixelRatio);
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const geo = new THREE.SphereGeometry(1);
+  bola.geometry = geo;
+  bola.rotation.y += 0.01;
+  renderer.render(scene, camera);
+});
+```
+
+Há quatro problemas: pixel ratio sem limite, `Clock` obsoleto e sem uso, geometria nova a cada quadro sem liberar a anterior, e rotação por quadro.
+
+Uma busca simples já acha alguns:
+
+```python roda
+import re
+
+codigo = '''renderer.setPixelRatio(window.devicePixelRatio);
+const clock = new THREE.Clock();
+bola.rotation.y += 0.01;'''
+
+regras = {
+    "pixel ratio sem teto": r"setPixelRatio\(window\.devicePixelRatio\)",
+    "Clock obsoleto": r"THREE\.Clock",
+    "passo fixo": r"\+= 0\.\d+;",
+}
+for nome, regra in regras.items():
+    if re.search(regra, codigo):
+        print("conferir:", nome)
+```
+
+```text saida
+conferir: pixel ratio sem teto
+conferir: Clock obsoleto
+conferir: passo fixo
+```
+
+A busca aponta onde olhar e não substitui a leitura.
+
+## Quando não revisar tudo
+
+Um experimento para aprender, que ninguém vai usar, pode ficar imperfeito. O que vai para um cliente passa pela lista inteira. O erro comum é revisar só a aparência.
+
+## Devolver a revisão
+
+Escreva o que achou como uma lista curta: arquivo e linha, efeito para quem usa e correção proposta. "Geometria criada a cada quadro em `loop.js`: a memória cresce até o celular recarregar; criar uma vez fora do loop." Isso serve para você, para o cliente e para pedir o conserto à IA sem que ela reescreva o que estava bom.
+
+Depois do conserto, repita só os itens que falharam e olhe o diff inteiro.
+
+## Como cobram isso
+
+"Esta cena foi gerada por IA. O que você confere antes de publicar?" Uma boa resposta separa o que se vê (rodar) do que não se vê (ler e medir), cita três ou quatro falhas concretas com o efeito de cada uma e diz como testou no celular.
+
+<ExpliqueVoce conceito="revisar-cena-da-ia" lang="pt" pergunta="Revise o trecho da esfera em voz alta: o que está errado e qual o efeito de cada erro?" />

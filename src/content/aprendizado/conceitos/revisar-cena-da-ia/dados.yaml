@@ -1,0 +1,48 @@
+id: revisar-cena-da-ia
+trilha: web3d
+nivel: 1
+pergunta:
+  pt: "Como revisar uma cena 3D que a IA escreveu?"
+  en: "How do you review a 3D scene written by AI?"
+resposta:
+  pt: "Rode no aparelho e olhe o console, depois leia procurando o que falha calado: versão de API antiga, criação dentro do loop, movimento por quadro, falta de dispose, resize e plano B, pixel ratio sem teto e sombra ou luz demais."
+  en: "Run it on the device and watch the console, then read for what fails quietly: outdated API, creation inside the loop, per-frame motion, missing dispose, resize and fallback, uncapped pixel ratio and too many shadows or lights."
+cobrado: [dia-a-dia, entrevista]
+cobrado_porque:
+  pt: "Revisar código gerado é parte do trabalho hoje, e cena 3D é onde o gerador mais erra sem perceber."
+  en: "Reviewing generated code is part of the job now, and 3D is where generators err most without noticing."
+prerequisitos: [plano-b-da-cena, liberar-o-que-criou, loop-e-delta-time]
+codigo:
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: notes/threejs/06-efeitos-lab-04/notes.pt-BR.md, linhas: "58-75" }
+fontes:
+  - { titulo: "three.js r187: Clock obsoleto", url: "https://github.com/mrdoob/three.js/blob/r187/src/core/Clock.js", acessado: 2026-12-24 }
+  - { titulo: "three.js r187: WebGLShadowMap", url: "https://github.com/mrdoob/three.js/blob/r187/src/renderers/webgl/WebGLShadowMap.js", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "No loop: const m = new THREE.MeshStandardMaterial(); bola.material = m. Qual o problema?", en: "In the loop: const m = new THREE.MeshStandardMaterial(); ball.material = m. What is wrong?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Cria um material por quadro e nunca libera", en: "It creates a material per frame and never releases it" }
+        explica: { pt: "Aloca 60 vezes por segundo. Crie fora e reaproveite.", en: "It allocates 60 times a second. Create outside and reuse." }
+      - texto: { pt: "O material precisa de uma textura antes de ser aplicado", en: "The material needs a texture before it can be applied" }
+        explica: { pt: "Não precisa.", en: "It does not." }
+      - texto: { pt: "Deveria ser Basic", en: "It should be Basic" }
+        explica: { pt: "A classe não resolve a criação repetida.", en: "The class does not fix repeated creation." }
+  - pergunta: { pt: "O código usa THREE.Clock e roda. Mudar?", en: "The code uses THREE.Clock and runs. Change it?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Sim: está obsoleto desde a r183 e o console avisa; use Timer", en: "Yes: deprecated since r183 and the console warns; use Timer" }
+        explica: { pt: "Funciona hoje, e é sinal de que o gerador usou exemplo antigo. Vale procurar outros.", en: "Works today, and hints the generator used old examples. Look for others." }
+      - texto: { pt: "Não: se roda sem erro na sua máquina, o código já está certo para publicar", en: "No: if it runs with no error on your machine, the code is ready to publish" }
+        explica: { pt: "Rodar não basta: API obsoleta some numa versão futura.", en: "Running is not enough: deprecated APIs vanish later." }
+      - texto: { pt: "Trocar por Date.now no loop", en: "Swap for Date.now in the loop" }
+        explica: { pt: "Funciona pior que o Timer ligado à visibilidade.", en: "Worse than a Timer tied to visibility." }
+  - pergunta: { pt: "A IA diz que a cena está otimizada para celular. Como confirmar?", en: "The AI says the scene is phone-optimized. How to confirm?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Medir num celular: ritmo, chamadas, triângulos, peso", en: "Measure on a phone: pace, calls, triangles, weight" }
+        explica: { pt: "Ela não vê a tela nem o aparelho.", en: "It sees neither screen nor device." }
+      - texto: { pt: "Perguntar de novo à IA", en: "Ask the AI again" }
+        explica: { pt: "Ela pode repetir com a mesma confiança.", en: "It may repeat with the same confidence." }
+      - texto: { pt: "Procurar a palavra mobile no código", en: "Search for the word mobile" }
+        explica: { pt: "Um comentário não mede nada.", en: "A comment measures nothing." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

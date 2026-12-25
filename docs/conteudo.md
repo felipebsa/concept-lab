@@ -159,3 +159,7 @@ Gráfico de mercado: um arquivo em `mercado/<id>.yaml`. `fonte`, `url`, `licenca
 O build para e diz o arquivo quando uma ligação aponta para algo que não existe.
 
 `npm run build && npm run conferir` faz a conferência geral: ids e referências, paridade entre PT e EN, links internos no site gerado, conceitos fora de 400 a 1.200 palavras e sem a parte "Como cobram isso". Sai com erro enquanto houver falha ou pendência. Também avisa, por trilha, quando a resposta certa do quiz é a mais comprida em mais de 45% das perguntas.
+
+## Cena 3D
+
+`<Cena3D lang="pt" nome="tela-preta" alt="..." legenda="..." />`. A cena é `src/scripts/aprendizado/cenas/<nome>.ts`, que exporta por padrão uma função `Montar` (veja `cenas/tipos.ts`): devolve os controles, `quadro(dt, valores)` e `medir`. O `three` só é baixado quando a cena liga: sozinha no computador, e com um toque no celular, com economia de dados ou com movimento reduzido (aí ela também começa parada). A imagem parada `public/cenas/<nome>.jpg` sai de `node scripts/fotografar-cenas.ts http://localhost:4321/aprendizado/conceitos/<id>` com o `npm run preview` ligado.

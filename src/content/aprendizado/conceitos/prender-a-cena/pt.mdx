@@ -1,0 +1,70 @@
+A rolagem já controla a esfera. Só que a cena sobe junto com a página e some antes de a animação acabar.
+
+## O problema
+
+A animação precisa de um trecho de rolagem para acontecer, e a tela precisa ficar parada olhando durante esse trecho. São duas coisas ao mesmo tempo: a página anda e a cena não.
+
+<Palpite pergunta="Sem prender a cena, o que se vê no meio da animação?">
+
+Metade da cena, ou nada: ela já saiu pela parte de cima.
+
+</Palpite>
+
+<Camadas lang="pt" base={`& .rolo { height: 15rem; overflow: auto; border: 1px solid var(--border); } & .rolo p { padding: 1.5rem .75rem; } & .fixa { height: 8rem; display: grid; place-items: center; background: var(--primary-soft); color: var(--ink); font-weight: 700; }`} html={`<div class="rolo" tabindex="0" role="region" aria-label="Caixa de rolagem de exemplo"><p>Role aqui dentro</p><div class="trecho-rolo"><div class="fixa">A cena</div><div><p>Texto da primeira parte.</p><p>Texto da segunda parte.</p><p>Texto da terceira parte.</p></div></div><p>Fim do trecho.</p></div>`} passos={[{ nome: "Prender a cena", motivo: "position: sticky mantém a cena no topo enquanto o trecho dela passa.", css: "& .fixa { position: sticky; top: 0; }" }, { nome: "Texto ao lado", motivo: "Com a cena de um lado e o texto do outro, nada cobre o que se lê.", css: "& .trecho-rolo { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }" }]} legenda="Exemplo didático em CSS puro, sem ScrollTrigger." />
+
+## Como funciona
+
+No ScrollTrigger, `pin` segura um elemento na tela enquanto o trecho entre `start` e `end` passa.
+
+- Por padrão ele acrescenta espaço depois do elemento, para o conteúdo seguinte não passar por baixo. É o `pinSpacing`.
+- Com `pinSpacing: false` não há espaço extra: o conteúdo seguinte rola por cima da cena.
+- A documentação avisa para **não animar o próprio elemento preso**, porque isso atrapalha as medidas. Anime o que está dentro.
+
+O CSS tem um parente: `position: sticky`, que a demonstração usa. Ele resolve o caso simples sem biblioteca, preso dentro do contêiner pai. A comparação com o `pin` falha em detalhes: o `sticky` deixa de funcionar se algum ancestral corta o excesso com `overflow`, e o `pin` mexe na estrutura da página.
+
+Quanto rolar? É uma escolha em alturas de tela:
+
+```python roda
+def altura_da_pagina(telas_de_scroll, altura_da_tela):
+    return (telas_de_scroll + 1) * altura_da_tela
+
+print("celular:", altura_da_pagina(2, 740), "px")
+print("monitor:", altura_da_pagina(2, 1000), "px")
+```
+
+```text saida
+celular: 2220 px
+monitor: 3000 px
+```
+
+## No código real
+
+O laboratório define a altura da página em `vh` e prende o contêiner da cena:
+
+```js
+pagina.style.height =
+  `${(TAMANHO_DO_SCROLL + 1) * 100}vh`;
+// scrollTrigger: { pin: '#cena', pinSpacing: false }
+```
+
+[Ver `scroll.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-03b-modular/scroll.js#L14-L32). No celular, a barra do navegador que aparece e some muda a altura da tela; teste em aparelho de verdade.
+
+## Acessibilidade
+
+Com `prefers-reduced-motion`, não prenda: mostre a cena parada no estado final e deixe a página rolar. O texto ao lado precisa fazer sentido sozinho.
+
+## Quando não usar pin
+
+Se o conteúdo se lê melhor de cima a baixo, prender só atrasa. Em telas baixas (celular deitado), o elemento preso pode cobrir tudo. E `sticky` basta quando não há sincronia com animação. O erro comum é prender o elemento e animá-lo ao mesmo tempo, e ver os marcadores saírem do lugar.
+
+## Quanto tempo preso
+
+Cada tela de altura a mais é um gesto a mais antes de chegar ao conteúdo. Comece com uma ou duas, assista alguém rolando no celular e corte se a pessoa acelera para passar. Um indicador de progresso ajuda a saber que a página não travou.
+
+Confira também o teclado: com Page Down e Tab, a pessoa precisa conseguir atravessar o trecho preso e chegar ao que vem depois.
+
+## Como cobram isso
+
+"A seção precisa ficar parada enquanto a animação roda. Como?" Uma boa resposta compara `sticky` e `pin`, fala do espaço reservado, de não animar o elemento preso, de recalcular no redimensionamento (`ScrollTrigger.refresh()` quando algo muda a altura) e da alternativa para movimento reduzido.
+
+<ExpliqueVoce conceito="prender-a-cena" lang="pt" pergunta="Quando você usaria sticky e quando pin? Dê um caso de cada." />

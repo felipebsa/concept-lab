@@ -1,0 +1,78 @@
+Você fez a esfera cair quando a seção aparece. Ela cai uma vez, rápido, e quem rolou depressa não viu. Quem volta para cima também não vê de novo.
+
+## O problema
+
+Uma animação disparada tem relógio próprio. A pessoa que rola quer estar no comando: parar no meio, voltar, ver de novo.
+
+<Palpite pergunta="Com a animação ligada à rolagem, o que acontece ao rolar para trás?">
+
+Ela volta junto. Cada posição da rolagem tem uma posição da cena.
+
+</Palpite>
+
+<Cena3D lang="pt" nome="scrub" alt="Uma esfera facetada acima de um chão, que desce conforme a rolagem." legenda="O controle imita a rolagem. Compare scrub true, 0.5 e 3: mexa rápido e solte. Pausado, não há atraso." />
+
+## Como funciona
+
+O ScrollTrigger mede onde a página está entre dois pontos, `start` e `end`, e transforma isso em um número de 0 a 1.
+
+- `start: 'top top'`: começa quando o topo do gatilho chega ao topo da tela.
+- `end: 'bottom bottom'`: termina quando o fim dele chega ao fim da tela.
+- `scrub`: liga o progresso da animação a esse número.
+- `markers: true`: desenha os pontos na tela. Só durante o desenvolvimento.
+
+A suavização é uma perseguição: a cada quadro o valor anda uma parte da distância que falta. O GSAP tem a curva dele; a ideia se vê assim:
+
+```python roda
+def seguir(alvo, quadros, parte=0.1):
+    valor = 0.0
+    marcas = {}
+    for n in range(1, quadros + 1):
+        valor += (alvo - valor) * parte
+        if n in (1, 10, 30, 60):
+            marcas[n] = round(valor, 3)
+    return marcas
+
+print(seguir(1.0, 60))
+```
+
+```text saida
+{1: 0.1, 10: 0.651, 30: 0.958, 60: 0.998}
+```
+
+Ele chega perto depressa e demora para tocar o 1. Por isso gatilhos no fim usam um limiar.
+
+## No código real
+
+```js
+gsap.to(estado, {
+  progresso: 1,
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '#pagina',
+    start: 'top top',
+    end: 'bottom bottom',
+    pin: '#cena',
+    pinSpacing: false,
+    scrub: 0.5,
+  },
+});
+```
+
+[Ver `scroll.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-03b-modular/scroll.js#L14-L32). O único número que sai daqui é `estado.progresso`; a cena é desenhada no loop. A anotação do Felipe conta que `scrub` 23 ficou lento demais.
+
+No meteoro, o limiar do impacto é `0.995` e uma flag impede que ele repita enquanto a rolagem está parada no fim: [ver o trecho](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-04-meteoro-torre/scroll.js#L13-L27).
+
+## Quando não usar
+
+Texto que a pessoa precisa ler não deve depender de um scrub: se ela parar no meio, fica meio visível. Em celular, uma cena presa por muitas telas cansa. Se a animação é um enfeite de entrada, disparar uma vez é mais simples e mais barato. O erro comum é sequestrar a rolagem, mudando a velocidade da página: aqui a página rola normal, só a cena segue.
+
+## Testar o caminho de volta
+
+Role até o fim, volte devagar, pule para o meio com a barra de rolagem e recarregue a página no meio. Em todos os casos a cena precisa mostrar o quadro que corresponde àquela posição. Se não mostrar, algum valor está sendo acumulado em vez de calculado.
+
+## Como cobram isso
+
+"Como você sincronizaria uma cena 3D com a rolagem?" Uma boa resposta separa as peças: a biblioteca de rolagem escreve um número, o loop desenha a partir dele, há suavização com limite, e gatilhos de evento usam limiar e flag.
+
+<ExpliqueVoce conceito="rolagem-como-controle" lang="pt" pergunta="Explique scrub true contra scrub 0.5 e quando cada um faz sentido." />

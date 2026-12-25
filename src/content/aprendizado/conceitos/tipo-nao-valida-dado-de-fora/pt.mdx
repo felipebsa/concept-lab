@@ -1,0 +1,83 @@
+
+## O problema
+
+O fornecedor da lanchonete (inventada) muda a API e passa a mandar o preço como texto. O projeto compila sem aviso nenhum, e o total de um item de R$ 12 vira `121` na tela.
+
+## A analogia e onde ela falha
+
+`as` é uma etiqueta colada numa caixa fechada. Falha porque de uma etiqueta você pode desconfiar e abrir a caixa; o compilador acredita nela e nunca abre.
+
+## A promessa sem conferência
+
+```ts
+type Produto = { nome: string; preco: number };
+
+const p = JSON.parse(texto) as Produto;
+console.log(p.preco + 1);
+```
+
+```js roda
+const texto = '{"nome":"pão","preco":"12"}';
+const p = JSON.parse(texto);
+console.log(p.preco + 1);
+```
+
+<Palpite pergunta="O tsc reclama do as? O que sai no console?">
+
+O `tsc --strict` não apontou nada. Rodando, sem os tipos:
+
+```text saida
+121
+```
+
+Texto mais número concatena.
+
+</Palpite>
+
+O [manual](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html) (lido em 24/12/2026) diz que as asserções são removidas na compilação e não há conferência em execução. `JSON.parse` devolve `any`, então o TypeScript aceita qualquer promessa sobre o resultado.
+
+## Conferir na porta
+
+```js roda
+function erros(d) {
+  if (typeof d !== "object" || d === null) return ["não é objeto"];
+  const e = [];
+  if (typeof d.nome !== "string") e.push("nome");
+  if (!Number.isFinite(d.preco) || d.preco < 0) e.push("preco");
+  return e;
+}
+for (const t of ['{"nome":"pão","preco":"12"}', "null",
+                 '{"nome":"pão","preco":-1}',
+                 '{"nome":"pão","preco":12}']) {
+  console.log(JSON.stringify(erros(JSON.parse(t))));
+}
+console.log(typeof NaN, Number.isFinite(NaN));
+```
+
+```text saida
+["preco"]
+["não é objeto"]
+["preco"]
+[]
+number false
+```
+
+Cada linha pega um caso que o tipo deixava passar. `typeof null` é `"object"`, por isso o teste separado. `NaN` é do tipo `number`, por isso `Number.isFinite`. A regra de negócio (preço não negativo) entra no mesmo lugar.
+
+Em TypeScript, uma função com a assinatura `(d: unknown): d is Produto` faz o compilador aceitar o tipo depois do `if`. O compilador confia no corpo dela, então teste-a. Com muitos formatos, uma biblioteca de esquemas gera a conferência e o tipo juntos. No back-end em Python, é o papel do [Pydantic](/aprendizado/conceito/validacao-com-pydantic).
+
+## Onde são as portas
+
+Resposta de API, `localStorage`, parâmetros da URL, mensagem de outra janela e arquivo enviado. Tudo isso chega como algo que o compilador nunca viu. Declare como `unknown` na entrada e converta uma vez; dali para dentro, o tipo vale.
+
+Quando a conferência falhar, diga qual campo veio errado e registre. Seguir com um valor inventado só leva o erro para mais longe da causa.
+
+## Quando dispensar
+
+Dado que o seu próprio código criou já passou pelo compilador e não precisa ser conferido a cada função. O erro mais comum é conferir o formulário e esquecer o `localStorage`, que guarda o formato de uma versão antiga do seu próprio programa.
+
+## Como cobram isso
+
+Pergunta típica: "o TypeScript garante que a API devolve esse tipo?". Uma boa resposta diz que não, que os tipos somem na compilação, mostra a validação na fronteira com `unknown` e explica por que `as` só cala o compilador.
+
+<ExpliqueVoce conceito="tipo-nao-valida-dado-de-fora" lang="pt" pergunta="Liste as portas por onde entra dado de fora num front seu." />

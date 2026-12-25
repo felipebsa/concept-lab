@@ -1,0 +1,89 @@
+O cubo já aparece. Você o faz girar somando um pouco ao ângulo a cada quadro, gosta da velocidade e manda o link. No aparelho de quem recebe ele gira no dobro da velocidade. O código é o mesmo.
+
+## O problema
+
+O renderizador tira uma foto por chamada. Para animar, você chama de novo a cada atualização da tela, com `requestAnimationFrame` ou com o `setAnimationLoop` do three.js. A frequência dessas chamadas acompanha a tela: 60 vezes por segundo em muitas, 90, 120 ou mais em outras, e menos quando o aparelho não dá conta.
+
+```js
+cubo.rotation.y += 0.01; // por quadro
+```
+
+"0,01 por quadro" não é uma velocidade. É uma velocidade multiplicada por algo que você não controla.
+
+<Palpite pergunta="Com 0,01 radiano por quadro, quanto o cubo gira em um segundo a 30, 60 e 120 quadros?">
+
+0,3, 0,6 e 1,2 radiano. O mesmo código, três velocidades.
+
+</Palpite>
+
+```python roda
+def girou(fps, segundos, passo_por_quadro=None, por_segundo=None):
+    angulo = 0.0
+    delta = 1 / fps
+    for _ in range(fps * segundos):
+        angulo += passo_por_quadro if passo_por_quadro else por_segundo * delta
+    return round(angulo, 2)
+
+for fps in (30, 60, 120):
+    print(fps, girou(fps, 2, passo_por_quadro=0.01), girou(fps, 2, por_segundo=0.6))
+```
+
+```text saida
+30 0.6 1.2
+60 1.2 1.2
+120 2.4 1.2
+```
+
+A primeira coluna é o número de quadros por segundo, a segunda o ângulo com passo fixo, a terceira com delta.
+
+Veja os dois lado a lado. O seletor limita quantos quadros a cena desenha por segundo, para imitar telas diferentes.
+
+<Cena3D lang="pt" nome="delta" alt="Dois cubos girando lado a lado: o da esquerda anda por quadro, o da direita por tempo." legenda="Esquerda: passo fixo por quadro. Direita: velocidade vezes delta. Acima do que a sua tela entrega, o seletor não acelera nada." />
+
+## Como funciona
+
+1. A cada quadro, meça quantos segundos passaram desde o anterior. É o **delta**.
+2. Escreva as velocidades em unidades **por segundo**.
+3. Some `velocidade * delta`.
+4. Depois de atualizar, renderize.
+
+É como a velocidade de um carro: 60 km por hora vale qualquer que seja o número de vezes que você olha o velocímetro.
+
+## No código real
+
+```js
+const timer = new THREE.Timer();
+renderer.setAnimationLoop((agora) => {
+  timer.update(agora);
+  const delta = timer.getDelta(); // segundos
+  cube.rotation.x += delta * 0.5;
+  cube.rotation.y += delta;
+  renderer.render(scene, camera);
+});
+```
+
+[Ver `lab-01/main.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-01/main.js#L23-L31). Tutoriais antigos usam `THREE.Clock`, marcado como obsoleto desde a versão r183.
+
+No laboratório do meteoro há uma linha a mais:
+
+```js
+timer.connect(document);
+```
+
+Com ela, o `Timer` usa a visibilidade da página: ao voltar de outra aba, o primeiro delta não carrega o tempo todo que você ficou fora. Sem ela, um minuto ausente vira um passo de um minuto. Se a física não pode pular, limite também o valor: `Math.min(delta, 0.1)`.
+
+## Nem tudo anda pelo tempo
+
+No meteoro do Felipe, a **posição** vem da rolagem (rolar para trás devolve a pedra ao lugar) e o **giro**, o rastro e o impacto vêm do tempo. Antes de somar delta, pergunte quem manda naquele movimento: o relógio ou a pessoa.
+
+## Quando não usar um loop
+
+Uma cena parada não precisa redesenhar 60 vezes por segundo. Se nada muda sozinho, renderize quando algo mudar: um controle, a rolagem, o tamanho. Economiza bateria, e é o que as cenas destas aulas fazem com movimento reduzido ligado. O custo é lembrar de pedir o quadro: esquecer um lugar deixa a tela velha.
+
+Para mover um botão ou um cartão, CSS resolve sem JavaScript, e o navegador cuida do tempo.
+
+## Como cobram isso
+
+"Por que usar `requestAnimationFrame` em vez de `setInterval`, e o que ainda pode dar errado?" Uma boa resposta diz que o `requestAnimationFrame` chama no ritmo em que o navegador desenha e costuma parar em aba escondida; que o ritmo muda de tela para tela, então o movimento precisa usar o tempo decorrido; e que a volta de uma pausa pode trazer um delta enorme, tratado com um teto ou com o `Timer` ligado à visibilidade da página.
+
+<ExpliqueVoce conceito="loop-e-delta-time" lang="pt" pergunta="Explique delta time para alguém que só testou no próprio computador e acha que está tudo certo." />

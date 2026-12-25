@@ -1,0 +1,83 @@
+
+## The problem
+
+The snack bar's supplier (made up) changes the API and starts sending the price as text. The project compiles with no warning, and the total for a 12-real item shows as `121` on screen.
+
+## The analogy and where it fails
+
+`as` is a label stuck on a closed box. It fails because you can doubt a label and open the box; the compiler believes it and never opens.
+
+## A promise with no check
+
+```ts
+type Product = { name: string; price: number };
+
+const p = JSON.parse(text) as Product;
+console.log(p.price + 1);
+```
+
+```js roda
+const text = '{"name":"bread","price":"12"}';
+const p = JSON.parse(text);
+console.log(p.price + 1);
+```
+
+<Palpite pergunta="Does tsc complain about the as? What reaches the console?">
+
+`tsc --strict` reported nothing. Running it, without the types:
+
+```text saida
+121
+```
+
+Text plus number concatenates.
+
+</Palpite>
+
+The [handbook](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html) (read on 2026-12-24) says assertions are removed at compile time and there is no run-time check. `JSON.parse` returns `any`, so TypeScript accepts any promise about the result.
+
+## Check at the door
+
+```js roda
+function problems(d) {
+  if (typeof d !== "object" || d === null) return ["not an object"];
+  const e = [];
+  if (typeof d.name !== "string") e.push("name");
+  if (!Number.isFinite(d.price) || d.price < 0) e.push("price");
+  return e;
+}
+for (const t of ['{"name":"bread","price":"12"}', "null",
+                 '{"name":"bread","price":-1}',
+                 '{"name":"bread","price":12}']) {
+  console.log(JSON.stringify(problems(JSON.parse(t))));
+}
+console.log(typeof NaN, Number.isFinite(NaN));
+```
+
+```text saida
+["price"]
+["not an object"]
+["price"]
+[]
+number false
+```
+
+Each line catches a case the type let through. `typeof null` is `"object"`, hence the separate test. `NaN` has type `number`, hence `Number.isFinite`. The business rule (no negative price) goes in the same place.
+
+In TypeScript, a function with the signature `(d: unknown): d is Product` makes the compiler accept the type after the `if`. The compiler trusts its body and does not check it, so write tests for it. With many shapes, a schema library produces the check and the type together. On a Python back end, that is the job of [Pydantic](/en/aprendizado/conceito/validacao-com-pydantic).
+
+## Where the doors are
+
+API responses, `localStorage`, URL parameters, messages from another window and uploaded files. All of it arrives as something the compiler never saw. Declare it `unknown` at the entrance and convert once; from there inward, the type holds.
+
+When the check fails, say which field was wrong and log it. Carrying on with an invented value only moves the error further from its cause.
+
+## When to skip it
+
+Data your own code created already went through the compiler and needs no check in every function. The most common mistake is checking the form and forgetting `localStorage`, which keeps the shape of an old version of your own program.
+
+## How interviews ask it
+
+A typical question: "does TypeScript guarantee the API returns this type?". A good answer says no, types vanish at compile time, shows validation at the boundary with `unknown` and explains why `as` only silences the compiler.
+
+<ExpliqueVoce conceito="tipo-nao-valida-dado-de-fora" lang="en" pergunta="List the doors through which outside data enters a front end of yours." />

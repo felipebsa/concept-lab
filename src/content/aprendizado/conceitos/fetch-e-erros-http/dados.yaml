@@ -1,0 +1,41 @@
+id: fetch-e-erros-http
+trilha: javascript
+nivel: 2
+pergunta: { pt: "Por que o catch não pega um erro 404 ou 500 no fetch?", en: "Why does catch miss a 404 or 500 in fetch?" }
+resposta:
+  pt: "Porque o fetch só rejeita quando não há resposta utilizável, como falha de rede ou cancelamento. 404 e 500 são respostas. Confira response.ok antes de ler o corpo."
+  en: "Because fetch only rejects when there is no usable response, such as a network failure or an abort. 404 and 500 are responses. Check response.ok before reading the body."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Prever o que cai no catch é pergunta comum.", en: "Predicting what reaches catch is a common question." }
+relacionados: [codigos-de-status, erros-e-retentativa]
+fontes:
+  - { titulo: "MDN: Using the Fetch API", url: "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "A API responde 500. O fetch...", en: "The API answers 500. fetch..." }
+    alternativas:
+      - correta: true
+        texto: { pt: "Resolve, com ok falso", en: "Resolves, with ok false" }
+        explica: { pt: "É uma resposta.", en: "It is a response." }
+      - texto: { pt: "Rejeita", en: "Rejects" }
+        explica: { pt: "Só sem resposta.", en: "Only without a response." }
+      - texto: { pt: "Tenta de novo sozinho até dar 200", en: "Retries by itself until it gets 200" }
+        explica: { pt: "Não há nova tentativa.", en: "There is no retry." }
+  - pergunta: { pt: "Servidor desligado. O fetch...", en: "Server is off. fetch..." }
+    alternativas:
+      - correta: true
+        texto: { pt: "Rejeita com TypeError", en: "Rejects with TypeError" }
+        explica: { pt: "Não houve resposta.", en: "There was no response." }
+      - texto: { pt: "Resolve com 404", en: "Resolves with 404" }
+        explica: { pt: "Ninguém respondeu 404.", en: "Nobody answered 404." }
+      - texto: { pt: "Resolve com status 0", en: "Resolves with status 0" }
+        explica: { pt: "Sem resposta não há o que resolver. Status 0 é como o XMLHttpRequest, mais antigo, mostra essa falha.", en: "With no response there is nothing to resolve. Status 0 is how the older XMLHttpRequest shows this failure." }
+  - pergunta: { pt: "Quantas vezes dá para ler o corpo?", en: "How many times can the body be read?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Uma", en: "Once" }
+        explica: { pt: "É um fluxo.", en: "It is a stream." }
+      - texto: { pt: "Quantas quiser", en: "Any number" }
+        explica: { pt: "A segunda falha.", en: "The second fails." }
+      - texto: { pt: "Duas", en: "Twice" }
+        explica: { pt: "Só com clone.", en: "Only with clone." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

@@ -1,0 +1,48 @@
+id: orcamento-de-quadro
+trilha: web3d
+nivel: 1
+pergunta:
+  pt: "Por que a cena engasga no celular e voa no computador?"
+  en: "Why does the scene stutter on a phone and fly on a computer?"
+resposta:
+  pt: "A 60 quadros por segundo, cada quadro tem 16,7 ms para tudo. O celular desenha muitos pontos com uma placa menor. Meça chamadas de desenho, triângulos e pixel ratio, limite o que cresce e junte objetos iguais antes de tirar qualidade."
+  en: "At 60 frames per second each frame has 16.7 ms for everything. A phone draws many pixels with a smaller chip. Measure draw calls, triangles and pixel ratio, cap what grows and merge repeated objects before cutting quality."
+cobrado: [dia-a-dia, entrevista]
+cobrado_porque:
+  pt: "Desempenho no celular decide se o site 3D serve ou não, e é pergunta comum de front-end."
+  en: "Phone performance decides whether a 3D site is usable, and it is a common front-end question."
+prerequisitos: [enxugar-um-modelo]
+codigo:
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: lab-04-meteoro-torre/cena.js, linhas: "26-42" }
+fontes:
+  - { titulo: "three.js r187: InstancedMesh", url: "https://github.com/mrdoob/three.js/blob/r187/src/objects/InstancedMesh.js", acessado: 2026-12-24 }
+  - { titulo: "three.js r187: WebGLInfo", url: "https://github.com/mrdoob/three.js/blob/r187/src/renderers/webgl/WebGLInfo.js", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Tela com pixel ratio 3. Limitando a 2, quantos pixels a menos se desenham?", en: "A screen with pixel ratio 3. Capping at 2, how many fewer pixels are drawn?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Cerca de 56% a menos", en: "About 56% fewer" }
+        explica: { pt: "Os pixels crescem com o quadrado: 4 contra 9.", en: "Pixels grow with the square: 4 against 9." }
+      - texto: { pt: "33% a menos", en: "33% fewer" }
+        explica: { pt: "Isso trataria a escala como linear.", en: "That treats the scale as linear." }
+      - texto: { pt: "Nenhum, só muda a nitidez", en: "None, only sharpness changes" }
+        explica: { pt: "Muda quantos pixels a placa calcula.", en: "It changes how many pixels the chip computes." }
+  - pergunta: { pt: "400 caixas iguais, 400 chamadas de desenho. O que muda com InstancedMesh?", en: "400 identical boxes, 400 draw calls. What does InstancedMesh change?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Uma chamada para todas; os triângulos continuam iguais", en: "One call for all; triangle count stays" }
+        explica: { pt: "O ganho está em conversar menos com a placa, não em desenhar menos.", en: "The gain is talking to the chip less, not drawing less." }
+      - texto: { pt: "A mesma quantidade de chamadas, com menos triângulos em cada uma", en: "The same number of calls, with fewer triangles in each one" }
+        explica: { pt: "São os mesmos.", en: "They are the same." }
+      - texto: { pt: "Menos memória de textura apenas", en: "Only less texture memory" }
+        explica: { pt: "Essas caixas nem têm textura.", en: "These boxes have no texture." }
+  - pergunta: { pt: "A cena está lenta. Qual o primeiro passo?", en: "The scene is slow. First step?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Medir no aparelho alvo e ver onde o tempo vai", en: "Measure on the target device and see where the time goes" }
+        explica: { pt: "Sombra, pixels e chamadas pedem soluções diferentes.", en: "Shadows, pixels and calls need different fixes." }
+      - texto: { pt: "Reduzir todos os modelos", en: "Shrink every model" }
+        explica: { pt: "Pode não ser o gargalo.", en: "May not be the bottleneck." }
+      - texto: { pt: "Trocar de biblioteca", en: "Switch library" }
+        explica: { pt: "A conta de pixels e chamadas é a mesma.", en: "The pixel and call math is the same." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

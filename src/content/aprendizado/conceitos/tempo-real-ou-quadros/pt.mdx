@@ -1,0 +1,74 @@
+O site da marcenaria precisa mostrar uma chapa de madeira sendo cortada, passando pela fita de borda e virando a porta de uma cozinha. Madeira com textura, sombras suaves, reflexo. Em tempo real, no celular de um cliente, isso é caro e arriscado.
+
+## O problema
+
+"Fazer em 3D" mistura duas coisas: **criar** em 3D e **desenhar** em 3D no navegador. Dá para fazer a primeira sem a segunda.
+
+<Palpite pergunta="Se a pessoa só pode ir e voltar na mesma animação, o navegador precisa calcular alguma luz?">
+
+Não. Cada ponto da rolagem corresponde a uma imagem que pode ter sido calculada uma vez, antes.
+
+</Palpite>
+
+## Como funciona
+
+1. A cena é montada e animada no Blender.
+2. Cada quadro é renderizado e salvo como imagem.
+3. No site, a rolagem escolhe o número do quadro.
+4. Um `canvas` 2D desenha a imagem.
+
+É um flipbook: o dedo que folheia é a rolagem. A comparação falha porque aqui as folhas viajam pela rede.
+
+## No código real
+
+```js
+const FILMES = {
+  pc:  { n: 190, w: 1600, h: 900 },
+  cel: { n: 140, w: 720, h: 1440 },
+};
+for (const passo of [16, 8, 4, 2, 1])
+  // enfileira do espaçado para o fino
+```
+
+[Ver `chapa.js`](https://github.com/felipebsa/woodshop-lsa/blob/f2bd104d9dc6e9780bd2676c23a235cc0e536519/src/scripts/chapa.js#L15-L31). O projeto tem um conjunto para computador e outro, mais alto e estreito, para celular. No commit citado, eles ocupam cerca de 3,8 MB e 2,5 MB.
+
+Com movimento reduzido, cada ato mostra uma imagem parada, e a rolagem só troca entre elas.
+
+## A conta da memória
+
+O arquivo é pequeno, a imagem aberta não:
+
+```python roda
+def mb(largura, altura, quadros):
+    return largura * altura * 4 * quadros / 1_048_576
+
+print(round(mb(1600, 900, 190)))
+print(round(mb(1600, 900, 20)))
+```
+
+```text saida
+1044
+110
+```
+
+Abrir os 190 de uma vez passaria de 1 GB. Por isso só os vizinhos do quadro atual ficam decodificados; os outros ficam guardados comprimidos.
+
+## Quando não usar quadros
+
+Quando há escolha da pessoa (cor, ângulo livre, abrir portas em qualquer ordem) ou dados ao vivo. E se a arte muda toda semana, cada mudança pede renderizar tudo de novo. O erro comum é o inverso: levar para o tempo real uma animação fixa e gastar semanas brigando com luz e desempenho.
+
+## Um meio termo
+
+Há duas opções entre os extremos. Um **vídeo** pesa menos que centenas de imagens, mas pular para um instante exato pela rolagem pode engasgar, dependendo de como o arquivo foi codificado. E uma cena em tempo real simples com texturas que já trazem a luz pintada (baked) deixa a câmera livre por um custo baixo, desde que nada precise mudar de iluminação.
+
+Escolha pelo que a pessoa controla, depois teste a opção mais barata com três segundos de conteúdo no aparelho alvo, antes de produzir tudo.
+
+## Manutenção
+
+Com quadros, quem muda a arte precisa do arquivo do Blender, do tempo de render e de um passo que converte e nomeia as imagens. Deixe esse passo escrito. Com tempo real, a mudança é código ou modelo, e o risco é outro: funcionar na sua máquina e não na do cliente. O orçamento do projeto precisa incluir a manutenção que a escolha pede.
+
+## Como cobram isso
+
+"Como você faria este efeito de rolagem?" Uma boa resposta pergunta o que a pessoa controla, compara as duas saídas em qualidade, peso, memória e manutenção, e propõe o que mostrar sem movimento.
+
+<ExpliqueVoce conceito="tempo-real-ou-quadros" lang="pt" pergunta="Explique para o dono da marcenaria por que a animação dele não usa 3D no navegador." />

@@ -1,0 +1,59 @@
+
+## The problem
+
+A snack bar's order screen (made up) has a "Save" that is a `div` with `onclick`. With a mouse it works, and nobody notices anything. An attendant on the keyboard, because the counter mouse broke, cannot save the order. A screen reader does not announce a button there either: it just reads the text.
+
+## The analogy and where it fails
+
+Semantics is like the sign on a door: it says what is there before you go in. It fails because a sign only informs, while the right element also brings the handle: focus, keys and behaviour ready made.
+
+## What we measured
+
+```html
+<div id="d" onclick="save('div')">Save</div>
+<button id="bt" onclick="save('button')">Save</button>
+```
+
+<Palpite pergunta="Pressing Tab twice from the start, where does focus land each time?">
+
+In an automated Chromium: the first Tab went to the `button`; the second left for the `body`. The `div` never got focus.
+
+</Palpite>
+
+With the `button` focused, Enter and Space fired the same `onclick`, with no extra line.
+
+## The rule
+
+Pick the element by what it **does**: `button` acts on the page, `a href` goes somewhere, `label` names a field, `h1` to `h6` mark structure, `nav` and `main` mark regions. Looks belong to CSS.
+
+`role="button"` changes what the screen reader announces and nothing else. [MDN](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Roles/button_role) (read on 2026-12-24) lists what is left to you: `tabindex="0"`, click, Enter, Space and the looks. It recommends the native `button`.
+
+## The order screen, fixed
+
+```html
+<main>
+  <h1>New order</h1>
+  <label for="name">Customer name</label>
+  <input id="name" name="name">
+  <button type="submit">Save</button>
+  <a href="/orders">See orders</a>
+</main>
+```
+
+Each line answers a question. The `label` tied by `for` names the field and enlarges the click area: clicking the text focuses the box. A `placeholder` does not replace a label, because it vanishes once the person types. "Save" acts, so it is a `button`. "See orders" changes address, so it is a link, and it can be opened in another tab.
+
+On a product photo, `alt` says what the image informs ("cheeseburger with fries"). On a purely decorative image, `alt=""` makes the reader skip it.
+
+## A one-minute test
+
+Put the mouse away. Use only Tab, Shift+Tab, Enter and Space on your main screen. What you cannot reach, someone else cannot either. Also check you can **see** where focus is: removing the outline in CSS without replacing it breaks this test.
+
+## When a div is fine
+
+To group and position, when there is no role to declare. The most common mistake is styling a `div` to look like a button because the button "looks ugly". Reset the `button` style: it is less code than rebuilding the behaviour.
+
+## How interviews ask it
+
+A typical question: "what is the difference between a `button` and a `div` with `onclick`?". A good answer names focus, Enter and Space, the screen reader announcement and form submission, says ARIA creates no behaviour and shows how to test with the keyboard only.
+
+<ExpliqueVoce conceito="html-semantico" lang="en" pergunta="On a page of yours, what is clickable and is neither button nor a?" />

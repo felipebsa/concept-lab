@@ -1,0 +1,97 @@
+
+## O problema
+
+A lanchonete (inventada) vê "pago em undefined" num pedido em aberto. O objeto tinha `pago: boolean` e `pagoEm` opcional, o que permite quatro combinações, e duas não fazem sentido: pago sem data, e data sem pagamento.
+
+## A analogia e onde ela falha
+
+É um encaixe de tomada: o plugue errado não entra. Falha porque o encaixe continua no aparelho ligado, e o tipo some quando o programa roda.
+
+## Só os estados que existem
+
+```ts
+type Pedido =
+  | { status: "aberto" }
+  | { status: "pago"; pagoEm: string };
+
+function resumo(p: Pedido): string {
+  return p.pagoEm.slice(0, 10);
+}
+
+resumo({ status: "pgo" });
+```
+
+<Palpite pergunta="Quantos erros o compilador aponta, e quais?">
+
+Saída do `tsc` 6.0.3 com `--strict` (resumida):
+
+```text
+error TS2339: Property 'pagoEm'
+does not exist on type 'Pedido'.
+error TS2820: Type '"pgo"' is not
+assignable to type
+'"aberto" | "pago"'.
+```
+
+Dois: a leitura sem conferir e o status digitado errado.
+
+</Palpite>
+
+## O conserto
+
+```ts
+function resumo(p: Pedido): string {
+  if (p.status === "pago") return p.pagoEm.slice(0, 10);
+  return "em aberto";
+}
+```
+
+Depois do `if`, o TypeScript sabe qual caso é, e `pagoEm` passa a existir. O [manual](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html) (lido em 24/12/2026) chama isso de *narrowing*, estreitamento. O campo `status`, presente em todos os casos com um texto diferente, é o que permite distinguir.
+
+## Quando surge um caso novo
+
+A lanchonete passa a cancelar pedidos. Quem escreveu a função com um `switch` pode pedir ao compilador que avise o que ficou de fora:
+
+```ts
+type Pedido =
+  | { status: "aberto" }
+  | { status: "pago"; pagoEm: string }
+  | { status: "cancelado"; motivo: string };
+
+function resumo(p: Pedido): string {
+  switch (p.status) {
+    case "aberto": return "em aberto";
+    case "pago": return p.pagoEm.slice(0, 10);
+    default: {
+      const falta: never = p;
+      return falta;
+    }
+  }
+}
+```
+
+<Palpite pergunta="O cancelado entrou no tipo e não no switch. O tsc reclama?">
+
+```text
+error TS2322: Type '{ status: "cancelado";
+motivo: string; }' is not assignable
+to type 'never'.
+```
+
+Reclama. No `default` só deveria chegar o impossível (`never`), e sobrou um caso. O erro aponta o lugar que precisa de decisão.
+
+</Palpite>
+
+## Duas chaves
+
+`strict` ligado faz `null` e `undefined` serem conferidos. E cada `any` desliga a conferência no que toca: prefira `unknown`, que obriga a olhar antes de usar. Para dado que vem de fora, o tipo sozinho não basta: veja [tipo não valida dado de fora](/aprendizado/conceito/tipo-nao-valida-dado-de-fora).
+
+## Quando não caprichar
+
+Num script de uso único, modelar estados custa mais do que rende. O erro mais comum é calar o compilador com `as` ou `!` em vez de tratar o caso.
+
+## Como cobram isso
+
+Pergunta típica: "como você impede um estado inválido com tipos?". Uma boa resposta troca booleanos soltos por uma união com um campo que distingue os casos, mostra o estreitamento, usa `never` para pegar caso esquecido e diz que nada disso existe em tempo de execução.
+
+<ExpliqueVoce conceito="tipos-que-evitam-erro" lang="pt" pergunta="Que combinação de campos num sistema seu não deveria ser possível?" />

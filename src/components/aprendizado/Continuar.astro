@@ -1,0 +1,32 @@
+---
+/** "Continuar": a primeira coisa da abertura para quem já estudou. Escondido para quem é novo ou não tem JavaScript. */
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { rotas } from "../../lib/aprendizado/rotas";
+import { CHAVE, CHAVE_AGENDA, CHAVE_VISITA } from "../../scripts/aprendizado/progresso";
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang].continuar;
+---
+<section class="continuar" data-continuar data-mapa={`${rotas.inicio(lang)}/continuar.json`} data-textos={JSON.stringify(t)} aria-labelledby="continuar-titulo">
+  <h2 id="continuar-titulo" class="so-leitor">{t.titulo}</h2>
+  <a class="continuar-aula" data-aula>
+    <span data-rotulo></span>
+    <strong data-titulo></strong>
+    <small data-detalhe></small>
+  </a>
+  <a class="continuar-revisar" data-revisar href={rotas.revisar(lang)}>
+    <span>{t.revisar}</span>
+    <strong data-quantas></strong>
+    <small data-tempo></small>
+  </a>
+</section>
+{/* Antes de a página aparecer: reserva o espaço, para a abertura não pular quando o mapa chegar. */}
+<script is:inline define:vars={{ chaves: [CHAVE, CHAVE_VISITA], agenda: CHAVE_AGENDA }}>
+  try {
+    const raiz = document.documentElement.classList;
+    if (chaves.some((c) => (localStorage.getItem(c) || "{}") !== "{}")) raiz.add("volta");
+    if (Object.values(JSON.parse(localStorage.getItem(agenda) || "{}")).some((c) => c.vence <= Date.now())) raiz.add("volta-revisar");
+  } catch (e) {}
+</script>
+<script>
+  import "../../scripts/aprendizado/continuar-tela";
+</script>

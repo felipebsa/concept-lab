@@ -1,0 +1,47 @@
+id: exportar-para-glb
+trilha: web3d
+nivel: 1
+pergunta:
+  pt: "Que opções do Blender decidem o que chega ao site?"
+  en: "Which Blender options decide what reaches the site?"
+resposta:
+  pt: "Exporte em glb, confira +Y Up, aplique modificadores, exporte só o que a cena usa e use materiais Principled BSDF, que viram o material PBR do glTF. Depois abra o arquivo e confira: nós de material e efeitos próprios do Blender não viajam."
+  en: "Export as glb, check +Y Up, apply modifiers, export only what the scene uses and use Principled BSDF materials, which become glTF's PBR material. Then open the file and check: material node trees and Blender-only effects do not travel."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "Modelo que perde cor ou vem sem as modificações é o problema mais comum na passagem para a web."
+  en: "Models losing color or missing modifiers is the most common problem moving to the web."
+prerequisitos: [nomes-origem-e-escala]
+codigo:
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: notes/threejs/01-scene-camera-renderer-loop/notes.pt-BR.md, linhas: "58-62" }
+fontes:
+  - { titulo: "Blender Manual: glTF 2.0", url: "https://docs.blender.org/manual/en/latest/addons/import_export/scene_gltf2.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Um material feito com texturas procedurais (Noise) chega liso no site. Por quê?", en: "A material made with procedural textures (Noise) arrives plain. Why?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "O glTF leva imagens e valores PBR, não o cálculo dos nós", en: "glTF carries images and PBR values, not node math" }
+        explica: { pt: "É preciso assar (bake) a textura em imagem.", en: "The texture must be baked into an image." }
+      - texto: { pt: "O Three.js não desenha cores geradas fora dele, só as definidas no código", en: "Three.js cannot draw colors made outside it, only those defined in code" }
+        explica: { pt: "Desenha.", en: "It does." }
+      - texto: { pt: "Faltou a opção +Y Up", en: "+Y Up was missing" }
+        explica: { pt: "Afeta orientação, não material.", en: "It affects orientation, not material." }
+  - pergunta: { pt: "O modelo exportado não tem o chanfro que aparecia no Blender. O que faltou?", en: "The exported model lacks the bevel seen in Blender. What was missing?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Ligar Apply Modifiers", en: "Turn on Apply Modifiers" }
+        explica: { pt: "Sem isso, a malha exportada é a de antes dos modificadores.", en: "Otherwise the exported mesh is the pre-modifier one." }
+      - texto: { pt: "Aumentar a luz", en: "More light" }
+        explica: { pt: "A geometria não está lá.", en: "The geometry is not there." }
+      - texto: { pt: "Exportar em .gltf separado, que guarda os modificadores", en: "Export as separate .gltf, which keeps the modifiers" }
+        explica: { pt: "Muda a embalagem, não o conteúdo.", en: "Changes packaging, not content." }
+  - pergunta: { pt: "Diferença entre .glb e .gltf separado?", en: "Difference between .glb and separate .gltf?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "glb é um arquivo binário só; o separado são JSON, .bin e imagens", en: "glb is one binary file; separate is JSON, .bin and images" }
+        explica: { pt: "Um arquivo só facilita publicar; separado facilita trocar uma textura.", en: "One file eases publishing; separate eases swapping a texture." }
+      - texto: { pt: "glb não guarda animação", en: "glb stores no animation" }
+        explica: { pt: "Guarda.", en: "It does." }
+      - texto: { pt: "gltf é mais novo", en: "gltf is newer" }
+        explica: { pt: "São o mesmo formato, empacotado de dois jeitos.", en: "Same format, packaged two ways." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

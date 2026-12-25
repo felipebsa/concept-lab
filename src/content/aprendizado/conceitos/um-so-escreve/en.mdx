@@ -1,0 +1,78 @@
+The scene started at 40 lines. Now lights, shadow, scrolling, resizing and two animations live in one file. The sphere sometimes shows up in the wrong place, and four spots touch its position.
+
+## The problem
+
+When everything reaches everything, "who changed this value?" means reading the whole file. Asking an AI for a tweak makes it worse: it adds a fifth spot instead of finding the right one.
+
+<Palpite pergunta="If the loop and the scroll write the same position, who wins?">
+
+Whoever runs last in that frame. And that order can change when someone reorganizes the code.
+
+</Palpite>
+
+## How it works
+
+Felipe's modular lab splits it like this:
+
+| File | Concern |
+| --- | --- |
+| `estado.js` | shared data |
+| `scroll.js` | the only one that knows GSAP and writes progress |
+| `loop.js` | reads state, updates and renders |
+| `cena.js`, `luzes.js`, `objetos.js` | build the pieces |
+| `main.js` | wires everything |
+
+Data flows one way: `scroll → state → loop → scene`. It is like a counter queue: orders go in one side and out the other. The comparison fails because nothing in JavaScript stops anyone from skipping it: the rule is an agreement, and a comment at the top of the file helps keep it.
+
+## In real code
+
+```js
+// Only scroll.js writes; loop.js only reads.
+export const estado = { progresso: 0 };
+```
+
+```js
+renderer.setAnimationLoop(() => {
+  const p = estado.progresso;
+  posicionarEsfera(p);
+  renderer.render(scene, camera);
+});
+```
+
+[See `estado.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-03b-modular/estado.js) and [`loop.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-03b-modular/loop.js#L8-L21). The name for this is separation of concerns. Felipe's own note points out it is not the same as SOLID, a set of object-oriented principles.
+
+## The payoff: testing without a screen
+
+If position is a function of progress, you can test it without a browser:
+
+```python roda
+RADIUS, HEIGHT = 0.6, 1.8
+
+def sphere_height(progress):
+    return RADIUS + HEIGHT * (1 - progress)
+
+for p in (0, 0.5, 1):
+    print(p, round(sphere_height(p), 2))
+```
+
+```text saida
+0 2.4
+0.5 1.5
+1 0.6
+```
+
+At the top the sphere is at 2.4; at the end, at 0.6, its radius: resting on the floor. The same test fits in the real JavaScript project. And scrolling back returns the sphere, because nothing accumulates.
+
+## What to ask the AI
+
+"Separate input, state and drawing. Only one file writes each value. Say which." Then check by searching for `estado.progresso =`: there should be one spot. If there are two, ask why.
+
+## When not to split
+
+A one-screen experiment, like the first cube, is better in one file: you can read it top to bottom. Six files for 40 lines cost more navigation than they help. Split when the second input or animation appears, or when you cannot find where something changes. The common mistake is the opposite of the pile: modules that import each other in circles and still share the same state.
+
+## How it gets asked
+
+"How would you organize the state of an interactive scene?" A good answer covers one-way flow, a single owner per value, drawing as a function of state, and when this would be overkill.
+
+<ExpliqueVoce conceito="um-so-escreve" lang="en" pergunta="Explain the single-writer rule with the sphere example." />

@@ -1,0 +1,62 @@
+"Faz um meteoro caindo numa torre com efeito de impacto, bonito." Vem um arquivo de 300 linhas. O meteoro nasce atrás da câmera, a torre é do tamanho de um grão e nada acontece na rolagem.
+
+## O problema
+
+O pedido deixou para a IA tudo o que ela não consegue ver: onde estão as coisas, de que tamanho, em que aparelho e o que é aceitável.
+
+<Palpite pergunta="O que você sabe sobre a sua cena que a IA não tem como saber?">
+
+Como ela está aparecendo agora, o aparelho do cliente, o tamanho dos seus modelos, o que já foi tentado.
+
+</Palpite>
+
+## O que entra no pedido
+
+1. **Versões**: three, GSAP, e se há bundler.
+2. **Estrutura**: que arquivos existem e quem escreve o estado.
+3. **Espaço**: unidades, posição da câmera e dos objetos, tamanho dos modelos.
+4. **Aparelho alvo** e orçamento.
+5. **Plano B** e movimento reduzido.
+6. **Uma fase** de cada vez, com o critério de pronto.
+
+## Um modelo
+
+```text
+Contexto: three r187, GSAP 3.15, sem framework.
+Arquivos: cena.js, estado.js (só o scroll.js escreve),
+loop.js, scroll.js.
+Câmera em (5, 3, 21) olhando para (-3, 9, 0).
+Torre com 8 unidades de altura na origem.
+Fase 1: o meteoro cai de (-34, 32, -30) até
+(-9, 0.5, -12) conforme estado.progresso. Sem
+impacto ainda.
+Restrições: nada de new no loop, pixel ratio até 2,
+com movimento reduzido mostre o estado final.
+Diga o que devo ver e como testar.
+```
+
+Os números são os do projeto do Felipe. A divisão em fases é a mesma do laboratório: cena e meteoro, depois rastro, depois impacto.
+
+## Fechar o ciclo
+
+Depois de cada fase: rode, tire um print, copie o console, diga o que esperava e o que viu. Peça a menor mudança que resolve e confira no diff que ela não mexeu no resto. A [anotação do Felipe](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/notes/threejs/06-efeitos-lab-04/notes.pt-BR.md#L58-L75) resume: passar versões, estrutura e limites, mandar prints e console, pedir passos pequenos.
+
+## Quando não pedir à IA
+
+Ajustar um número de posição ou uma intensidade é mais rápido no código, com a tela aberta, do que descrever. O erro comum é aceitar uma reescrita inteira para consertar uma linha.
+
+## Peça também os controles
+
+Junto com a cena, peça o que você precisa para julgar: constantes nomeadas no topo para posição, velocidade e força, uma tecla que repete o efeito e um contador de quadros e de chamadas na tela durante o desenvolvimento. Assim o ajuste fino fica com você, sem uma nova conversa para cada número.
+
+## Quando insiste no mesmo erro
+
+Depois de duas tentativas que não resolvem, pare de pedir a correção. Peça que ela liste as hipóteses e como testar cada uma, faça você o teste e devolva só o resultado. Se a conversa ficou longa e confusa, comece outra com o estado atual do código e o problema em uma frase.
+
+Peça também que ela diga o que não sabe. Uma resposta que separa o que conferiu do que supôs poupa uma rodada inteira de tentativa.
+
+## Como cobram isso
+
+"Como você usa IA num projeto com 3D?" Uma boa resposta mostra contexto e limites no pedido, fases curtas, conferência no aparelho e que a pessoa sabe explicar o que foi aceito.
+
+<ExpliqueVoce conceito="pedir-cena-3d-para-a-ia" lang="pt" pergunta="Escreva um pedido para a fase do rastro do meteoro. O que não pode faltar?" />

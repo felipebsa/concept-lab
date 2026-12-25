@@ -1,0 +1,83 @@
+Na sua máquina o meteoro aparece na hora. Publicado, a tela fica vazia por segundos, às vezes com um erro no console sobre algo `undefined`, às vezes sem nada.
+
+## O problema
+
+Baixar um arquivo leva tempo, e o JavaScript não espera. Quem escreve `carregar(); girar();` está girando um modelo que ainda não existe.
+
+<Palpite pergunta="Se a linha de carregar vem antes da linha que inicia o loop, o loop espera o modelo?">
+
+Não. A chamada só começa o download e volta. O loop roda já no quadro seguinte.
+
+</Palpite>
+
+## Como funciona
+
+Um `.glb` é o modelo em um arquivo binário só: malhas, materiais, texturas, animações e a hierarquia de peças. Quem lê é o `GLTFLoader`, que fica fora do núcleo, em `three/addons/`.
+
+Três desenhos possíveis:
+
+1. **Esperar tudo e só então iniciar.** Simples, mas a tela fica vazia e precisa de um aviso de carregamento.
+2. **Checar a cada quadro se já chegou.** Funciona, e o `if` se espalha.
+3. **Grupo primeiro, modelo depois.** O grupo vazio entra na cena na hora; o modelo vira filho dele quando chega.
+
+O terceiro é como pendurar a moldura antes de a foto chegar do laboratório. A comparação falha em um ponto: o `near`, a escala e a origem do modelo só se descobrem quando ele chega, e um modelo gigante pode aparecer cortado.
+
+## No código real
+
+```js
+export const torre = new THREE.Group(); // já na cena
+
+export async function carregarTorre() {
+  try {
+    const gltf = await carregador.loadAsync(ARQUIVO);
+    torre.add(gltf.scene);
+  } catch (erro) {
+    console.error('[torre] não carregou:', erro);
+  }
+}
+```
+
+[Ver `torre.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-04-meteoro-torre/torre.js#L28-L84). E o `main.js` chama as duas cargas [sem `await`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-04-meteoro-torre/main.js#L18-L20), para o loop começar já.
+
+## Carregar vários
+
+`Promise.all` baixa ao mesmo tempo e termina quando o último chega. A diferença para a fila é a soma contra o maior:
+
+```python roda
+import asyncio, time
+
+async def baixar(segundos):
+    await asyncio.sleep(segundos)
+
+async def main():
+    t = time.perf_counter()
+    await baixar(0.2)
+    await baixar(0.3)
+    print("em fila:", round(time.perf_counter() - t, 1))
+    t = time.perf_counter()
+    await asyncio.gather(baixar(0.2), baixar(0.3))
+    print("juntos: ", round(time.perf_counter() - t, 1))
+
+asyncio.run(main())
+```
+
+```text saida
+em fila: 0.5
+juntos:  0.3
+```
+
+É Python para poder rodar aqui; em JavaScript, `asyncio.gather` é o `Promise.all`. Em uma rede real os downloads dividem a banda, então o ganho costuma ser menor que o do exemplo.
+
+## Quando não usar um modelo
+
+Um cubo, uma esfera, um plano ou um chão saem de geometrias prontas, sem arquivo nem espera. Modelo vale quando a forma é o produto. O erro comum é o `.glb` abrir pelo duplo clique no HTML: o carregador usa `fetch`, que pede um servidor.
+
+## Diga que está carregando
+
+Um espaço vazio por três segundos parece defeito. Mostre uma imagem ou um aviso no lugar, e tire quando o modelo entrar.
+
+## Como cobram isso
+
+"O modelo demora e a página quebra. Como resolve?" Uma boa resposta nomeia a assincronia, mostra onde o código usa o que ainda não existe, propõe o grupo vazio ou esperar com aviso de carregamento, e não esquece o erro.
+
+<ExpliqueVoce conceito="glb-sem-travar-a-cena" lang="pt" pergunta="Explique o padrão do grupo vazio para alguém que nunca ouviu falar em Promise." />

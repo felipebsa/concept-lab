@@ -1,0 +1,49 @@
+id: glb-sem-travar-a-cena
+trilha: web3d
+nivel: 1
+pergunta:
+  pt: "Como carregar um modelo sem travar a tela nem quebrar o loop?"
+  en: "How do you load a model without freezing the screen or breaking the loop?"
+resposta:
+  pt: "O carregamento é assíncrono: a linha seguinte roda antes de o modelo chegar. Crie um grupo vazio já na cena, mexa nele no loop e coloque o modelo dentro quando o arquivo chegar. Trate o erro, senão a falha é uma cena sem o objeto."
+  en: "Loading is asynchronous: the next line runs before the model arrives. Put an empty group in the scene right away, move it in the loop and add the model inside when the file arrives. Handle errors, or the failure is just a scene missing the object."
+cobrado: [dia-a-dia, entrevista]
+cobrado_porque:
+  pt: "Todo site 3D carrega modelo, e tratar o que ainda não chegou é a pergunta de assincronia aplicada ao 3D."
+  en: "Every 3D site loads models, and handling what has not arrived yet is the async question applied to 3D."
+prerequisitos: [cena-camera-renderizador]
+codigo:
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: lab-04-meteoro-torre/torre.js, linhas: "28-84" }
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: lab-04-meteoro-torre/main.js, linhas: "18-20" }
+fontes:
+  - { titulo: "three.js r187: GLTFLoader", url: "https://github.com/mrdoob/three.js/blob/r187/examples/jsm/loaders/GLTFLoader.js", acessado: 2026-12-24 }
+  - { titulo: "three.js r187: Loader.loadAsync", url: "https://github.com/mrdoob/three.js/blob/r187/src/loaders/Loader.js", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "const gltf = loader.load(url, ...) e na linha seguinte gltf.scene.position.y = 1 dá erro. Por quê?", en: "const gltf = loader.load(url, ...) and on the next line gltf.scene.position.y = 1 errors. Why?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "load não devolve o modelo; ele chega depois, no callback", en: "load does not return the model; it arrives later, in the callback" }
+        explica: { pt: "Para usar await existe o loadAsync, que devolve uma Promise.", en: "For await there is loadAsync, which returns a Promise." }
+      - texto: { pt: "O arquivo glb não tem position", en: "The glb file has no position" }
+        explica: { pt: "A cena carregada é um Object3D, com posição.", en: "The loaded scene is an Object3D, with a position." }
+      - texto: { pt: "Falta um render antes", en: "A render is missing first" }
+        explica: { pt: "Desenhar não faz o arquivo chegar.", en: "Drawing does not make the file arrive." }
+  - pergunta: { pt: "O loop gira o meteoro desde o primeiro quadro e o arquivo demora 3 segundos. Qual desenho evita o erro sem if a cada quadro?", en: "The loop spins the meteor from frame one and the file takes 3 seconds. Which design avoids the error without an if per frame?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Um Group criado antes; o modelo entra nele ao chegar", en: "A Group created first; the model goes into it on arrival" }
+        explica: { pt: "O loop mexe no grupo, que sempre existe, e o filho herda a transformação.", en: "The loop moves the group, which always exists, and the child inherits the transform." }
+      - texto: { pt: "Um setTimeout de 3 segundos antes de iniciar o loop de desenho", en: "A 3-second setTimeout before starting the render loop, to be safe" }
+        explica: { pt: "Em uma rede lenta, 4 segundos quebram de novo.", en: "On a slow network, 4 seconds breaks it again." }
+      - texto: { pt: "Carregar de forma síncrona", en: "Load synchronously" }
+        explica: { pt: "O carregador não oferece isso, e travaria a página.", en: "The loader offers no such thing, and it would freeze the page." }
+  - pergunta: { pt: "O modelo não aparece e o console está limpo. O que faltava no código?", en: "The model does not show and the console is clean. What was missing from the code?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Tratar o erro do carregamento", en: "Handle the loading error" }
+        explica: { pt: "Sem onError ou try/catch próprio, uma falha pode passar despercebida no seu código. Registre o caminho e o erro.", en: "Without your own onError or try/catch, a failure can go unnoticed. Log the path and the error." }
+      - texto: { pt: "Um pixel ratio maior, para o modelo aparecer", en: "A higher pixel ratio, so the model shows up" }
+        explica: { pt: "Só muda a nitidez.", en: "It only changes sharpness." }
+      - texto: { pt: "Trocar glb por obj", en: "Switch glb to obj" }
+        explica: { pt: "O formato não é a causa de um caminho errado.", en: "The format is not the cause of a wrong path." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

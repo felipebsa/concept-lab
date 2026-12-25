@@ -1,0 +1,48 @@
+id: enxugar-um-modelo
+trilha: web3d
+nivel: 1
+pergunta:
+  pt: "Como deixar um modelo 3D leve sem estragar a aparência?"
+  en: "How do you make a 3D model light without ruining its look?"
+resposta:
+  pt: "Meça antes: triângulos, texturas e tamanho do arquivo. Depois reduza a geometria onde o olho não percebe, guarde o detalhe fino em um normal map, encolha as texturas e tire o que não é usado. Confira o resultado na distância em que ele aparece."
+  en: "Measure first: triangles, textures and file size. Then reduce geometry where the eye does not notice, keep fine detail in a normal map, shrink textures and drop what is unused. Check the result at the distance it is seen from."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "Modelo pesado é a causa mais comum de site 3D lento, principalmente com arquivo gerado por IA."
+  en: "Heavy models are the most common cause of slow 3D sites, especially with AI-generated files."
+prerequisitos: [glb-sem-travar-a-cena]
+codigo:
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: notes/threejs/05-carregar-glb/notes.pt-BR.md, linhas: "34-56" }
+fontes:
+  - { titulo: "glTF Transform", url: "https://gltf-transform.dev/", acessado: 2026-12-24 }
+  - { titulo: "three.js r187: GLTFLoader", url: "https://github.com/mrdoob/three.js/blob/r187/examples/jsm/loaders/GLTFLoader.js", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "O meteoro tem 101 mil triângulos e ocupa um décimo da tela. O que tentar primeiro?", en: "The meteor has 101 thousand triangles and takes a tenth of the screen. Try what first?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Reduzir os triângulos e levar o relevo para um normal map", en: "Cut triangles and move the relief into a normal map" }
+        explica: { pt: "A essa distância a silhueta aguenta bem menos polígonos, e o normal map finge o relevo.", en: "At that distance the silhouette holds with far fewer polygons, and the normal map fakes the relief." }
+      - texto: { pt: "Aumentar o pixel ratio", en: "Raise the pixel ratio" }
+        explica: { pt: "Aumenta o trabalho.", en: "That increases the work." }
+      - texto: { pt: "Trocar para .obj", en: "Switch to .obj" }
+        explica: { pt: "É texto, costuma ficar maior.", en: "It is text, usually larger." }
+  - pergunta: { pt: "A textura tem 4096 de lado e o arquivo, 300 KB em WebP. Na memória da placa ela ocupa:", en: "A texture is 4096 wide and the WebP file 300 KB. In graphics memory it takes:" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Cerca de 64 MB, mais os mipmaps", en: "About 64 MB, plus mipmaps" }
+        explica: { pt: "É descompactada: 4096 x 4096 x 4 bytes. WebP economiza download, não memória de vídeo.", en: "It is decompressed: 4096 x 4096 x 4 bytes. WebP saves download, not video memory." }
+      - texto: { pt: "300 KB", en: "300 KB" }
+        explica: { pt: "Esse é o tamanho comprimido, na rede.", en: "That is the compressed size, on the wire." }
+      - texto: { pt: "Nada: a textura fica no disco e é lida a cada quadro", en: "Nothing: the texture stays on disk and is read every frame" }
+        explica: { pt: "Para desenhar, precisa estar na memória.", en: "To draw, it must be in memory." }
+  - pergunta: { pt: "Você comprimiu a geometria com Draco e o modelo não carrega mais. Por quê?", en: "You compressed geometry with Draco and the model no longer loads. Why?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Falta ligar um DRACOLoader ao GLTFLoader", en: "A DRACOLoader must be attached to the GLTFLoader" }
+        explica: { pt: "A descompressão precisa do decodificador, informado com setDRACOLoader.", en: "Decompression needs the decoder, given with setDRACOLoader." }
+      - texto: { pt: "O Draco só funciona com modelos exportados em .obj", en: "Draco only works with models that were exported as .obj" }
+        explica: { pt: "Ele é uma extensão do glTF.", en: "It is a glTF extension." }
+      - texto: { pt: "O arquivo ficou grande demais", en: "The file got too big" }
+        explica: { pt: "Ficou menor, mas pede quem o leia.", en: "It got smaller, but needs a reader." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

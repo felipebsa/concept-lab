@@ -1,0 +1,74 @@
+The woodshop site must show a board being cut, going through edge banding and becoming a kitchen door. Textured wood, soft shadows, reflections. In real time, on a customer's phone, that is costly and risky.
+
+## The problem
+
+"Doing it in 3D" mixes two things: **authoring** in 3D and **drawing** 3D in the browser. You can do the first without the second.
+
+<Palpite pergunta="If the person can only go back and forth in the same animation, does the browser need to compute any light?">
+
+No. Each scroll position matches an image that could have been computed once, earlier.
+
+</Palpite>
+
+## How it works
+
+1. The scene is built and animated in Blender.
+2. Each frame is rendered and saved as an image.
+3. On the site, scrolling picks the frame number.
+4. A 2D `canvas` draws the image.
+
+It is a flipbook: the thumb is the scroll. The comparison fails because here the pages travel over the network.
+
+## In real code
+
+```js
+const FILMES = {
+  pc:  { n: 190, w: 1600, h: 900 },
+  cel: { n: 140, w: 720, h: 1440 },
+};
+for (const passo of [16, 8, 4, 2, 1])
+  // queue from coarse to fine
+```
+
+[See `chapa.js`](https://github.com/felipebsa/woodshop-lsa/blob/f2bd104d9dc6e9780bd2676c23a235cc0e536519/src/scripts/chapa.js#L15-L31). The project has a set for computers and a taller, narrower one for phones. At the cited commit they take about 3.8 MB and 2.5 MB.
+
+With reduced motion, each act shows one still image, and scrolling only switches between them.
+
+## The memory math
+
+The file is small, the decoded image is not:
+
+```python roda
+def mb(width, height, frames):
+    return width * height * 4 * frames / 1_048_576
+
+print(round(mb(1600, 900, 190)))
+print(round(mb(1600, 900, 20)))
+```
+
+```text saida
+1044
+110
+```
+
+Decoding all 190 at once would pass 1 GB. So only frames near the current one stay decoded; the rest are kept compressed.
+
+## When not to use frames
+
+When the person chooses (color, free angle, opening doors in any order) or data is live. And if the art changes weekly, each change means rendering everything again. The common mistake is the reverse: taking a fixed animation into real time and spending weeks fighting light and performance.
+
+## A middle ground
+
+There are two options between the extremes. A **video** weighs less than hundreds of images, but jumping to an exact instant from scrolling can stutter, depending on how the file was encoded. And a simple real-time scene with light already painted into textures (baked) leaves the camera free at low cost, as long as lighting never has to change.
+
+Choose by what the person controls, then test the cheapest option with three seconds of content on the target device before producing everything.
+
+## Upkeep
+
+With frames, whoever changes the art needs the Blender file, render time and a step that converts and names the images. Write that step down. With real time, the change is code or model, and the risk differs: working on your machine and not on the client's. The project budget must include the upkeep your choice demands.
+
+## How it gets asked
+
+"How would you build this scroll effect?" A good answer asks what the person controls, compares both options on quality, weight, memory and upkeep, and proposes what to show without motion.
+
+<ExpliqueVoce conceito="tempo-real-ou-quadros" lang="en" pergunta="Explain to the woodshop owner why the animation does not use 3D in the browser." />

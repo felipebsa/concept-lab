@@ -28,3 +28,15 @@ document.querySelectorAll<HTMLElement>("[data-conceitos]").forEach((parada) => {
   const saida = parada.querySelector("[data-progresso]");
   if (saida && feitos > 0) saida.textContent = parada.dataset[`texto${feitos}`] ?? saida.textContent;
 });
+
+// Abrir de passagem não conta: a aula vira "onde parou" depois de um tempo na tela.
+const LENDO = 15;
+const aulaAtual = document.querySelector<HTMLElement>("[data-aula-atual]")?.dataset.aulaAtual;
+if (aulaAtual) {
+  let segundos = 0;
+  const relogio = setInterval(() => {
+    if (document.visibilityState !== "visible" || ++segundos < LENDO) return;
+    progresso.visitar(aulaAtual);
+    clearInterval(relogio);
+  }, 1000);
+}
