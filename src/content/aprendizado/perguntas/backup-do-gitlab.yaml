@@ -1,0 +1,125 @@
+id: backup-do-gitlab
+tema: entrega
+nivel: 3
+tipo: conceito
+conceitos: [backup-que-restaura, investigar-um-incidente, replicas-de-leitura]
+carreiras: [backend, fullstack, devops, dados]
+sistema: GitLab
+titulo: { pt: "O dia em que o GitLab apagou o banco principal", en: "The day GitLab deleted its primary database" }
+abertura:
+  pt: |
+    Em 31 de janeiro de 2017, um engenheiro do GitLab.com tentava consertar uma réplica atrasada e apagou o diretório de dados do servidor **principal**. A empresa publicou o [relatório do incidente](https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/), de onde vêm os fatos daqui.
+
+    Os comandos mostrados são testes nossos com PostgreSQL 16, para reproduzir cada ideia em pequeno. Não são o ambiente do GitLab.
+  en: |
+    On 31 January 2017, a GitLab.com engineer was trying to fix a lagging replica and deleted the data directory of the **primary** server. The company published the [incident report](https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/), which is where the facts here come from.
+
+    The commands shown are our own tests with PostgreSQL 16, reproducing each idea at small scale. They are not GitLab's environment.
+passos:
+  - id: como-saber-que-funciona
+    pergunta: { pt: "Há um `pg_dump` agendado há meses. Como você sabe que ele funciona?", en: "A `pg_dump` has been scheduled for months. How do you know it works?" }
+    boa_resposta:
+      - { pt: "Restaurando a cópia em outro lugar e conferindo os dados, de forma automática.", en: "By restoring the copy somewhere else and checking the data, automatically." }
+      - { pt: "Alertando quando a cópia não aparece ou fica pequena demais, e não só quando há erro.", en: "Alerting when the copy is missing or too small, not only when there is an error." }
+      - { pt: "Conferindo o código de saída de cada etapa do script.", en: "Checking the exit code of every step of the script." }
+    comentada:
+      pt: |
+        No GitLab, a cópia diária rodava `pg_dump` 9.2 contra um banco 9.6 e terminava em erro. O bucket estava vazio. Os e-mails de falha do cron eram recusados por falta de assinatura DMARC, então ninguém soube.
+
+        Há uma armadilha parecida no shell: em `pg_dump | gzip`, o código de saída é o do `gzip`. O arquivo existe, o agendador vê sucesso e não há backup. `set -o pipefail` corrige essa parte. Só a restauração prova o resto.
+      en: |
+        At GitLab, the daily copy ran `pg_dump` 9.2 against a 9.6 database and ended in error. The bucket was empty. The cron failure emails were rejected for lacking a DMARC signature, so nobody found out.
+
+        The shell has a similar trap: in `pg_dump | gzip`, the exit code is that of `gzip`. The file exists, the scheduler sees success and there is no backup. `set -o pipefail` fixes that part. Only a restore proves the rest.
+    prova:
+      comando: { pt: "`pg_dump` de um banco que não existe, comprimido, sem e com `pipefail`:", en: "`pg_dump` of a database that doesn't exist, compressed, without and with `pipefail`:" }
+      saida: |
+        pg_dump: error: ... database "loja" does not exist
+        saida=0
+        20 bytes
+        pg_dump: error: ... database "loja" does not exist
+        com pipefail saida=1
+      legenda: { pt: "O script diz que deu certo e deixa um arquivo de 20 bytes.", en: "\"Saida\" is the exit code. The script reports success and leaves a 20-byte file." }
+    erro_comum:
+      pt: "Responder que o backup está bom porque a tarefa aparece verde no agendador."
+      en: "Saying the backup is fine because the job shows green in the scheduler."
+
+  - id: replica-e-backup
+    pergunta: { pt: "Havia uma réplica do banco. Por que isso não é um backup?", en: "There was a database replica. Why is that not a backup?" }
+    boa_resposta:
+      - { pt: "A réplica repete tudo, inclusive o comando errado.", en: "A replica repeats everything, the wrong command included." }
+      - { pt: "Ela serve para continuar no ar quando uma máquina cai.", en: "It is there to stay up when a machine dies." }
+      - { pt: "Para voltar no tempo é preciso uma cópia separada ou o histórico (WAL) arquivado.", en: "Going back in time needs a separate copy or the archived history (WAL)." }
+    comentada:
+      pt: |
+        Replicação protege contra perder uma máquina. Backup protege contra perder ou estragar **dados**, por engano, defeito ou ataque. Um `DELETE` sem `WHERE` chega à réplica em instantes.
+
+        No incidente, a réplica ainda por cima estava sendo reconstruída: tinha se atrasado tanto que o principal já descartara o WAL de que ela precisava. Arquivar o WAL permite recuperar até um instante escolhido, o que o PostgreSQL chama de PITR.
+      en: |
+        Replication protects against losing a machine. A backup protects against losing or damaging **data**, by mistake, bug or attack. A `DELETE` with no `WHERE` reaches the replica in moments.
+
+        In the incident the replica was also being rebuilt: it had fallen so far behind that the primary had already discarded the WAL it needed. Archiving the WAL lets you recover up to a chosen instant, which PostgreSQL calls PITR.
+    prova:
+      comando: { pt: "Contagem na réplica, antes e depois de um `DELETE` no principal:", en: "Row count on the replica, before and after a `DELETE` on the primary:" }
+      saida: |
+        réplica antes:  3
+        DELETE 3
+        réplica depois: 0
+      legenda: { pt: "Um segundo depois, o erro está nas duas.", en: "\"Antes\" is before, \"depois\" after. One second later, the mistake is on both." }
+    erro_comum:
+      pt: "Contar a réplica como a segunda cópia do plano de backup."
+      en: "Counting the replica as the second copy in the backup plan."
+
+  - id: depois-de-apagar
+    pergunta: { pt: "Você acaba de apagar os dados do principal em produção. Quais são os primeiros passos?", en: "You have just deleted the data on the production primary. What are the first steps?" }
+    boa_resposta:
+      - { pt: "Parar o comando e avisar o time na hora.", en: "Stop the command and tell the team right away." }
+      - { pt: "Parar as escritas e não mexer nas cópias que sobraram antes de protegê-las.", en: "Stop writes and don't touch the surviving copies before protecting them." }
+      - { pt: "Listar o que existe para restaurar, com a idade de cada um, e escolher.", en: "List what there is to restore from, with the age of each, and choose." }
+      - { pt: "Informar quem usa o que se perdeu e até quando.", en: "Tell users what was lost and up to when." }
+    comentada:
+      pt: |
+        O engenheiro parou o comando em um ou dois segundos, com cerca de 300 GB já apagados. A cópia escolhida foi um snapshot de disco tirado à mão umas seis horas antes, para um teste em outro ambiente. Os outros caminhos estavam vazios, desligados para o banco ou mais velhos.
+
+        Copiar de volta levou cerca de 18 horas, presas à velocidade do disco. Ficaram perdidos, por estimativa deles, pelo menos 5 mil projetos, 5 mil comentários e uns 700 cadastros. Os repositórios Git não foram afetados.
+
+        Duas medidas saem daí: quanto dado você aceita perder (RPO) e quanto tempo aceita ficar fora (RTO). Os dois se testam, não se declaram.
+      en: |
+        The engineer stopped the command within a second or two, with about 300 GB already gone. The copy chosen was a disk snapshot taken by hand some six hours earlier, for a test in another environment. The other routes were empty, not enabled for the database, or older.
+
+        Copying it back took about 18 hours, limited by disk speed. By their estimate at least 5,000 projects, 5,000 comments and some 700 user accounts were lost. The Git repositories were not affected.
+
+        Two measures come out of this: how much data you accept losing (RPO) and how long you accept being down (RTO). Both are tested, not declared.
+    erro_comum:
+      pt: "Tentar consertar sozinho, em silêncio, e sobrescrever a única cópia que prestava."
+      en: "Trying to fix it alone, in silence, and overwriting the only good copy."
+
+  - id: ids-depois-de-restaurar
+    pergunta: { pt: "O banco voltou a como estava seis horas antes. Que problema aparece nos ids dos próximos registros?", en: "The database is back to how it was six hours earlier. What goes wrong with the ids of the next records?" }
+    boa_resposta:
+      - { pt: "A sequência também voltou e vai entregar ids que já foram usados.", en: "The sequence went back too and will hand out ids already used." }
+      - { pt: "Fora do banco há quem lembre desses ids: e-mails, links, arquivos, outros sistemas.", en: "Things outside the database remember those ids: emails, links, files, other systems." }
+      - { pt: "Antes de abrir, avançar as sequências com folga.", en: "Before reopening, move the sequences well ahead." }
+    comentada:
+      pt: |
+        Restaurar o banco não restaura o mundo. O pedido 3 que alguém recebeu por e-mail passaria a ser de outra pessoa, e um arquivo guardado com esse número apareceria na conta errada.
+
+        O GitLab somou 100 mil a todas as sequências antes de voltar ao ar. O buraco na numeração não custa nada. Depois vem a conciliação: comparar o que ficou fora do banco com o que sobrou dentro.
+      en: |
+        Restoring the database doesn't restore the world. The order 3 someone received by email would now belong to another person, and a file stored under that number would show up in the wrong account.
+
+        GitLab added 100,000 to every sequence before coming back. The gap in numbering costs nothing. Then comes reconciliation: comparing what stayed outside the database with what survived inside.
+    prova:
+      comando: { pt: "Cópia feita após dois pedidos. Depois entram `caio` (3) e `davi` (4). Ao restaurar a cópia:", en: "A copy is taken after two orders. Then `caio` (3) and `davi` (4) come in. After restoring the copy:" }
+      saida: |
+        insert ... ('eva')   ->  id 3
+        setval(..., 100000)
+        insert ... ('fabi')  ->  id 100001
+      legenda: { pt: "Eva recebeu o número que era do Caio.", en: "Eva got the number that had been Caio's." }
+    erro_comum:
+      pt: "Abrir o sistema assim que a restauração termina, sem conferir sequências, filas e arquivos."
+      en: "Reopening as soon as the restore finishes, without checking sequences, queues and files."
+fontes:
+  - { titulo: "GitLab: Postmortem of database outage of January 31", url: "https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/", acessado: 2026-12-25 }
+  - { titulo: "PostgreSQL: Continuous Archiving and Point-in-Time Recovery", url: "https://www.postgresql.org/docs/current/continuous-archiving.html", acessado: 2026-12-25 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
