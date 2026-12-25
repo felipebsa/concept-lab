@@ -1,0 +1,36 @@
+/**
+ * Os 30 primeiros de "O que sempre cobram". Lista editorial: todos cobrados em
+ * entrevista e no dia a dia, do mais básico ao que se apoia nele.
+ */
+export const essenciais = [
+  "o-que-e-uma-api",
+  "pedido-http",
+  "codigos-de-status",
+  "do-pedido-ao-banco",
+  "segredo-no-navegador",
+  "condicao-de-corrida",
+  "transacao",
+  "o-que-e-big-o",
+  "dict-e-set-por-dentro",
+  "inner-e-left-join",
+  "join-que-multiplica",
+  "group-by",
+  "indice",
+  "explain",
+  "lock",
+  "metodos-http",
+  "sessao-e-token",
+  "guardar-senha",
+  "autorizacao-por-dono",
+  "idempotencia",
+  "n-mais-um",
+  "closures",
+  "event-loop",
+  "estado-e-render",
+  "injecao-de-dependencia",
+  "git-commit-ramo-e-head",
+  "integracao-continua",
+  "injecao-de-sql",
+  "xss",
+  "prompt-injection",
+] as const;
