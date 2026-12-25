@@ -18,6 +18,7 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
+      - run: node scripts/conferir-busca.ts
       # Contas desligadas por padrão: sem PUBLIC_API_URL, nada delas pode estar no site.
       - run: "! grep -rqE 'abrir-conta|aprendizado:conta' dist"
   api:
