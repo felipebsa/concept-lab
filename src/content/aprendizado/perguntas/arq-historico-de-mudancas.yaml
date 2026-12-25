@@ -1,0 +1,87 @@
+id: arq-historico-de-mudancas
+tema: arquitetura
+nivel: 2
+tipo: trade-off
+carreiras: [backend, fullstack, dados]
+conceitos: [transacao, o-que-testar, restricoes-no-banco]
+titulo: { pt: "\"Quem mudou este valor?\"", en: "\"Who changed this amount?\"" }
+abertura:
+  pt: |
+    O valor de um contrato apareceu diferente, e ninguém admite ter mexido. Pedem que o sistema guarde o histórico das mudanças.
+  en: |
+    A contract's amount turned up different, and nobody admits touching it. You're asked to make the system keep a history of changes.
+passos:
+  - id: onde-gravar
+    pergunta: { pt: "O histórico é gravado pelo código ou por um gatilho no banco?", en: "Is the history written by the code or by a database trigger?" }
+    boa_resposta:
+      - { pt: "O código sabe o motivo e a pessoa. Só que alguém pode esquecer de chamar.", en: "The code knows the reason and the person. But someone may forget to call it." }
+      - { pt: "O gatilho pega tudo, até a correção feita direto no banco. Só que não sabe quem é a pessoa, se ninguém contar.", en: "A trigger catches everything, even a fix made straight in the database. But it doesn't know who the person is unless told." }
+      - { pt: "Nos dois, mudança e histórico entram na mesma transação.", en: "In both, the change and its history go in the same transaction." }
+    comentada:
+      pt: |
+        | | No código | Gatilho |
+        | --- | --- | --- |
+        | Mudança direto no banco | escapa | aparece |
+        | Motivo da mudança | fácil | difícil |
+        | Onde se lê a regra | junto do resto | em outro lugar, que muita gente não olha |
+        | Preço | disciplina | tempo em mudanças grandes |
+
+        A pergunta que decide: **do que você desconfia?** Se é de esquecimento e de acesso direto, gatilho. Se a tela precisa mostrar "Ana deu desconto porque o cliente reclamou", código.
+
+        Dá para juntar: o programa avisa ao banco quem é a pessoa no começo da transação, e o gatilho grava. Se vier vazio, a mudança não passou pelo programa, e isso já é uma pista.
+      en: |
+        | | In code | Trigger |
+        | --- | --- | --- |
+        | Change made straight in the database | slips by | shows up |
+        | Reason for the change | easy | hard |
+        | Where the rule is read | with everything else | elsewhere, where many never look |
+        | Price | discipline | time on large changes |
+
+        The question that decides: **what do you distrust?** If it's forgetting and direct access, a trigger. If the screen must show "Ana gave a discount because the customer complained", code.
+
+        You can combine them: the program tells the database who the person is at the start of the transaction, and the trigger records it. If it comes through empty, the change didn't go through the program, and that's already a clue.
+    prova:
+      comando: { pt: "PostgreSQL 16, gatilho que guarda o antes e o depois. Duas mudanças, e o custo em 100 mil linhas:", en: "PostgreSQL 16, a trigger storing before and after. Two changes, and the cost on 100,000 rows:" }
+      saida: |
+        contrato  antes    depois   quem
+        7         1003.00  1500.00  ana
+        8         1003.00     1.00  (vazio)
+
+        mudar 100 mil sem gatilho  204 ms
+        mudar 100 mil com gatilho  975 ms
+      legenda: { pt: "O contrato 8 foi mudado direto no banco. Na mudança em massa, o gatilho custou quase cinco vezes mais tempo.", en: "Columns: contract, before, after, who (\"vazio\" means empty); then changing 100,000 rows without and with the trigger. Contract 8 was changed straight in the database. On the bulk change, the trigger took almost five times as long." }
+    erro_comum:
+      pt: "Guardar só o valor novo. Sem o antigo, você sabe que mudou e não sabe o que havia."
+      en: "Storing only the new value. Without the old one, you know it changed and not what was there."
+  - id: ate-onde
+    pergunta: { pt: "Vale guardar todos os acontecimentos e calcular o estado a partir deles?", en: "Is it worth storing every event and calculating the state from them?" }
+    boa_resposta:
+      - { pt: "Isso se chama event sourcing. Dá a história completa e permite voltar a qualquer dia.", en: "That's called event sourcing. It gives the full story and lets you go back to any day." }
+      - { pt: "Cobra caro: toda leitura precisa de uma cópia calculada, e acontecimentos antigos nunca mudam de formato sozinhos.", en: "It's expensive: every read needs a calculated copy, and old events never change format on their own." }
+      - { pt: "Para saber quem mudou, uma tabela de histórico basta.", en: "To know who changed something, a history table is enough." }
+      - { pt: "Pergunta por quanto tempo guardar, e quem pode ler.", en: "Ask how long to keep it, and who may read it." }
+    comentada:
+      pt: |
+        O extrato do banco é o exemplo natural: o saldo é a soma dos lançamentos, e ninguém edita um lançamento, faz outro que corrige. Onde o negócio **já pensa assim**, o desenho encaixa.
+
+        Em um cadastro de clientes, ninguém pensa em "endereço alterado" como um lançamento. Você construiria a máquina toda para responder a uma pergunta que uma tabela resolve.
+
+        Duas perguntas que quase ninguém faz:
+
+        - **Quem lê?** O histórico junta tudo o que já passou por ali, inclusive o que foi apagado da tela. Merece mais cuidado que o original.
+        - **E o pedido de apagar os dados da pessoa?** Guarde o identificador no lugar do nome, para que, com o cadastro apagado, o histórico não diga mais de quem era. Campos como telefone e endereço pedem limpeza própria.
+      en: |
+        A bank statement is the natural example: the balance is the sum of the entries, and nobody edits an entry, they make another that corrects it. Where the business **already thinks this way**, the design fits.
+
+        In a customer record, nobody thinks of "address changed" as an entry. You'd build the whole machine to answer a question one table handles.
+
+        Two questions almost nobody asks:
+
+        - **Who reads it?** The history gathers everything that ever passed through, including what was removed from the screen. It deserves more care than the original.
+        - **What about a request to erase someone's data?** Store the identifier instead of the name, so once the record is deleted the history no longer says whose it was. Fields like phone and address need their own cleaning.
+    erro_comum:
+      pt: "Escolher event sourcing \"para ter auditoria\". É comprar o prédio para usar a portaria."
+      en: "Choosing event sourcing \"to have an audit trail\". It's buying the building to use the front desk."
+fontes:
+  - { titulo: "PostgreSQL 16: Trigger Functions, auditing example", url: "https://www.postgresql.org/docs/16/plpgsql-trigger.html", acessado: 2026-12-25 }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
