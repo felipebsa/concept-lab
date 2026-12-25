@@ -1,0 +1,82 @@
+Você atualiza uma linha. O PostgreSQL não a altera: escreve outra.
+
+## O problema
+
+Se escrever travasse a leitura, um relatório longo pararia o caixa. A saída do PostgreSQL se chama **MVCC**, controle de concorrência por várias versões: quem lê enxerga um **retrato** do banco, e quem escreve cria versões novas.
+
+## Vendo as versões
+
+Cada linha tem colunas escondidas: `ctid` (onde está), `xmin` (qual transação a criou) e `xmax` (qual a substituiu ou apagou). No PostgreSQL 16, numa tabela nova, antes e depois de um `update` do saldo de 100 para 90:
+
+```text
+ ctid  | xmin | xmax | id | saldo
+ (0,1) |  764 |    0 |  1 |   100
+
+ ctid  | xmin | xmax | id | saldo
+ (0,2) |  765 |    0 |  1 |    90
+```
+
+Mudou o lugar e o criador. Os números de transação vão ser outros no seu banco. Olhando a página com a extensão `pageinspect`, a versão antiga continua lá:
+
+```text
+ lp | t_ctid | t_xmin | t_xmax
+  1 | (0,2)  |    764 |    765
+  2 | (0,2)  |    765 |      0
+```
+
+A linha 1 foi substituída pela transação 765 e aponta para a posição 2. Depois de um `vacuum`:
+
+```text
+ lp | lp_flags | t_ctid | t_xmin | t_xmax
+  1 |        2 |        |        |
+  2 |        1 | (0,2)  |    765 |      0
+```
+
+Os dados antigos sumiram. A posição 1 virou um redirecionamento para a 2, porque o índice ainda aponta para ela.
+
+## O retrato em ação
+
+Duas conexões. A primeira abre uma transação `repeatable read` e lê saldo 100. A segunda grava 50 e confirma. A primeira lê de novo e continua vendo **100**. Quando ela tenta subtrair 10:
+
+```text
+ERROR:  could not serialize access due to
+concurrent update
+```
+
+O banco não deixa escrever em cima de algo que ela não viu. O certo é desfazer e refazer a transação inteira. No nível padrão, `read committed`, cada comando tira um retrato novo, e a segunda leitura veria 50.
+
+## O preço
+
+Versão morta ocupa espaço até ser limpa. O `autovacuum` faz isso sozinho, mas não remove o que alguém ainda pode precisar. Nem toda transação aberta atrapalha. Segura a limpeza a que **já gravou** algo, a que está **rodando** uma consulta demorada e a `repeatable read` ou `serializable`, que mantém o mesmo retrato até o fim.
+
+Testamos no PostgreSQL 16: atualizamos 1000 linhas com outra conexão parada no meio de uma transação e rodamos `vacuum (verbose)`. Se ela só tinha lido, em `read committed`:
+
+```text
+tuples: 1000 removed, 1000 remain,
+0 are dead but not yet removable
+```
+
+Se tinha gravado em **outra** tabela, ou se era `repeatable read`:
+
+```text
+tuples: 0 removed, 2000 remain,
+1000 are dead but not yet removable
+```
+
+Uma conexão assim, esquecida, deixa a tabela **inchar** e as consultas lerem cada vez mais páginas. Procure em `pg_stat_activity` por `idle in transaction` e olhe as colunas `backend_xid` e `backend_xmin`: preenchida uma delas, é suspeita.
+
+## Uma analogia
+
+Um documento com histórico de versões: quem abriu a versão de ontem continua lendo a de ontem. A comparação falha porque o banco joga fora as versões velhas quando ninguém mais pode precisar.
+
+## Quando isso importa
+
+Em tabela pequena e com pouca escrita, quase nunca. Importa em tabela muito atualizada (contadores, filas, status), em relatórios demorados e quando alguém pergunta por que um `delete` grande não diminuiu o arquivo: o espaço fica disponível para reuso, e devolvê-lo ao sistema pede `vacuum full`, que trava a tabela.
+
+## Como cobram isso
+
+**Pergunta comum:** "Leitura bloqueia escrita no PostgreSQL?"
+
+Em geral não, por causa do MVCC: leitura usa versões anteriores. Escritas na mesma linha esperam uma à outra, e comandos como `vacuum full` e alguns `alter table` travam tudo.
+
+<ExpliqueVoce conceito="mvcc" lang="pt" pergunta="Explique o que acontece com a linha antiga depois de um UPDATE." />

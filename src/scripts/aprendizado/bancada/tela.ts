@@ -5,9 +5,13 @@ import { progresso } from "../progresso";
 import type { Resposta, Saida } from "./tipos";
 
 const motores: Record<string, () => Worker> = {
+  js: () => new Worker(new URL("./js.worker.ts", import.meta.url), { type: "module" }),
   python: () => new Worker(new URL("./python.worker.ts", import.meta.url), { type: "module" }),
   sql: () => new Worker(new URL("./sql.worker.ts", import.meta.url), { type: "module" }),
 };
+
+/** Quanto o JavaScript pode demorar. Um laço sem fim ou uma promessa que nunca resolve para aqui. */
+const LIMITE_JS = 5000;
 
 type Motor = { worker: Worker };
 /** Motores parados, prontos para a próxima execução: a página inteira divide o mesmo em vez de abrir um por bancada. */
@@ -102,9 +106,11 @@ document.querySelectorAll<HTMLElement>("[data-bancada]").forEach((bancada) => {
   /** Muda a cada execução e a cada parada: o que volta de uma execução antiga é ignorado. */
   let vez = 0;
   let rodando = false;
+  let limite: ReturnType<typeof setTimeout> | undefined;
 
   const ocupado = (sim: boolean) => {
     rodando = sim;
+    if (!sim) clearTimeout(limite);
     testar.setAttribute("aria-disabled", String(sim));
     if (!sim && document.activeElement === parar) testar.focus();
     parar.hidden = !sim;
@@ -162,8 +168,10 @@ document.querySelectorAll<HTMLElement>("[data-bancada]").forEach((bancada) => {
         estado.textContent = textos.rodando!;
         return;
       }
+      // O Python é reaproveitado. O JavaScript começa do zero: sobram timers e variáveis globais.
+      if (linguagem === "js") desligar();
+      else (livres[linguagem] ??= []).push(atual);
       motor = undefined;
-      (livres[linguagem] ??= []).push(atual);
       ocupado(false);
       if (!casos && !data.saidas.length && !data.erro) data.saidas.push({ tipo: "texto", texto: textos.semSaida! });
       estado.textContent = data.erro ? textos.deuErro! : textos.feito!;
@@ -185,6 +193,7 @@ document.querySelectorAll<HTMLElement>("[data-bancada]").forEach((bancada) => {
         saida.append(pre);
       }
     };
+    if (linguagem === "js") limite = setTimeout(() => falhar(textos.tempo!), LIMITE_JS);
     atual.worker.postMessage({ codigo: view.state.doc.toString(), preparo, semLinhas: textos.alteradas, testes: casos });
   }
 

@@ -1,0 +1,66 @@
+Três da tarde, pagamentos falhando. O que você faz nos primeiros cinco minutos decide o tamanho do estrago.
+
+## O problema
+
+A vontade é abrir o código e achar o erro. Enquanto isso, mais gente falha.
+
+## A ordem
+
+1. **Avise** que está olhando, para duas pessoas não mexerem ao mesmo tempo.
+2. **Reduza o dano:** volte a versão, desligue a chave, tire o servidor ruim.
+3. **Investigue** com os registros.
+4. **Conserte** a causa e prove com um teste.
+5. **Escreva** o que houve.
+
+## Investigar
+
+Estes registros são inventados. Tente responder antes de rodar: desde quando, o quê e em qual versão?
+
+```python roda
+logs = """
+14:01 200 /pagar cartao  v41
+14:02 200 /pagar pix     v41
+14:05 500 /pagar cartao  v42
+14:05 200 /pagar pix     v42
+14:06 500 /pagar cartao  v42
+14:06 200 /pagar cartao  v41
+14:07 500 /pagar cartao  v42
+""".split("\n")[1:-1]
+
+campos = [l.split() for l in logs]
+ruins = [c for c in campos if c[1] == "500"]
+print("primeiro:", ruins[0][0])
+for i, nome in ((3, "meio"), (4, "versao")):
+    vistos = {c[i] for c in ruins}
+    print(nome, sorted(vistos))
+```
+
+```text saida
+primeiro: 14:05
+meio ['cartao']
+versao ['v42']
+```
+
+Começou às 14:05, só no cartão e só na versão 42. O cartão na versão 41 funciona no mesmo horário, o que afasta o provedor de pagamento. A hipótese é clara: algo na 42 quebrou o cartão. Voltar para a 41 estanca, e o diff entre as duas é o lugar de procurar.
+
+Se os registros não separam por versão, você não saberia disso. Versão, rota, status, duração e id do pedido em cada linha são o que torna a investigação possível.
+
+## Depois
+
+O relatório (postmortem) tem a linha do tempo, o impacto, a causa, o que funcionou e **ações com dono e prazo**. Sem procurar culpado: "o comando apagava produção sem pedir confirmação" leva a um conserto, e "a pessoa errou" não leva a nada.
+
+## Uma analogia
+
+Um alagamento: primeiro fecha o registro, depois procura o cano. A comparação falha quando o problema é dado corrompido, porque aí voltar a versão não desfaz o que já foi gravado.
+
+## Quando não voltar a versão
+
+Se a versão nova mudou o banco de um jeito que a antiga não entende, voltar pode piorar. Por isso isso se pensa antes de publicar. O erro mais comum é mudar várias coisas de uma vez e não saber qual resolveu.
+
+## Como cobram isso
+
+**Pergunta comum:** "Conte um incidente, ou o que faria num."
+
+Estancar, investigar com dados, consertar, escrever sem culpa. Só conte como sua uma experiência que aconteceu de verdade.
+
+<ExpliqueVoce conceito="investigar-um-incidente" lang="pt" pergunta="Pegue os registros do exemplo e explique a um colega por que o provedor de pagamento não é o suspeito." />

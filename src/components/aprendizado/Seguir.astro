@@ -4,6 +4,7 @@ import { getCollection } from "astro:content";
 import { ui, type Lang } from "../../i18n/aprendizado";
 import { conteudo } from "../../lib/aprendizado/conteudo";
 import { ligacoes } from "../../lib/aprendizado/ligacoes";
+import { projetos } from "../../lib/aprendizado/projetos";
 import { rotas } from "../../lib/aprendizado/rotas";
 import { tradeOffs } from "../../lib/aprendizado/trade-offs";
 import { traduz } from "../../lib/aprendizado/traduz";
@@ -31,6 +32,7 @@ const posicao = (p: { data: { conceitos: string[] } }) => p.data.conceitos.index
 const pratica = [
   ...(await getCollection("algoritmos", daqui)).map((a) => ({ tipo: s.animacao, href: rotas.algoritmo(lang, a.id), nome: traduz(a.data, lang).nome })),
   ...perguntas.filter(daqui).sort((a, b) => posicao(a) - posicao(b)).slice(0, 4).map((p) => ({ tipo: s.pergunta, href: rotas.pergunta(lang, p.id), nome: semCrase((p.data.titulo ?? p.data.passos[0]!.pergunta)[lang]) })),
+  ...(await projetos()).filter(daqui).map((x) => ({ tipo: s.projeto, href: rotas.projeto(lang, x.id), nome: x.data.titulo[lang] })),
   ...(await tradeOffs()).filter(daqui).map((x) => ({ tipo: s.escolha, href: rotas.tradeOff(lang, x.id), nome: x.data.pergunta[lang] })),
 ];
 ---

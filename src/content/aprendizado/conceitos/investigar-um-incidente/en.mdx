@@ -1,0 +1,66 @@
+Three in the afternoon, payments failing. What you do in the first five minutes decides the size of the damage.
+
+## The problem
+
+The urge is to open the code and find the bug. Meanwhile more people fail.
+
+## The order
+
+1. **Say** you are on it, so two people do not change things at once.
+2. **Reduce harm:** roll back, switch off the flag, remove the bad server.
+3. **Investigate** with the records.
+4. **Fix** the cause and prove it with a test.
+5. **Write** what happened.
+
+## Investigating
+
+These records are made up. Try answering before running: since when, what and on which version (`meio` is payment method, `cartao` card, `ruins` the bad ones)?
+
+```python roda
+logs = """
+14:01 200 /pagar cartao  v41
+14:02 200 /pagar pix     v41
+14:05 500 /pagar cartao  v42
+14:05 200 /pagar pix     v42
+14:06 500 /pagar cartao  v42
+14:06 200 /pagar cartao  v41
+14:07 500 /pagar cartao  v42
+""".split("\n")[1:-1]
+
+campos = [l.split() for l in logs]
+ruins = [c for c in campos if c[1] == "500"]
+print("primeiro:", ruins[0][0])
+for i, nome in ((3, "meio"), (4, "versao")):
+    vistos = {c[i] for c in ruins}
+    print(nome, sorted(vistos))
+```
+
+```text saida
+primeiro: 14:05
+meio ['cartao']
+versao ['v42']
+```
+
+It started at 14:05, card only and version 42 only. Card on version 41 works at the same time, which clears the payment provider. The hypothesis is sharp: something in 42 broke card payments. Going back to 41 stops it, and the diff between them is where to look.
+
+If the records did not separate by version, you would not know that. Version, route, status, duration and request id on every line are what make the investigation possible.
+
+## Afterwards
+
+The report (postmortem) has a timeline, impact, cause, what worked and **actions with an owner and a date**. No blame: "the command wiped production without asking to confirm" leads to a fix, and "the person made a mistake" leads nowhere.
+
+## An analogy
+
+A flood: shut the valve first, then look for the pipe. The comparison breaks when the problem is corrupted data, because rolling back does not undo what was already written.
+
+## When not to roll back
+
+If the new version changed the database in a way the old one does not understand, going back may make it worse. That is why you think about it before shipping. The most common mistake is changing several things at once and not knowing which one fixed it.
+
+## How it gets asked
+
+**Common question:** "Tell me about an incident, or what you would do in one."
+
+Stop the harm, investigate with data, fix, write without blame. Only tell as your own an experience that really happened.
+
+<ExpliqueVoce conceito="investigar-um-incidente" lang="en" pergunta="Take the example records and explain to a colleague why the payment provider is not the suspect." />

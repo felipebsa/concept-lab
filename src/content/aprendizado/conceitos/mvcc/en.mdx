@@ -1,0 +1,82 @@
+You update a row. PostgreSQL does not change it: it writes another one.
+
+## The problem
+
+If writing blocked reading, a long report would stop the checkout. PostgreSQL's answer is **MVCC**, multiversion concurrency control: readers see a **snapshot** of the database and writers create new versions.
+
+## Looking at the versions
+
+Each row has hidden columns: `ctid` (where it is), `xmin` (which transaction created it) and `xmax` (which one replaced or deleted it). On PostgreSQL 16, in a new table, before and after updating a balance from 100 to 90 (`saldo` is balance):
+
+```text
+ ctid  | xmin | xmax | id | saldo
+ (0,1) |  764 |    0 |  1 |   100
+
+ ctid  | xmin | xmax | id | saldo
+ (0,2) |  765 |    0 |  1 |    90
+```
+
+The place and the creator changed. Transaction numbers will differ on your database. Looking at the page with the `pageinspect` extension, the old version is still there:
+
+```text
+ lp | t_ctid | t_xmin | t_xmax
+  1 | (0,2)  |    764 |    765
+  2 | (0,2)  |    765 |      0
+```
+
+Line 1 was replaced by transaction 765 and points to position 2. After a `vacuum`:
+
+```text
+ lp | lp_flags | t_ctid | t_xmin | t_xmax
+  1 |        2 |        |        |
+  2 |        1 | (0,2)  |    765 |      0
+```
+
+The old data is gone. Position 1 became a redirect to 2, because the index still points at it.
+
+## The snapshot at work
+
+Two connections. The first opens a `repeatable read` transaction and reads balance 100. The second writes 50 and commits. The first reads again and still sees **100**. When it tries to subtract 10:
+
+```text
+ERROR:  could not serialize access due to
+concurrent update
+```
+
+The database will not let it write on top of something it did not see. The right move is to roll back and retry the whole transaction. At the default level, `read committed`, each statement takes a fresh snapshot, and the second read would see 50.
+
+## The price
+
+A dead version takes space until cleaned. `autovacuum` does that by itself, but it cannot remove what someone may still need. Not every open transaction gets in the way. Cleanup is held back by one that has **already written** something, one **running** a long query, and a `repeatable read` or `serializable` one, which keeps the same snapshot to the end.
+
+We tested on PostgreSQL 16: we updated 1000 rows with another connection idle in the middle of a transaction and ran `vacuum (verbose)`. If it had only read, in `read committed`:
+
+```text
+tuples: 1000 removed, 1000 remain,
+0 are dead but not yet removable
+```
+
+If it had written to **another** table, or was `repeatable read`:
+
+```text
+tuples: 0 removed, 2000 remain,
+1000 are dead but not yet removable
+```
+
+A forgotten connection like that lets the table **bloat** and queries read more and more pages. In `pg_stat_activity` look for `idle in transaction` and check the `backend_xid` and `backend_xmin` columns: if either is filled, it is a suspect.
+
+## An analogy
+
+A document with version history: whoever opened yesterday's keeps reading yesterday's. The comparison breaks because the database throws old versions away once nobody can need them.
+
+## When it matters
+
+On a small table with few writes, hardly ever. It matters on heavily updated tables (counters, queues, status), in long reports, and when someone asks why a big `delete` did not shrink the file: the space becomes reusable, and giving it back to the system takes `vacuum full`, which locks the table.
+
+## How it gets asked
+
+**Common question:** "Do reads block writes in PostgreSQL?"
+
+Generally not, thanks to MVCC: reads use earlier versions. Writes to the same row wait for each other, and commands such as `vacuum full` and some `alter table` lock everything.
+
+<ExpliqueVoce conceito="mvcc" lang="en" pergunta="Explain what happens to the old row after an UPDATE." />

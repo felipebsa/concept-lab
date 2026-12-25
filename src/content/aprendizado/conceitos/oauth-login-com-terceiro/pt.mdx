@@ -1,0 +1,95 @@
+Você entra num site com a conta do Google sem criar senha, e o site nunca vê a senha do Google.
+
+## O problema
+
+Antes, para um aplicativo ler a sua agenda, você entregava a ele a sua senha. Ele podia tudo, para sempre.
+
+## O fluxo com código
+
+1. O site manda você ao provedor, dizendo **o que** quer acessar (`scope`) e para onde voltar.
+2. Você entra **no provedor** e autoriza.
+3. O provedor devolve você ao site com um **código** de uso único no endereço.
+4. O servidor do site troca o código por um **token de acesso**.
+
+O código passa pelo navegador, onde pode vazar. O token vem por uma chamada direta.
+
+## PKCE
+
+Antes de começar, o site sorteia um segredo e envia só o **resumo** dele. Na troca do código, apresenta o segredo. Quem roubou o código no caminho não o tem:
+
+```python roda
+import base64, hashlib
+
+def desafio(segredo):
+    h = hashlib.sha256(segredo.encode())
+    b = base64.urlsafe_b64encode(h.digest())
+    return b.rstrip(b"=").decode()
+
+segredo = "um-segredo-aleatorio-e-comprido"
+enviado = desafio(segredo)
+
+def trocar(verificador):
+    return desafio(verificador) == enviado
+
+print(trocar(segredo))
+print(trocar("chute-do-atacante"))
+```
+
+```text saida
+True
+False
+```
+
+No uso real o segredo é aleatório e novo a cada tentativa. A recomendação atual (RFC 9700) exige PKCE de clientes públicos, como aplicativos e páginas, e o aconselha para todos.
+
+## OAuth não é login
+
+OAuth responde "este aplicativo pode acessar tal coisa". Para saber **quem é a pessoa** existe o **OpenID Connect**, uma camada em cima, que devolve um `id_token` assinado. O site confere a assinatura, para quem o token foi emitido e a validade, e então cria a sua própria [sessão](/aprendizado/conceito/sessao-e-token).
+
+## Os erros que viram falha
+
+- Aceitar endereço de retorno por padrão com curinga. Tem de ser texto exato.
+- Não ligar a volta ao começo: use PKCE ou um `state` de uso único.
+- Usar o fluxo implícito ou pedir a senha da pessoa para trocar por token: o primeiro é desaconselhado e o segundo é proibido pela RFC 9700.
+- Juntar contas só pelo e-mail, sem saber se o provedor o conferiu.
+
+## Conferir o `id_token`
+
+Depois de validar a assinatura (com a biblioteca, nunca à mão), ainda falta perguntar para quem o token foi feito. Este modelo mostra só essas conferências:
+
+```python roda
+def conferir(token, agora):
+    if token["emissor"] != "provedor":
+        return "emissor errado"
+    if token["para"] != "meu-site":
+        return "era para outro app"
+    if token["expira"] <= agora:
+        return "vencido"
+    return "ok"
+
+t = {"emissor": "provedor",
+     "para": "outro-app", "expira": 100}
+print(conferir(t, 50))
+```
+
+```text saida
+era para outro app
+```
+
+Um token autêntico, do provedor certo e dentro do prazo, mas emitido para **outro** aplicativo, não pode abrir a sua porta. Sem essa linha, o dono de qualquer outro app com "Entrar com" o mesmo provedor poderia se passar pelos usuários dele no seu.
+
+## Uma analogia
+
+A chave de manobrista: abre a porta e liga o carro, não abre o porta-luvas, e você pode cancelá-la. A comparação falha porque o token é um texto que se copia sem deixar marca.
+
+## Quando não usar
+
+Um sistema interno com poucos usuários pode não precisar. E não escreva o protocolo à mão: use a biblioteca do seu framework, e entenda o fluxo para configurá-la.
+
+## Como cobram isso
+
+**Pergunta comum:** "Explique o fluxo do Entrar com Google."
+
+Redirecionamento, autorização no provedor, código, troca no servidor, PKCE. Separe OAuth de OpenID Connect.
+
+<ExpliqueVoce conceito="oauth-login-com-terceiro" lang="pt" pergunta="Explique o que um atacante consegue se roubar só o código de autorização." />

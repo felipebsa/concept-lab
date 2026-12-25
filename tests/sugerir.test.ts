@@ -34,3 +34,35 @@ test("frase sem assunto vale como texto vazio", () => {
 test("o nome da stack escrito vale como a stack marcada", () => {
   assert.deepEqual(titulos("quero aprender python"), [itens[1]!.titulo]);
 });
+
+const rico = [
+  { ...item("Python", [], "A linguagem que junta as peças.", "iniciante"), tipo: "linguagem" as const },
+  item("Uma consulta que levava 50 ms passou a levar 8 segundos", ["sql"], "", "consulta lenta"),
+  item("Como validar com Pydantic?", ["backend"]),
+  item("O que é programação dinâmica?", ["logica"]),
+  item("Como ordenar com Python?", ["logica"]),
+  item("O que é um limite de pedidos?", ["backend"]),
+];
+const acha = (texto: string) => sugerir(rico, texto).map((s) => s.titulo);
+
+test("quem nunca programou recebe o ponto de partida, e não palavras parecidas", () => {
+  for (const frase of ["nunca programei", "Quero aprender do zero", "o que é programação", "não sei programar", "I've never coded", "learn to code from scratch", "I'm a complete beginner"]) {
+    assert.deepEqual(acha(frase), ["Python"], frase);
+  }
+  assert.equal(acha("programação dinâmica")[0], "O que é programação dinâmica?");
+});
+
+test("entende sinônimo, versão e termo em inglês", () => {
+  assert.equal(acha("minha query está demorando")[0], rico[1]!.titulo);
+  assert.deepEqual(acha("pydantic v2"), [rico[2]!.titulo]);
+  assert.equal(acha("rate limit")[0], rico[5]!.titulo);
+});
+
+test("palavra sozinha traz a visão geral antes do detalhe", () => {
+  assert.deepEqual(acha("python"), ["Python", "Como ordenar com Python?"]);
+  assert.equal(acha("ordenar python")[0], "Como ordenar com Python?");
+});
+
+test("a página não diz que sugeriu por causa de uma palavra que ninguém escreveu", () => {
+  assert.deepEqual(sugerir(rico, "nunca programei")[0]!.porque, []);
+});

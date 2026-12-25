@@ -1,0 +1,88 @@
+linguagem: js
+titulo:
+  pt: "buscar em paralelo sem perder tudo"
+  en: "fetch in parallel without losing everything"
+enunciado:
+  pt: |
+    Escreva `carregar(ids, buscar)`. `buscar(id)` é assíncrona e pode falhar. Devolva uma lista na ordem de `ids`, com o valor de cada busca ou `null` onde ela falhou.
+
+    As buscas precisam correr ao mesmo tempo, não uma depois da outra.
+  en: |
+    Write `loadAll(ids, fetchOne)`. `fetchOne(id)` is async and may fail. Return a list in the order of `ids`, with each result, or `null` where it failed.
+
+    The requests must run at the same time, not one after another.
+dicas:
+  - pt: "`await` dentro de um `for` espera cada busca antes de começar a próxima."
+    en: "`await` inside a `for` waits for each request before starting the next."
+  - pt: "Comece todas com `map` e espere o conjunto. O que `Promise.all` faz quando uma falha?"
+    en: "Start them all with `map` and wait for the set. What does `Promise.all` do when one fails?"
+  - pt: "Trate o erro de cada busca dentro da própria função do `map`, ou use `allSettled`."
+    en: "Handle each request's error inside the `map` function itself, or use `allSettled`."
+pt:
+  preparo: |
+    // Busca de mentira: falha com id negativo e conta quantas rodaram juntas.
+    function busca() {
+      let agora = 0, maximo = 0;
+      const fn = async (id) => {
+        maximo = Math.max(maximo, ++agora);
+        await new Promise((ok) => setTimeout(ok, 10));
+        agora -= 1;
+        if (id < 0) throw new Error("não achei " + id);
+        return "item " + id;
+      };
+      fn.juntas = () => maximo;
+      return fn;
+    }
+  inicial: |
+    async function carregar(ids, buscar) {
+
+    }
+  solucao: |
+    async function carregar(ids, buscar) {
+      return Promise.all(ids.map(async (id) => {
+        try {
+          return await buscar(id);
+        } catch {
+          return null;
+        }
+      }));
+    }
+  testes:
+    - ['carregar([1, 2, 3], busca())', '["item 1", "item 2", "item 3"]']
+    - ['carregar([1, -2, 3], busca())', '["item 1", null, "item 3"]']
+    - ['carregar([], busca())', '[]']
+    - ['(async () => { const b = busca(); await carregar([1, 2, 3, 4], b); return b.juntas(); })()', '4']
+en:
+  preparo: |
+    // Fake request: fails on negative ids and counts how many ran together.
+    function fake() {
+      let now = 0, peak = 0;
+      const fn = async (id) => {
+        peak = Math.max(peak, ++now);
+        await new Promise((ok) => setTimeout(ok, 10));
+        now -= 1;
+        if (id < 0) throw new Error("not found " + id);
+        return "item " + id;
+      };
+      fn.together = () => peak;
+      return fn;
+    }
+  inicial: |
+    async function loadAll(ids, fetchOne) {
+
+    }
+  solucao: |
+    async function loadAll(ids, fetchOne) {
+      return Promise.all(ids.map(async (id) => {
+        try {
+          return await fetchOne(id);
+        } catch {
+          return null;
+        }
+      }));
+    }
+  testes:
+    - ['loadAll([1, 2, 3], fake())', '["item 1", "item 2", "item 3"]']
+    - ['loadAll([1, -2, 3], fake())', '["item 1", null, "item 3"]']
+    - ['loadAll([], fake())', '[]']
+    - ['(async () => { const f = fake(); await loadAll([1, 2, 3, 4], f); return f.together(); })()', '4']

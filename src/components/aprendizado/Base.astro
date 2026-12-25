@@ -1,0 +1,18 @@
+---
+/** Quem nunca programou: que base o site pede e onde aprender antes. Fica no fim de "Por onde começar" e sobe quando a frase digitada é de quem está começando. */
+import "../../styles/aprendizado/base.css";
+import { base } from "../../i18n/aprendizado-base";
+import type { Lang } from "../../i18n/aprendizado";
+
+const { lang } = Astro.props as { lang: Lang };
+const b = base[lang];
+---
+<section class="base" id="base" aria-labelledby="base-titulo">
+  <h2 id="base-titulo" tabindex="-1">{b.titulo}</h2>
+  <p>{b.pede}</p>
+  <h3>{b.onde}</h3>
+  <ul>
+    {b.links.map((l) => <li><a href={l.url} rel="noopener">{l.nome}</a><span>{l.oque}</span></li>)}
+  </ul>
+  <p>{b.volte}</p>
+</section>

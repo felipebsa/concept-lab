@@ -1,0 +1,87 @@
+"O site está lento" não é um número. Sem número, não dá para saber se piorou nem se o conserto consertou.
+
+## O problema
+
+A média de tempo de resposta está boa e mesmo assim chegam reclamações.
+
+## Por que a média engana
+
+Cem pedidos: 94 levam 80 ms e 6 levam 3 segundos.
+
+```python roda
+tempos = [80] * 94 + [3000] * 6
+
+def percentil(v, p):
+    ordem = sorted(v)
+    return ordem[(len(ordem) * p - 1) // 100]
+
+print(sum(tempos) / len(tempos))
+for p in (50, 95, 99):
+    print(p, percentil(tempos, p))
+```
+
+```text saida
+255.2
+50 80
+95 3000
+99 3000
+```
+
+A média, 255 ms, não descreve **ninguém**: a maioria espera 80 e alguns esperam 3000. O p50 (mediana) mostra o caso comum, e o p95 e o p99 mostram quem está sofrendo. Um detalhe que pega: não se tira média de percentis. O p99 de dois servidores não é a média dos dois p99.
+
+## Os quatro sinais
+
+O livro de SRE do Google resume em quatro:
+
+| Sinal | Pergunta | Exemplo |
+| --- | --- | --- |
+| Latência | quanto demora? | p95 por rota |
+| Tráfego | quanto pedem? | pedidos por segundo |
+| Erros | quanto falha? | fração de 5xx |
+| Saturação | quão cheio está? | conexões do banco em uso |
+
+Separe a latência do que deu certo e do que deu errado, e olhe por rota: uma média de tudo esconde que só o pagamento está ruim.
+
+## Alarme
+
+Alarme bom pede uma ação **agora**: a taxa de erro do pagamento passou de 2% por cinco minutos. Processador alto sozinho é pista para investigar, não motivo para acordar. Alarme que dispara à toa ensina a ignorar o próximo.
+
+## A média também esconde erro
+
+Mil pedidos, quase todos de listagem. Metade dos pagamentos falha:
+
+```python roda
+pedidos = [("/lista", 200)] * 980
+pedidos += [("/pagar", 500)] * 10
+pedidos += [("/pagar", 200)] * 10
+
+def taxa(rota=None):
+    v = [s for r, s in pedidos
+         if rota in (None, r)]
+    erros = sum(s >= 500 for s in v)
+    return 100 * erros / len(v)
+
+print(taxa(), taxa("/pagar"))
+```
+
+```text saida
+1.0 50.0
+```
+
+No geral, 1% de erro, que passaria num alarme de 2%. Só no pagamento, 50%. Meça por rota, pelo menos nas que dão dinheiro ou trancam a pessoa para fora, como pagamento e login.
+
+## Uma analogia
+
+O painel do carro: poucos mostradores, e uma luz só acende quando há o que fazer. A comparação falha porque o carro já vem com o painel, e aqui você escolhe o que medir.
+
+## Quando não montar tudo isso
+
+Num projeto pequeno, o log com status e duração de cada pedido já responde quase tudo. Comece por ele e acrescente métricas quando a pergunta se repetir.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você sabe que o sistema está saudável?"
+
+Os quatro sinais, percentil em vez de média, e um alarme ligado ao que o usuário sente.
+
+<ExpliqueVoce conceito="metricas-e-percentis" lang="pt" pergunta="Explique para um colega por que a média de tempo pode esconder um problema." />

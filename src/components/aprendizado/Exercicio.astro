@@ -12,6 +12,8 @@ interface Props { exercicio: CollectionEntry<"exercicios">; lang: Lang; nivel: 2
 const { exercicio, lang, nivel } = Astro.props;
 const x = exercicio.data;
 const c = x[lang];
+// Sem o `??`, o cache local de conteúdo pode guardar entradas anteriores ao valor padrão do schema.
+const linguagem = x.linguagem ?? "python";
 const t = textos[lang];
 const b = ui[lang].bancada;
 const Titulo = `h${nivel}` as "h2" | "h3";
@@ -25,17 +27,17 @@ const partes = (s: string) => s.split("`").map((texto, i) => ({ texto, codigo: i
   ))}
   <div
     class="bancada"
-    data-bancada="python"
+    data-bancada={linguagem}
     data-exercicio={`${exercicio.id}:${lang}`}
     data-testes={JSON.stringify(c.testes)}
     data-textos={JSON.stringify({ ...b, ...t, testar: t.comecar, rodar: t.conferir })}
   >
     <p class="exercicio-feito" hidden>✓ {t.feito}</p>
-    <div class="bancada-codigo"><Code code={c.inicial.trim()} lang="python" theme="css-variables" /></div>
+    <div class="bancada-codigo"><Code code={c.inicial.trim()} lang={linguagem} theme="css-variables" /></div>
     {c.preparo && (
       <details class="bancada-preparo">
         <summary>{t.preparo}</summary>
-        <Code code={c.preparo.trim()} lang="python" theme="css-variables" />
+        <Code code={c.preparo.trim()} lang={linguagem} theme="css-variables" />
       </details>
     )}
     <div class="bancada-botoes">
@@ -59,7 +61,7 @@ const partes = (s: string) => s.split("`").map((texto, i) => ({ texto, codigo: i
     <details class="exercicio-solucao">
       <summary>{t.solucao}</summary>
       <p>{t.avisoSolucao}</p>
-      <Code code={c.solucao.trim()} lang="python" theme="css-variables" />
+      <Code code={c.solucao.trim()} lang={linguagem} theme="css-variables" />
     </details>
   </div>
 </section>
