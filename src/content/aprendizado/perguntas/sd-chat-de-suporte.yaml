@@ -1,0 +1,85 @@
+id: sd-chat-de-suporte
+tema: arquitetura
+nivel: 3
+tipo: system-design
+carreiras: [backend, fullstack]
+conceitos: [varias-instancias, idempotencia, ordem-do-resultado]
+titulo: { pt: "Projete o chat de suporte de uma loja", en: "Design a shop's support chat" }
+abertura:
+  pt: |
+    Cliente e atendente conversam pelo site. As mensagens precisam chegar rápido, na ordem, e nenhuma pode sumir quando a internet do celular falha.
+  en: |
+    Customer and agent talk through the website. Messages must arrive quickly, in order, and none may vanish when the phone loses its connection.
+passos:
+  - id: como-entregar
+    pergunta: { pt: "WebSocket, SSE ou perguntar de tempos em tempos? O que decide?", en: "WebSocket, SSE or asking every so often? What decides?" }
+    boa_resposta:
+      - { pt: "Quantas conversas ao mesmo tempo e qual demora incomoda.", en: "How many conversations at once, and what delay is annoying." }
+      - { pt: "Perguntar a cada 3 segundos funciona com pouca gente, e qualquer servidor aguenta.", en: "Asking every 3 seconds works with few people, and any server copes." }
+      - { pt: "WebSocket vale com muita ida e volta e avisos como \"digitando\".", en: "WebSocket is worth it with lots of back and forth and hints like \"typing\"." }
+      - { pt: "Em qualquer um, o banco guarda a mensagem. A conexão só avisa.", en: "With any of them, the database stores the message. The connection only notifies." }
+    comentada:
+      pt: |
+        Comece pela última frase, porque ela tira o medo da escolha. Se a mensagem é **gravada primeiro** e a conexão só leva o aviso, trocar o meio de entrega depois é trabalho de uma tela.
+
+        Com 40 conversas abertas e uma pergunta a cada 3 segundos, são uns 27 pedidos por segundo, contando os dois lados. É pouco. Com 5 mil conversas, são mais de 3 mil por segundo, quase todos respondendo "nada novo". Aí a conexão aberta se paga.
+
+        O que a conexão aberta cobra: publicar uma versão nova derruba todos, e com duas máquinas o cliente pode estar em uma e o atendente em outra. Alguém precisa levar o aviso entre elas. As medidas dos três estão em [polling, SSE ou WebSocket](/aprendizado/trade-offs/polling-sse-ou-websocket).
+      en: |
+        Start from the last sentence, because it takes the fear out of the choice. If the message is **saved first** and the connection only carries the notice, changing the delivery method later is one screen's worth of work.
+
+        With 40 open conversations and one question every 3 seconds, that's about 27 requests per second, counting both sides. It's little. With 5,000 conversations it's over 3,000 per second, almost all answering "nothing new". That's when an open connection pays for itself.
+
+        What an open connection costs: deploying a new version drops everyone, and with two machines the customer may be on one and the agent on the other. Something has to carry the notice between them. Measurements for all three are in [polling, SSE or WebSocket](/en/aprendizado/trade-offs/polling-sse-ou-websocket).
+    erro_comum:
+      pt: "Mandar a mensagem direto de um navegador ao outro e gravar depois. Se a gravação falhar, os dois viram algo que o sistema nunca teve."
+      en: "Sending the message straight from one browser to the other and saving later. If saving fails, both saw something the system never had."
+  - id: nao-perder-nem-repetir
+    pergunta: { pt: "O celular perdeu o sinal no meio do envio. Como não perder nem repetir a mensagem?", en: "The phone lost signal mid-send. How do you neither lose nor repeat the message?" }
+    boa_resposta:
+      - { pt: "O celular cria um identificador antes de enviar e repete com o mesmo até ter confirmação.", en: "The phone creates an identifier before sending and repeats with the same one until confirmed." }
+      - { pt: "O servidor tem restrição única nesse identificador.", en: "The server has a unique constraint on that identifier." }
+      - { pt: "Ao voltar, o celular diz qual foi a última mensagem que viu e recebe o que faltou.", en: "On reconnecting, the phone says which message it last saw and receives what it missed." }
+      - { pt: "A tela mostra enviando, enviada ou falhou.", en: "The screen shows sending, sent or failed." }
+    comentada:
+      pt: |
+        São dois buracos diferentes. **Na ida**, o identificador criado no celular resolve: repetir é seguro. **Na volta**, resolve o "me dê tudo depois da mensagem 57". Quem confia só no que chega pela conexão perde o que passou enquanto ela estava caída.
+
+        A ordem é a do servidor, por um número crescente em cada conversa. O relógio do celular não serve: ele pode estar atrasado uma hora, e a resposta apareceria antes da pergunta.
+
+        Há um preço nisso. A sua mensagem pode mudar de lugar na tela quando o servidor confirma, se a outra pessoa escreveu no mesmo instante. Em um chat de suporte, ninguém se importa. Diga que notou.
+      en: |
+        These are two different holes. **On the way out**, the identifier created on the phone handles it: repeating is safe. **On the way back**, "give me everything after message 57" does. Relying only on what comes through the connection loses whatever passed while it was down.
+
+        The order is the server's, from a number that grows within each conversation. The phone's clock won't do: it may be an hour behind, and the answer would appear before the question.
+
+        There's a price. Your message may shift on screen when the server confirms, if the other person wrote at the same instant. In a support chat nobody minds. Say you noticed.
+    erro_comum:
+      pt: "Desativar o botão de enviar para evitar repetição. A repetição que importa vem da rede, e não do dedo."
+      en: "Disabling the send button to avoid repeats. The repeat that matters comes from the network, not the finger."
+  - id: quem-atende
+    pergunta: { pt: "Dois atendentes clicam em \"assumir\" na mesma conversa. E se quem assumiu fechar o notebook?", en: "Two agents click \"take\" on the same conversation. And what if the one who took it closes their laptop?" }
+    boa_resposta:
+      - { pt: "Assumir é um comando só: define o atendente se ainda estiver vazio. O segundo recebe um aviso.", en: "Taking is a single command: set the agent if it's still empty. The second gets a notice." }
+      - { pt: "Sem sinal do atendente por alguns minutos, a conversa volta para a fila.", en: "With no sign of the agent for a few minutes, the conversation returns to the queue." }
+      - { pt: "O cliente vê o que está acontecendo.", en: "The customer sees what's going on." }
+    comentada:
+      pt: |
+        É o mesmo problema de uma fila de tarefas com trabalhadores que morrem, só que o trabalhador é uma pessoa.
+
+        O tempo até devolver é uma troca. **Um minuto** tira a conversa de quem foi buscar uma informação. **Quinze** deixa o cliente falando sozinho. Dá para fugir do dilema: aos dois minutos, mostre a conversa aos colegas sem tirá-la de ninguém.
+
+        Se você chegou até aqui na entrevista, o chat deixou de ser sobre WebSocket. É sobre **gente esperando**. Quantos aguardam, há quanto tempo e quem está livre são os números que o dono da loja vai pedir na primeira semana.
+      en: |
+        It's the same problem as a job queue with workers that die, except the worker is a person.
+
+        The time before giving it back is a trade. **One minute** takes the conversation from someone who went to look something up. **Fifteen** leaves the customer talking to nobody. You can step around the dilemma: after two minutes, show the conversation to colleagues without taking it from anyone.
+
+        If you got this far in the interview, the chat has stopped being about WebSocket. It's about **people waiting**. How many are waiting, for how long, and who is free are the numbers the shop owner will ask for in the first week.
+    erro_comum:
+      pt: "Mostrar \"online\" porque a conexão existe. Celular no bolso também mantém conexão por um tempo."
+      en: "Showing \"online\" because a connection exists. A phone in a pocket also keeps its connection for a while."
+fontes:
+  - { titulo: "MDN: Using server-sent events", url: "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events", acessado: 2026-12-25 }
+  - { titulo: "MDN: WebSocket", url: "https://developer.mozilla.org/en-US/docs/Web/API/WebSocket", acessado: 2026-12-25 }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
