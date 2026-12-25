@@ -1,0 +1,75 @@
+titulo:
+  pt: "o menor caminhão que dá conta"
+  en: "the smallest truck that does the job"
+enunciado:
+  pt: |
+    Pacotes saem na ordem em que estão na lista `pesos`. A cada dia o caminhão leva os próximos pacotes até encher. Escreva `menor_capacidade(pesos, dias)`, que devolve a menor capacidade que entrega tudo dentro do prazo.
+
+    Os pesos são inteiros positivos e não dá para dividir um pacote.
+  en: |
+    Packages leave in the order of the list `weights`. Each day the truck takes the next packages until it is full. Write `smallest_capacity(weights, days)`, returning the smallest capacity that delivers everything in time.
+
+    Weights are positive integers and a package cannot be split.
+dicas:
+  - pt: "Se uma capacidade serve, uma maior também serve. Isso permite cortar as possibilidades pela metade."
+    en: "If a capacity works, a larger one works too. That lets you halve the possibilities."
+  - pt: "Escreva primeiro quantos dias uma capacidade fixa leva. Depois busque entre os limites."
+    en: "First write how many days a fixed capacity takes. Then search between the limits."
+  - pt: "Qual é a menor capacidade que faz sentido? E a maior que você precisa testar?"
+    en: "What is the smallest capacity that makes sense? And the largest you ever need to test?"
+pt:
+  inicial: |
+    def menor_capacidade(pesos, dias):
+        pass
+  solucao: |
+    def menor_capacidade(pesos, dias):
+        def leva(capacidade):
+            usados, carga = 1, 0
+            for p in pesos:
+                if carga + p > capacidade:
+                    usados, carga = usados + 1, 0
+                carga += p
+            return usados
+
+        baixo, alto = max(pesos), sum(pesos)
+        while baixo < alto:
+            meio = (baixo + alto) // 2
+            if leva(meio) <= dias:
+                alto = meio
+            else:
+                baixo = meio + 1
+        return baixo
+  testes:
+    - ['menor_capacidade([3, 2, 2, 4, 1, 4], 3)', '6']
+    - ['menor_capacidade([1, 2, 3, 4, 5], 1)', '15']
+    - ['menor_capacidade([5, 1, 1], 3)', '5']
+    - ['menor_capacidade([7], 4)', '7']
+    - ['menor_capacidade([1000000] * 1000, 10)', '100000000']
+en:
+  inicial: |
+    def smallest_capacity(weights, days):
+        pass
+  solucao: |
+    def smallest_capacity(weights, days):
+        def takes(capacity):
+            used, load = 1, 0
+            for w in weights:
+                if load + w > capacity:
+                    used, load = used + 1, 0
+                load += w
+            return used
+
+        low, high = max(weights), sum(weights)
+        while low < high:
+            mid = (low + high) // 2
+            if takes(mid) <= days:
+                high = mid
+            else:
+                low = mid + 1
+        return low
+  testes:
+    - ['smallest_capacity([3, 2, 2, 4, 1, 4], 3)', '6']
+    - ['smallest_capacity([1, 2, 3, 4, 5], 1)', '15']
+    - ['smallest_capacity([5, 1, 1], 3)', '5']
+    - ['smallest_capacity([7], 4)', '7']
+    - ['smallest_capacity([1000000] * 1000, 10)', '100000000']

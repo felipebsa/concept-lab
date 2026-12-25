@@ -1,0 +1,49 @@
+titulo:
+  pt: "ler a entrada como a prova manda"
+  en: "read the input the way the contest asks"
+enunciado:
+  pt: |
+    A primeira linha da entrada tem `n` e a nota de corte. As `n` linhas seguintes têm um nome e uma nota inteira. A saída é a quantidade de aprovados na primeira linha e, depois, os nomes deles, um por linha, na ordem da entrada.
+
+    Escreva `resolver(entrada)`, que recebe o texto inteiro e devolve o texto da saída. Na prova, ele viria de `sys.stdin.read()`.
+  en: |
+    The first input line holds `n` and the passing mark. The next `n` lines hold a name and an integer score. The output is the number of passing students on the first line, then their names, one per line, in input order.
+
+    Write `solve(data)`, which takes the whole text and returns the output text. In a contest it would come from `sys.stdin.read()`.
+dicas:
+  - pt: "Quebrar tudo com `split()` evita se preocupar com linhas e espaços sobrando."
+    en: "Splitting everything with `split()` spares you from worrying about lines and stray spaces."
+  - pt: "Os dois primeiros pedaços são `n` e o corte. Depois, os pedaços vêm de dois em dois."
+    en: "The first two pieces are `n` and the mark. After that the pieces come in pairs."
+  - pt: "Compare números com números, não textos. Junte a saída com `join`."
+    en: "Compare numbers with numbers, not strings. Build the output with `join`."
+pt:
+  inicial: |
+    def resolver(entrada):
+        pass
+  solucao: |
+    def resolver(entrada):
+        dados = entrada.split()
+        n, corte = int(dados[0]), int(dados[1])
+        aprovados = [dados[2 + 2 * i] for i in range(n) if int(dados[3 + 2 * i]) >= corte]
+        return "\n".join([str(len(aprovados)), *aprovados])
+  testes:
+    - ['resolver(''3 60\nAna 90\nBia 59\nCaio 60\n'')', '''2\nAna\nCaio''']
+    - ['resolver(''1 100\nAna 99'')', '''0''']
+    - ['resolver(''2 9\nLu 10\nBo 9  \n\n'')', '''2\nLu\nBo''']
+    - ['resolver(''0 5\n'')', '''0''']
+en:
+  inicial: |
+    def solve(data):
+        pass
+  solucao: |
+    def solve(data):
+        parts = data.split()
+        n, mark = int(parts[0]), int(parts[1])
+        passed = [parts[2 + 2 * i] for i in range(n) if int(parts[3 + 2 * i]) >= mark]
+        return "\n".join([str(len(passed)), *passed])
+  testes:
+    - ['solve(''3 60\nAna 90\nBia 59\nCaio 60\n'')', '''2\nAna\nCaio''']
+    - ['solve(''1 100\nAna 99'')', '''0''']
+    - ['solve(''2 9\nLu 10\nBo 9  \n\n'')', '''2\nLu\nBo''']
+    - ['solve(''0 5\n'')', '''0''']

@@ -1,5 +1,7 @@
 /** Liga cada bancada da página. Nada pesado é baixado antes do primeiro "Testar". */
 import type { EditorView } from "@codemirror/view";
+import type { Caso, Conferencia } from "../../../lib/aprendizado/arnes";
+import { progresso } from "../progresso";
 import type { Resposta, Saida } from "./tipos";
 
 const motores: Record<string, () => Worker> = {
@@ -53,6 +55,30 @@ function desenhar(saida: Saida, textos: Record<string, string>) {
   return rolagem;
 }
 
+/** Um item por caso: o que foi chamado e, quando falha, o esperado e o que veio. */
+function listar(casos: Caso[], resultados: Conferencia[], textos: Record<string, string>) {
+  const lista = el("ul");
+  lista.className = "exercicio-testes";
+  casos.forEach(([chamada, espera], i) => {
+    const r = resultados[i]!;
+    const item = el("li");
+    const marca = el("span", r.ok ? "✓" : "✗");
+    marca.setAttribute("role", "img");
+    marca.setAttribute("aria-label", r.ok ? textos.passou! : textos.falhou!);
+    const texto = el("div");
+    texto.translate = false;
+    texto.append(el("code", chamada));
+    if (!r.ok) {
+      const obtido = el("code", `${textos.esperado} ${espera}\n${r.erro ?? `${textos.veio} ${r.veio}`}`);
+      obtido.className = "obtido";
+      texto.append(obtido);
+    }
+    item.append(marca, texto);
+    lista.append(item);
+  });
+  return lista;
+}
+
 document.querySelectorAll<HTMLElement>("[data-bancada]").forEach((bancada) => {
   const linguagem = bancada.dataset.bancada!;
   const textos = JSON.parse(bancada.dataset.textos!) as Record<string, string>;
@@ -65,6 +91,11 @@ document.querySelectorAll<HTMLElement>("[data-bancada]").forEach((bancada) => {
   const template = (nome: string) => bancada.querySelector<HTMLTemplateElement>(`template[data-${nome}]`)!.content.textContent ?? "";
   const original = template("original");
   const preparo = template("antes");
+  // Exercício: o rascunho fica guardado, e o primeiro clique só abre o editor.
+  const exercicio = bancada.dataset.exercicio;
+  const casos = bancada.dataset.testes ? (JSON.parse(bancada.dataset.testes) as Caso[]) : undefined;
+  const feito = bancada.querySelector<HTMLElement>(".exercicio-feito");
+  if (feito) feito.hidden = !progresso.resposta(`exercicio-feito:${exercicio}`);
 
   let editor: Promise<EditorView> | undefined;
   let motor: Motor | undefined;
@@ -92,7 +123,9 @@ document.querySelectorAll<HTMLElement>("[data-bancada]").forEach((bancada) => {
   async function abrirEditor() {
     editor ??= import("./editor").then(async ({ criarEditor }) => {
       const onde = el("div");
-      const view = await criarEditor(onde, original, linguagem, textos.editor!, () => void rodar());
+      const rascunho = exercicio ? progresso.resposta(`exercicio:${exercicio}`) : "";
+      const guardar = exercicio ? (texto: string) => progresso.salvarResposta(`exercicio:${exercicio}`, texto === original ? "" : texto) : undefined;
+      const view = await criarEditor(onde, rascunho || original, linguagem, textos.editor!, () => void rodar(), guardar);
       caixa.replaceChildren(onde);
       testar.textContent = textos.rodar!;
       voltar.hidden = false;
@@ -132,9 +165,19 @@ document.querySelectorAll<HTMLElement>("[data-bancada]").forEach((bancada) => {
       motor = undefined;
       (livres[linguagem] ??= []).push(atual);
       ocupado(false);
-      if (!data.saidas.length && !data.erro) data.saidas.push({ tipo: "texto", texto: textos.semSaida! });
+      if (!casos && !data.saidas.length && !data.erro) data.saidas.push({ tipo: "texto", texto: textos.semSaida! });
       estado.textContent = data.erro ? textos.deuErro! : textos.feito!;
       saida.replaceChildren(...data.saidas.map((s) => desenhar(s, textos)));
+      if (casos && data.testes) {
+        const certos = data.testes.filter((r) => r.ok).length;
+        const todos = certos === casos.length;
+        estado.textContent = preencher(textos[todos ? "todos" : "alguns"]!, { n: casos.length, m: certos });
+        saida.prepend(listar(casos, data.testes, textos));
+        if (todos) {
+          progresso.salvarResposta(`exercicio-feito:${exercicio}`, "1");
+          if (feito) feito.hidden = false;
+        }
+      }
       if (data.erro) {
         const pre = el("pre", data.erro);
         pre.className = "codigo bancada-erro";
@@ -142,11 +185,19 @@ document.querySelectorAll<HTMLElement>("[data-bancada]").forEach((bancada) => {
         saida.append(pre);
       }
     };
-    atual.worker.postMessage({ codigo: view.state.doc.toString(), preparo, semLinhas: textos.alteradas });
+    atual.worker.postMessage({ codigo: view.state.doc.toString(), preparo, semLinhas: textos.alteradas, testes: casos });
   }
 
   testar.hidden = false;
-  testar.addEventListener("click", () => void rodar());
+  testar.addEventListener("click", async () => {
+    if (!exercicio || testar.textContent === textos.rodar) return void rodar();
+    try {
+      (await abrirEditor()).focus();
+    } catch {
+      editor = undefined;
+      estado.textContent = textos.erroCarregar!;
+    }
+  });
   parar.addEventListener("click", () => falhar(textos.parado!));
   voltar.addEventListener("click", async () => {
     const view = await abrirEditor();

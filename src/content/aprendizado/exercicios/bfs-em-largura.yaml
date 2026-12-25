@@ -1,0 +1,71 @@
+titulo:
+  pt: "quantos passos até alguém"
+  en: "how many steps to someone"
+enunciado:
+  pt: |
+    Numa rede social, `rede` é um dict de cada pessoa para a lista de quem ela conhece. Escreva `graus(rede, origem, destino)`, que devolve o menor número de apresentações para ir de uma até a outra.
+
+    Da pessoa para ela mesma são 0. Se não houver caminho, devolva -1.
+  en: |
+    In a social network, `network` is a dict from each person to the list of people they know. Write `degrees(network, start, target)`, returning the fewest introductions to get from one to the other.
+
+    From a person to themselves it is 0. If there is no path, return -1.
+dicas:
+  - pt: "Visite primeiro todo mundo a 1 passo, depois todo mundo a 2. Que estrutura entrega nessa ordem?"
+    en: "Visit everyone 1 step away first, then everyone 2 away. Which structure delivers that order?"
+  - pt: "Guarde na fila a pessoa junto com a distância até ela."
+    en: "Keep in the queue each person together with their distance."
+  - pt: "Marque como visto na hora de pôr na fila, não na hora de tirar. Redes têm ciclos."
+    en: "Mark as seen when you put it in the queue, not when you take it out. Networks have cycles."
+pt:
+  preparo: |
+    R = {'ana': ['bia', 'caio'], 'bia': ['ana', 'caio', 'duda'], 'caio': ['ana', 'duda'], 'duda': ['bia'], 'eva': []}
+  inicial: |
+    def graus(rede, origem, destino):
+        pass
+  solucao: |
+    from collections import deque
+
+    def graus(rede, origem, destino):
+        fila, visto = deque([(origem, 0)]), {origem}
+        while fila:
+            pessoa, d = fila.popleft()
+            if pessoa == destino:
+                return d
+            for outra in rede.get(pessoa, []):
+                if outra not in visto:
+                    visto.add(outra)
+                    fila.append((outra, d + 1))
+        return -1
+  testes:
+    - ['graus(R, ''ana'', ''duda'')', '2']
+    - ['graus(R, ''ana'', ''ana'')', '0']
+    - ['graus(R, ''ana'', ''eva'')', '-1']
+    - ['graus(R, ''ana'', ''bia'')', '1']
+    - ['graus({i: [i + 1] for i in range(5000)}, 0, 5000)', '5000']
+en:
+  preparo: |
+    N = {'ana': ['bia', 'caio'], 'bia': ['ana', 'caio', 'duda'], 'caio': ['ana', 'duda'], 'duda': ['bia'], 'eva': []}
+  inicial: |
+    def degrees(network, start, target):
+        pass
+  solucao: |
+    from collections import deque
+
+    def degrees(network, start, target):
+        queue, seen = deque([(start, 0)]), {start}
+        while queue:
+            person, d = queue.popleft()
+            if person == target:
+                return d
+            for other in network.get(person, []):
+                if other not in seen:
+                    seen.add(other)
+                    queue.append((other, d + 1))
+        return -1
+  testes:
+    - ['degrees(N, ''ana'', ''duda'')', '2']
+    - ['degrees(N, ''ana'', ''ana'')', '0']
+    - ['degrees(N, ''ana'', ''eva'')', '-1']
+    - ['degrees(N, ''ana'', ''bia'')', '1']
+    - ['degrees({i: [i + 1] for i in range(5000)}, 0, 5000)', '5000']

@@ -1,0 +1,41 @@
+titulo:
+  pt: "o quadro de medalhas"
+  en: "the medal table"
+enunciado:
+  pt: |
+    Cada país é uma tupla `(nome, ouro, prata, bronze)`. Escreva `quadro(paises)`, que devolve só os nomes, na ordem: mais ouros primeiro, depois mais pratas, depois mais bronzes. Se tudo empatar, ordem alfabética.
+  en: |
+    Each country is a `(name, gold, silver, bronze)` tuple. Write `table(countries)`, returning only the names, ordered by: more golds first, then more silvers, then more bronzes. If everything ties, alphabetical order.
+dicas:
+  - pt: "A chave pode ser uma tupla: Python compara o primeiro item, depois o segundo, e assim por diante."
+    en: "The key may be a tuple: Python compares the first item, then the second, and so on."
+  - pt: "`reverse=True` inverteria também o alfabeto. Há outro jeito de inverter só os números."
+    en: "`reverse=True` would flip the alphabet too. There is another way to flip only the numbers."
+  - pt: "Depois de ordenar, pegue só o nome de cada um."
+    en: "After sorting, keep only each name."
+pt:
+  inicial: |
+    def quadro(paises):
+        pass
+  solucao: |
+    def quadro(paises):
+        ordem = sorted(paises, key=lambda p: (-p[1], -p[2], -p[3], p[0]))
+        return [p[0] for p in ordem]
+  testes:
+    - ['quadro([(''Chile'', 1, 0, 0), (''Peru'', 2, 0, 0)])', '[''Peru'', ''Chile'']']
+    - ['quadro([(''B'', 1, 1, 0), (''A'', 1, 0, 9), (''C'', 1, 1, 2)])', '[''C'', ''B'', ''A'']']
+    - ['quadro([(''Uruguai'', 0, 1, 0), (''Angola'', 0, 1, 0)])', '[''Angola'', ''Uruguai'']']
+    - ['quadro([])', '[]']
+en:
+  inicial: |
+    def table(countries):
+        pass
+  solucao: |
+    def table(countries):
+        order = sorted(countries, key=lambda c: (-c[1], -c[2], -c[3], c[0]))
+        return [c[0] for c in order]
+  testes:
+    - ['table([(''Chile'', 1, 0, 0), (''Peru'', 2, 0, 0)])', '[''Peru'', ''Chile'']']
+    - ['table([(''B'', 1, 1, 0), (''A'', 1, 0, 9), (''C'', 1, 1, 2)])', '[''C'', ''B'', ''A'']']
+    - ['table([(''Uruguay'', 0, 1, 0), (''Angola'', 0, 1, 0)])', '[''Angola'', ''Uruguay'']']
+    - ['table([])', '[]']

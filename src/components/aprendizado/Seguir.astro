@@ -1,0 +1,57 @@
+---
+/** O fim da página de um conceito: o próximo passo, o que liga nele e onde praticar. */
+import { getCollection } from "astro:content";
+import { ui, type Lang } from "../../i18n/aprendizado";
+import { conteudo } from "../../lib/aprendizado/conteudo";
+import { ligacoes } from "../../lib/aprendizado/ligacoes";
+import { rotas } from "../../lib/aprendizado/rotas";
+import { tradeOffs } from "../../lib/aprendizado/trade-offs";
+import { traduz } from "../../lib/aprendizado/traduz";
+
+const { lang, id } = Astro.props as { lang: Lang; id: string };
+const t = ui[lang];
+const s = t.seguir;
+const { trilhas, aulas, conceitos, perguntas } = await conteudo();
+const mapa = {
+  aulas: trilhas.flatMap((x) => x.data.aulas.map((a) => aulas.find((y) => y.id === `${x.id}/${a}`)!)).map((a) => ({ id: a.id, conceitos: a.data.conceitos })),
+  conceitos: conceitos.map((c) => ({ id: c.id, prerequisitos: c.data.prerequisitos, relacionados: c.data.relacionados })),
+};
+const { proximo, ...grupos } = ligacoes(mapa, id);
+const nome = (c: string) => conceitos.find((x) => x.id === c)!.data.pergunta[lang];
+const trilhaDoProximo = proximo && trilhas.find((x) => x.id === proximo.aula.split("/")[0])!;
+const aulaDoProximo = proximo && aulas.find((a) => a.id === proximo.aula)!;
+const onde = proximo && (proximo.mudaDeTrilha
+  ? `${s.proximaTrilha}: ${traduz(trilhaDoProximo!.data, lang).nome}`
+  : `${proximo.mudaDeAula ? s.proximaAula : s.mesmaAula}: ${traduz(aulaDoProximo!.data, lang).titulo}`);
+
+const semCrase = (x: string) => x.replaceAll("`", "");
+const daqui = (x: { data: { conceitos: string[] } }) => x.data.conceitos.includes(id);
+/** Os conceitos de uma pergunta vão do principal ao que só aparece: com muitas, entram as que são sobre este. */
+const posicao = (p: { data: { conceitos: string[] } }) => p.data.conceitos.indexOf(id);
+const pratica = [
+  ...(await getCollection("algoritmos", daqui)).map((a) => ({ tipo: s.animacao, href: rotas.algoritmo(lang, a.id), nome: traduz(a.data, lang).nome })),
+  ...perguntas.filter(daqui).sort((a, b) => posicao(a) - posicao(b)).slice(0, 4).map((p) => ({ tipo: s.pergunta, href: rotas.pergunta(lang, p.id), nome: semCrase((p.data.titulo ?? p.data.passos[0]!.pergunta)[lang]) })),
+  ...(await tradeOffs()).filter(daqui).map((x) => ({ tipo: s.escolha, href: rotas.tradeOff(lang, x.id), nome: x.data.pergunta[lang] })),
+];
+---
+<section class="seguir" aria-labelledby="seguir-titulo">
+  <h2 id="seguir-titulo">{s.titulo}</h2>
+  <a class="seguir-proximo" href={proximo ? rotas.conceito(lang, proximo.conceito) : rotas.revisar(lang)}>
+    <span>{onde ?? s.fim}</span>
+    <strong>{proximo ? nome(proximo.conceito) : s.revisar}</strong>
+  </a>
+  <div class="seguir-grupos">
+    {pratica.length > 0 && (
+      <div>
+        <h3>{s.pratique}</h3>
+        <ul>{pratica.map((p) => <li><a href={p.href}><small>{p.tipo}</small> {p.nome}</a></li>)}</ul>
+      </div>
+    )}
+    {(["antes", "depois", "perto"] as const).filter((g) => grupos[g].length).map((g) => (
+      <div>
+        <h3>{s[g]}</h3>
+        <ul>{grupos[g].map((c) => <li><a href={rotas.conceito(lang, c)}>{nome(c)}</a></li>)}</ul>
+      </div>
+    ))}
+  </div>
+</section>

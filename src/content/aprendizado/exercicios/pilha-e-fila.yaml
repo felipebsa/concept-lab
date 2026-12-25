@@ -1,0 +1,59 @@
+titulo:
+  pt: "quantos dias até esquentar"
+  en: "how many days until it gets warmer"
+enunciado:
+  pt: |
+    Escreva `espera(temperaturas)`, que devolve uma lista em que cada posição diz quantos dias faltam, a partir daquele dia, para vir um mais quente. Se não vier, 0.
+
+    A lista pode ter 100 mil dias.
+  en: |
+    Write `wait(temps)`, returning a list where each position says how many days, from that day, until a warmer one comes. If none does, 0.
+
+    The list may hold 100 thousand days.
+dicas:
+  - pt: "Quais dias ainda estão esperando? Quando chega um dia quente, quem é resolvido primeiro?"
+    en: "Which days are still waiting? When a warm day arrives, who gets solved first?"
+  - pt: "Guarde em uma pilha as posições dos dias sem resposta."
+    en: "Keep the positions of the unanswered days on a stack."
+  - pt: "Enquanto o dia de hoje for mais quente que o do topo, desempilhe e anote a distância."
+    en: "While today is warmer than the day on top, pop it and record the distance."
+pt:
+  inicial: |
+    def espera(temperaturas):
+        pass
+  solucao: |
+    def espera(temperaturas):
+        saida = [0] * len(temperaturas)
+        pilha = []
+        for i, t in enumerate(temperaturas):
+            while pilha and temperaturas[pilha[-1]] < t:
+                j = pilha.pop()
+                saida[j] = i - j
+            pilha.append(i)
+        return saida
+  testes:
+    - ['espera([23, 24, 25, 21, 19, 22, 26, 23])', '[1, 1, 4, 2, 1, 1, 0, 0]']
+    - ['espera([30, 20, 10])', '[0, 0, 0]']
+    - ['espera([20, 20, 21])', '[2, 1, 0]']
+    - ['espera([])', '[]']
+    - ['sum(espera(list(range(100000, 0, -1)) + [200000]))', '5000050000']
+en:
+  inicial: |
+    def wait(temps):
+        pass
+  solucao: |
+    def wait(temps):
+        out = [0] * len(temps)
+        stack = []
+        for i, t in enumerate(temps):
+            while stack and temps[stack[-1]] < t:
+                j = stack.pop()
+                out[j] = i - j
+            stack.append(i)
+        return out
+  testes:
+    - ['wait([23, 24, 25, 21, 19, 22, 26, 23])', '[1, 1, 4, 2, 1, 1, 0, 0]']
+    - ['wait([30, 20, 10])', '[0, 0, 0]']
+    - ['wait([20, 20, 21])', '[2, 1, 0]']
+    - ['wait([])', '[]']
+    - ['sum(wait(list(range(100000, 0, -1)) + [200000]))', '5000050000']

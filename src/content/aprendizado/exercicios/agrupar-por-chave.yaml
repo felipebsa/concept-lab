@@ -1,0 +1,53 @@
+titulo:
+  pt: "pedidos do mesmo telefone"
+  en: "orders from the same phone"
+enunciado:
+  pt: |
+    O mesmo cliente digita o telefone de vários jeitos: `(11) 9999-0000`, `11 99990000`. Escreva `agrupar_pedidos(pedidos)`, que recebe tuplas `(telefone, pedido)` e junta os pedidos de quem é a mesma pessoa.
+
+    Devolva um dict em que a chave é o telefone só com os números e o valor é a lista de pedidos, na ordem em que chegaram.
+  en: |
+    The same customer types the phone number in different ways: `(11) 9999-0000`, `11 99990000`. Write `group_orders(orders)`, which takes `(phone, order)` tuples and gathers the orders of the same person.
+
+    Return a dict whose key is the phone with digits only and whose value is the list of orders, in arrival order.
+dicas:
+  - pt: "O que dois telefones escritos de jeitos diferentes têm em comum? Isso é a chave."
+    en: "What do two differently written numbers have in common? That is the key."
+  - pt: "Faça primeiro a função que transforma um texto na chave. O método `isdigit` de cada caractere ajuda."
+    en: "First write the function that turns a text into the key. Each character's `isdigit` method helps."
+  - pt: "Para não testar se a chave já existe, olhe o `defaultdict(list)`."
+    en: "To avoid checking whether the key exists, look at `defaultdict(list)`."
+pt:
+  inicial: |
+    def agrupar_pedidos(pedidos):
+        # devolva {numeros: [pedidos]}
+        pass
+  solucao: |
+    from collections import defaultdict
+
+    def agrupar_pedidos(pedidos):
+        grupos = defaultdict(list)
+        for telefone, pedido in pedidos:
+            grupos["".join(c for c in telefone if c.isdigit())].append(pedido)
+        return dict(grupos)
+  testes:
+    - ['agrupar_pedidos([(''(11) 9999-0000'', ''pizza''), (''11 99990000'', ''suco'')])', '{''1199990000'': [''pizza'', ''suco'']}']
+    - ['agrupar_pedidos([(''21-5555'', ''a''), (''(31) 7777'', ''b''), (''215555'', ''c'')])', '{''215555'': [''a'', ''c''], ''317777'': [''b'']}']
+    - ['agrupar_pedidos([])', '{}']
+en:
+  inicial: |
+    def group_orders(orders):
+        # return {digits: [orders]}
+        pass
+  solucao: |
+    from collections import defaultdict
+
+    def group_orders(orders):
+        groups = defaultdict(list)
+        for phone, order in orders:
+            groups["".join(c for c in phone if c.isdigit())].append(order)
+        return dict(groups)
+  testes:
+    - ['group_orders([(''(11) 9999-0000'', ''pizza''), (''11 99990000'', ''juice'')])', '{''1199990000'': [''pizza'', ''juice'']}']
+    - ['group_orders([(''21-5555'', ''a''), (''(31) 7777'', ''b''), (''215555'', ''c'')])', '{''215555'': [''a'', ''c''], ''317777'': [''b'']}']
+    - ['group_orders([])', '{}']

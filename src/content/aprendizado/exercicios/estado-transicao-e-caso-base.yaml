@@ -1,0 +1,51 @@
+titulo:
+  pt: "o maior ganho sem vizinhos"
+  en: "the best gain with no neighbours"
+enunciado:
+  pt: |
+    Há uma recompensa por dia, e quem pega a de um dia não pode pegar a do dia seguinte. Escreva `maior_ganho(recompensas)`, que devolve a maior soma possível.
+
+    Os valores são zero ou positivos, e a lista pode ter 100 mil dias.
+  en: |
+    There is one reward per day, and whoever takes one day's cannot take the next day's. Write `best_gain(rewards)`, returning the largest possible sum.
+
+    Values are zero or positive, and the list may hold 100 thousand days.
+dicas:
+  - pt: "Defina o estado em uma frase: o que significa a melhor resposta até o dia `i`?"
+    en: "State it in one sentence: what does the best answer up to day `i` mean?"
+  - pt: "No dia `i` há só duas opções, pegar ou não pegar. De qual resposta anterior cada uma parte?"
+    en: "On day `i` there are only two options, take it or not. Which earlier answer does each start from?"
+  - pt: "Você só consulta as duas últimas respostas. Qual é o valor antes do primeiro dia?"
+    en: "You only look at the last two answers. What is the value before the first day?"
+pt:
+  inicial: |
+    def maior_ganho(recompensas):
+        pass
+  solucao: |
+    def maior_ganho(recompensas):
+        anterior, atual = 0, 0
+        for r in recompensas:
+            anterior, atual = atual, max(atual, anterior + r)
+        return atual
+  testes:
+    - ['maior_ganho([2, 7, 9, 3, 1])', '12']
+    - ['maior_ganho([5, 1, 1, 5])', '10']
+    - ['maior_ganho([])', '0']
+    - ['maior_ganho([4])', '4']
+    - ['maior_ganho([1] * 100000)', '50000']
+en:
+  inicial: |
+    def best_gain(rewards):
+        pass
+  solucao: |
+    def best_gain(rewards):
+        previous, current = 0, 0
+        for r in rewards:
+            previous, current = current, max(current, previous + r)
+        return current
+  testes:
+    - ['best_gain([2, 7, 9, 3, 1])', '12']
+    - ['best_gain([5, 1, 1, 5])', '10']
+    - ['best_gain([])', '0']
+    - ['best_gain([4])', '4']
+    - ['best_gain([1] * 100000)', '50000']

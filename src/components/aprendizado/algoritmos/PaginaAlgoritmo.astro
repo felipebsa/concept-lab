@@ -20,6 +20,7 @@ import Troco from "./Troco.astro";
 import Rainhas from "./Rainhas.astro";
 import { ui, type Lang } from "../../../i18n/aprendizado";
 import { textos } from "../../../lib/aprendizado/algoritmos/textos.ts";
+import { conteudo } from "../../../lib/aprendizado/conteudo";
 import { rotas, par } from "../../../lib/aprendizado/rotas";
 import { traduz } from "../../../lib/aprendizado/traduz";
 
@@ -52,6 +53,7 @@ const Animacao = pecas[id];
 if (!texto || !Animacao) throw new Error(`algoritmos/${id}: falta ${texto ? "a animação em PaginaAlgoritmo.astro" : `o arquivo ${lang}.mdx`}`);
 const { Content } = await render(texto);
 const d = traduz(entrada.data, lang);
+const ligados = (await conteudo()).conceitos.filter((c) => entrada.data.conceitos.includes(c.id));
 const data = new Intl.DateTimeFormat(t.htmlLang, { timeZone: "UTC" });
 ---
 <Aprendizado titulo={d.nome} descricao={d.resumo} lang={lang} enderecos={par((l) => rotas.algoritmo(l, id))}>
@@ -70,6 +72,7 @@ const data = new Intl.DateTimeFormat(t.htmlLang, { timeZone: "UTC" });
         <ul><li>{a.tempo}: <code translate="no">{d.custo.tempo}</code></li><li>{a.memoria}: <code translate="no">{d.custo.memoria}</code></li></ul>
         <h2>{a.praticar}</h2>
         <ul>{d.praticar.map((p) => <li><a href={p.url}>{p.titulo}</a></li>)}</ul>
+        {ligados.length > 0 && <><h2>{t.seguir.explica}</h2><ul>{ligados.map((c) => <li><a href={rotas.conceito(lang, c.id)}>{c.data.pergunta[lang]}</a></li>)}</ul></>}
         <h2>{t.fontes}</h2>
         <ul>{d.fontes.map((f) => <li><a href={f.url}>{f.titulo}</a> ({t.consultado} {data.format(f.acessado)})</li>)}</ul>
       </div>
