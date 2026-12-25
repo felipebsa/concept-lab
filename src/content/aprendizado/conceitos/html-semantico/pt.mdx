@@ -1,0 +1,59 @@
+
+## O problema
+
+A tela de pedidos de uma lanchonete (inventada) tem um "Salvar" que é uma `div` com `onclick`. Com mouse, funciona, e ninguém percebe nada. Um atendente que usa teclado, porque o mouse do balcão quebrou, não consegue salvar o pedido. Um leitor de tela também não anuncia que ali há um botão: lê só o texto.
+
+## A analogia e onde ela falha
+
+Semântica é como a placa na porta: diz o que há ali antes de entrar. Falha porque a placa só informa, e aqui o elemento certo também traz a maçaneta: foco, teclas e comportamento prontos.
+
+## O que medimos
+
+```html
+<div id="d" onclick="salvar('div')">Salvar</div>
+<button id="bt" onclick="salvar('button')">Salvar</button>
+```
+
+<Palpite pergunta="Apertando Tab duas vezes a partir do começo, onde o foco para em cada vez?">
+
+Num Chromium automatizado: o primeiro Tab foi ao `button`; o segundo saiu para o `body`. A `div` nunca recebeu foco.
+
+</Palpite>
+
+No `button` com foco, Enter e Espaço dispararam o mesmo `onclick`, sem uma linha a mais.
+
+## A regra
+
+Escolha o elemento pelo que ele **faz**: `button` age na página, `a href` leva a um lugar, `label` nomeia um campo, `h1` a `h6` marcam a estrutura, `nav` e `main` marcam regiões. A aparência é do CSS.
+
+`role="button"` muda o anúncio do leitor de tela e nada mais. A [MDN](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Roles/button_role) (lida em 24/12/2026) lista o que sobra para você: `tabindex="0"`, clique, Enter, Espaço e a aparência. E recomenda o `button` nativo.
+
+## A tela de pedidos, corrigida
+
+```html
+<main>
+  <h1>Novo pedido</h1>
+  <label for="nome">Nome do cliente</label>
+  <input id="nome" name="nome">
+  <button type="submit">Salvar</button>
+  <a href="/pedidos">Ver pedidos</a>
+</main>
+```
+
+Cada linha responde a uma pergunta. O `label` ligado pelo `for` dá nome ao campo e aumenta a área de clique: clicar no texto foca a caixa. Um `placeholder` não substitui o rótulo, porque some quando a pessoa começa a digitar. "Salvar" age, então é `button`. "Ver pedidos" muda de endereço, então é link, e a pessoa pode abrir em outra aba.
+
+Numa foto de produto, `alt` diz o que a imagem informa ("X-salada com batata"). Numa imagem só decorativa, `alt=""` faz o leitor pular.
+
+## Teste em um minuto
+
+Guarde o mouse. Use só Tab, Shift+Tab, Enter e Espaço na tela principal. O que você não alcançar, alguém também não alcança. Confira também se dá para **ver** onde o foco está: tirar o contorno no CSS sem pôr outro no lugar quebra esse teste.
+
+## Quando a div serve
+
+Para agrupar e posicionar, quando não há papel a declarar. O erro mais comum é estilizar uma `div` para parecer botão porque o botão "vem feio". Zere o estilo do `button`: é menos código do que refazer o comportamento.
+
+## Como cobram isso
+
+Pergunta típica: "qual a diferença entre um `button` e uma `div` com `onclick`?". Uma boa resposta cita foco, Enter e Espaço, o anúncio no leitor de tela e o envio de formulário, diz que ARIA não cria comportamento e mostra como testaria só com o teclado.
+
+<ExpliqueVoce conceito="html-semantico" lang="pt" pergunta="Numa página sua, o que é clicável e não é button nem a?" />

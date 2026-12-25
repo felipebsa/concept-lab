@@ -1,0 +1,108 @@
+
+## O problema
+
+A tela de pedidos da lanchonete (inventada) mostra "Unexpected token" quando o problema é uma rota errada. O `try/catch` estava lá. Em outro dia, a internet oscila e a tela fica girando para sempre.
+
+## A analogia e onde ela falha
+
+É mandar uma carta: "destinatário mudou" também é uma resposta, e só o silêncio é falta de resposta. Falha porque na rede o silêncio não diz se o pedido chegou: um prazo estourado não conta se o servidor gravou.
+
+## Um 404 de verdade
+
+```js roda
+import http from "node:http";
+
+const s = http.createServer((q, r) => {
+  r.statusCode = 404;
+  r.end("Not Found");
+});
+await new Promise((ok) => s.listen(0, "127.0.0.1", ok));
+const url = `http://127.0.0.1:${s.address().port}/pedidos`;
+
+const r = await fetch(url, { headers: { connection: "close" } });
+console.log("chegou", r.status, r.ok);
+try {
+  await r.json();
+} catch (e) {
+  console.log(e.name);
+}
+s.close();
+```
+
+<Palpite pergunta="O servidor respondeu 404. O fetch vai para o catch? E o r.json()?">
+
+```text saida
+chegou 404 false
+SyntaxError
+```
+
+O `fetch` passou. Quem quebrou foi o `json()`, ao ler "Not Found".
+
+</Palpite>
+
+## Sem resposta é outra coisa
+
+Aqui o primeiro servidor já fechou a porta, e o segundo aceita o pedido e nunca responde.
+
+```js roda
+import http from "node:http";
+
+async function tentar(porta) {
+  try {
+    await fetch(`http://127.0.0.1:${porta}/pedidos`, {
+      signal: AbortSignal.timeout(200),
+    });
+  } catch (e) {
+    console.log(e.name);
+  }
+}
+
+const s = http.createServer(() => {});
+await new Promise((ok) => s.listen(0, "127.0.0.1", ok));
+const porta = s.address().port;
+await tentar(porta);
+s.closeAllConnections();
+await new Promise((ok) => s.close(ok));
+await tentar(porta);
+```
+
+```text saida
+TimeoutError
+TypeError
+```
+
+## Três resultados, três tratamentos
+
+| O que houve | Como aparece | O que dizer |
+| :- | :- | :- |
+| resposta 4xx ou 5xx | `r.ok` é `false` | o que o status significa |
+| sem conexão | `TypeError` | sem rede, tente de novo |
+| prazo estourado | `TimeoutError` | não sabemos se foi salvo |
+
+A função que cobre os três:
+
+```js
+async function buscar(url) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(5000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+```
+
+O `signal` impõe o prazo. A [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch) (lida em 24/12/2026) mostra a conferência de `response.ok` e lembra que o corpo só se lê uma vez. Quem chama decide a mensagem: "não achamos esse pedido" informa mais que "erro".
+
+Os status estão em [códigos de status](/aprendizado/conceito/codigos-de-status).
+
+## Ver antes de supor
+
+Na aba de rede, abra o pedido: status, corpo e tempo. Um `Unexpected token <` costuma ser uma página HTML de erro onde o código esperava JSON.
+
+## Quando não tentar de novo
+
+Um 400 ou um 404 vai falhar igual: repetir só atrasa a mensagem. Erro de rede e 503 podem passar numa segunda tentativa, com espera crescente. Repetir um POST pode duplicar o pedido: veja [idempotência](/aprendizado/conceito/idempotencia). O erro mais comum é um `catch` vazio, que troca um erro visível por uma tela parada.
+
+## Como cobram isso
+
+Pergunta típica: "o `fetch` rejeita quando a API responde 500?". Uma boa resposta diz que não, que só rejeita sem resposta utilizável ou quando abortado, mostra a conferência de `r.ok`, fala de prazo e separa o que dá para repetir com segurança.
+
+<ExpliqueVoce conceito="fetch-e-erros-http" lang="pt" pergunta="No seu front, o que a pessoa vê quando a API responde 500?" />

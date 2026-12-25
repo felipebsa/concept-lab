@@ -1,0 +1,104 @@
+
+## O problema
+
+No Postman a API de pedidos responde. Na página, o console diz `blocked by CORS policy`. Alguém copia um cabeçalho com `*` da internet, o erro muda, e ninguém sabe o que foi liberado.
+
+## A analogia e onde ela falha
+
+É um porteiro que só entrega a encomenda a quem está na lista. Falha porque ele trabalha no prédio do visitante, o navegador, e não no seu: quem não passa por esse porteiro, como um script, entra direto.
+
+## Duas portas, duas origens
+
+A página está em `localhost:5601` e a API em `localhost:5602`. Origem é protocolo, host e porta juntos.
+
+<Palpite pergunta="A API não manda cabeçalho CORS e a página faz um POST de texto. O servidor recebe o pedido?">
+
+Rodamos em Chromium com dois servidores locais:
+
+| Chamada | Página | Servidor recebeu |
+| :- | :- | :- |
+| GET | `TypeError` | GET |
+| POST `text/plain` | `TypeError` | **POST** |
+| POST JSON | `TypeError` | OPTIONS |
+| POST JSON liberado | leu 200 | OPTIONS, POST |
+
+Recebe. O POST aconteceu; a página só não pôde ler a resposta.
+
+</Palpite>
+
+## O OPTIONS
+
+`application/json` no `Content-Type` tira o pedido da categoria simples. O navegador pergunta antes, e o POST só vai se a resposta permitir:
+
+```http
+Access-Control-Allow-Origin: http://localhost:5601
+Access-Control-Allow-Headers: content-type
+```
+
+Essa pergunta pode ficar em cache pelo tempo de `Access-Control-Max-Age`.
+
+## Liberar por lista
+
+```js roda
+const permitidas = new Set(["http://localhost:5601"]);
+
+function cors(origem) {
+  if (!permitidas.has(origem)) return {};
+  return { "Access-Control-Allow-Origin": origem, Vary: "Origin" };
+}
+
+for (const o of ["http://localhost:5601", "https://localhost:5601",
+                 "http://localhost:5601.golpe.example"]) {
+  console.log(Object.keys(cors(o)).length);
+}
+```
+
+```text saida
+2
+0
+0
+```
+
+A comparação é da origem inteira. Testar "começa com" ou "contém" deixaria passar o terceiro endereço. `Vary: Origin` avisa o cache que a resposta muda conforme quem pede. Para enviar cookie, a [MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) (lida em 24/12/2026) exige origem explícita: `*` não vale.
+
+## Fora do navegador
+
+```js roda
+import http from "node:http";
+
+const s = http.createServer((q, r) => r.end("dados dos pedidos"));
+await new Promise((ok) => s.listen(0, "127.0.0.1", ok));
+const r = await fetch(`http://127.0.0.1:${s.address().port}/`, {
+  headers: { origin: "https://outro.example", connection: "close" },
+});
+console.log(r.headers.get("access-control-allow-origin"));
+console.log(await r.text());
+s.close();
+```
+
+<Palpite pergunta="O servidor não manda nenhum cabeçalho CORS. Este código, rodando no Node, consegue ler o corpo?">
+
+```text saida
+null
+dados dos pedidos
+```
+
+Consegue. Quem bloqueia é o navegador, para proteger quem está nele.
+
+</Palpite>
+
+Por isso CORS não é autenticação. Também não é defesa contra CSRF, como a tabela mostra: veja [CSRF](/aprendizado/conceito/csrf).
+
+## Diagnóstico
+
+Abra a aba de rede. Há um `OPTIONS`? Que status? Se deu 404 ou 401, a pergunta nem passou da rota ou do login. A ideia de investigar o `OPTIONS` primeiro vem do [LearnThatStack](https://www.youtube.com/watch?v=cGg7aRcIm8o).
+
+## Quando não precisa
+
+Front e API na mesma origem, por exemplo atrás de um proxy, não passam por isso. O erro mais comum é devolver qualquer origem recebida e ainda aceitar credenciais, o que libera qualquer site a ler dados de quem está logado.
+
+## Como cobram isso
+
+Pergunta típica: "funciona no Postman e falha no navegador; por quê?". Uma boa resposta explica origem, diz que quem bloqueia é o navegador, descreve o preflight, conserta no servidor com uma lista e avisa que isso não substitui autenticação.
+
+<ExpliqueVoce conceito="cors" lang="pt" pergunta="Quais origens a sua API aceita, e por quê?" />

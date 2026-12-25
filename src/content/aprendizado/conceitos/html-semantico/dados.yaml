@@ -1,0 +1,41 @@
+id: html-semantico
+trilha: javascript
+nivel: 1
+pergunta: { pt: "Por que usar button se uma div com onclick também funciona?", en: "Why use button if a div with onclick also works?" }
+resposta:
+  pt: "Porque o button já vem focável, responde a Enter e Espaço e é anunciado como botão. A div só atende ao clique, e você teria de refazer o resto à mão."
+  en: "Because button is already focusable, responds to Enter and Space and is announced as a button. A div only answers the click, and you would have to rebuild the rest by hand."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "Aparece em toda tela com ação ou formulário.", en: "It shows up on every screen with an action or a form." }
+apelidos: { pt: ["acessibilidade", "semantics"], en: ["accessibility"] }
+fontes:
+  - { titulo: "MDN: ARIA button role", url: "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Roles/button_role", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "O que falta numa div com onclick?", en: "What does a div with onclick lack?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Foco e teclado", en: "Focus and keyboard" }
+        explica: { pt: "Quem usa teclado não chega nela.", en: "Keyboard users cannot reach it." }
+      - texto: { pt: "Clique", en: "Clicking" }
+        explica: { pt: "O clique funciona.", en: "The click works." }
+      - texto: { pt: "Cor", en: "Colour" }
+        explica: { pt: "Cor se põe com CSS.", en: "CSS sets colour." }
+  - pergunta: { pt: "Acrescentar role=\"button\" numa div resolve o teclado?", en: "Does adding role=\"button\" to a div fix the keyboard?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não; só muda o que é anunciado", en: "No; it only changes what is announced" }
+        explica: { pt: "Faltam tabindex e teclas.", en: "tabindex and keys are still missing." }
+      - texto: { pt: "Sim", en: "Yes" }
+        explica: { pt: "O papel não cria comportamento.", en: "A role creates no behaviour." }
+      - texto: { pt: "Só no celular", en: "Only on phones" }
+        explica: { pt: "Não depende disso.", en: "Unrelated." }
+  - pergunta: { pt: "Qual elemento leva a outra página?", en: "Which element takes you to another page?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "a com href", en: "a with href" }
+        explica: { pt: "Link navega, botão age.", en: "Links navigate, buttons act." }
+      - texto: { pt: "button", en: "button" }
+        explica: { pt: "Perde abrir em nova aba.", en: "You lose open in new tab." }
+      - texto: { pt: "div", en: "div" }
+        explica: { pt: "Não tem nada disso.", en: "It has none of it." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

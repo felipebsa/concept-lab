@@ -1,0 +1,43 @@
+id: cors
+trilha: javascript
+nivel: 2
+pergunta: { pt: "O que o CORS bloqueia, e quem bloqueia?", en: "What does CORS block, and who blocks it?" }
+resposta:
+  pt: "O navegador impede a página de ler a resposta de outra origem sem permissão do servidor. Um pedido simples chega ao servidor mesmo bloqueado. Os demais passam antes por um OPTIONS de consulta."
+  en: "The browser stops a page from reading a response from another origin without the server's permission. A simple request reaches the server even when blocked. Others are first checked with an OPTIONS preflight."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Todo mundo que liga um front a uma API encontra esse erro.", en: "Everyone who connects a front end to an API meets this error." }
+apelidos: { pt: ["preflight", "same-origin"], en: ["preflight", "same-origin"] }
+relacionados: [fetch-e-erros-http, https-e-tls]
+fontes:
+  - { titulo: "MDN: Cross-Origin Resource Sharing", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS", acessado: 2026-12-24 }
+  - { titulo: "Stop Copying CORS Headers (LearnThatStack)", url: "https://www.youtube.com/watch?v=cGg7aRcIm8o", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "POST simples de outra origem, sem cabeçalho CORS. O servidor executa?", en: "Simple cross-origin POST, no CORS header. Does the server run it?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Sim; só a leitura é bloqueada", en: "Yes; only reading is blocked" }
+        explica: { pt: "Por isso CORS não protege contra CSRF.", en: "So CORS is no CSRF defence." }
+      - texto: { pt: "Não", en: "No" }
+        explica: { pt: "O pedido chega.", en: "The request arrives." }
+      - texto: { pt: "Só com cookie", en: "Only with a cookie" }
+        explica: { pt: "Chega de todo jeito.", en: "It arrives anyway." }
+  - pergunta: { pt: "localhost:3000 e localhost:8000 são a mesma origem?", en: "Are localhost:3000 and localhost:8000 the same origin?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não; a porta conta", en: "No; the port counts" }
+        explica: { pt: "Origem é protocolo, host e porta.", en: "Origin is scheme, host and port." }
+      - texto: { pt: "Sim", en: "Yes" }
+        explica: { pt: "Só o host não basta.", en: "Host alone is not enough." }
+      - texto: { pt: "Só em produção", en: "Only in production" }
+        explica: { pt: "A regra é uma só.", en: "One rule." }
+  - pergunta: { pt: "Com cookie no pedido, pode responder Allow-Origin: *?", en: "With a cookie in the request, may you answer Allow-Origin: *?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não; tem de nomear a origem", en: "No; you must name the origin" }
+        explica: { pt: "O navegador recusa o curinga.", en: "The browser rejects the wildcard." }
+      - texto: { pt: "Sim", en: "Yes" }
+        explica: { pt: "Com credenciais, a resposta precisa nomear a origem exata.", en: "With credentials the response must name the exact origin." }
+      - texto: { pt: "Sim, com HTTPS", en: "Yes, with HTTPS" }
+        explica: { pt: "Com cookie o curinga é recusado; sem cookie ele é aceito.", en: "With cookies the wildcard is rejected; without them it is accepted." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

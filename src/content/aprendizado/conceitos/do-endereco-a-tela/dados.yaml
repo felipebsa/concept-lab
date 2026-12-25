@@ -1,0 +1,42 @@
+id: do-endereco-a-tela
+trilha: javascript
+nivel: 2
+pergunta: { pt: "O que acontece entre digitar o endereço e ver a página?", en: "What happens between typing the address and seeing the page?" }
+resposta:
+  pt: "O navegador acha o IP, abre a conexão com TLS, pede o HTML e monta a árvore dele. Busca CSS e scripts, calcula posições e pinta. Um script comum no caminho para a leitura do HTML."
+  en: "The browser finds the IP, opens a TLS connection, requests the HTML and builds its tree. It fetches CSS and scripts, computes positions and paints. A plain script in the way stops HTML parsing."
+cobrado: [entrevista]
+cobrado_porque: { pt: "É pergunta aberta clássica de entrevista.", en: "It is a classic open interview question." }
+prerequisitos: [ip-e-dns, https-e-tls]
+relacionados: [pedido-http]
+fontes:
+  - { titulo: "MDN: How browsers work", url: "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "O que um script sem defer nem async faz no head?", en: "What does a script with no defer or async do in head?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Para a leitura do HTML até rodar", en: "Stops HTML parsing until it runs" }
+        explica: { pt: "O corpo ainda não existe.", en: "The body does not exist yet." }
+      - texto: { pt: "Roda no fim", en: "Runs at the end" }
+        explica: { pt: "Isso é defer.", en: "That is defer." }
+      - texto: { pt: "Roda em outra thread", en: "Runs on another thread" }
+        explica: { pt: "A ordem é a mesma; o que muda é quanto cada etapa demora.", en: "The order is the same; what changes is how long each step takes." }
+  - pergunta: { pt: "O que vem antes de pedir o HTML?", en: "What comes before requesting the HTML?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "DNS e conexão", en: "DNS and connection" }
+        explica: { pt: "Sem IP não há conexão.", en: "No IP, no connection." }
+      - texto: { pt: "Pintura", en: "Paint" }
+        explica: { pt: "A pintura é a última etapa; antes dela vêm o HTML, o CSS e o layout.", en: "Paint is the last step; HTML, CSS and layout come first." }
+      - texto: { pt: "CSSOM", en: "CSSOM" }
+        explica: { pt: "Depende do CSS.", en: "It needs the CSS." }
+  - pergunta: { pt: "Primeiro byte demora 2 s. Otimizar imagens resolve?", en: "First byte takes 2 s. Does optimizing images help?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não; a demora é antes", en: "No; the delay is earlier" }
+        explica: { pt: "Olhe servidor e rede.", en: "Look at server and network." }
+      - texto: { pt: "Sim", en: "Yes" }
+        explica: { pt: "Elas nem foram pedidas.", en: "They were not even requested." }
+      - texto: { pt: "Sempre", en: "Always" }
+        explica: { pt: "Não.", en: "No." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
