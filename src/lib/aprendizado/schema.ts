@@ -180,7 +180,7 @@ export const tradeOff = z
   });
 
 /** Um desenho com lugares e peças que mudam de lugar. O texto de cada quadro diz o que acabou de acontecer. */
-const simulacao = z
+export const simulacao = z
   .strictObject({
     titulo: bi,
     grupo: bi,

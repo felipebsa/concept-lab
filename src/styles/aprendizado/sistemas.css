@@ -1,9 +1,10 @@
 /* Sistemas reais: o desenho que anda, o caminho no código e as decisões com preço. */
 @layer components {
   .sim { margin: 2.25rem 0 0; padding: 1.25rem; background: var(--surface); font-size: 1rem; line-height: 1.45; }
-  .sim h2 { font-weight: 600; font-size: 1.25rem; line-height: 1.25; letter-spacing: -.02em; margin-bottom: 1rem; }
+  .sim .sim-titulo { font-weight: 600; font-size: 1.25rem; line-height: 1.25; letter-spacing: -.02em; margin-bottom: 1rem; }
   .sim [hidden] { display: none; }
   .sim-modos { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.1rem; }
+  .sim-modos .botao[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
   .sim-nome { font-size: 1.05rem; font-weight: 600; margin: 1.5rem 0 .5rem; }
   .sim-passos { list-style: decimal; padding-left: 1.3rem; margin-bottom: 1rem; }
   .sim-quadro { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; align-content: start; }
@@ -40,7 +41,7 @@
   .sim-pe .botao:disabled { opacity: .45; cursor: default; }
   .sim .sim-avancar, .sim .sim-avancar:hover { background: var(--amber); border-color: var(--amber); color: var(--on-amber); }
   .sim-avancar { min-width: 11rem; }
-  @media (max-width: 479px) { .sim-pe { justify-content: stretch; } .sim-conta { order: 1; flex-basis: 100%; } .sim-pe .botao { flex: 1; min-width: 0; padding-inline: .7rem; } }
+  @media (max-width: 479px) { .sim-pe { justify-content: stretch; } .sim-conta { order: 1; flex-basis: 100%; } .sim-pe .botao { flex: 1; min-width: 0; padding-inline: .7rem; } .sim .sim-avancar { min-height: 4.2rem; } /* cabe "Ver o que acontece" em duas linhas sem empurrar o desenho */ }
   @media (min-width: 768px) { .sim { padding: 1.6rem; } }
 
   .sis-secao { margin-top: 3.5rem; }
