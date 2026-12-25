@@ -18,6 +18,8 @@ source venv/bin/activate   # Git Bash: venv/Scripts/activate
 touch app/__init__.py
 ```
 
+Se o `psql` responder `Peer authentication failed`, comum no Ubuntu e no Debian, rode as três primeiras linhas como o usuário do banco: troque `psql -U postgres` por `sudo -u postgres psql` e `createdb -U postgres` por `sudo -u postgres createdb`.
+
 `requirements.txt`
 
 ```text
@@ -113,7 +115,10 @@ Em `migrations/env.py`, troque a linha `target_metadata = None` por:
 from app.db import URL
 from app.models import Base
 
-config.set_main_option("sqlalchemy.url", URL)
+# "%" is special in Alembic config files.
+config.set_main_option(
+    "sqlalchemy.url", URL.replace("%", "%%")
+)
 target_metadata = Base.metadata
 ```
 
@@ -255,7 +260,7 @@ Em um terminal, suba a API:
 uvicorn app.main:app --reload
 ```
 
-Em outro, marque o mesmo horário duas vezes:
+Abra outro. Cada terminal novo começa do zero: entre na pasta, ative o `venv` e repita o `export DATABASE_URL`, que as próximas etapas usam. Nele, rode este bloco duas vezes, para marcar o mesmo horário:
 
 ```bash
 B='{"barber_id":1,"customer":"Ana",
@@ -298,7 +303,8 @@ SLOT = {
 
 def book(_):
     url = "http://127.0.0.1:8000/bookings"
-    return httpx.post(url, json=SLOT).status_code
+    response = httpx.post(url, json=SLOT, timeout=30)
+    return response.status_code
 
 
 with ThreadPoolExecutor(10) as pool:
@@ -307,7 +313,7 @@ with ThreadPoolExecutor(10) as pool:
 print(sorted(codes))
 ```
 
-Apague a tabela e rode algumas vezes:
+Esvazie a tabela e rode algumas vezes:
 
 ```bash
 psql postgresql://agenda:agenda@localhost/agenda \
@@ -365,7 +371,7 @@ Se você aplicar a migração com os horários repetidos ainda na tabela, ela fa
 psycopg.errors.ExclusionViolation: could not create exclusion constraint "no_overlap"
 ```
 
-Isso é bom: o banco não aceita uma regra que os dados já descumprem. Num sistema em uso, alguém precisa decidir qual cliente remarcar antes de migrar. Aqui, apague a tabela com o `truncate` acima e rode `alembic upgrade head`.
+Isso é bom: o banco não aceita uma regra que os dados já descumprem. Num sistema em uso, alguém precisa decidir qual cliente remarcar antes de migrar. Aqui, esvazie a tabela com o `truncate` acima e rode `alembic upgrade head`.
 
 Agora a API só tenta gravar e traduz a recusa em `409`. A rota `/health` vai servir na etapa 6. `app/main.py`, segunda versão:
 
@@ -420,7 +426,7 @@ def list_bookings(barber_id: int, db: Db):
     return db.scalars(query).all()
 ```
 
-Rode `race.py` de novo. Quase sempre sai um `201` e nove `409`. Reiniciando a API antes de cada rodada, em 40 rodadas, 4 deram isto:
+Esvazie a tabela e rode `race.py` de novo. Quase sempre sai um `201` e nove `409`. Reiniciando a API antes de cada rodada, em 40 rodadas, 4 deram isto:
 
 ```text
 [201, 500, 500, 500, 500, 500, 500, 500, 500, 500]
@@ -432,7 +438,7 @@ No log da API:
 psycopg.errors.DeadlockDetected: deadlock detected
 ```
 
-A regra continuou valendo, porque só um horário foi gravado. O problema é a espera: dois `INSERT` conferem a restrição ao mesmo tempo, cada um esperando o outro terminar, e o PostgreSQL encerra um deles com erro. O cliente recebe `500` em vez de `409`.
+A regra continuou valendo, porque só um horário foi gravado. O problema é a espera: dois `INSERT` conferem a restrição ao mesmo tempo, cada um esperando o outro terminar, e o PostgreSQL encerra um deles com erro. O cliente espera alguns segundos e recebe `500` em vez de `409`.
 
 O conserto é fazer os pedidos do mesmo barbeiro entrarem em fila, com uma [trava consultiva](https://www.postgresql.org/docs/16/explicit-locking.html#ADVISORY-LOCKS), solta sozinha no fim da transação. Em `create_booking`, antes de `booking = Booking(...)`:
 
@@ -600,7 +606,7 @@ venv
 No provedor que você escolher, o caminho é o mesmo:
 
 1. Criar um PostgreSQL e conferir que ele permite a extensão `btree_gist`.
-2. Publicar o repositório com o `Dockerfile`.
+2. Publicar o repositório com o `Dockerfile`. Antes do primeiro commit, copie o `.dockerignore` para `.gitignore`: a lista é a mesma.
 3. Definir `DATABASE_URL` nas variáveis do serviço, começando por `postgresql+psycopg://`.
 4. Apontar a verificação de saúde para `/health`.
 

@@ -18,6 +18,8 @@ source venv/bin/activate   # Git Bash: venv/Scripts/activate
 touch app/__init__.py
 ```
 
+If `psql` answers `Peer authentication failed`, common on Ubuntu and Debian, run the first three lines as the database user: replace `psql -U postgres` with `sudo -u postgres psql` and `createdb -U postgres` with `sudo -u postgres createdb`.
+
 `requirements.txt`
 
 ```text
@@ -113,7 +115,10 @@ In `migrations/env.py`, replace the line `target_metadata = None` with:
 from app.db import URL
 from app.models import Base
 
-config.set_main_option("sqlalchemy.url", URL)
+# "%" is special in Alembic config files.
+config.set_main_option(
+    "sqlalchemy.url", URL.replace("%", "%%")
+)
 target_metadata = Base.metadata
 ```
 
@@ -255,7 +260,7 @@ In one terminal, start the API:
 uvicorn app.main:app --reload
 ```
 
-In another, book the same time twice:
+Open another. A new terminal starts from scratch: enter the folder, activate the `venv` and repeat the `export DATABASE_URL`, which the next steps use. In it, run this block twice, to book the same time:
 
 ```bash
 B='{"barber_id":1,"customer":"Ana",
@@ -298,7 +303,8 @@ SLOT = {
 
 def book(_):
     url = "http://127.0.0.1:8000/bookings"
-    return httpx.post(url, json=SLOT).status_code
+    response = httpx.post(url, json=SLOT, timeout=30)
+    return response.status_code
 
 
 with ThreadPoolExecutor(10) as pool:
@@ -420,7 +426,7 @@ def list_bookings(barber_id: int, db: Db):
     return db.scalars(query).all()
 ```
 
-Run `race.py` again. Almost always you get one `201` and nine `409`. Restarting the API before each run, in 40 runs, 4 gave this:
+Empty the table and run `race.py` again. Almost always you get one `201` and nine `409`. Restarting the API before each run, in 40 runs, 4 gave this:
 
 ```text
 [201, 500, 500, 500, 500, 500, 500, 500, 500, 500]
@@ -432,7 +438,7 @@ In the API log:
 psycopg.errors.DeadlockDetected: deadlock detected
 ```
 
-The rule still held, since only one booking was saved. The problem is the waiting: two `INSERT`s check the constraint at the same time, each waiting for the other to finish, and PostgreSQL ends one with an error. The customer gets `500` instead of `409`.
+The rule still held, since only one booking was saved. The problem is the waiting: two `INSERT`s check the constraint at the same time, each waiting for the other to finish, and PostgreSQL ends one with an error. The customer waits a few seconds and gets `500` instead of `409`.
 
 The fix is to queue requests for the same barber with an [advisory lock](https://www.postgresql.org/docs/16/explicit-locking.html#ADVISORY-LOCKS), released by itself when the transaction ends. In `create_booking`, before `booking = Booking(...)`:
 
@@ -600,7 +606,7 @@ venv
 On whichever provider you pick, the path is the same:
 
 1. Create a PostgreSQL and check that it allows the `btree_gist` extension.
-2. Publish the repository with the `Dockerfile`.
+2. Publish the repository with the `Dockerfile`. Before the first commit, copy `.dockerignore` to `.gitignore`: the list is the same.
 3. Set `DATABASE_URL` in the service variables, starting with `postgresql+psycopg://`.
 4. Point the health check at `/health`.
 
