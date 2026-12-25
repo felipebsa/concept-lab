@@ -1,0 +1,78 @@
+A pull request is a request to read. Make reading easy.
+
+## The problem
+
+A 40 file PR waits for days, gets a "looks good" and breaks something nobody saw.
+
+## How it works
+
+Before opening, check size and mixed subjects:
+
+```python roda
+changes = [("app/fine.py", 30),
+           ("tests/test_fine.py", 40),
+           ("web/colours.css", 120),
+           ("web/menu.js", 210)]
+
+areas = {a.split("/")[0]
+         for a, _ in changes}
+print(sum(n for _, n in changes))
+print(sorted(areas))
+```
+
+<Palpite pergunta="How many subjects does this PR seem to have?">
+
+```text saida
+400
+['app', 'tests', 'web']
+```
+
+At least two: the fine, with its test, and the looks. Worth splitting.
+
+</Palpite>
+
+## An analogy
+
+Sending a chapter for review instead of the book. The comparison breaks because chapters are read in order, and dependent PRs must be stacked with care.
+
+## When not to use it
+
+An automatic rename across a hundred files can be a large, easy PR. The most common mistake is splitting so that main is broken halfway.
+
+## Going deeper
+
+A useful description fits in five lines: **what the problem is**, **what changed**, **how I tested** (command or steps), **what it does not do** and **where I want attention**. The last saves reviewers the most time.
+
+Read your own diff before asking for review. That is where the forgotten `print`, the file that should not be there and the pasted secret show up.
+
+If the work is large, split it into steps that work on their own: first the new column, then the code writing to it, then the screen. A switched-off flag lets you merge unused code, covered in the [CI lesson](/en/aprendizado/aula/entrega/integracao-e-liberacao).
+
+Also say what you decided not to do and why. That keeps review from becoming a debate about a feature nobody asked for.
+
+## What goes wrong and the fix
+
+A PR that renames and changes a rule at once hides the change. Split, it is visible:
+
+```python roda
+before = "def total(v): return v + 2"
+renamed = before.replace("total", "add")
+after = renamed.replace("+ 2", "+ 3")
+
+print(before == renamed)
+print(renamed == after)
+```
+
+```text saida
+False
+False
+```
+
+Together the two diffs become one and `+ 3` passes as part of the rename. In two PRs, the second is one line.
+
+## How it gets asked
+
+**Common question:** "How do you work with pull requests?"
+
+Talk about size, description, tests and how you react to comments. Give an example that happened to you.
+
+<ExpliqueVoce conceito="pull-request-pequeno" lang="en" pergunta="Write your last commit's description as if it were a PR." />

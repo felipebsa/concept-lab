@@ -1,0 +1,113 @@
+Um container é um processo isolado rodando a partir de uma imagem.
+
+## O problema
+
+Você subiu o banco num container, cadastrou tudo, recriou o container e o banco veio vazio.
+
+## Como funciona
+
+Testamos:
+
+```bash
+docker run --name c1 aula \
+  sh -c 'echo dado > /app/x'
+docker rm c1
+# um novo container não tem /app/x
+
+docker run -v vol:/dados aula \
+  sh -c 'echo dado > /dados/x'
+docker run -v vol:/dados aula \
+  cat /dados/x    # dado
+```
+
+Um modelo do mesmo comportamento:
+
+```python roda
+imagem = {"app.py"}
+volume = set()
+
+def novo():
+    return set(imagem)
+
+c1 = novo()
+c1.add("x")          # na camada dele
+volume.add("y")      # fora dele
+del c1
+
+c2 = novo()
+print("x" in c2, "y" in volume)
+```
+
+<Palpite pergunta="O novo container vê o arquivo x?">
+
+```text saida
+False True
+```
+
+Não. Ele nasce da imagem, limpo. O que estava no volume continua.
+
+</Palpite>
+
+## Uma analogia
+
+A imagem é a planta e o container é o apartamento. Demolir o apartamento leva os móveis; o depósito fora continua. A comparação falha porque containers são feitos para serem demolidos sem cerimônia.
+
+## Quando não usar
+
+Para um comando descartável, não crie volume. O erro mais comum é `docker compose down -v`, que remove também os volumes.
+
+## Indo mais fundo
+
+Há duas montagens principais. **Volume** é administrado pelo Docker e é o indicado para dados. **Bind mount** liga uma pasta sua para dentro, bom no desenvolvimento, para ver o código mudar sem rebuild.
+
+Containers se encontram por nome dentro de uma rede do Compose: a API fala com `db:5432`, e não com `localhost`, que ali é o próprio container. É o erro de conexão mais comum de quem começa.
+
+`-p 8000:8000` publica a porta: a da esquerda é a da sua máquina. Sem isso, o serviço só é alcançado por dentro.
+
+Variáveis entram com `-e` ou arquivo de ambiente. E `docker logs` mostra o que o processo escreveu na saída padrão, razão para a aplicação escrever ali em vez de num arquivo interno.
+
+## O que dá errado e o conserto
+
+De dentro de um container, `localhost` é ele mesmo. A conexão certa usa o nome do serviço:
+
+```python roda
+rede = {"api": {8000}, "db": {5432}}
+
+def conecta(de, host, porta):
+    alvo = de if host == "localhost" else host
+    return porta in rede.get(alvo, ())
+
+print(conecta("api", "localhost", 5432))
+print(conecta("api", "db", 5432))
+```
+
+```text saida
+False
+True
+```
+
+O banco está no outro container, então `localhost` não o encontra.
+
+**Os dois erros de rede mais comuns**, provocados aqui. Subir um segundo container na mesma porta:
+
+```text
+Bind for 0.0.0.0:18080 failed:
+port is already allocated
+```
+
+Outro processo já usa a porta da sua máquina: pare-o ou troque o número da esquerda. E procurar o banco em `localhost` de dentro do container da aplicação:
+
+```text
+ConnectionRefusedError:
+[Errno 111] Connection refused
+```
+
+Ali `localhost` é o próprio container. Use o nome do serviço.
+
+## Como cobram isso
+
+**Pergunta comum:** "Qual a diferença entre imagem e container?"
+
+Imagem é o pacote imutável; container é uma execução dela, com uma camada própria descartável.
+
+<ExpliqueVoce conceito="container-e-volume" lang="pt" pergunta="Onde ficam os dados do seu banco em Docker, e o que acontece se recriar?" />

@@ -1,0 +1,79 @@
+Reviewing is reading for the case the author did not imagine.
+
+## The problem
+
+Review turns into a queue of comments on spacing and names, and the division bug slips through.
+
+## How it works
+
+A good technique is calling the code with awkward input:
+
+```python roda
+def average(values):
+    return sum(values) / len(values)
+
+for case in ([10, 20], [], [0]):
+    try:
+        print(case, average(case))
+    except ZeroDivisionError:
+        print(case, "breaks")
+```
+
+<Palpite pergunta="Which of the three inputs crashes the function?">
+
+```text saida
+[10, 20] 15.0
+[] breaks
+[0] 0.0
+```
+
+The empty list. A single zero works. That is the kind of comment that makes review worth it.
+
+</Palpite>
+
+## An analogy
+
+A colleague checking the sum before the customer sees it. The comparison breaks because the reviewer does not see the system running, only the changed piece.
+
+## When not to use it
+
+A text tweak needs no long debate. The most common mistake is approving without understanding so as not to delay a colleague.
+
+## Going deeper
+
+An order that works: read the description; look at the tests to know what is promised; read the code asking what happens when something fails; last, names and clarity.
+
+Also look at what is **not** in the diff. A data format changed: who else reads it? A new route: who may call it? A new column: is there a migration and a way back?
+
+Mark the weight of a comment. "Required: leaks another account's data" and "optional: another name would be clearer" call for different reactions.
+
+When reviewed, answer each point, even to disagree. And treat "why like this?" as a sign that a comment or a better name is missing.
+
+## What goes wrong and the fix
+
+After the comment on the empty list, the fix comes with the case in a test:
+
+```python roda
+def average(v):
+    if not v:
+        return None
+    return sum(v) / len(v)
+
+print(average([]))
+print(average([10, 20]))
+```
+
+```text saida
+None
+15.0
+```
+
+Deciding what an empty list means (`None`, zero or an error) is also a review topic.
+
+## How it gets asked
+
+**Common question:** "What do you look at in a review?"
+
+Name behaviour, failures, security, tests and readability, in that order, and that formatting belongs to the tool.
+
+<ExpliqueVoce conceito="revisao-de-codigo" lang="en" pergunta="Review the average function: what comment would you write?" />

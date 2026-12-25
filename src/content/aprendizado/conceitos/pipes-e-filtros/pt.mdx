@@ -1,0 +1,91 @@
+Um servidor não tem editor bonito. Tem texto e programas que filtram texto.
+
+## O problema
+
+O site devolve erro e o log tem milhares de linhas. Qual endereço está falhando?
+
+## Como funciona
+
+Testamos num arquivo pequeno:
+
+```bash
+grep ' 500$' acesso.log \
+  | awk '{print $2}' \
+  | sort | uniq -c | sort -rn
+```
+
+A saída foi `2 /b` e `1 /c`. O mesmo raciocínio em Python:
+
+```python roda
+from collections import Counter
+
+log = ["GET /a 200", "GET /b 500",
+       "GET /a 200", "GET /b 500",
+       "GET /c 500"]
+
+erros = [l.split()[1] for l in log
+         if l.endswith(" 500")]
+for rota, n in Counter(erros).most_common():
+    print(n, rota)
+```
+
+<Palpite pergunta="Qual rota falha mais?">
+
+```text saida
+2 /b
+1 /c
+```
+
+A `/b`. Filtrar, recortar, contar e ordenar: os mesmos quatro passos do terminal.
+
+</Palpite>
+
+## Uma analogia
+
+Uma linha de montagem: cada posto faz uma coisa. A comparação falha porque os postos trabalham ao mesmo tempo, e um `head` no fim pode encerrar os anteriores.
+
+## Quando não usar
+
+Para analisar meses de dados, use uma ferramenta de logs ou um script. O erro mais comum é decorar linhas enormes sem testar cada etapa.
+
+## Indo mais fundo
+
+Monte o comando **um pipe por vez**, olhando a saída de cada passo. É assim que se depura.
+
+Um conjunto pequeno resolve muito: `ls`, `cd`, `pwd` para se localizar; `less` e `tail -f` para ler; `grep -i` para buscar sem ligar para maiúsculas; `grep -r` para pastas; `wc -l` para contar; `>` para gravar e `>>` para acrescentar.
+
+Cuidado com `>`: ele sobrescreve sem perguntar. E antes de um `rm` com curinga, rode `ls` com o mesmo padrão para ver o que será apagado.
+
+`man comando` abre o manual, e a maioria aceita `--help`. No Windows, o Git Bash traz boa parte dessas ferramentas.
+
+## O que dá errado e o conserto
+
+Sem ordenar, contar repetidos vizinhos divide a contagem:
+
+```python roda
+from itertools import groupby
+
+rotas = ["/b", "/c", "/b"]
+
+def contar(x):
+    return [(k, len(list(g)))
+            for k, g in groupby(x)]
+
+print(contar(rotas))
+print(contar(sorted(rotas)))
+```
+
+```text saida
+[('/b', 1), ('/c', 1), ('/b', 1)]
+[('/b', 2), ('/c', 1)]
+```
+
+`uniq -c` se comporta como `groupby`. Por isso o `sort` vem antes.
+
+## Como cobram isso
+
+**Pergunta comum:** "Como você acharia os erros mais comuns num log?"
+
+Descreva a sequência: filtrar, extrair o campo, ordenar, contar. Diga que confere cada passo.
+
+<ExpliqueVoce conceito="pipes-e-filtros" lang="pt" pergunta="Escreva o comando para contar quantas linhas têm a palavra erro." />

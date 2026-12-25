@@ -1,0 +1,31 @@
+id: container-e-volume
+trilha: entrega
+nivel: 2
+apelidos: {"pt": ["contêiner", "volume"], "en": ["container", "volume"]}
+pergunta: {"pt": "Os dados somem quando o container é removido?", "en": "Is data lost when a container is removed?"}
+resposta: {"pt": "O que o container grava na própria camada some quando ele é removido. O que precisa durar vai num volume, que vive fora do ciclo de vida dele. Banco de dados sempre com volume, e com backup.", "en": "What a container writes to its own layer is gone when it is removed. What must last goes into a volume, which lives outside its life cycle. A database always uses a volume, and backups."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Docker aparece em vaga de back-end e no deploy.", "en": "Docker shows up in back-end roles and in deployment."}
+portas: []
+prerequisitos: ["imagem-e-camadas"]
+relacionados: ["backup-que-restaura"]
+codigo: []
+fontes:
+  - {"titulo": "Docker docs: Volumes", "url": "https://docs.docker.com/engine/storage/volumes/", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Container removido sem volume. E os arquivos gravados?", "en": "Container removed without volume. The files written?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Somem com ele", "en": "Gone with it"}, "explica": {"pt": "Estavam na camada dele.", "en": "They were in its layer."}}
+      - {"texto": {"pt": "Vão para a imagem", "en": "Go into the image"}, "explica": {"pt": "A imagem não muda.", "en": "The image does not change."}}
+      - {"texto": {"pt": "Ficam no projeto", "en": "Stay in the project"}, "explica": {"pt": "Só com montagem.", "en": "Only with a mount."}}
+  - pergunta: {"pt": "Parar é o mesmo que remover?", "en": "Is stopping the same as removing?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, parado ele ainda existe", "en": "No, stopped it still exists"}, "explica": {"pt": "A camada continua.", "en": "Its layer remains."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "Quem remove é docker rm.", "en": "Removing is docker rm."}}
+      - {"texto": {"pt": "Depende da imagem", "en": "Depends on image"}, "explica": {"pt": "A regra é geral.", "en": "The rule is general."}}
+  - pergunta: {"pt": "Volume substitui backup?", "en": "Does a volume replace backup?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, um erro apaga o dado no volume também", "en": "No, a mistake erases data in the volume too"}, "explica": {"pt": "Cópia fora é outra coisa.", "en": "An outside copy is another thing."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "Persistir não é copiar.", "en": "Persisting is not copying."}}
+      - {"texto": {"pt": "Só na nuvem", "en": "Only in the cloud"}, "explica": {"pt": "Vale em qualquer lugar.", "en": "Anywhere."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

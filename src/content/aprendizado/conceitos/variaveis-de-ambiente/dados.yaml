@@ -1,0 +1,31 @@
+id: variaveis-de-ambiente
+trilha: entrega
+nivel: 1
+apelidos: {"pt": ["env", "configuração"], "en": ["env", "configuration"]}
+pergunta: {"pt": "Onde fica a configuração que muda entre ambientes?", "en": "Where does configuration that differs per environment live?"}
+resposta: {"pt": "Fora do código, em variáveis de ambiente. O mesmo pacote roda em teste e produção, mudando só os valores. Falte um valor obrigatório, o programa deve parar já na partida.", "en": "Outside the code, in environment variables. The same build runs in test and production with only the values changing. If a required value is missing, stop at start."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Configuração e segredo aparecem em todo deploy.", "en": "Configuration and secrets show up in every deployment."}
+portas: []
+prerequisitos: ["container-e-volume"]
+relacionados: ["segredo-vazado"]
+codigo: []
+fontes:
+  - {"titulo": "The Twelve-Factor App: Config", "url": "https://12factor.net/config", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Uma variável de ambiente vale que tipo em Python?", "en": "What type is an environment variable in Python?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Texto", "en": "Text"}, "explica": {"pt": "Converta antes de usar como número ou booleano.", "en": "Convert before using as number or boolean."}}
+      - {"texto": {"pt": "O tipo que você digitou", "en": "The type you typed"}, "explica": {"pt": "Sempre chega como texto.", "en": "It always arrives as text."}}
+      - {"texto": {"pt": "Número", "en": "Number"}, "explica": {"pt": "Só depois de int().", "en": "Only after int()."}}
+  - pergunta: {"pt": "bool(\"false\") em Python dá o quê?", "en": "What is bool(\"false\") in Python?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "True", "en": "True"}, "explica": {"pt": "Texto não vazio é verdadeiro.", "en": "A non empty string is truthy."}}
+      - {"texto": {"pt": "False", "en": "False"}, "explica": {"pt": "Ele não lê o conteúdo.", "en": "It does not read the content."}}
+      - {"texto": {"pt": "Erro", "en": "Error"}, "explica": {"pt": "Não há erro, há engano.", "en": "No error, just a surprise."}}
+  - pergunta: {"pt": "Falta a URL do banco. Melhor comportamento?", "en": "The database URL is missing. Best behaviour?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Parar na partida com mensagem clara", "en": "Stop at start with a clear message"}, "explica": {"pt": "Falha cedo e visível.", "en": "Fail early and visibly."}}
+      - {"texto": {"pt": "Usar um banco padrão", "en": "Use a default database"}, "explica": {"pt": "Pode gravar no lugar errado.", "en": "It may write to the wrong place."}}
+      - {"texto": {"pt": "Falhar só no primeiro pedido", "en": "Fail on first request"}, "explica": {"pt": "Demora a aparecer.", "en": "It shows late."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
