@@ -41,6 +41,21 @@ São duas metades, e esquecer uma é o erro comum. `pushState` muda o endereço,
 
 No Nidaris, o mesmo lugar ainda guarda a posição da rolagem de cada tela, para devolver a lista onde a pessoa estava.
 
+## Ler e escrever os filtros
+
+```js
+const u = new URLSearchParams(
+  'status=vencido&q=ana+maria')
+u.get('status')          // 'vencido'
+u.get('q')               // 'ana maria'
+u.get('pagina')          // null
+Number(u.get('pagina') ?? '1')  // 1
+u.set('q', 'a&b')
+u.toString()             // 'status=vencido&q=a%26b'
+```
+
+Três detalhes que viram defeito. O que vem da URL é sempre texto. O que não está lá volta `null`, então dê o valor padrão. E monte o endereço com `URLSearchParams`, não somando textos: um `&` digitado na busca criaria um parâmetro novo. A pessoa também pode editar a URL à mão, então trate `pagina=abc` como entrada qualquer.
+
 ## Quando não fazer à mão
 
 Roteador próprio dá controle (no Nidaris, "voltar" fecha primeiro o formulário aberto) e cobra tudo o que o framework daria: endereço direto, carregamento por rota, renderização no servidor, foco e rolagem. Num site com páginas públicas, use as rotas do framework.

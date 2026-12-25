@@ -38,8 +38,23 @@ No flex, cada linha reparte a própria sobra.
 
 Flex é gente numa fila que se aperta; grid é assento marcado. Falha porque os dois se combinam: grid na página, flex dentro do cartão.
 
+## Com poucos itens: auto-fill ou auto-fit
+
+O mesmo container de 320px, agora com dois itens:
+
+```text
+auto-fill: 100 100
+auto-fit:  155 155
+```
+
+`auto-fill` mantém a terceira coluna, vazia, e os dois cartões ficam do tamanho que teriam com a lista cheia. `auto-fit` fecha a coluna vazia e estica os dois. Numa lista de produtos que um filtro pode reduzir a um item, `auto-fit` faz esse item ocupar a linha inteira, o que costuma não ser o que se quer.
+
 ## Quando não usar
 
 Texto corrido não precisa de nenhum. O erro mais comum é usar grid de 12 colunas por hábito onde um flex bastava.
+
+## Como cobram isso
+
+**Pergunta comum:** "Quando usar flex e quando grid?" Uma direção, com o conteúdo definindo o tamanho: flex. Linhas e colunas que precisam se alinhar: grid. Dê um exemplo de cada de uma tela que você fez.
 
 <ExpliqueVoce conceito="flex-ou-grid" lang="pt" pergunta="Desenhe um layout seu e marque o que é uma direção e o que são duas." />

@@ -1,0 +1,84 @@
+
+## O problema
+
+A dona do Salão Exemplo diz: "o cliente pode cancelar até duas horas antes". Parece claro, e você programa. Na primeira semana há discussão no balcão: uma cliente cancelou faltando exatamente duas horas, outra cancelou por mensagem às 22h para um horário das 9h, e ninguém sabe se o sinal volta.
+
+## A analogia e onde ela falha
+
+Levantar regra é como uma consulta médica: perguntar onde dói, desde quando, o que piora. Falha porque o paciente sente o sintoma, e a dona muitas vezes nunca precisou decidir o caso raro. Você não está descobrindo a regra: às vezes ela nasce ali, na conversa.
+
+## Exemplos no lugar de adjetivos
+
+O [Example Mapping](https://cucumber.io/docs/bdd/example-mapping/) (lido em 24/12/2026) organiza a conversa em cartões: a história, as regras, exemplos de cada regra e as perguntas sem resposta. O valor está no último monte, que fica à vista em vez de virar suposição no código.
+
+| Exemplo | Pode cancelar? |
+| :- | :- |
+| faltam 3 h | sim |
+| falta 1 h | não |
+| faltam exatas 2 h | perguntar |
+
+## O limite vira teste
+
+```python roda
+def pode_cancelar(minutos):
+    return minutos > 120
+
+casos = [(180, True), (60, False), (120, True)]
+```
+
+<Palpite pergunta="A dona diz que com 2 h em ponto ainda pode. Qual caso falha?">
+
+```python roda
+for minutos, esperado in casos:
+    if pode_cancelar(minutos) != esperado:
+        print("falha em", minutos)
+```
+
+```text saida
+falha em 120
+```
+
+O `>` devia ser `>=`. Quem decide é a dona, não o programador.
+
+</Palpite>
+
+## A pergunta seguinte muda o código
+
+"E o sinal de R$ 20, devolve?" Resposta dela: quem cancela no prazo recebe de volta; quem falta, não; se o salão desmarcar, sempre devolve.
+
+```python roda
+def devolve(quem, minutos):
+    if quem == "salao":
+        return True
+    return minutos >= 120
+
+for c in [("cliente", 120), ("cliente", 119),
+          ("salao", 10)]:
+    print(*c, devolve(*c))
+```
+
+```text saida
+cliente 120 True
+cliente 119 False
+salao 10 True
+```
+
+Duas regras geraram seis casos de teste. E sobrou um cartão sem resposta: "faltando duas horas" conta a partir do envio da mensagem ou de quando a recepção lê? O sistema registra o envio sozinho, mas a escolha é dela. Anote e volte.
+
+## Perguntas que rendem
+
+Pergunte sobre o passado: "como foi o último cancelamento em cima da hora?", "o que você fez?", "já abriu exceção? para quem?". "Você usaria lembrete automático?" convida a um sim educado que não informa nada. Termine repetindo a regra com as palavras dela e mandando por escrito.
+
+## Onde a regra mora
+
+Regra de dinheiro e de prazo fica no back-end, com os exemplos como testes. A tela mostra a regra, mas quem chama a API direto não pode furá-la. E guarde o prazo como configuração se ela disser que "no Natal é diferente".
+
+## Quando não detalhar
+
+Cor, texto e ordem das fotos se resolvem mostrando. Tabela de exemplos é para o que mexe com dinheiro, horário ou permissão. O erro mais comum é apresentar telas bonitas antes de entender a regra, e descobrir o furo com o sistema no ar.
+
+## Como cobram isso
+
+Pergunta típica: "o cliente pediu uma funcionalidade vaga; o que você faz?". Uma boa resposta pede o problema e um caso real, escreve exemplos inclusive no limite, lista o que ficou em aberto e só então estima.
+
+<ExpliqueVoce conceito="regra-de-negocio-em-exemplos" lang="pt" pergunta="Pegue uma regra de um negócio que você conhece e escreva o exemplo do limite." />

@@ -1,0 +1,64 @@
+
+**Esta aula não substitui um advogado.** Ela mostra o que perguntar.
+
+## O problema
+
+O Salão Exemplo para de pagar a mensalidade. A dona diz que o site, as fotos e o domínio são dela e pede tudo. Você acha que o código é seu. Não há nada escrito além de mensagens. E o sistema guarda nome e telefone de centenas de clientes dela.
+
+## A analogia e onde ela falha
+
+O contrato é o mapa do que foi combinado, para consultar quando a memória diverge. Falha porque o mapa não muda o terreno: cláusula contrária à lei não vale só porque foi assinada.
+
+## A proposta
+
+Quando há relação de consumo, o [CDC, art. 40](https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm) (lido em 24/12/2026) pede orçamento prévio com mão de obra, materiais e equipamentos, condições de pagamento e datas de início e fim. Salvo combinação, vale por dez dias a partir do recebimento (§ 1). Aprovado, obriga os dois lados e só muda por nova negociação (§ 2). E o consumidor não responde por custo extra de terceiro que não estava no orçamento (§ 3): se o domínio e o serviço de mensagens são pagos à parte, escreva.
+
+Se um salão é "consumidor" de um site é uma discussão jurídica. Orçamento detalhado vale a pena de qualquer forma.
+
+## De quem é o quê
+
+Para o programa, a [Lei 9.609, art. 4](https://www.planalto.gov.br/ccivil_03/leis/l9609.htm) (lido em 24/12/2026) diz que, salvo estipulação em contrário, o desenvolvido em contrato de serviço pertence ao contratante. Se você quer reaproveitar seus componentes, isso precisa estar escrito.
+
+Texto, foto e layout não são o programa: caem na [lei de direito autoral, 9.610](https://www.planalto.gov.br/ccivil_03/leis/l9610.htm) (lido em 24/12/2026). O art. 49 permite transferir os direitos, mas a transferência total e definitiva exige contrato escrito; sem contrato escrito, o prazo máximo é de cinco anos. O art. 50 pede que a cessão seja por escrito e a presume paga. Para o salão: quem fez as fotos, e com que autorização elas estão no site? Registre o domínio no nome dela.
+
+## O fim
+
+Escreva o que acontece com atraso: em quantos dias o site sai do ar, o que é entregue (código, textos, cópia dos dados) e em que formato.
+
+## Os dados das clientes
+
+Pela LGPD, o salão que decide para que os dados servem é o controlador, e você, que trata em nome dele, é o operador (art. 5). Antes de criar um campo, responda para quê, com que base legal (art. 7: consentimento, execução de contrato, legítimo interesse, entre outras) e até quando ([Lei 13.709](https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm), lido em 24/12/2026).
+
+```python roda
+campos = {
+    "nome": ("agendar", 12),
+    "telefone": ("confirmar horario", 12),
+    "cpf": (None, None),
+}
+```
+
+<Palpite pergunta="O formulário do salão pede estes três dados. Qual não deveria estar ali?">
+
+```python roda
+for c, (para, meses) in campos.items():
+    if not para or not meses:
+        print("sem motivo:", c)
+```
+
+```text saida
+sem motivo: cpf
+```
+
+</Palpite>
+
+Os prazos são inventados. A cliente pode pedir acesso, correção e outros direitos do art. 18, então o sistema precisa achar e exportar os dados de uma pessoa. Incidente que possa causar risco ou dano relevante é comunicado pelo controlador à autoridade e aos titulares (art. 48). Combine como você avisa a dona.
+
+## Quando simplificar
+
+Trabalho pequeno cabe em uma página, com escopo, preço, prazo, propriedade, fim e dados. O erro mais comum é copiar um contrato da internet, com cláusulas que não têm a ver com o serviço.
+
+## Como cobram isso
+
+Pergunta típica, do cliente: "se eu cancelar, o site é meu?". Uma boa resposta aponta a cláusula, separa programa, conteúdo e domínio, e não improvisa parecer jurídico.
+
+<ExpliqueVoce conceito="proposta-contrato-e-lgpd" lang="pt" pergunta="Que dado o seu formulário pede sem precisar?" />

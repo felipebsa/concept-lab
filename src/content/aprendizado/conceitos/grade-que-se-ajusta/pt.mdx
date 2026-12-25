@@ -58,4 +58,10 @@ Se o número de colunas tem significado (sete dias da semana, um calendário), n
 
 O erro comum é `minmax(300px, 1fr)` sem o `min()`: funciona no seu computador e estoura num celular de 320px com margem.
 
+## Como cobram isso
+
+**Pergunta comum:** "Como fazer cartões se ajustarem à largura sem media query?"
+
+`repeat(auto-fit, minmax(min(16rem, 100%), 1fr))`, explicando cada parte e por que o `min()` evita estouro em tela estreita. Diga quando prefere breakpoints: número de colunas com significado.
+
 <ExpliqueVoce conceito="grade-que-se-ajusta" lang="pt" pergunta="Para que serve o min(16rem, 100%) dentro do minmax?" />

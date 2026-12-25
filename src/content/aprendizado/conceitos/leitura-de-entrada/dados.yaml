@@ -1,0 +1,31 @@
+id: leitura-de-entrada
+trilha: c-cpp
+nivel: 1
+apelidos: {"pt": ["scanf", "cin", "getline"], "en": ["scanf", "cin", "getline"]}
+pergunta: {"pt": "Por que a leitura de entrada dá errado?", "en": "Why does reading input go wrong?"}
+resposta: {"pt": "scanf para no que não combina e deixa a variável como estava; confira quantos valores ele leu. Em C++, depois de cin >> sobra a quebra de linha, e o getline a lê como linha vazia.", "en": "scanf stops at what does not match and leaves the variable as it was; check how many values it read. In C++, a newline stays after cin >>, and getline reads it as an empty line."}
+cobrado: ["prova", "entrevista"]
+cobrado_porque: {"pt": "Cai em prova de C e da OBI, e em entrevista de quem pede C ou C++.", "en": "Asked in C exams and olympiads, and in interviews that require C or C++."}
+portas: []
+prerequisitos: ["string-em-c"]
+relacionados: ["erros-de-memoria"]
+codigo: [{"repo": "felipebsa/Language-C", "caminho": "Lesson05/dup.c", "commit": "62a61ce6f7e521d5431a5964eeffc1d16b7f819c", "linhas": "5-14"}]
+fontes:
+  - {"titulo": "cppreference: scanf", "url": "https://en.cppreference.com/w/c/io/fscanf", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "O que scanf devolve?", "en": "What does scanf return?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Quantos valores foram atribuídos", "en": "How many values were assigned"}, "explica": {"pt": "Ou EOF, se a entrada acabou antes.", "en": "Or EOF if input ended first."}}
+      - {"texto": {"pt": "O valor lido", "en": "The value read"}, "explica": {"pt": "Ele vai para o endereço passado.", "en": "It goes to the passed address."}}
+      - {"texto": {"pt": "Sempre 1", "en": "Always 1"}, "explica": {"pt": "Varia.", "en": "It varies."}}
+  - pergunta: {"pt": "Por que scanf recebe &n?", "en": "Why does scanf take &n?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Para poder escrever em n", "en": "So it can write into n"}, "explica": {"pt": "Sem o endereço, receberia uma cópia.", "en": "Without the address it would get a copy."}}
+      - {"texto": {"pt": "Por costume", "en": "By habit"}, "explica": {"pt": "É necessário.", "en": "It is required."}}
+      - {"texto": {"pt": "Para ler mais rápido", "en": "To read faster"}, "explica": {"pt": "Não é sobre velocidade.", "en": "Not about speed."}}
+  - pergunta: {"pt": "Depois de cin >> n, o getline devolve vazio. Por quê?", "en": "After cin >> n, getline returns empty. Why?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Sobrou a quebra de linha", "en": "The newline was left over"}, "explica": {"pt": "std::ws a consome.", "en": "std::ws consumes it."}}
+      - {"texto": {"pt": "O nome é longo", "en": "The name is long"}, "explica": {"pt": "Não é isso.", "en": "Not that."}}
+      - {"texto": {"pt": "getline só funciona uma vez", "en": "getline works once"}, "explica": {"pt": "Funciona várias.", "en": "It works repeatedly."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

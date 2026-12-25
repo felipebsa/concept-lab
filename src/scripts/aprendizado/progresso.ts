@@ -1,6 +1,6 @@
 /**
- * Progresso de estudo, por id de conceito. É o único módulo que sabe onde isso fica guardado:
- * quando houver contas, só ele muda de destino.
+ * Progresso de estudo, por id de conceito. É o único módulo que sabe onde isso fica guardado no navegador.
+ * A cópia na conta, quando ligada, é de conta.ts: ele lê e grava por aqui, e o resto do site não muda.
  * Se o navegador bloquear o localStorage, o progresso vale só enquanto a página está aberta.
  */
 import { anotar, type Agenda } from "./revisao.ts";
@@ -151,6 +151,12 @@ export function criarProgresso(obterArmazem: () => Armazem, agora: () => number 
       return gravar(id, { acertos: r.acertos + (certo ? 1 : 0), erros: r.erros + (certo ? 0 : 1), ultimaCerta: certo });
     },
   };
+}
+
+/** Troca de uma vez os registros e a agenda, com o que veio da conta. */
+export function gravarEstudo(armazem: Armazem, conceitos: Record<string, Registro>, revisao: Agenda) {
+  armazem.setItem(CHAVE, JSON.stringify(conceitos));
+  armazem.setItem(CHAVE_AGENDA, JSON.stringify(revisao));
 }
 
 // O acesso a `localStorage` pode lançar erro só de ser lido, por isso fica dentro da função.

@@ -49,8 +49,22 @@ O prefixo é uma condição: `md:flex` vale de 48rem para cima, `hover:` quando 
 
 É um almoxarife que separa só o que está escrito no pedido. Falha porque ele não entende o pedido: uma classe citada num comentário também é gerada.
 
+## Duas classes que brigam
+
+```html
+<div class="p-4 p-2">x</div>
+```
+
+Compilamos com o Tailwind 4.3.5 e medimos no Chromium: `padding` de **16px**. Quem vence é `p-4`, embora `p-2` esteja escrito por último no HTML. A ordem que vale é a do CSS gerado, onde `.p-2` vem antes de `.p-4`, e a ordem das classes no atributo não conta.
+
+É o que acontece quando um componente tem `p-4` e quem o usa acrescenta `p-2` para apertar: nada muda. A saída é o componente oferecer uma variante, ou juntar as classes com uma função que descarta a conflitante (o Nidaris tem o pacote `tailwind-merge` para isso).
+
 ## Quando não usar
 
 Valor que vem do usuário, como uma cor escolhida na tela, vai em `style` ou numa variável CSS. O erro mais comum é escrever valor entre colchetes para tudo e perder a escala.
+
+## Como cobram isso
+
+**Pergunta comum:** "Por que minha classe do Tailwind não fez efeito?" Três suspeitas, nesta ordem: o nome foi montado em tempo de execução, há outra utilitária da mesma propriedade, ou a variante não vale naquela largura.
 
 <ExpliqueVoce conceito="classes-utilitarias" lang="pt" pergunta="Procure no seu projeto uma classe montada com variável." />
