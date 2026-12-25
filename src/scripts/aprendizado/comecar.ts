@@ -1,5 +1,5 @@
 /** Formulário de "Por onde começar". A escolha fica no endereço, para voltar ou mandar o link. */
-import { sugerir, termosDoPedido, type Item, type Stack } from "../../lib/aprendizado/sugerir";
+import { INICIO, sugerir, termosDoPedido, type Item, type Stack } from "../../lib/aprendizado/sugerir";
 import { montarEstudo } from "./pedido";
 import type { Lang } from "../../i18n/aprendizado";
 
@@ -12,6 +12,8 @@ const caixas = [...form.querySelectorAll<HTMLInputElement>("[name=s]")];
 const estado = pagina.querySelector<HTMLElement>(".banco-contagem")!;
 const lista = pagina.querySelector<HTMLOListElement>(".banco-lista")!;
 const nada = pagina.querySelector<HTMLElement>(".comecar-nada")!;
+/** O aviso para quem nunca programou, que fica no fim da página até alguém dizer que está começando. */
+const base = pagina.querySelector<HTMLElement>(".base")!;
 const pre = nada.querySelector("pre")!;
 
 let indice: Promise<Item[]> | undefined;
@@ -39,13 +41,16 @@ async function mostrar() {
 
   lista.replaceChildren();
   nada.hidden = true;
-  if (!termosDoPedido(texto).length && !stacks.length) {
+  const termos = termosDoPedido(texto);
+  if (termos.includes(INICIO)) estado.before(base);
+  else pagina.append(base);
+  if (!termos.length && !stacks.length) {
     estado.textContent = textos.escolha;
     return;
   }
   let itens: Item[];
   try {
-    itens = await carregar();
+    itens = (await carregar()).filter((i) => i.tipo !== "base"); // o aviso já está na página
   } catch {
     estado.textContent = textos.erro;
     return;

@@ -10,6 +10,8 @@ import { rotas, par } from "../../lib/aprendizado/rotas";
 import { traduz } from "../../lib/aprendizado/traduz";
 import "../../styles/aprendizado/stacks.css";
 import { uiStacks } from "../../i18n/aprendizado-stacks";
+import "../../styles/aprendizado/base.css";
+import { base } from "../../i18n/aprendizado-base";
 import { stacks } from "../../lib/aprendizado/stacks";
 import Placa from "./stacks/Placa.astro";
 
@@ -30,7 +32,10 @@ const grupos = menu(lang).map((g) => ({ ...g, itens: g.itens.filter((i) => !i.hr
   <div class="abre">
     <h1 style={`--em:${s.em}`}>{s.titulo}</h1>
     <div class="abre-linha">
-      <p>{s.frase}</p>
+      <div>
+        <p>{s.frase}</p>
+        <p class="abre-base">{base[lang].chamada} <a href={`${rotas.comecar(lang)}#base`}>{base[lang].link}</a></p>
+      </div>
       <nav aria-label={s.comecar}>
         {comAula[0] && <a class="botao abre-acao" href={comAula.length > 1 ? "#trilhas" : rotas.trilha(lang, comAula[0].id)}>{s.comecar}</a>}
         {atalhos.map((p) => <a href={rotas[p](lang)}>{s[p]}</a>)}
