@@ -1,0 +1,70 @@
+linguagem: js
+titulo:
+  pt: "pôr as tarefas na ordem pedida"
+  en: "put the tasks in the requested order"
+enunciado:
+  pt: |
+    Escreva `agendar(anotar)`. As letras `"A"`, `"B"`, `"C"` e `"D"` precisam ser anotadas nessa ordem.
+
+    `"D"` é pedida em um `setTimeout`, `"C"` em uma microtarefa e as outras rodam direto. No código, escreva primeiro o `setTimeout`, depois a microtarefa e só então o resto.
+  en: |
+    Write `schedule(note)`. The letters `"A"`, `"B"`, `"C"` and `"D"` must be noted in that order.
+
+    `"D"` is requested in a `setTimeout`, `"C"` in a microtask and the others run directly. In the code, write the `setTimeout` first, then the microtask and only then the rest.
+dicas:
+  - pt: "Separe em três grupos: o que roda agora, o que é microtarefa e o que é tarefa."
+    en: "Split into three groups: what runs now, what is a microtask and what is a task."
+  - pt: "`queueMicrotask` e `.then` entram na fila de microtarefas, que esvazia antes do próximo timer."
+    en: "`queueMicrotask` and `.then` go into the microtask queue, which empties before the next timer."
+  - pt: "O código síncrono roda na ordem em que está escrito. O `\"A\"` não precisa esperar nada."
+    en: "Synchronous code runs in the order written. `\"A\"` does not need to wait for anything."
+pt:
+  preparo: |
+    const rodar = (quando) => new Promise((fim) => {
+      const saiu = [];
+      agendar((letra) => saiu.push(letra));
+      quando(() => fim([...saiu]));
+    });
+    const ordem = () => rodar((f) => setTimeout(f, 20));
+    const direto = () => rodar((f) => f());
+    const antesDoTimer = () => rodar((f) => queueMicrotask(() => queueMicrotask(f)));
+  inicial: |
+    function agendar(anotar) {
+      // setTimeout com "D", depois microtarefa com "C", depois o resto
+    }
+  solucao: |
+    function agendar(anotar) {
+      setTimeout(() => anotar("D"), 0);
+      queueMicrotask(() => anotar("C"));
+      anotar("A");
+      anotar("B");
+    }
+  testes:
+    - ['ordem()', '["A", "B", "C", "D"]']
+    - ['direto()', '["A", "B"]']
+    - ['antesDoTimer()', '["A", "B", "C"]']
+en:
+  preparo: |
+    const run = (when) => new Promise((done) => {
+      const out = [];
+      schedule((letter) => out.push(letter));
+      when(() => done([...out]));
+    });
+    const order = () => run((f) => setTimeout(f, 20));
+    const sync = () => run((f) => f());
+    const beforeTimer = () => run((f) => queueMicrotask(() => queueMicrotask(f)));
+  inicial: |
+    function schedule(note) {
+      // setTimeout with "D", then a microtask with "C", then the rest
+    }
+  solucao: |
+    function schedule(note) {
+      setTimeout(() => note("D"), 0);
+      queueMicrotask(() => note("C"));
+      note("A");
+      note("B");
+    }
+  testes:
+    - ['order()', '["A", "B", "C", "D"]']
+    - ['sync()', '["A", "B"]']
+    - ['beforeTimer()', '["A", "B", "C"]']
