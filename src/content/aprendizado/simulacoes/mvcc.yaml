@@ -1,0 +1,46 @@
+titulo: { pt: "Um relatório lê enquanto o caixa grava", en: "A report reads while the till writes" }
+grupo: { pt: "Como o relatório abriu a transação", en: "How the report opened its transaction" }
+lugares:
+  - { id: tabela, nome: { pt: "Versões da linha na tabela", en: "Row versions in the table" }, largo: true }
+  - { id: relatorio, nome: { pt: "Relatório", en: "Report" } }
+  - { id: caixa, nome: { pt: "Caixa", en: "Till" } }
+pecas:
+  v100: { pt: "saldo 100", en: "balance 100" }
+  v50: { pt: "saldo 50", en: "balance 50" }
+  ve100: { pt: "vê 100", en: "sees 100" }
+  ve50: { pt: "vê 50", en: "sees 50" }
+  up: "UPDATE 50"
+  vac: "VACUUM"
+modos:
+  - id: repeatable
+    nome: { pt: "repeatable read", en: "repeatable read" }
+    fim: { pt: "O relatório viu um retrato só, e o caixa não esperou. O preço: a versão velha ficou ocupando espaço até o relatório terminar.", en: "The report saw a single snapshot and the till never waited. The price: the old version kept using space until the report finished." }
+    quadros:
+      - diz: { pt: "O relatório abre uma transação repeatable read e lê o saldo.", en: "The report opens a repeatable read transaction and reads the balance." }
+        em: { tabela: [v100], relatorio: ["ve100!agora"] }
+        pergunta: { pt: "O caixa vai mudar o saldo para 50. Ele precisa esperar o relatório terminar?", en: "The till is about to change the balance to 50. Does it have to wait for the report?" }
+      - diz: { pt: "Não. O UPDATE escreve uma versão nova e deixa a antiga onde está.", en: "No. The UPDATE writes a new version and leaves the old one where it is." }
+        em: { tabela: [v100, "v50!agora"], relatorio: [ve100], caixa: ["up!feito"] }
+        pergunta: { pt: "O relatório lê de novo, na mesma transação. Vê 100 ou 50?", en: "The report reads again, in the same transaction. Does it see 100 or 50?" }
+      - diz: { pt: "100. O retrato dele foi tirado antes da mudança.", en: "100. Its snapshot was taken before the change." }
+        em: { relatorio: ["ve100!agora"], caixa: [] }
+        pergunta: { pt: "O VACUUM passa agora. Ele pode remover a versão de 100?", en: "VACUUM runs now. Can it remove the 100 version?" }
+      - diz: { pt: "Não pode: o relatório ainda precisa dela.", en: "It cannot: the report still needs it." }
+        em: { caixa: ["vac!espera"] }
+        notas: { tabela: { pt: "a versão velha continua", en: "the old version stays" } }
+      - diz: { pt: "O relatório termina. No próximo VACUUM, a versão velha sai.", en: "The report finishes. On the next VACUUM, the old version goes." }
+        em: { tabela: [v50], relatorio: [], caixa: ["vac!feito"] }
+  - id: committed
+    nome: { pt: "read committed", en: "read committed" }
+    fim: { pt: "No nível padrão cada comando tira um retrato novo. A segunda leitura já vê o que foi confirmado.", en: "At the default level each statement takes a new snapshot. The second read already sees what was committed." }
+    quadros:
+      - diz: { pt: "O relatório abre uma transação no nível padrão e lê o saldo.", en: "The report opens a transaction at the default level and reads the balance." }
+        em: { tabela: [v100], relatorio: ["ve100!agora"] }
+      - diz: { pt: "O caixa grava 50 e confirma.", en: "The till writes 50 and commits." }
+        em: { tabela: [v100, "v50!agora"], relatorio: [ve100], caixa: ["up!feito"] }
+        pergunta: { pt: "O relatório lê de novo, na mesma transação. E agora, o que ele vê?", en: "The report reads again, in the same transaction. What does it see this time?" }
+      - diz: { pt: "50. A transação é a mesma, mas o retrato é deste comando.", en: "50. Same transaction, but the snapshot belongs to this statement." }
+        em: { relatorio: ["ve50!agora"], caixa: [] }
+        pergunta: { pt: "O relatório só leu e não terminou. O VACUUM consegue limpar a versão de 100?", en: "The report has only read and has not finished. Can VACUUM clean up the 100 version?" }
+      - diz: { pt: "Consegue. Entre um comando e outro, essa transação não segura retrato nenhum.", en: "It can. Between statements, this transaction holds no snapshot." }
+        em: { tabela: [v50], caixa: ["vac!feito"] }

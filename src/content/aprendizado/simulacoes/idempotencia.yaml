@@ -1,0 +1,49 @@
+titulo: { pt: "Dois cliques, dois pedidos ao mesmo tempo", en: "Two clicks, two requests at the same time" }
+grupo: { pt: "O que o servidor faz primeiro", en: "What the server does first" }
+lugares:
+  - { id: um, nome: { pt: "Pedido 1", en: "Request 1" } }
+  - { id: dois, nome: { pt: "Pedido 2", en: "Request 2" } }
+  - { id: chaves, nome: { pt: "Chaves no banco", en: "Keys in the database" } }
+  - { id: cobrancas, nome: { pt: "Cobranças feitas", en: "Charges made" } }
+pecas:
+  procurar: { pt: "procurar a chave", en: "look up the key" }
+  reservar: { pt: "reservar a chave", en: "claim the key" }
+  nao: { pt: "não achei", en: "not found" }
+  cobrar: { pt: "cobrar 450", en: "charge 450" }
+  chave: { pt: "pedido-1", en: "order-1" }
+  r450: "450"
+  andamento: { pt: "em andamento", en: "in progress" }
+  pronto: { pt: "concluído: 450", en: "done: 450" }
+modos:
+  - id: procurar
+    nome: { pt: "Procura, depois grava", en: "Look up, then store" }
+    falhou: true
+    fim: { pt: "Entre procurar e gravar há um intervalo, e o segundo pedido passa por ele.", en: "There is a gap between looking and storing, and the second request slips through it." }
+    quadros:
+      - diz: { pt: "Os dois pedidos chegam com a mesma chave, pedido-1.", en: "Both requests arrive with the same key, order-1." }
+        em: { um: [procurar], dois: ["procurar#2"] }
+      - diz: { pt: "O pedido 1 procura e não acha.", en: "Request 1 looks and finds nothing." }
+        em: { um: ["nao!agora"] }
+        pergunta: { pt: "O pedido 1 ainda não gravou nada. O que o pedido 2 encontra?", en: "Request 1 has not stored anything yet. What does request 2 find?" }
+      - diz: { pt: "Nada também. Os dois acham que são o primeiro.", en: "Nothing as well. Both believe they are first." }
+        em: { dois: ["nao#2!agora"], um: [nao] }
+      - diz: { pt: "Os dois cobram e gravam a chave.", en: "Both charge and store the key." }
+        em: { um: ["cobrar!feito"], dois: ["cobrar#2!erro"], cobrancas: [r450, "r450#2!erro"], chaves: [chave, "chave#2"] }
+        notas: { chaves: { pt: "sem restrição de unicidade", en: "no uniqueness constraint" } }
+  - id: reservar
+    nome: { pt: "Reserva antes de cobrar", en: "Claim before charging" }
+    fim: { pt: "O banco escolheu um vencedor, e a repetição recebeu a mesma resposta sem cobrar de novo.", en: "The database picked one winner, and the repeat got the same answer without charging again." }
+    quadros:
+      - diz: { pt: "Agora a coluna da chave é única, e cada pedido tenta inserir antes de cobrar.", en: "Now the key column is unique, and each request tries to insert before charging." }
+        em: { um: [reservar], dois: ["reservar#2"] }
+        pergunta: { pt: "Os dois inserem no mesmo instante. Quantas inserções passam?", en: "Both insert at the same instant. How many inserts succeed?" }
+      - diz: { pt: "Uma só. O banco recusa a segunda.", en: "Just one. The database rejects the second." }
+        em: { um: ["andamento!agora"], dois: ["reservar#2!erro"], chaves: ["chave!agora"] }
+        pergunta: { pt: "O pedido 1 ainda está cobrando. O que o pedido 2 deve responder?", en: "Request 1 is still charging. What should request 2 answer?" }
+      - diz: { pt: "Que está em andamento, e que tente daqui a pouco. Não há resultado para devolver ainda.", en: "That it is in progress, and to try again shortly. There is no result to return yet." }
+        em: { dois: ["andamento#2!espera"] }
+      - diz: { pt: "O pedido 1 cobra e guarda o resultado junto da chave.", en: "Request 1 charges and stores the result next to the key." }
+        em: { um: ["pronto!feito"], cobrancas: ["r450!feito"], chaves: [chave] }
+        notas: { chaves: { pt: "guarda o resultado: 450", en: "stores the result: 450" } }
+      - diz: { pt: "O pedido 2 tenta de novo e recebe o resultado guardado.", en: "Request 2 tries again and gets the stored result." }
+        em: { dois: ["pronto#2!feito"] }
