@@ -18,9 +18,9 @@ quiz:
         texto: { pt: "Para a leitura do HTML até rodar", en: "Stops HTML parsing until it runs" }
         explica: { pt: "O corpo ainda não existe.", en: "The body does not exist yet." }
       - texto: { pt: "Roda só depois que a página inteira foi desenhada", en: "Runs only after the whole page has been painted" }
-        explica: { pt: "Isso é defer.", en: "That is defer." }
+        explica: { pt: "Ele roda no meio da leitura. Com defer, espera o HTML terminar de ser lido.", en: "It runs in the middle of parsing. With defer, it waits until the HTML has been read." }
       - texto: { pt: "Roda em outra thread", en: "Runs on another thread" }
-        explica: { pt: "A ordem é a mesma; o que muda é quanto cada etapa demora.", en: "The order is the same; what changes is how long each step takes." }
+        explica: { pt: "Roda na mesma thread que lê o HTML, e por isso segura a página.", en: "It runs on the same thread that parses the HTML, which is why it holds the page." }
   - pergunta: { pt: "O que vem antes de pedir o HTML?", en: "What comes before requesting the HTML?" }
     alternativas:
       - correta: true
@@ -37,6 +37,6 @@ quiz:
         explica: { pt: "Olhe servidor e rede.", en: "Look at server and network." }
       - texto: { pt: "Sim, porque imagem é o que mais pesa", en: "Yes, since images are the heaviest" }
         explica: { pt: "Elas nem foram pedidas.", en: "They were not even requested." }
-      - texto: { pt: "Sempre", en: "Always" }
-        explica: { pt: "Não.", en: "No." }
-revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
+      - texto: { pt: "Sim, se usar um formato mais leve", en: "Yes, with a lighter format" }
+        explica: { pt: "Um formato leve encurta o download, e a espera aqui é pelo primeiro byte.", en: "A lighter format shortens the download, and the wait here is for the first byte." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

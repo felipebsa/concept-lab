@@ -43,23 +43,24 @@ Essa pergunta pode ficar em cache pelo tempo de `Access-Control-Max-Age`.
 const permitidas = new Set(["http://localhost:5601"]);
 
 function cors(origem) {
-  if (!permitidas.has(origem)) return {};
-  return { "Access-Control-Allow-Origin": origem, Vary: "Origin" };
+  const h = { Vary: "Origin" };
+  if (permitidas.has(origem)) h["Access-Control-Allow-Origin"] = origem;
+  return h;
 }
 
 for (const o of ["http://localhost:5601", "https://localhost:5601",
                  "http://localhost:5601.golpe.example"]) {
-  console.log(Object.keys(cors(o)).length);
+  console.log("Access-Control-Allow-Origin" in cors(o));
 }
 ```
 
 ```text saida
-2
-0
-0
+true
+false
+false
 ```
 
-A comparação é da origem inteira. Testar "começa com" ou "contém" deixaria passar o terceiro endereço. `Vary: Origin` avisa o cache que a resposta muda conforme quem pede. Para enviar cookie, a [MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) (lida em 24/12/2026) exige origem explícita: `*` não vale.
+A comparação é da origem inteira. Testar "começa com" ou "contém" deixaria passar o terceiro endereço. `Vary: Origin` avisa o cache que a resposta muda conforme quem pede, e por isso vai também quando a origem é recusada. Para enviar cookie, a [MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) (lida em 24/12/2026) exige `Access-Control-Allow-Credentials: true` e origem explícita: `*` não vale.
 
 ## Fora do navegador
 

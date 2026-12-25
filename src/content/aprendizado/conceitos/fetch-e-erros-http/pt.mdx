@@ -76,7 +76,7 @@ TypeError
 | O que houve | Como aparece | O que dizer |
 | :- | :- | :- |
 | resposta 4xx ou 5xx | `r.ok` é `false` | o que o status significa |
-| sem conexão | `TypeError` | sem rede, tente de novo |
+| sem conexão, ou bloqueio de [CORS](/aprendizado/conceito/cors) | `TypeError` | não deu para falar com o servidor |
 | prazo estourado | `TimeoutError` | não sabemos se foi salvo |
 
 A função que cobre os três:

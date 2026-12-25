@@ -27,8 +27,8 @@ quiz:
         explica: { pt: "Não houve resposta.", en: "There was no response." }
       - texto: { pt: "Resolve com 404", en: "Resolves with 404" }
         explica: { pt: "Ninguém respondeu 404.", en: "Nobody answered 404." }
-      - texto: { pt: "Resolve com 0", en: "Resolves with 0" }
-        explica: { pt: "O fetch já tinha resolvido; o erro vem de ler o texto como JSON.", en: "fetch had already resolved; the error comes from reading the text as JSON." }
+      - texto: { pt: "Resolve com status 0", en: "Resolves with status 0" }
+        explica: { pt: "Sem resposta não há o que resolver. Status 0 é como o XMLHttpRequest, mais antigo, mostra essa falha.", en: "With no response there is nothing to resolve. Status 0 is how the older XMLHttpRequest shows this failure." }
   - pergunta: { pt: "Quantas vezes dá para ler o corpo?", en: "How many times can the body be read?" }
     alternativas:
       - correta: true
@@ -38,4 +38,4 @@ quiz:
         explica: { pt: "A segunda falha.", en: "The second fails." }
       - texto: { pt: "Duas", en: "Twice" }
         explica: { pt: "Só com clone.", en: "Only with clone." }
-revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

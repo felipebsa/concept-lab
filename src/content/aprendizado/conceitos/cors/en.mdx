@@ -43,23 +43,24 @@ That question may be cached for the time in `Access-Control-Max-Age`.
 const allowed = new Set(["http://localhost:5601"]);
 
 function cors(origin) {
-  if (!allowed.has(origin)) return {};
-  return { "Access-Control-Allow-Origin": origin, Vary: "Origin" };
+  const h = { Vary: "Origin" };
+  if (allowed.has(origin)) h["Access-Control-Allow-Origin"] = origin;
+  return h;
 }
 
 for (const o of ["http://localhost:5601", "https://localhost:5601",
                  "http://localhost:5601.golpe.example"]) {
-  console.log(Object.keys(cors(o)).length);
+  console.log("Access-Control-Allow-Origin" in cors(o));
 }
 ```
 
 ```text saida
-2
-0
-0
+true
+false
+false
 ```
 
-The whole origin is compared. Testing "starts with" or "contains" would let the third address through. `Vary: Origin` tells caches the reply changes with who asks. To send cookies, [MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) (read on 2026-12-24) requires an explicit origin: `*` will not do.
+The whole origin is compared. Testing "starts with" or "contains" would let the third address through. `Vary: Origin` tells caches the reply changes with who asks, so it goes out even when the origin is refused. To send cookies, [MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) (read on 2026-12-24) requires `Access-Control-Allow-Credentials: true` and an explicit origin: `*` will not do.
 
 ## Outside the browser
 

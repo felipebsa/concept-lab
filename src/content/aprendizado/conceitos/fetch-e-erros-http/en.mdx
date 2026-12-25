@@ -76,7 +76,7 @@ TypeError
 | What happened | How it shows | What to say |
 | :- | :- | :- |
 | 4xx or 5xx reply | `r.ok` is `false` | what the status means |
-| no connection | `TypeError` | offline, try again |
+| no connection, or blocked by [CORS](/en/aprendizado/conceito/cors) | `TypeError` | we could not reach the server |
 | time ran out | `TimeoutError` | we do not know if it saved |
 
 The function that covers all three:
