@@ -1,0 +1,142 @@
+Every variable lives somewhere, and the place decides how long it lives.
+
+## The problem
+
+A function creates a local array and returns its address. After returning, the space is no longer its own, and the pointer points at garbage.
+
+## How it works
+
+The **stack** grows on each call and shrinks on return, with no action from you. The **heap** is requested with `malloc` and returned with `free`, so it outlives the function:
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int *criar(int n) {
+    int *v = malloc(n * sizeof *v);
+    if (v == NULL) exit(1);
+    for (int i = 0; i < n; i++)
+        v[i] = i * i;
+    return v;
+}
+
+int main(void) {
+    int *v = criar(4);
+    printf("%d\n", v[3]);
+    free(v);
+}
+```
+
+```text
+9
+```
+
+<Palpite pergunta="criar(4) fills with i squared. What is v[3]?">
+
+9. The array stays valid after the return because it is on the heap.
+
+</Palpite>
+
+Three habits: check whether `malloc` returned `NULL`, use `sizeof *v` instead of the type name, and one `free` per `malloc`.
+
+## What goes wrong
+
+Using after freeing. We compiled with `-fsanitize=address`:
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *p = malloc(sizeof *p);
+    *p = 7;
+    free(p);
+    printf("%d\n", *p);
+}
+```
+
+```text
+AddressSanitizer: heap-use-after-free
+```
+
+`gcc` itself warned at compile time that the pointer was used after `free`. Read the warnings.
+
+The other mistake is losing the only pointer to the block:
+
+```c
+#include <stdlib.h>
+
+int main(void) {
+    int *p = malloc(100);
+    p = NULL;
+    return p != NULL;
+}
+```
+
+```text
+ERROR: LeakSanitizer: detected memory leaks
+Direct leak of 100 byte(s) in 1 object(s)
+```
+
+Those are 100 bytes nobody can release any more. In a program running all day, this grows until memory runs out.
+
+## Two stack mistakes
+
+Returning the address of a local variable:
+
+```c
+int *criar(void) {
+  int x = 10;
+  return &x;
+}
+```
+
+`gcc` warns at compile time:
+
+```text
+warning: function returns address of local variable [-Wreturn-local-addr]
+```
+
+`x` ceases to exist on return. If the value must survive, return the `int` itself, or use the heap.
+
+The second mistake is running out of stack. A recursion with no stopping case piles up calls until nothing fits (`conta` means count):
+
+```c
+#include <stdio.h>
+
+int conta(int n) {
+  volatile char peso[1000];
+  peso[0] = 1;
+  return conta(n + 1) + peso[0];
+}
+
+int main(void) {
+  printf("%d\n", conta(0));
+}
+```
+
+```text
+AddressSanitizer: stack-overflow
+```
+
+Each call reserves about 1000 bytes, and the sanitizer names the problem. In an olympiad task, very deep recursion (a search along a chain of 100000 nodes, say) calls for attention to what each call keeps.
+
+## An analogy
+
+The stack is your desk: when the task ends you clear it. The heap is a rented locker: it stays until you return the key. The comparison breaks because nobody enters your locker, and in C an old pointer still opens the door.
+
+## When not to use the heap
+
+If the size is small and known, a local array is enough. In C++ prefer `std::vector` and `std::string`, which release themselves. Very large local arrays can overflow the stack, and then the heap (or a global, in competitive programming) is the way out.
+
+## How it gets asked
+
+**Common question:** "What is a memory leak?"
+
+Requested memory the program can no longer release. Name the tool you would use to find it.
+
+**Follow-up:** "Who frees the block a function returned?"
+
+The caller. C cannot express that in the type, so the function's name or comment must say the result has to be passed to `free`.
+
+<ExpliqueVoce conceito="pilha-e-heap" lang="en" pergunta="Explain why returning the address of a local variable is a mistake." />

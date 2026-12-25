@@ -1,0 +1,31 @@
+id: priority-queue
+trilha: c-cpp
+nivel: 2
+apelidos: {"pt": ["fila de prioridade", "heap"], "en": ["priority queue", "heap"]}
+pergunta: {"pt": "Para que serve a fila de prioridade?", "en": "What is a priority queue for?"}
+resposta: {"pt": "Entrega sempre o maior (ou o menor, se você pedir) entre o que está dentro. Inserir e retirar custam tempo logarítmico. Serve quando os itens chegam aos poucos e você quer o melhor a cada passo.", "en": "It always hands you the largest (or the smallest, if you ask) among what is inside. Inserting and removing cost logarithmic time. Use it when items arrive over time and you want the best at each step."}
+cobrado: ["prova", "entrevista"]
+cobrado_porque: {"pt": "Cai em prova de C e da OBI, e em entrevista de quem pede C ou C++.", "en": "Asked in C exams and olympiads, and in interviews that require C or C++."}
+portas: []
+prerequisitos: ["vector-em-cpp"]
+relacionados: ["map-e-set"]
+codigo: []
+fontes:
+  - {"titulo": "cppreference: std::priority_queue", "url": "https://en.cppreference.com/w/cpp/container/priority_queue", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Por padrão, top() devolve o quê?", "en": "By default, what does top() return?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "O maior", "en": "The largest"}, "explica": {"pt": "Para o menor, passe greater.", "en": "For the smallest pass greater."}}
+      - {"texto": {"pt": "O menor", "en": "The smallest"}, "explica": {"pt": "É o contrário do padrão.", "en": "That is the opposite of default."}}
+      - {"texto": {"pt": "O primeiro inserido", "en": "The first inserted"}, "explica": {"pt": "Isso é uma fila comum.", "en": "That is a plain queue."}}
+  - pergunta: {"pt": "pop() devolve o valor?", "en": "Does pop() return the value?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, leia top() antes", "en": "No, read top() first"}, "explica": {"pt": "pop só remove.", "en": "pop only removes."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "Devolve void.", "en": "It returns void."}}
+      - {"texto": {"pt": "Só em vazia", "en": "Only when empty"}, "explica": {"pt": "Vazia nem pode.", "en": "Empty is not allowed."}}
+  - pergunta: {"pt": "Melhor que ordenar tudo quando...", "en": "Better than sorting everything when..."}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "os itens chegam entre as retiradas", "en": "items arrive between removals"}, "explica": {"pt": "Reordenar a cada chegada seria caro.", "en": "Resorting on each arrival would be costly."}}
+      - {"texto": {"pt": "há só uma consulta", "en": "there is a single query"}, "explica": {"pt": "Ordenar uma vez basta.", "en": "Sorting once is enough."}}
+      - {"texto": {"pt": "os itens nunca mudam", "en": "items never change"}, "explica": {"pt": "Ordenar resolve.", "en": "Sorting does it."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
