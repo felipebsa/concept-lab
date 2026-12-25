@@ -1,0 +1,87 @@
+"The site is slow" is not a number. Without one you cannot tell whether it got worse or whether the fix fixed it.
+
+## The problem
+
+The average response time looks fine and complaints still arrive.
+
+## Why the average misleads
+
+A hundred requests: 94 take 80 ms and 6 take 3 seconds (`tempos` are times, `percentil` percentile).
+
+```python roda
+tempos = [80] * 94 + [3000] * 6
+
+def percentil(v, p):
+    ordem = sorted(v)
+    return ordem[(len(ordem) * p - 1) // 100]
+
+print(sum(tempos) / len(tempos))
+for p in (50, 95, 99):
+    print(p, percentil(tempos, p))
+```
+
+```text saida
+255.2
+50 80
+95 3000
+99 3000
+```
+
+The average, 255 ms, describes **nobody**: most wait 80 and some wait 3000. p50 (the median) shows the common case, and p95 and p99 show who is suffering. A detail that catches people: you do not average percentiles. The p99 of two servers is not the mean of their two p99s.
+
+## The four signals
+
+Google's SRE book sums them up:
+
+| Signal | Question | Example |
+| --- | --- | --- |
+| Latency | how long? | p95 per route |
+| Traffic | how much is asked? | requests per second |
+| Errors | how much fails? | share of 5xx |
+| Saturation | how full? | database connections in use |
+
+Separate latency of successes from failures, and look per route: an average of everything hides that only payment is bad.
+
+## Alerts
+
+A good alert asks for action **now**: the payment error rate has been above 2% for five minutes. High CPU alone is a clue to investigate, not a reason to wake someone. An alert that fires for nothing teaches people to ignore the next one.
+
+## The average hides errors too
+
+A thousand requests, nearly all listing. Half the payments fail (`taxa` is rate, `rota` route):
+
+```python roda
+pedidos = [("/lista", 200)] * 980
+pedidos += [("/pagar", 500)] * 10
+pedidos += [("/pagar", 200)] * 10
+
+def taxa(rota=None):
+    v = [s for r, s in pedidos
+         if rota in (None, r)]
+    erros = sum(s >= 500 for s in v)
+    return 100 * erros / len(v)
+
+print(taxa(), taxa("/pagar"))
+```
+
+```text saida
+1.0 50.0
+```
+
+Overall, 1% errors, which would slip under a 2% alert. On payment alone, 50%. Measure per route, at least for those that make money or lock people out, such as payment and login.
+
+## An analogy
+
+A car's dashboard: few dials, and a light comes on only when there is something to do. The comparison breaks because the car ships with its dashboard, and here you choose what to measure.
+
+## When not to build all this
+
+In a small project, a log with each request's status and duration already answers nearly everything. Start there and add metrics when the question keeps coming back.
+
+## How it gets asked
+
+**Common question:** "How do you know the system is healthy?"
+
+The four signals, percentiles instead of averages, and an alert tied to what users feel.
+
+<ExpliqueVoce conceito="metricas-e-percentis" lang="en" pergunta="Explain to a colleague why an average time can hide a problem." />

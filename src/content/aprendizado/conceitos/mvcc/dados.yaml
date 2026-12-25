@@ -1,0 +1,32 @@
+id: mvcc
+trilha: sql
+nivel: 3
+apelidos: {"pt": ["versões de linha", "VACUUM", "dead tuples"], "en": ["row versions", "VACUUM", "dead tuples"]}
+pergunta: {"pt": "Como o PostgreSQL deixa ler enquanto outro escreve?", "en": "How does PostgreSQL let you read while another writes?"}
+resposta: {"pt": "Ele guarda versões. Um UPDATE cria uma linha nova e deixa a antiga para quem ainda precisa dela. Cada consulta enxerga as versões válidas para o seu retrato. As versões mortas são limpas depois, pelo VACUUM.", "en": "It keeps versions. An UPDATE creates a new row and leaves the old one for whoever still needs it. Each query sees the versions valid for its snapshot. Dead versions are cleaned up later, by VACUUM."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Explica por que tabela incha, por que transação longa atrapalha e o erro de serialização.", "en": "It explains table bloat, why long transactions hurt and the serialization error."}
+portas: ["banco"]
+prerequisitos: ["transacao", "isolamento"]
+relacionados: ["lock", "indice"]
+codigo: []
+fontes:
+  - {"titulo": "PostgreSQL: MVCC", "url": "https://www.postgresql.org/docs/current/mvcc-intro.html", "acessado": "2026-12-25"}
+  - {"titulo": "PostgreSQL: Heap-Only Tuples", "url": "https://www.postgresql.org/docs/current/storage-hot.html", "acessado": "2026-12-25"}
+quiz:
+  - pergunta: {"pt": "O que um UPDATE faz com a linha antiga no PostgreSQL?", "en": "What does an UPDATE do to the old row in PostgreSQL?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Marca e deixa lá", "en": "Marks it and keeps it"}, "explica": {"pt": "Ela serve a quem começou antes.", "en": "It serves whoever started earlier."}}
+      - {"texto": {"pt": "Escreve o valor novo por cima, no mesmo lugar", "en": "Overwrites it with the new value in place"}, "explica": {"pt": "A versão nova é outra linha.", "en": "The new version is another row."}}
+      - {"texto": {"pt": "Apaga do disco na mesma hora, sem deixar rastro", "en": "Deletes it from disk at once, leaving no trace"}, "explica": {"pt": "A limpeza vem depois.", "en": "Cleanup comes later."}}
+  - pergunta: {"pt": "Uma transação repeatable read aberta por horas faz mal. Por quê?", "en": "A repeatable read transaction open for hours is harmful. Why?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Segura versões velhas", "en": "It holds old versions back"}, "explica": {"pt": "O VACUUM não pode remover o que ela ainda pode ver.", "en": "VACUUM cannot remove what it may still see."}}
+      - {"texto": {"pt": "Impede qualquer outra consulta de ler a tabela inteira", "en": "It stops every other query from reading the whole table"}, "explica": {"pt": "Leitura continua.", "en": "Reads go on."}}
+      - {"texto": {"pt": "Faz o banco gravar tudo duas vezes no disco", "en": "It makes the database write everything twice to disk"}, "explica": {"pt": "Não é isso.", "en": "Not that."}}
+  - pergunta: {"pt": "Em repeatable read, outro confirma uma mudança na linha que você vai atualizar. O que ocorre?", "en": "In repeatable read, another commits a change to the row you will update. What happens?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Erro de serialização", "en": "Serialization error"}, "explica": {"pt": "Refaça a transação inteira.", "en": "Retry the whole transaction."}}
+      - {"texto": {"pt": "A sua mudança sobrescreve a dele sem nenhum aviso", "en": "Your change overwrites theirs with no warning"}, "explica": {"pt": "Seria atualização perdida.", "en": "That would be a lost update."}}
+      - {"texto": {"pt": "Você passa a enxergar o valor novo no meio da transação", "en": "You start seeing the new value mid transaction"}, "explica": {"pt": "O retrato não muda.", "en": "The snapshot does not change."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

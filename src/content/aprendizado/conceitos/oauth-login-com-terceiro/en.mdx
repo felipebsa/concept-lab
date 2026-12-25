@@ -1,0 +1,95 @@
+You sign in to a site with your Google account without creating a password, and the site never sees your Google password.
+
+## The problem
+
+In the past, for an app to read your calendar you handed it your password. It could do anything, forever.
+
+## The code flow
+
+1. The site sends you to the provider, saying **what** it wants (`scope`) and where to return.
+2. You sign in **at the provider** and consent.
+3. The provider sends you back with a one time **code** in the address.
+4. The site's server exchanges the code for an **access token**.
+
+The code goes through the browser, where it can leak. The token comes by a direct call.
+
+## PKCE
+
+Before starting, the site draws a secret and sends only its **digest**. When exchanging the code, it presents the secret. Whoever stole the code on the way does not have it (`desafio` is challenge, `segredo` secret, `trocar` exchange):
+
+```python roda
+import base64, hashlib
+
+def desafio(segredo):
+    h = hashlib.sha256(segredo.encode())
+    b = base64.urlsafe_b64encode(h.digest())
+    return b.rstrip(b"=").decode()
+
+segredo = "um-segredo-aleatorio-e-comprido"
+enviado = desafio(segredo)
+
+def trocar(verificador):
+    return desafio(verificador) == enviado
+
+print(trocar(segredo))
+print(trocar("chute-do-atacante"))
+```
+
+```text saida
+True
+False
+```
+
+In real use the secret is random and new on every attempt. The current recommendation (RFC 9700) requires PKCE for public clients, such as apps and pages, and advises it for all.
+
+## OAuth is not login
+
+OAuth answers "this app may access that thing". To know **who the person is** there is **OpenID Connect**, a layer on top, which returns a signed `id_token`. The site checks the signature, who the token was issued for and its expiry, and then creates its own [session](/en/aprendizado/conceito/sessao-e-token).
+
+## Mistakes that become holes
+
+- Accepting redirect addresses by wildcard pattern. It must be an exact string.
+- Not tying the return to the start: use PKCE or a one time `state`.
+- Using the implicit flow or asking for the person's password to trade for a token: the first is discouraged and the second is forbidden by RFC 9700.
+- Merging accounts by e-mail alone, without knowing whether the provider verified it.
+
+## Checking the `id_token`
+
+After validating the signature (with a library, never by hand), you still need to ask who the token was made for. This model shows only those checks (`conferir` is check, `emissor` issuer, `para` audience):
+
+```python roda
+def conferir(token, agora):
+    if token["emissor"] != "provedor":
+        return "emissor errado"
+    if token["para"] != "meu-site":
+        return "era para outro app"
+    if token["expira"] <= agora:
+        return "vencido"
+    return "ok"
+
+t = {"emissor": "provedor",
+     "para": "outro-app", "expira": 100}
+print(conferir(t, 50))
+```
+
+```text saida
+era para outro app
+```
+
+An authentic token, from the right provider and still valid, but issued for **another** app, must not open your door. Without that line, the owner of any other app using the same provider could impersonate its users on yours.
+
+## An analogy
+
+A valet key: it opens the door and starts the car, not the glovebox, and you can cancel it. The comparison breaks because a token is text that copies without leaving a mark.
+
+## When not to use it
+
+An internal system with few users may not need it. And do not write the protocol by hand: use your framework's library, and understand the flow to configure it.
+
+## How it gets asked
+
+**Common question:** "Explain the Sign in with Google flow."
+
+Redirect, consent at the provider, code, server side exchange, PKCE. Separate OAuth from OpenID Connect.
+
+<ExpliqueVoce conceito="oauth-login-com-terceiro" lang="en" pergunta="Explain what an attacker gets by stealing only the authorization code." />

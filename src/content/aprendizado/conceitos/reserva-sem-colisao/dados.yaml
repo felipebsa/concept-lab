@@ -1,0 +1,32 @@
+id: reserva-sem-colisao
+trilha: arquitetura
+nivel: 2
+apelidos: {"pt": ["agendamento", "reserva de horário", "ingresso", "overbooking"], "en": ["booking", "scheduling", "ticketing", "double booking"]}
+pergunta: {"pt": "Como impedir que duas pessoas reservem o mesmo horário?", "en": "How do you stop two people booking the same slot?"}
+resposta: {"pt": "Conferir e depois gravar não basta: dois pedidos passam juntos. Ponha a regra no banco (restrição de unicidade ou de exclusão) ou trave a linha do recurso. Para segurar um horário durante o pagamento, grave a reserva com prazo de validade.", "en": "Checking then writing is not enough: two requests pass together. Put the rule in the database (unique or exclusion constraint) or lock the resource's row. To hold a slot during payment, store the hold with an expiry."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Agenda, ingresso e estoque são o mesmo problema, e aparecem em system design.", "en": "Calendars, tickets and stock are the same problem, and they show up in system design."}
+portas: ["banco"]
+prerequisitos: ["transacao", "restricoes-no-banco"]
+relacionados: ["lock", "isolamento", "idempotencia"]
+codigo: []
+fontes:
+  - {"titulo": "PostgreSQL: Range Types", "url": "https://www.postgresql.org/docs/current/rangetypes.html", "acessado": "2026-12-25"}
+  - {"titulo": "PostgreSQL: Explicit Locking", "url": "https://www.postgresql.org/docs/current/explicit-locking.html", "acessado": "2026-12-25"}
+quiz:
+  - pergunta: {"pt": "Dois pedidos conferem a quadra ao mesmo tempo e ela está livre. O que acontece sem mais nada?", "en": "Two requests check the court at once and it is free. What happens with nothing else?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Os dois gravam", "en": "Both write"}, "explica": {"pt": "A conferência não impede a outra.", "en": "One check does not block the other."}}
+      - {"texto": {"pt": "O banco recusa o segundo por conta própria", "en": "The database rejects the second by itself"}, "explica": {"pt": "Só se houver uma restrição.", "en": "Only if a constraint exists."}}
+      - {"texto": {"pt": "O segundo espera o primeiro terminar", "en": "The second waits for the first to finish"}, "explica": {"pt": "Uma leitura comum não espera.", "en": "A plain read does not wait."}}
+  - pergunta: {"pt": "Para que serve o prazo numa reserva temporária?", "en": "What is the expiry on a temporary hold for?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Liberar quem desistiu", "en": "To free abandoned holds"}, "explica": {"pt": "Sem prazo, o lugar fica preso.", "en": "Without it the seat stays stuck."}}
+      - {"texto": {"pt": "Acelerar a consulta ao banco de dados", "en": "To speed up the database query"}, "explica": {"pt": "Não é desempenho.", "en": "It is not performance."}}
+      - {"texto": {"pt": "Trocar a restrição de unicidade do banco", "en": "To replace the database's unique constraint"}, "explica": {"pt": "Um não substitui o outro.", "en": "One does not replace the other."}}
+  - pergunta: {"pt": "Qual solução continua valendo se outro programa gravar direto na tabela?", "en": "Which solution still holds if another program writes to the table directly?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "A restrição no banco", "en": "The database constraint"}, "explica": {"pt": "Ela vale para qualquer um que grave.", "en": "It applies to every writer."}}
+      - {"texto": {"pt": "A conferência feita no código da API antes do insert", "en": "The check in the API code before the insert"}, "explica": {"pt": "O outro programa não passa por ela.", "en": "The other program skips it."}}
+      - {"texto": {"pt": "O botão desabilitado na tela depois do clique", "en": "The button disabled on screen after the click"}, "explica": {"pt": "A tela não protege o banco.", "en": "The screen does not protect the database."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

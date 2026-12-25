@@ -1,0 +1,107 @@
+O pagamento demora. São três serviços e uma fila. Qual deles?
+
+## O problema
+
+Cada serviço tem o seu log, e nada diz que a linha de um é do mesmo pedido da linha do outro.
+
+## O identificador que viaja
+
+O primeiro serviço cria um id e o passa adiante num cabeçalho. O W3C padronizou o `traceparent`: versão, id do rastro, id do trecho atual e marcas.
+
+```python roda
+def cabecalho(rastro, trecho):
+    return f"00-{rastro}-{trecho}-01"
+
+def seguinte(cab, novo_trecho):
+    rastro = cab.split("-")[1]
+    return cabecalho(rastro, novo_trecho)
+
+a = cabecalho("4bf92f3577b34da6"
+              "a3ce929d0e0e4736",
+              "00f067aa0ba902b7")
+b = seguinte(a, "b7ad6b7169203331")
+print(a)
+print(b)
+```
+
+```text saida
+00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+00-4bf92f3577b34da6a3ce929d0e0e4736-b7ad6b7169203331-01
+```
+
+O id do rastro (o bloco longo) é o mesmo nas duas linhas. O do trecho muda a cada etapa. Ponha o id do rastro em **todo** log, e a busca por ele traz a história inteira. Numa fila, grave-o junto da mensagem, senão o rastro morre ali.
+
+## Trechos
+
+Cada etapa registra nome, início, duração e quem a chamou. Desenhado em árvore:
+
+```python roda
+trechos = [
+    ("POST /pagar", None, 940),
+    ("consulta pedido", "POST /pagar", 12),
+    ("chamada ao banco", "POST /pagar", 880),
+    ("grava recibo", "POST /pagar", 18),
+]
+for nome, pai, ms in trechos:
+    print(("- " if pai else "") + nome, ms)
+filhos = sum(m for _, p, m in trechos if p)
+print("fora dos filhos:", 940 - filhos)
+```
+
+```text saida
+POST /pagar 940
+- consulta pedido 12
+- chamada ao banco 880
+- grava recibo 18
+fora dos filhos: 30
+```
+
+880 dos 940 ms estão na chamada ao banco parceiro. Sem isso, alguém passaria o dia otimizando a consulta de 12 ms.
+
+## Na prática
+
+O **OpenTelemetry** é um conjunto aberto de bibliotecas que cria os trechos e propaga o cabeçalho em muitas linguagens, e envia para a ferramenta que você escolher. Em sistema com muito tráfego guarda-se só uma **amostra** dos rastros, e vale garantir que os com erro fiquem.
+
+## Sem passar o id de mão em mão
+
+Ninguém quer um parâmetro a mais em cada função. Em Python, `contextvars` guarda o valor para o pedido atual, inclusive em código assíncrono, e a função de log o busca sozinha:
+
+```python roda
+import contextvars, json
+
+pedido = contextvars.ContextVar("pedido")
+
+def log(evento, **campos):
+    print(json.dumps({"pedido": pedido.get(),
+        "evento": evento, **campos}))
+
+def cobrar():
+    log("cobranca", ms=880)
+
+pedido.set("a1f3")
+log("entrada", rota="/pagar")
+cobrar()
+```
+
+```text saida
+{"pedido": "a1f3", "evento": "entrada", "rota": "/pagar"}
+{"pedido": "a1f3", "evento": "cobranca", "ms": 880}
+```
+
+`cobrar` não recebeu nada e a linha saiu com o id. Num servidor, um middleware define o valor na entrada. Uma linha em JSON por evento deixa a ferramenta filtrar por campo em vez de procurar pedaços de texto.
+
+## Uma analogia
+
+O código de rastreio de uma encomenda: o mesmo número em cada centro de distribuição. A comparação falha porque um pedido pode se dividir em vários caminhos ao mesmo tempo.
+
+## Quando não usar
+
+Com um serviço só e um banco, um id por pedido no log, mais a duração, resolve. O erro mais comum é instrumentar tudo e nunca olhar, ou deixar dado pessoal dentro dos atributos do trecho.
+
+## Como cobram isso
+
+**Pergunta comum:** "Um pedido está lento e passa por vários serviços. Como descobre onde?"
+
+Id propagado, trechos com duração, árvore. Comece pelo maior filho e diga como ligaria a fila.
+
+<ExpliqueVoce conceito="rastreamento-de-pedido" lang="pt" pergunta="Explique o que o id de rastro resolve que o horário do log não resolve." />

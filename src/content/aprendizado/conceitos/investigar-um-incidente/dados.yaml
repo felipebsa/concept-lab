@@ -1,0 +1,32 @@
+id: investigar-um-incidente
+trilha: entrega
+nivel: 2
+apelidos: {"pt": ["incidente", "postmortem", "plantão", "on-call"], "en": ["incident", "postmortem", "on-call"]}
+pergunta: {"pt": "O sistema falhou. Por onde começar?", "en": "The system failed. Where do you start?"}
+resposta: {"pt": "Primeiro reduza o dano: volte a versão ou desligue o que mudou. Depois investigue pelos registros: quando começou, o que falha, o que têm em comum e o que mudou naquela hora. No fim, escreva sem procurar culpado.", "en": "First reduce the damage: roll back or switch off what changed. Then investigate the records: when it started, what fails, what the failures share and what changed then. Finally write it up without blaming anyone."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "É como entrevistas medem experiência de produção.", "en": "It is how interviews probe production experience."}
+portas: []
+prerequisitos: ["log-util", "metricas-e-percentis"]
+relacionados: ["rastreamento-de-pedido", "publicacao-canario", "depurar-com-metodo"]
+codigo: []
+fontes:
+  - {"titulo": "Google SRE Workbook: Postmortem Culture", "url": "https://sre.google/workbook/postmortem-culture/", "acessado": "2026-12-25"}
+  - {"titulo": "Google SRE: Monitoring Distributed Systems", "url": "https://sre.google/sre-book/monitoring-distributed-systems/", "acessado": "2026-12-25"}
+quiz:
+  - pergunta: {"pt": "Erros começaram 3 minutos depois de uma publicação. Primeira ação?", "en": "Errors began 3 minutes after a deploy. First action?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Voltar a versão", "en": "Roll back"}, "explica": {"pt": "Estanca, e a causa se procura depois.", "en": "Stop the bleeding, find the cause later."}}
+      - {"texto": {"pt": "Ler o código todo que mudou até entender o motivo", "en": "Read all the changed code until you understand why"}, "explica": {"pt": "O dano continua enquanto lê.", "en": "Damage continues meanwhile."}}
+      - {"texto": {"pt": "Reiniciar o banco para limpar o estado dele", "en": "Restart the database to clear its state"}, "explica": {"pt": "Nada aponta o banco.", "en": "Nothing points at it."}}
+  - pergunta: {"pt": "Só falha parte dos pedidos. O que procurar?", "en": "Only some requests fail. What to look for?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "O que eles têm em comum", "en": "What they share"}, "explica": {"pt": "Rota, cliente, versão, servidor.", "en": "Route, customer, version, server."}}
+      - {"texto": {"pt": "A linha de log mais antiga que existe no servidor", "en": "The oldest log line that exists on the server"}, "explica": {"pt": "Não é por idade.", "en": "Age is not it."}}
+      - {"texto": {"pt": "O maior arquivo de log gerado durante o dia inteiro", "en": "The biggest log file produced during the whole day"}, "explica": {"pt": "Tamanho não diz a causa.", "en": "Size does not tell the cause."}}
+  - pergunta: {"pt": "No relatório, \"a Ana errou o comando\" é uma boa causa?", "en": "In the report, is \"Ana typed the wrong command\" a good cause?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não", "en": "No"}, "explica": {"pt": "Pergunte por que o sistema deixou.", "en": "Ask why the system allowed it."}}
+      - {"texto": {"pt": "Sim, porque identifica exatamente quem precisa de treino", "en": "Yes, it names exactly who needs training"}, "explica": {"pt": "Culpa esconde a falha do processo.", "en": "Blame hides the process flaw."}}
+      - {"texto": {"pt": "Sim, desde que ela concorde com o que foi escrito", "en": "Yes, as long as she agrees with what was written"}, "explica": {"pt": "O problema continua possível.", "en": "It can still happen."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

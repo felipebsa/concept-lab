@@ -1,0 +1,31 @@
+id: publicacao-canario
+trilha: entrega
+nivel: 2
+apelidos: {"pt": ["canary", "rollout gradual", "rollback", "blue-green"], "en": ["canary", "gradual rollout", "rollback", "blue-green"]}
+pergunta: {"pt": "O que é uma publicação canário?", "en": "What is a canary release?"}
+resposta: {"pt": "A versão nova recebe só uma pequena parte do tráfego, ao lado da antiga. Você compara erro e tempo das duas. Se piorar, devolve o tráfego; se não, aumenta aos poucos. O limite para voltar é decidido antes.", "en": "The new version gets only a small share of traffic, next to the old one. You compare errors and latency of both. If it is worse, send traffic back; if not, grow it step by step. The rollback limit is set beforehand."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Mostra se a pessoa já pensou em como errar sem derrubar todo mundo.", "en": "It shows whether someone has thought about failing without taking everyone down."}
+portas: []
+prerequisitos: ["publicar-nao-e-liberar", "metricas-e-percentis"]
+relacionados: ["investigar-um-incidente"]
+codigo: []
+fontes:
+  - {"titulo": "Google SRE Workbook: Canarying Releases", "url": "https://sre.google/workbook/canarying-releases/", "acessado": "2026-12-25"}
+quiz:
+  - pergunta: {"pt": "Com o que comparar os erros do canário?", "en": "What do you compare canary errors with?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Com a versão antiga, agora", "en": "With the old version, now"}, "explica": {"pt": "Mesmo horário e mesmo tráfego.", "en": "Same time and traffic."}}
+      - {"texto": {"pt": "Com zero erros, que é o que todo sistema deve ter", "en": "With zero errors, which every system should have"}, "explica": {"pt": "Sempre há erro de fundo.", "en": "There is always background error."}}
+      - {"texto": {"pt": "Com a média de erros do mês passado inteiro", "en": "With the average errors of the whole last month"}, "explica": {"pt": "O mês passado teve outro tráfego.", "en": "Last month had other traffic."}}
+  - pergunta: {"pt": "A versão nova mudou o banco apagando uma coluna. O canário é seguro?", "en": "The new version dropped a database column. Is the canary safe?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não", "en": "No"}, "explica": {"pt": "A antiga ainda lê a coluna.", "en": "The old one still reads it."}}
+      - {"texto": {"pt": "Sim, porque só cinco por cento usam a versão nova", "en": "Yes, since only five percent use the new version"}, "explica": {"pt": "O banco é um só.", "en": "There is one database."}}
+      - {"texto": {"pt": "Sim, desde que dê para voltar o código depressa", "en": "Yes, as long as the code can be rolled back fast"}, "explica": {"pt": "O dado não volta.", "en": "The data does not come back."}}
+  - pergunta: {"pt": "Zero erros em 20 pedidos do canário. Já pode ir para todos?", "en": "Zero errors in 20 canary requests. Go to everyone?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Ainda não", "en": "Not yet"}, "explica": {"pt": "É pouco para ver falha rara.", "en": "Too few to see a rare failure."}}
+      - {"texto": {"pt": "Sim, pois zero erros é o melhor resultado possível", "en": "Yes, since zero errors is the best possible result"}, "explica": {"pt": "A amostra é pequena.", "en": "The sample is small."}}
+      - {"texto": {"pt": "Sim, e dá para remover a versão antiga na hora", "en": "Yes, and the old version can be removed at once"}, "explica": {"pt": "Sem ela não há volta.", "en": "Without it there is no way back."}}
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
