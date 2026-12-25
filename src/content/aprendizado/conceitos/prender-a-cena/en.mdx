@@ -1,0 +1,64 @@
+Scrolling already controls the sphere. But the scene moves up with the page and leaves before the animation ends.
+
+## The problem
+
+The animation needs a stretch of scroll to happen, and the screen must stay put watching during it. Two things at once: the page moves and the scene does not.
+
+<Palpite pergunta="Without pinning the scene, what do you see mid-animation?">
+
+Half the scene, or nothing: it already left through the top.
+
+</Palpite>
+
+<Camadas lang="en" base={`& .rolo { height: 15rem; overflow: auto; border: 1px solid var(--border); } & .rolo p { padding: 1.5rem .75rem; } & .fixa { height: 8rem; display: grid; place-items: center; background: var(--primary-soft); color: var(--ink); font-weight: 700; }`} html={`<div class="rolo" tabindex="0" role="region" aria-label="Example scroll box"><p>Scroll inside</p><div class="trecho-rolo"><div class="fixa">The scene</div><div><p>First part text.</p><p>Second part text.</p><p>Third part text.</p></div></div><p>End of the stretch.</p></div>`} passos={[{ nome: "Pin the scene", motivo: "position: sticky keeps the scene at the top while its stretch passes.", css: "& .fixa { position: sticky; top: 0; }" }, { nome: "Text beside it", motivo: "With the scene on one side and text on the other, nothing covers what you read.", css: "& .trecho-rolo { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }" }]} legenda="Teaching example in plain CSS, without ScrollTrigger." />
+
+## How it works
+
+In ScrollTrigger, `pin` holds an element on screen while the stretch between `start` and `end` passes.
+
+- By default it adds space after the element, so following content does not slide underneath. That is `pinSpacing`.
+- With `pinSpacing: false` there is no extra space: the next content scrolls over the scene.
+- The docs warn **not to animate the pinned element itself**, because it throws off the measurements. Animate what is inside.
+
+CSS has a relative: `position: sticky`, which the demo uses. It solves the simple case with no library, held within its parent. The comparison with `pin` fails in the details: `sticky` stops working if an ancestor clips with `overflow`, and `pin` changes the page structure.
+
+How much to scroll? A choice in screen heights:
+
+```python roda
+def page_height(screens_of_scroll, viewport_height):
+    return (screens_of_scroll + 1) * viewport_height
+
+print("phone:  ", page_height(2, 740), "px")
+print("monitor:", page_height(2, 1000), "px")
+```
+
+```text saida
+phone:   2220 px
+monitor: 3000 px
+```
+
+## In real code
+
+The lab sets the page height in `vh` and pins the scene container:
+
+```js
+page.style.height =
+  `${(SCROLL_SIZE + 1) * 100}vh`;
+// scrollTrigger: { pin: '#cena', pinSpacing: false }
+```
+
+[See `scroll.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-03b-modular/scroll.js#L14-L32). On phones, the browser bar that shows and hides changes the screen height; test on a real device.
+
+## Accessibility
+
+With `prefers-reduced-motion`, do not pin: show the scene still at its final state and let the page scroll. The text beside it must make sense alone.
+
+## When not to pin
+
+If content reads better top to bottom, pinning only delays. On short screens (a phone in landscape) the pinned element can cover everything. And `sticky` is enough when there is no animation sync. The common mistake is pinning and animating the same element, then watching the markers drift.
+
+## How it gets asked
+
+"The section must stay while the animation runs. How?" A good answer compares `sticky` and `pin`, covers reserved space, not animating the pinned element, recalculating on layout changes (`ScrollTrigger.refresh()` when something changes the height) and the reduced-motion alternative.
+
+<ExpliqueVoce conceito="prender-a-cena" lang="en" pergunta="When would you use sticky and when pin? Give one case of each." />

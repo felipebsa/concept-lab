@@ -1,0 +1,63 @@
+A caixa sai de um lado e chega no outro em um segundo, como pedido. Ainda assim parece que alguém a arrasta com uma régua.
+
+## O problema
+
+Nada com peso começa e para na velocidade máxima. Quando a tela faz isso, o olho estranha sem saber dizer por quê.
+
+<Palpite pergunta="Duas bolas saem juntas e chegam juntas, uma em linha reta e outra com power3.out. No meio do tempo, qual está na frente?">
+
+A com power3.out: ela já percorreu 94% do caminho, contra 50% da outra.
+
+</Palpite>
+
+<Cena3D lang="pt" nome="easing" alt="Duas esferas que correm da esquerda para a direita, uma acima da outra." legenda="Troque a curva de baixo. A duração é a mesma nas duas." />
+
+## Como funciona
+
+Um **tween** leva valores de A até B em um tempo. O **easing** é a função que converte "quanto do tempo passou" em "quanto do caminho foi feito". O nome tem duas partes: a força (`power1`, `power2`, `power3`, `back`, `elastic`) e o sentido (`.in`, `.out`, `.inOut`).
+
+As curvas `power` são potências. Dá para fazer a conta:
+
+```python roda
+def power_out(t, forca):
+    return 1 - (1 - t) ** (forca + 1)
+
+for t in (0.25, 0.5, 0.75):
+    print(t, round(t, 2), round(power_out(t, 1), 2), round(power_out(t, 3), 2))
+```
+
+```text saida
+0.25 0.25 0.44 0.68
+0.5 0.5 0.75 0.94
+0.75 0.75 0.94 1.0
+```
+
+As colunas são o tempo, o caminho com `none`, com `power1.out` e com `power3.out`. A fórmula é a das curvas `power` do GSAP, em que `power1` é a potência 2.
+
+É como um carro chegando ao semáforo: freia antes de parar. A comparação falha porque na tela ninguém tem massa: você escolhe a sensação, não simula a física.
+
+## No código real
+
+```js
+gsap.to(estado, {
+  progresso: 1,
+  ease: 'none', // proporcional ao scroll
+  scrollTrigger: { /* ... */ },
+});
+```
+
+[Ver `scroll.js`](https://github.com/felipebsa/3d-web-study/blob/8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b/lab-03b-modular/scroll.js#L18-L31). O GSAP aqui não desenha nada: anima um número, e o loop do three.js o usa. Isso vale para qualquer coisa que seja número: posição, rotação, opacidade, intensidade de luz.
+
+## Uma nota sobre licença
+
+A anotação do Felipe deixou em aberto a licença para site de cliente. A [licença padrão do GSAP](https://gsap.com/standard-license), conferida em 24 de dezembro de 2026, permite uso sem cobrança em sites, inclusive comerciais; o que ela proíbe é usar o GSAP para construir uma ferramenta visual de animação concorrente da Webflow sem autorização. Licença muda: confira a página antes de entregar.
+
+## Quando não usar GSAP
+
+Um botão que muda de cor ou um cartão que sobe ao passar o mouse sai com `transition` do CSS, sem baixar nada, e respeita `prefers-reduced-motion` com três linhas. O GSAP paga o peso quando há sequência, rolagem, valores que não são CSS (como os de uma cena 3D) ou controle no meio do caminho. O erro comum é curva demais: cada elemento com um efeito diferente.
+
+## Como cobram isso
+
+"Essa animação parece estranha. O que você mudaria?" Uma boa resposta fala em curva e duração separadamente, escolhe `out` para o que responde à pessoa, `inOut` para o que atravessa a tela e `none` para o que segue rolagem ou dedo.
+
+<ExpliqueVoce conceito="curva-de-velocidade" lang="pt" pergunta="Explique in e out com o exemplo do painel que abre no clique." />

@@ -1,0 +1,48 @@
+id: curva-de-velocidade
+trilha: web3d
+nivel: 1
+pergunta:
+  pt: "Por que um movimento parece mecânico mesmo com a duração certa?"
+  en: "Why does a motion look mechanical even with the right duration?"
+resposta:
+  pt: "Porque anda na mesma velocidade do começo ao fim. O easing muda a velocidade ao longo do caminho: out começa rápido e freia, in começa devagar e acelera, inOut faz os dois. No GSAP o padrão é power1.out; none é velocidade constante."
+  en: "Because it moves at the same speed from start to end. Easing changes speed along the way: out starts fast and brakes, in starts slow and speeds up, inOut does both. GSAP's default is power1.out; none is constant speed."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "É o primeiro ajuste que separa uma animação de site pronta de uma com cara de teste."
+  en: "It is the first tweak that separates a finished site animation from a test."
+prerequisitos: [loop-e-delta-time]
+codigo:
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: lab-03b-modular/scroll.js, linhas: "18-31" }
+fontes:
+  - { titulo: "GSAP: Eases", url: "https://gsap.com/docs/v3/Eases/", acessado: 2026-12-24 }
+  - { titulo: "GSAP: licença padrão", url: "https://gsap.com/standard-license", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Um painel entra na tela em resposta a um clique. Qual curva tende a parecer mais responsiva?", en: "A panel enters in response to a click. Which curve tends to feel most responsive?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Uma curva out", en: "An out curve" }
+        explica: { pt: "Anda logo no começo, então a resposta ao clique é imediata, e assenta no fim.", en: "It moves right away, so the response to the click is immediate, and settles at the end." }
+      - texto: { pt: "Uma curva in", en: "An in curve" }
+        explica: { pt: "Os primeiros instantes quase não se mexem e parecem atraso.", en: "The first instants barely move and feel like lag." }
+      - texto: { pt: "none", en: "none" }
+        explica: { pt: "Funciona, mas para em seco.", en: "It works, but stops dead." }
+  - pergunta: { pt: "Numa animação ligada à rolagem, por que o laboratório usa ease: 'none'?", en: "In a scroll-linked animation, why does the lab use ease: 'none'?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Para o progresso ser proporcional ao que a pessoa rolou", en: "So progress is proportional to what the person scrolled" }
+        explica: { pt: "Com curva, metade da rolagem daria mais ou menos que metade do movimento.", en: "With a curve, half the scroll would give more or less than half the motion." }
+      - texto: { pt: "Porque o ScrollTrigger proíbe curvas", en: "Because ScrollTrigger forbids curves" }
+        explica: { pt: "Ele aceita.", en: "It accepts them." }
+      - texto: { pt: "Para economizar bateria", en: "To save battery" }
+        explica: { pt: "A curva é uma conta minúscula.", en: "The curve is a tiny calculation." }
+  - pergunta: { pt: "elastic.out num botão de confirmar pagamento é uma boa ideia?", en: "Is elastic.out on a payment confirm button a good idea?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Em geral não: o balanço chama atenção e atrasa a leitura", en: "Usually not: the wobble draws attention and delays reading" }
+        explica: { pt: "Curvas com sobra combinam com momentos raros e leves.", en: "Overshooting curves suit rare, light moments." }
+      - texto: { pt: "Sim, quanto mais movimento melhor", en: "Yes, the more motion the better" }
+        explica: { pt: "Movimento sem função cansa.", en: "Motion without purpose tires." }
+      - texto: { pt: "Não, o GSAP não permite em botões", en: "No, GSAP disallows it on buttons" }
+        explica: { pt: "Permite em qualquer propriedade numérica.", en: "It allows it on any numeric property." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

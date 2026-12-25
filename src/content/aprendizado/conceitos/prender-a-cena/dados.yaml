@@ -1,0 +1,48 @@
+id: prender-a-cena
+trilha: web3d
+nivel: 1
+pergunta:
+  pt: "Como manter a cena na tela enquanto a página rola?"
+  en: "How do you keep the scene on screen while the page scrolls?"
+resposta:
+  pt: "Prenda o contêiner da cena durante o trecho da animação: com pin no ScrollTrigger, ou com position: sticky quando basta. Reserve um trecho de rolagem para o movimento, anime o que está dentro e não prenda nada com movimento reduzido."
+  en: "Pin the scene container during the animation stretch: with pin in ScrollTrigger, or position: sticky when that suffices. Reserve a scroll stretch for the motion, animate what is inside and pin nothing under reduced motion."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "Faz parte de quase todo site com história contada por rolagem."
+  en: "It is part of nearly every scroll-told site."
+prerequisitos: [rolagem-como-controle]
+codigo:
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: lab-03b-modular/scroll.js, linhas: "14-32" }
+fontes:
+  - { titulo: "GSAP: ScrollTrigger", url: "https://gsap.com/docs/v3/Plugins/ScrollTrigger/", acessado: 2026-12-24 }
+  - { titulo: "MDN: position", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/position", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "pinSpacing: false. O que muda?", en: "pinSpacing: false. What changes?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "O conteúdo seguinte rola por cima da cena presa", en: "Following content scrolls over the pinned scene" }
+        explica: { pt: "Sem o espaço reservado, o que vem depois sobe normalmente.", en: "With no reserved space, what follows moves up as usual." }
+      - texto: { pt: "A cena deixa de ficar presa", en: "The scene stops being pinned" }
+        explica: { pt: "Continua presa.", en: "It stays pinned." }
+      - texto: { pt: "O scrub para de funcionar", en: "Scrub stops working" }
+        explica: { pt: "São coisas separadas.", en: "They are separate things." }
+  - pergunta: { pt: "Você aplica um y no próprio elemento com pin e os marcadores ficam errados. Correção?", en: "You animate y on the pinned element itself and markers drift. Fix?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Animar um filho, deixando o preso parado", en: "Animate a child, leaving the pinned one still" }
+        explica: { pt: "É o que a documentação recomenda.", en: "It is what the docs recommend." }
+      - texto: { pt: "Aumentar o scrub", en: "Raise the scrub" }
+        explica: { pt: "Atrasa o erro, não corrige.", en: "It delays the error, not fixes it." }
+      - texto: { pt: "Trocar pin por z-index", en: "Swap pin for z-index" }
+        explica: { pt: "z-index não prende nada.", en: "z-index pins nothing." }
+  - pergunta: { pt: "position: sticky não prende. O que procurar primeiro?", en: "position: sticky does not stick. What to look for first?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Um ancestral com overflow escondido, ou a falta de top", en: "An ancestor with hidden overflow, or a missing top" }
+        explica: { pt: "Sticky precisa de um deslocamento e prende em relação ao ancestral que rola.", en: "Sticky needs an offset and sticks relative to the scrolling ancestor." }
+      - texto: { pt: "Um z-index baixo", en: "A low z-index" }
+        explica: { pt: "Muda o empilhamento, não a fixação.", en: "It changes stacking, not sticking." }
+      - texto: { pt: "Falta o GSAP", en: "GSAP is missing" }
+        explica: { pt: "Sticky é CSS puro.", en: "Sticky is pure CSS." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

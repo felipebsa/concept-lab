@@ -1,0 +1,47 @@
+id: linha-do-tempo
+trilha: web3d
+nivel: 1
+pergunta:
+  pt: "Como encadear várias animações sem calcular atrasos à mão?"
+  en: "How do you chain animations without computing delays by hand?"
+resposta:
+  pt: "Use uma timeline: cada animação entra depois da anterior, e um parâmetro de posição diz quando: junto (\"<\"), sobreposta (\"-=0.3\"), com pausa (\"+=0.5\") ou num instante fixo. Mudar uma duração empurra o resto sozinho."
+  en: "Use a timeline: each animation enters after the previous one, and a position parameter says when: together (\"<\"), overlapped (\"-=0.3\"), with a gap (\"+=0.5\") or at a fixed instant. Changing a duration shifts the rest by itself."
+cobrado: [dia-a-dia]
+cobrado_porque:
+  pt: "Toda abertura de site com mais de um elemento precisa disso, e o código com delay somado à mão é o que mais quebra em ajuste."
+  en: "Every site intro with more than one element needs it, and code with hand-summed delays breaks most on changes."
+prerequisitos: [curva-de-velocidade]
+codigo:
+  - { repo: 3d-web-study, commit: 8612b20c6e5c07fb754a09c6f71b5f3c30c29a4b, caminho: notes/gsap/01-scrolltrigger-scrub-pin/notes.pt-BR.md, linhas: "5-9" }
+fontes:
+  - { titulo: "GSAP: Timeline", url: "https://gsap.com/docs/v3/GSAP/Timeline/", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Três tweens com delay 0, 1 e 2, de 1 s cada. O primeiro passa a durar 1,5 s. O que acontece?", en: "Three tweens with delay 0, 1 and 2, 1 s each. The first now lasts 1.5 s. What happens?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "O segundo começa antes de o primeiro acabar", en: "The second starts before the first ends" }
+        explica: { pt: "Os atrasos não sabem das durações. Na timeline o resto se moveria junto.", en: "Delays know nothing of durations. In a timeline the rest would move along." }
+      - texto: { pt: "O GSAP ajusta os atrasos", en: "GSAP adjusts the delays" }
+        explica: { pt: "Ele respeita o número que você escreveu.", en: "It honors the number you wrote." }
+      - texto: { pt: "Os três ficam mais lentos", en: "All three slow down" }
+        explica: { pt: "Só o primeiro mudou.", en: "Only the first changed." }
+  - pergunta: { pt: "Qual posição faz a segunda animação começar junto com a primeira?", en: "Which position makes the second start with the first?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "\"<\"", en: "\"<\"" }
+        explica: { pt: "Refere-se ao começo da última animação adicionada.", en: "It refers to the start of the last added animation." }
+      - texto: { pt: "\">\"", en: "\">\"" }
+        explica: { pt: "É o fim da anterior.", en: "That is the end of the previous one." }
+      - texto: { pt: "\"+=0\"", en: "\"+=0\"" }
+        explica: { pt: "É o fim da timeline, ou seja, em fila.", en: "That is the end of the timeline, so queued." }
+  - pergunta: { pt: "Para que serve defaults: { duration: 1, ease: 'power2.inOut' } na timeline?", en: "What is defaults: { duration: 1, ease: 'power2.inOut' } for on a timeline?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Cada tween herda esses valores e pode sobrescrever", en: "Each tween inherits them and can override" }
+        explica: { pt: "Muda-se o ritmo da sequência em um lugar.", en: "The sequence pace changes in one place." }
+      - texto: { pt: "Trava a duração total em 1 segundo", en: "It locks total duration to 1 second" }
+        explica: { pt: "A duração total é a soma das posições e durações.", en: "Total duration comes from positions and durations." }
+      - texto: { pt: "Vale só para o primeiro", en: "It applies only to the first" }
+        explica: { pt: "Vale para todos os filhos.", en: "It applies to every child." }
+revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
