@@ -1,0 +1,42 @@
+id: tipos-que-evitam-erro
+trilha: javascript
+nivel: 2
+pergunta: { pt: "Como um tipo impede um erro antes de rodar?", en: "How does a type stop an error before running?" }
+resposta:
+  pt: "Descrevendo só os estados que existem. Com uma união marcada por um campo, o compilador recusa ler um dado que só há em um dos casos e aponta valor digitado errado."
+  en: "By describing only the states that exist. With a union tagged by a field, the compiler refuses to read data only one case has and points at a mistyped value."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "É o uso diário de TypeScript.", en: "It is everyday TypeScript." }
+apelidos: { pt: ["union", "narrowing"], en: ["union", "narrowing"] }
+relacionados: [tipo-nao-valida-dado-de-fora]
+fontes:
+  - { titulo: "TypeScript: Everyday Types", url: "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "p é aberto ou pago; só o pago tem pagoEm. Ler p.pagoEm direto...", en: "p is open or paid; only paid has pagoEm. Reading p.pagoEm directly..." }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não compila", en: "Does not compile" }
+        explica: { pt: "Primeiro confira o status.", en: "Check the status first." }
+      - texto: { pt: "Compila e devolve null ao rodar", en: "Compiles and returns null at run time" }
+        explica: { pt: "Nem chega a rodar.", en: "It never runs." }
+      - texto: { pt: "Compila", en: "Compiles" }
+        explica: { pt: "O compilador recusa.", en: "The compiler refuses." }
+  - pergunta: { pt: "O que any faz?", en: "What does any do?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Desliga a conferência daquele valor", en: "Turns checking off for that value" }
+        explica: { pt: "O erro volta a aparecer só rodando.", en: "Errors show up only at run time again." }
+      - texto: { pt: "Confere tudo", en: "Checks everything" }
+        explica: { pt: "O contrário.", en: "The opposite." }
+      - texto: { pt: "Converte o dado para o tipo esperado", en: "Converts the data to the expected type" }
+        explica: { pt: "Tipo não converte.", en: "Types do not convert." }
+  - pergunta: { pt: "Para que narrowing?", en: "What is narrowing for?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Reduzir a união a um caso com um if", en: "Reducing a union to one case with an if" }
+        explica: { pt: "Aí os campos ficam disponíveis.", en: "Then the fields are available." }
+      - texto: { pt: "Apagar tipos", en: "Erasing types" }
+        explica: { pt: "Estreitar é o compilador reduzir as possibilidades depois de um teste.", en: "Narrowing is the compiler reducing the possibilities after a test." }
+      - texto: { pt: "Acelerar o código", en: "Speeding code up" }
+        explica: { pt: "Não muda a execução.", en: "It does not change execution." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

@@ -1,0 +1,41 @@
+id: envio-de-formulario
+trilha: javascript
+nivel: 1
+pergunta: { pt: "O que o navegador envia quando um formulário é submetido?", en: "What does the browser send when a form is submitted?" }
+resposta:
+  pt: "Pares de nome e valor dos campos com name. Campo sem name e caixa desmarcada ficam de fora. Um button sem type dentro do form envia. A validação da tela ajuda a pessoa, e o servidor confere de novo."
+  en: "Name and value pairs of fields that have a name. Fields without name and unchecked boxes are left out. A button with no type inside a form submits. Screen validation helps the person, and the server checks again."
+cobrado: [dia-a-dia]
+cobrado_porque: { pt: "Formulário é o dia a dia de qualquer front.", en: "Forms are everyday front-end work." }
+relacionados: [validar-antes-de-usar]
+fontes:
+  - { titulo: "MDN: Forms and buttons in HTML", url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_forms", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "Um input sem name vai no envio?", en: "Is an input with no name submitted?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não", en: "No" }
+        explica: { pt: "Sem nome não há par.", en: "No name, no pair." }
+      - texto: { pt: "Sim, com o id", en: "Yes, under its id" }
+        explica: { pt: "O id não conta.", en: "The id does not count." }
+      - texto: { pt: "Sim, vazio", en: "Yes, empty" }
+        explica: { pt: "Nem aparece.", en: "It does not appear." }
+  - pergunta: { pt: "Um botão \"Aplicar cupom\" sem type, dentro do form, faz o quê?", en: "An \"Apply coupon\" button with no type, inside the form, does what?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Envia o formulário", en: "Submits the form" }
+        explica: { pt: "O padrão é submit.", en: "The default is submit." }
+      - texto: { pt: "Nada", en: "Nothing" }
+        explica: { pt: "Seria type=button.", en: "That is type=button." }
+      - texto: { pt: "Limpa todos os campos", en: "Clears all the fields" }
+        explica: { pt: "Seria type=reset.", en: "That is type=reset." }
+  - pergunta: { pt: "Com required no HTML, o servidor pode confiar no dado?", en: "With required in HTML, can the server trust the data?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Não", en: "No" }
+        explica: { pt: "Dá para enviar sem o seu HTML.", en: "Anyone can send without your HTML." }
+      - texto: { pt: "Sim", en: "Yes" }
+        explica: { pt: "A tela é contornável.", en: "The screen can be bypassed." }
+      - texto: { pt: "Só com HTTPS", en: "Only with HTTPS" }
+        explica: { pt: "HTTPS protege o transporte.", en: "HTTPS protects transport." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

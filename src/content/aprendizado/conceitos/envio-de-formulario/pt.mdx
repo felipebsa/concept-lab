@@ -1,0 +1,82 @@
+
+## O problema
+
+Na lanchonete (inventada), o pedido chega na cozinha sem a observação que a pessoa digitou. E clicar em "Cupom" envia o pedido antes da hora. Não há erro no console: o navegador fez exatamente o que o HTML pediu.
+
+## A analogia e onde ela falha
+
+É uma ficha de papel que o balcão recolhe e leva para a cozinha. Falha porque na ficha um campo sem título ainda é lido; aqui o campo sem `name` não é copiado, e para o servidor ele não existe.
+
+## O formulário
+
+```html
+<form method="post" action="/pedidos">
+  <label for="n">Nome</label><input id="n" name="nome">
+  <input id="o" placeholder="obs">
+  <label><input type="checkbox" name="viagem"> viagem</label>
+  <button>Enviar</button>
+  <button id="cupom">Cupom</button>
+</form>
+```
+
+<Palpite pergunta="Preenchi Ana e 'sem sal', não marquei viagem e cliquei em Cupom. Que corpo o servidor recebe?">
+
+Recebemos num servidor local, com Chromium:
+
+```text
+nome=Ana
+```
+
+O formulário foi enviado pelo botão de cupom. A observação não tem `name`; a caixa desmarcada não vai.
+
+</Palpite>
+
+## Como funciona o envio
+
+O navegador percorre os controles do formulário, monta pares `name=valor` e manda para o `action`. Com `method="get"`, os pares vão na URL, o que serve para busca e nunca para senha. Com `post`, vão no corpo. Um `button` dentro de um `form` é de envio por padrão.
+
+Os três consertos: `name="obs"` no campo, `type="button"` no botão que não envia e, no servidor, tratar a ausência da caixa como "não".
+
+## Do lado do servidor
+
+O corpo é texto, e quem o escreve pode não ser a sua tela. Por isso o servidor lê e confere de novo:
+
+```js roda
+function conferir(corpo) {
+  const d = new URLSearchParams(corpo);
+  const erros = [];
+  if (!d.get("nome")?.trim()) erros.push("falta nome");
+  return {
+    viagem: d.has("viagem"),
+    extras: d.getAll("extra"),
+    erros,
+  };
+}
+console.log(JSON.stringify(conferir("nome=Ana&extra=ovo&extra=bacon")));
+console.log(JSON.stringify(conferir("nome=+++&viagem=on")));
+```
+
+```text saida
+{"viagem":false,"extras":["ovo","bacon"],"erros":[]}
+{"viagem":true,"extras":[],"erros":["falta nome"]}
+```
+
+`get` devolve um valor; `getAll` devolve todos os de mesmo nome, como em várias caixas de adicionais. `has` responde se a caixa veio. No navegador, `new FormData(form)` monta os mesmos pares a partir do formulário.
+
+## Duas validações
+
+`required` e `type="email"` avisam na hora e poupam uma viagem. A [MDN](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_forms) (lida em 24/12/2026) é direta: isso não barra dado malicioso, porque o código do cliente pode ser alterado. Precisa das duas. E o texto aceito continua sendo texto de outra pessoa: ao mostrá-lo de volta, vale o que está em [XSS](/aprendizado/conceito/xss).
+
+## Depois de enviar
+
+Se a resposta do POST for a própria página, recarregar repete o envio. O servidor costuma responder com um redirecionamento para uma página de confirmação. Desabilitar o botão durante o envio ajuda contra o clique duplo, mas não substitui a proteção no servidor, explicada em [idempotência](/aprendizado/conceito/idempotencia).
+
+## Quando não usar o envio nativo
+
+Se a tela não pode recarregar, intercepte `submit` no formulário com `preventDefault` e use `fetch`. O erro mais comum é ouvir o `click` do botão e perder o envio por Enter.
+
+## Como cobram isso
+
+Pergunta típica: "o campo aparece na tela e não chega no servidor; por quê?". Uma boa resposta procura `name` ausente, caixa desmarcada ou campo `disabled`, olha o corpo na aba de rede antes de mexer no código e lembra que a validação da tela não protege o servidor.
+
+<ExpliqueVoce conceito="envio-de-formulario" lang="pt" pergunta="Num formulário seu, o que acontece se a pessoa apertar Enter?" />

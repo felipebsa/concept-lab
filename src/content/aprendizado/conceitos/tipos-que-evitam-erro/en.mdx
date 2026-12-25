@@ -1,0 +1,97 @@
+
+## The problem
+
+The snack bar (made up) sees "paid on undefined" on an open order. The object had `paid: boolean` and an optional `paidAt`, which allows four combinations, two of them meaningless: paid with no date, and a date with no payment.
+
+## The analogy and where it fails
+
+It is a plug socket: the wrong plug does not go in. It fails because the socket stays on a running appliance, while the type vanishes when the program runs.
+
+## Only the states that exist
+
+```ts
+type Order =
+  | { status: "open" }
+  | { status: "paid"; paidAt: string };
+
+function summary(p: Order): string {
+  return p.paidAt.slice(0, 10);
+}
+
+summary({ status: "pad" });
+```
+
+<Palpite pergunta="How many errors does the compiler report, and which?">
+
+Output of `tsc` 6.0.3 with `--strict` (shortened):
+
+```text
+error TS2339: Property 'paidAt'
+does not exist on type 'Order'.
+error TS2820: Type '"pad"' is not
+assignable to type
+'"open" | "paid"'.
+```
+
+Two: reading without checking and the mistyped status.
+
+</Palpite>
+
+## The fix
+
+```ts
+function summary(p: Order): string {
+  if (p.status === "paid") return p.paidAt.slice(0, 10);
+  return "still open";
+}
+```
+
+After the `if`, TypeScript knows which case it is, and `paidAt` exists. The [handbook](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html) (read on 2026-12-24) calls this *narrowing*. The `status` field, present in every case with a different string, is what tells them apart.
+
+## When a new case appears
+
+The snack bar starts cancelling orders. With a `switch`, you can ask the compiler to report what was left out:
+
+```ts
+type Order =
+  | { status: "open" }
+  | { status: "paid"; paidAt: string }
+  | { status: "cancelled"; reason: string };
+
+function summary(p: Order): string {
+  switch (p.status) {
+    case "open": return "still open";
+    case "paid": return p.paidAt.slice(0, 10);
+    default: {
+      const missing: never = p;
+      return missing;
+    }
+  }
+}
+```
+
+<Palpite pergunta="Cancelled joined the type and not the switch. Does tsc complain?">
+
+```text
+error TS2322: Type '{ status: "cancelled";
+reason: string; }' is not assignable
+to type 'never'.
+```
+
+It does. Only the impossible (`never`) should reach `default`, and a case is left over. The error points at the place that needs a decision.
+
+</Palpite>
+
+## Two switches
+
+With `strict` on, `null` and `undefined` are checked. And every `any` switches checking off for what it touches: prefer `unknown`, which forces a look before use. For data from outside, the type alone is not enough: see [types do not validate outside data](/en/aprendizado/conceito/tipo-nao-valida-dado-de-fora).
+
+## When not to bother
+
+In a one-off script, modelling states costs more than it pays. The most common mistake is silencing the compiler with `as` or `!` instead of handling the case.
+
+## How interviews ask it
+
+A typical question: "how do you prevent an invalid state with types?". A good answer replaces loose booleans with a union that has a discriminating field, shows narrowing, uses `never` to catch a forgotten case and says none of it exists at run time.
+
+<ExpliqueVoce conceito="tipos-que-evitam-erro" lang="en" pergunta="Which combination of fields in a system of yours should be impossible?" />

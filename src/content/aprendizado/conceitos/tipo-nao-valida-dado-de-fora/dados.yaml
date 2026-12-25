@@ -1,0 +1,42 @@
+id: tipo-nao-valida-dado-de-fora
+trilha: javascript
+nivel: 2
+pergunta: { pt: "O tipo garante o formato do que a API devolve?", en: "Does the type guarantee the shape of what the API returns?" }
+resposta:
+  pt: "Não. Os tipos são apagados antes de rodar, e as não confere nada. Dado de fora entra como unknown e precisa ser conferido por código na chegada."
+  en: "No. Types are erased before running, and as checks nothing. Outside data comes in as unknown and needs code to check it on arrival."
+cobrado: [entrevista, dia-a-dia]
+cobrado_porque: { pt: "Separa quem usa de quem entende TypeScript.", en: "It separates using from understanding TypeScript." }
+prerequisitos: [tipos-que-evitam-erro]
+relacionados: [validacao-com-pydantic]
+fontes:
+  - { titulo: "TypeScript: Everyday Types", url: "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html", acessado: 2026-12-24 }
+quiz:
+  - pergunta: { pt: "JSON.parse(texto) as Produto com preço em texto. O que acontece?", en: "JSON.parse(text) as Product with price as text. What happens?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Compila e o erro aparece como conta errada", en: "Compiles and shows up as a wrong sum" }
+        explica: { pt: "as não confere.", en: "as checks nothing." }
+      - texto: { pt: "Lança exceção", en: "Throws" }
+        explica: { pt: "Não há conferência.", en: "There is no check." }
+      - texto: { pt: "O as converte o texto para número", en: "The as turns the text into a number" }
+        explica: { pt: "Não converte.", en: "It does not." }
+  - pergunta: { pt: "Que tipo dar ao dado que chegou de fora?", en: "Which type for data arriving from outside?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "unknown", en: "unknown" }
+        explica: { pt: "Obriga a conferir.", en: "It forces a check." }
+      - texto: { pt: "any", en: "any" }
+        explica: { pt: "Deixa passar tudo.", en: "Lets everything through." }
+      - texto: { pt: "O tipo final, com as", en: "The final type, with as" }
+        explica: { pt: "É uma promessa sem prova.", en: "A promise without proof." }
+  - pergunta: { pt: "Onde conferir?", en: "Where to check?" }
+    alternativas:
+      - correta: true
+        texto: { pt: "Na entrada do dado", en: "Where the data enters" }
+        explica: { pt: "Dentro, o tipo já vale.", en: "Inside, the type then holds." }
+      - texto: { pt: "Em cada função que usar o valor", en: "In every function that uses the value" }
+        explica: { pt: "Repetição sem ganho.", en: "Repetition, no gain." }
+      - texto: { pt: "Só na tela", en: "Only on screen" }
+        explica: { pt: "O erro já se espalhou.", en: "The error has spread." }
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }
