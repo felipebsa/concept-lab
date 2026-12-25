@@ -7,7 +7,7 @@ browser ──────────────► API
 browser ──► Next ─────► API or database
 ```
 
-On the first, the browser calls the API directly. The API needs CORS and the token is within reach of JavaScript. That is the Nidaris road: a `fetch` in a single function, `api()`, which sets the header, translates errors and handles 401.
+On the first, the browser calls the API directly. If the origins differ, the API must allow it through CORS, and the credential needs care, since the browser is the one sending it. Nidaris calls its API this way: a `fetch` in a single function, `api()`, which sets the header, translates errors and handles 401.
 
 On the second, Next calls on the server. Internal addresses and keys never leave it, and there is no CORS between Next and the API. In exchange, one more hop and one more place to keep authorization.
 

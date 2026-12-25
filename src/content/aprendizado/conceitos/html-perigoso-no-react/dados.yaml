@@ -7,7 +7,7 @@ cobrado: ["entrevista", "dia-a-dia"]
 cobrado_porque: {"pt": "XSS é pergunta padrão de segurança web, e o atalho aparece em código gerado.", "en": "XSS is a standard web security question, and the shortcut shows up in generated code."}
 portas: []
 prerequisitos: []
-relacionados: ["revisar-react-de-ia", "prompt-injection", "segredo-no-navegador"]
+relacionados: ["xss", "revisar-react-de-ia", "prompt-injection", "segredo-no-navegador"]
 codigo:
   - {"repo": "LocTis", "caminho": "frontend/next.config.mjs", "commit": "f233a6f555fa0fad7066b515d72b1b6524f9493b", "linhas": "1-22"}
 fontes:
@@ -29,4 +29,4 @@ quiz:
       - {"texto": {"pt": "dangerouslySetInnerHTML trocando \\n por br", "en": "dangerouslySetInnerHTML replacing \\n with br"}, "explica": {"pt": "Abre a porta para o resto do HTML.", "en": "It opens the door to all other HTML."}}
       - {"texto": {"pt": "Chaves e white-space: pre-wrap", "en": "Braces and white-space: pre-wrap"}, "explica": {"pt": "Nada é interpretado como HTML.", "en": "Nothing is read as HTML."}, "correta": true}
       - {"texto": {"pt": "eval", "en": "eval"}, "explica": {"pt": "Executa código.", "en": "It executes code."}}
-revisao: {escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

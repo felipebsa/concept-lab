@@ -7,7 +7,7 @@ navegador ──────────────► API
 navegador ──► Next ─────► API ou banco
 ```
 
-No primeiro, o navegador chama a API direto. Precisa de CORS na API e o token fica ao alcance do JavaScript. É o caminho do Nidaris: um `fetch` numa função só, `api()`, que põe o cabeçalho, traduz os erros e trata o 401.
+No primeiro, o navegador chama a API direto. Se são origens diferentes, a API precisa liberar por CORS, e a credencial precisa de cuidado, porque é o navegador que a envia. O Nidaris chama a API assim: um `fetch` numa função só, `api()`, que põe o cabeçalho, traduz os erros e trata o 401.
 
 No segundo, o Next chama no servidor. O endereço interno e as chaves não saem dele, e não há CORS entre Next e API. Em troca, é mais um salto e mais um lugar para manter a autorização.
 
