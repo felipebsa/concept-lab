@@ -17,6 +17,26 @@ Three tests on one patient: how long to see, how long to respond and how much th
 
 The criterion is the 75th percentile of visits, split by mobile and desktop, and a page passes when it meets all three ([web.dev](https://web.dev/articles/vitals), read on 2026-12-24).
 
+## The screen on the customer's phone
+
+<Camadas lang="en" base={`
+  & .tela { max-width: 260px; margin: 0 auto; border: 1px solid var(--border-strong); border-radius: 22px; padding: 14px; }
+  & .capa { border: 1px dashed var(--border-strong); border-radius: 10px; height: 130px; display: grid; place-items: center; text-align: center; padding: 8px; color: var(--ink-muted); }
+  & .aviso-novo, & .btn { display: block; margin-top: 10px; border-radius: 10px; padding: 10px; text-align: center; }
+  & .aviso-novo { background: var(--amber); color: var(--on-amber); }
+  & .btn { background: var(--peach); color: var(--on-peach); font-weight: 600; }
+  & .nota { display: block; font-size: .85rem; margin-top: 10px; text-align: center; color: var(--ink-muted); }
+  & .depois { display: none; }
+`} html={`
+  <div class="tela"><div class="capa"><span class="antes">4 MB photo still downloading</span><span class="depois">Light photo, already on screen</span></div>
+    <span class="aviso-novo">Holiday notice arrived</span><span class="btn">Book</span>
+    <span class="nota"><span class="antes">The button jumped when the notice arrived</span><span class="depois">The tap answers right away</span></span></div>
+`} passos={[
+  { nome: "LCP: light and early photo", motivo: "The cover is the largest element. Smaller and written in the HTML, without lazy, it shows up sooner.", css: "& .capa .antes { display: none; } & .capa .depois { display: inline; } & .capa { border-style: solid; }" },
+  { nome: "CLS: reserved space", motivo: "The notice gets a place from the start, below the button. Nothing pushes what the person was about to tap.", css: "& .tela { display: flex; flex-direction: column; } & .aviso-novo { order: 2; } & .btn { order: 1; } & .nota { order: 3; } & .nota .antes { display: none; }" },
+  { nome: "INP: nothing blocking", motivo: "With no heavy JavaScript at the moment of the tap, the screen reacts quickly.", css: "& .nota .depois { display: inline; }" },
+]} legenda="A teaching drawing of one screen. The three fixes are examples, and each site has to measure its own." />
+
 ## Why not the average
 
 ```python roda

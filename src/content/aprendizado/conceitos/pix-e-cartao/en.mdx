@@ -16,6 +16,23 @@ The [Central Bank manual](https://www.bcb.gov.br/content/estabilidadefinanceira/
 
 For the deposit, the dynamic charge is the one that lets you tie a payment to a slot. If the salon sells a monthly haircut plan, [Pix Automático](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/pix-automatico-FAQ-participantes.pdf) (read on 2026-12-24) debits on a recurring basis after the payer authorises it, and that can be cancelled.
 
+## The slot, from QR to confirmation
+
+<Camadas lang="en" base={`
+  & .res { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  & .res b { display: block; }
+  & .ev { display: none; margin-top: 8px; }
+  & .est { display: block; margin-top: 12px; font-weight: 600; }
+  & .fim-ok { display: none; }
+`} html={`
+  <div class="res"><b>Saturday, 10am · R$ 20 deposit</b><span class="ev um">1. The server creates the charge and stores the identifier</span><span class="ev dois">2. The customer shows a receipt on the screen</span><span class="ev tres">3. The provider notifies the server, which checks amount and identifier</span>
+    <span class="est"><span class="fim-nao">State: pending</span><span class="fim-ok">State: confirmed</span></span></div>
+`} passos={[
+  { nome: "Create the charge", motivo: "The slot starts as pending, tied to a charge your server created.", css: "& .um { display: block; }" },
+  { nome: "Receipt", motivo: "A picture may be of a scheduled payment that was cancelled. The state does not change.", css: "& .dois { display: block; }" },
+  { nome: "Verified confirmation", motivo: "Only the confirmation from the bank or provider, checked on the server, changes the state.", css: "& .tres { display: block; } & .fim-nao { display: none; } & .fim-ok { display: inline; }" },
+]} legenda="A made-up salon. The charge that expires unpaid is missing here, and the exercise asks for it." />
+
 ## The check code
 
 The "copy and paste" string ends in a CRC16, which the standard library computes:

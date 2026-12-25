@@ -1,0 +1,65 @@
+titulo:
+  pt: "quando o horário vira confirmado"
+  en: "when the slot becomes confirmed"
+enunciado:
+  pt: |
+    Escreva `proximo_estado(cobranca, evento)`, que devolve o estado da cobrança depois do evento.
+
+    Só muda o que está `"pendente"`. Vira `"confirmado"` com um evento do tipo `"confirmacao"`, com o mesmo `txid` e os mesmos `centavos`, até `vence_em`. Passado o prazo, um evento que não confirma deixa `"vencido"`. O resto continua `"pendente"`. Considere que o servidor já verificou de onde o evento veio.
+  en: |
+    Write `next_state(charge, event)`, returning the state of the charge after the event.
+
+    Only what is `"pending"` changes. It becomes `"confirmed"` with an event of type `"confirmation"`, with the same `txid` and the same `cents`, up to `expires_at`. After the deadline, an event that does not confirm leaves it `"expired"`. Anything else stays `"pending"`. Assume the server already verified where the event came from.
+dicas:
+  - pt: "Comece pelo que nunca muda: o que já saiu de pendente."
+    en: "Start with what never changes: whatever already left pending."
+  - pt: "Para confirmar, quatro condições precisam valer juntas."
+    en: "To confirm, four conditions must hold together."
+  - pt: "Dinheiro em centavos, como inteiro, evita comparação com casas decimais."
+    en: "Money in cents, as an integer, avoids comparing decimals."
+pt:
+  inicial: |
+    def proximo_estado(cobranca, evento):
+        pass
+  solucao: |
+    def proximo_estado(cobranca, evento):
+        if cobranca["estado"] != "pendente":
+            return cobranca["estado"]
+        if (evento["tipo"] == "confirmacao"
+                and evento.get("txid") == cobranca["txid"]
+                and evento.get("centavos") == cobranca["centavos"]
+                and evento["hora"] <= cobranca["vence_em"]):
+            return "confirmado"
+        if evento["hora"] > cobranca["vence_em"]:
+            return "vencido"
+        return "pendente"
+  testes:
+    - ['proximo_estado({''estado'': ''pendente'', ''txid'': ''a1'', ''centavos'': 2000, ''vence_em'': 100}, {''tipo'': ''confirmacao'', ''txid'': ''a1'', ''centavos'': 2000, ''hora'': 50})', '''confirmado''']
+    - ['proximo_estado({''estado'': ''pendente'', ''txid'': ''a1'', ''centavos'': 2000, ''vence_em'': 100}, {''tipo'': ''comprovante'', ''txid'': ''a1'', ''centavos'': 2000, ''hora'': 50})', '''pendente''']
+    - ['proximo_estado({''estado'': ''pendente'', ''txid'': ''a1'', ''centavos'': 2000, ''vence_em'': 100}, {''tipo'': ''confirmacao'', ''txid'': ''a1'', ''centavos'': 1, ''hora'': 50})', '''pendente''']
+    - ['proximo_estado({''estado'': ''pendente'', ''txid'': ''a1'', ''centavos'': 2000, ''vence_em'': 100}, {''tipo'': ''confirmacao'', ''txid'': ''b2'', ''centavos'': 2000, ''hora'': 50})', '''pendente''']
+    - ['proximo_estado({''estado'': ''pendente'', ''txid'': ''a1'', ''centavos'': 2000, ''vence_em'': 100}, {''tipo'': ''comprovante'', ''txid'': ''a1'', ''centavos'': 2000, ''hora'': 101})', '''vencido''']
+    - ['proximo_estado({''estado'': ''confirmado'', ''txid'': ''a1'', ''centavos'': 2000, ''vence_em'': 100}, {''tipo'': ''comprovante'', ''txid'': ''a1'', ''centavos'': 2000, ''hora'': 500})', '''confirmado''']
+en:
+  inicial: |
+    def next_state(charge, event):
+        pass
+  solucao: |
+    def next_state(charge, event):
+        if charge["state"] != "pending":
+            return charge["state"]
+        if (event["type"] == "confirmation"
+                and event.get("txid") == charge["txid"]
+                and event.get("cents") == charge["cents"]
+                and event["time"] <= charge["expires_at"]):
+            return "confirmed"
+        if event["time"] > charge["expires_at"]:
+            return "expired"
+        return "pending"
+  testes:
+    - ['next_state({''state'': ''pending'', ''txid'': ''a1'', ''cents'': 2000, ''expires_at'': 100}, {''type'': ''confirmation'', ''txid'': ''a1'', ''cents'': 2000, ''time'': 50})', '''confirmed''']
+    - ['next_state({''state'': ''pending'', ''txid'': ''a1'', ''cents'': 2000, ''expires_at'': 100}, {''type'': ''receipt'', ''txid'': ''a1'', ''cents'': 2000, ''time'': 50})', '''pending''']
+    - ['next_state({''state'': ''pending'', ''txid'': ''a1'', ''cents'': 2000, ''expires_at'': 100}, {''type'': ''confirmation'', ''txid'': ''a1'', ''cents'': 1, ''time'': 50})', '''pending''']
+    - ['next_state({''state'': ''pending'', ''txid'': ''a1'', ''cents'': 2000, ''expires_at'': 100}, {''type'': ''confirmation'', ''txid'': ''b2'', ''cents'': 2000, ''time'': 50})', '''pending''']
+    - ['next_state({''state'': ''pending'', ''txid'': ''a1'', ''cents'': 2000, ''expires_at'': 100}, {''type'': ''receipt'', ''txid'': ''a1'', ''cents'': 2000, ''time'': 101})', '''expired''']
+    - ['next_state({''state'': ''confirmed'', ''txid'': ''a1'', ''cents'': 2000, ''expires_at'': 100}, {''type'': ''receipt'', ''txid'': ''a1'', ''cents'': 2000, ''time'': 500})', '''confirmed''']

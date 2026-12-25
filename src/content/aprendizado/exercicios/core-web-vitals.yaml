@@ -1,0 +1,55 @@
+titulo:
+  pt: "a página passa ou não?"
+  en: "does the page pass?"
+enunciado:
+  pt: |
+    Escreva `reprovadas(lcp, inp, cls)`. Cada argumento é uma lista com o valor de cada visita (LCP em segundos, INP em milissegundos).
+
+    Devolva as medidas que não passam, na ordem `"LCP"`, `"INP"`, `"CLS"`. Vale o percentil 75 pela posição mais próxima, como no texto, e os limites são 2,5 s, 200 ms e 0,1. Ficar exatamente no limite passa.
+  en: |
+    Write `failing(lcp, inp, cls)`. Each argument is a list with the value of each visit (LCP in seconds, INP in milliseconds).
+
+    Return the measures that fail, in the order `"LCP"`, `"INP"`, `"CLS"`. Use the 75th percentile by nearest rank, as in the text; the limits are 2.5 s, 200 ms and 0.1. Sitting exactly on the limit passes.
+dicas:
+  - pt: "Média não serve: uma visita muito ruim em quatro não reprova."
+    en: "The average will not do: one very bad visit in four does not fail."
+  - pt: "Ordene e pegue a posição que cobre 75% das visitas, arredondando para cima."
+    en: "Sort and take the position that covers 75% of visits, rounding up."
+  - pt: "A mesma função de p75 serve às três listas; só o limite muda."
+    en: "The same p75 function serves the three lists; only the limit changes."
+pt:
+  inicial: |
+    def reprovadas(lcp, inp, cls):
+        pass
+  solucao: |
+    def p75(v):
+        v = sorted(v)
+        return v[-(-len(v) * 75 // 100) - 1]
+
+    def reprovadas(lcp, inp, cls):
+        limites = {"LCP": (lcp, 2.5), "INP": (inp, 200), "CLS": (cls, 0.1)}
+        return [nome for nome, (v, teto) in limites.items() if p75(v) > teto]
+  testes:
+    - ['reprovadas([1.2, 1.3, 1.4, 1.5, 1.6, 3.8, 4.0, 4.2], [90, 100, 110, 120], [0, 0, 0.05, 0.05])', '[''LCP'']']
+    - ['reprovadas([1.0] * 3 + [9.0], [50] * 4, [0.0] * 4)', '[]']
+    - ['reprovadas([2.5] * 4, [200] * 4, [0.1] * 4)', '[]']
+    - ['reprovadas([3.0] * 4, [250] * 4, [0.3] * 4)', '[''LCP'', ''INP'', ''CLS'']']
+    - ['reprovadas([2.0] * 4, [500, 100, 100, 400], [0.0] * 4)', '[''INP'']']
+en:
+  inicial: |
+    def failing(lcp, inp, cls):
+        pass
+  solucao: |
+    def p75(v):
+        v = sorted(v)
+        return v[-(-len(v) * 75 // 100) - 1]
+
+    def failing(lcp, inp, cls):
+        limites = {"LCP": (lcp, 2.5), "INP": (inp, 200), "CLS": (cls, 0.1)}
+        return [nome for nome, (v, teto) in limites.items() if p75(v) > teto]
+  testes:
+    - ['failing([1.2, 1.3, 1.4, 1.5, 1.6, 3.8, 4.0, 4.2], [90, 100, 110, 120], [0, 0, 0.05, 0.05])', '[''LCP'']']
+    - ['failing([1.0] * 3 + [9.0], [50] * 4, [0.0] * 4)', '[]']
+    - ['failing([2.5] * 4, [200] * 4, [0.1] * 4)', '[]']
+    - ['failing([3.0] * 4, [250] * 4, [0.3] * 4)', '[''LCP'', ''INP'', ''CLS'']']
+    - ['failing([2.0] * 4, [500, 100, 100, 400], [0.0] * 4)', '[''INP'']']
