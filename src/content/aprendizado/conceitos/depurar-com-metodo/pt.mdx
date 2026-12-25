@@ -44,6 +44,29 @@ Sete, e não 100. O `git bisect` usa a mesma ideia com commits: você diz uma ve
 
 A redução pela metade supõe um culpado só. Se o erro depende de dois itens juntos, ela pode perder o par.
 
+## Um caso do começo ao fim
+
+A queixa: "o desconto sai errado em algumas compras". Reproduza com o menor caso, depois com o seguinte:
+
+```python roda
+def total(precos, desconto=0):
+    soma = 0
+    for p in precos:
+        soma += p
+        soma -= desconto
+    return soma
+
+for caso in ([100], [100, 100]):
+    print(len(caso), total(caso, 10))
+```
+
+```text saida
+1 90
+2 180
+```
+
+Com um item dá 90, certo. Com dois dá 180, e o esperado era 190. A hipótese agora é precisa: o desconto está sendo tirado **uma vez por item**. Olhando o laço, a subtração está indentada dentro dele. O conserto é tirar um nível de indentação, e o teste que fica é o de dois itens, porque o de um só nunca teria acusado nada.
+
 ## Uma analogia
 
 Achar a lâmpada queimada num pisca-pisca testando metade de cada vez. A comparação falha quando há duas causas, ou quando o erro aparece só às vezes.

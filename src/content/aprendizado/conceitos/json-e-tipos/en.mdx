@@ -38,6 +38,35 @@ Numbers have traps too. Python's `json` writes `NaN`, which the standard does no
 9007199254740992
 ```
 
+## Make the round trip
+
+For dates and money, the agreement must hold on both sides. ISO 8601 text with a time zone and an integer of cents (`quando` is when, `centavos` cents):
+
+```python roda
+import json
+from datetime import datetime, timezone
+
+quando = datetime(2026, 3, 1, 12, 0,
+                  tzinfo=timezone.utc)
+corpo = json.dumps({
+    "quando": quando.isoformat(),
+    "centavos": 150000})
+print(corpo)
+
+lido = json.loads(corpo)
+print(type(lido["quando"]).__name__)
+print(datetime.fromisoformat(
+    lido["quando"]) == quando)
+```
+
+```text saida
+{"quando": "2026-03-01T12:00:00+00:00", "centavos": 150000}
+str
+True
+```
+
+The date arrives as `str`, and the reader converts it back. Without `+00:00`, each side could assume its own zone, and a midnight due date would change day. The field name `centavos` helps too: the unit is written in it, so nobody reads 150000 as a hundred and fifty thousand.
+
 ## An analogy
 
 It is like sending a cake through a postal form: the recipe fits, the cake does not. The comparison breaks because nobody warns you something changed; the data arrives looking right.

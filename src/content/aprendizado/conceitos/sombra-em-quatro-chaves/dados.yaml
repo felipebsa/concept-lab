@@ -34,7 +34,7 @@ quiz:
         explica: { pt: "A sombra é calculada a partir de uma imagem de profundidade; mais pontos, borda mais fina.", en: "The shadow comes from a depth image; more texels, finer edge." }
       - texto: { pt: "Mudar o bias", en: "Change the bias" }
         explica: { pt: "Bias trata listras na superfície, não a resolução da borda.", en: "Bias treats stripes on the surface, not edge resolution." }
-      - texto: { pt: "Aumentar o pixel ratio para 4", en: "Raise pixel ratio to 4" }
+      - texto: { pt: "Aumentar o pixel ratio do renderizador para quatro, que afina a sombra", en: "Raise the renderer pixel ratio to four, which sharpens the shadow" }
         explica: { pt: "A tela fica mais cara e o mapa de sombra continua do mesmo tamanho.", en: "The screen gets costlier and the shadow map stays the same size." }
   - pergunta: { pt: "Três luzes com castShadow. Por que isso pesa?", en: "Three lights with castShadow. Why is it heavy?" }
     alternativas:
@@ -43,6 +43,6 @@ quiz:
         explica: { pt: "A luz precisa ver a cena do ponto dela. Uma PointLight com sombra precisa de seis vistas.", en: "The light must see the scene from its position. A shadowed PointLight needs six views." }
       - texto: { pt: "Cada uma baixa uma textura da internet", en: "Each downloads a texture" }
         explica: { pt: "O mapa é gerado no aparelho.", en: "The map is generated on the device." }
-      - texto: { pt: "O navegador limita a uma sombra", en: "The browser limits you to one shadow" }
+      - texto: { pt: "O navegador só calcula uma sombra por vez e enfileira as outras", en: "The browser computes one shadow at a time and queues the others" }
         explica: { pt: "Ele aceita várias; o problema é o custo.", en: "It accepts several; the problem is cost." }
 revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }

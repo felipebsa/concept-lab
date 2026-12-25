@@ -38,6 +38,29 @@ ação
 
 Os bytes são iguais. Só a leitura mudou. Quando você vê `Ã` seguido de um símbolo, é quase sempre UTF-8 lido como Latin-1 ou parecido.
 
+## O erro no sentido contrário
+
+Um arquivo gravado em Latin-1 e lido como UTF-8 não vira `Ã`: o programa para.
+
+```python roda
+dados = "João".encode("latin-1")
+
+try:
+    dados.decode("utf-8")
+except UnicodeDecodeError as erro:
+    print(erro.reason, "na posição",
+          erro.start)
+
+print(dados.decode("utf-8", "replace"))
+```
+
+```text saida
+invalid continuation byte na posição 2
+Jo�o
+```
+
+A mensagem completa do Python é um `UnicodeDecodeError` que diz o byte e a posição. Parar é bom, porque nada foi corrompido. `errors="replace"` faz a leitura seguir trocando o que não entende por `�`, e a letra original **se perde** se você gravar o resultado. Use para inspecionar um arquivo, não para importar clientes. O certo é descobrir a codificação de origem e ler com ela.
+
 ## Uma analogia
 
 Uma partitura lida com a clave errada: as marcas no papel são as mesmas, a música sai outra. A comparação falha porque aqui o erro pode ser gravado por cima, e desfazer depois de várias voltas nem sempre é possível.

@@ -21,7 +21,7 @@ quiz:
       - correta: true
         texto: { pt: "Se o cubo foi adicionado com scene.add", en: "Whether the cube was added with scene.add" }
         explica: { pt: "Criar a malha não a coloca na cena. O renderizador só desenha o que está nela.", en: "Creating the mesh does not put it in the scene. The renderer only draws what is inside it." }
-      - texto: { pt: "Se falta uma luz", en: "Whether a light is missing" }
+      - texto: { pt: "Se falta uma luz apontada para a frente do cubo", en: "Whether a light pointing at the front of the cube is missing" }
         explica: { pt: "Sem luz o objeto apareceria como silhueta preta contra o fundo, e não sumiria.", en: "Without light the object would show as a black shape against the background, not vanish." }
       - texto: { pt: "Se o antialias está ligado", en: "Whether antialias is on" }
         explica: { pt: "Antialias só suaviza bordas de algo que já aparece.", en: "Antialias only smooths the edges of something already visible." }
@@ -30,7 +30,7 @@ quiz:
       - correta: true
         texto: { pt: "Nada do cubo: a câmera está dentro dele", en: "Nothing of the cube: the camera is inside it" }
         explica: { pt: "Por padrão só o lado de fora das faces é desenhado, então de dentro não se vê nada.", en: "By default only the outer side of faces is drawn, so from inside nothing shows." }
-      - texto: { pt: "O cubo ocupando a tela inteira", en: "The cube filling the screen" }
+      - texto: { pt: "O cubo ocupando a tela inteira, visto por dentro", en: "The cube filling the whole screen, seen from inside" }
         explica: { pt: "Isso aconteceria com o material de dois lados (side: DoubleSide). O padrão é só a frente.", en: "That would happen with a double-sided material (side: DoubleSide). The default is front only." }
       - texto: { pt: "Um erro no console", en: "A console error" }
         explica: { pt: "Para o three.js é uma cena válida: ele desenha o que a câmera alcança, que é nada.", en: "To three.js it is a valid scene: it draws what the camera reaches, which is nothing." }
@@ -39,7 +39,7 @@ quiz:
       - correta: true
         texto: { pt: "Atualizar camera.aspect, chamar updateProjectionMatrix e setSize", en: "Update camera.aspect, call updateProjectionMatrix and setSize" }
         explica: { pt: "A proporção da câmera precisa acompanhar a do canvas, e a matriz só muda quando você pede.", en: "The camera ratio must follow the canvas, and the matrix only changes when you ask." }
-      - texto: { pt: "Chamar render uma vez depois do resize", en: "Call render once after the resize" }
+      - texto: { pt: "Chamar render uma vez depois do resize, sem mexer na câmera nem no canvas", en: "Call render once after the resize, without touching the camera or the canvas" }
         explica: { pt: "Desenharia de novo com a proporção antiga.", en: "It would redraw with the old ratio." }
       - texto: { pt: "Aumentar o fov", en: "Increase the fov" }
         explica: { pt: "Muda o quanto se vê na vertical, e a distorção continua.", en: "It changes how much you see vertically, and the distortion stays." }
