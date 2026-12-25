@@ -16,7 +16,7 @@ quiz:
   - pergunta: {"pt": "Você renomeou uma coluna no modelo e usou autogenerate. O que o rascunho faz?", "en": "You renamed a column in the model and used autogenerate. What does the draft do?"}
     alternativas:
       - {"texto": {"pt": "Apaga a antiga e cria uma nova, perdendo os dados", "en": "Drops the old one and adds a new one, losing data"}, "explica": {"pt": "O autogenerate não reconhece renomeação. Troque por alter_column.", "en": "Autogenerate does not detect renames. Change it to alter_column."}, "correta": true}
-      - {"texto": {"pt": "Renomeia preservando os dados", "en": "Renames keeping data"}, "explica": {"pt": "A documentação diz que ele não detecta.", "en": "The documentation says it cannot detect it."}}
+      - {"texto": {"pt": "Renomeia a coluna e preserva os dados que já estavam nela", "en": "Renames the column and keeps the data already stored in it"}, "explica": {"pt": "A documentação diz que ele não detecta.", "en": "The documentation says it cannot detect it."}}
       - {"texto": {"pt": "Não faz nada", "en": "Nothing"}, "explica": {"pt": "Ele vê uma coluna sumir e outra surgir.", "en": "It sees one column vanish and another appear."}}
   - pergunta: {"pt": "Como o Alembic sabe o que falta aplicar?", "en": "How does Alembic know what is left to apply?"}
     alternativas:
@@ -26,6 +26,6 @@ quiz:
   - pergunta: {"pt": "Editar uma migração que já rodou em produção é boa ideia?", "en": "Is editing a migration that already ran in production a good idea?"}
     alternativas:
       - {"texto": {"pt": "Não: crie uma nova", "en": "No: create a new one"}, "explica": {"pt": "Os bancos que já passaram por ela não a rodam de novo.", "en": "Databases past it will not run it again."}, "correta": true}
-      - {"texto": {"pt": "Sim, é mais limpo", "en": "Yes, it is cleaner"}, "explica": {"pt": "Ambientes ficariam diferentes.", "en": "Environments would drift apart."}}
+      - {"texto": {"pt": "Sim, o banco percebe a mudança e aplica o arquivo de novo", "en": "Yes, the database notices the change and applies the file again"}, "explica": {"pt": "Ambientes ficariam diferentes.", "en": "Environments would drift apart."}}
       - {"texto": {"pt": "Só se for pequena", "en": "Only if small"}, "explica": {"pt": "O tamanho não muda o problema.", "en": "Size does not change the problem."}}
 revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}

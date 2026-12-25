@@ -2,6 +2,7 @@
  * `npm run conferir`: conferência geral das aulas (Q01).
  * Falhas: ids e referências, paridade entre PT e EN, "Explique você" e links internos.
  * Pendências de conteúdo: tamanho do conceito e a parte "Como cobram isso".
+ * Avisos: trilhas em que a resposta certa do quiz é quase sempre a mais comprida (não reprova).
  * Os links são conferidos no site gerado, então rode `npm run build` antes.
  */
 import { existsSync, globSync, readFileSync } from "node:fs";
@@ -17,12 +18,14 @@ const yamls = (padrao: string) =>
   globSync(`${RAIZ}/${padrao}`).sort().map((arquivo) => ({ partes: partes(arquivo), dados: parse(ler(arquivo)) }));
 const nome = (p: string[]) => p.at(-1)!.replace(/\.(yaml|mdx)$/, "");
 
+type Questao = { alternativas: { correta?: boolean; texto: { pt: string; en: string } }[] };
+
 const trilhas = yamls("trilhas/*.yaml").map((t) => ({ id: nome(t.partes), aulas: t.dados.aulas as string[] }));
 const aulas = yamls("aulas/*/*.yaml").map((a) => ({ id: `${a.partes.at(-2)}/${nome(a.partes)}`, conceitos: a.dados.conceitos as string[] }));
 const conceitos = yamls("conceitos/*/dados.yaml").map((c) => ({
   pasta: c.partes.at(-2)!, id: c.dados.id as string, trilha: c.dados.trilha as string,
   prerequisitos: (c.dados.prerequisitos ?? []) as string[], relacionados: (c.dados.relacionados ?? []) as string[],
-  cobrado: (c.dados.cobrado ?? []) as string[], pergunta: c.dados.pergunta as { pt: string; en: string },
+  cobrado: (c.dados.cobrado ?? []) as string[], quiz: (c.dados.quiz ?? []) as Questao[], pergunta: c.dados.pergunta as { pt: string; en: string },
 }));
 const textos = globSync(`${RAIZ}/conceitos/*/*.mdx`).map((p) => `${partes(p).at(-2)}/${nome(partes(p))}`);
 const perguntas = yamls("perguntas/*.yaml").map((p) => ({ arquivo: nome(p.partes), id: p.dados.id as string, conceitos: (p.dados.conceitos ?? []) as string[] }));
@@ -82,8 +85,24 @@ else {
   for (const [href, pagina] of quebrados) falhas.push(`link quebrado ${href} (em ${pagina})`);
 }
 
+// Aviso, não falha: se a certa é quase sempre a mais comprida, dá para acertar sem saber. Com 3 opções, o esperado é perto de 33%.
+const LIMITE = 45;
+const avisos: string[] = [];
+for (const lang of ["pt", "en"] as const) {
+  for (const t of trilhas) {
+    const questoes = conceitos.filter((c) => c.trilha === t.id).flatMap((c) => c.quiz);
+    const compridas = questoes.filter((q) => {
+      const certa = q.alternativas.find((a) => a.correta)!.texto[lang].length;
+      return q.alternativas.every((a) => a.correta || a.texto[lang].length < certa);
+    }).length;
+    const parte = questoes.length ? Math.round((100 * compridas) / questoes.length) : 0;
+    if (parte > LIMITE) avisos.push(`${t.id} (${lang.toUpperCase()}): a certa é a mais comprida em ${parte}% de ${questoes.length} perguntas`);
+  }
+}
+
 const imprimir = (titulo: string, lista: string[]) => console.log(`\n${titulo}: ${lista.length}\n${lista.map((x) => `  ${x}`).join("\n")}`);
 console.log(`${trilhas.length} trilhas, ${aulas.length} aulas, ${conceitos.length} conceitos`);
 imprimir("Falhas", falhas);
 imprimir("Pendências de conteúdo", pendencias);
+imprimir("Avisos do quiz", avisos);
 process.exitCode = falhas.length || pendencias.length ? 1 : 0;

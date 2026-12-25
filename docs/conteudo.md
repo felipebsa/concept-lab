@@ -154,4 +154,4 @@ Gráfico de mercado: um arquivo em `mercado/<id>.yaml`. `fonte`, `url`, `licenca
 
 O build para e diz o arquivo quando uma ligação aponta para algo que não existe.
 
-`npm run build && npm run conferir` faz a conferência geral: ids e referências, paridade entre PT e EN, links internos no site gerado, conceitos fora de 500 a 1.200 palavras e sem a parte "Como cobram isso". Sai com erro enquanto houver algum item.
+`npm run build && npm run conferir` faz a conferência geral: ids e referências, paridade entre PT e EN, links internos no site gerado, conceitos fora de 500 a 1.200 palavras e sem a parte "Como cobram isso". Sai com erro enquanto houver falha ou pendência. Também avisa, por trilha, quando a resposta certa do quiz é a mais comprida em mais de 45% das perguntas.
