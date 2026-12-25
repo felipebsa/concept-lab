@@ -58,6 +58,8 @@ int main() {
 
 A entrada usada foi a do exemplo.
 
+Repare que `melhor` é comparado antes mesmo de a janela ter `k` dias. Aqui isso não erra, porque nenhuma venda é negativa: completar a janela nunca diminui a soma. Se o enunciado permitisse valores negativos, seria preciso comparar só a partir de `i >= k - 1` e começar `melhor` com a primeira janela completa, não com zero.
+
 ## O tipo
 
 A soma pode chegar a 10 bilhões. Em `int`, três parcelas de um bilhão já estouram:

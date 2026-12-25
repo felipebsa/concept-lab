@@ -74,7 +74,8 @@ int main(void) {
 ```
 
 ```text
-LeakSanitizer: 100 bytes
+ERROR: LeakSanitizer: detected memory leaks
+Direct leak of 100 byte(s) in 1 object(s)
 ```
 
 Those are 100 bytes nobody can release any more. In a program running all day, this grows until memory runs out.

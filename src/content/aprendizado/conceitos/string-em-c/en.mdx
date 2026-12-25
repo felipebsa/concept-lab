@@ -80,7 +80,7 @@ nao cabe
 name[strcspn(name, "\n")] = '\0';
 ```
 
-This is safer than `name[strlen(name) - 1]`: if the line comes empty at end of file, `strlen` is zero and the index becomes -1.
+This is safer than `name[strlen(name) - 1]`: if the last line of the file has no newline, that one would erase a letter, and with empty text the index would fall outside the array. Also check whether `fgets` returned `NULL`: then nothing was read.
 
 To compare use `strcmp(a, b) == 0`. `a == b` compares addresses.
 

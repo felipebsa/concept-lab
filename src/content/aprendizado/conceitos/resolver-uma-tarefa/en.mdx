@@ -58,6 +58,8 @@ int main() {
 
 The input used was the sample one.
 
+Note that `melhor` is compared even before the window holds `k` days. That is safe here because no sale is negative: completing the window never lowers the sum. If the statement allowed negative values, you would compare only from `i >= k - 1` and start `melhor` with the first full window, not with zero.
+
 ## The type
 
 The sum can reach 10 billion. In an `int`, three terms of one billion already overflow:

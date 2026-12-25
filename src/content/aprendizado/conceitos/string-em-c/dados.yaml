@@ -9,9 +9,9 @@ cobrado_porque: {"pt": "Cai em prova de C e da OBI, e em entrevista de quem pede
 portas: []
 prerequisitos: ["vetor-em-c"]
 relacionados: ["leitura-de-entrada"]
-codigo: [{"repo": "felipebsa/Language-C", "caminho": "Lesson03/string_info.c", "commit": "62a61ce6f7e521d5431a5964eeffc1d16b7f819c", "linhas": "6-20"}]
+codigo: [{"repo": "felipebsa/Language-C", "caminho": "Lesson03/string_info.c", "commit": "62a61ce6f7e521d5431a5964eeffc1d16b7f819c", "linhas": "6-17"}]
 fontes:
-  - {"titulo": "cppreference: Array declaration", "url": "https://en.cppreference.com/w/c/language/array", "acessado": "2026-12-24"}
+  - {"titulo": "cppreference: Null-terminated byte strings", "url": "https://en.cppreference.com/w/c/string/byte", "acessado": "2026-12-24"}
   - {"titulo": "Clang: AddressSanitizer", "url": "https://clang.llvm.org/docs/AddressSanitizer.html", "acessado": "2026-12-24"}
 quiz:
   - pergunta: {"pt": "Quantas posições para guardar \"casa\"?", "en": "How many slots to store a four letter word?"}
@@ -28,5 +28,5 @@ quiz:
     alternativas:
       - {"correta": true, "texto": {"pt": "O \\n, se couber", "en": "The newline, if it fits"}, "explica": {"pt": "Por isso costuma ser removido.", "en": "That is why it is usually removed."}}
       - {"texto": {"pt": "Nada", "en": "Nothing"}, "explica": {"pt": "Guarda a quebra.", "en": "It keeps the break."}}
-      - {"texto": {"pt": "Um espaço", "en": "A space"}, "explica": {"pt": "Não.", "en": "No."}}
-revisao: { escrito_por: ia, revisado_por_ia: false, revisado_por_felipe: false }
+      - {"texto": {"pt": "Um espaço", "en": "A space"}, "explica": {"pt": "fgets não acrescenta espaço; só o nulo no fim.", "en": "fgets adds no space, only the final null."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

@@ -80,7 +80,7 @@ nao cabe
 nome[strcspn(nome, "\n")] = '\0';
 ```
 
-Essa forma é mais segura que `nome[strlen(nome) - 1]`: se a linha vier vazia no fim do arquivo, o `strlen` é zero e o índice vira -1.
+Essa forma é mais segura que `nome[strlen(nome) - 1]`: se a última linha do arquivo vier sem quebra, aquela apagaria uma letra do texto, e com o texto vazio o índice cairia fora do vetor. Confira também se `fgets` devolveu `NULL`: aí não houve leitura.
 
 Para comparar, use `strcmp(a, b) == 0`. `a == b` compara endereços.
 
