@@ -6,9 +6,13 @@
  */
 import type { Lang } from "../../i18n/aprendizado";
 import "../../styles/aprendizado/camadas.css";
-interface Props { lang: Lang; html: string; base: string; passos: { nome: string; motivo: string; css: string }[]; legenda?: string }
-const { lang, html, base, passos, legenda } = Astro.props;
-const t = lang === "pt"
+interface Props { lang: Lang; html: string; base: string; passos: { nome: string; motivo: string; css: string }[]; legenda?: string; /** Os passos revelam respostas, em vez de consertar uma tela. */ revela?: boolean }
+const { lang, html, base, passos, legenda, revela = false } = Astro.props;
+const t = revela
+  ? lang === "pt"
+    ? { antes: "Início", grupo: "Passos, um por vez", inicio: "Tente responder cada linha antes de abrir os passos.", lista: "Passo a passo" }
+    : { antes: "Start", grupo: "Steps, one at a time", inicio: "Try to answer each line before opening the steps.", lista: "Step by step" }
+  : lang === "pt"
   ? { antes: "Antes", grupo: "Mudanças, uma por vez", inicio: "Esta é a tela antes de qualquer mudança. O que incomoda você nela?", lista: "O que mudou" }
   : { antes: "Before", grupo: "Changes, one at a time", inicio: "This is the screen before any change. What bothers you about it?", lista: "What changed" };
 const id = `camadas-${Math.random().toString(36).slice(2, 8)}`;

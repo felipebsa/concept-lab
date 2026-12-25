@@ -47,6 +47,27 @@ Adding 20% to cost gives a profit of 180, which is 16.7% of the price. For profi
 
 Sebrae's guide defines margin as a percentage added to cost and, in its examples, shows percentages computed over the price. Say which one you use.
 
+## What the price is made of
+
+<Camadas revela lang="en" base={`
+  & .res { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  & .res b { display: block; }
+  & .ln { padding: 8px 0; border-bottom: 1px solid var(--border); }
+  & .ln small { display: none; color: var(--ink-muted); }
+`} html={`
+  <div class="res"><b>Salão Exemplo website (made up)</b>
+    <div class="ln l1"><span>Your time</span><small>20 h × R$ 40 = R$ 800</small></div>
+    <div class="ln l2"><span>Direct costs</span><small>R$ 100</small></div>
+    <div class="ln l3"><span>Profit of 20% of the price</span><small>R$ 225</small></div>
+    <div class="ln l4"><span>Price</span><small>R$ 1,125</small></div>
+  </div>
+`} passos={[
+  { nome: "Time", motivo: "Work counts as a cost, at your hourly rate. It is not the profit.", css: "& .l1 small { display: block; }" },
+  { nome: "Costs", motivo: "Added to time, they give a cost of 900.", css: "& .l2 small { display: block; }" },
+  { nome: "Profit", motivo: "For profit to be 20% of the price, divide 900 by 0.80.", css: "& .l3 small { display: block; }" },
+  { nome: "Price", motivo: "The sum of the three parts. Taxes come in according to your tax regime.", css: "& .l4 small { display: block; }" },
+]} legenda="Made-up numbers without taxes, to show the method." />
+
 ## When the estimate is wrong
 
 ```python roda

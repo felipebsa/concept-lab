@@ -40,6 +40,27 @@ The text check is rudimentary, but it separates the stages.
 
 For each test case, note which passage should come back. Measure in how many it appears among the top. [Anthropic uses the same idea](https://www.anthropic.com/engineering/contextual-retrieval) when it talks about failure rate in the top 20. A trick to create cases: take a passage, ask a model for a question it answers, and see whether search returns it. Review the questions: generated ones tend to reuse the passage's words and make it too easy.
 
+## Where the answer got lost
+
+<Camadas revela lang="en" base={`
+  & .res { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  & .res b { display: block; }
+  & .ln { padding: 8px 0; border-bottom: 1px solid var(--border); }
+  & .ln small { display: none; color: var(--ink-muted); }
+`} html={`
+  <div class="res"><b>Question: can a sale item be exchanged?</b>
+    <div class="ln l1"><span>1. The document</span><small>Does the policy say so? Is it right and current?</small></div>
+    <div class="ln l2"><span>2. The index</span><small>Was the passage loaded, and is it whole?</small></div>
+    <div class="ln l3"><span>3. The passages sent</span><small>Was the right passage in the request?</small></div>
+    <div class="ln l4"><span>4. The answer</span><small>Does it respect the passage it got?</small></div>
+  </div>
+`} passos={[
+  { nome: "Document", motivo: "If the policy is wrong or silent on the subject, the fix is to write it.", css: "& .l1 small { display: block; }" },
+  { nome: "Index", motivo: "Search for the text in the index before touching the model.", css: "& .l2 small { display: block; }" },
+  { nome: "Retrieval", motivo: "Missing from the saved request: the search failed.", css: "& .l3 small { display: block; }" },
+  { nome: "Generation", motivo: "The passage arrived and the answer contradicts it: generation failed.", css: "& .l4 small { display: block; }" },
+]} legenda="The path of one question, with the points you can inspect." />
+
 ## An analogy
 
 It is like a doctor: before the medicine, find out whether the problem is in the test or in the reading of it.

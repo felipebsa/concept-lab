@@ -37,6 +37,27 @@ Defina um teto de gasto e um limite por usuário no seu código. A [documentaç�
 
 Guarde a versão do prompt e do modelo em configuração. Voltar passa a ser trocar um valor, e o conjunto de casos diz se a volta funcionou.
 
+## Uma linha do registro
+
+<Camadas revela lang="pt" base={`
+  & .res { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  & .res b { display: block; }
+  & .ln { padding: 8px 0; border-bottom: 1px solid var(--border); }
+  & .ln small { display: none; color: var(--ink-muted); }
+`} html={`
+  <div class="res"><b>Chamada de sexta, 22h (exemplo)</b>
+    <div class="ln l1"><span>versão do prompt: v2</span><small>Diz o que voltar</small></div>
+    <div class="ln l2"><span>tokens de entrada: 9.000</span><small>Antes eram 2.000</small></div>
+    <div class="ln l3"><span>motivo de parada: fim</span><small>A resposta não foi cortada</small></div>
+    <div class="ln l4"><span>texto da conversa: não guardado</span><small>Pode ter dado pessoal</small></div>
+  </div>
+`} passos={[
+  { nome: "Versão", motivo: "Sem ela, você sabe que piorou e não sabe o que desfazer.", css: "& .l1 small { display: block; }" },
+  { nome: "Tokens", motivo: "É onde o custo aparece primeiro.", css: "& .l2 small { display: block; }" },
+  { nome: "Parada", motivo: "Mostra resposta cortada ou erro sem abrir a conversa.", css: "& .l3 small { display: block; }" },
+  { nome: "O que não guardar", motivo: "Guardar texto é outra decisão, com prazo e acesso definidos.", css: "& .l4 small { display: block; }" },
+]} legenda="Valores inventados. Comece com poucos campos e acrescente quando uma pergunta ficar sem resposta." />
+
 ## Uma analogia
 
 É o painel do carro: você não dirige olhando o motor.

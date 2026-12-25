@@ -37,6 +37,27 @@ Set a spend cap and a per-user limit in your code. The [errors page](https://pla
 
 Keep the prompt and model version in configuration. Rolling back becomes changing a value, and the case set says whether it worked.
 
+## One line of the log
+
+<Camadas revela lang="en" base={`
+  & .res { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  & .res b { display: block; }
+  & .ln { padding: 8px 0; border-bottom: 1px solid var(--border); }
+  & .ln small { display: none; color: var(--ink-muted); }
+`} html={`
+  <div class="res"><b>Friday call, 10pm (example)</b>
+    <div class="ln l1"><span>prompt version: v2</span><small>Tells you what to roll back</small></div>
+    <div class="ln l2"><span>input tokens: 9,000</span><small>It used to be 2,000</small></div>
+    <div class="ln l3"><span>stop reason: end</span><small>The answer was not cut off</small></div>
+    <div class="ln l4"><span>conversation text: not stored</span><small>It may hold personal data</small></div>
+  </div>
+`} passos={[
+  { nome: "Version", motivo: "Without it, you know it got worse and not what to undo.", css: "& .l1 small { display: block; }" },
+  { nome: "Tokens", motivo: "This is where cost shows up first.", css: "& .l2 small { display: block; }" },
+  { nome: "Stop", motivo: "Shows a truncated answer or an error without opening the conversation.", css: "& .l3 small { display: block; }" },
+  { nome: "What not to keep", motivo: "Storing text is a separate decision, with a set period and access.", css: "& .l4 small { display: block; }" },
+]} legenda="Made-up values. Start with few fields and add one when a question has no answer." />
+
 ## An analogy
 
 It is a car's dashboard: you do not drive looking at the engine.
