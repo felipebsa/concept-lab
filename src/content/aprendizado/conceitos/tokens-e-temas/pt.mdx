@@ -1,0 +1,51 @@
+O verde da marca está escrito em quarenta lugares como `#2f6f5e`.
+
+## Um nome para a cor
+
+```css
+@import "tailwindcss";
+
+@theme {
+  --color-marca: #2f6f5e;
+}
+```
+
+<Palpite pergunta="Que CSS sai de bg-marca? E de dark:bg-black, sem configurar o modo escuro?">
+
+Compilado com a versão 4.3.5:
+
+```css
+.bg-marca { background-color:
+  var(--color-marca); }
+@media (prefers-color-scheme: dark) {
+  .dark\:bg-black { background-color:
+    var(--color-black); }
+}
+```
+
+</Palpite>
+
+## Com botão
+
+```css
+@custom-variant dark
+  (&:where(.dark, .dark *));
+```
+
+Agora `dark:` vale sob um elemento com a classe `dark`. Guardar a escolha é com o seu JavaScript. Tutoriais com `tailwind.config.js` são do v3. [Tema](https://tailwindcss.com/docs/theme), [dark mode](https://tailwindcss.com/docs/dark-mode) (lida em 24/12/2026).
+
+## Nomeie pelo papel
+
+`--color-marca` sobrevive a uma troca de verde para azul; `--color-verde` não. Para tema, o mesmo raciocínio rende mais: `fundo`, `texto` e `borda` mudam de valor no escuro, e o HTML continua escrevendo `bg-fundo` uma vez só.
+
+Confira os dois modos com o contraste medido, não no olho: um cinza que lê bem no claro costuma sumir no escuro. No inspetor do Chrome dá para emular `prefers-color-scheme` sem mudar o sistema. Se houver botão, leve em conta três escolhas: claro, escuro e seguir o sistema. E aplique a classe antes da primeira pintura, senão a página pisca clara.
+
+## Onde a analogia falha
+
+Token é o nome de uma tinta no catálogo: troca a lata, muda a casa toda. Falha porque nomear por aparência (`verde`) envelhece mal quando a marca muda.
+
+## Quando não usar
+
+Valor usado uma vez pode ficar entre colchetes. O erro mais comum é escrever `dark:` em todo elemento em vez de trocar o valor de variáveis.
+
+<ExpliqueVoce conceito="tokens-e-temas" lang="pt" pergunta="Liste os três valores que mais se repetem no seu CSS." />

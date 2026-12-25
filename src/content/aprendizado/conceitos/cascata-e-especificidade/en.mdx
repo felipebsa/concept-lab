@@ -1,0 +1,38 @@
+You change the colour in CSS, reload, and nothing.
+
+## Two fights
+
+```css
+#t { color: red; }
+.a.b.c.d.e.f.g.h.i.j.k { color: blue; }
+p { color: green; }
+```
+
+<Palpite pergunta="The paragraph has id t and all eleven classes. What colour is it?">
+
+Red: `rgb(255, 0, 0)` in Chromium. Specificity has three columns, id, class and element, compared left to right.
+
+</Palpite>
+
+```html
+<style>.x { color: red }  .y { color: blue }</style>
+<p class="y x">x</p>
+```
+
+Here we measured blue. Both rules tie, and `.y` comes later in the sheet. [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Specificity) (read on 2026-12-24).
+
+## The order of the questions
+
+The browser decides in this order: is there `!important`? are the rules in different layers? which selector is more specific? and only then which came later. A style written in the `style` attribute beats any normal selector.
+
+That explains why a component library sometimes "will not obey": its selector has more columns than your class. Instead of making yours longer, put third-party CSS in a layer declared earlier: unlayered styles beat layered ones whatever the specificity. Tailwind 4 uses layers, so your unlayered CSS beats the utilities.
+
+## Where the analogy fails
+
+It is a tie-break by category, like a medal table: one gold beats eleven silvers. It fails because origin, `!important` and `@layer` come first.
+
+## When not to use it
+
+Avoid ids and long selectors for styling: only something stronger beats them later. The most common mistake is stacking `!important`.
+
+<ExpliqueVoce conceito="cascata-e-especificidade" lang="en" pergunta="Take a struck-through rule in the inspector and say why it lost." />

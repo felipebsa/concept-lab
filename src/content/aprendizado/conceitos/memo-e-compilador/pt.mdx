@@ -1,0 +1,74 @@
+Alguém pôs `memo` na linha da tabela para acelerar, e nada mudou. O motivo costuma estar uma linha acima.
+
+## O problema
+
+Mesma tela da lista, agora com um `onClick` em cada linha. Mudamos a busca uma vez (React 19.3, sem compilador):
+
+```jsx
+function Tela() {
+  const [busca, setBusca] = useState('')
+  const aoClicar = () => {}              // nova
+  const fixo = useCallback(() => {}, []) // a mesma
+  // ...<LinhaMemo aoClicar={???} />
+}
+```
+
+<Palpite pergunta="Com memo, passando aoClicar, as linhas são puladas?">
+
+```text
+memo + função nova   Tela, Linha Uno, Linha Gol
+memo + useCallback   Tela
+```
+
+Não com a função nova. Cada renderização da `Tela` cria outra função, e o `memo` compara por identidade.
+
+</Palpite>
+
+## As três ferramentas
+
+| Ferramenta | Guarda | Serve para |
+| --- | --- | --- |
+| `memo` | o último resultado de um componente | pular filho com props iguais |
+| `useMemo` | um valor calculado | conta cara, ou objeto que precisa ser o mesmo |
+| `useCallback` | uma função | entregar a mesma função a quem compara |
+
+`useCallback` sozinho não acelera nada. Ele só tem efeito se quem recebe a função compara: um filho com `memo` ou uma lista de dependências.
+
+## O que o compilador faz
+
+O React Compiler é um passo de build que memoiza para você. Passamos este componente pelo plugin 1.0.0:
+
+```jsx
+export function Lista({ itens, filtro }) {
+  const visiveis =
+    itens.filter(i => i.nome.includes(filtro))
+  return <ul>{visiveis.map(
+    i => <li key={i.id}>{i.nome}</li>)}</ul>
+}
+```
+
+Trecho da saída:
+
+```js
+const $ = _c(7);
+// ...
+if ($[0] !== filtro || $[1] !== itens) {
+  // filtra e monta os <li> de novo
+} else {
+  t1 = $[2];
+}
+```
+
+Ele criou um cache de 7 posições e só refaz o filtro quando `itens` ou `filtro` mudam. É o `useMemo` que ninguém escreveu.
+
+## Quando não usar
+
+Memoização custa leitura, memória e um jeito novo de errar: a lista de dependências incompleta, que entrega valor velho. Num componente barato, o ganho não aparece. Sem compilador, memoize o que o Profiler apontou. Com ele, comece sem nada manual e deixe `useMemo` para os casos em que você precisa garantir a identidade.
+
+O compilador depende das regras do React: componente puro, sem alterar props ou estado no lugar. `lista.sort()` em cima de uma prop é o erro que ele não conserta.
+
+## Como cobram isso
+
+**Pergunta comum:** "Diferença entre `useMemo` e `useCallback`?" Valor contra função, e o mais importante: quando **não** fazem diferença.
+
+<ExpliqueVoce conceito="memo-e-compilador" lang="pt" pergunta="Explique por que o memo não adiantou com a função nova." />

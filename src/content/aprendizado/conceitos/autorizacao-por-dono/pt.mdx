@@ -50,6 +50,22 @@ O `usuario` vem da sessão ou do token conferido, **nunca** do corpo ou da URL.
 
 Um administrador pode ver tudo. Essa regra fica numa função só, chamada por todas as rotas, para mudar em um lugar. A [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) recomenda negar por padrão e conferir a permissão em todo pedido.
 
+O papel também vem da sessão. Se a rota acredita no que o cliente escreveu, qualquer pessoa vira administradora:
+
+```python roda
+def pode_apagar(corpo, sessao):
+    frouxo = corpo.get("papel") == "admin"
+    certo = sessao["papel"] == "admin"
+    return frouxo, certo
+
+print(pode_apagar({"papel": "admin"},
+                  {"papel": "comum"}))
+```
+
+```text saida
+(True, False)
+```
+
 ## Teste o caso hostil
 
 O teste que importa não é "ana vê o seu", e sim "ana **não** vê o da bia", para ler, alterar e apagar. Para isso, o banco de teste precisa ter dados de duas pessoas.
@@ -61,5 +77,7 @@ O teste que importa não é "ana vê o seu", e sim "ana **não** vê o da bia", 
 ## Quando não precisa
 
 Dado público, como o catálogo, não tem dono. O erro mais comum é proteger a listagem e esquecer a rota de detalhe, ou o contrário.
+
+Treine nas perguntas sobre [401 e 403](/aprendizado/perguntas/be-401-403) e sobre [acesso a objeto](/aprendizado/perguntas/be-acesso-objeto).
 
 <ExpliqueVoce conceito="autorizacao-por-dono" lang="pt" pergunta="Liste as rotas de um sistema seu que recebem um id e diga qual confere o dono." />

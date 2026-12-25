@@ -1,0 +1,54 @@
+The person opens the contracts list, filters "expired", opens one and presses **Back**. They expect the filtered list. If everything lives in `useState`, the browser knows nothing and goes back to the previous site.
+
+## The URL is state the browser understands
+
+Ask of every piece of state: "if the person reloads, goes back or shares the link, do they expect to see this again?" Page, filter, tab and open item: nearly always yes. Open menu and half-typed text: nearly always no.
+
+## In Next.js: folders become routes
+
+In the App Router, every `page` under `app` is an address:
+
+| File | Address |
+| --- | --- |
+| `app/page.js` | `/` |
+| `app/sobre/page.js` | `/sobre` |
+| `app/imovel/[id]/page.js` | `/imovel/1`, `/imovel/2`... |
+
+Brackets are a parameter. `<Link href="/sobre">` changes route without reloading the document.
+
+## Without the framework routes
+
+Nidaris is a single Next page that handles its own navigation with the History API. The whole idea fits here (teaching example, simpler than theirs):
+
+```jsx
+function useRota() {
+  const [rota, set] = useState(location.pathname)
+  useEffect(() => {
+    const voltou = () => set(location.pathname)
+    addEventListener('popstate', voltou)
+    return () =>
+      removeEventListener('popstate', voltou)
+  }, [])
+  const ir = (destino) => {
+    history.pushState(null, '', destino)
+    set(destino)
+  }
+  return [rota, ir]
+}
+```
+
+There are two halves, and forgetting one is the usual mistake. `pushState` changes the address but renders nothing. `popstate` tells you the person went back or forward, but does not fire on `pushState`.
+
+In Nidaris the same place also stores each screen's scroll position, to put the list back where the person was.
+
+## When not to hand-roll it
+
+Your own router gives control (in Nidaris, Back first closes an open form) and charges you for everything the framework would give: direct addresses, per-route loading, server rendering, focus and scroll. For a site with public pages, use the framework routes.
+
+Never put in the URL what must not show up in history, server logs or screenshots: tokens, national ids, passwords.
+
+## How it is asked
+
+**Common question:** "What would you keep in the URL and what in state?" Answer with the reload, back and share test, plus one example on each side.
+
+<ExpliqueVoce conceito="rotas-e-url" lang="en" pergunta="Explain why pushState alone is not enough." />

@@ -1,0 +1,63 @@
+Você põe `'use client'` no topo do layout para um menu funcionar, e o app inteiro passa a ir como JavaScript para o navegador. Para não fazer isso sem querer, é preciso saber onde a linha passa.
+
+## Duas metades
+
+| | Servidor (padrão) | Cliente (`'use client'`) |
+| --- | --- | --- |
+| Banco, arquivo, segredo | sim | não |
+| `useState`, `onClick` | não | sim |
+| `window`, `localStorage` | não | só no navegador |
+| JavaScript enviado | nenhum | o do componente |
+
+```jsx
+// app/carros/page.js (servidor)
+import { carros } from '../dados'
+import Favoritar from './favoritar'
+
+export default async function Page() {
+  const lista = await carros()
+  return lista.map(c =>
+    <p key={c.id}>{c.nome}
+      <Favoritar id={c.id} /></p>)
+}
+```
+
+```jsx
+// app/carros/favoritar.js (cliente)
+'use client'
+import { useState } from 'react'
+export default function Favoritar({ id }) {
+  const [sim, set] = useState(false)
+  return <button onClick={() => set(!sim)}>
+    {sim ? '★' : '☆'}</button>
+}
+```
+
+Exemplo didático. A página busca os dados sem criar nenhuma rota de API, e só o botão vai para o navegador.
+
+## A fronteira
+
+`'use client'` não é "este componente é de cliente". É "daqui para baixo, pelos imports, é cliente". Tudo que o arquivo importa vai junto.
+
+Duas consequências:
+
+- O que atravessa a fronteira como prop precisa poder ser serializado. Número, texto, objeto simples e elemento React passam. Uma função qualquer, não.
+- Um componente de cliente pode **receber** um de servidor como `children`. Ele não o importa, só encaixa o resultado.
+
+## O nome engana
+
+Componente de cliente também roda no servidor, para produzir o HTML inicial, e depois é hidratado: o React liga os eventos no que já está na tela. Ler `window` durante a renderização quebra essa primeira passada.
+
+## No código real
+
+A página do Nidaris começa com `'use client'`: é um painel todo interativo, com dados que vêm da API em Python. Não há nada de errado, mas o ganho dos componentes de servidor não se aplica ali.
+
+## O risco para lembrar
+
+Passar um objeto inteiro do banco como prop manda **todos** os campos para o navegador, inclusive os que a tela não mostra. Passe só o necessário. O mesmo vale para [segredo no navegador](/aprendizado/conceito/segredo-no-navegador).
+
+## Como cobram isso
+
+**Pergunta comum:** "Quando usar `'use client'`?" Para estado, evento, efeito ou API do navegador; o mais baixo possível na árvore.
+
+<ExpliqueVoce conceito="servidor-e-cliente-no-next" lang="pt" pergunta="Explique o que vai para o navegador no exemplo do favoritar." />

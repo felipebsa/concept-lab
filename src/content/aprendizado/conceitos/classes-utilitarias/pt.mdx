@@ -1,0 +1,56 @@
+No código há `text-red-500`, montado com uma variável. Na tela, nada.
+
+## Compilado de verdade
+
+Este é o arquivo que o compilador leu:
+
+```html
+<div class="p-4 md:flex w-[37%]"></div>
+<script>
+  const cor = "red";
+  el.className = `text-${cor}-500`;
+</script>
+```
+
+<Palpite pergunta="Sai alguma regra para text-red-500?">
+
+Não. Com `@tailwindcss/cli` 4.3.5, as regras geradas foram (resumidas):
+
+```css
+.w-\[37\%\] { width: 37%; }
+.p-4 { padding:
+  calc(var(--spacing) * 4); }
+@media (width >= 48rem) {
+  .md\:flex { display: flex; }
+}
+```
+
+</Palpite>
+
+## O conserto
+
+```js
+const cores = {
+  erro: "text-red-500",
+  ok: "text-green-600",
+};
+el.className = cores[estado];
+```
+
+[Tailwind](https://tailwindcss.com/docs/detecting-classes-in-source-files) (lida em 24/12/2026).
+
+## O que a classe substitui
+
+`p-4` é uma regra pronta com um valor da escala: 4 vezes `--spacing`, que vale 0,25rem. Usar a escala é o que mantém os espaços parecidos entre telas escritas em dias diferentes.
+
+O prefixo é uma condição: `md:flex` vale de 48rem para cima, `hover:` quando o ponteiro está em cima. Sem prefixo vale sempre, por isso se escreve primeiro o celular. Quando a mesma lista de classes se repete, extraia um componente, não uma classe nova: o componente leva junto a marcação. Ao revisar código de IA, procure nomes montados com crase e classes que brigam entre si, como `p-2 p-4` no mesmo elemento.
+
+## Onde a analogia falha
+
+É um almoxarife que separa só o que está escrito no pedido. Falha porque ele não entende o pedido: uma classe citada num comentário também é gerada.
+
+## Quando não usar
+
+Valor que vem do usuário, como uma cor escolhida na tela, vai em `style` ou numa variável CSS. O erro mais comum é escrever valor entre colchetes para tudo e perder a escala.
+
+<ExpliqueVoce conceito="classes-utilitarias" lang="pt" pergunta="Procure no seu projeto uma classe montada com variável." />

@@ -1,0 +1,31 @@
+id: csrf
+trilha: entrega
+nivel: 2
+apelidos: {"pt": ["cross-site request forgery"], "en": ["cross-site request forgery"]}
+pergunta: {"pt": "O que é CSRF?", "en": "What is CSRF?"}
+resposta: {"pt": "Outro site faz o seu navegador enviar um pedido com o seu cookie, e o servidor acredita que foi você. Defende-se com token anti CSRF, cookie SameSite e nunca mudando dado com GET. CORS não é essa defesa.", "en": "Another site makes your browser send a request with your cookie, and the server believes it was you. Defend with an anti CSRF token, SameSite cookies and never changing data on GET. CORS is not that defence."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "É o que mais se cobra de segurança para quem faz web.", "en": "It is the most asked security topic for web developers."}
+portas: []
+prerequisitos: ["xss"]
+relacionados: ["autorizacao-por-dono"]
+codigo: []
+fontes:
+  - {"titulo": "OWASP: CSRF Prevention", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "O que o ataque aproveita?", "en": "What does the attack exploit?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "O cookie enviado automaticamente", "en": "The automatically sent cookie"}, "explica": {"pt": "O navegador o anexa sozinho.", "en": "The browser attaches it itself."}}
+      - {"texto": {"pt": "A senha digitada", "en": "The typed password"}, "explica": {"pt": "O atacante não a vê.", "en": "The attacker never sees it."}}
+      - {"texto": {"pt": "Uma falha no HTML", "en": "An HTML flaw"}, "explica": {"pt": "Isso é XSS.", "en": "That is XSS."}}
+  - pergunta: {"pt": "SameSite=Lax sozinho resolve tudo?", "en": "Is SameSite=Lax alone enough?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Não, é uma camada a mais", "en": "No, it is one extra layer"}, "explica": {"pt": "O guia da OWASP recomenda somar token.", "en": "OWASP recommends adding a token."}}
+      - {"texto": {"pt": "Sim", "en": "Yes"}, "explica": {"pt": "GET de navegação ainda envia o cookie.", "en": "Top level GET still sends it."}}
+      - {"texto": {"pt": "Só com HTTPS", "en": "Only with HTTPS"}, "explica": {"pt": "HTTPS não muda isso.", "en": "HTTPS does not change it."}}
+  - pergunta: {"pt": "Por que não apagar coisas com GET?", "en": "Why not delete with GET?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Um link ou imagem basta para disparar", "en": "A link or image is enough to trigger it"}, "explica": {"pt": "GET deve só ler.", "en": "GET should only read."}}
+      - {"texto": {"pt": "É lento", "en": "It is slow"}, "explica": {"pt": "Não é o motivo.", "en": "Not the reason."}}
+      - {"texto": {"pt": "O banco não deixa", "en": "The database forbids it"}, "explica": {"pt": "Deixa.", "en": "It allows it."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

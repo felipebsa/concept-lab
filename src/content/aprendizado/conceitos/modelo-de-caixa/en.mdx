@@ -1,0 +1,40 @@
+Two cards with `width: 200px`, and one is wider than the other.
+
+## Measured
+
+```css
+div { width: 200px; padding: 20px;
+      border: 5px solid; }
+#b  { box-sizing: border-box; }
+```
+
+<Palpite pergunta="How wide is each on screen?">
+
+Measured in Chromium with `getBoundingClientRect`:
+
+```text
+#a  250px
+#b  200px
+```
+
+200 + 20 + 20 + 5 + 5 = 250.
+
+</Palpite>
+
+Many projects apply `box-sizing: border-box` to everything at the top of the sheet, and Tailwind's Preflight does. [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/box-sizing) (read on 2026-12-24).
+
+## Where it shows up
+
+A field with `width: 100%` and `padding: 12px` exceeds the form: it is 100% plus 24px. A horizontal scrollbar appears on phones, and the instinct is to hide it with `overflow: hidden`, which cuts content instead of fixing it.
+
+To find the culprit, open the inspector and look at the box diagram: content, padding, border and margin come in layers, each with its number. In flex and grid there is a second suspect: an item does not shrink below its content by default, and a long word widens the column. `min-width: 0` on the item lets it shrink.
+
+## Where the analogy fails
+
+It is a padded gift box. It fails because margin is not part of the box: it is the room it demands from neighbours, and vertical margins can collapse.
+
+## When not to use it
+
+Leave third-party components that rely on the default alone. The most common mistake is compensating with `calc` instead of changing `box-sizing`.
+
+<ExpliqueVoce conceito="modelo-de-caixa" lang="en" pergunta="Find an overflowing element of yours and add up the four parts." />

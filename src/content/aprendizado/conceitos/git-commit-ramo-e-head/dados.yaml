@@ -1,0 +1,32 @@
+id: git-commit-ramo-e-head
+trilha: entrega
+nivel: 1
+apelidos: {"pt": ["ramo", "branch", "HEAD", "reflog"], "en": ["branch", "HEAD", "reflog"]}
+pergunta: {"pt": "O que são commit, ramo e HEAD?", "en": "What are commit, branch and HEAD?"}
+resposta: {"pt": "Commit é uma foto do projeto com um ponteiro para o anterior. Ramo é um nome que aponta para um commit. HEAD diz onde você está. Por isso criar um ramo é barato e quase nada se perde de imediato.", "en": "A commit is a snapshot of the project pointing to the previous one. A branch is a name pointing to a commit. HEAD says where you are. So branching is cheap and little is lost right away."}
+cobrado: ["entrevista", "dia-a-dia"]
+cobrado_porque: {"pt": "Git é usado todo dia e perguntam como ele funciona por dentro.", "en": "Git is used daily and interviews ask how it works inside."}
+portas: []
+prerequisitos: []
+relacionados: ["git-merge-e-rebase"]
+codigo: []
+fontes:
+  - {"titulo": "Pro Git: Branches in a Nutshell", "url": "https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell", "acessado": "2026-12-24"}
+  - {"titulo": "Git: git-reflog", "url": "https://git-scm.com/docs/git-reflog", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "O que é um ramo?", "en": "What is a branch?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Um nome que aponta para um commit", "en": "A name pointing to a commit"}, "explica": {"pt": "Só o ponteiro anda quando você commita.", "en": "Only the pointer moves when you commit."}}
+      - {"texto": {"pt": "Uma cópia da pasta", "en": "A copy of the folder"}, "explica": {"pt": "Nada é copiado ao criar.", "en": "Nothing is copied."}}
+      - {"texto": {"pt": "Um servidor", "en": "A server"}, "explica": {"pt": "Ramo existe no seu repositório.", "en": "It lives in your repository."}}
+  - pergunta: {"pt": "Você fez reset --hard e sumiu um commit. O que olhar?", "en": "You did reset --hard and lost a commit. Where to look?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "O reflog", "en": "The reflog"}, "explica": {"pt": "Ele registra por onde HEAD passou.", "en": "It records where HEAD has been."}}
+      - {"texto": {"pt": "A lixeira do sistema", "en": "The system trash"}, "explica": {"pt": "Commits não vão para lá.", "en": "Commits do not go there."}}
+      - {"texto": {"pt": "Não há o que fazer", "en": "Nothing can be done"}, "explica": {"pt": "Em geral dá para voltar.", "en": "Usually you can get back."}}
+  - pergunta: {"pt": "O que o reflog não salva?", "en": "What does reflog not save?"}
+    alternativas:
+      - {"correta": true, "texto": {"pt": "Mudanças nunca commitadas", "en": "Changes never committed"}, "explica": {"pt": "Se não virou commit, ele não conhece.", "en": "If it never became a commit, it is unknown."}}
+      - {"texto": {"pt": "Commits antigos", "en": "Old commits"}, "explica": {"pt": "Os recentes ficam registrados.", "en": "Recent ones are recorded."}}
+      - {"texto": {"pt": "Ramos apagados há um minuto", "en": "Branches deleted a minute ago"}, "explica": {"pt": "O commit ainda costuma ser alcançável pelo reflog.", "en": "The commit is usually still reachable."}}
+revisao: { escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false }

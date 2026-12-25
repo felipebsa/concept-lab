@@ -1,0 +1,31 @@
+id: cache-no-next
+trilha: frontend
+nivel: 3
+pergunta: {"pt": "Como funciona o cache no Next.js e como invalidar?", "en": "How does caching work in Next.js and how to invalidate it?"}
+resposta: {"pt": "Com Cache Components nada é guardado sem você pedir: use cache guarda o resultado, cacheLife diz por quanto tempo e cacheTag dá o nome para invalidar. revalidateTag com max serve o antigo uma vez e atualiza por trás; updateTag, só em Server Action, mostra a mudança na hora.", "en": "With Cache Components nothing is cached unless you ask: use cache keeps the result, cacheLife says for how long and cacheTag names it. revalidateTag with max serves the old value once while refreshing; updateTag, Server Actions only, shows the change at once."}
+cobrado: ["dia-a-dia", "entrevista"]
+cobrado_porque: {"pt": "Salvei e a tela continua mostrando o valor antigo é problema comum em app com Next.js.", "en": "I saved and the screen still shows the old value is a common problem in Next.js apps."}
+portas: []
+prerequisitos: ["renderizacao-no-next"]
+relacionados: ["server-functions-e-back-end"]
+fontes:
+  - {"titulo": "Next.js: Caching", "url": "https://nextjs.org/docs/app/getting-started/caching", "acessado": "2026-12-24"}
+  - {"titulo": "Next.js: Revalidating", "url": "https://nextjs.org/docs/app/getting-started/revalidating", "acessado": "2026-12-24"}
+  - {"titulo": "Next.js: revalidateTag", "url": "https://nextjs.org/docs/app/api-reference/functions/revalidateTag", "acessado": "2026-12-24"}
+quiz:
+  - pergunta: {"pt": "Depois de revalidateTag(tag, \"max\"), o primeiro pedido recebe o quê?", "en": "After revalidateTag(tag, \"max\"), what does the first request get?"}
+    alternativas:
+      - {"texto": {"pt": "O valor novo, esperando a consulta", "en": "The new value, after waiting"}, "explica": {"pt": "Para isso, updateTag em Server Action ou expire 0.", "en": "For that, updateTag in a Server Action or expire 0."}}
+      - {"texto": {"pt": "O valor antigo, enquanto o novo é buscado", "en": "The old value, while the new one is fetched"}, "explica": {"pt": "É stale-while-revalidate.", "en": "That is stale-while-revalidate."}, "correta": true}
+      - {"texto": {"pt": "Um erro", "en": "An error"}, "explica": {"pt": "O antigo continua disponível.", "en": "The old one is still available."}}
+  - pergunta: {"pt": "Uma função com use cache recebe o id do usuário como argumento. O que acontece?", "en": "A use cache function takes the user id as argument. What happens?"}
+    alternativas:
+      - {"texto": {"pt": "Todos recebem o primeiro resultado", "en": "Everyone gets the first result"}, "explica": {"pt": "Seria assim se o dado do usuário viesse de fora dos argumentos.", "en": "Only if user data came from outside the arguments."}}
+      - {"texto": {"pt": "O cache é desligado", "en": "Caching is turned off"}, "explica": {"pt": "Argumentos são parte normal da chave.", "en": "Arguments are a normal part of the key."}}
+      - {"texto": {"pt": "O id faz parte da chave do cache", "en": "The id is part of the cache key"}, "explica": {"pt": "Cada valor tem a sua entrada.", "en": "Each value has its own entry."}, "correta": true}
+  - pergunta: {"pt": "Quem salvou precisa ver a mudança na hora. Numa Server Action, o que chamar?", "en": "The person who saved must see it at once. In a Server Action, what to call?"}
+    alternativas:
+      - {"texto": {"pt": "revalidateTag com max", "en": "revalidateTag with max"}, "explica": {"pt": "Ainda serve o antigo uma vez.", "en": "Still serves the old value once."}}
+      - {"texto": {"pt": "updateTag", "en": "updateTag"}, "explica": {"pt": "Expira na hora e atualiza a rota.", "en": "Expires at once and refreshes the route."}, "correta": true}
+      - {"texto": {"pt": "cacheLife", "en": "cacheLife"}, "explica": {"pt": "Define prazo, não invalida.", "en": "Sets a lifetime, does not invalidate."}}
+revisao: {escrito_por: ia, revisado_por_ia: true, revisado_por_felipe: false}
