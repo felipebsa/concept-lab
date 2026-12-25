@@ -136,6 +136,41 @@ O `flush` envia o comando ao banco para obter o `id`, sem confirmar. Se as colun
 
 Um e-mail enviado, uma cobrança num serviço externo, um arquivo gravado: o `rollback` não alcança nada fora do banco. Faça esses efeitos depois do `commit`. E não deixe uma transação aberta enquanto espera a pessoa ou uma API: ela segura travas e atrapalha os outros.
 
+## Dúvida de fórum: por que o id pulou um número?
+
+O insert falhou, nada foi gravado, e o próximo id veio com um buraco. "[Isto é um defeito?](https://www.postgresql.org/message-id/VI1PR07MB5792827D83F27490A89F5A7487DF0@VI1PR07MB5792.eurprd07.prod.outlook.com)", perguntou alguém na lista do PostgreSQL.
+
+```sql roda
+create table receipts (
+  id int generated always as identity primary key,
+  owner text not null
+);
+insert into receipts (owner) values ('Ana');
+```
+
+```sql roda
+begin;
+insert into receipts (owner) values ('Bruno');
+rollback;
+```
+
+```sql roda
+insert into receipts (owner) values ('Carla');
+select id, owner from receipts order by id;
+```
+
+```text saida
+id | owner
+---+------
+1  | Ana
+3  | Carla
+(2 linhas)
+```
+
+Não é defeito. O número sai de uma **sequência**, e ela não volta atrás no `rollback`. Se voltasse, cada transação teria de esperar a anterior terminar para saber o seu número. O mesmo buraco aparece quando o insert bate num `unique`.
+
+Use o id para identificar a linha, e nunca para contar quantas existem. Se a lei ou o contador exige numeração sem falhas, como em alguns documentos fiscais, o número precisa vir de uma linha de contador, atualizada na mesma transação. O preço é justamente essa fila.
+
 ## Como cobram isso
 
 **Pergunta comum:** "O que é ACID? Dê um exemplo." Uma boa resposta usa a transferência, explica atomicidade e isolamento com o que daria errado sem eles e não só recita as quatro palavras.

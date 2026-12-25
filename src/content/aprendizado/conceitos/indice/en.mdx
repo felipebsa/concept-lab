@@ -130,6 +130,51 @@ select * from services where client_id = 42;`} />
 
 Each index takes space and has to be updated on every `insert`, `update` and `delete`. On a small table, or a rarely filtered column, it only costs. The common mistake is indexing every column "just in case". Create after reading the plan, and drop what nobody uses.
 
+## From the forums: why does LIKE ignore the index?
+
+Someone [showed the PostgreSQL list](https://www.postgresql.org/message-id/20220126121306.k6ilsxl7vy2ppmjn@jrouhaud) a search for `like 'Z 9610%'` that read over a million rows to find one, with an index on the column. The reason is how text is sorted. Many databases sort by the rules of a language, and under those rules texts with the same beginning may not sit together. Here `collate "unicode"` imitates that case:
+
+```sql roda
+create table clients (
+  client_id int primary key,
+  name text collate "unicode" not null
+);
+insert into clients
+select g, 'Customer ' || g from generate_series(1, 50000) g;
+create index clients_name on clients (name);
+analyze clients;
+explain (costs off)
+select * from clients where name like 'Customer 4999%';
+```
+
+```text saida
+QUERY PLAN
+------------------------------------------
+Seq Scan on clients
+  Filter: (name ~~ 'Customer 4999%'::text)
+(2 rows)
+```
+
+`text_pattern_ops` builds an index that compares character by character, with no language, and serves "starts with":
+
+```sql roda
+create index clients_name_prefix
+  on clients (name text_pattern_ops);
+explain (costs off)
+select * from clients where name like 'Customer 4999%';
+```
+
+```text saida
+QUERY PLAN
+--------------------------------------------------------------------------------------
+Index Scan using clients_name_prefix on clients
+  Index Cond: ((name ~>=~ 'Customer 4999'::text) AND (name ~<~ 'Customer 499:'::text))
+  Filter: (name ~~ 'Customer 4999%'::text)
+(3 rows)
+```
+
+If the database uses the `C` ordering, the plain index already works. And for "contains", with `%` at the start, neither helps, just as a book's index cannot find words by their middle: there the way is the [pg_trgm](https://www.postgresql.org/docs/current/pgtrgm.html) extension.
+
 ## How interviews ask it
 
 **Common question:** "Why did the database not use my index?" A good answer considers selectivity, a small table, a function or arithmetic on the column, a mismatched type and stale statistics, and says it would confirm with `EXPLAIN`.
