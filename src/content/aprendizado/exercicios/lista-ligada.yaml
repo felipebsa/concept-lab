@@ -1,0 +1,95 @@
+titulo:
+  pt: "tirar todas as ocorrências"
+  en: "remove every occurrence"
+enunciado:
+  pt: |
+    Escreva `remover(cabeca, valor)`, que tira da lista ligada todos os nós com aquele valor e devolve a nova cabeça (ou `None`, se sobrar nada).
+
+    Mude os ponteiros dos nós que já existem. A classe `No` e as funções de apoio já vêm prontas.
+  en: |
+    Write `remove(head, value)`, which takes every node with that value out of the linked list and returns the new head (or `None` if nothing is left).
+
+    Change the pointers of the existing nodes. The `Node` class and the helper functions are already provided.
+dicas:
+  - pt: "Para tirar um nó, quem precisa mudar é o nó anterior. E quando o que sai é o primeiro?"
+    en: "To remove a node, the previous one is what changes. And when the first one is leaving?"
+  - pt: "Um nó falso antes da cabeça faz o primeiro deixar de ser caso especial."
+    en: "A dummy node before the head stops the first one from being a special case."
+  - pt: "Depois de tirar um nó, não avance: o próximo também pode ser igual."
+    en: "After removing a node, do not advance: the next one may match too."
+pt:
+  preparo: |
+    class No:
+        def __init__(self, valor, prox=None):
+            self.valor = valor
+            self.prox = prox
+
+    def montar(itens):
+        cabeca = None
+        for item in reversed(itens):
+            cabeca = No(item, cabeca)
+        return cabeca
+
+    def valores(no):
+        saida = []
+        while no:
+            saida.append(no.valor)
+            no = no.prox
+        return saida
+  inicial: |
+    def remover(cabeca, valor):
+        pass
+  solucao: |
+    def remover(cabeca, valor):
+        falso = No(None, cabeca)
+        anterior = falso
+        while anterior.prox:
+            if anterior.prox.valor == valor:
+                anterior.prox = anterior.prox.prox
+            else:
+                anterior = anterior.prox
+        return falso.prox
+  testes:
+    - ['valores(remover(montar([1, 2, 3, 2]), 2))', '[1, 3]']
+    - ['valores(remover(montar([7, 7, 1, 7]), 7))', '[1]']
+    - ['remover(montar([5, 5]), 5) is None', 'True']
+    - ['valores(remover(montar([1]), 9))', '[1]']
+    - ['(lambda c: remover(c, 2) is c)(montar([1, 2, 3]))', 'True']
+en:
+  preparo: |
+    class Node:
+        def __init__(self, value, next=None):
+            self.value = value
+            self.next = next
+
+    def build(items):
+        head = None
+        for item in reversed(items):
+            head = Node(item, head)
+        return head
+
+    def values(node):
+        out = []
+        while node:
+            out.append(node.value)
+            node = node.next
+        return out
+  inicial: |
+    def remove(head, value):
+        pass
+  solucao: |
+    def remove(head, value):
+        dummy = Node(None, head)
+        previous = dummy
+        while previous.next:
+            if previous.next.value == value:
+                previous.next = previous.next.next
+            else:
+                previous = previous.next
+        return dummy.next
+  testes:
+    - ['values(remove(build([1, 2, 3, 2]), 2))', '[1, 3]']
+    - ['values(remove(build([7, 7, 1, 7]), 7))', '[1]']
+    - ['remove(build([5, 5]), 5) is None', 'True']
+    - ['values(remove(build([1]), 9))', '[1]']
+    - ['(lambda h: remove(h, 2) is h)(build([1, 2, 3]))', 'True']

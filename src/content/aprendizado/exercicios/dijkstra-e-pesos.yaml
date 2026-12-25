@@ -1,0 +1,73 @@
+titulo:
+  pt: "em quanto tempo o aviso chega a todos"
+  en: "how long until the alert reaches everyone"
+enunciado:
+  pt: |
+    Um aviso sai de um servidor e segue pelas ligações. `ligacoes` é uma lista de `(de, para, ms)`, de mão única, e os servidores vão de 0 a `n - 1`. Escreva `tempo_total(n, ligacoes, origem)`, que devolve em quantos milissegundos o último servidor recebe o aviso.
+
+    Se algum nunca receber, devolva -1.
+  en: |
+    An alert leaves a server and follows the links. `links` is a list of one-way `(source, target, ms)`, and servers go from 0 to `n - 1`. Write `total_time(n, links, start)`, returning after how many milliseconds the last server receives the alert.
+
+    If some server never receives it, return -1.
+dicas:
+  - pt: "Cada servidor recebe pelo caminho mais rápido até ele. A resposta é o maior desses tempos."
+    en: "Each server receives along its fastest path. The answer is the largest of those times."
+  - pt: "Primeiro monte, para cada servidor, a lista dos vizinhos com o tempo de cada ligação."
+    en: "First build, for each server, the list of neighbours with the time of each link."
+  - pt: "Tire sempre da fila de prioridade o menor tempo, e ignore a entrada se o servidor já foi fechado."
+    en: "Always take the smallest time from the priority queue, and ignore the entry if the server is already settled."
+pt:
+  inicial: |
+    def tempo_total(n, ligacoes, origem):
+        pass
+  solucao: |
+    import heapq
+
+    def tempo_total(n, ligacoes, origem):
+        vizinhos = [[] for _ in range(n)]
+        for de, para, ms in ligacoes:
+            vizinhos[de].append((para, ms))
+        fechado, fila = {}, [(0, origem)]
+        while fila:
+            t, no = heapq.heappop(fila)
+            if no in fechado:
+                continue
+            fechado[no] = t
+            for viz, ms in vizinhos[no]:
+                if viz not in fechado:
+                    heapq.heappush(fila, (t + ms, viz))
+        return max(fechado.values()) if len(fechado) == n else -1
+  testes:
+    - ['tempo_total(3, [(0, 1, 4), (0, 2, 1), (2, 1, 1)], 0)', '2']
+    - ['tempo_total(3, [(0, 1, 5)], 0)', '-1']
+    - ['tempo_total(1, [], 0)', '0']
+    - ['tempo_total(2, [(0, 1, 3)], 1)', '-1']
+    - ['tempo_total(2000, [(i, i + 1, 2) for i in range(1999)] + [(0, 1999, 9999)], 0)', '3998']
+en:
+  inicial: |
+    def total_time(n, links, start):
+        pass
+  solucao: |
+    import heapq
+
+    def total_time(n, links, start):
+        near = [[] for _ in range(n)]
+        for source, target, ms in links:
+            near[source].append((target, ms))
+        settled, queue = {}, [(0, start)]
+        while queue:
+            t, node = heapq.heappop(queue)
+            if node in settled:
+                continue
+            settled[node] = t
+            for other, ms in near[node]:
+                if other not in settled:
+                    heapq.heappush(queue, (t + ms, other))
+        return max(settled.values()) if len(settled) == n else -1
+  testes:
+    - ['total_time(3, [(0, 1, 4), (0, 2, 1), (2, 1, 1)], 0)', '2']
+    - ['total_time(3, [(0, 1, 5)], 0)', '-1']
+    - ['total_time(1, [], 0)', '0']
+    - ['total_time(2, [(0, 1, 3)], 1)', '-1']
+    - ['total_time(2000, [(i, i + 1, 2) for i in range(1999)] + [(0, 1999, 9999)], 0)', '3998']

@@ -1,0 +1,55 @@
+titulo:
+  pt: "o mesmo pagamento duas vezes em pouco tempo"
+  en: "the same payment twice in a short time"
+enunciado:
+  pt: |
+    Escreva `repetiu_perto(pagamentos, janela)`, que responde `True` se algum código aparece duas vezes com no máximo `janela` posições de distância.
+
+    A lista pode ter 200 mil pagamentos.
+  en: |
+    Write `repeated_nearby(payments, window)`, answering `True` if some code appears twice at most `window` positions apart.
+
+    The list may hold 200 thousand payments.
+dicas:
+  - pt: "Ao ler um código, o que você precisa lembrar sobre a última vez que ele apareceu?"
+    en: "When you read a code, what do you need to remember about the last time it appeared?"
+  - pt: "Um dict de código para a posição em que foi visto por último."
+    en: "A dict from code to the position where it was last seen."
+  - pt: "Compare a distância antes de trocar a posição guardada."
+    en: "Compare the distance before replacing the stored position."
+pt:
+  inicial: |
+    def repetiu_perto(pagamentos, janela):
+        pass
+  solucao: |
+    def repetiu_perto(pagamentos, janela):
+        visto = {}
+        for i, codigo in enumerate(pagamentos):
+            if codigo in visto and i - visto[codigo] <= janela:
+                return True
+            visto[codigo] = i
+        return False
+  testes:
+    - ['repetiu_perto([''a'', ''b'', ''a''], 2)', 'True']
+    - ['repetiu_perto([''a'', ''b'', ''c'', ''a''], 2)', 'False']
+    - ['repetiu_perto([''a'', ''x'', ''y'', ''z'', ''a'', ''a''], 1)', 'True']
+    - ['repetiu_perto([], 5)', 'False']
+    - ['repetiu_perto(list(range(200000)), 100000)', 'False']
+en:
+  inicial: |
+    def repeated_nearby(payments, window):
+        pass
+  solucao: |
+    def repeated_nearby(payments, window):
+        seen = {}
+        for i, code in enumerate(payments):
+            if code in seen and i - seen[code] <= window:
+                return True
+            seen[code] = i
+        return False
+  testes:
+    - ['repeated_nearby([''a'', ''b'', ''a''], 2)', 'True']
+    - ['repeated_nearby([''a'', ''b'', ''c'', ''a''], 2)', 'False']
+    - ['repeated_nearby([''a'', ''x'', ''y'', ''z'', ''a'', ''a''], 1)', 'True']
+    - ['repeated_nearby([], 5)', 'False']
+    - ['repeated_nearby(list(range(200000)), 100000)', 'False']

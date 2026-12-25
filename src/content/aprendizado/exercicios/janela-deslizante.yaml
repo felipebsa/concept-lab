@@ -1,0 +1,69 @@
+titulo:
+  pt: o trecho sem repetir, agora com as posições
+  en: the segment without repeats, now with positions
+enunciado:
+  pt: |
+    Uma máquina de vendas anota o código do produto a cada venda. Escreva `maior_variedade(vendas)`, que acha o maior trecho de vendas seguidas sem nenhum produto repetido.
+
+    Devolva uma tupla `(inicio, tamanho)`. Se houver empate, vale o trecho que começa antes. Para uma lista vazia, devolva `(0, 0)`. A lista pode ter 200 mil vendas, então percorra uma vez só.
+  en: |
+    A vending machine logs the product code on every sale. Write `widest_variety(sales)`, which finds the longest run of consecutive sales with no repeated product.
+
+    Return a tuple `(start, length)`. On a tie, the run that starts first wins. For an empty list, return `(0, 0)`. The list may hold 200 thousand sales, so walk it only once.
+dicas:
+  - pt: A janela é o trecho entre a esquerda e a direita. Que regra ela precisa obedecer o tempo todo?
+    en: The window is the segment between left and right. Which rule must it obey at all times?
+  - pt: A direita avança sempre. Guarde em um `set` o que está dentro da janela e, antes de incluir um item que já está lá, encolha pela esquerda.
+    en: The right end always advances. Keep what is inside the window in a `set` and, before adding an item that is already there, shrink from the left.
+  - pt: Atualize a melhor resposta só depois que a janela voltou a ser válida. Pense no empate, se você usa `>` ou `>=`.
+    en: Update the best answer only after the window is valid again. Think about ties, whether you use `>` or `>=`.
+pt:
+  inicial: |
+    def maior_variedade(vendas):
+        # devolva (inicio, tamanho)
+        pass
+  solucao: |
+    def maior_variedade(vendas):
+        dentro = set()
+        esquerda = inicio = tamanho = 0
+        for direita, produto in enumerate(vendas):
+            while produto in dentro:
+                dentro.remove(vendas[esquerda])
+                esquerda += 1
+            dentro.add(produto)
+            if direita - esquerda + 1 > tamanho:
+                inicio, tamanho = esquerda, direita - esquerda + 1
+        return inicio, tamanho
+  testes:
+    - ['maior_variedade([7, 3, 7, 1, 9, 3])', '(1, 4)']
+    - ['maior_variedade([])', '(0, 0)']
+    - ['maior_variedade([5, 5, 5])', '(0, 1)']
+    - ['maior_variedade([1, 2, 1, 2])', '(0, 2)']
+    - ['maior_variedade([1, 2, 3, 4])', '(0, 4)']
+    - ['maior_variedade([1, 2, 2, 3, 4, 5])', '(2, 4)']
+    - ['maior_variedade(list(range(200000)))', '(0, 200000)']
+en:
+  inicial: |
+    def widest_variety(sales):
+        # return (start, length)
+        pass
+  solucao: |
+    def widest_variety(sales):
+        inside = set()
+        left = start = length = 0
+        for right, product in enumerate(sales):
+            while product in inside:
+                inside.remove(sales[left])
+                left += 1
+            inside.add(product)
+            if right - left + 1 > length:
+                start, length = left, right - left + 1
+        return start, length
+  testes:
+    - ['widest_variety([7, 3, 7, 1, 9, 3])', '(1, 4)']
+    - ['widest_variety([])', '(0, 0)']
+    - ['widest_variety([5, 5, 5])', '(0, 1)']
+    - ['widest_variety([1, 2, 1, 2])', '(0, 2)']
+    - ['widest_variety([1, 2, 3, 4])', '(0, 4)']
+    - ['widest_variety([1, 2, 2, 3, 4, 5])', '(2, 4)']
+    - ['widest_variety(list(range(200000)))', '(0, 200000)']

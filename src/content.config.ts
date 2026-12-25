@@ -6,6 +6,7 @@ import { defineCollection } from "astro:content";
 import { file, glob } from "astro/loaders";
 import type { z } from "astro/zod";
 import { etapa, dica, empresa, carreira } from "./lib/aprendizado/schema-carreira";
+import { exercicio } from "./lib/aprendizado/schema-exercicio";
 import { noticia } from "./lib/aprendizado/schema-noticia";
 import { grafico } from "./lib/aprendizado/schema-mercado";
 import { linguagem, tecnologia, caminhoStack } from "./lib/aprendizado/schema-stack";
@@ -21,6 +22,7 @@ export const collections = {
   dicas: lista("entrevistas/dicas", dica),
   empresas: lista("entrevistas/empresas", empresa),
   carreiras: lista("carreiras", carreira),
+  exercicios: lista("exercicios", exercicio),
   linguagens: lista("linguagens", linguagem),
   // Um arquivo só, com o id como chave.
   tecnologias: defineCollection({ loader: file(`${base}/tecnologias.yaml`), schema: tecnologia }),

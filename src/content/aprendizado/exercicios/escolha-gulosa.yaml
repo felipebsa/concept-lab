@@ -1,0 +1,61 @@
+titulo:
+  pt: "quantas salas as aulas pedem"
+  en: "how many rooms the classes need"
+enunciado:
+  pt: |
+    Cada aula é uma tupla `(inicio, fim)`. Escreva `salas(aulas)`, que devolve o menor número de salas para nenhuma aula esperar.
+
+    Uma sala liberada às 10 já recebe a aula que começa às 10.
+  en: |
+    Each class is a `(start, end)` tuple. Write `rooms(classes)`, returning the fewest rooms so that no class has to wait.
+
+    A room freed at 10 can take the class starting at 10.
+dicas:
+  - pt: "Atenda as aulas na ordem em que começam. Cada uma precisa de uma sala livre ou de uma nova."
+    en: "Serve classes in the order they start. Each needs a free room or a new one."
+  - pt: "Se alguma sala pode ser reaproveitada, qual vale olhar primeiro?"
+    en: "If some room can be reused, which one is worth checking first?"
+  - pt: "Guarde em um heap o horário de fim de cada sala aberta. O topo é a que libera mais cedo."
+    en: "Keep in a heap the end time of each open room. The top is the one that frees earliest."
+pt:
+  inicial: |
+    def salas(aulas):
+        pass
+  solucao: |
+    import heapq
+
+    def salas(aulas):
+        ocupadas = []
+        for inicio, fim in sorted(aulas):
+            if ocupadas and ocupadas[0] <= inicio:
+                heapq.heapreplace(ocupadas, fim)
+            else:
+                heapq.heappush(ocupadas, fim)
+        return len(ocupadas)
+  testes:
+    - ['salas([(9, 10), (10, 11)])', '1']
+    - ['salas([(9, 12), (9, 10), (10, 11), (11, 13)])', '2']
+    - ['salas([(1, 5), (2, 6), (3, 7)])', '3']
+    - ['salas([])', '0']
+    - ['salas([(13, 14), (8, 18), (9, 10)])', '2']
+en:
+  inicial: |
+    def rooms(classes):
+        pass
+  solucao: |
+    import heapq
+
+    def rooms(classes):
+        busy = []
+        for start, end in sorted(classes):
+            if busy and busy[0] <= start:
+                heapq.heapreplace(busy, end)
+            else:
+                heapq.heappush(busy, end)
+        return len(busy)
+  testes:
+    - ['rooms([(9, 10), (10, 11)])', '1']
+    - ['rooms([(9, 12), (9, 10), (10, 11), (11, 13)])', '2']
+    - ['rooms([(1, 5), (2, 6), (3, 7)])', '3']
+    - ['rooms([])', '0']
+    - ['rooms([(13, 14), (8, 18), (9, 10)])', '2']
