@@ -15,6 +15,7 @@ interface Props {
 }
 const { dados: s, lang, id = "sim-titulo", nivel = 2 } = Astro.props;
 const Titulo = `h${nivel}` as "h2" | "h3";
+const Nome = `h${nivel + 1}` as "h3" | "h4";
 const t = ui[lang].sistemas;
 const nome = (id: string) => { const n = s.pecas[id]!; return typeof n === "string" ? n : n[lang]; };
 const modos = s.modos.map((m) => ({ ...m, desenhos: montar(s.lugares.map((l) => l.id), m.quadros) }));
@@ -35,7 +36,7 @@ const estreitos = s.lugares.filter((l) => !l.largo).length;
   <div class="sim-palco">
     {modos.map((m) => (
       <section class="sim-modo" data-de={m.id} aria-label={m.nome[lang]}>
-        {modos.length > 1 && <h3 class="sim-nome">{m.nome[lang]}</h3>}
+        {modos.length > 1 && <Nome class="sim-nome">{m.nome[lang]}</Nome>}
         <ol class="sim-passos">{m.quadros.map((q) => <li data-pergunta={q.pergunta?.[lang]}>{q.diz[lang]}</li>)}</ol>
         <div class="sim-quadros">
           {m.desenhos.map((d, i) => (

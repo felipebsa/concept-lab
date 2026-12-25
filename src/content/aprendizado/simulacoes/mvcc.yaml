@@ -3,7 +3,7 @@ grupo: { pt: "Como o relatório abriu a transação", en: "How the report opened
 lugares:
   - { id: tabela, nome: { pt: "Versões da linha na tabela", en: "Row versions in the table" }, largo: true }
   - { id: relatorio, nome: { pt: "Relatório", en: "Report" } }
-  - { id: caixa, nome: { pt: "Caixa", en: "Till" } }
+  - { id: caixa, nome: { pt: "Outras conexões", en: "Other connections" } }
 pecas:
   v100: { pt: "saldo 100", en: "balance 100" }
   v50: { pt: "saldo 50", en: "balance 50" }
@@ -19,7 +19,7 @@ modos:
       - diz: { pt: "O relatório abre uma transação repeatable read e lê o saldo.", en: "The report opens a repeatable read transaction and reads the balance." }
         em: { tabela: [v100], relatorio: ["ve100!agora"] }
         pergunta: { pt: "O caixa vai mudar o saldo para 50. Ele precisa esperar o relatório terminar?", en: "The till is about to change the balance to 50. Does it have to wait for the report?" }
-      - diz: { pt: "Não. O UPDATE escreve uma versão nova e deixa a antiga onde está.", en: "No. The UPDATE writes a new version and leaves the old one where it is." }
+      - diz: { pt: "Não. O UPDATE escreve uma versão nova, deixa a antiga onde está, e o caixa confirma.", en: "No. The UPDATE writes a new version, leaves the old one where it is, and the till commits." }
         em: { tabela: [v100, "v50!agora"], relatorio: [ve100], caixa: ["up!feito"] }
         pergunta: { pt: "O relatório lê de novo, na mesma transação. Vê 100 ou 50?", en: "The report reads again, in the same transaction. Does it see 100 or 50?" }
       - diz: { pt: "100. O retrato dele foi tirado antes da mudança.", en: "100. Its snapshot was taken before the change." }

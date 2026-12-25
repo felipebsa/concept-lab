@@ -16,7 +16,7 @@ modos:
   - id: so-apaga
     nome: { pt: "Só apaga ao gravar", en: "Delete on write only" }
     falhou: true
-    fim: { pt: "Apagar ao gravar não bastou: a cópia velha foi guardada depois do apagamento e não sai mais sozinha.", en: "Deleting on write was not enough: the old copy was stored after the delete and will not leave on its own." }
+    fim: { pt: "Apagar ao gravar não bastou: a cópia velha foi guardada depois do apagamento e fica até alguém gravar de novo.", en: "Deleting on write was not enough: the old copy was stored after the delete and stays until someone writes again." }
     quadros:
       - diz: { pt: "O cache está vazio. O painel pede o total.", en: "The cache is empty. The dashboard asks for the total." }
         em: { banco: [b1000] }
@@ -26,7 +26,7 @@ modos:
         em: { banco: ["b1500!agora"], painel: [l1000], pagamento: ["apagar!agora"] }
         notas: { cache: { pt: "já estava vazio", en: "it was already empty" } }
         pergunta: { pt: "Agora o painel termina e guarda o que leu. O que os próximos pedidos vão receber?", en: "Now the dashboard finishes and stores what it read. What will the next requests get?" }
-      - diz: { pt: "1000. A cópia velha entrou depois do apagamento, e ninguém mais vai apagá-la.", en: "1000. The old copy went in after the delete, and nobody else will delete it." }
+      - diz: { pt: "1000. A cópia velha entrou depois do apagamento, e só o próximo pagamento vai apagá-la.", en: "1000. The old copy went in after the delete, and only the next payment will remove it." }
         em: { cache: ["c1000!erro"], painel: [], pagamento: [] }
         pergunta: { pt: "Passa uma hora sem pagamentos. O que o painel mostra?", en: "An hour goes by with no payments. What does the dashboard show?" }
       - diz: { pt: "Ainda 1000, com 1500 no banco.", en: "Still 1000, with 1500 in the database." }

@@ -37,7 +37,7 @@ modos:
       - diz: { pt: "Agora a coluna da chave é única, e cada pedido tenta inserir antes de cobrar.", en: "Now the key column is unique, and each request tries to insert before charging." }
         em: { um: [reservar], dois: ["reservar#2"] }
         pergunta: { pt: "Os dois inserem no mesmo instante. Quantas inserções passam?", en: "Both insert at the same instant. How many inserts succeed?" }
-      - diz: { pt: "Uma só. O banco recusa a segunda.", en: "Just one. The database rejects the second." }
+      - diz: { pt: "Uma só. O pedido 1 confirma a reserva na hora, antes de cobrar, e o banco recusa a segunda.", en: "Just one. Request 1 commits its claim right away, before charging, and the database rejects the second." }
         em: { um: ["andamento!agora"], dois: ["reservar#2!erro"], chaves: ["chave!agora"] }
         pergunta: { pt: "O pedido 1 ainda está cobrando. O que o pedido 2 deve responder?", en: "Request 1 is still charging. What should request 2 answer?" }
       - diz: { pt: "Que está em andamento, e que tente daqui a pouco. Não há resultado para devolver ainda.", en: "That it is in progress, and to try again shortly. There is no result to return yet." }
