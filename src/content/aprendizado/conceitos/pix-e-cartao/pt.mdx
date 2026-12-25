@@ -16,6 +16,23 @@ O [manual do Banco Central](https://www.bcb.gov.br/content/estabilidadefinanceir
 
 Para o sinal, a cobrança dinâmica é a que permite ligar um pagamento a um horário. Se o salão vender um plano mensal de cortes, o [Pix Automático](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/pix-automatico-FAQ-participantes.pdf) (lido em 24/12/2026) debita de forma recorrente depois de uma autorização do pagador, que pode ser cancelada.
 
+## O horário, do QR à confirmação
+
+<Camadas revela lang="pt" base={`
+  & .res { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  & .res b { display: block; }
+  & .ev { display: none; margin-top: 8px; }
+  & .est { display: block; margin-top: 12px; font-weight: 600; }
+  & .fim-ok { display: none; }
+`} html={`
+  <div class="res"><b>Sábado, 10h · sinal de R$ 20</b><span class="ev um">1. O servidor cria a cobrança e guarda o identificador</span><span class="ev dois">2. A cliente mostra um comprovante na tela</span><span class="ev tres">3. O provedor avisa o servidor, que confere valor e identificador</span>
+    <span class="est"><span class="fim-nao">Estado: pendente</span><span class="fim-ok">Estado: confirmado</span></span></div>
+`} passos={[
+  { nome: "Criar a cobrança", motivo: "O horário nasce pendente, ligado a uma cobrança que o seu servidor criou.", css: "& .um { display: block; }" },
+  { nome: "Comprovante", motivo: "Uma imagem pode ser de um pagamento agendado e cancelado. O estado não muda.", css: "& .dois { display: block; }" },
+  { nome: "Confirmação verificada", motivo: "Só a confirmação do banco ou do provedor, conferida no servidor, muda o estado.", css: "& .tres { display: block; } & .fim-nao { display: none; } & .fim-ok { display: inline; }" },
+]} legenda="Salão inventado. Falta aqui o caso da cobrança que vence sem pagamento, que o exercício cobra." />
+
 ## O código de conferência
 
 O "copia e cola" termina num CRC16, que a biblioteca padrão calcula:

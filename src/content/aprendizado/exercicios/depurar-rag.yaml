@@ -1,0 +1,51 @@
+titulo:
+  pt: "quantas vezes a busca acha o trecho"
+  en: "how often the search finds the passage"
+enunciado:
+  pt: |
+    Cada caso de teste tem o trecho que deveria vir (`"esperado"`) e a lista que a busca devolveu, do primeiro ao último (`"enviados"`).
+
+    Escreva `acerto_da_busca(casos, k)`: a fração dos casos em que o esperado está entre os `k` primeiros, com duas casas. Sem casos, devolva `0.0`.
+  en: |
+    Each test case has the passage that should come (`"expected"`) and the list the search returned, first to last (`"sent"`).
+
+    Write `retrieval_hit_rate(cases, k)`: the fraction of cases where the expected one is among the first `k`, with two decimals. With no cases, return `0.0`.
+dicas:
+  - pt: "A resposta do modelo não entra: aqui só a busca é medida."
+    en: "The model's answer is left out: only the search is measured."
+  - pt: "Uma fatia da lista pega os k primeiros."
+    en: "A slice of the list takes the first k."
+  - pt: "Conte os acertos, divida pelo total e cuide da lista vazia."
+    en: "Count the hits, divide by the total and handle the empty list."
+pt:
+  inicial: |
+    def acerto_da_busca(casos, k):
+        pass
+  solucao: |
+    def acerto_da_busca(casos, k):
+        if not casos:
+            return 0.0
+        achou = sum(1 for c in casos if c["esperado"] in c["enviados"][:k])
+        return round(achou / len(casos), 2)
+  testes:
+    - ['acerto_da_busca([{''esperado'': ''p1'', ''enviados'': [''p1'', ''p2'', ''p3'']}, {''esperado'': ''p4'', ''enviados'': [''p2'', ''p3'', ''p4'']}, {''esperado'': ''p9'', ''enviados'': [''p1'', ''p2'', ''p3'']}], 3)', '0.67']
+    - ['acerto_da_busca([{''esperado'': ''p1'', ''enviados'': [''p1'', ''p2'', ''p3'']}, {''esperado'': ''p4'', ''enviados'': [''p2'', ''p3'', ''p4'']}, {''esperado'': ''p9'', ''enviados'': [''p1'', ''p2'', ''p3'']}], 1)', '0.33']
+    - ['acerto_da_busca([{''esperado'': ''a'', ''enviados'': []}], 5)', '0.0']
+    - ['acerto_da_busca([], 5)', '0.0']
+    - ['acerto_da_busca([{''esperado'': ''b'', ''enviados'': [''a'', ''b'']}], 2)', '1.0']
+en:
+  inicial: |
+    def retrieval_hit_rate(cases, k):
+        pass
+  solucao: |
+    def retrieval_hit_rate(cases, k):
+        if not cases:
+            return 0.0
+        hits = sum(1 for c in cases if c["expected"] in c["sent"][:k])
+        return round(hits / len(cases), 2)
+  testes:
+    - ['retrieval_hit_rate([{''expected'': ''p1'', ''sent'': [''p1'', ''p2'', ''p3'']}, {''expected'': ''p4'', ''sent'': [''p2'', ''p3'', ''p4'']}, {''expected'': ''p9'', ''sent'': [''p1'', ''p2'', ''p3'']}], 3)', '0.67']
+    - ['retrieval_hit_rate([{''expected'': ''p1'', ''sent'': [''p1'', ''p2'', ''p3'']}, {''expected'': ''p4'', ''sent'': [''p2'', ''p3'', ''p4'']}, {''expected'': ''p9'', ''sent'': [''p1'', ''p2'', ''p3'']}], 1)', '0.33']
+    - ['retrieval_hit_rate([{''expected'': ''a'', ''sent'': []}], 5)', '0.0']
+    - ['retrieval_hit_rate([], 5)', '0.0']
+    - ['retrieval_hit_rate([{''expected'': ''b'', ''sent'': [''a'', ''b'']}], 2)', '1.0']

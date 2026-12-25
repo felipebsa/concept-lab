@@ -40,6 +40,27 @@ A verificação por texto é rudimentar, mas separa as etapas.
 
 Para cada caso de teste, anote qual trecho deve vir. Meça em quantos ele aparece entre os primeiros. A [Anthropic usa a mesma ideia](https://www.anthropic.com/engineering/contextual-retrieval) ao falar de taxa de falha nos 20 primeiros. Um truque para criar casos é pegar um trecho, pedir a um modelo uma pergunta que ele responda, e ver se a busca devolve o trecho. Revise as perguntas: perguntas geradas tendem a repetir as palavras do trecho e facilitam demais.
 
+## Onde a resposta se perdeu
+
+<Camadas revela lang="pt" base={`
+  & .res { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  & .res b { display: block; }
+  & .ln { padding: 8px 0; border-bottom: 1px solid var(--border); }
+  & .ln small { display: none; color: var(--ink-muted); }
+`} html={`
+  <div class="res"><b>Pergunta: item em promoção pode ser trocado?</b>
+    <div class="ln l1"><span>1. O documento</span><small>A política diz isso? Está certa e atual?</small></div>
+    <div class="ln l2"><span>2. O índice</span><small>O trecho foi carregado e está inteiro?</small></div>
+    <div class="ln l3"><span>3. Os trechos enviados</span><small>O trecho certo foi junto no pedido?</small></div>
+    <div class="ln l4"><span>4. A resposta</span><small>Ela respeita o trecho que recebeu?</small></div>
+  </div>
+`} passos={[
+  { nome: "Documento", motivo: "Se a política está errada ou não fala do assunto, o conserto é escrever.", css: "& .l1 small { display: block; }" },
+  { nome: "Índice", motivo: "Procure o texto direto no índice antes de mexer no modelo.", css: "& .l2 small { display: block; }" },
+  { nome: "Recuperação", motivo: "Faltou no pedido salvo: a falha é da busca.", css: "& .l3 small { display: block; }" },
+  { nome: "Geração", motivo: "O trecho chegou e a resposta o contraria: a falha é da geração.", css: "& .l4 small { display: block; }" },
+]} legenda="O caminho de uma pergunta, com os pontos onde dá para olhar." />
+
 ## Uma analogia
 
 É como um médico: antes do remédio, descobre se o problema é no exame ou na leitura.

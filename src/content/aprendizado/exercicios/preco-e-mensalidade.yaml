@@ -1,0 +1,47 @@
+titulo:
+  pt: "o preço com a margem certa"
+  en: "the price with the right margin"
+enunciado:
+  pt: |
+    Escreva `preco(horas, valor_hora, diretos, margem)`. A margem é a fração do **preço** que deve sobrar como lucro (0.2 quer dizer 20%), sempre menor que 1.
+
+    Devolva o preço arredondado em duas casas. Impostos ficam de fora deste exercício.
+  en: |
+    Write `price(hours, hourly_rate, direct_costs, margin)`. The margin is the fraction of the **price** that should be left as profit (0.2 means 20%), always below 1.
+
+    Return the price rounded to two decimals. Taxes are left out of this exercise.
+dicas:
+  - pt: "Some primeiro o que o trabalho custa."
+    en: "First add up what the job costs."
+  - pt: "Somar a margem ao custo dá um lucro menor do que o pedido. Faça a conta com 900 e veja."
+    en: "Adding the margin to the cost gives less profit than asked. Try it with 900."
+  - pt: "Se o lucro é m do preço, o custo é o resto: preço × (1 - m)."
+    en: "If profit is m of the price, cost is the rest: price × (1 - m)."
+pt:
+  inicial: |
+    def preco(horas, valor_hora, diretos, margem):
+        pass
+  solucao: |
+    def preco(horas, valor_hora, diretos, margem):
+        custo = horas * valor_hora + diretos
+        return round(custo / (1 - margem), 2)
+  testes:
+    - ['preco(20, 40, 100, 0.20)', '1125.0']
+    - ['preco(20, 40, 100, 0)', '900.0']
+    - ['preco(35, 40, 100, 0.20)', '1875.0']
+    - ['preco(10, 50, 0, 0.5)', '1000.0']
+    - ['preco(3, 40, 0, 0.3)', '171.43']
+en:
+  inicial: |
+    def price(hours, hourly_rate, direct_costs, margin):
+        pass
+  solucao: |
+    def price(hours, hourly_rate, direct_costs, margin):
+        cost = hours * hourly_rate + direct_costs
+        return round(cost / (1 - margin), 2)
+  testes:
+    - ['price(20, 40, 100, 0.20)', '1125.0']
+    - ['price(20, 40, 100, 0)', '900.0']
+    - ['price(35, 40, 100, 0.20)', '1875.0']
+    - ['price(10, 50, 0, 0.5)', '1000.0']
+    - ['price(3, 40, 0, 0.3)', '171.43']

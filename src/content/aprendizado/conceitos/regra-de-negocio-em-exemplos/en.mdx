@@ -42,6 +42,27 @@ fails at 120
 
 </Palpite>
 
+## The cards from the conversation
+
+<Camadas revela lang="en" base={`
+  & .res { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  & .res b { display: block; }
+  & .ln { padding: 8px 0; border-bottom: 1px solid var(--border); }
+  & .ln small { display: none; color: var(--ink-muted); }
+`} html={`
+  <div class="res"><b>Story: cancelling a slot with a deposit</b>
+    <div class="ln l1"><span>Rule: up to 2 h before</span><small>3 h before: yes · 1 h before: no</small></div>
+    <div class="ln l2"><span>Edge</span><small>Exactly 2 h: yes, said the owner</small></div>
+    <div class="ln l3"><span>Second rule</span><small>If the salon cancels, always refund</small></div>
+    <div class="ln l4"><span>Open question</span><small>Does sending or reading time count?</small></div>
+  </div>
+`} passos={[
+  { nome: "Examples", motivo: "Each rule gets at least one case that passes and one that does not.", css: "& .l1 small { display: block; }" },
+  { nome: "Edge", motivo: "The case on the line is what the adjective did not decide.", css: "& .l2 small { display: block; }" },
+  { nome: "New rule", motivo: "One question pulls another, and the deposit joins the story.", css: "& .l3 small { display: block; }" },
+  { nome: "Unanswered", motivo: "It stays written, in sight, until the owner decides.", css: "& .l4 small { display: block; }" },
+]} legenda="Cards in the Example Mapping style, with the made-up salon." />
+
 ## The next question changes the code
 
 "And the R$ 20 deposit, is it refunded?" Her answer: cancel in time and you get it back; no-shows do not; if the salon cancels, always refunded.
