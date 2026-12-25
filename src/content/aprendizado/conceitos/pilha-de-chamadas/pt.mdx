@@ -79,7 +79,7 @@ Se o problema é uma linha de itens, um laço é mais simples e não estoura. Re
 
 ## Dúvida de fórum: a recursão funciona e devolve None
 
-[Uma pessoa travou nisso](https://discuss.python.org/t/im-stuck-in-recursive-function/12293) num jogo de cartas: a função chamava a si mesma, chegava ao fim, e o resultado era `None`. A versão pequena:
+[Uma pessoa travou nisso](https://discuss.python.org/t/im-stuck-in-recursive-function/12293) num jogo de cartas. O erro aparecia longe da causa: `TypeError: '>' not supported between instances of 'int' and 'NoneType'`. O `None` vinha da função recursiva, que não devolvia o que a chamada de dentro achou. A versão pequena:
 
 ```python roda
 def primeiro_par(nums):

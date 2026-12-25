@@ -77,7 +77,7 @@ Não use lista como fila que sai pelo começo. Troque por `deque`, o assunto de 
 
 ## Dúvida de fórum: removi no laço e ele pulou itens
 
-"[Por que ele pula os números ímpares?](https://discuss.python.org/t/iterating-list-in-for-loop-with-deletions-skips-members/12963)", perguntou alguém no fórum do Python. Na fila de atendimento, o mesmo código deixa gente para trás:
+[Alguém no fórum do Python](https://discuss.python.org/t/iterating-list-in-for-loop-with-deletions-skips-members/12963) removia cada item dentro do `for`, e o laço pulava um sim, um não. Na fila de atendimento, o mesmo código deixa gente para trás:
 
 ```python roda
 fila = ["Ana", "Bia", "Caio", "Davi"]
@@ -95,7 +95,7 @@ sobrou: ['Bia', 'Davi']
 
 O `for` guarda só uma **posição**. Ao remover a Ana, todos andaram uma casa: a Bia foi para a posição 0, e o laço já ia para a 1. Nenhum erro aparece.
 
-Para filtrar, monte uma lista nova: `fila = [n for n in fila if n not in atendidos]`. É mais seguro e também mais barato, porque cada `remove` procura o item e empurra o resto: num laço, O(n²).
+Para filtrar, monte uma lista nova: `fila = [n for n in fila if n not in atendidos]`, com `atendidos` sendo um **`set`**. No conjunto, cada `not in` custa O(1), e o filtro todo, O(n). Se `atendidos` for uma lista, cada `not in` percorre a lista, e você volta ao O(n²) do `remove` no laço.
 
 ## Como cobram isso
 

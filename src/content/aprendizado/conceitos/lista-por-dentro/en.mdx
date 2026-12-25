@@ -77,7 +77,7 @@ Do not use a list as a queue that leaves from the front. Use a `deque`, covered 
 
 ## From the forums: I removed inside the loop and it skipped items
 
-"[Why is it skipping all the odd numbers?](https://discuss.python.org/t/iterating-list-in-for-loop-with-deletions-skips-members/12963)", someone asked on the Python forum. In the support queue, the same code leaves people behind:
+[Someone on the Python forum](https://discuss.python.org/t/iterating-list-in-for-loop-with-deletions-skips-members/12963) was removing each item inside the `for`, and the loop skipped every other one. In the support queue, the same code leaves people behind:
 
 ```python roda
 queue = ["Ana", "Bia", "Caio", "Davi"]
@@ -95,7 +95,7 @@ left over: ['Bia', 'Davi']
 
 The `for` keeps only a **position**. When Ana was removed, everyone moved one slot: Bia went to position 0, and the loop was already heading to 1. No error shows up.
 
-To filter, build a new list: `queue = [n for n in queue if n not in helped]`. It is safer and also cheaper, because each `remove` searches for the item and shoves the rest: inside a loop, O(n²).
+To filter, build a new list: `queue = [n for n in queue if n not in helped]`, with `helped` being a **`set`**. In a set each `not in` costs O(1), and the whole filter O(n). If `helped` is a list, each `not in` walks through it, and you are back to the O(n²) of `remove` inside a loop.
 
 ## How interviews ask it
 

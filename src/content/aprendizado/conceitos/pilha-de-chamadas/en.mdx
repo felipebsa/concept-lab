@@ -79,7 +79,7 @@ If the problem is a line of items, a loop is simpler and does not overflow. Recu
 
 ## From the forums: the recursion works and returns None
 
-[Someone got stuck on this](https://discuss.python.org/t/im-stuck-in-recursive-function/12293) in a card game: the function called itself, reached the end, and the result was `None`. The small version:
+[Someone got stuck on this](https://discuss.python.org/t/im-stuck-in-recursive-function/12293) in a card game. The error showed up far from the cause: `TypeError: '>' not supported between instances of 'int' and 'NoneType'`. The `None` came from the recursive function, which did not return what the inner call had found. The small version:
 
 ```python roda
 def first_even(nums):
