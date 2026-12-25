@@ -90,6 +90,34 @@ With `strict` on, `null` and `undefined` are checked. And every `any` switches c
 
 In a one-off script, modelling states costs more than it pays. The most common mistake is silencing the compiler with `as` or `!` instead of handling the case.
 
+## From the forums: I checked it and it still says "possibly undefined"
+
+[The question](https://github.com/microsoft/TypeScript/issues/49983) keeps reaching the TypeScript repository: there is an `if` testing the item, and the line inside complains. The exact case from there, with a plain index, already passes in `tsc` 6.0.3. This one still does not, with the `noUncheckedIndexedAccess` option on:
+
+```ts
+function next(queue: Order[], i: number) {
+  if (queue[i + 1]) {
+    return queue[i + 1].status;
+  }
+}
+```
+
+```text
+error TS2532: Object is
+possibly 'undefined'.
+```
+
+The compiler remembers what it learned about a **name**. `queue[i + 1]` is a calculation, done twice, and it does not assume both give the same item. Name the value:
+
+```ts
+function next(queue: Order[], i: number) {
+  const following = queue[i + 1];
+  if (following) return following.status;
+}
+```
+
+The same goes for a field checked outside and used inside a callback: the callback may run after the field has changed. Prefer this to `!`, which only tells the compiler to be quiet.
+
 ## How interviews ask it
 
 A typical question: "how do you prevent an invalid state with types?". A good answer replaces loose booleans with a union that has a discriminating field, shows narrowing, uses `never` to catch a forgotten case and says none of it exists at run time.

@@ -3,7 +3,7 @@ import type { Lang } from "./aprendizado";
 const pt = {
   titulo: "Seu progresso",
   explica: "Fica só neste navegador. Se você limpar os dados dele ou trocar de aparelho, o progresso não vai junto. Baixe uma cópia para guardar, ou abra em outro navegador a que você já tem.",
-  oque: "O arquivo leva o que você estudou, a agenda de revisão, a sua lista, as respostas escritas e os simulados. Nada é enviado para a internet.",
+  oque: "O arquivo leva o que você estudou, a agenda de revisão, a sua lista, as respostas escritas, o código dos exercícios e os simulados. Nada é enviado para a internet.",
   baixar: "Baixar uma cópia",
   trazer: "Trazer de uma cópia",
   escolher: "Arquivo com a cópia do progresso",
@@ -25,7 +25,7 @@ export const copia: Record<Lang, typeof pt> = {
   en: {
     titulo: "Your progress",
     explica: "It lives only in this browser. If you clear its data or switch devices, your progress does not come along. Download a copy to keep, or open one you already have in another browser.",
-    oque: "The file holds what you studied, your review schedule, your list, your written answers and your mock interviews. Nothing is sent over the internet.",
+    oque: "The file holds what you studied, your review schedule, your list, your written answers, your exercise code and your mock interviews. Nothing is sent over the internet.",
     baixar: "Download a copy",
     trazer: "Restore from a copy",
     escolher: "File with the copy of your progress",

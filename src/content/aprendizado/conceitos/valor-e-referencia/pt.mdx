@@ -118,6 +118,27 @@ Copiar antes de ordenar resolve. (Sem argumento, `sort` compara como texto, e 10
 
 Não clone tudo por precaução. Custa tempo e memória, e esconde quem é o dono do dado. O erro mais comum é achar que `{ ...obj }` protege as listas de dentro.
 
+## Dúvida de fórum: mudei uma linha e todas mudaram
+
+[Alguém no freeCodeCamp](https://forum.freecodecamp.org/t/can-somebody-explain-this-array-behaviour-to-me/386594) montou uma tabela de zeros e viu todas as linhas ficarem iguais à última. A versão curta do mesmo engano:
+
+```js roda
+const mapa = Array(2).fill([0, 0]);
+mapa[0][0] = 9;
+console.log(mapa);
+
+const certo = Array.from({ length: 2 }, () => [0, 0]);
+certo[0][0] = 9;
+console.log(certo);
+```
+
+```text saida
+[ [ 9, 0 ], [ 9, 0 ] ]
+[ [ 9, 0 ], [ 0, 0 ] ]
+```
+
+O `fill` recebeu **um** array e pôs a mesma referência nas duas posições. O `Array.from` chama a função uma vez por posição, e cada chamada cria um array novo. Num laço, o equivalente é criar a linha **dentro** dele. Com números ou textos, `fill` não tem esse problema.
+
 ## Como cobram isso
 
 **Pergunta comum:** "O JavaScript passa objetos por valor ou por referência?"
