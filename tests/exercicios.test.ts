@@ -31,6 +31,14 @@ sys.__stdout__.write("\\n" + json.dumps(saida))
 
 let bancoSql: PGlite | undefined;
 
+test("em SQL, tabela que não existe não conta como restrição que recusou", async () => {
+  const banco = (bancoSql ??= new PGlite());
+  const casos: Caso[] = [["{consulta}; insert into t values (null)", "erro"]];
+  assert.equal((await conferirSql(banco, "", "select 1", casos))[0]!.ok, false);
+  assert.equal((await conferirSql(banco, "", "create table t (a int)", casos))[0]!.ok, false);
+  assert.equal((await conferirSql(banco, "", "create table t (a int not null)", casos))[0]!.ok, true);
+});
+
 interface Codigo { preparo?: string; inicial: string; solucao: string; testes: Caso[] }
 
 for (const arquivo of globSync("src/content/aprendizado/exercicios/*.yaml")) {

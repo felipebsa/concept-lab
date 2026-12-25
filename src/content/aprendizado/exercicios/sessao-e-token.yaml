@@ -32,7 +32,7 @@ pt:
         if len(partes) != 3:
             return None
         usuario, vence, _ = partes
-        if not vence.isdigit() or not hmac.compare_digest(token.encode(), assinar(usuario, int(vence), segredo).encode()):
+        if not hmac.compare_digest(token.encode(), assinar(usuario, vence, segredo).encode()):
             return None
         return usuario if agora < int(vence) else None
   testes:
@@ -60,7 +60,7 @@ en:
         if len(parts) != 3:
             return None
         user, expires, _ = parts
-        if not expires.isdigit() or not hmac.compare_digest(token.encode(), sign(user, int(expires), secret).encode()):
+        if not hmac.compare_digest(token.encode(), sign(user, expires, secret).encode()):
             return None
         return user if now < int(expires) else None
   testes:

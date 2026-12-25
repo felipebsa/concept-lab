@@ -19,4 +19,4 @@ export const exercicio = z.strictObject({
   dicas: z.array(bi).min(2),
   pt: codigo,
   en: codigo,
-});
+}).refine((x) => x.linguagem === "sql" || x.pt.testes.length >= 3, "Python e JavaScript pedem pelo menos três testes");

@@ -2,7 +2,7 @@
  * Confere um exercício de SQL. Cada caso é [roteiro, esperado].
  * No roteiro, `{consulta}` é o lugar do código da pessoa: o que vem antes muda os dados, o que vem depois confere.
  * O esperado são as linhas do último resultado, em JSON, com os valores como o PostgreSQL escreve.
- * A palavra `erro` quer dizer que o trecho depois de `{consulta}` tem de ser recusado pelo banco.
+ * A palavra `erro` quer dizer que uma restrição do banco tem de recusar o trecho depois de `{consulta}`.
  * O mesmo código roda no navegador (sql.worker.ts) e no `npm test`.
  */
 import type { Caso, Conferencia } from "./arnes";
@@ -43,6 +43,8 @@ export async function executar(banco: Banco, sql: string) {
   return (await banco.exec(sql, { rowMode: "array", parsers })) as { fields: { name: string }[]; rows: unknown[][]; affectedRows?: number }[];
 }
 
+/** Classe 23 do PostgreSQL: violação de restrição. Tabela que não existe também dá erro, mas não é a recusa pedida. */
+const restricao = (e: unknown) => String((e as { code?: string } | null)?.code ?? "").startsWith("23");
 const mensagem = (e: unknown) => `ERROR: ${e instanceof Error ? e.message : String(e)}`.slice(0, 300);
 
 export async function conferirSql(banco: Banco, preparo: string, codigo: string, casos: Caso[]) {
@@ -58,10 +60,10 @@ export async function conferirSql(banco: Banco, preparo: string, codigo: string,
       conferindo = true;
       if (depois.replace(/[;\s]/g, "")) resultados = await executar(banco, depois.replace(/^\s*;/, ""));
       const linhas = resultados.filter((r) => r.fields.length > 0).at(-1)?.rows;
-      const veio = linhas ? JSON.stringify(linhas) : "nenhuma tabela";
+      const veio = linhas ? JSON.stringify(linhas) : ""; // a tela diz que não veio resultado
       testes.push({ ok: espera !== "erro" && !!linhas && veio === JSON.stringify(JSON.parse(espera)), veio: veio.slice(0, 300) });
     } catch (e) {
-      testes.push(conferindo && espera === "erro" ? { ok: true } : { ok: false, erro: mensagem(e) });
+      testes.push(conferindo && espera === "erro" && restricao(e) ? { ok: true } : { ok: false, erro: mensagem(e) });
     }
   }
   return testes;

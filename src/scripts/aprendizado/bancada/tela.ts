@@ -75,7 +75,7 @@ function listar(casos: Caso[], resultados: Conferencia[], textos: Record<string,
     // Em SQL a chamada é o roteiro em volta da consulta da pessoa.
     texto.append(el("code", chamada.replace("{consulta}", textos.suaConsulta!).trim()));
     if (!r.ok) {
-      const obtido = el("code", `${textos.esperado} ${espera}\n${r.erro ?? `${textos.veio} ${r.veio}`}`);
+      const obtido = el("code", `${textos.esperado} ${espera === "erro" ? textos.erroDoBanco : espera}\n${r.erro ?? `${textos.veio} ${r.veio || textos.semResultado}`}`);
       obtido.className = "obtido";
       texto.append(obtido);
     }
