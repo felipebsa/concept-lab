@@ -12,7 +12,7 @@ codigo: |
           result.append((order_id, name, total))
       return result
 defeitos:
-  - {"linhas": [5], "titulo": {"pt": "Uma consulta por pedido (N+1)", "en": "One query per order (N+1)"}, "explica": {"pt": "A consulta está dentro do laço: 50 pedidos viram 51 idas ao banco. Com o banco em outra máquina, cada ida custa tempo de rede, e a tela piora conforme a lista cresce. Um `JOIN` traz tudo de uma vez.", "en": "The query sits inside the loop: 50 orders become 51 trips to the database. With the database on another machine each trip costs network time, and the screen gets worse as the list grows. A `JOIN` brings everything at once."}}
+  - {"linhas": [4, 5], "titulo": {"pt": "Uma consulta por pedido (N+1)", "en": "One query per order (N+1)"}, "explica": {"pt": "A consulta está dentro do laço: 50 pedidos viram 51 idas ao banco. Com o banco em outra máquina, cada ida custa tempo de rede, e a tela piora conforme a lista cresce. Um `JOIN` traz tudo de uma vez.", "en": "The query sits inside the loop: 50 orders become 51 trips to the database. With the database on another machine each trip costs network time, and the screen gets worse as the list grows. A `JOIN` brings everything at once."}}
 fecho: {"pt": "O resultado está certo, e com três pedidos no computador de quem escreveu ninguém percebe. Lista sem limite de tamanho seria o próximo comentário.", "en": "The result is correct, and with three orders on the author's machine nobody notices. A list with no size limit would be the next comment."}
 correcao: |
   def list_orders(db):
