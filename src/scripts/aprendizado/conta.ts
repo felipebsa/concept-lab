@@ -1,5 +1,5 @@
 /** Entrar, sair e manter o progresso igual ao da conta. Só existe no site quando PUBLIC_API_URL está definida no build. */
-import { gravarEstudo, progresso } from "./progresso";
+import { CHAVE_VISITA, gravarEstudo, progresso } from "./progresso";
 import { juntar, mudancas, vazio, type Estudo } from "./juntar";
 
 interface Conta {
@@ -136,6 +136,7 @@ aoTocar("sair", async () => {
     if (!resposta.ok) throw new Falha(resposta.status);
     // Num computador dividido, o próximo não encontra o progresso de quem saiu.
     gravarEstudo(localStorage, {}, {});
+    localStorage.removeItem(CHAVE_VISITA);
     saiuDaConta(textos.saiu!);
     document.dispatchEvent(new Event("progresso-juntado"));
   } catch (erro) {
